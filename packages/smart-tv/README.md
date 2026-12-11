@@ -19,7 +19,7 @@ stopped the app starting, as a TV has no console.
 ## Build
 
 ```sh
-pnpm -F @aiostreams/smart-tv build:webos   # out/io.github.viren070.aiostreams_<version>_all.ipk
+pnpm -F @aiostreams/smart-tv build:webos   # out/club.werk.tv_<version>_all.ipk
 pnpm -F @aiostreams/smart-tv build:tizen   # out/AIOStreams.wgt
 ```
 
@@ -56,7 +56,7 @@ Each release also refreshes the rolling `smart-tv` release, which holds the newe
 ```sh
 cd packages/smart-tv
 pnpm exec ares-setup-device   # add the TV: IP, port 9922, the passphrase
-pnpm exec ares-install --device <name> out/io.github.viren070.aiostreams_<version>_all.ipk
+pnpm exec ares-install --device <name> out/club.werk.tv_<version>_all.ipk
 ```
 
 With the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) on the TV, add

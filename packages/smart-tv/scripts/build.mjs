@@ -95,7 +95,7 @@ if (platform === 'webos') {
   );
   const profile = process.env.TIZEN_PROFILE;
   if (profile) sign(stage, profile);
-  else writeUnsigned(stage, join(out, 'AIOStreams.wgt'));
+  else writeUnsigned(stage, join(out, 'Werk.wgt'));
 } else {
   console.error('Usage: node scripts/build.mjs <webos|tizen>');
   process.exit(1);

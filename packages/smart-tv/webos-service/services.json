@@ -1,9 +1,9 @@
 {
-  "id": "io.github.viren070.aiostreams.service",
-  "description": "Fetches byte ranges for the AIOStreams app",
+  "id": "club.werk.tv.service",
+  "description": "Fetches byte ranges for the Werk app",
   "services": [
     {
-      "name": "io.github.viren070.aiostreams.service"
+      "name": "club.werk.tv.service"
     }
   ]
 }

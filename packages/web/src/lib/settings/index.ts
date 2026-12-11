@@ -487,7 +487,7 @@ export const settings = {
     mergeNextUp: syncedFlag('mergeNextUp', true),
     combineSearch: syncedFlag('combineSearch'),
     blurSpoilers: syncedFlag('blurSpoilers'),
-    heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'rotate'),
+    heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'follow'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
     episodeLayout: device<EpisodeLayout>(
@@ -528,7 +528,7 @@ export const settings = {
     /** How a TV shows the navigation. */
     tvNavigation: device<TvNavigation>(
       'aiostreams-web-interface-tv-navigation',
-      'rail',
+      'top',
       TV_NAVIGATIONS,
       ['aiostreams-web-tv-navigation']
     ),

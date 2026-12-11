@@ -1,11 +1,11 @@
 {
-  "name": "AIOStreams",
-  "short_name": "AIOStreams",
+  "name": "Werk",
+  "short_name": "Werk",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070707",
-  "theme_color": "#070707",
+  "background_color": "#141413",
+  "theme_color": "#141413",
   "icons": [
     {
       "src": "web-app-manifest-192x192.png",

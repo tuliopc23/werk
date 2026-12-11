@@ -89,13 +89,13 @@ const BUNDLED_ICONS = [
   'favicon.ico',
   'icon0.svg',
   'apple-icon.png',
-].map((name) => ({ from: `../frontend/public/${name}`, to: name }));
+].map((name) => ({ from: `./werk-icons/${name}`, to: name }));
 
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
   { from: './manifest.json', to: 'manifest.json' },
   ...['web-app-manifest-192x192.png', 'web-app-manifest-512x512.png'].map(
-    (name) => ({ from: `../frontend/public/${name}`, to: name })
+    (name) => ({ from: `./werk-icons/${name}`, to: name })
   ),
 ];
 
