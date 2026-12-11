@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Werk">
+  <rect width="1024" height="1024" fill="#141413" />
+  <g id="dot-matrix">
+    <circle cx="884" cy="58" r="7.5" fill="#3A3937" />
+    <circle cx="914" cy="58" r="7.5" fill="#3A3937" />
+    <circle cx="944" cy="58" r="7.5" fill="#E64415" />
+    <circle cx="884" cy="88" r="7.5" fill="#3A3937" />
+    <circle cx="914" cy="88" r="7.5" fill="#3A3937" />
+    <circle cx="944" cy="88" r="7.5" fill="#3A3937" />
+    <circle cx="884" cy="118" r="7.5" fill="#3A3937" />
+    <circle cx="914" cy="118" r="7.5" fill="#3A3937" />
+    <circle cx="944" cy="118" r="7.5" fill="#3A3937" />
+  </g>
+  <g id="wordmark" fill="#F3F2EE">
+    <path d="M 218 410 L 250 410 L 273 534 L 295 424 L 321 424 L 343 534 L 366 410 L 398 410 L 362 582 L 328 582 L 308 470 L 288 582 L 254 582 Z" />
+    <path d="M 422 385 L 524 385 L 524 414 L 453 414 L 453 469 L 514 469 L 514 497 L 453 497 L 453 553 L 524 553 L 524 582 L 422 582 Z" />
+    <path d="M 550 385 L 613 385 C 648 385 668 407 668 441 C 668 468 654 488 630 495 L 670 582 L 635 582 L 598 498 L 581 498 L 581 582 L 550 582 Z M 581 413 L 581 470 L 611 470 C 628 470 637 459 637 441 C 637 423 628 413 611 413 Z" fill-rule="evenodd" />
+    <path d="M 692 410 L 723 410 L 723 485 L 770 410 L 804 410 L 752 489 L 806 582 L 770 582 L 732 514 L 723 528 L 723 582 L 692 582 Z" />
+  </g>
+  <rect id="signal-bar" x="218" y="607" width="588" height="8" fill="#E64415" />
+</svg>

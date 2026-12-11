@@ -1,0 +1,25 @@
+/* Older TVs: nothing animates, blurs, shadows or scales. */
+html[data-perf='lite'] *,
+html[data-perf='lite'] *::before,
+html[data-perf='lite'] *::after {
+  transition: none !important;
+  animation: none !important;
+  animation-delay: 0s !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-perf='lite'] [data-ui='poster-card'],
+html[data-perf='lite'] [data-ui='wide-card'],
+html[data-perf='lite'] [data-ui='open-card'],
+html[data-perf='lite'] [data-ui='episode-card'] {
+  transform: none !important;
+  scale: none !important;
+}
+html[data-perf='lite'] :focus-visible {
+  outline: 2px solid #f3f2ee;
+  outline-offset: 2px;
+}

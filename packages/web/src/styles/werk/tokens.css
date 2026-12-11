@@ -1,0 +1,73 @@
+/* Werk tokens: Braun / HfG Ulm. Plain hex and rgb triplets only, for old TV WebViews. */
+@font-face{font-family:'Familjen Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/familjen-grotesk-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Familjen Grotesk';font-weight:700;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/familjen-grotesk-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Host Grotesk';font-weight:400;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Host Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Host Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Fragment Mono';font-weight:400;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/fragment-mono-latin-400-normal.woff2') format('woff2')}
+
+:root,
+.dark,
+[data-mode='dark'] {
+  --werk-canvas: #141413;
+  --werk-surface-1: #1b1b19;
+  --werk-surface-2: #242422;
+  --werk-hairline: #3a3937;
+  --werk-ink: #f3f2ee;
+  --werk-ink-2: #c8c4bb;
+  --werk-ink-3: #8a877f;
+  --werk-signal: #e64415;
+  --werk-ok: #2e9e62;
+  --werk-warn: #d99b26;
+  --werk-error: #c93b3b;
+
+  --werk-font-heading: 'Familjen Grotesk', 'Host Grotesk', sans-serif;
+  --werk-font-body: 'Host Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --werk-font-mono: 'Fragment Mono', ui-monospace, Menlo, monospace;
+
+  --werk-radius-bar: 0px;
+  --werk-radius-card: 2px;
+  --werk-radius-control: 4px;
+  --werk-radius-round: 9999px;
+
+  /* Tailwind ramps, as rgb triplets: gray = warm carbon, brand = signal orange. */
+  --color-gray-50: 243 242 238;
+  --color-gray-100: 236 234 228;
+  --color-gray-200: 200 196 187;
+  --color-gray-300: 176 172 163;
+  --color-gray-400: 138 135 127;
+  --color-gray-500: 102 100 94;
+  --color-gray-600: 74 73 69;
+  --color-gray-700: 58 57 55;
+  --color-gray-800: 36 36 34;
+  --color-gray-900: 27 27 25;
+  --color-gray-950: 20 20 19;
+  --color-gray-default: 102 100 94;
+
+  --color-brand-50: 255 241 235;
+  --color-brand-100: 255 228 214;
+  --color-brand-200: 255 196 170;
+  --color-brand-300: 255 150 105;
+  --color-brand-400: 245 105 60;
+  --color-brand-500: 230 68 21;
+  --color-brand-600: 200 55 15;
+  --color-brand-700: 160 45 14;
+  --color-brand-800: 120 36 14;
+  --color-brand-900: 85 28 12;
+  --color-brand-950: 50 16 7;
+  --color-brand-default: 230 68 21;
+
+  --background: #141413;
+  --foreground: #f3f2ee;
+  --paper: #1b1b19;
+  --paper-highlighter: #1b1b19;
+  --brand: #e64415;
+  --ring: #f3f2ee;
+  --border: #3a3937;
+  --muted: #8a877f;
+  --muted-highlight: #c8c4bb;
+  --subtle: #1b1b19;
+  --subtle-highlight: #242422;
+  --radius: 2px;
+  --radius-md: 4px;
+}

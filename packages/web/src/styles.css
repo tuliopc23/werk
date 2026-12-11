@@ -2,6 +2,8 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 @import '@aiostreams/ui/theme.css';
+/* Werk skin: after the theme, so its rules follow Tailwind's utilities. */
+@import './styles/werk/index.css';
 
 /* The room the floating nav bar takes, which pages keep free. */
 :root {

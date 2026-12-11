@@ -1,0 +1,75 @@
+/* Poster and wide cards: 2px corners, no zoom, a mechanical focus ring. */
+[data-ui='poster-card'],
+[data-ui='poster-card-image'],
+[data-ui='poster-card-animated'],
+[data-ui='wide-card'],
+[data-ui='wide-card-image'],
+[data-ui='open-card'],
+[data-ui='open-card-poster'],
+[data-ui='episode-card'],
+[data-ui='person-card-image'],
+[data-ui='item-poster'],
+[data-ui='season-poster'],
+[data-ui='random-card'],
+[data-ui='card-preview'],
+[data-ui='next-episode-card'] {
+  border-radius: 2px;
+  box-shadow: none;
+}
+[data-ui='poster-card']:hover,
+[data-ui='poster-card']:focus-visible,
+[data-ui='poster-card-image'],
+[data-ui='poster-card-animated'],
+[data-ui='wide-card']:hover,
+[data-ui='wide-card']:focus-visible,
+[data-ui='open-card']:hover,
+[data-ui='open-card']:focus-visible,
+[data-ui='episode-card']:hover,
+[data-ui='episode-card']:focus-visible,
+[data-ui='random-card']:hover,
+[data-ui='random-card']:focus-visible,
+[data-ui='poster-card'] img,
+[data-ui='wide-card'] img {
+  transform: none !important;
+  scale: none !important;
+}
+[data-ui='poster-card']:focus-visible,
+[data-ui='wide-card']:focus-visible,
+[data-ui='open-card']:focus-visible,
+[data-ui='episode-card']:focus-visible {
+  outline: 2px solid #f3f2ee;
+  outline-offset: 2px;
+}
+
+/* Hero: static, solid two-stop scrim, no parallax. */
+[data-ui='hero-backdrops'],
+[data-ui='item-backdrop'] {
+  animation: none !important;
+  transform: none !important;
+}
+[data-ui='hero-shade'],
+[data-ui='item-backdrop-shade'] {
+  background-image: linear-gradient(
+    to top,
+    #141413 0%,
+    rgba(20, 20, 19, 0) 100%
+  ) !important;
+  backdrop-filter: none;
+}
+[data-ui='hero-dot'] {
+  border-radius: 9999px;
+}
+[data-ui='hero-action'],
+[data-ui='item-action'],
+[data-ui='episode-action'] {
+  border-radius: 4px;
+  box-shadow: none;
+}
+[data-ui='progress-bar'],
+[data-ui='mini-player-progress'] {
+  border-radius: 0;
+}
+[data-ui='progress-bar-fill'],
+[data-ui='mini-player-progress-fill'] {
+  background-color: #e64415;
+}
