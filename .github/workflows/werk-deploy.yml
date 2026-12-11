@@ -1,0 +1,33 @@
+name: Werk Deploy
+
+# Werk web (standalone) to Cloudflare Workers static assets.
+# Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [werk]
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
+      - run: pnpm -F @aiostreams/web lint
+      - run: pnpm -F @aiostreams/web build:standalone
+      - name: No modern colour functions in the bundle
+        run: |
+          if grep -rEl 'oklch\(|color-mix\(' packages/web/dist-standalone/static/css; then
+            echo '::error::oklch() or color-mix() left in the CSS'; exit 1
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy -c wrangler.werk.jsonc

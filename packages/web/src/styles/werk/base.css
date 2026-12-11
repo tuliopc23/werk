@@ -100,3 +100,8 @@ h6 {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Stock indigo glow behind the sign-in card. */
+[class*='ellipse_at_top,rgba(99'] {
+  background-image: none !important;
+}
