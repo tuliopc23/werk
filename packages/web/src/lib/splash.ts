@@ -3,15 +3,21 @@ import React from 'react';
 /** Outlasts index.html's exit animations. */
 const EXIT_MS = 750;
 
-/** Werk's start motion needs this long, from navigation, to read as a whole. */
-const BRAND_MS = 2200;
+/** The start motion and its chime, from the moment both begin, to read as a whole. */
+const BRAND_MS = 3400;
+
+declare global {
+  interface Window {
+    __werkSplashStart?: number;
+  }
+}
 
 export function endSplash(): void {
   const splash = document.getElementById('splash');
   if (!splash || splash.dataset.ending !== undefined) return;
   const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 0
-    : BRAND_MS - performance.now();
+    : BRAND_MS - (performance.now() - (window.__werkSplashStart ?? 0));
   if (wait > 0) {
     setTimeout(endSplash, wait);
     return;

@@ -91,6 +91,9 @@ const BUNDLED_ICONS = [
   'apple-icon.png',
 ].map((name) => ({ from: `./werk-icons/${name}`, to: name }));
 
+/** Werk's start chime, in step with the splash motion in index.html. */
+const CHIME = { from: './werk-sound/werk-chime.mp3', to: 'werk-chime.mp3' };
+
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
   { from: './manifest.json', to: 'manifest.json' },
@@ -193,6 +196,7 @@ export default defineConfig(async ({ envMode }) => {
         assetPrefix: 'auto',
         copy: [
           ...BUNDLED_ICONS,
+          CHIME,
           ...(pageIcons ? WEB_APP_FILES : []),
           engine.copy,
         ],
