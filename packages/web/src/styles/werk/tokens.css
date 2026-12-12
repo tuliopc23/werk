@@ -7,6 +7,7 @@
   --werk-font-body: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-label: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-numeric: 'Diatype Mono', ui-monospace, monospace;
+  --werk-on-signal: #141413;
   --werk-signal: #e64415;
   --werk-ok: #2e9e62;
   --werk-warn: #d99b26;
@@ -57,7 +58,7 @@
   --foreground: #f3f2ee;
   --paper: #1b1b19;
   --paper-highlighter: #1b1b19;
-  --brand: #ff9669;
+  --brand: #f0562a;
   --ring: #f3f2ee;
   --border: rgba(243, 242, 238, 0.11);
   --muted: rgba(243, 242, 238, 0.5);
@@ -97,9 +98,9 @@ html[data-werk-theme='light'] [data-mode='dark'] {
   --paper-highlighter: #fbfaf7;
   --brand: #c8370f;
   --ring: #141413;
-  --border: rgba(20, 20, 19, 0.12);
-  --muted: rgba(20, 20, 19, 0.55);
-  --muted-highlight: rgba(20, 20, 19, 0.75);
+  --border: rgba(20, 20, 19, 0.2);
+  --muted: rgba(20, 20, 19, 0.68);
+  --muted-highlight: rgba(20, 20, 19, 0.86);
   --subtle: rgba(20, 20, 19, 0.05);
   --subtle-highlight: rgba(20, 20, 19, 0.09);
   color-scheme: light;

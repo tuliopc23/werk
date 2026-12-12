@@ -15,9 +15,11 @@ declare global {
 export function endSplash(): void {
   const splash = document.getElementById('splash');
   if (!splash || splash.dataset.ending !== undefined) return;
-  const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? 0
-    : BRAND_MS - (performance.now() - (window.__werkSplashStart ?? 0));
+  const wait =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.dataset.perf === 'lite'
+      ? 0
+      : BRAND_MS - (performance.now() - (window.__werkSplashStart ?? 0));
   if (wait > 0) {
     setTimeout(endSplash, wait);
     return;

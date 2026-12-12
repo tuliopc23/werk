@@ -23,6 +23,7 @@ export const uiText = {
   cancel: 'Cancel',
   oops: 'Oops!',
   retry: 'Retry',
+  loading: 'Loading',
   dialog: 'Dialog',
   drawer: 'Drawer',
   openMenu: 'Open main menu',

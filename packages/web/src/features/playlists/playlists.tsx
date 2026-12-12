@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -618,12 +619,15 @@ function PlaylistView({
             </p>
           )}
           {entries.isSuccess && !list.length && (
-            <p className="px-2 py-6 text-center text-sm text-[--muted]">
-              <Trans>
-                Nothing here yet. Add titles from their menu, or from the
-                suggestions below.
-              </Trans>
-            </p>
+            <div data-ui="empty-state" className="py-4">
+              <WerkMark className="size-10" />
+              <p className="px-2 text-center text-sm text-[--muted]">
+                <Trans>
+                  Nothing here yet. Add titles from their menu, or from the
+                  suggestions below.
+                </Trans>
+              </p>
+            </div>
           )}
           <div data-nav-group className="space-y-1">
             {list.map((entry, i) => (

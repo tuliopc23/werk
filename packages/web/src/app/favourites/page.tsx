@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -135,9 +136,12 @@ export function FavouritesPage({ kind }: { kind?: string }) {
               />
             </div>
             {!pages.isLoading && !items.length && (
-              <p className="text-[--muted]">
-                <Trans>Nothing marked as a favourite yet.</Trans>
-              </p>
+              <div data-ui="empty-state">
+                <WerkMark />
+                <p className="text-[--muted]">
+                  <Trans>Nothing marked as a favourite yet.</Trans>
+                </p>
+              </div>
             )}
           </>
         )}

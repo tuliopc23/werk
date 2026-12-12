@@ -94,12 +94,20 @@ const BUNDLED_ICONS = [
 /** Werk's start chime, in step with the splash motion in index.html. */
 const CHIME = { from: './werk-sound/werk-chime.mp3', to: 'werk-chime.mp3' };
 
+const STINGER = {
+  from: './werk-sound/werk-stinger.mp3',
+  to: 'werk-stinger.mp3',
+};
+
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
   { from: './manifest.json', to: 'manifest.json' },
-  ...['web-app-manifest-192x192.png', 'web-app-manifest-512x512.png'].map(
-    (name) => ({ from: `./werk-icons/${name}`, to: name })
-  ),
+  ...[
+    'web-app-manifest-192x192.png',
+    'web-app-manifest-512x512.png',
+    'web-app-manifest-512x512-maskable.png',
+    'web-app-manifest-512x512-monochrome.png',
+  ].map((name) => ({ from: `./werk-icons/${name}`, to: name })),
 ];
 
 /** Under its version, as the server caches its static files for a year. */
@@ -197,6 +205,7 @@ export default defineConfig(async ({ envMode }) => {
         copy: [
           ...BUNDLED_ICONS,
           CHIME,
+          STINGER,
           ...(pageIcons ? WEB_APP_FILES : []),
           engine.copy,
         ],

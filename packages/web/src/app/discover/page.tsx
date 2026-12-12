@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -440,9 +441,12 @@ export function DiscoverPage({
               />
             </div>
             {!pages.isLoading && !items.length && (
-              <p className="text-[--muted]">
-                <Trans>Nothing here.</Trans>
-              </p>
+              <div data-ui="empty-state">
+                <WerkMark />
+                <p className="text-[--muted]">
+                  <Trans>Nothing here.</Trans>
+                </p>
+              </div>
             )}
           </>
         )}

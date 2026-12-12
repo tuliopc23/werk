@@ -90,7 +90,7 @@ html [data-ui='live-pill'] {
   letter-spacing: 0;
   text-transform: none;
   background-color: var(--subtle-highlight);
-  color: #f3f2ee;
+  color: var(--foreground);
 }
 html [data-ui='live-pill']:not([data-behind]) {
   background-color: var(--werk-signal);
@@ -247,8 +247,13 @@ html [data-ui='calendar-day'][data-today] {
 }
 html [data-ui='calendar-day'][data-today] > :is(span, div):first-of-type,
 html [data-ui='calendar-day'][data-today] time {
-  color: var(--werk-signal);
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
   font-weight: 700;
+}
+/* Days of the neighbouring months: quieter, still readable. */
+html [data-ui='calendar-day'].opacity-30 {
+  opacity: 0.72;
 }
 html [data-ui='calendar-day'] time,
 html [data-ui='calendar-day'] > :is(span, div):first-of-type {
@@ -398,11 +403,13 @@ html [data-ui='search-input'] {
   border: 1px solid var(--border);
   font-family: var(--werk-font-body);
   font-size: 1.1rem;
-  padding-inline: 1.25rem;
+  padding-inline-end: 1.25rem;
 }
 html [data-ui='search-input']:focus-within,
 html [data-ui='search-input']:focus {
   border-color: var(--foreground);
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
 }
 html [data-ui='search-voice'],
 html [data-ui='search-link'] {

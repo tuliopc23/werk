@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -322,9 +323,18 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
         </div>
       )}
       {searching && !loading && !found && (
-        <p className="text-[--muted]">
-          <Trans>Nothing found for “{query}”.</Trans>
-        </p>
+        <div data-ui="empty-state">
+          <WerkMark />
+          <p className="text-[--muted]">
+            <Trans>Nothing found for “{query}”.</Trans>
+          </p>
+        </div>
+      )}
+      {!searching && (
+        // Before anything is typed, the page rests on the mark rather than a blank ground.
+        <div data-ui="empty-state" data-idle aria-hidden>
+          <WerkMark className="size-28" />
+        </div>
       )}
     </PageBody>
   );

@@ -2701,6 +2701,7 @@ msgid "Live TV"
 msgstr "Live TV"
 
 #: src/features/party/in-party.tsx
+#: src/lib/i18n.ts
 msgid "Loading"
 msgstr "Loading"
 

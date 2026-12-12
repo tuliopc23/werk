@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -406,9 +407,12 @@ function SearchResults({
         ))}
       </div>
       {none && (
-        <p data-ui="settings-no-results" className="text-[--muted]">
-          <Trans>No setting matches.</Trans>
-        </p>
+        <div data-ui="empty-state">
+          <WerkMark className="size-12" />
+          <p data-ui="settings-no-results" className="text-[--muted]">
+            <Trans>No setting matches.</Trans>
+          </p>
+        </div>
       )}
     </>
   );

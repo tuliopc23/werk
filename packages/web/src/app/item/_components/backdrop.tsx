@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
 import { cn } from '@aiostreams/ui/core/styling';
 import { BackdropFrame } from '@/components/media/hero';
@@ -134,6 +135,10 @@ export function Backdrop({
           {!wash && image}
           {moving}
         </BackdropFrame>
+      )}
+      {bare && (
+        // No art at all: the page rests on a faded mark, not an empty ground.
+        <WerkMark className="absolute end-[10%] top-1/2 size-[min(36vh,20rem)] -translate-y-1/2 text-[--muted] opacity-25" />
       )}
       <div
         data-ui="item-backdrop-shade"

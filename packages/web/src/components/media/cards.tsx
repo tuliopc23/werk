@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BiCheck, BiPlay } from 'react-icons/bi';
@@ -156,7 +157,8 @@ export function Artwork({
           className
         )}
       >
-        <span className="line-clamp-3">{alt}</span>
+        <WerkMark className="absolute end-3 top-3 size-7 text-[--muted] opacity-60" />
+        <span className="relative line-clamp-3">{alt}</span>
       </div>
     );
   }

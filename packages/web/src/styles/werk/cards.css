@@ -5,11 +5,11 @@ html [data-ui='media-row-item']:has([data-ui='poster-card']) {
   flex-basis: clamp(10rem, 13vw, 15.5rem);
 }
 html [data-ui='media-row-item']:has([data-ui='wide-card']) {
-  flex-basis: clamp(18rem, 24vw, 29rem);
+  flex-basis: clamp(min(18rem, 82vw), 24vw, 29rem);
 }
 @media (min-width: 1536px) {
   html [data-ui='media-row-item']:has([data-ui='poster-card']) {
-    flex-basis: clamp(14rem, 12vw, 17rem);
+    flex-basis: clamp(12.5rem, 12vw, 17rem);
   }
 }
 
@@ -77,5 +77,5 @@ html [data-ui='wide-card-meta'] {
 /* Progress under a card: a slim orange line in a hairline track. */
 html [data-ui='progress-bar'] {
   border-radius: 9999px;
-  background-color: rgba(243, 242, 238, 0.2);
+  background-color: var(--subtle-highlight);
 }

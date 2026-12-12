@@ -134,6 +134,7 @@ const uiWords = (): typeof uiText => ({
   cancel: t`Cancel`,
   oops: t`Oops!`,
   retry: t`Retry`,
+  loading: t`Loading`,
   dialog: t`Dialog`,
   drawer: t`Drawer`,
   openMenu: t`Open main menu`,
