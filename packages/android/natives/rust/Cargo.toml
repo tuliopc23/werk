@@ -1,5 +1,5 @@
 [package]
-name = "aiostreams-native-android"
+name = "werk-native-android"
 description = "The Android app's native library: every Rust feature behind JNI"
 version = "0.1.0"
 edition = "2024"
@@ -7,7 +7,7 @@ license = "AGPL-3.0-only"
 publish = false
 
 [lib]
-name = "aiostreams_native"
+name = "werk_native"
 crate-type = ["cdylib"]
 
 [dependencies]

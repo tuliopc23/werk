@@ -3,7 +3,7 @@ import { to } from './paths';
 import { plainId, type RemoteCommand } from './remote/commands';
 
 /**
- * What an `aiostreams://` link opens. A value in a link is encoded once where
+ * What an `werk://` link opens. A value in a link is encoded once where
  * the link is made and decoded once here, so a `+` in it stays a `+`.
  */
 export type AppLink =
@@ -15,10 +15,10 @@ export type AppLink =
   /** Item ids belong to one server, which `server` names. */
   | { kind: 'remote'; command: RemoteCommand; server?: string };
 
-const LINK = /^aiostreams:\/\/([^/?#]+)(\/[^?#]*)?(?:\?([^#]*))?/i;
+const LINK = /^werk:\/\/([^/?#]+)(\/[^?#]*)?(?:\?([^#]*))?/i;
 
 export const playLink = (server: string, itemId: string, startMs: number) =>
-  `aiostreams://play/${itemId}?server=${encodeURIComponent(server)}${startMs > 0 ? `&start=${startMs}` : ''}`;
+  `werk://play/${itemId}?server=${encodeURIComponent(server)}${startMs > 0 ? `&start=${startMs}` : ''}`;
 
 function decode(value: string): string | null {
   try {

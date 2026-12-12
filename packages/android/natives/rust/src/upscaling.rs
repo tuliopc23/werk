@@ -10,7 +10,7 @@ fn text(env: JNIEnv, value: &str) -> jstring {
 
 /// Backs `Upscaling.network`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Upscaling_network(
+pub extern "system" fn Java_club_werk_app_natives_Upscaling_network(
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -19,7 +19,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Upscaling_netw
 
 /// Backs `Upscaling.mpvShader`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Upscaling_mpvShader(
+pub extern "system" fn Java_club_werk_app_natives_Upscaling_mpvShader(
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -28,7 +28,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Upscaling_mpvS
 
 /// Backs `Upscaling.minScale`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Upscaling_minScale(
+pub extern "system" fn Java_club_werk_app_natives_Upscaling_minScale(
     _env: JNIEnv,
     _class: JClass,
 ) -> jfloat {

@@ -47,7 +47,7 @@
 			<string>club.werk.desktop</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>aiostreams</string>
+				<string>werk</string>
 			</array>
 		</dict>
 	</array>

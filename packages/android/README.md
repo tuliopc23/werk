@@ -1,8 +1,8 @@
-# AIOStreams for Android
+# Werk for Android
 
-The AIOStreams app (`packages/web`) in a WebView over native video. The page draws every screen,
+The Werk app (`packages/web`) in a WebView over native video. The page draws every screen,
 including the player's controls; the app plays through libmpv beneath it and speaks the desktop
-app's bridge as `window.aiostreamsApp`, so `src/lib/hosts/shell` in the web app drives both.
+app's bridge as `window.werkApp`, so `src/lib/hosts/shell` in the web app drives both.
 
 ## Building
 
@@ -23,7 +23,7 @@ adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ```
 
 Each build is an APK per processor (`arm64-v8a`, `armeabi-v7a`, `x86_64`). Debug builds install as
-`io.github.viren070.aiostreams.debug`, named "AIOStreams Debug", beside a released copy.
+`club.werk.app.debug`, named "Werk Debug", beside a released copy.
 
 libmpv comes from `libs.pin`: a release of [AIOStreams/libs](https://github.com/AIOStreams/libs),
 which pins every source it builds, and the AAR's SHA-256. The `mpv` module downloads it and refuses one
@@ -47,7 +47,7 @@ The release builds are signed with a key the repository keeps as secrets:
 | `ANDROID_KEY_PASSWORD`      | The key's password           |
 
 ```sh
-keytool -genkeypair -keystore release.keystore -alias aiostreams -keyalg RSA -keysize 4096 -validity 36500
+keytool -genkeypair -keystore release.keystore -alias werk -keyalg RSA -keysize 4096 -validity 36500
 base64 -w0 release.keystore   # the value of ANDROID_KEYSTORE_BASE64
 ```
 
@@ -58,7 +58,7 @@ Keep a copy of the keystore: installed copies only update to builds signed with 
 | Module        | What it holds                                                                |
 | ------------- | ---------------------------------------------------------------------------- |
 | `app`         | The activity: the player's view, WebView, window state                       |
-| `bridge`      | The WebView setup, the bundled page's origin, and `window.aiostreamsApp`     |
+| `bridge`      | The WebView setup, the bundled page's origin, and `window.werkApp`     |
 | `playback`    | The engine interface in mpv's terms, the page's allowlist, the `mpv-*` relay |
 | `libs`        | The libs AAR: libmpv, FFmpeg, libass and libdovi, from `libs.pin`            |
 | `mpv`         | The mpv engine                                                               |
@@ -70,8 +70,8 @@ Keep a copy of the keystore: installed copies only update to builds signed with 
 ## Debugging
 
 - The page: `edge://inspect` or `chrome://inspect` lists debug builds' WebViews.
-- A dev server instead of the bundled page: set `aiostreams.webUrl` in `gradle.properties` (or pass
-  `-Paiostreams.webUrl=...`) and run `adb reverse` for its port.
+- A dev server instead of the bundled page: set `werk.webUrl` in `gradle.properties` (or pass
+  `-Pwerk.webUrl=...`) and run `adb reverse` for its port.
 - mpv's log goes to Logcat under the `mpv` tag.
-- A release build to inspect: `-Paiostreams.inspectable=true`; one that updates from a local feed:
-  `-Paiostreams.updateFeed=http://localhost:<port>`, serving `android/update.json` and its APKs.
+- A release build to inspect: `-Pwerk.inspectable=true`; one that updates from a local feed:
+  `-Pwerk.updateFeed=http://localhost:<port>`, serving `android/update.json` and its APKs.

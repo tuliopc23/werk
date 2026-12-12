@@ -61,7 +61,7 @@
     <script>
       // Players drawn beneath the page show through it, which the apps' web
       // views only render for a page transparent from the start.
-      if (window.jmpInfo || window.aiostreamsApp || window.tizen) {
+      if (window.jmpInfo || window.werkApp || window.tizen) {
         document.documentElement.classList.add('see-through');
         document.querySelector('meta[name="color-scheme"]').remove();
       }
@@ -228,7 +228,6 @@
   </head>
   <body>
     <% if (splash) { %>
-    <!-- Matches the Android app's res/drawable/splash_logo.xml. -->
     <div id="splash" aria-hidden="true">
       <div class="splash-logo">
         <svg viewBox="0 0 668 246" aria-hidden="true">
@@ -319,7 +318,7 @@
     <script>
       (function () {
         // The Android app covers the page until this shows.
-        var app = window.aiostreamsApp;
+        var app = window.werkApp;
         if (app && app.platform === 'android')
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {

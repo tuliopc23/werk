@@ -6,7 +6,7 @@ use serde_json::json;
 
 /// Backs `SubtitleTimeline.read`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_SubtitleTimeline_read(
+pub extern "system" fn Java_club_werk_app_natives_SubtitleTimeline_read(
     mut env: JNIEnv,
     _class: JClass,
     url: JString,

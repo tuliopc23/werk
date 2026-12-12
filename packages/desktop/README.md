@@ -21,7 +21,7 @@ works, and AIOStreams servers get the extras. Switching servers happens in the p
 
 - **The page** is the web app's standalone build: React, the same code a server hosts at `/web`. The
   app serves its files itself through a custom scheme (`http://aiostreams.localhost/` on Windows,
-  `aiostreams://localhost/` elsewhere), so the page has an origin of its own and keeps sign-ins and
+  `werk://localhost/` elsewhere), so the page has an origin of its own and keeps sign-ins and
   settings like any site. It draws everything except the video, including the window's title bar and
   buttons (macOS keeps its own), and the player UI is the same one a browser tab gets.
 - **Rust** runs the rest: one process that opens the window, starts mpv, serves the page and carries
@@ -163,13 +163,13 @@ macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides t
 
 ### Links
 
-`aiostreams://` links open the app, or hand the link to the copy already running:
+`werk://` links open the app, or hand the link to the copy already running:
 
 | Link                                | Opens                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `aiostreams://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
-| `aiostreams://search?q=<term>`      | Search                                                                                                    |
-| `aiostreams://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
+| `werk://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
+| `werk://search?q=<term>`      | Search                                                                                                    |
+| `werk://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
 
 Encode each value once, with `encodeURIComponent`. The Windows installer registers the scheme (a
 portable copy does not), the macOS bundle through its `Info.plist`, and the .deb and the Flatpak
@@ -260,7 +260,7 @@ target; to look at one locally:
 
 ## Bridge
 
-The page sees `window.aiostreamsApp` (`protocol`, `version`, `platform`, `send`, `subscribe`) on
+The page sees `window.werkApp` (`protocol`, `version`, `platform`, `send`, `subscribe`) on
 the app's own origin only. Messages from any other origin are dropped, navigation away from it opens
 the default browser, and every mpv command, property and `loadfile` option is checked against an
 allowlist in `core/src/bridge.rs`: pages can play http(s) URLs, not local files or scripts. A page

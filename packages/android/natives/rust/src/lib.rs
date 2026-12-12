@@ -1,4 +1,4 @@
-//! Exports for `io.github.viren070.aiostreams.natives`: one Kotlin object per feature, one module here.
+//! Exports for `club.werk.app.natives`: one Kotlin object per feature, one module here.
 
 mod engine_host;
 pub mod http;

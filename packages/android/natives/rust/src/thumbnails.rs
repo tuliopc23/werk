@@ -8,7 +8,7 @@ use jni::sys::jlong;
 
 /// Backs `Thumbnails.open`: the handle is a boxed [`Thumbnails`], which reports to `listener`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_open(
+pub extern "system" fn Java_club_werk_app_natives_Thumbnails_open(
     mut env: JNIEnv,
     _class: JClass,
     url: JString,
@@ -72,7 +72,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_ope
 
 /// Backs `Thumbnails.want`; a negative `showing_ms` is none.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_want(
+pub extern "system" fn Java_club_werk_app_natives_Thumbnails_want(
     _env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -86,7 +86,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_wan
 
 /// Backs `Thumbnails.prepare`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_prepare(
+pub extern "system" fn Java_club_werk_app_natives_Thumbnails_prepare(
     _env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -98,7 +98,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_pre
 
 /// Backs `Thumbnails.close`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_Thumbnails_close(
+pub extern "system" fn Java_club_werk_app_natives_Thumbnails_close(
     _env: JNIEnv,
     _class: JClass,
     handle: jlong,

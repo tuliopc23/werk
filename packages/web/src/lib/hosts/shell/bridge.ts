@@ -249,12 +249,12 @@ interface ShellBridge {
 
 declare global {
   interface Window {
-    aiostreamsApp?: ShellBridge;
+    werkApp?: ShellBridge;
   }
 }
 
 export function appBridge(): ShellBridge | undefined {
-  return window.aiostreamsApp;
+  return window.werkApp;
 }
 
 /** A line for the app's log, which its problem reports show; the console's in a browser. */

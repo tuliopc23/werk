@@ -1,7 +1,7 @@
 plugins {
-    id("aiostreams.android.library")
+    id("werk.android.library")
 }
 
 android {
-    namespace = "io.github.viren070.aiostreams.logs"
+    namespace = "club.werk.app.logs"
 }

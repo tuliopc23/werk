@@ -1,9 +1,9 @@
 plugins {
-    id("aiostreams.android.library")
+    id("werk.android.library")
 }
 
 android {
-    namespace = "io.github.viren070.aiostreams.playback"
+    namespace = "club.werk.app.playback"
 }
 
 dependencies {

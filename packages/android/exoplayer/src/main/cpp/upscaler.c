@@ -140,7 +140,7 @@ static void run(Upscaler *upscaler, int program, GLuint texture0, GLuint texture
 }
 
 JNIEXPORT jlong JNICALL
-Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_create(
+Java_club_werk_app_exoplayer_video_UpscalerNative_create(
     JNIEnv *env, jclass clazz, jstring vertex_text, jobjectArray fragments, jboolean steepen) {
     Upscaler *upscaler = calloc(1, sizeof *upscaler);
     if (!upscaler) return 0;
@@ -183,7 +183,7 @@ Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_create(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_size(
+Java_club_werk_app_exoplayer_video_UpscalerNative_size(
     JNIEnv *env, jclass clazz, jlong handle, jint width, jint height) {
     Upscaler *upscaler = (Upscaler *)(intptr_t)handle;
     int tiles_w = (width + TILE - 1) / TILE, tiles_h = (height + TILE - 1) / TILE;
@@ -213,7 +213,7 @@ Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_size(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_draw(
+Java_club_werk_app_exoplayer_video_UpscalerNative_draw(
     JNIEnv *env, jclass clazz, jlong handle, jint external, jfloatArray matrix_array,
     jint width, jint height, jboolean network) {
     Upscaler *upscaler = (Upscaler *)(intptr_t)handle;
@@ -301,7 +301,7 @@ Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_draw(
 }
 
 JNIEXPORT void JNICALL
-Java_io_github_viren070_aiostreams_exoplayer_video_UpscalerNative_release(
+Java_club_werk_app_exoplayer_video_UpscalerNative_release(
     JNIEnv *env, jclass clazz, jlong handle) {
     free_upscaler((Upscaler *)(intptr_t)handle);
 }

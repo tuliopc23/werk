@@ -52,7 +52,7 @@ export const inviteLink = ({ relay, code }: Invite) =>
   `${relay}/party/join#${code}`;
 
 export const appInviteLink = ({ relay, code }: Invite) =>
-  `aiostreams://party?relay=${encodeURIComponent(relay)}&code=${code}`;
+  `werk://party?relay=${encodeURIComponent(relay)}&code=${code}`;
 
 /** An invite link, the app's own link, or a bare code for the relay given. */
 export function parseInvite(
@@ -61,7 +61,7 @@ export function parseInvite(
 ): Invite | null {
   const trimmed = text.trim();
   // Windows opens the app with `party/?`.
-  const app = /^aiostreams:\/\/party\/?\?(.*)$/i.exec(trimmed);
+  const app = /^werk:\/\/party\/?\?(.*)$/i.exec(trimmed);
   if (app) {
     const params = new URLSearchParams(app[1]);
     const from = relayBase(params.get('relay') ?? '');

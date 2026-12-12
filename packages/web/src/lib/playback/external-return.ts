@@ -27,7 +27,7 @@ export function externalReturnUrl(
   const path = itemPath(item);
   const marks = new URLSearchParams({ played: item.Id!, source: source.Id! });
   const marked = `${path}${path.includes('?') ? '&' : '?'}${marks}`;
-  if (app) return `aiostreams://return${marked}`;
+  if (app) return `werk://return${marked}`;
   const { origin, pathname } = window.location;
   return `${origin}${pathname}#${marked}`;
 }
