@@ -200,7 +200,7 @@ html[data-werk-theme='light'] [data-ui='top-tabs'] > div[aria-hidden] {
 
 /* The floating mobile bar sits on the page with no strip behind it. */
 html html[data-werk-theme] [data-ui='mobile-nav'] {
-  border-color: transparent;
+  border-color: transparent !important;
   background: none;
   box-shadow: none;
 }
