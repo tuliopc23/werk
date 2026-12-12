@@ -1,10 +1,12 @@
-// Rewrites the built CSS for Chromium 68/69 TVs (webOS 5, Tizen 5.5). A TV is a
-// fixed 1920x1080 screen, so viewport maths resolves to the same pixels here.
+// Rewrites the built CSS for Chromium 68/69 TVs (webOS 5, Tizen 5.5). A TV app's
+// screen is 1920x1080 on Tizen and 1280x720 on webOS, so viewport maths resolves
+// to pixels for the first, with a media query for the second.
 const selectorParser = require('postcss-selector-parser');
 
-const W = 1920;
-const H = 1080;
-const UNITS = { px: 1, rem: 16, vw: W / 100, vh: H / 100, dvh: H / 100, svh: H / 100, lvh: H / 100, dvw: W / 100 };
+const units = (w, h) => ({ px: 1, rem: 16, vw: w / 100, vh: h / 100, dvh: h / 100, svh: h / 100, lvh: h / 100, dvw: w / 100 });
+const FULL = units(1920, 1080);
+const SMALL = units(1280, 720);
+let UNITS = FULL;
 
 // A number in px for plain arithmetic over known units, or null.
 function evaluate(expr) {
@@ -256,18 +258,35 @@ module.exports = () => ({
       if (!(rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))) rules.push(rule);
     });
     rules.forEach(lowerLogical);
+    const smaller = new Map();
     root.walkDecls((decl) => {
       // Opacity clamps to 0..1 by itself.
       const fade = decl.prop === 'opacity' && /^clamp\(\s*0\s*,(.*),\s*1\s*\)$/.exec(decl.value);
       if (fade) decl.value = `calc(${fade[1]})`;
       if (decl.value.includes('env(')) decl.value = dropEnv(decl.value);
-      if (/(clamp|min|max)\(/.test(decl.value)) decl.value = resolveMaths(decl.value);
+      if (/(clamp|min|max)\(/.test(decl.value)) {
+        const source = decl.value;
+        decl.value = resolveMaths(source);
+        UNITS = SMALL;
+        const small = resolveMaths(source);
+        UNITS = FULL;
+        const rule = decl.parent;
+        if (small !== decl.value && rule.type === 'rule' && !/keyframes$/.test(rule.parent.name || '')) {
+          if (!smaller.has(rule)) smaller.set(rule, []);
+          smaller.get(rule).push({ prop: decl.prop, value: small, important: decl.important });
+        }
+      }
       decl.value = decl.value.replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh').replace(/(\d)dvw\b/g, '$1vw');
       if (decl.prop === 'aspect-ratio') {
         const [w, h = '1'] = decl.value.split('/').map((v) => v.trim());
         const ratio = parseFloat(w) / parseFloat(h);
         if (ratio) decl.cloneBefore({ prop: '--werk-ar', value: String(ratio) });
       }
+    });
+    smaller.forEach((decls, rule) => {
+      const clone = rule.clone({ nodes: [] });
+      decls.forEach((d) => clone.append(d));
+      rule.after(postcss.atRule({ name: 'media', params: '(max-width: 1280px)', nodes: [clone] }));
     });
     if (!root.first) return;
     // Not inherited: every element starts from nothing.
