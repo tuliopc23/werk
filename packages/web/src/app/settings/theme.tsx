@@ -66,6 +66,57 @@ function applyWerkTheme(choice: WerkTheme) {
   root.style.backgroundColor = light ? '#f2f0ea' : '#141413';
 }
 
+function StartSound() {
+  const [on, setOn] = React.useState(() => {
+    try {
+      return localStorage.getItem('werk-sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const set = (value: boolean) => {
+    setOn(value);
+    try {
+      localStorage.setItem('werk-sound', value ? 'on' : 'off');
+    } catch {
+      // Not saved; it still applies to this visit.
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">
+        <Trans>Start sound</Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>
+          Werk's signature sound with the logo at start, and once when a long
+          wait begins in the player. Some browsers play it only after your first
+          tap.
+        </Trans>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {([true, false] as const).map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            data-ui="theme-preset"
+            aria-pressed={on === value}
+            onClick={() => set(value)}
+            className={cn(
+              'rounded-full border px-4 py-1.5 text-sm transition-colors',
+              on === value
+                ? 'border-[--brand] ring-1 ring-[--brand]'
+                : 'border-white/10 hover:bg-white/5'
+            )}
+          >
+            {value ? t`On` : t`Off`}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AppearanceChoice() {
   const [choice, setChoice] = React.useState<WerkTheme>(() => {
     try {
@@ -87,8 +138,8 @@ function AppearanceChoice() {
       </p>
       <p className="text-sm text-[--muted]">
         <Trans>
-          Werk Light is warm paper with ink text. Werk Dark is carbon with
-          light text. Both keep the orange accent.
+          Werk Light is warm paper with ink text. Werk Dark is carbon with light
+          text. Both keep the orange accent.
         </Trans>
       </p>
       <div className="flex flex-wrap gap-2">
@@ -179,6 +230,7 @@ export function ThemeSection() {
     <>
       <SettingsCard name="colours" title={t`Colours`} holds="profile">
         <AppearanceChoice />
+        <StartSound />
         <div className="space-y-2">
           <p className="text-sm font-semibold">
             <Trans>Presets</Trans>

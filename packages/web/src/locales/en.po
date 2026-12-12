@@ -3322,6 +3322,7 @@ msgstr "Ocean"
 #: src/app/settings/audio.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -3347,6 +3348,10 @@ msgstr "OK"
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "Older ones wait for the server instead. Without a connection, everything saved is shown."
+
+#: src/app/settings/theme.tsx
+msgid "On"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -5107,6 +5112,10 @@ msgstr "Start a party"
 msgid "Start on"
 msgstr "Start on"
 
+#: src/app/settings/theme.tsx
+msgid "Start sound"
+msgstr ""
+
 #: src/app/settings/starting.tsx
 #, fuzzy
 msgid "Start the next after"
@@ -6473,6 +6482,10 @@ msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Werk Light is warm paper with ink text. Werk Dark is carbon with light text. Both keep the orange accent."
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Werk's signature sound with the logo at start, and once when a long wait begins in the player. Some browsers play it only after your first tap."
 msgstr ""
 
 #: src/components/send-report.tsx

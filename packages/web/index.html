@@ -293,7 +293,27 @@
         // A slow file or a blocked player must not hold the logo back.
         setTimeout(go, 700);
         var p = chime.play();
-        if (p && p.catch) p.catch(go);
+        if (p && p.catch)
+          p.catch(function () {
+            go();
+            // Safari and others refuse sound before a tap: the signature plays on the first one.
+            var armed = true;
+            var fire = function () {
+              if (!armed) return;
+              armed = false;
+              ['pointerdown', 'keydown', 'touchend'].forEach(function (n) {
+                removeEventListener(n, fire, true);
+              });
+              try {
+                var s = new Audio('./werk-stinger.mp3');
+                s.volume = 0.7;
+                s.play().catch(function () {});
+              } catch (e) {}
+            };
+            ['pointerdown', 'keydown', 'touchend'].forEach(function (n) {
+              addEventListener(n, fire, true);
+            });
+          });
       })();
     </script>
     <script>

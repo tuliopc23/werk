@@ -79,3 +79,47 @@ html [data-ui='progress-bar'] {
   border-radius: 9999px;
   background-color: var(--subtle-highlight);
 }
+
+/* ---------- Small screens and touch: lighter to scroll, easier to hit ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+html :is(button, [role='button'], a, [data-ui='poster-card'], [data-ui='wide-card']) {
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  html [data-ui='media-row-title'] {
+    font-size: 1.35rem;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+@media (hover: none), (max-width: 640px) {
+  /* A hairline instead of a large soft shadow on every card: far cheaper to paint while scrolling. */
+  html [data-ui='poster-card-image'],
+  html [data-ui='wide-card-image'] {
+    box-shadow: 0 0 0 1px var(--border);
+    transition: none;
+  }
+  html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
+  html [data-ui='wide-card']:hover [data-ui='wide-card-image'] {
+    transform: none;
+  }
+  /* Rows glide and settle on a card, and never drag the page sideways with them. */
+  html [data-ui='media-row'] [class*='overflow-x-auto'] {
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html [data-ui='media-row-item'] {
+    scroll-snap-align: start;
+  }
+  /* The floating bars are composited once, with a lighter blur. */
+  html [data-ui='top-tabs-pages'],
+  html [data-ui='top-tabs-end'],
+  html [data-ui='mobile-nav'] > * {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transform: translateZ(0);
+  }
+}

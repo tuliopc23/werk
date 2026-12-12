@@ -197,3 +197,10 @@ html[data-werk-theme='light'] .UI-VerticalMenu__item[data-current='true'] {
 html[data-werk-theme='light'] [data-ui='top-tabs'] > div[aria-hidden] {
   opacity: 0.9;
 }
+
+/* The floating mobile bar sits on the page with no strip behind it. */
+html html[data-werk-theme] [data-ui='mobile-nav'] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
