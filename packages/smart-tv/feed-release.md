@@ -1,4 +1,4 @@
-The latest AIOStreams TV apps. See the [smart TV guide](https://aiostreams.org/apps/smart-tv) for how to install them.
+The latest Werk TV apps. See the [smart TV guide](https://github.com/tuliopc23/werk/tree/werk/packages/smart-tv) for how to install them.
 
 ### LG (webOS)
 

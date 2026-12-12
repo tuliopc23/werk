@@ -15,6 +15,9 @@ import { zipSync } from 'fflate';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const platform = process.argv[2];
+// `--legacy` packages the build for 2020 TVs (webOS 5, Tizen 5.5).
+const legacy = process.argv.includes('--legacy');
+const web = legacy ? '../web/dist-legacy' : '../web/dist-standalone';
 const { version } = JSON.parse(
   readFileSync(join(root, 'package.json'), 'utf8')
 );
@@ -33,7 +36,7 @@ function run(command, args, options = {}) {
 function stageApp(manifest, withVersion, scripts = []) {
   const stage = join(out, platform);
   rmSync(stage, { recursive: true, force: true });
-  cpSync(join(root, '../web/dist-standalone'), stage, {
+  cpSync(join(root, web), stage, {
     recursive: true,
   });
   cpSync(join(root, platform), stage, { recursive: true });
@@ -79,12 +82,14 @@ if (platform === 'webos') {
   const cli = dirname(
     createRequire(import.meta.url).resolve('@webos-tools/cli/package.json')
   );
+  // A legacy package is kept apart, as both carry the same app ID and version.
+  const outdir = legacy ? join(out, 'legacy') : out;
   run(process.execPath, [
     join(cli, 'bin/ares-package.js'),
     stage,
     join(root, 'webos-service'),
     '--outdir',
-    out,
+    outdir,
     '--no-minify',
   ]);
 } else if (platform === 'tizen') {
@@ -95,7 +100,7 @@ if (platform === 'webos') {
   );
   const profile = process.env.TIZEN_PROFILE;
   if (profile) sign(stage, profile);
-  else writeUnsigned(stage, join(out, 'Werk.wgt'));
+  else writeUnsigned(stage, join(out, legacy ? 'Werk-legacy.wgt' : 'Werk.wgt'));
 } else {
   console.error('Usage: node scripts/build.mjs <webos|tizen>');
   process.exit(1);
