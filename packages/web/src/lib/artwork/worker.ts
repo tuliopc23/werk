@@ -215,7 +215,7 @@ async function shrink({
       bytes: copied.blob.size,
     };
   const kept = look ? await readImage(url).catch(() => null) : null;
-  const data = kept ? await kept.blob.arrayBuffer() : await load(url, accept);
+  const data = kept ? await new Response(kept.blob).arrayBuffer() : await load(url, accept);
   if (!(data instanceof ArrayBuffer)) return { id, ...data };
   const head = sniff(new Uint8Array(data, 0, Math.min(data.byteLength, 65536)));
   if (!head) throw new Error('unknown image type');
@@ -282,7 +282,7 @@ async function makeWashOf({
   const kept = look ? await readImage(url).catch(() => null) : null;
   // Behind the artwork on screen, which the same connections fetch.
   const data = kept
-    ? await kept.blob.arrayBuffer()
+    ? await new Response(kept.blob).arrayBuffer()
     : await load(url, accept, 'low');
   if (!(data instanceof ArrayBuffer)) return data;
   const head = sniff(new Uint8Array(data, 0, Math.min(data.byteLength, 65536)));

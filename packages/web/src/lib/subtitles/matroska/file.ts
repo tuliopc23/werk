@@ -121,7 +121,7 @@ const TEXT_CODECS = [
 
 async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
   if (typeof DecompressionStream === 'undefined')
-    throw new Error('This TV cannot unpack compressed subtitles');
+    return (await import('fflate')).unzlibSync(bytes);
   const stream = new Blob([bytes as BlobPart])
     .stream()
     .pipeThrough(new DecompressionStream('deflate'));

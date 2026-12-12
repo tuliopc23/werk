@@ -143,12 +143,15 @@ function usageStats(standalone: boolean) {
  * instead of the copy each server hosts at `/web`.
  */
 export default defineConfig(async ({ envMode }) => {
-  const standalone = envMode === 'standalone';
+  // `--env-mode legacy` is the standalone app for 2020 TVs (webOS 5, Tizen 5.5).
+  const legacy = envMode === 'legacy';
+  const standalone = envMode === 'standalone' || legacy;
   const engine = webGpuPlayer();
   const define = {
     // Read by @aiostreams/ui components.
     'process.env.NEXT_PUBLIC_PLATFORM': JSON.stringify(''),
     __STANDALONE__: JSON.stringify(standalone),
+    __LEGACY_TV__: JSON.stringify(legacy),
     __APP_COMMIT__: JSON.stringify(buildCommit()),
     __UNFINISHED_LOCALES__: JSON.stringify(await unfinishedLocales()),
     __LICENSES_FILE__: JSON.stringify(LICENSES_FILE),
@@ -192,14 +195,29 @@ export default defineConfig(async ({ envMode }) => {
   if (standalone) {
     return {
       plugins: [pluginReact(), pluginLicenses([engine.root])],
-      source,
-      tools,
+      // core-js must not be polyfilled with itself.
+      source: legacy ? { ...source, exclude: [/[\\/]core-js[\\/]/] } : source,
+      tools: legacy
+        ? {
+            ...tools,
+            postcss: (_config, { addPlugins }) => {
+              addPlugins(createRequire(import.meta.url)('./compat/postcss-tv.cjs'));
+            },
+          }
+        : tools,
       html: {
         template: './index.html',
         templateParameters: { root: './', icons: pageIcons, splash: true },
+        ...(legacy && {
+          tags: [{ tag: 'script', attrs: { src: './compat.js' }, head: true, append: false, publicPath: false }],
+        }),
       },
       output: {
-        distPath: { root: 'dist-standalone' },
+        distPath: { root: legacy ? 'dist-legacy' : 'dist-standalone' },
+        ...(legacy && {
+          overrideBrowserslist: ['chrome >= 68'],
+          polyfill: 'usage' as const,
+        }),
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',
         copy: [
@@ -208,6 +226,7 @@ export default defineConfig(async ({ envMode }) => {
           STINGER,
           ...(pageIcons ? WEB_APP_FILES : []),
           engine.copy,
+          ...(legacy ? [{ from: './compat/compat.js', to: 'compat.js' }] : []),
         ],
       },
       server: { port: devServerPort + 1 },
