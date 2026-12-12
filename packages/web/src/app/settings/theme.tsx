@@ -38,7 +38,7 @@ const CSS_DOCS_URL = `${DOCS_URL}/reference/web-app-css`;
 /** The presets' names, which the shared palette keeps in English. */
 const presetName = (name: string) =>
   ({
-    Default: t`Default`,
+    Default: t`Werk`,
     Midnight: t`Midnight`,
     'Deep purple': t`Deep purple`,
     Desert: t`Desert`,
@@ -76,14 +76,20 @@ function AppearanceChoice() {
     }
   });
   const options: [WerkTheme, string][] = [
-    ['system', t`System`],
-    ['light', t`Light`],
-    ['dark', t`Dark`],
+    ['system', t`Match my device`],
+    ['light', t`Werk Light`],
+    ['dark', t`Werk Dark`],
   ];
   return (
     <div className="space-y-2">
       <p className="text-sm font-semibold">
-        <Trans>Appearance</Trans>
+        <Trans>Theme</Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>
+          Werk Light is warm paper with ink text. Werk Dark is carbon with
+          light text. Both keep the orange accent.
+        </Trans>
       </p>
       <div className="flex flex-wrap gap-2">
         {options.map(([value, label]) => (

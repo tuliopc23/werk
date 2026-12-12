@@ -535,7 +535,7 @@ export const settings = {
     /** Where a mouse-driven screen wide enough for the sidebar keeps the navigation. */
     desktopNavigation: device<DesktopNavigation>(
       'aiostreams-web-interface-desktop-navigation',
-      'sidebar',
+      'top',
       DESKTOP_NAVIGATIONS
     ),
     /**
@@ -551,7 +551,7 @@ export const settings = {
     /** `auto` names pages under each icon on a touch screen, and on a TV while the rail has focus. */
     railNames: device<RailNames>(
       'aiostreams-web-interface-rail-names',
-      'auto',
+      'never',
       RAIL_NAMES,
       ['aiostreams-web-rail-names']
     ),
@@ -564,7 +564,7 @@ export const settings = {
     ),
     tabNames: device<TabNames>(
       'aiostreams-web-interface-tab-names',
-      'shown',
+      'hidden',
       TAB_NAMES
     ),
   },

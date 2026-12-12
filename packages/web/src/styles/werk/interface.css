@@ -145,3 +145,21 @@ html[data-werk-theme='light'][data-art-wash]:not(.playing) :is(.UI-Popover__root
   --color-gray-900: 244 242 236;
   --color-gray-950: 251 250 247;
 }
+
+/* One rule for the two faces: Söhne names things (titles, row labels, card titles);
+   Montreal carries everything about them (metadata, badges, scores, chips, buttons' small print). */
+html .UI-Badge__root,
+html [data-ui='score'],
+html [data-ui='meta-separator'],
+html [data-ui='item-genre'],
+html [data-ui='item-rating'],
+html [data-ui='item-certification'],
+html [data-ui='theme-preset'],
+html [data-ui='avatar'] {
+  font-family: var(--werk-font-label);
+}
+html code,
+html kbd,
+html pre {
+  font-family: var(--werk-font-numeric);
+}

@@ -3,8 +3,8 @@ import mixPlugin from 'colord/plugins/mix';
 
 extend([mixPlugin]);
 
-export const DEFAULT_BACKGROUND = '#070707';
-export const DEFAULT_ACCENT = '#6152df';
+export const DEFAULT_BACKGROUND = '#141413';
+export const DEFAULT_ACCENT = '#e64415';
 
 export interface ThemePreset {
   name: string;
