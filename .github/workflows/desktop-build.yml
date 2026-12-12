@@ -304,7 +304,7 @@ jobs:
           logs="$HOME/Library/Application Support/AIOStreams Desktop/logs"
           for output in mpv system compatibility; do
             rm -rf "$logs"
-            AIOSTREAMS_VIDEO_OUTPUT=$output stage/AIOStreams.app/Contents/MacOS/aiostreams-desktop &
+            AIOSTREAMS_VIDEO_OUTPUT=$output stage/Werk.app/Contents/MacOS/werk &
             pid=$!
             sleep 20
             kill "$pid" 2>/dev/null || true
@@ -330,7 +330,7 @@ jobs:
           vpk download http --url "$feed" --channel "$CHANNEL" -o releases \
             || echo 'No earlier release to build a delta from'
           vpk pack --packId aiostreams-desktop --packVersion "$VERSION" \
-            --packDir stage/AIOStreams.app --mainExe aiostreams-desktop --packTitle AIOStreams \
+            --packDir stage/Werk.app --mainExe werk --packTitle AIOStreams \
             --packAuthors AIOStreams --channel "$CHANNEL" --runtime osx-${{ matrix.arch }} \
             --outputDir releases
           ls -l releases

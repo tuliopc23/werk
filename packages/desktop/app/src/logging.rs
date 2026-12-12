@@ -8,7 +8,7 @@ use log::{Level, LevelFilter, Log, Metadata, Record};
 
 use crate::platform;
 
-const PREFIX: &str = "aiostreams-desktop-";
+const PREFIX: &str = "werk-";
 /// Days of logs kept, one file for each day the app was started.
 const KEEP: usize = 7;
 

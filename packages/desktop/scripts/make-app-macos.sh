@@ -11,7 +11,7 @@ app="$out/Werk.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
-cp "$desktop/target/release/aiostreams-desktop" "$app/Contents/MacOS/"
+cp "$desktop/target/release/aiostreams-desktop" "$app/Contents/MacOS/werk"
 cp -R "$desktop/../web/dist-standalone" "$app/Contents/Resources/web"
 cp "$desktop/THIRD-PARTY.md" "$app/Contents/Resources/"
 # From `cargo about`, when the caller generated it.
@@ -27,7 +27,7 @@ fi
 cp "$desktop/vendor/macos-$arch/"*.dylib "$app/Contents/Frameworks/"
 cp -R "$desktop/vendor/macos-$arch/licenses" "$app/Contents/Resources/"
 rpaths() { otool -l "$1" | awk '$2 == "LC_RPATH" { getline; getline; print $2 }'; }
-if ! rpaths "$app/Contents/MacOS/aiostreams-desktop" | grep -qxF '@executable_path/../Frameworks'; then
+if ! rpaths "$app/Contents/MacOS/werk" | grep -qxF '@executable_path/../Frameworks'; then
   echo "the app has no run path to its Frameworks" >&2
   exit 1
 fi
