@@ -1,62 +1,66 @@
-/* Werk brand moments beyond the splash: the matrix as a loader, the signal bar as progress. */
-
-/* The logo keeps its clear space and never recolours. */
-[data-ui='brand-logo'] {
-  filter: none;
-  image-rendering: auto;
-}
-
-/* Sign-in: the card becomes a Braun panel: hairline frame, a signal bar on its top edge. */
-[data-ui='auth-card'] {
+/* Brand moments: the sign-in panel, the signal colour on progress. */html [data-ui='auth-card'] {
   position: relative;
-  border-radius: 2px;
-  background-color: #1b1b19;
-  border: 1px solid #3a3937;
-  padding-top: 2.25rem;
-}
-[data-ui='auth-card']::before {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding-top: 2.5rem;
+  overflow: hidden;
+}html [data-ui='auth-card']::before {
   content: '';
   position: absolute;
-  left: -1px;
-  top: -1px;
-  width: 3.5rem;
-  height: 3px;
+  left: 0;
+  top: 0;
+  width: 4.5rem;
+  height: 4px;
   background: #e64415;
-}
-[data-ui='auth-card'] input {
-  border-radius: 2px;
-  background-color: #141413;
-  border: 1px solid #3a3937;
-}
-[data-ui='auth-card'] input:focus {
-  outline: 2px solid #f3f2ee;
-  outline-offset: 2px;
-}
-[data-ui='auth-card'] button[type='submit'] {
-  border-radius: 4px;
-  background-color: #f3f2ee;
-  color: #141413;
+}html [data-ui='auth-card'] h1,
+html [data-ui='auth-card'] h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}html [data-ui='auth-card'] button[type='submit'] {
+  background-color: var(--foreground);
+  color: var(--background);
   font-weight: 600;
-  letter-spacing: 0.01em;
-}
-[data-ui='auth-card'] button[type='submit']:hover {
+}html [data-ui='auth-card'] button[type='submit']:hover {
   background-color: #e64415;
   color: #f3f2ee;
-}
-[data-ui='auth-card'] h1,
-[data-ui='auth-card'] h2 {
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
-}
-
-/* Progress: one orange bar, flush, no rounding. */
-[data-ui='progress-bar'],
-[data-ui='mini-player-progress'] {
-  height: 3px;
-  background-color: #3a3937;
+}html [data-ui='progress-bar-fill'],
+html [data-ui='mini-player-progress-fill'],
+html [data-ui='seek-bar-progress'] {
+  background-color: #e64415;
 }
 
-/* Download ring and spinners use the signal colour. */
-[data-ui='download-ring'] {
+/* Light: the primary action is ink on paper; the start motion follows the theme. */
+html[data-werk-theme='light'] [data-ui='hero-action']:first-child,
+html[data-werk-theme='light'] [data-ui='item-action']:first-child {
+  background-color: #141413;
+  color: #f2f0ea;
+}
+html[data-werk-theme='light'] #splash {
+  background: #f2f0ea;
+}
+html[data-werk-theme='light'] .sp-word {
+  fill: #141413;
+}
+
+/* Row numerals: big, heavy, signal orange, set like the numbers on a Braun dial plate. */
+html [data-ui='home-rows'],
+html [data-ui='collection-rows'] {
+  counter-reset: werk-row;
+}
+html [data-ui='media-row'] {
+  counter-increment: werk-row;
+}
+html [data-ui='media-row-title']::before {
+  content: counter(werk-row);
+  display: inline-block;
+  margin-inline-end: 0.7rem;
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.35em;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
   color: #e64415;
+  transform: translateY(0.06em);
 }

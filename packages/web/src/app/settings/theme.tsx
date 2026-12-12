@@ -49,6 +49,68 @@ const presetName = (name: string) =>
     Ocean: t`Ocean`,
   })[name] ?? name;
 
+type WerkTheme = 'system' | 'light' | 'dark';
+
+/** Werk's light and dark themes: the saved choice, else the system's. */
+function applyWerkTheme(choice: WerkTheme) {
+  try {
+    if (choice === 'system') localStorage.removeItem('werk-theme');
+    else localStorage.setItem('werk-theme', choice);
+  } catch {}
+  const light =
+    choice === 'light' ||
+    (choice === 'system' &&
+      window.matchMedia('(prefers-color-scheme: light)').matches);
+  const root = document.documentElement;
+  root.setAttribute('data-werk-theme', light ? 'light' : 'dark');
+  root.style.backgroundColor = light ? '#f2f0ea' : '#141413';
+}
+
+function AppearanceChoice() {
+  const [choice, setChoice] = React.useState<WerkTheme>(() => {
+    try {
+      const saved = localStorage.getItem('werk-theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+  const options: [WerkTheme, string][] = [
+    ['system', t`System`],
+    ['light', t`Light`],
+    ['dark', t`Dark`],
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">
+        <Trans>Appearance</Trans>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            data-ui="theme-preset"
+            aria-pressed={choice === value}
+            onClick={() => {
+              setChoice(value);
+              applyWerkTheme(value);
+            }}
+            className={cn(
+              'rounded-full border px-4 py-1.5 text-sm transition-colors',
+              choice === value
+                ? 'border-[--brand] ring-1 ring-[--brand]'
+                : 'border-white/10 hover:bg-white/5'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ThemeSection() {
   const [colors, setColors] = useSetting(settings.theme.colors);
   const [css, setCss] = useSetting(settings.theme.customCss);
@@ -110,6 +172,7 @@ export function ThemeSection() {
   return (
     <>
       <SettingsCard name="colours" title={t`Colours`} holds="profile">
+        <AppearanceChoice />
         <div className="space-y-2">
           <p className="text-sm font-semibold">
             <Trans>Presets</Trans>

@@ -1,0 +1,94 @@
+/* Settings: a calm two-column layout. Big section headings, rounded surfaces, readable descriptions. */
+
+html [data-ui='settings-tab-group'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  box-shadow: none;
+}
+html [data-ui='settings-tab'] {
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding-block: 0.55rem;
+}
+html [data-ui='settings-tab'][aria-selected='true'],
+html [data-ui='settings-tab'][data-state='active'] {
+  background-color: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+html [data-ui='settings-tab'][aria-selected='true'] svg,
+html [data-ui='settings-tab'][data-state='active'] svg {
+  color: #e64415;
+}
+html [data-ui='settings-tab-group'] > [class*='uppercase'],
+html [role='tablist'] [class*='uppercase'] {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+html [data-ui='settings-search'] {
+  border-radius: 9999px;
+  background-color: var(--paper);
+}
+
+/* The panel's own heading. */
+html [data-ui='settings-header'] {
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+html [data-ui='section-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+html [data-ui='settings-header-description'] {
+  font-size: 1.05rem;
+  color: var(--muted-highlight);
+}
+
+/* Groups: a bold title, one line of context, a rounded surface of rows. */
+html [data-ui='settings-card'] {
+  margin-top: 2.5rem;
+}
+html [data-ui='settings-card-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+html [data-ui='settings-card-description'] {
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+html [data-ui='settings-card-body'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+html [data-ui='settings-card-item'] {
+  padding: 1.1rem 1.35rem;
+}
+html [data-ui='settings-card-item']:hover {
+  background-color: var(--subtle);
+}
+html [data-ui='settings-card-item'] label,
+html [data-ui='settings-card-item'] [class*='font-medium'] {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html [data-ui='settings-card-item'] p,
+html [data-ui='settings-card-item'] [class*='text-sm'][class*='muted'] {
+  line-height: 1.5;
+}
+html [data-ui='settings-donate'] {
+  border-radius: 9999px;
+}

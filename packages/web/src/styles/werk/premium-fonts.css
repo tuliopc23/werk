@@ -1,0 +1,9 @@
+/* Local, licensed fonts (gitignored: trial files may not be redistributed). */
+@font-face{font-family:'Sohne';font-weight:400;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-400.woff2') format('woff2')}
+@font-face{font-family:'Sohne';font-weight:500;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-500.woff2') format('woff2')}
+@font-face{font-family:'Sohne';font-weight:600;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-600.woff2') format('woff2')}
+@font-face{font-family:'Sohne';font-weight:700;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-700.woff2') format('woff2')}
+@font-face{font-family:'Sohne';font-weight:800;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-800.woff2') format('woff2')}
+@font-face{font-family:'Sohne Breit';font-weight:700;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-breit-700.woff2') format('woff2')}
+@font-face{font-family:'Sohne Breit';font-weight:800;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/sohne-breit-800.woff2') format('woff2')}
+@font-face{font-family:'Diatype Mono';font-weight:400;font-style:normal;font-display:swap;src:url('./styles/werk/fonts-premium/diatype-mono-400.woff2') format('woff2')}

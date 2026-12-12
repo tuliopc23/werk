@@ -1,9 +1,8 @@
+@import './premium-fonts.css';
 @import './tokens.css';
 @import './base.css';
-@import './navigation.css';
-@import './cards-hero.css';
-@import './detail-pages.css';
-@import './player.css';
-@import './tv-lite.css';
-@import './editorial.css';
+@import './typography.css';
 @import './brand.css';
+@import './player.css';
+@import './settings.css';
+@import './tv-lite.css';

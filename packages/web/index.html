@@ -25,6 +25,23 @@
     <% } %>
     <link rel="apple-touch-icon" href="<%= root %>apple-icon.png" />
     <script>
+      // Werk's theme: the saved choice, else the system's.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('werk-theme');
+        } catch (e) {}
+        var light =
+          saved === 'light' ||
+          (saved !== 'dark' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches);
+        var root = document.documentElement;
+        root.setAttribute('data-werk-theme', light ? 'light' : 'dark');
+        if (light) root.style.backgroundColor = '#f2f0ea';
+      })();
+    </script>
+    <script>
       // Players drawn beneath the page show through it, which the apps' web
       // views only render for a page transparent from the start.
       if (window.jmpInfo || window.aiostreamsApp || window.tizen) {
