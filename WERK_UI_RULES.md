@@ -8,10 +8,10 @@ Braun / Rams / Swiss, kept warm and rounded. Bold type, generous space, one sign
 
 ## Type
 
-- **Söhne** for display and text. Titles at weight 800, tracking about -0.05em, line height about 0.92. Body at 400–500.
-- **OT Neue Montreal (semi-squeezed)** for small UI labels: nav, tabs, badges, card subtitles, descriptions, menus.
+- **ABC Monument Grotesk** (Bold 700, Black 800) for display and headings. Titles at 800, tracking about -0.045em, line height about 0.92.
+- **ABC Diatype** (400, 500, 700) for all text and UI: labels, tabs, badges, descriptions, settings.
 - **ABC Diatype Mono** only for player timecodes.
-- Sentence case everywhere. No all-caps captions, no mono metadata.
+- All three cover Portuguese, Spanish and French accents. Sentence case everywhere; no all-caps captions, no mono metadata.
 
 ## Colour
 
@@ -26,7 +26,7 @@ Braun / Rams / Swiss, kept warm and rounded. Bold type, generous space, one sign
 
 ## Brand
 
-- Logo files: `werk-mark-{dark,light}.svg`, `werk-wordmark{,-light}.svg`. `BrandLogo` renders both; the stylesheet shows the one for the theme.
+- Logo files: `werk-mark-{dark,light}.svg`, `werk-wordmark{,-light}.svg`. The wordmark has one cap height and sits large in the top-left corner, like Braun's mark on a device. `BrandLogo` renders both; the stylesheet shows the one for the theme.
 - Start motion: the inline SVG in `index.html`, at least 2.2 s, none under reduced motion.
 - A dot-matrix watermark marks the sign-in card, settings header and pause screen.
 

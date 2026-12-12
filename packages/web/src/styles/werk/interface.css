@@ -1,6 +1,6 @@
-/* App chrome: navigation, labels, badges. Montreal (semi-squeezed) carries the small UI text. */
+/* App chrome: navigation, labels, badges. Diatype carries the small UI text. */
 
-/* Small labels set in Montreal: compact, confident, sentence case. */
+/* Small labels set in Diatype: compact, confident, sentence case. */
 html [data-ui='nav-item'],
 html [data-ui='rail-item'],
 html [data-ui='mobile-nav-item'],
@@ -146,8 +146,8 @@ html[data-werk-theme='light'][data-art-wash]:not(.playing) :is(.UI-Popover__root
   --color-gray-950: 251 250 247;
 }
 
-/* One rule for the two faces: Söhne names things (titles, row labels, card titles);
-   Montreal carries everything about them (metadata, badges, scores, chips, buttons' small print). */
+/* One rule for the two faces: Monument names things (titles, row labels, card titles);
+   Diatype carries everything about them (metadata, badges, scores, chips, buttons' small print). */
 html .UI-Badge__root,
 html [data-ui='score'],
 html [data-ui='meta-separator'],
