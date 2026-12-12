@@ -138,9 +138,6 @@ const uiWords = (): typeof uiText => ({
   dialog: t`Dialog`,
   drawer: t`Drawer`,
   openMenu: t`Open main menu`,
-  donateTitle: t`Support AIOStreams`,
-  donateHeading: t`Donate to Me`,
-  donateBody: t`AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!`,
 });
 
 let latest: string | undefined;

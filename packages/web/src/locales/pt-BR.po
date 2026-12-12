@@ -606,10 +606,6 @@ msgstr "Avançado"
 msgid "Ahead"
 msgstr "Buffer antecipado"
 
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "O AIOStreams é um projeto independente, desenvolvido e mantido por mim no meu tempo livre. Se você considera o projeto útil, considere apoiar meu trabalho. Sua doação me ajuda a manter o projeto ativo e a melhorá-lo para todos!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "Exibição"
@@ -3321,10 +3317,6 @@ msgstr "Abre o miniplayer"
 msgid "Opens versions in {target}, which brings you back here with your place saved."
 msgstr "Abre as versões no {target}, permitindo que você volte para cá e continue de onde parou."
 
-#: src/app/settings/player.tsx
-msgid "Opens versions in {target}. It can't tell this app where you stopped, so you mark what you watched yourself."
-msgstr "Abre as versões com {target}. Como o AIOStreams não sabe onde você parou, marque manualmente o que assistiu."
-
 #: src/components/send-report.tsx
 msgid "Optional."
 msgstr "Opcional."
@@ -5034,10 +5026,6 @@ msgstr "Sol"
 msgid "Super resolution"
 msgstr "Super-resolução"
 
-#: src/lib/i18n.ts
-msgid "Support AIOStreams"
-msgstr "Apoiar o AIOStreams"
-
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr "Deslize para os lados para avançar ou voltar"
@@ -5212,10 +5200,6 @@ msgstr "O {name} instalado neste computador, em uma janela própria com seus pr�
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "O endereço deve começar com http:// ou https://."
-
-#: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "O endereço da instância do AIOStreams onde você configurou seu addon. Outros servidores Jellyfin também funcionam."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

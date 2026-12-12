@@ -606,10 +606,6 @@ msgstr "Για προχωρημένους"
 msgid "Ahead"
 msgstr "Μπροστά"
 
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Το AIOStreams είναι ένα προσωπικό έργο που αναπτύσσω και συντηρώ στον ελεύθερο χρόνο μου. Αν σου είναι χρήσιμο, μπορείς να στηρίξεις τη δουλειά μου. Η δωρεά σου με βοηθά να συνεχίσω το έργο και να το βελτιώνω για όλους!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "Προβολή"
@@ -5034,10 +5030,6 @@ msgstr "Ήλιος"
 msgid "Super resolution"
 msgstr "Υπερανάλυση"
 
-#: src/lib/i18n.ts
-msgid "Support AIOStreams"
-msgstr "Στήριξε το AIOStreams"
-
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr "Οριζόντια σάρωση για μετακίνηση στο βίντεο"
@@ -5212,10 +5204,6 @@ msgstr "Το {name} που είναι εγκατεστημένο σε αυτόν
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "Η διεύθυνση πρέπει να αρχίζει με http:// ή https://."
-
-#: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "Η διεύθυνση της εγκατάστασης AIOStreams όπου ρύθμισες το πρόσθετό σου. Λειτουργούν και άλλοι διακομιστές Jellyfin."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

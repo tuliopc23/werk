@@ -11,7 +11,6 @@ import {
   LuCirclePlay,
   LuDatabase,
   LuDownload,
-  LuHeart,
   LuInfo,
   LuKeyboard,
   LuLayoutGrid,
@@ -33,8 +32,6 @@ import { TextInput } from '@aiostreams/ui/text-input';
 import { Select } from '@aiostreams/ui/select';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
-import { DonationModal } from '@aiostreams/ui/shared/donation-modal';
-import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { currentHost } from '@/lib/hosts';
 import { shellHost } from '@/lib/hosts/shell';
@@ -418,23 +415,6 @@ function SearchResults({
   );
 }
 
-function DonateButton({ onClick }: { onClick(): void }) {
-  return (
-    <div className="flex basis-full justify-center pt-1">
-      <Button
-        data-ui="settings-donate"
-        size="sm"
-        intent="gray-outline"
-        className="rounded-full"
-        leftIcon={<LuHeart />}
-        onClick={onClick}
-      >
-        <Trans>Donate</Trans>
-      </Button>
-    </div>
-  );
-}
-
 interface SettingsProps {
   all: Section[];
   query: string;
@@ -442,7 +422,6 @@ interface SettingsProps {
   who: string | undefined;
   whoseField: React.ReactNode;
   onQuery(query: string): void;
-  onDonate(): void;
 }
 
 function NarrowSettings({
@@ -453,7 +432,6 @@ function NarrowSettings({
   who,
   whoseField,
   onQuery,
-  onDonate,
 }: SettingsProps & { picked: Section | undefined }) {
   // Latched, or a class added on a later render plays the entrance then.
   const [slidIn] = React.useState(pageOpening);
@@ -524,7 +502,6 @@ function NarrowSettings({
               </Card>
             </div>
           ))}
-          <DonateButton onClick={onDonate} />
         </div>
       )}
     </PageBody>
@@ -539,7 +516,6 @@ function WideSettings({
   who,
   whoseField,
   onQuery,
-  onDonate,
 }: SettingsProps & { active: Section }) {
   // With no marker sliding, the tabs keep the usual focus mark.
   const still = useReducedMotion();
@@ -617,7 +593,6 @@ function WideSettings({
                 ))}
               </Card>
             ))}
-            <DonateButton onClick={onDonate} />
           </TabsList>
         </div>
         <div className="min-w-0">
@@ -710,7 +685,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
         : all,
     [all, whose.target, layer]
   );
-  const donation = useDisclosure(false);
   const wide = useMediaQuery('(min-width: 1024px)');
   const [query, setQuery] = React.useState('');
   const typed = React.useMemo(() => searchWords(query), [query]);
@@ -724,7 +698,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
     words,
     who: target,
     onQuery: setQuery,
-    onDonate: donation.open,
     whoseField: (
       <WhoseField
         whose={whose}
@@ -749,7 +722,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
       ) : (
         <NarrowSettings {...shared} picked={picked} />
       )}
-      <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
     </SettingsLayer>
   );
 }

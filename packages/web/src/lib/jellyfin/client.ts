@@ -24,12 +24,12 @@ export function apiBase(): string {
 function clientName(): string {
   if (!shell) {
     const host = currentHost().name;
-    if (host === 'webos') return 'AIOStreams webOS';
-    if (host === 'tizen') return 'AIOStreams Tizen';
-    return 'AIOStreams Web';
+    if (host === 'webos') return 'Werk webOS';
+    if (host === 'tizen') return 'Werk Tizen';
+    return 'Werk Web';
   }
-  if (shell.platform !== 'android') return 'AIOStreams Desktop';
-  return shell.tv ? 'AIOStreams Android TV' : 'AIOStreams Android';
+  if (shell.platform !== 'android') return 'Werk Desktop';
+  return shell.tv ? 'Werk Android TV' : 'Werk Android';
 }
 
 function deviceId(): string {

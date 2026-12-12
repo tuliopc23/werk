@@ -1,4 +1,4 @@
-/* Older TVs: nothing animates, blurs, shadows or scales. */
+/* Older TVs: the same look, without the costly parts (blur, motion, hover scaling). */
 html[data-perf='lite'] *,
 html[data-perf='lite'] *::before,
 html[data-perf='lite'] *::after {
@@ -7,9 +7,6 @@ html[data-perf='lite'] *::after {
   animation-delay: 0s !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
   scroll-behavior: auto !important;
 }
 html[data-perf='lite'] [data-ui='poster-card'],

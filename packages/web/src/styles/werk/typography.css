@@ -51,3 +51,11 @@ html [data-ui='pause-title'] {
   font-size: clamp(2.5rem, 6vw, 6rem);
   line-height: 0.95;
 }
+
+/* Group labels and column heads: readable, not fine print. */
+html [data-ui='settings-tab-group'] > :first-child,
+html [data-ui='calendar-weekday'] {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--muted-highlight);
+}

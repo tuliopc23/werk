@@ -606,10 +606,6 @@ msgstr "Lanjutan"
 msgid "Ahead"
 msgstr "Di hadapan"
 
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "AIOStreams ialah projek solo yang dibina dan diselenggara oleh saya pada masa lapang. Jika anda mendapatinya berguna, sila pertimbangkan untuk menyokong usaha saya. Sumbangan anda membantu saya memastikan projek ini terus hidup dan menambah baiknya untuk semua orang!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "Bersiaran"
@@ -5034,10 +5030,6 @@ msgstr "Matahari"
 msgid "Super resolution"
 msgstr "Resolusi super"
 
-#: src/lib/i18n.ts
-msgid "Support AIOStreams"
-msgstr "Sokong AIOStreams"
-
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr "Leret melintang untuk melangkau masa"
@@ -5212,10 +5204,6 @@ msgstr "{name} yang dipasang pada komputer ini, dalam tetingkapnya sendiri denga
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "Alamat mesti bermula dengan http:// atau https://."
-
-#: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "Alamat contoh AIOStreams tempat anda menetapkan addon anda. Pelayan Jellyfin lain juga berfungsi."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

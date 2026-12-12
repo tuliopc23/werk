@@ -617,10 +617,6 @@ msgstr ""
 msgid "Ahead"
 msgstr ""
 
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "AIOStreams 是我利用业余时间独立开发和维护的项目。如果你觉得它有用，欢迎支持我的工作。你的捐赠能帮助我继续维护项目，并为所有人带来改进！"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "播出时间"
@@ -5143,10 +5139,6 @@ msgstr "太阳"
 msgid "Super resolution"
 msgstr ""
 
-#: src/lib/i18n.ts
-msgid "Support AIOStreams"
-msgstr "支持 AIOStreams"
-
 #: src/app/settings/_components/gesture-settings.tsx
 #, fuzzy
 msgid "Swipe across to seek"
@@ -5324,10 +5316,6 @@ msgstr "此电脑上安装的 {name}，会在独立窗口中运行，并使用�
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "地址必须以 http:// 或 https:// 开头。"
-
-#: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "你配置插件的 AIOStreams 实例地址。也可以使用其他 Jellyfin 服务器。"
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

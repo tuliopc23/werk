@@ -10,10 +10,11 @@ html [data-ui='auth-card'] {
 html [data-ui='auth-card']::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: 1.5rem;
   top: 0;
-  width: 4.5rem;
+  width: 3.5rem;
   height: 4px;
+  border-radius: 0 0 4px 4px;
   background: #e64415;
 }
 html [data-ui='auth-card'] h1,
@@ -97,10 +98,11 @@ html [data-ui='pause-screen']::after {
   height: 2.25rem;
   pointer-events: none;
   background:
-    radial-gradient(circle at 83% 17%, #e64415 0 12%, transparent 13%),
-    radial-gradient(circle, var(--muted) 0 11%, transparent 12%) 0 0 / 33.33%
-      33.33%;
-  opacity: 0.8;
+    radial-gradient(circle closest-side, var(--werk-signal) 0 58%, transparent 64%)
+      100% 0 / 33.34% 33.34% no-repeat,
+    radial-gradient(circle closest-side, var(--muted) 0 58%, transparent 64%) 0 0 /
+      33.34% 33.34%;
+  opacity: 0.55;
 }
 html [data-ui='settings-header'] {
   position: relative;
@@ -197,7 +199,7 @@ html[data-werk-theme='light']
   background-color: #141413;
   color: #f2f0ea;
 }
-html[data-werk-theme='light'] [data-ui='score'] svg {
+html [data-ui='score'] svg {
   color: var(--werk-signal) !important; /* the star carries an inline yellow */
 }
 
@@ -296,5 +298,26 @@ html[data-werk-theme='light'] :focus-visible {
     ) {
     min-height: 44px;
     min-width: 44px;
+  }
+}
+
+/* Phones have no top bar, so the wordmark signs the home hero. The hero art
+   always carries a dark shade, so the light wordmark reads in both themes. */
+@media (max-width: 1023px) {
+  html [data-ui='hero'] {
+    position: relative;
+  }
+  html [data-ui='hero']::before {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    top: 1rem;
+    top: calc(env(safe-area-inset-top, 0px) + 1rem);
+    left: 1rem;
+    width: 5.5rem;
+    height: 2rem;
+    pointer-events: none;
+    background: url('./assets/werk-wordmark.svg') left top / contain no-repeat;
+    filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
   }
 }

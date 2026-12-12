@@ -466,7 +466,8 @@ html [data-ui='discover-label'] {
   letter-spacing: 0;
 }
 html [data-ui='discover-count'] {
-  font-family: var(--werk-font-numeric);
+  font-family: var(--werk-font-label);
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 

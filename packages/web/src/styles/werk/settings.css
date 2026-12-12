@@ -89,6 +89,3 @@ html [data-ui='settings-card-item'] p,
 html [data-ui='settings-card-item'] [class*='text-sm'][class*='muted'] {
   line-height: 1.5;
 }
-html [data-ui='settings-donate'] {
-  border-radius: 9999px;
-}

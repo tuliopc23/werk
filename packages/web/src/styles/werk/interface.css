@@ -73,11 +73,7 @@ html [data-ui='mobile-nav-item'][aria-current='page']::after {
   border-radius: 9999px;
   background: #e64415;
 }
-html [data-ui='mobile-nav'],
-html [data-ui='top-tabs'] {
-  border: 1px solid var(--border);
-}
-
+/* The nav pills draw their own edge; the full-width wrappers stay borderless. */
 /* The shared menu item: rails, the corner menu and the top tabs mark the page with data-current. */
 html .UI-VerticalMenu__item {
   border-radius: 9999px;
@@ -200,7 +196,6 @@ html[data-werk-theme='light'] [data-ui='top-tabs'] > div[aria-hidden] {
 
 /* The floating mobile bar sits on the page with no strip behind it. */
 html html[data-werk-theme] [data-ui='mobile-nav'] {
-  border-color: transparent !important;
   background: none;
   box-shadow: none;
 }

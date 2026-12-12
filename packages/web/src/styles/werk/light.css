@@ -215,3 +215,8 @@ html[data-werk-theme='light']
   border-color: rgba(243, 242, 238, 0.12);
   background-color: rgba(243, 242, 238, 0.1);
 }
+
+/* The initial on the avatar stays readable on paper. */
+html[data-werk-theme='light'] [data-ui='avatar'] {
+  color: #141413;
+}

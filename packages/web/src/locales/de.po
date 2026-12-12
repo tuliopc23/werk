@@ -615,10 +615,6 @@ msgstr ""
 msgid "Ahead"
 msgstr ""
 
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "AIOStreams ist ein Soloprojekt, das ich in meiner Freizeit entwickle und pflege. Wenn dir die App gefällt, würde ich mich über deine Unterstützung freuen. Dein Beitrag hält das Projekt am Leben und hilft bei der Weiterentwicklung!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "Ausstrahlung"
@@ -5082,10 +5078,6 @@ msgstr "Sonne"
 msgid "Super resolution"
 msgstr "Super Resolution"
 
-#: src/lib/i18n.ts
-msgid "Support AIOStreams"
-msgstr "AIOStreams unterstützen"
-
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr "Seitwärts wischen zum Spulen"
@@ -5261,10 +5253,6 @@ msgstr "Die auf diesem Computer installierte Anwendung {name} in einem eigenen F
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "Die Adresse muss mit http:// oder https:// beginnen."
-
-#: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "Die Adresse der AIOStreams-Instanz, auf der du dein Add-on eingerichtet hast. Andere Jellyfin-Server funktionieren ebenfalls."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

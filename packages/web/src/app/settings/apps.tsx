@@ -207,7 +207,7 @@ function DiagnosticsRow() {
   const server = useServerInfo();
   const [sending, setSending] = React.useState(false);
   // eslint-disable-next-line lingui/no-unlocalized-strings -- the report's own header
-  const header = server.version && `AIOStreams ${server.version}`;
+  const header = server.version && `Server ${server.version}`;
   const button = 'w-full rounded-full sm:w-auto';
   if (!server.reports && appBridge()?.tv) return null;
   return (

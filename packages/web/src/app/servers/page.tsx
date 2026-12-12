@@ -93,14 +93,14 @@ function AddServer({
         </h1>
         <p className="text-sm text-[--muted]">
           <Trans>
-            The address of the AIOStreams instance where you set up your addon.
-            Other Jellyfin servers work too.
+            The address of your media server. Any Jellyfin-compatible server
+            works.
           </Trans>
         </p>
       </div>
       <TextInput
         label={t`Server address`}
-        placeholder="https://aiostreams.example.com"
+        placeholder="https://media.example.com"
         value={address}
         onValueChange={setAddress}
         autoComplete="url"
