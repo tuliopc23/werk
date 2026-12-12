@@ -8,7 +8,7 @@ Braun / Rams / Swiss, kept warm and rounded. Bold type, generous space, one sign
 
 ## Type
 
-- **ABC Whyte** (Bold 700, Black 800) for display and headings. Titles at 800, tracking about -0.045em, line height about 0.92.
+- **Akzidenz-Grotesk Pro** (Bold 700, Super 800) for display and headings. Titles at 800, tracking about -0.025em, line height about 0.92.
 - **ABC Diatype** (400, 500, 700) for all text and UI: labels, tabs, badges, descriptions, settings.
 - **ABC Diatype Mono** only for player timecodes.
 - All three cover Portuguese, Spanish and French accents. Sentence case everywhere; no all-caps captions, no mono metadata.

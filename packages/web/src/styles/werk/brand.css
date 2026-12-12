@@ -17,7 +17,7 @@
 html [data-ui='auth-card'] h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }html [data-ui='auth-card'] button[type='submit'] {
   background-color: var(--foreground);
   color: var(--background);
@@ -60,7 +60,7 @@ html [data-ui='media-row-title']::before {
   font-weight: 800;
   font-size: 1.35em;
   line-height: 0.8;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.015em;
   color: #e64415;
   transform: translateY(0.06em);
 }

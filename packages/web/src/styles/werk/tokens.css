@@ -1,9 +1,9 @@
 /* Werk tokens. Plain hex and rgb triplets only, for old TV WebViews. */
 
 :root {
-  /* Whyte for display, Diatype for text and UI, Diatype Mono for numbers. */
-  --werk-font-display: 'Whyte', 'Helvetica Neue', Arial, sans-serif;
-  --werk-font-heading: 'Whyte', 'Helvetica Neue', Arial, sans-serif;
+  /* Akzidenz-Grotesk Pro for display, Diatype for text and UI, Diatype Mono for numbers. */
+  --werk-font-display: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-heading: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-body: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-label: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-numeric: 'Diatype Mono', ui-monospace, monospace;

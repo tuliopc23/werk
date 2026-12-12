@@ -6,7 +6,7 @@ html [data-ui='item-title'] {
   font-weight: 800;
   font-size: clamp(2.75rem, 6.4vw, 7rem);
   line-height: 0.92;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }html [data-ui='hero-overview'],
 html [data-ui='overview-text'],
@@ -24,7 +24,7 @@ html [data-ui='item-meta'] {
   font-family: var(--werk-font-heading);
   font-weight: 700;
   font-size: clamp(1.5rem, 2.2vw, 2.25rem);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.018em;
   line-height: 1.05;
 }html [data-ui='poster-card-title'],
 html [data-ui='wide-card-title'],
@@ -40,13 +40,13 @@ html [data-ui='wide-card-subtitle'] {
   font-family: var(--werk-font-display);
   font-weight: 800;
   font-size: clamp(2.25rem, 4vw, 3.75rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   line-height: 0.95;
 }html [data-ui='player-title'],
 html [data-ui='pause-title'] {
   font-family: var(--werk-font-display);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.022em;
 }html [data-ui='pause-title'] {
   font-size: clamp(2.5rem, 6vw, 6rem);
   line-height: 0.95;
