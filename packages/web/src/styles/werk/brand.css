@@ -247,15 +247,6 @@ html [data-ui='tv-rail'] [data-ui='brand-logo'] {
   width: auto;
   padding: 0;
 }
-/* Settings carries the signal bar, as sign-in does. */
-html [data-ui='settings-header']::before {
-  content: '';
-  display: block;
-  width: 1.5rem;
-  height: 4px;
-  margin-bottom: 0.75rem;
-  background: var(--werk-signal);
-}
 /* Text on the signal colour is ink: about 5:1, against 3.7:1 for paper. */
 html [data-ui='live-pill']:not([data-behind]),
 html [data-ui='unwatched-count'],
