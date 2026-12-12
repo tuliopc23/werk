@@ -175,3 +175,25 @@ html [data-ui='top-tabs'] > div[aria-hidden] {
   );
   opacity: 0.94;
 }
+
+/* Light theme: the glass bars are paper, not smoke. */
+html[data-werk-theme='light'] [data-ui='top-tabs-pages'],
+html[data-werk-theme='light'] [data-ui='top-tabs-end'],
+html[data-werk-theme='light'] [data-ui='mobile-nav'] > *,
+html[data-werk-theme='light'] [data-ui='touch-rail'] > *,
+html[data-werk-theme='light'] [data-ui='tv-rail'] > * {
+  background-color: rgba(251, 250, 247, 0.88) !important;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+  box-shadow: 0 10px 30px -14px rgba(20, 20, 19, 0.35);
+  color: #141413;
+}
+html[data-werk-theme='light'] [data-ui='top-tabs-pages'] svg,
+html[data-werk-theme='light'] [data-ui='top-tabs-end'] svg {
+  color: rgba(20, 20, 19, 0.6);
+}
+html[data-werk-theme='light'] .UI-VerticalMenu__item[data-current='true'] {
+  background-color: rgba(20, 20, 19, 0.08);
+}
+html[data-werk-theme='light'] [data-ui='top-tabs'] > div[aria-hidden] {
+  opacity: 0.9;
+}
