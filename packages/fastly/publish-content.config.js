@@ -7,7 +7,7 @@
 
 /** @type {import('@fastly/compute-js-static-publish').PublishContentConfig} */
 const config = {
-  rootDir: "../../../../../../../../../Users/tuliopinheirocunha/Developer/werk-aiostreams/packages/web/dist-standalone",
+  rootDir: "../web/dist-standalone",
   // excludeDirs: [ './node_modules' ],
   // excludeDotFiles: true,
   // includeWellKnown: true,

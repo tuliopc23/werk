@@ -31,7 +31,7 @@ async function handleRequest(event) {
   });
   event.waitUntil(fillPromise);
   if (response != null) {
-    return response;
+    return withCache(request, response);
   }
 
   // Do custom things here!
@@ -44,4 +44,19 @@ async function handleRequest(event) {
   });
   event.waitUntil(fallback.fillPromise);
   return fallback.response ?? new Response('Not found', { status: 404 });
+}
+
+// Hashed bundles never change: cache for a year. Everything else (index.html,
+// icons, sounds) revalidates so a new publish shows up straight away.
+function withCache(request, response) {
+  if (response.status !== 200) return response;
+  const path = new URL(request.url).pathname;
+  const headers = new Headers(response.headers);
+  headers.set(
+    'Cache-Control',
+    path.startsWith('/static/')
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=0, must-revalidate',
+  );
+  return new Response(response.body, { status: response.status, headers });
 }
