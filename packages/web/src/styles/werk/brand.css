@@ -52,7 +52,8 @@ html [data-ui='collection-rows'] {
 html [data-ui='media-row'] {
   counter-increment: werk-row;
 }
-html [data-ui='media-row-title']::before {
+html [data-ui='home-rows'] [data-ui='media-row-title']::before,
+html [data-ui='collection-rows'] [data-ui='media-row-title']::before {
   content: counter(werk-row);
   display: inline-block;
   margin-inline-end: 0.7rem;

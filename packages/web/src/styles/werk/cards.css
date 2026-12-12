@@ -1,0 +1,81 @@
+/* Werk cards: large, rounded, quiet until touched. */
+
+/* Larger cards in every row and grid. */
+html [data-ui='media-row-item']:has([data-ui='poster-card']) {
+  flex-basis: clamp(10rem, 13vw, 15.5rem);
+}
+html [data-ui='media-row-item']:has([data-ui='wide-card']) {
+  flex-basis: clamp(18rem, 24vw, 29rem);
+}
+@media (min-width: 1536px) {
+  html [data-ui='media-row-item']:has([data-ui='poster-card']) {
+    flex-basis: clamp(14rem, 12vw, 17rem);
+  }
+}
+
+/* The picture: a generous radius, a hairline, depth on hover. */
+html [data-ui='poster-card-image'],
+html [data-ui='wide-card-image'] {
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 14px 30px -18px rgba(0, 0, 0, 0.7);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
+html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image'],
+html [data-ui='wide-card']:hover [data-ui='wide-card-image'],
+html [data-ui='wide-card']:focus-visible [data-ui='wide-card-image'] {
+  box-shadow:
+    0 0 0 1px var(--foreground),
+    0 26px 44px -20px rgba(0, 0, 0, 0.85);
+  transform: translateY(-4px);
+}
+/* A small signal dot lights when a card is the one in hand. */
+html [data-ui='poster-card-image']::after,
+html [data-ui='wide-card-image']::after {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: #e64415;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+html [data-ui='poster-card']:hover [data-ui='poster-card-image']::after,
+html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image']::after,
+html [data-ui='wide-card']:hover [data-ui='wide-card-image']::after,
+html [data-ui='wide-card']:focus-visible [data-ui='wide-card-image']::after {
+  opacity: 1;
+}
+
+/* The caption: a heavy name, a quiet line under it. */
+html [data-ui='poster-card-text'],
+html [data-ui='wide-card-text'] {
+  padding-top: 0.2rem;
+}
+html [data-ui='poster-card-title'],
+html [data-ui='wide-card-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+html [data-ui='poster-card-subtitle'],
+html [data-ui='wide-card-subtitle'],
+html [data-ui='wide-card-meta'] {
+  font-size: 0.85rem;
+}
+
+/* Progress under a card: a slim orange line in a hairline track. */
+html [data-ui='progress-bar'] {
+  border-radius: 9999px;
+  background-color: rgba(243, 242, 238, 0.2);
+}

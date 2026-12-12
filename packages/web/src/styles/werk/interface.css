@@ -163,3 +163,15 @@ html kbd,
 html pre {
   font-family: var(--werk-font-numeric);
 }
+
+/* The top bar's scrim is the page colour, so the wordmark stays clear of whatever scrolls under it. */
+html [data-ui='top-tabs'] > div[aria-hidden] {
+  height: 140%;
+  background-image: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    var(--background) 38%,
+    transparent 100%
+  );
+  opacity: 0.94;
+}
