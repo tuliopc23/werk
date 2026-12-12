@@ -49,8 +49,77 @@
         animation: splash-out 0.5s ease-out forwards;
       }
       .splash-logo {
-        width: var(--splash-size, 288px);
-        height: var(--splash-size, 288px);
+        width: min(46vw, 560px);
+        min-width: 220px;
+      }
+      .splash-logo svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      /* Brand motion: the matrix wakes, the signal dot lights, WERK rises, the bar is drawn. */
+      .sp-dots circle {
+        fill: #3a3937;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: sp-dot 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 45ms + 120ms);
+      }
+      .sp-dots .sp-signal {
+        animation:
+          sp-dot 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both,
+          sp-ignite 0.35s ease-out 0.95s both;
+      }
+      .sp-word path {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: left bottom;
+        animation: sp-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 560ms);
+      }
+      .sp-bar {
+        fill: #e64415;
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: sp-draw 0.8s cubic-bezier(0.7, 0, 0.2, 1) 1s both;
+      }
+      @keyframes sp-dot {
+        from {
+          opacity: 0;
+          transform: scale(0.2);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes sp-ignite {
+        from {
+          fill: #3a3937;
+        }
+        to {
+          fill: #e64415;
+        }
+      }
+      @keyframes sp-rise {
+        from {
+          opacity: 0;
+          transform: translateY(28px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes sp-draw {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
       }
       #splash[data-ending] .splash-logo {
         animation: splash-settle 0.35s ease-in forwards;
@@ -62,20 +131,6 @@
         overflow: hidden;
         overflow: clip;
         animation: splash-arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      }
-      .splash-breath {
-        height: 100%;
-        animation: splash-breathe 2.4s ease-in-out infinite;
-      }
-      .splash-breath svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      @keyframes splash-breathe {
-        50% {
-          opacity: 0.35;
-        }
       }
       @keyframes splash-out {
         to {
@@ -94,7 +149,9 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .splash-breath,
+        .sp-dots circle,
+        .sp-word path,
+        .sp-bar,
         #splash[data-ending] .splash-logo,
         #root[data-arriving] {
           animation: none;
@@ -108,23 +165,30 @@
     <!-- Matches the Android app's res/drawable/splash_logo.xml. -->
     <div id="splash" aria-hidden="true">
       <div class="splash-logo">
-        <div class="splash-breath">
-          <svg viewBox="0 0 64 64">
-            <rect x="10" y="44" width="44" height="5" fill="#E64415" />
-            <g fill="#F3F2EE"><circle cx="16" cy="14" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="16" cy="28" r="4"/><circle cx="32" cy="28" r="4"/><circle cx="48" cy="28" r="4"/></g>
-            <circle cx="48" cy="14" r="4" fill="#E64415" />
-          </svg>
-        </div>
+        <svg viewBox="0 0 668 246" aria-hidden="true">
+          <g class="sp-dots">
+            <circle style="--i:0" cx="612" cy="14" r="6" />
+            <circle style="--i:1" cx="634" cy="14" r="6" />
+            <circle style="--i:2" cx="656" cy="14" r="6" class="sp-signal" />
+            <circle style="--i:3" cx="612" cy="36" r="6" />
+            <circle style="--i:4" cx="634" cy="36" r="6" />
+            <circle style="--i:5" cx="656" cy="36" r="6" />
+            <circle style="--i:6" cx="612" cy="58" r="6" />
+            <circle style="--i:7" cx="634" cy="58" r="6" />
+            <circle style="--i:8" cx="656" cy="58" r="6" />
+          </g>
+          <g class="sp-word" transform="translate(-218,-377)" fill="#F3F2EE">
+            <path style="--i:0" d="M 218 410 L 250 410 L 273 534 L 295 424 L 321 424 L 343 534 L 366 410 L 398 410 L 362 582 L 328 582 L 308 470 L 288 582 L 254 582 Z" />
+            <path style="--i:1" d="M 422 385 L 524 385 L 524 414 L 453 414 L 453 469 L 514 469 L 514 497 L 453 497 L 453 553 L 524 553 L 524 582 L 422 582 Z" />
+            <path style="--i:2" fill-rule="evenodd" d="M 550 385 L 613 385 C 648 385 668 407 668 441 C 668 468 654 488 630 495 L 670 582 L 635 582 L 598 498 L 581 498 L 581 582 L 550 582 Z M 581 413 L 581 470 L 611 470 C 628 470 637 459 637 441 C 637 423 628 413 611 413 Z" />
+            <path style="--i:3" d="M 692 410 L 723 410 L 723 485 L 770 410 L 804 410 L 752 489 L 806 582 L 770 582 L 732 514 L 723 528 L 723 582 L 692 582 Z" />
+          </g>
+          <rect class="sp-bar" x="0" y="230" width="588" height="8" />
+        </svg>
       </div>
     </div>
     <script>
       (function () {
-        // In vmin, which keeps its size through a TV's later 1280 px layout.
-        var side = Math.min(innerWidth, innerHeight);
-        if (side)
-          document
-            .getElementById('splash')
-            .style.setProperty('--splash-size', 28800 / side + 'vmin');
         // The Android app covers the page until this shows.
         var app = window.aiostreamsApp;
         if (app && app.platform === 'android')

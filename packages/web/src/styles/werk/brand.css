@@ -1,0 +1,62 @@
+/* Werk brand moments beyond the splash: the matrix as a loader, the signal bar as progress. */
+
+/* The logo keeps its clear space and never recolours. */
+[data-ui='brand-logo'] {
+  filter: none;
+  image-rendering: auto;
+}
+
+/* Sign-in: the card becomes a Braun panel: hairline frame, a signal bar on its top edge. */
+[data-ui='auth-card'] {
+  position: relative;
+  border-radius: 2px;
+  background-color: #1b1b19;
+  border: 1px solid #3a3937;
+  padding-top: 2.25rem;
+}
+[data-ui='auth-card']::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 3.5rem;
+  height: 3px;
+  background: #e64415;
+}
+[data-ui='auth-card'] input {
+  border-radius: 2px;
+  background-color: #141413;
+  border: 1px solid #3a3937;
+}
+[data-ui='auth-card'] input:focus {
+  outline: 2px solid #f3f2ee;
+  outline-offset: 2px;
+}
+[data-ui='auth-card'] button[type='submit'] {
+  border-radius: 4px;
+  background-color: #f3f2ee;
+  color: #141413;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+[data-ui='auth-card'] button[type='submit']:hover {
+  background-color: #e64415;
+  color: #f3f2ee;
+}
+[data-ui='auth-card'] h1,
+[data-ui='auth-card'] h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+/* Progress: one orange bar, flush, no rounding. */
+[data-ui='progress-bar'],
+[data-ui='mini-player-progress'] {
+  height: 3px;
+  background-color: #3a3937;
+}
+
+/* Download ring and spinners use the signal colour. */
+[data-ui='download-ring'] {
+  color: #e64415;
+}

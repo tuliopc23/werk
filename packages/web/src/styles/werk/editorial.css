@@ -1,0 +1,164 @@
+/* Editorial Swiss layer: a strict type scale, index numerals, mono captions, a dot-matrix motif.
+   Inspired by Rams / Braun and the Ulm school; nothing here is copied from a product. */
+
+:root {
+  --werk-grid: rgba(243, 242, 238, 0.045);
+  --werk-dot: rgba(243, 242, 238, 0.07);
+}
+
+/* Page texture: a faint speaker-grille matrix, fading out downwards. */
+[data-ui='page-background'],
+body::before {
+  background-image: radial-gradient(circle, var(--werk-dot) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 38%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 38%);
+}
+
+/* Headings: tight, large, left-aligned. */
+h1,
+[data-ui='page-title'],
+[data-ui='hero-title'],
+[data-ui='item-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+[data-ui='hero-title'] {
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
+}
+[data-ui='hero-overview'],
+[data-ui='overview-text'] {
+  max-width: 52ch;
+  line-height: 1.55;
+  color: #c8c4bb;
+}
+
+/* Captions: small mono caps, the Braun label. */
+[data-ui='media-row-title'],
+[data-ui='page-header'] [data-ui='page-message'],
+[data-ui='discover-label'],
+[data-ui='settings-card-description'],
+[data-ui='poster-card-subtitle'],
+[data-ui='wide-card-subtitle'],
+[data-ui='episode-meta'],
+[data-ui='person-card-role'],
+[data-ui='item-tagline'] {
+  font-family: var(--werk-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #8a877f;
+}
+
+/* Rows are numbered, like a catalogue: 01, 02, 03. */
+[data-ui='home-rows'],
+[data-ui='collection-rows'],
+[data-ui='hero-rows'] {
+  counter-reset: werk-row;
+}
+[data-ui='media-row'] {
+  counter-increment: werk-row;
+}
+[data-ui='media-row-title'] {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  color: #f3f2ee;
+  font-size: 0.8rem;
+}
+[data-ui='media-row-title']::before {
+  content: counter(werk-row, decimal-leading-zero);
+  color: #e64415;
+}
+[data-ui='media-row-title']::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: #3a3937;
+  align-self: center;
+}
+
+/* Cards: titles in the body face, a hairline under the poster, an orange tick on focus. */
+[data-ui='poster-card-title'],
+[data-ui='wide-card-title'],
+[data-ui='episode-title'] {
+  font-family: var(--werk-font-body);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+[data-ui='poster-card']:focus-visible [data-ui='poster-card-title'],
+[data-ui='wide-card']:focus-visible [data-ui='wide-card-title'] {
+  box-shadow: inset 0 -2px 0 #e64415;
+}
+[data-ui='poster-card-image'],
+[data-ui='wide-card-image'],
+[data-ui='item-poster'] {
+  outline: 1px solid rgba(243, 242, 238, 0.08);
+  outline-offset: -1px;
+}
+
+/* Detail pages: a six-column hairline grid behind the body, the title flush on its axis. */
+[data-ui='item-page'] [data-ui='item-body'] {
+  background-image: linear-gradient(to right, var(--werk-grid) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+}
+[data-ui='item-details'] dt,
+[data-ui='item-detail'] dt {
+  font-family: var(--werk-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a877f;
+}
+
+/* Tactile primary controls, after the Braun knob: a flat disc, a hairline ring, one signal dot. */
+[data-ui='hero-action'],
+[data-ui='item-action'] {
+  font-family: var(--werk-font-body);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid #3a3937;
+  background-color: #1b1b19;
+  color: #f3f2ee;
+  box-shadow: inset 0 1px 0 rgba(243, 242, 238, 0.06);
+}
+[data-ui='hero-action']:first-child,
+[data-ui='item-action']:first-child {
+  background-color: #f3f2ee;
+  color: #141413;
+  border-color: #f3f2ee;
+}
+[data-ui='hero-action']:hover,
+[data-ui='item-action']:hover {
+  background-color: #242422;
+}
+[data-ui='hero-action']:first-child:hover,
+[data-ui='item-action']:first-child:hover {
+  background-color: #e64415;
+  border-color: #e64415;
+  color: #f3f2ee;
+}
+
+/* Scrollbars: thin hairline thumbs. */
+::-webkit-scrollbar-thumb {
+  background: #3a3937;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #66645e;
+}
+::selection {
+  background: #e64415;
+  color: #f3f2ee;
+}

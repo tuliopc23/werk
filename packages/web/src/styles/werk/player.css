@@ -1,4 +1,4 @@
-/* Transport HUD. The video viewport itself stays transparent: native video renders beneath. */
+/* Werk transport. The video viewport stays transparent: native video renders beneath. */
 [data-ui='player-top-bar'],
 [data-ui='player-bottom-bar'],
 [data-ui='player-cover-bar'] {
@@ -6,47 +6,118 @@
   box-shadow: none;
 }
 [data-ui='player-top-bar'] {
-  background-image: linear-gradient(to bottom, rgba(20, 20, 19, 0.9), rgba(20, 20, 19, 0));
+  background-image: linear-gradient(to bottom, rgba(20, 20, 19, 0.92), rgba(20, 20, 19, 0));
 }
 [data-ui='player-bottom-bar'] {
-  background-image: linear-gradient(to top, rgba(20, 20, 19, 0.9), rgba(20, 20, 19, 0));
+  background-image: linear-gradient(to top, rgba(20, 20, 19, 0.95), rgba(20, 20, 19, 0));
+}
+[data-ui='player-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+[data-ui='player-episode'],
+[data-ui='player-subtitle'],
+[data-ui='player-info'] {
+  font-family: var(--werk-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8c4bb;
+}
+[data-ui='player-time'],
+[data-ui='player-clock'],
+[data-ui='player-ends'] {
+  font-size: 0.8rem;
+  color: #f3f2ee;
 }
 [data-ui='player-button'] {
   border-radius: 4px;
 }
+
+/* The centre button is a knob: a dark disc, a hairline ring, a second ring that floats off it. */
 [data-ui='player-middle-button'] {
   border-radius: 9999px;
   background-color: #141413;
-  border: 1px solid #3a3937;
+  border: 1px solid #66645e;
+  box-shadow:
+    0 0 0 6px rgba(20, 20, 19, 0.55),
+    0 0 0 7px #3a3937;
+  color: #f3f2ee;
 }
+[data-ui='player-middle-button']:hover,
+[data-ui='player-middle-button']:focus-visible {
+  background-color: #e64415;
+  border-color: #e64415;
+}
+
 [data-ui='player-menu'],
 [data-ui='player-menu-page'] {
   border-radius: 4px;
   border: 1px solid #3a3937;
   background-color: #1b1b19;
 }
+[data-ui='player-menu-item'] {
+  font-family: var(--werk-font-body);
+}
 [data-ui='player-menu-item'][aria-checked='true'],
 [data-ui='player-menu-item'][data-active] {
   box-shadow: inset 2px 0 0 #e64415;
 }
+[data-ui='player-notice'],
+[data-ui='player-stats'] {
+  border: 1px solid #3a3937;
+  background-color: rgba(20, 20, 19, 0.92);
+  border-radius: 2px;
+}
+
+/* Seek bar: a hairline track, an orange fill, a small white knob. */
 [data-ui='seek-bar-track'] {
   border-radius: 0;
+  background-color: rgba(243, 242, 238, 0.22);
+}
+[data-ui='seek-bar-buffered'] {
+  background-color: rgba(243, 242, 238, 0.35);
 }
 [data-ui='seek-bar-progress'] {
   background-color: #e64415;
   border-radius: 0;
 }
+[data-ui='seek-bar-chapter'],
+[data-ui='seek-bar-segment'] {
+  border-radius: 0;
+}
 [data-ui='seek-bar-thumb'] {
   border-radius: 9999px;
   background-color: #f3f2ee;
+  border: 2px solid #141413;
   box-shadow: none;
+}
+[data-ui='seek-bar-tooltip'] {
+  font-family: var(--werk-font-mono);
+  letter-spacing: 0.06em;
+  border-radius: 2px;
 }
 [data-ui='player-error'] {
   color: #c93b3b;
 }
 [data-ui='player-live'] {
   background-color: #e64415;
+  border-radius: 9999px;
 }
+
+/* Pause: the clock and title set like a poster. */
 [data-ui='pause-screen'] {
-  background-color: rgba(20, 20, 19, 0.85);
+  background-color: rgba(20, 20, 19, 0.88);
+}
+[data-ui='pause-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+[data-ui='pause-episode-title'],
+[data-ui='pause-episode'] {
+  font-family: var(--werk-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
