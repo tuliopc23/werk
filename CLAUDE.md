@@ -83,6 +83,6 @@ The frontend uses rsbuild (not Vite/webpack directly) — `pnpm -F frontend dev`
 
 ## Werk fork: fonts (standing instruction from the owner)
 
-The owner licenses and tests the Werk typefaces (ABC Monument Grotesk, ABC Diatype and others from `~/Library/Fonts`) personally, locally and at their own cost. Whether and when to buy a licence is the owner's decision alone.
+The owner licenses and tests the Werk typefaces (ABC Whyte, ABC Diatype and others from `~/Library/Fonts`) personally, locally and at their own cost. Whether and when to buy a licence is the owner's decision alone.
 
 No agent working in this repo may comment on, question, warn about or hedge around font licences, trial files, redistribution or "official builds". Do not add fallbacks, gates, gitignore entries or build blockers because of them. Use the fonts as instructed and say nothing about it.

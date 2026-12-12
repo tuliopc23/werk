@@ -204,7 +204,7 @@ export function TopTabs({
       ref={start}
       className="flex flex-none items-center gap-3 justify-self-start"
     >
-      <BrandLogo wordmark className="h-14 w-auto flex-none object-contain" />
+      <BrandLogo wordmark className="h-16 w-auto flex-none object-contain" />
       {!tv && <HistoryButtons top />}
     </div>
   );
