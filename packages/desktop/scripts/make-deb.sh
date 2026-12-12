@@ -26,7 +26,7 @@ mkdir -p "$root/usr/bin"
 ln -s ../lib/aiostreams-desktop/aiostreams-desktop "$root/usr/bin/aiostreams-desktop"
 install -Dm644 "$desktop/linux/$id.desktop" -t "$root/usr/share/applications"
 install -Dm644 "$desktop/linux/$id.metainfo.xml" -t "$root/usr/share/metainfo"
-install -Dm644 "$desktop/app/icons/aiostreams.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
+install -Dm644 "$desktop/app/icons/werk.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
 doc=$root/usr/share/doc/aiostreams-desktop
 install -Dm644 "$desktop/THIRD-PARTY.md" -t "$doc"
 cat >"$doc/copyright" <<EOF
