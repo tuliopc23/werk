@@ -1,0 +1,96 @@
+/* App chrome: navigation, labels, badges. Montreal (semi-squeezed) carries the small UI text. */
+
+/* Small labels set in Montreal: compact, confident, sentence case. */
+html [data-ui='nav-item'],
+html [data-ui='rail-item'],
+html [data-ui='mobile-nav-item'],
+html [data-ui='top-menu-page'],
+html [data-ui='settings-tab'],
+html [data-ui='pill-tab'],
+html [data-ui='season-pill'],
+html [data-ui='genre-pill'],
+html [data-ui='item-badge'],
+html [data-ui='version-badge'],
+html [data-ui='own-badge'],
+html [data-ui='wide-card-meta'],
+html [data-ui='wide-card-subtitle'],
+html [data-ui='poster-card-subtitle'],
+html [data-ui='settings-card-description'],
+html [data-ui='settings-header-description'],
+html [data-ui='player-menu-item'],
+html [data-ui='hero-meta'],
+html [data-ui='episode-meta'],
+html [data-ui='person-card-role'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html [role='tablist'] [class*='uppercase'],
+html [data-ui='settings-tabs'] > div > div:first-child {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html [data-ui='settings-card-description'],
+html [data-ui='settings-header-description'] {
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+/* Tab bar and rails: bold icons, the active one lit in signal orange with a small bar. */
+html [data-ui='nav-item'],
+html [data-ui='rail-item'],
+html [data-ui='mobile-nav-item'] {
+  position: relative;
+  border-radius: 9999px;
+}
+html [data-ui='nav-item'] svg,
+html [data-ui='rail-item'] svg,
+html [data-ui='mobile-nav-item'] svg {
+  color: var(--muted-highlight);
+}
+html [data-ui='nav-item'][aria-current='page'],
+html [data-ui='rail-item'][aria-current='page'],
+html [data-ui='mobile-nav-item'][aria-current='page'] {
+  background-color: var(--subtle-highlight);
+  color: var(--foreground);
+}
+html [data-ui='nav-item'][aria-current='page'] svg,
+html [data-ui='rail-item'][aria-current='page'] svg,
+html [data-ui='mobile-nav-item'][aria-current='page'] svg {
+  color: #e64415;
+}
+html [data-ui='mobile-nav-item'][aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 1rem;
+  height: 3px;
+  margin-left: -0.5rem;
+  border-radius: 9999px;
+  background: #e64415;
+}
+html [data-ui='mobile-nav'],
+html [data-ui='top-tabs'] {
+  border: 1px solid var(--border);
+}
+
+/* The shared menu item: rails, the corner menu and the top tabs mark the page with data-current. */
+html .UI-VerticalMenu__item {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html .UI-VerticalMenu__item[data-current='true'] {
+  background-color: var(--subtle-highlight);
+  color: var(--foreground);
+}
+html .UI-VerticalMenu__item[data-current='true'] svg {
+  color: #e64415;
+}
+html .UI-VerticalMenu__item:not([data-current='true']) svg {
+  color: var(--muted-highlight);
+}

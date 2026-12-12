@@ -11,6 +11,3 @@ metadata.json
 data/
 testing/
 build/
-
-# Trial fonts: not redistributable
-packages/web/src/styles/werk/fonts-premium/

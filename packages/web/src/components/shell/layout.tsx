@@ -6,20 +6,21 @@ import {
   useRouterState,
   type AnyRouter,
 } from '@tanstack/react-router';
+// Werk's navigation icons: Phosphor Bold, under the names the rest of the file uses.
 import {
-  BiCalendar,
-  BiTv,
-  BiGroup,
-  BiDownload,
-  BiCompass,
-  BiHeart,
-  BiHistory,
-  BiHomeAlt2,
-  BiListUl,
-  BiCog,
-  BiSearch,
-  BiTransferAlt,
-} from 'react-icons/bi';
+  PiCalendarBlankBold as BiCalendar,
+  PiTelevisionSimpleBold as BiTv,
+  PiUsersThreeBold as BiGroup,
+  PiDownloadSimpleBold as BiDownload,
+  PiCompassBold as BiCompass,
+  PiHeartStraightBold as BiHeart,
+  PiClockCounterClockwiseBold as BiHistory,
+  PiHouseLineBold as BiHomeAlt2,
+  PiListBulletsBold as BiListUl,
+  PiSlidersHorizontalBold as BiCog,
+  PiMagnifyingGlassBold as BiSearch,
+  PiArrowsLeftRightBold as BiTransferAlt,
+} from 'react-icons/pi';
 import {
   AppLayout,
   AppLayoutContent,

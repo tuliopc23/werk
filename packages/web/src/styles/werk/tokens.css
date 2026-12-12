@@ -1,15 +1,11 @@
 /* Werk tokens. Plain hex and rgb triplets only, for old TV WebViews. */
-@font-face{font-family:'Familjen Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/familjen-grotesk-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:'Familjen Grotesk';font-weight:700;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/familjen-grotesk-latin-700-normal.woff2') format('woff2')}
-@font-face{font-family:'Host Grotesk';font-weight:400;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'Host Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-500-normal.woff2') format('woff2')}
-@font-face{font-family:'Host Grotesk';font-weight:600;font-style:normal;font-display:swap;src:url('./styles/werk/fonts/host-grotesk-latin-600-normal.woff2') format('woff2')}
 
 :root {
-  /* Söhne leads when its files are present; the free grotesks carry the same weights otherwise. */
-  --werk-font-display: 'Sohne', 'Familjen Grotesk', 'Host Grotesk', sans-serif;
-  --werk-font-heading: 'Sohne', 'Familjen Grotesk', 'Host Grotesk', sans-serif;
-  --werk-font-body: 'Sohne', 'Host Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Söhne for display and text, OT Neue Montreal (semi-squeezed) for small UI labels. */
+  --werk-font-display: 'Sohne', sans-serif;
+  --werk-font-heading: 'Sohne', sans-serif;
+  --werk-font-body: 'Sohne', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --werk-font-label: 'Montreal', 'Sohne', sans-serif;
   --werk-font-numeric: 'Diatype Mono', 'Sohne', ui-monospace, monospace;
   --werk-signal: #e64415;
   --werk-ok: #2e9e62;
