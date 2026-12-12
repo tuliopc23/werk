@@ -15,9 +15,10 @@ const config = {
   // hiddenItems: [],
   // contentCompression: [ 'br', 'gzip' ],
   // brotliQuality: 11,
-  // contentTypes: [
-  //   { test: /.custom$/, contentType: 'application/x-custom', text: false },
-  // ],
+  // `text` is what turns on br/gzip variants; wasm is not compressed by default.
+  contentTypes: [
+    { test: /\.wasm$/, contentType: 'application/wasm', text: true },
+  ],
   
   // Server settings are saved to storage per collection
   server: {
