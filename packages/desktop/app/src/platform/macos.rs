@@ -275,7 +275,7 @@ impl Held {
 define_class!(
     /// Draws mpv's frames when mpv says one is ready, on the main thread.
     #[unsafe(super(CAOpenGLLayer, CALayer, NSObject))]
-    #[name = "AIOStreamsVideoLayer"]
+    #[name = "WerkVideoLayer"]
     #[ivars = LayerIvars]
     pub struct VideoLayer;
 
@@ -333,7 +333,7 @@ define_class!(
 define_class!(
     /// mpv's swapchain over MoltenVK presents into this.
     #[unsafe(super(CAMetalLayer, CALayer, NSObject))]
-    #[name = "AIOStreamsMetalLayer"]
+    #[name = "WerkMetalLayer"]
     pub struct MetalLayer;
 
     impl MetalLayer {
@@ -438,7 +438,7 @@ define_class!(
     /// takes clicks and drags on it while it sits over the page.
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "AIOStreamsVideoView"]
+    #[name = "WerkVideoView"]
     #[ivars = ViewIvars]
     pub struct VideoView;
 
