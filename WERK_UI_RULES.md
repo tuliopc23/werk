@@ -1,18 +1,35 @@
-# Werk UI rules (Braun / HfG Ulm)
+# Werk UI rules
 
-Werk is a CSS-first skin over AIOStreams. All styling lives in `packages/web/src/styles/werk/`, imported once from `packages/web/src/styles.css`.
+The skin lives in `packages/web/src/styles/werk/` and is a CSS layer over AIOStreams' stable `[data-ui]` hooks. Every rule starts with `html ` so it outranks Tailwind utilities. Keep TSX edits to a minimum so upstream rebases stay clean.
 
-## Tokens (source: `werk-assets/tokens.json`)
-Canvas `#141413` · Surface 1 `#1B1B19` · Surface 2 `#242422` · Hairline `#3A3937` · Ink `#F3F2EE` / `#C8C4BB` / `#8A877F`
-Signal `#E64415` (progress, seek fill, primary CTA, active nav indicator, live dots only) · LEDs ok `#2E9E62`, warn `#D99B26`, error `#C93B3B`.
-Radii: 0 bars, 2px cards/inputs, 4px buttons/dialogs, 9999px only on the play button, seek thumb and status dots.
-Fonts: Familjen Grotesk (headings), Host Grotesk (body), Fragment Mono (codec/HDR, runtimes, episode codes, clocks; tabular-nums, uppercase, 0.06em).
+## Direction
 
-## Forbidden
-`backdrop-filter`, heavy `box-shadow`, hover/focus `transform: scale`, parallax, glassmorphism, pill tabs/badges.
-Focus: `2px solid #F3F2EE`, offset 2px, max 60ms linear (0ms under `html[data-perf='lite']`).
-The active video player container never gets an opaque background (libmpv, ExoPlayer and AVPlay render beneath the WebView).
+Braun / Rams / Swiss, kept warm and rounded. Bold type, generous space, one signal colour. Not austere: pills and rounded cards stay.
 
-## Untouched zones
-`packages/core`, `packages/server`, `packages/web/src/lib` (except the webOS service ID), JSX structure under `src/app`, Radix and spatial-focus logic.
-Allowed `.tsx` micro-patches: the brand logo, and the `perf=lite` gate.
+## Type
+
+- **Söhne** for display and text. Titles at weight 800, tracking about -0.05em, line height about 0.92. Body at 400–500.
+- **OT Neue Montreal (semi-squeezed)** for small UI labels: nav, tabs, badges, card subtitles, descriptions, menus.
+- **ABC Diatype Mono** only for player timecodes.
+- Sentence case everywhere. No all-caps captions, no mono metadata.
+
+## Colour
+
+- Signal orange `#e64415`: progress, the active nav icon, the play knob, row numerals, the sign-in bar and hover.
+- Dark: canvas `#141413`, paper `#1b1b19`, ink `#f3f2ee`.
+- Light: canvas `#f2f0ea`, paper `#fbfaf7`, ink `#141413`. Set with `html[data-werk-theme='light']`; System / Light / Dark lives in Settings → Theme.
+
+## Shape and icons
+
+- Pills for buttons and tabs, 1–1.5rem radius on cards and panels.
+- Navigation icons are Phosphor Bold. The active item gets a pill background and an orange icon.
+
+## Brand
+
+- Logo files: `werk-mark-{dark,light}.svg`, `werk-wordmark{,-light}.svg`. `BrandLogo` renders both; the stylesheet shows the one for the theme.
+- Start motion: the inline SVG in `index.html`, at least 2.2 s, none under reduced motion.
+- A dot-matrix watermark marks the sign-in card, settings header and pause screen.
+
+## AIOStreams settings
+
+The skin follows the app's own settings: card hover previews (`card-preview-*`), artwork-tinted panels (`data-art-wash`, kept legible in light), navigation placement (`data-nav`), and TV lite mode (`data-perf='lite'`, which switches off motion and blur).

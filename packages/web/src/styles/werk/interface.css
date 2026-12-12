@@ -94,3 +94,54 @@ html .UI-VerticalMenu__item[data-current='true'] svg {
 html .UI-VerticalMenu__item:not([data-current='true']) svg {
   color: var(--muted-highlight);
 }
+
+/* Hover preview (Interface → card previews): a rounded Werk panel with a heavy title. */
+html [data-ui='card-preview'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+html [data-ui='card-preview-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+html [data-ui='card-preview-episode'] {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #e64415;
+}
+html [data-ui='card-preview-meta'],
+html [data-ui='card-preview-genres'],
+html [data-ui='card-preview-overview'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='card-preview-overview'] {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* The artwork background (Theme → artwork) paints panels from the poster; in the light theme it
+   keeps them paper-coloured so the text stays readable. */
+html[data-werk-theme='light'][data-art-wash]:not(.playing) :is(.UI-Popover__root, .UI-DropdownMenu__root, .UI-DropdownMenu__subContent, .UI-ContextMenu__root, .UI-Select__content, .UI-Tooltip__root, .UI-Modal__content, .UI-Drawer__content, .UI-Input__root, [data-ui='settings-card'], [data-ui='settings-tab-group'], [data-ui='pill-tabs'], [data-ui='guide']) {
+  --paper: #fbfaf7;
+  --background: #f2f0ea;
+  --foreground: #141413;
+  --border: rgba(20, 20, 19, 0.12);
+  --muted: rgba(20, 20, 19, 0.55);
+  --color-gray-50: 20 20 19;
+  --color-gray-100: 36 36 34;
+  --color-gray-200: 58 57 54;
+  --color-gray-300: 88 86 80;
+  --color-gray-400: 119 116 108;
+  --color-gray-500: 150 147 138;
+  --color-gray-600: 185 181 172;
+  --color-gray-700: 217 213 203;
+  --color-gray-800: 232 229 221;
+  --color-gray-900: 244 242 236;
+  --color-gray-950: 251 250 247;
+}

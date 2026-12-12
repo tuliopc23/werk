@@ -64,3 +64,51 @@ html [data-ui='media-row-title']::before {
   color: #e64415;
   transform: translateY(0.06em);
 }
+
+/* One logo file per theme; the other is not drawn. */
+html [data-werk-logo='light'] {
+  display: none;
+}
+html[data-werk-theme='light'] [data-werk-logo='light'] {
+  display: inline-block;
+}
+html[data-werk-theme='light'] [data-werk-logo='dark'] {
+  display: none;
+}
+
+/* The dot matrix as a quiet brand watermark: sign-in, settings, the pause screen. */
+html [data-ui='auth-card']::after,
+html [data-ui='settings-header']::after,
+html [data-ui='pause-screen']::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 83% 17%, #e64415 0 12%, transparent 13%),
+    radial-gradient(circle, var(--muted) 0 11%, transparent 12%) 0 0 / 33.33% 33.33%;
+  opacity: 0.8;
+}
+html [data-ui='settings-header'] {
+  position: relative;
+}
+html [data-ui='pause-screen']::after {
+  top: 2rem;
+  right: 2rem;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+/* Light theme: badges and pills that Tailwind sets in white read as ink on paper. */
+html[data-werk-theme='light'] .UI-Badge__root {
+  color: #141413;
+  background-color: rgba(20, 20, 19, 0.08);
+}
+html[data-werk-theme='light'] [data-ui='item-rating'],
+html[data-werk-theme='light'] [data-ui='item-certification'] {
+  color: #141413;
+  border-color: rgba(20, 20, 19, 0.35);
+}
