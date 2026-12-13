@@ -89,9 +89,8 @@ function StartSound() {
       </p>
       <p className="text-sm text-[--muted]">
         <Trans>
-          Werk's signature sound with the logo at start, and once when a long
-          wait begins in the player. Some browsers play it only after your first
-          tap.
+          Werk's signature sound with the logo at start. Some browsers play it
+          only after your first tap.
         </Trans>
       </p>
       <div className="flex flex-wrap gap-2">

@@ -15,7 +15,6 @@ import {
   LuSkipForward,
 } from 'react-icons/lu';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
-import { playStinger } from '@/lib/stinger';
 import { cn } from '@aiostreams/ui/core/styling';
 import { clock, clockTime, itemSubtitle, itemTitle } from '@/lib/format';
 import { currentHost } from '@/lib/hosts';
@@ -474,14 +473,6 @@ export function PlayerControls({
   // A remote's scrub shows its pictures in a row rather than over the bar.
   const strip = scrub?.resume !== undefined && player.thumbnails;
   const timeProps = { playhead: player.playhead, atMs: shownAt };
-
-  // The first long wait of a session gets Werk's signature, with the mark pulsing.
-  const waitingLong = state.waiting && !state.error;
-  React.useEffect(() => {
-    if (!waitingLong) return;
-    const id = window.setTimeout(playStinger, 600);
-    return () => window.clearTimeout(id);
-  }, [waitingLong]);
 
   if (!ready)
     return (
