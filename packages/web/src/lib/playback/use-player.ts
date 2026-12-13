@@ -282,6 +282,8 @@ export function usePlayer(
 
   const failover = useFailover(!liveSource, startMs, state, {
     positionMs: () => playhead.positionMs,
+    loadedMs: () =>
+      playhead.buffered.reduce((sum, r) => sum + r.endMs - r.startMs, 0),
     load: (at) => {
       restart();
       engine.load(latestFile.current(at));

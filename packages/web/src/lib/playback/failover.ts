@@ -6,8 +6,13 @@ import { appLog } from '@/lib/hosts/shell/bridge';
 import { useLatest } from '@/hooks/use-latest';
 import type { PlayerState } from './controller';
 
-/** Buffering this long while playing counts as the version failing. */
+/** Buffering this long with nothing more arriving counts as the version failing. */
 const STALL_MS = 15_000;
+
+/** Buffering this long counts as failing even while the link still delivers. */
+const MAX_STALL_MS = 90_000;
+
+const STALL_CHECK_MS = 1000;
 
 /** Versions that failed for this title, until one plays. */
 const failed = new Map<string, Set<string>>();
@@ -42,6 +47,8 @@ interface Retry {
 
 interface Actions {
   positionMs(): number;
+  /** How much the player holds, which grows while a slow link still delivers. */
+  loadedMs(): number;
   /** Opens the version again from `positionMs`. */
   load(positionMs: number): void;
   /** Shows `error`, offering `retry`. */
@@ -113,9 +120,22 @@ export function useFailover(
   const stuck = enabled && started && waiting && !paused && !error;
   React.useEffect(() => {
     if (!stuck) return;
-    const timer = setTimeout(() => failover.stall(), STALL_MS);
-    return () => clearTimeout(timer);
-  }, [failover, stuck]);
+    let loaded = latest.current.actions.loadedMs();
+    let quietMs = 0;
+    let waitedMs = 0;
+    const timer = setInterval(() => {
+      // A big file can take longer than STALL_MS to fill up again; opening
+      // it anew would throw away what has arrived and start over.
+      const now = latest.current.actions.loadedMs();
+      quietMs = now === loaded ? quietMs + STALL_CHECK_MS : 0;
+      waitedMs += STALL_CHECK_MS;
+      loaded = now;
+      if (quietMs < STALL_MS && waitedMs < MAX_STALL_MS) return;
+      clearInterval(timer);
+      failover.stall();
+    }, STALL_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [failover, latest, stuck]);
   React.useEffect(() => {
     if (!waiting) failover.moving();
   }, [failover, waiting]);
