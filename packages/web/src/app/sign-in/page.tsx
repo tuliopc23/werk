@@ -117,7 +117,10 @@ export function Screen({
           animate={{ opacity: 1, scale: 1 }}
           transition={SPRING}
         >
-          <BrandLogo wordmark className="mx-auto max-h-16 max-w-[16rem] object-contain" />
+          <BrandLogo
+            wordmark
+            className="mx-auto max-h-16 max-w-[16rem] object-contain"
+          />
         </motion.div>
         {children}
       </div>

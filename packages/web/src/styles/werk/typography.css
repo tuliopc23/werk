@@ -1,6 +1,7 @@
 /* Type showcase: big, bold, tight, in sentence case. Söhne Breit for the moments, Söhne for the rest. */
 
-/* Hero and title pages: the name is the picture. */html [data-ui='hero-title'],
+/* Hero and title pages: the name is the picture. */
+html [data-ui='hero-title'],
 html [data-ui='item-title'] {
   font-family: var(--werk-font-display);
   font-weight: 800;
@@ -8,46 +9,54 @@ html [data-ui='item-title'] {
   line-height: 0.92;
   letter-spacing: -0.028em;
   text-wrap: balance;
-}html [data-ui='hero-overview'],
+}
+html [data-ui='hero-overview'],
 html [data-ui='overview-text'],
 html [data-ui='item-tagline'] {
   font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.5;
   max-width: 46ch;
-}html [data-ui='hero-meta'],
+}
+html [data-ui='hero-meta'],
 html [data-ui='item-meta'] {
   font-size: 1rem;
   font-weight: 500;
 }
 
-/* Rows: a bold headline, not a caption. */html [data-ui='media-row-title'] {
+/* Rows: a bold headline, not a caption. */
+html [data-ui='media-row-title'] {
   font-family: var(--werk-font-heading);
   font-weight: 700;
   font-size: clamp(1.5rem, 2.2vw, 2.25rem);
   letter-spacing: -0.018em;
   line-height: 1.05;
-}html [data-ui='poster-card-title'],
+}
+html [data-ui='poster-card-title'],
 html [data-ui='wide-card-title'],
 html [data-ui='episode-title'] {
   font-weight: 600;
   letter-spacing: -0.01em;
-}html [data-ui='poster-card-subtitle'],
+}
+html [data-ui='poster-card-subtitle'],
 html [data-ui='wide-card-subtitle'] {
   font-weight: 400;
 }
 
-/* Pages. */html [data-ui='page-title'] {
+/* Pages. */
+html [data-ui='page-title'] {
   font-family: var(--werk-font-display);
   font-weight: 800;
   font-size: clamp(2.25rem, 4vw, 3.75rem);
   letter-spacing: -0.025em;
   line-height: 0.95;
-}html [data-ui='player-title'],
+}
+html [data-ui='player-title'],
 html [data-ui='pause-title'] {
   font-family: var(--werk-font-display);
   font-weight: 800;
   letter-spacing: -0.022em;
-}html [data-ui='pause-title'] {
+}
+html [data-ui='pause-title'] {
   font-size: clamp(2.5rem, 6vw, 6rem);
   line-height: 0.95;
 }

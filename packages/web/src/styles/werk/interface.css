@@ -123,7 +123,22 @@ html [data-ui='card-preview-overview'] {
 
 /* The artwork background (Theme → artwork) paints panels from the poster; in the light theme it
    keeps them paper-coloured so the text stays readable. */
-html[data-werk-theme='light'][data-art-wash]:not(.playing) :is(.UI-Popover__root, .UI-DropdownMenu__root, .UI-DropdownMenu__subContent, .UI-ContextMenu__root, .UI-Select__content, .UI-Tooltip__root, .UI-Modal__content, .UI-Drawer__content, .UI-Input__root, [data-ui='settings-card'], [data-ui='settings-tab-group'], [data-ui='pill-tabs'], [data-ui='guide']) {
+html[data-werk-theme='light'][data-art-wash]:not(.playing)
+  :is(
+    .UI-Popover__root,
+    .UI-DropdownMenu__root,
+    .UI-DropdownMenu__subContent,
+    .UI-ContextMenu__root,
+    .UI-Select__content,
+    .UI-Tooltip__root,
+    .UI-Modal__content,
+    .UI-Drawer__content,
+    .UI-Input__root,
+    [data-ui='settings-card'],
+    [data-ui='settings-tab-group'],
+    [data-ui='pill-tabs'],
+    [data-ui='guide']
+  ) {
   --paper: #fbfaf7;
   --background: #f2f0ea;
   --foreground: #141413;

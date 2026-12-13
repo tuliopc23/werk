@@ -3,7 +3,16 @@
 // to pixels for the first, with a media query for the second.
 const selectorParser = require('postcss-selector-parser');
 
-const units = (w, h) => ({ px: 1, rem: 16, vw: w / 100, vh: h / 100, dvh: h / 100, svh: h / 100, lvh: h / 100, dvw: w / 100 });
+const units = (w, h) => ({
+  px: 1,
+  rem: 16,
+  vw: w / 100,
+  vh: h / 100,
+  dvh: h / 100,
+  svh: h / 100,
+  lvh: h / 100,
+  dvw: w / 100,
+});
 const FULL = units(1920, 1080);
 const SMALL = units(1280, 720);
 let UNITS = FULL;
@@ -12,11 +21,16 @@ let UNITS = FULL;
 function evaluate(expr) {
   const js = expr
     .replace(/calc\(/g, '(')
-    .replace(/(\d*\.?\d+)(px|rem|dvh|svh|lvh|dvw|vw|vh)\b/g, (_, n, u) => `(${n * UNITS[u]})`);
-  if (!/^[\d\s.+\-*/(),]+$/.test(js.replace(/\b(min|max)\(/g, '('))) return null;
+    .replace(
+      /(\d*\.?\d+)(px|rem|dvh|svh|lvh|dvw|vw|vh)\b/g,
+      (_, n, u) => `(${n * UNITS[u]})`
+    );
+  if (!/^[\d\s.+\-*/(),]+$/.test(js.replace(/\b(min|max)\(/g, '(')))
+    return null;
   try {
     const value = Function(
-      'min', 'max',
+      'min',
+      'max',
       `"use strict";return (${js})`
     )(Math.min, Math.max);
     return Number.isFinite(value) ? value : null;
@@ -72,17 +86,22 @@ const resolveMaths = (value) => {
     const open = match.index + match[1].length;
     const end = closing(out, open);
     if (end < 0) break;
-    const args = split(out.slice(open + 1, end)).map((a) => evaluate(resolveMaths(a)));
+    const args = split(out.slice(open + 1, end)).map((a) =>
+      evaluate(resolveMaths(a))
+    );
     if (args.some((a) => a === null)) {
       // A live variable can't be resolved here: `min()` keeps the variable and
       // `max()` the fixed floor, which on a TV are the values that win.
       const parts = split(out.slice(open + 1, end));
-      const vars = args.findIndex((a, i) => a === null && parts[i].includes('var('));
+      const vars = args.findIndex(
+        (a, i) => a === null && parts[i].includes('var(')
+      );
       const fixed = args.findIndex((a) => a !== null);
       if (match[1] === 'clamp' || vars < 0) continue;
       const pick =
         match[1] === 'min' ? parts[vars] : parts[fixed >= 0 ? fixed : 0];
-      const value = fixed >= 0 && match[1] === 'max' ? `${args[fixed]}px` : pick;
+      const value =
+        fixed >= 0 && match[1] === 'max' ? `${args[fixed]}px` : pick;
       out = out.slice(0, match.index) + value + out.slice(end + 1);
       re.lastIndex = match.index;
       continue;
@@ -92,7 +111,10 @@ const resolveMaths = (value) => {
       name === 'clamp'
         ? Math.max(args[0], Math.min(args[1], args[2]))
         : Math[name](...args);
-    out = out.slice(0, match.index) + `${Math.round(px * 100) / 100}px` + out.slice(end + 1);
+    out =
+      out.slice(0, match.index) +
+      `${Math.round(px * 100) / 100}px` +
+      out.slice(end + 1);
     re.lastIndex = match.index;
   }
   return out;
@@ -110,19 +132,40 @@ function expandIs(selector) {
     let joined;
     // The form reset's `input:where([type=x])` weighs nothing beyond `input`, so
     // utilities override it. `[type=x]` alone ties with a class, and they come later.
-    if (match[1] === 'where' && /(^|[ >+~])input$/.test(before) && /^\[type=[^\]]*\]$/.test(option))
+    if (
+      match[1] === 'where' &&
+      /(^|[ >+~])input$/.test(before) &&
+      /^\[type=[^\]]*\]$/.test(option)
+    )
       return expandIs(before.slice(0, -'input'.length) + option + after);
     const complex = /[ >+~]/.test(option.replace(/\([^)]*\)|\[[^\]]*\]/g, ''));
     if (!complex) {
       // A type selector must lead its compound.
       const type = /^[a-zA-Z][\w-]*/.exec(option);
       if (type && before && !/[ >+~]$/.test(before)) {
-        const start = Math.max(before.lastIndexOf(' '), before.lastIndexOf('>'), before.lastIndexOf('+'), before.lastIndexOf('~')) + 1;
-        joined = before.slice(0, start) + type[0] + before.slice(start) + option.slice(type[0].length) + after;
+        const start =
+          Math.max(
+            before.lastIndexOf(' '),
+            before.lastIndexOf('>'),
+            before.lastIndexOf('+'),
+            before.lastIndexOf('~')
+          ) + 1;
+        joined =
+          before.slice(0, start) +
+          type[0] +
+          before.slice(start) +
+          option.slice(type[0].length) +
+          after;
       } else joined = before + option + after;
     } else {
       // `x:is(.a .b)` means x that is also a .b inside .a.
-      const compoundStart = Math.max(before.lastIndexOf(' '), before.lastIndexOf('>'), before.lastIndexOf('+'), before.lastIndexOf('~')) + 1;
+      const compoundStart =
+        Math.max(
+          before.lastIndexOf(' '),
+          before.lastIndexOf('>'),
+          before.lastIndexOf('+'),
+          before.lastIndexOf('~')
+        ) + 1;
       const compound = before.slice(compoundStart);
       joined = before.slice(0, compoundStart) + option + compound + after;
     }
@@ -142,7 +185,9 @@ function flattenNot(selector) {
     const wrapped = /^:(is|where|-webkit-any)\(/.exec(inner);
     if (wrapped && closing(inner, wrapped[0].length - 1) === inner.length - 1)
       inner = inner.slice(wrapped[0].length, -1);
-    const parts = split(inner).map((part) => `:not(${part})`).join('');
+    const parts = split(inner)
+      .map((part) => `:not(${part})`)
+      .join('');
     out = out.slice(0, at) + parts + out.slice(end + 1);
     from = at + parts.length;
   }
@@ -174,14 +219,21 @@ const unsetValue = (prop) =>
   /^(left|right)$/.test(prop) ? 'auto' : /color|style/.test(prop) ? null : '0';
 
 const rtlSelector = (s) =>
-  /^html(?![\w-])/.test(s) ? s.replace(/^html/, 'html[dir="rtl"]') : `[dir="rtl"] ${s}`;
+  /^html(?![\w-])/.test(s)
+    ? s.replace(/^html/, 'html[dir="rtl"]')
+    : `[dir="rtl"] ${s}`;
 
 function lowerLogical(rule) {
   const overrides = [];
   rule.each((decl) => {
     if (decl.type !== 'decl') return;
     let m;
-    if ((m = /^(margin|padding)-(inline|block)$|^inset-(inline|block)$|^border-(inline)(-width|-color|-style)?$/.exec(decl.prop))) {
+    if (
+      (m =
+        /^(margin|padding)-(inline|block)$|^inset-(inline|block)$|^border-(inline)(-width|-color|-style)?$/.exec(
+          decl.prop
+        ))
+    ) {
       const inline = /inline/.test(decl.prop);
       const values = postcssSpace(decl.value);
       const sides = inline ? ['left', 'right'] : ['top', 'bottom'];
@@ -189,7 +241,10 @@ function lowerLogical(rule) {
         m[1] ? `${m[1]}-${side}` : m[3] ? side : `border-${side}${m[5] || ''}`;
       const whole = /^border-inline$/.test(decl.prop);
       sides.forEach((side, i) =>
-        decl.cloneBefore({ prop: name(side), value: whole ? decl.value : values[i] || values[0] })
+        decl.cloneBefore({
+          prop: name(side),
+          value: whole ? decl.value : values[i] || values[0],
+        })
       );
       decl.remove();
       return;
@@ -198,7 +253,8 @@ function lowerLogical(rule) {
     if (!pair) return;
     const [ltr, rtl] = pair;
     const unset = unsetValue(ltr);
-    if (unset !== null) overrides.push({ prop: ltr, value: unset, important: decl.important });
+    if (unset !== null)
+      overrides.push({ prop: ltr, value: unset, important: decl.important });
     overrides.push({ prop: rtl, value: decl.value, important: decl.important });
     decl.prop = ltr;
   });
@@ -208,7 +264,8 @@ function lowerLogical(rule) {
   // Both declared (start and end): the value wins over the unset.
   const last = new Map();
   for (const o of overrides)
-    if (!last.has(o.prop) || (o.value !== '0' && o.value !== 'auto')) last.set(o.prop, o);
+    if (!last.has(o.prop) || (o.value !== '0' && o.value !== 'auto'))
+      last.set(o.prop, o);
   last.forEach((o) => clone.append(o));
   rule.after(clone);
 }
@@ -235,15 +292,20 @@ module.exports = () => ({
   OnceExit(root, { postcss }) {
     const has = new Map();
     root.walkRules((rule) => {
-      if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
-      let selectors = rule.selectors.flatMap((s) => expandIs(flattenNot(s.replace(/:focus-visible/g, ':focus'))));
+      if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))
+        return;
+      let selectors = rule.selectors.flatMap((s) =>
+        expandIs(flattenNot(s.replace(/:focus-visible/g, ':focus')))
+      );
       // `A:has(B) C` → `A[data-werk-has~="hN"] C`; compat.js sets the attribute.
       selectors = selectors.map((selector) => {
         let at;
         while ((at = selector.indexOf(':has(')) >= 0) {
           const open = at + 4;
           const end = closing(selector, open);
-          const base = selector.slice(0, at).replace(/\[data-werk-has[^\]]*\]/g, '') || '*';
+          const base =
+            selector.slice(0, at).replace(/\[data-werk-has[^\]]*\]/g, '') ||
+            '*';
           const inner = expandIs(selector.slice(open + 1, end)).join(',');
           const key = `${base}|${inner}`;
           if (!has.has(key)) has.set(key, `h${has.size}`);
@@ -255,13 +317,18 @@ module.exports = () => ({
     });
     const rules = [];
     root.walkRules((rule) => {
-      if (!(rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))) rules.push(rule);
+      if (!(
+        rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)
+      ))
+        rules.push(rule);
     });
     rules.forEach(lowerLogical);
     const smaller = new Map();
     root.walkDecls((decl) => {
       // Opacity clamps to 0..1 by itself.
-      const fade = decl.prop === 'opacity' && /^clamp\(\s*0\s*,(.*),\s*1\s*\)$/.exec(decl.value);
+      const fade =
+        decl.prop === 'opacity' &&
+        /^clamp\(\s*0\s*,(.*),\s*1\s*\)$/.exec(decl.value);
       if (fade) decl.value = `calc(${fade[1]})`;
       if (decl.value.includes('env(')) decl.value = dropEnv(decl.value);
       if (/(clamp|min|max)\(/.test(decl.value)) {
@@ -271,29 +338,59 @@ module.exports = () => ({
         const small = resolveMaths(source);
         UNITS = FULL;
         const rule = decl.parent;
-        if (small !== decl.value && rule.type === 'rule' && !/keyframes$/.test(rule.parent.name || '')) {
+        if (
+          small !== decl.value &&
+          rule.type === 'rule' &&
+          !/keyframes$/.test(rule.parent.name || '')
+        ) {
           if (!smaller.has(rule)) smaller.set(rule, []);
-          smaller.get(rule).push({ prop: decl.prop, value: small, important: decl.important });
+          smaller
+            .get(rule)
+            .push({ prop: decl.prop, value: small, important: decl.important });
         }
       }
-      decl.value = decl.value.replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh').replace(/(\d)dvw\b/g, '$1vw');
+      decl.value = decl.value
+        .replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh')
+        .replace(/(\d)dvw\b/g, '$1vw');
       if (decl.prop === 'aspect-ratio') {
         const [w, h = '1'] = decl.value.split('/').map((v) => v.trim());
         const ratio = parseFloat(w) / parseFloat(h);
-        if (ratio) decl.cloneBefore({ prop: '--werk-ar', value: String(ratio) });
+        if (ratio)
+          decl.cloneBefore({ prop: '--werk-ar', value: String(ratio) });
       }
     });
     smaller.forEach((decls, rule) => {
       const clone = rule.clone({ nodes: [] });
       decls.forEach((d) => clone.append(d));
-      rule.after(postcss.atRule({ name: 'media', params: '(max-width: 1280px)', nodes: [clone] }));
+      rule.after(
+        postcss.atRule({
+          name: 'media',
+          params: '(max-width: 1280px)',
+          nodes: [clone],
+        })
+      );
     });
     if (!root.first) return;
     // Not inherited: every element starts from nothing.
-    root.prepend(postcss.rule({ selector: '*', nodes: [postcss.decl({ prop: '--werk-ar', value: 'initial' })] }));
+    root.prepend(
+      postcss.rule({
+        selector: '*',
+        nodes: [postcss.decl({ prop: '--werk-ar', value: 'initial' })],
+      })
+    );
     if (has.size) {
       const list = [...has].map(([key, id]) => `${id}|${key}`).join(';;');
-      root.append(postcss.rule({ selector: ':root', nodes: [postcss.decl({ prop: '--werk-has', value: `'${encodeURIComponent(list).replace(/'/g, '%27')}'` })] }));
+      root.append(
+        postcss.rule({
+          selector: ':root',
+          nodes: [
+            postcss.decl({
+              prop: '--werk-has',
+              value: `'${encodeURIComponent(list).replace(/'/g, '%27')}'`,
+            }),
+          ],
+        })
+      );
     }
   },
 });

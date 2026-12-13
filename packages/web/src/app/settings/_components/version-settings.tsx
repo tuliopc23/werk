@@ -45,7 +45,8 @@ import { PackList } from './pack-list';
 import { BadgeChip, BADGE_PACKS } from '@/features/versions/version-badges';
 import { QUICK_FILTER_PACKS } from '@/features/versions/quick-filters';
 
-const DOCS = 'https://github.com/tuliopc23/werk/blob/werk/packages/docs/content/docs/reference/version-badges.mdx';
+const DOCS =
+  'https://github.com/tuliopc23/werk/blob/werk/packages/docs/content/docs/reference/version-badges.mdx';
 
 const names = (list: string[]) =>
   new Intl.ListFormat(formatLocale(), { type: 'conjunction' }).format(list);

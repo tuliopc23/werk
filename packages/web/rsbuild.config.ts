@@ -203,7 +203,9 @@ export default defineConfig(async ({ envMode }) => {
         ? {
             ...tools,
             postcss: (_config, { addPlugins }) => {
-              addPlugins(createRequire(import.meta.url)('./compat/postcss-tv.cjs'));
+              addPlugins(
+                createRequire(import.meta.url)('./compat/postcss-tv.cjs')
+              );
             },
           }
         : tools,
@@ -211,7 +213,15 @@ export default defineConfig(async ({ envMode }) => {
         template: './index.html',
         templateParameters: { root: './', icons: pageIcons, splash: true },
         ...(legacy && {
-          tags: [{ tag: 'script', attrs: { src: './compat.js' }, head: true, append: false, publicPath: false }],
+          tags: [
+            {
+              tag: 'script',
+              attrs: { src: './compat.js' },
+              head: true,
+              append: false,
+              publicPath: false,
+            },
+          ],
         }),
       },
       output: {

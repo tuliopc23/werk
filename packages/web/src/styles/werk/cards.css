@@ -84,7 +84,14 @@ html [data-ui='progress-bar'] {
 html {
   -webkit-tap-highlight-color: transparent;
 }
-html :is(button, [role='button'], a, [data-ui='poster-card'], [data-ui='wide-card']) {
+html
+  :is(
+    button,
+    [role='button'],
+    a,
+    [data-ui='poster-card'],
+    [data-ui='wide-card']
+  ) {
   touch-action: manipulation;
 }
 @media (max-width: 640px) {

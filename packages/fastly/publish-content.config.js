@@ -7,7 +7,7 @@
 
 /** @type {import('@fastly/compute-js-static-publish').PublishContentConfig} */
 const config = {
-  rootDir: "../web/dist-standalone",
+  rootDir: '../web/dist-standalone',
   // excludeDirs: [ './node_modules' ],
   // excludeDotFiles: true,
   // includeWellKnown: true,
@@ -19,15 +19,15 @@ const config = {
   contentTypes: [
     { test: /\.wasm$/, contentType: 'application/wasm', text: true },
   ],
-  
+
   // Server settings are saved to storage per collection
   server: {
     staticItems: [],
-    allowedEncodings: [ 'br', 'gzip' ],
+    allowedEncodings: ['br', 'gzip'],
     spaFile: false,
-    notFoundPageFile: false, 
-    autoExt: [".html",".htm"],
-    autoIndex: ["index.html","index.htm"],
+    notFoundPageFile: false,
+    autoExt: ['.html', '.htm'],
+    autoIndex: ['index.html', 'index.htm'],
   },
 };
 

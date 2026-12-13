@@ -98,10 +98,14 @@ html [data-ui='pause-screen']::after {
   height: 2.25rem;
   pointer-events: none;
   background:
-    radial-gradient(circle closest-side, var(--werk-signal) 0 58%, transparent 64%)
+    radial-gradient(
+        circle closest-side,
+        var(--werk-signal) 0 58%,
+        transparent 64%
+      )
       100% 0 / 33.34% 33.34% no-repeat,
-    radial-gradient(circle closest-side, var(--muted) 0 58%, transparent 64%) 0 0 /
-      33.34% 33.34%;
+    radial-gradient(circle closest-side, var(--muted) 0 58%, transparent 64%) 0
+      0 / 33.34% 33.34%;
   opacity: 0.55;
 }
 html [data-ui='settings-header'] {

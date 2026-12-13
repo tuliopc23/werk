@@ -4,17 +4,17 @@
 
 /** @type {import('@fastly/compute-js-static-publish').StaticPublishRc} */
 const rc = {
-  storageMode: "kv-store",
+  storageMode: 'kv-store',
   kvStore: {
-    kvStoreName: "werk-static",
+    kvStoreName: 'werk-static',
   },
-  publishId: "default",
-  defaultCollectionName: "live",
-  staticPublisherWorkingDir: "./static-publisher",
+  publishId: 'default',
+  defaultCollectionName: 'live',
+  staticPublisherWorkingDir: './static-publisher',
   generatedFrom: {
-    template: "plain",
-    staticPublishVersion: "8.1.1",
-    generatedAt: "2026-12-12",
+    template: 'plain',
+    staticPublishVersion: '8.1.1',
+    generatedAt: '2026-12-12',
   },
 };
 

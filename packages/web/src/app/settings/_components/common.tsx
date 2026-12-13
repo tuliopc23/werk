@@ -20,7 +20,8 @@ export function DeviceOnly({ children }: { children: React.ReactElement }) {
   return useSettingsLayer() ? null : children;
 }
 
-export const DOCS_URL = 'https://github.com/tuliopc23/werk/blob/werk/packages/docs/content/docs';
+export const DOCS_URL =
+  'https://github.com/tuliopc23/werk/blob/werk/packages/docs/content/docs';
 
 export const seconds = (count: number) =>
   plural(count, { one: '# second', other: '# seconds' });

@@ -345,7 +345,13 @@ html [data-ui='download-status'] {
 html [data-ui='download-ring'] {
   color: var(--werk-signal);
 }
-html :is([data-ui='download-button'], [data-ui='download-action'], [data-ui='downloads-action'], [data-ui='downloads-show']) {
+html
+  :is(
+    [data-ui='download-button'],
+    [data-ui='download-action'],
+    [data-ui='downloads-action'],
+    [data-ui='downloads-show']
+  ) {
   border-radius: 9999px;
   font-family: var(--werk-font-label);
   font-weight: 500;
@@ -359,10 +365,21 @@ html [data-ui='playlists-header'] {
   font-weight: 800;
   letter-spacing: -0.028em;
 }
-html :is([data-ui='playlists-list'], [data-ui='playlist-entries'], [data-ui='playlist-suggestions']) {
+html
+  :is(
+    [data-ui='playlists-list'],
+    [data-ui='playlist-entries'],
+    [data-ui='playlist-suggestions']
+  ) {
   gap: 0.5rem;
 }
-html :is([data-ui='playlists-entry'], [data-ui='playlist-entry'], [data-ui='playlist-suggestion'], [data-ui='add-to-playlist-entry']) {
+html
+  :is(
+    [data-ui='playlists-entry'],
+    [data-ui='playlist-entry'],
+    [data-ui='playlist-suggestion'],
+    [data-ui='add-to-playlist-entry']
+  ) {
   border-radius: 1rem;
   border: 1px solid var(--border);
   background-color: var(--paper);
@@ -370,7 +387,13 @@ html :is([data-ui='playlists-entry'], [data-ui='playlist-entry'], [data-ui='play
   font-weight: 500;
   transition: background-color 0.15s;
 }
-html :is([data-ui='playlists-entry'], [data-ui='playlist-entry'], [data-ui='playlist-suggestion'], [data-ui='add-to-playlist-entry']):hover {
+html
+  :is(
+    [data-ui='playlists-entry'],
+    [data-ui='playlist-entry'],
+    [data-ui='playlist-suggestion'],
+    [data-ui='add-to-playlist-entry']
+  ):hover {
   background-color: var(--subtle-highlight);
 }
 html [data-ui='playlist-entry-image'] {
@@ -382,7 +405,15 @@ html [data-ui='playlist-name-form'] input {
   font-weight: 800;
   letter-spacing: -0.028em;
 }
-html :is([data-ui='playlist-action'], [data-ui='playlist-actions'] > *, [data-ui='playlist-entry-play'], [data-ui='playlists-back'], [data-ui='add-to-playlist-action'], [data-ui='add-to-playlist-done']) {
+html
+  :is(
+    [data-ui='playlist-action'],
+    [data-ui='playlist-actions'] > *,
+    [data-ui='playlist-entry-play'],
+    [data-ui='playlists-back'],
+    [data-ui='add-to-playlist-action'],
+    [data-ui='add-to-playlist-done']
+  ) {
   border-radius: 9999px;
   font-family: var(--werk-font-label);
   font-weight: 500;
@@ -440,7 +471,14 @@ html [data-ui='search-results'] {
   gap: 1rem;
 }
 
-html :is([data-ui='quick-filter'], [data-ui='quick-filter-import'], [data-ui='sort-picker'], [data-ui='genre-picker'], [data-ui='catalog-picker']) {
+html
+  :is(
+    [data-ui='quick-filter'],
+    [data-ui='quick-filter-import'],
+    [data-ui='sort-picker'],
+    [data-ui='genre-picker'],
+    [data-ui='catalog-picker']
+  ) {
   border-radius: 9999px;
   font-family: var(--werk-font-label);
   font-weight: 500;
@@ -555,7 +593,13 @@ html [data-ui='party-bubble'] {
   font-family: var(--werk-font-body);
   backdrop-filter: blur(12px);
 }
-html :is([data-ui='party-member'], [data-ui='party-connection'], [data-ui='party-status'], [data-ui='party-relay']) {
+html
+  :is(
+    [data-ui='party-member'],
+    [data-ui='party-connection'],
+    [data-ui='party-status'],
+    [data-ui='party-relay']
+  ) {
   font-family: var(--werk-font-label);
   font-weight: 500;
 }
@@ -582,7 +626,12 @@ html [data-ui='party-action'] {
   font-family: var(--werk-font-label);
   font-weight: 500;
 }
-html :is([data-ui='party-reactions'], [data-ui='party-reaction'], [data-ui='party-reaction-sent']) {
+html
+  :is(
+    [data-ui='party-reactions'],
+    [data-ui='party-reaction'],
+    [data-ui='party-reaction-sent']
+  ) {
   border-radius: 9999px;
 }
 html [data-ui='party-reaction'] {
@@ -747,7 +796,8 @@ html [data-ui='shortcuts-help'] h3 {
   letter-spacing: -0.02em;
 }
 
-html :is([data-ui='license-entry'], [data-ui='css-item'], [data-ui='custom-css']) {
+html
+  :is([data-ui='license-entry'], [data-ui='css-item'], [data-ui='custom-css']) {
   border-radius: 1.25rem;
   border: 1px solid var(--border);
   background-color: var(--paper);
@@ -771,7 +821,13 @@ html [data-ui='external-link'] {
 html [data-ui='external-link']:hover {
   background-color: var(--subtle-highlight);
 }
-html :is([data-ui='connection-note'], [data-ui='connection-note-downloads'], [data-ui='no-details'], [data-ui='no-details-tip']) {
+html
+  :is(
+    [data-ui='connection-note'],
+    [data-ui='connection-note-downloads'],
+    [data-ui='no-details'],
+    [data-ui='no-details-tip']
+  ) {
   border-radius: 1.25rem;
   font-family: var(--werk-font-label);
   font-weight: 500;
@@ -825,7 +881,13 @@ html [data-ui='window-controls'] button {
 }
 
 /* ---------- Small badges and ratings ---------- */
-html :is([data-ui='unwatched-count'], [data-ui='watched-badge'], [data-ui='wide-card-badge'], [data-ui='season-indicator']) {
+html
+  :is(
+    [data-ui='unwatched-count'],
+    [data-ui='watched-badge'],
+    [data-ui='wide-card-badge'],
+    [data-ui='season-indicator']
+  ) {
   font-family: var(--werk-font-label);
   font-weight: 600;
   letter-spacing: 0;

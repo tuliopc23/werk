@@ -4,11 +4,17 @@ import rc from '../static-publish.rc.js';
 const publisherServer = PublisherServer.fromStaticPublishRc(rc);
 
 // eslint-disable-next-line no-restricted-globals
-addEventListener("fetch", (event) => event.respondWith(handleRequest(event)));
+addEventListener('fetch', (event) => event.respondWith(handleRequest(event)));
 async function handleRequest(event) {
   const request = event.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return finish(request, new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }));
+    return finish(
+      request,
+      new Response('Method not allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      })
+    );
   }
 
   const selection = publisherServer.resolveCollection(request);
@@ -16,11 +22,14 @@ async function handleRequest(event) {
     return selection.response;
   }
 
-  const { response, fillPromise } = await publisherServer.serveRequestStreaming(request, {
-    collectionName: selection.collectionName,
-    pathname: selection.pathname,
-    fallback: false,
-  });
+  const { response, fillPromise } = await publisherServer.serveRequestStreaming(
+    request,
+    {
+      collectionName: selection.collectionName,
+      pathname: selection.pathname,
+      fallback: false,
+    }
+  );
   event.waitUntil(fillPromise);
   if (response != null) {
     return finish(request, response);
@@ -30,7 +39,10 @@ async function handleRequest(event) {
     collectionName: selection.collectionName,
   });
   event.waitUntil(fallback.fillPromise);
-  return finish(request, fallback.response ?? new Response('Not found', { status: 404 }));
+  return finish(
+    request,
+    fallback.response ?? new Response('Not found', { status: 404 })
+  );
 }
 
 const SECURITY_HEADERS = {
@@ -45,7 +57,8 @@ const SECURITY_HEADERS = {
 // publish shows up straight away; icons and sounds are good for a day.
 function cacheControl(pathname, status) {
   if (status !== 200 && status !== 206 && status !== 304) return 'no-store';
-  if (pathname.startsWith('/static/')) return 'public, max-age=31536000, immutable';
+  if (pathname.startsWith('/static/'))
+    return 'public, max-age=31536000, immutable';
   if (pathname.endsWith('/') || pathname.endsWith('.html')) return 'no-cache';
   return 'public, max-age=86400, stale-while-revalidate=604800';
 }
@@ -53,7 +66,8 @@ function cacheControl(pathname, status) {
 async function finish(request, response) {
   const { pathname } = new URL(request.url);
   const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS))
+    headers.set(name, value);
   headers.set('Cache-Control', cacheControl(pathname, response.status));
   headers.append('Vary', 'Accept-Encoding');
 
@@ -61,12 +75,17 @@ async function finish(request, response) {
   const media = /^(audio|video)\//.test(headers.get('Content-Type') ?? '');
   if (media && response.status === 200) {
     headers.set('Accept-Ranges', 'bytes');
-    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') ?? '');
+    const range = /^bytes=(\d*)-(\d*)$/.exec(
+      request.headers.get('Range') ?? ''
+    );
     if (range && (range[1] || range[2])) {
       const data = await response.arrayBuffer();
       const size = data.byteLength;
-      const start = range[1] ? Number(range[1]) : Math.max(size - Number(range[2]), 0);
-      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      const start = range[1]
+        ? Number(range[1])
+        : Math.max(size - Number(range[2]), 0);
+      const end =
+        range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
       if (start >= size || start > end) {
         headers.set('Content-Range', `bytes */${size}`);
         headers.delete('Content-Length');
