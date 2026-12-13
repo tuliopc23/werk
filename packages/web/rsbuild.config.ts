@@ -7,6 +7,7 @@ import { formatter } from '@lingui/format-po';
 import { defineConfig, loadEnv, type RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { LICENSES_FILE, pluginLicenses } from './licenses-plugin';
+import { boundRanges, PATCH_NAME, PATCHED_FILES } from './engine-ranges';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
 
@@ -118,13 +119,17 @@ function webGpuPlayer() {
   const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as {
     version: string;
   };
-  const libraries = `static/webgpu-player/${version}/libraries`;
+  const libraries = `static/webgpu-player/${version}-${PATCH_NAME}/libraries`;
   return {
     // Served as built: the engine's own build minified it.
     copy: {
       from: join(dirname(manifest), 'libraries'),
       to: libraries,
       info: { minimized: true },
+      transform: (content: Buffer, path: string) =>
+        PATCHED_FILES.test(path)
+          ? boundRanges(content.toString(), path)
+          : content,
     },
     module: `${libraries}/webgpu-player/EmbeddedPlayer.js`,
     root: dirname(manifest),
