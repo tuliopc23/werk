@@ -13,6 +13,7 @@ export function MobileNav({
   menuItems,
   wide,
   named,
+  onBar: shown = onBar,
 }: {
   items: SidebarItem[];
   places: SidebarItem[];
@@ -20,8 +21,10 @@ export function MobileNav({
   /** Shown on wide screens too, in place of the sidebar. */
   wide: boolean;
   named: boolean;
+  /** Which pages the bar itself holds; the rest are in its menu. */
+  onBar?: (item: SidebarItem) => boolean;
 }) {
-  const inMenu = [...places.filter((item) => !onBar(item)), ...menuItems].some(
+  const inMenu = [...places.filter((item) => !shown(item)), ...menuItems].some(
     (item) => item.isCurrent
   );
   // The same height either way, as pages keep the bar's room free.
@@ -55,7 +58,7 @@ export function MobileNav({
             <NavTab
               key={item.id}
               data-ui="mobile-nav-item"
-              data-shown={onBar(item) || undefined}
+              data-shown={shown(item) || undefined}
               item={item}
               icon={Icon && <Icon className={named ? 'text-xl' : 'text-2xl'} />}
               onClick={select(item)}
@@ -69,6 +72,7 @@ export function MobileNav({
           align="end"
           sideOffset={12}
           places={places}
+          onBar={shown}
           items={menuItems}
           trigger={
             <NavTab

@@ -171,6 +171,8 @@ export default defineConfig(async ({ envMode }) => {
   const tools: RsbuildConfig['tools'] = {
     swc: { jsc: { experimental: { plugins: [['@lingui/swc-plugin', {}]] } } },
     rspack: {
+      // The core's modules import each other as `.js`, as NodeNext asks.
+      resolve: { extensionAlias: { '.js': ['.ts', '.js'] } },
       module: {
         rules: [
           {

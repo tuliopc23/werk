@@ -4,6 +4,7 @@ import React from 'react';
 import { BiPlay } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
+import { navigate } from '@/lib/paths';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   rememberChannel,
@@ -52,8 +53,18 @@ export function ReminderHost() {
 
   const at = due ? clockTime(due.start) : '';
   const channelName = due?.channelName ?? '';
+  const about = !due
+    ? undefined
+    : due.path
+      ? t`Kicks off at ${at}`
+      : t`${at} on ${channelName}`;
   const watch = () => {
     if (!due) return;
+    if (due.path) {
+      setDue(null);
+      navigate(due.path);
+      return;
+    }
     const channel = {
       Id: due.channelId,
       Name: due.channelName,
@@ -70,7 +81,7 @@ export function ReminderHost() {
       open={!!due}
       onOpenChange={(open) => !open && setDue(null)}
       title={due?.title}
-      description={due ? t`${at} on ${channelName}` : undefined}
+      description={about}
       contentClass="max-w-md"
       footer={
         <>

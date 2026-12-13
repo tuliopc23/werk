@@ -19,6 +19,10 @@ import { DiscoverIndex, DiscoverPage } from './app/discover/page';
 import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
 import { LiveTvPage } from './app/live-tv/page';
+import { SportsPage } from './app/sports/page';
+import { CompetitionPage } from './app/sports/competition/page';
+import { TeamPage } from './app/sports/team/page';
+import { MatchPage } from './app/sports/match/page';
 import { SearchPage } from './app/search/page';
 import { ItemPage } from './app/item/page';
 import { PersonPage } from './app/person/page';
@@ -85,6 +89,67 @@ const liveRoute = createRoute({
   staticData: {
     page: ({ search }) => (
       <LiveTvPage group={search.group} view={search.view} />
+    ),
+  },
+});
+
+const text = (v: unknown) => (v == null ? undefined : String(v));
+
+const sportsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports',
+  validateSearch: (search: Record<string, unknown>) => ({
+    date: text(search.date),
+  }),
+  staticData: { page: ({ search }) => <SportsPage date={search.date} /> },
+});
+
+const competitionRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league',
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: text(search.tab),
+    month: text(search.month),
+  }),
+  staticData: {
+    page: ({ params, search }) => (
+      <CompetitionPage
+        league={`${params.sport}/${params.league}`}
+        tab={search.tab}
+        month={search.month}
+      />
+    ),
+  },
+});
+
+const teamRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league/team/$teamId',
+  staticData: {
+    page: ({ params }) => (
+      <TeamPage
+        league={`${params.sport}/${params.league}`}
+        teamId={params.teamId}
+      />
+    ),
+  },
+});
+
+const matchRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league/match/$eventId',
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: text(search.tab),
+    date: text(search.date),
+  }),
+  staticData: {
+    page: ({ params, search }) => (
+      <MatchPage
+        league={`${params.sport}/${params.league}`}
+        eventId={params.eventId}
+        date={search.date}
+        tab={search.tab}
+      />
     ),
   },
 });
@@ -265,6 +330,10 @@ const routeTree = rootRoute.addChildren([
     downloadsRoute,
     favouritesRoute,
     liveRoute,
+    sportsRoute,
+    competitionRoute,
+    teamRoute,
+    matchRoute,
     calendarRoute,
     settingsRoute,
     searchRoute,

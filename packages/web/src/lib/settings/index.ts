@@ -1,3 +1,4 @@
+import { DEFAULT_COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { HEADER_PRESETS } from '@aiostreams/core/src/utils/http/header-presets';
 import { storage } from '@/lib/storage';
 import { CACHE_CATEGORIES } from '@/lib/cache/store';
@@ -67,6 +68,21 @@ export type Gesture = (typeof GESTURES)[number];
 
 export const LIVE_TV_PLACES = ['home', 'nav', 'off'] as const;
 export type LiveTvPlace = (typeof LIVE_TV_PLACES)[number];
+
+export const SPORTS_QUALITIES = ['ANY', 'HD', 'FHD', '4K'] as const;
+export type SportsQuality = (typeof SPORTS_QUALITIES)[number];
+
+/** A list kept as comma-separated text; absent means the built-in one. */
+const listed = (key: string, fallback: readonly string[]) =>
+  synced<readonly string[]>(
+    key,
+    (raw) =>
+      raw === undefined ? fallback : raw === 'none' ? [] : raw.split(','),
+    (value) =>
+      value.join(',') === fallback.join(',')
+        ? undefined
+        : value.join(',') || 'none'
+  );
 
 /** Title pages, pages that list titles, and the rest. */
 export const ART_PAGES = ['item', 'browse', 'other'] as const;
@@ -490,6 +506,20 @@ export const settings = {
     heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'follow'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
+    sports: syncedChoice<LiveTvPlace>('sports', LIVE_TV_PLACES, 'home'),
+    sportsOnBar: syncedFlag('sportsOnBar', true),
+    sportsHideScores: syncedFlag('sportsHideScores'),
+    sportsLeagues: listed('sportsLeagues', DEFAULT_COMPETITIONS),
+    /** `sport/league/teamId`. */
+    sportsTeams: listed('sportsTeams', []),
+    sportsLanguages: listed('sportsLanguages', ['pt', 'en']),
+    sportsRegions: listed('sportsRegions', ['BR', 'UK', 'US']),
+    sportsBroadcasters: syncedFlag('sportsBroadcasters', true),
+    sportsQuality: syncedChoice<SportsQuality>(
+      'sportsQuality',
+      SPORTS_QUALITIES,
+      'ANY'
+    ),
     episodeLayout: device<EpisodeLayout>(
       'aiostreams-web-interface-episode-layout',
       'auto',

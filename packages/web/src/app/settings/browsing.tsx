@@ -16,7 +16,9 @@ import {
   type LiveTvPlace,
   type PosterLine,
   type PosterSize,
+  type SportsQuality,
 } from '@/lib/settings';
+import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { SettingsCard } from './_components/settings-card';
 import { seconds, deviceOnly, DeviceOnly } from './_components/common';
 
@@ -133,6 +135,104 @@ function HomeCard() {
   );
 }
 
+const SPORTS_LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+const SPORTS_REGIONS = ['BR', 'UK', 'US', 'MENA', 'EU'];
+
+function SportsCard() {
+  const [place, setPlace] = useSetting(settings.interface.sports);
+  const [onBar, setOnBar] = useSetting(settings.interface.sportsOnBar);
+  const [hideScores, setHideScores] = useSetting(
+    settings.interface.sportsHideScores
+  );
+  const [leagues, setLeagues] = useSetting(settings.interface.sportsLeagues);
+  const [languages, setLanguages] = useSetting(
+    settings.interface.sportsLanguages
+  );
+  const [regions, setRegions] = useSetting(settings.interface.sportsRegions);
+  const [broadcasters, setBroadcasters] = useSetting(
+    settings.interface.sportsBroadcasters
+  );
+  const [quality, setQuality] = useSetting(settings.interface.sportsQuality);
+  return (
+    <SettingsCard name="sports" title={t`Sports`} holds="profile">
+      <Select
+        label={t`Sports`}
+        options={[
+          { value: 'home', label: t`On home and in the navigation` },
+          { value: 'nav', label: t`In the navigation only` },
+          { value: 'off', label: t`Hidden` },
+        ]}
+        value={place}
+        onValueChange={(value) => setPlace(value as LiveTvPlace)}
+      />
+      <Switch
+        side="right"
+        label={t`Show on the phone's bottom bar`}
+        value={onBar}
+        onValueChange={setOnBar}
+      />
+      <Switch
+        side="right"
+        label={t`Hide scores`}
+        help={t`Scores and results stay covered until you reveal them.`}
+        value={hideScores}
+        onValueChange={setHideScores}
+      />
+      <Combobox
+        multiple
+        label={t`Leagues`}
+        placeholder={t`Nothing`}
+        emptyMessage={t`Nothing matches.`}
+        options={COMPETITIONS.map((c) => option(c.key, c.name))}
+        value={[...leagues]}
+        onValueChange={setLeagues}
+      />
+      <Combobox
+        multiple
+        label={t`Preferred channel languages`}
+        placeholder={t`Any`}
+        emptyMessage={t`Nothing matches.`}
+        options={SPORTS_LANGUAGES.map((code) =>
+          option(code, code.toUpperCase())
+        )}
+        value={[...languages]}
+        onValueChange={setLanguages}
+      />
+      <Switch
+        side="right"
+        label={t`Match by official broadcaster`}
+        help={t`Also lists channels that hold the rights, where your guide doesn't name the match.`}
+        value={broadcasters}
+        onValueChange={setBroadcasters}
+      />
+      {broadcasters && (
+        <>
+          <Combobox
+            multiple
+            label={t`Broadcaster regions`}
+            placeholder={t`Any`}
+            emptyMessage={t`Nothing matches.`}
+            options={SPORTS_REGIONS.map((r) => option(r, r))}
+            value={[...regions]}
+            onValueChange={setRegions}
+          />
+          <Select
+            label={t`Least quality for broadcaster channels`}
+            options={[
+              { value: 'ANY', label: t`Any` },
+              { value: 'HD', label: 'HD' },
+              { value: 'FHD', label: 'Full HD' },
+              { value: '4K', label: '4K' },
+            ]}
+            value={quality}
+            onValueChange={(value) => setQuality(value as SportsQuality)}
+          />
+        </>
+      )}
+    </SettingsCard>
+  );
+}
+
 export function BrowsingSection() {
   const [combineSearch, setCombineSearch] = useSetting(
     settings.interface.combineSearch
@@ -160,6 +260,7 @@ export function BrowsingSection() {
   return (
     <>
       <HomeCard />
+      <SportsCard />
       <SettingsCard
         name="posters-and-grids"
         title={t`Posters and grids`}

@@ -118,6 +118,7 @@ import {
 import { PictureInPicture } from '@/features/player/picture-in-picture';
 import { noteChannelPlayed } from '@/features/live-tv/live-tv';
 import { useZap, type Zap } from '@/features/player/live';
+import { useFeedFailover } from '@/features/sports/feed-failover';
 import { useAction } from '@/lib/input';
 import { MiniPlayer, type MiniVideoPlace } from '@/features/player/mini-player';
 import { noteLastPlayed } from '@/lib/last-played';
@@ -1082,6 +1083,7 @@ function Player({
   useKeepAwake(player, !hostPlayer);
   const launchedName = launched?.name ?? '';
   const failure = player.state.error ?? '';
+  useFeedFailover(item.Id!, failure, player.state.started, zap);
   const pip = useAppPip();
   const covered = !pip && (!player.state.started || !!launched);
   React.useLayoutEffect(() => onCovered(covered), [covered, onCovered]);

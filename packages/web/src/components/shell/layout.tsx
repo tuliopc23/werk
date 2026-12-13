@@ -10,6 +10,7 @@ import {
 import {
   PiCalendarBlankBold as BiCalendar,
   PiTelevisionSimpleBold as BiTv,
+  PiTrophyBold as BiTrophy,
   PiUsersThreeBold as BiGroup,
   PiDownloadSimpleBold as BiDownload,
   PiCompassBold as BiCompass,
@@ -200,6 +201,20 @@ export function WebLayout() {
         onClick: () => navigate(to.live()),
       }
     : null;
+  const [sportsPlace] = useSetting(settings.interface.sports);
+  const [sportsOnBar] = useSetting(settings.interface.sportsOnBar);
+  const sports: SidebarItem | null =
+    sportsPlace === 'off'
+      ? null
+      : {
+          id: 'sports',
+          name: t`Sports`,
+          iconType: BiTrophy,
+          isCurrent: pathname.startsWith('/sports'),
+          onClick: () => navigate(to.sports()),
+        };
+  const onPhoneBar = (item: SidebarItem) =>
+    onBar(item) || (item.id === 'sports' && sportsOnBar);
   const calendar: SidebarItem = {
     id: 'calendar',
     name: t`Calendar`,
@@ -251,6 +266,7 @@ export function WebLayout() {
       onClick: () => navigate(to.favourites()),
     },
     ...(live ? [live] : []),
+    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -418,14 +434,16 @@ export function WebLayout() {
           {!currentHost().tv && (
             <MobileNav
               items={items}
+              onBar={onPhoneBar}
               places={[
                 ...(live ? [live] : []),
+                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,
                 playlists,
                 together,
-                ...items.filter(onBar),
+                ...items.filter(onPhoneBar),
               ]}
               menuItems={several ? [settingsItem, switchItem] : [settingsItem]}
               wide={nav === 'bar'}

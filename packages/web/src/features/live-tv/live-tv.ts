@@ -62,6 +62,8 @@ export interface Reminder {
   start: number;
   channelId: string;
   channelName: string;
+  /** A match's page, which asks about its channels, in place of one channel. */
+  path?: string;
 }
 
 /** Reminders on this device, by user. */
@@ -110,6 +112,9 @@ export function useReminders() {
     },
   };
 }
+
+/** Channels carrying one match, so a feed that fails hands on to the next. */
+export const matchFeeds = new Set<string>();
 
 /** The channel last moved to, played or zapped to, which the live page opens on again. */
 let lastChannel: string | null = null;

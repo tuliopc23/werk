@@ -1,3 +1,4 @@
+import { SportsRow } from '@/features/sports/home-row';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -177,6 +178,7 @@ export function HomePage() {
         />
       )}
       <LiveRow />
+      <SportsRow />
       <UpcomingRow />
       {noCatalogs ? (
         <div className="flex flex-1 flex-col justify-center">
