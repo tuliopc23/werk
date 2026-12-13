@@ -478,11 +478,7 @@ export function PlayerControls({
   // The first long wait of a session gets Werk's signature, with the mark pulsing.
   const waitingLong = state.waiting && !state.error;
   React.useEffect(() => {
-    // Never beside a device's own player: a second sound can take the
-    // television's audio output from under the video that is opening.
-    const native =
-      appBridge() || ['webos', 'tizen'].includes(currentHost().name);
-    if (!waitingLong || native) return;
+    if (!waitingLong) return;
     const id = window.setTimeout(playStinger, 600);
     return () => window.clearTimeout(id);
   }, [waitingLong]);
