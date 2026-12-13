@@ -149,4 +149,21 @@ describe('sports', () => {
 
   it('starts with eleven competitions', () =>
     assert.equal(DEFAULT_COMPETITIONS.length, 11));
+
+  it('never runs more than six requests at once', async () => {
+    let running = 0;
+    let most = 0;
+    const get = cachedFetcher(async (url) => {
+      most = Math.max(most, ++running);
+      await new Promise((done) => setTimeout(done, 1));
+      running--;
+      return url;
+    });
+    // Twice over, so a slot that leaked or was never freed would show.
+    for (const round of ['a', 'b']) {
+      const asked = Array.from({ length: 20 }, (_, i) => `${round}${i}`);
+      assert.deepEqual(await Promise.all(asked.map((u) => get(u, 0))), asked);
+      assert.equal(most, 6);
+    }
+  });
 });

@@ -43,6 +43,12 @@ function answer(res: Response, work: Promise<unknown>): Promise<void> {
   );
 }
 
+const QUALITIES: readonly MinQuality[] = ['4K', 'FHD', 'HD', 'ANY'];
+
+/** An unknown value would compare as no rank at all, so it counts as none asked. */
+const minQuality = (asked: string | undefined): MinQuality =>
+  QUALITIES.find((q) => q === asked) ?? 'ANY';
+
 router.get(
   '/Werk/Sports/Catalog',
   jf((_req, res) => {
@@ -175,7 +181,7 @@ router.get(
           languages: qlist(req, 'lang'),
           regions: qlist(req, 'region'),
           useBroadcasters: qb(req, 'useBroadcasters') !== false,
-          minQuality: (qs(req, 'minQuality') as MinQuality) ?? 'ANY',
+          minQuality: minQuality(qs(req, 'minQuality')),
         }
       )
     );
