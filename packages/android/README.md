@@ -58,7 +58,7 @@ Keep a copy of the keystore: installed copies only update to builds signed with 
 | Module        | What it holds                                                                |
 | ------------- | ---------------------------------------------------------------------------- |
 | `app`         | The activity: the player's view, WebView, window state                       |
-| `bridge`      | The WebView setup, the bundled page's origin, and `window.werkApp`     |
+| `bridge`      | The WebView setup, the bundled page's origin, and `window.werkApp`           |
 | `playback`    | The engine interface in mpv's terms, the page's allowlist, the `mpv-*` relay |
 | `libs`        | The libs AAR: libmpv, FFmpeg, libass and libdovi, from `libs.pin`            |
 | `mpv`         | The mpv engine                                                               |

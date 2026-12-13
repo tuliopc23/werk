@@ -1,6 +1,6 @@
 packages:
   - packages/*
-  - "!packages/fastly"
+  - '!packages/fastly'
 
 allowBuilds:
   '@webos-tools/cli': false

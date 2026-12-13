@@ -151,12 +151,12 @@ assembles `AIOStreams.app` from a release build.
 
 ### Flags
 
-| Flag                          | Does                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------- |
+| Flag                          | Does                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------- |
 | `--web <url>`                 | Loads this page instead, e.g. `pnpm -F @aiostreams/web dev:standalone` |
-| `--web-dir <dir>`             | Serves the standalone build from this folder                                    |
-| `--devtools`                  | Allows DevTools in a release build                                              |
-| `--remote-debugging-port <n>` | Opens the web view's debugging port, for driving tests                          |
+| `--web-dir <dir>`             | Serves the standalone build from this folder                           |
+| `--devtools`                  | Allows DevTools in a release build                                     |
+| `--remote-debugging-port <n>` | Opens the web view's debugging port, for driving tests                 |
 
 `AIOSTREAMS_LIBMPV` and `AIOSTREAMS_WEB_DIR` point at libmpv and the standalone build too, and on
 macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides the chosen output.
@@ -165,8 +165,8 @@ macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides t
 
 `werk://` links open the app, or hand the link to the copy already running:
 
-| Link                                | Opens                                                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Link                          | Opens                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `werk://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
 | `werk://search?q=<term>`      | Search                                                                                                    |
 | `werk://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
