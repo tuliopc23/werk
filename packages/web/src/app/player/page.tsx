@@ -64,6 +64,8 @@ import {
   transcodeServer,
   transcodingEngine,
 } from '@/lib/playback/transcoding';
+import { noteFailure } from '@/lib/playback/last-failure';
+import { PlaybackCheckButton } from '@/features/playback-check/dialog';
 import { mayConvert } from '@/lib/playback/quality';
 import { serverChapters, trickplayFeed } from '@/lib/playback/trickplay';
 import { useNowPlaying } from '@/lib/playback/now-playing';
@@ -380,6 +382,7 @@ export function PlayerPage({
       ) : loading ? null : (
         <Failure
           itemId={itemId}
+          item={item.data}
           message={failed}
           zap={zap}
           retry={
@@ -634,11 +637,14 @@ function Failure({
   onVersions,
   retry,
   zap,
+  started = false,
 }: {
   itemId: string;
   message: string;
   item?: BaseItemDto;
   source?: SourceInfo;
+  /** Something had played before it failed. */
+  started?: boolean;
   onVersions?: () => void;
   retry?: { label: string; run(): void };
   zap?: Zap;
@@ -652,6 +658,19 @@ function Failure({
   useAction('live.channelDown', () => step?.(-1) ?? false, !!step);
   const last = zap?.previous;
   useAction('live.lastChannel', () => last?.() ?? false, !!last);
+  // Kept for "Why won't it play", once for each failure shown.
+  const noted = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const key = `${itemId}\n${message}`;
+    if (noted.current === key) return;
+    noted.current = key;
+    noteFailure({
+      message,
+      item,
+      source,
+      stage: started ? 'playback' : 'start',
+    });
+  }, [itemId, message, item, source, started]);
   const link =
     item && source && !currentHost().tv
       ? directUrl(client, item.Id!, source)
@@ -735,6 +754,7 @@ function Failure({
               <Trans>Copy link</Trans>
             </Button>
           )}
+          <PlaybackCheckButton />
         </div>
       </div>
     </div>
@@ -1130,6 +1150,7 @@ function Player({
               item={item}
               source={source}
               message={t`Playback failed: ${failure}`}
+              started={player.state.started}
               onVersions={switchVersion}
               retry={player.retry}
               zap={zap}

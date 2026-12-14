@@ -3,6 +3,8 @@ import React from 'react';
 import { BiArrowBack } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { useAction } from '@/lib/input';
+import { noteFailure } from '@/lib/playback/last-failure';
+import { PlaybackCheckButton } from '@/features/playback-check/dialog';
 
 /** In place of a video that can't play: why, Back, and at most one way on. */
 export function PlayerFailure({
@@ -15,6 +17,9 @@ export function PlayerFailure({
   onBack(): void;
 }) {
   useAction('back', onBack);
+  React.useEffect(() => {
+    noteFailure({ message, stage: 'start' });
+  }, [message]);
   return (
     <div
       data-ui="player-error"
@@ -45,6 +50,7 @@ export function PlayerFailure({
               {action.label}
             </Button>
           )}
+          <PlaybackCheckButton />
         </div>
       </div>
     </div>

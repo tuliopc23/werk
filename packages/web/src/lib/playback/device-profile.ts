@@ -4,6 +4,7 @@ import type {
 } from '@jellyfin/sdk/lib/generated-client/models';
 import { currentHost } from '@/lib/hosts';
 import { playsWithWebGpu } from './player-choice';
+import type { DecoderSupport } from './diagnose';
 
 /* eslint-disable lingui/no-unlocalized-strings -- Jellyfin's codec names and media types */
 /** Jellyfin's video codecs, and how a browser is asked about each. */
@@ -55,6 +56,18 @@ function ownPlayer(): boolean {
   return !!host.play || !!host.playerFeatures?.includes('anyFormat');
 }
 
+/** Whatever this device plays opens any file: its own player, or the page's WebGPU one. */
+function opensAny(): boolean {
+  return ownPlayer() || (!currentHost().player && playsWithWebGpu());
+}
+
+/** Each codec, and whether this device decodes it itself, for "Why won't it play". */
+export function decoderSupport(): DecoderSupport {
+  const check = (list: readonly [string, string][]) =>
+    list.map(([codec, type]) => ({ codec, plays: plays(type) }));
+  return { any: opensAny(), video: check(VIDEO), audio: check(AUDIO) };
+}
+
 function pageProfiles(tv: boolean): DirectPlayProfile[] {
   const video = VIDEO.filter(([, type]) => plays(type)).map(([c]) => c);
   const audio = AUDIO.filter(([, type]) => plays(type)).map(([c]) => c);
@@ -103,7 +116,7 @@ function pageProfiles(tv: boolean): DirectPlayProfile[] {
  * read any file take them all.
  */
 export function deviceProfile(maxBitrate?: number): DeviceProfile {
-  const any = ownPlayer() || (!currentHost().player && playsWithWebGpu());
+  const any = opensAny();
   return {
     ...(maxBitrate && { MaxStreamingBitrate: maxBitrate }),
     DirectPlayProfiles: any
