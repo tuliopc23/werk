@@ -109,7 +109,9 @@ async function openFile(reader: ByteReader): Promise<OpenedFile | null> {
 export function embeddedSubtitles(
   url: string,
   headers?: Record<string, string>,
-  fetchFile?: FetchPastCors
+  fetchFile?: FetchPastCors,
+  /** Reads nothing until the video plays, for a viewer with subtitles off. */
+  later = false
 ): EmbeddedSubtitles {
   const reader = new SideReader(rangeReader(url, headers, fetchFile));
   reader.setPlaying(false);
@@ -129,7 +131,13 @@ export function embeddedSubtitles(
   let onFonts = (_fonts: Uint8Array[]) => {};
   const askFonts = (script: string) => fonts?.want(scriptFamilies(script));
 
-  const subtitles = openFile(reader)
+  let held = later;
+  let begin = () => {};
+  const begun = later
+    ? new Promise<void>((done) => (begin = done))
+    : Promise.resolve();
+  const subtitles = begun
+    .then(() => (closed ? null : openFile(reader)))
     .then((opened) => {
       if (!opened || closed) return [];
       file = opened;
@@ -261,11 +269,14 @@ export function embeddedSubtitles(
 
   return {
     subtitles,
+    // Held back, there is nothing to wait for: they are listed as they come.
     listed: () =>
-      Promise.race([
-        subtitles.then(() => {}),
-        new Promise<void>((done) => setTimeout(done, EMBEDDED_WAIT_MS)),
-      ]),
+      held
+        ? Promise.resolve()
+        : Promise.race([
+            subtitles.then(() => {}),
+            new Promise<void>((done) => setTimeout(done, EMBEDDED_WAIT_MS)),
+          ]),
     draw(number, surface, start, on) {
       const found = trackOf(number);
       if (found?.track.kind === 'pgs') {
@@ -364,9 +375,15 @@ export function embeddedSubtitles(
       bufferedMs = buffered;
       onPosition(ms);
     },
-    setPlaying: (playing) => reader.setPlaying(playing),
+    setPlaying(playing) {
+      reader.setPlaying(playing);
+      if (!playing) return;
+      held = false;
+      begin();
+    },
     close() {
       closed = true;
+      begin();
       hide();
       reader.close();
     },

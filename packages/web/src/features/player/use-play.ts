@@ -20,6 +20,8 @@ import { usePlayForParty } from '@/lib/party/actions';
 import type { BaseItemDto, SourceInfo } from '@/lib/jellyfin/types';
 import { playableSources } from '@/lib/playback/sources';
 
+const SUBTITLES_WAIT_MS = 3000;
+
 /** Enough to offer, few enough to keep the link short. */
 const MAX_EXTERNAL_SUBTITLES = 10;
 
@@ -103,10 +105,16 @@ export function usePlay() {
     }
     const player = chosenPlayer();
     if (player.kind === 'link') {
-      // The link carries the subtitles.
-      const info = await queryClient
-        .fetchQuery(infoOptions(item.Id!, source.Id, { addonSubtitles: true }))
-        .catch(() => undefined);
+      // The link carries the subtitles, unless the addons take too long over
+      // them: a phone won't open another app long after the tap.
+      const info = await Promise.race([
+        queryClient
+          .fetchQuery(
+            infoOptions(item.Id!, source.Id, { addonSubtitles: true })
+          )
+          .catch(() => undefined),
+        new Promise<undefined>((done) => setTimeout(done, SUBTITLES_WAIT_MS)),
+      ]);
       const named = playableSources(info).find((s) => s.Id === source.Id);
       if (!openLink(player.template, item, named ?? source, startMs))
         opts.onExternal?.();

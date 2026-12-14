@@ -368,7 +368,8 @@ export function videoEngine(
           const opened = embeddedSubtitles(
             next.url,
             next.headers,
-            currentHost().fetchFile
+            currentHost().fetchFile,
+            next.prefs.SubtitleMode === 'None'
           );
           embedded = opened;
           void opened.subtitles.then((found) => {

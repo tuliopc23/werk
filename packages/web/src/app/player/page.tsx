@@ -1326,7 +1326,7 @@ export function PlayerSurface({
                   ref={video}
                   data-ui="video"
                   className={cn(
-                    'h-full w-full bg-black transition-opacity duration-700 ease-out',
+                    'h-full w-full bg-black transition-opacity duration-200 ease-out',
                     mini || inWindow ? 'object-contain' : OBJECT_FIT[fit],
                     !player.state.started && 'opacity-0'
                   )}

@@ -347,7 +347,12 @@ export const avPlayEngine: EngineFactory = (emit) => {
       prepared = false;
       lost.clear();
       if (readsOwnSubtitles(next.source)) {
-        const opened = embeddedSubtitles(next.url, next.headers);
+        const opened = embeddedSubtitles(
+          next.url,
+          next.headers,
+          undefined,
+          next.prefs.SubtitleMode === 'None'
+        );
         embedded = opened;
         void opened.subtitles.then((found) => {
           if (embedded !== opened) return;
