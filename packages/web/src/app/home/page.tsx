@@ -123,7 +123,11 @@ export function HomePage() {
     .filter((s) => s.startsWith('view:'))
     .map((s) => s.slice(5));
   const heroViews = viewIds.flatMap((id) => all.find((v) => v.Id === id) ?? []);
-  const heads = useLibraryHeads(heroViews, HERO_ITEMS);
+  const { stock } = useServerInfo();
+  const heads = useLibraryHeads(heroViews, HERO_ITEMS, (view) => ({
+    ...rowQuery(view, stock),
+    pageSize: ROW_PAGE,
+  }));
   const headOf = new Map(heroViews.map((view, i) => [view.Id, heads[i]]));
   const heroItems = interleave(
     sources.map((s) =>
@@ -380,18 +384,21 @@ function LiveRow() {
   );
 }
 
+/** What a library's row asks for, which the hero's titles from it share. */
+const rowQuery = (view: BaseItemDto, stock: boolean) => ({
+  types: libraryTypes(view),
+  recursive: true,
+  // A catalog's order is its own; a server's own files show newest first.
+  ...(stock && { sortBy: NEWEST, descending: true }),
+});
+
 function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
   const { stock } = useServerInfo();
   return (
     <ItemsRow
       id={`view:${view.Id}`}
       parentId={view.Id!}
-      query={{
-        types: libraryTypes(view),
-        recursive: true,
-        // A catalog's order is its own; a server's own files show newest first.
-        ...(stock && { sortBy: NEWEST, descending: true }),
-      }}
+      query={rowQuery(view, stock)}
       title={view.Name ?? ''}
       label={libraryLabel(view)}
       link={to.discover(view.Id!)}

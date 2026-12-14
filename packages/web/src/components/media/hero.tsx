@@ -139,7 +139,7 @@ interface Layer {
 
 let nextLayer = 0;
 /** Fading layers kept at once, as each holds a whole decoded backdrop. */
-const MAX_LAYERS = 4;
+const MAX_LAYERS = document.documentElement.dataset.perf === 'lite' ? 2 : 4;
 /** How long the last backdrop waits on the next before fading, so it doesn't sit behind another item. */
 const WAIT_MS = 500;
 
@@ -153,9 +153,12 @@ const fadeAll = (all: Layer[]) =>
 function Backdrops({
   current,
   fade = true,
+  onReady,
 }: {
   current: string | undefined;
   fade?: boolean;
+  /** Called as a backdrop has loaded. */
+  onReady?: () => void;
 }) {
   const [loaded, setLoaded] = React.useState<ReadonlySet<string>>(new Set());
   const [layers, setLayers] = React.useState<Layer[]>([]);
@@ -190,7 +193,10 @@ function Backdrops({
             void e.currentTarget
               .decode()
               .catch(() => undefined)
-              .then(() => setLoaded((set) => new Set(set).add(loading)))
+              .then(() => {
+                setLoaded((set) => new Set(set).add(loading));
+                onReady?.();
+              })
           }
           className="absolute inset-0 h-full w-full opacity-0"
         />
@@ -662,6 +668,8 @@ export function Hero({
   const featured = items.filter((i) => backdropSrc(client, i));
   const [index, setIndex] = React.useState(0);
   useArtBackground(featured[index]);
+  // The slides to each side load once the one in view has.
+  const [ahead, setAhead] = React.useState(false);
   const [seconds] = useSetting(settings.interface.heroSeconds);
   const [paused, setPaused] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
@@ -820,7 +828,13 @@ export function Hero({
               className={cn(slideClass(role), role && 'z-[1]')}
             >
               <BackdropFrame className="max-w-[calc(26rem*2.6)] sm:max-w-[calc(30rem*2.6)] lg:max-w-[calc(var(--hero-height)*2.6)]">
-                <Backdrops current={backdropSrc(client, item)} fade={!role} />
+                <Backdrops
+                  current={
+                    role && !ahead ? undefined : backdropSrc(client, item)
+                  }
+                  fade={!role}
+                  onReady={role ? undefined : () => setAhead(true)}
+                />
               </BackdropFrame>
             </div>
           ))}
