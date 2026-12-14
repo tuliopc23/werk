@@ -1,0 +1,258 @@
+/* One card system. Every card, row, grid and placeholder takes its width and
+   corners from these tokens, so a row, a grid and their skeletons line up.
+   Titles are 2:3, playable items 16:9. Colour and type stay with the skin. */
+
+html {
+  /* The card-size setting (Interface → poster size) scales every card at once. */
+  --card-scale: 1;
+  --card-poster-base: 6.5rem;
+  --card-wide-base: min(17rem, 78vw);
+  --card-w-poster: calc(var(--card-poster-base) * var(--card-scale));
+  --card-w-wide: calc(var(--card-wide-base) * var(--card-scale));
+  /* Rows space their cards by their slides' padding, which is the same. */
+  --card-gap: 1rem;
+  /* One radius for every card's picture, its placeholder and its preview. */
+  --card-radius: 0.875rem;
+}
+html[data-card-size='small'] {
+  --card-scale: 0.82;
+}
+html[data-card-size='large'] {
+  --card-scale: 1.2;
+}
+@media (min-width: 640px) {
+  html {
+    --card-poster-base: 9.5rem;
+    --card-wide-base: 18rem;
+    --card-radius: 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  html {
+    --card-poster-base: clamp(10.5rem, 12vw, 15.5rem);
+    --card-wide-base: clamp(19rem, 22vw, 27rem);
+  }
+}
+@media (min-width: 1536px) {
+  html {
+    --card-poster-base: clamp(12.5rem, 11vw, 17rem);
+    --card-wide-base: clamp(22rem, 21vw, 30rem);
+  }
+}
+
+/* Grids fill the width with as many cards of the token's size as fit. */
+[data-ui='card-grid'] {
+  display: grid;
+  gap: var(--card-gap);
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-w-poster), 1fr));
+}
+[data-ui='card-grid'][data-shape='wide'] {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--card-w-wide), 100%), 1fr)
+  );
+}
+
+/* ---------- The picture ---------- */
+
+[data-card-frame] {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background-color: var(--werk-raised, #232321);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: transform 0.25s ease;
+}
+[data-card-frame][data-ratio='poster'] {
+  aspect-ratio: 2 / 3;
+}
+[data-card-frame][data-ratio='wide'] {
+  aspect-ratio: 16 / 9;
+}
+
+/* Lift when pointed at or in hand; press sinks it back. Shadows change at
+   once: easing one repaints the card every frame. */
+@media (hover: hover) {
+  [data-card]:hover [data-card-frame] {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 22px 40px -20px rgba(0, 0, 0, 0.8);
+  }
+}
+[data-card][data-focus='own']:focus-visible [data-card-frame] {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 22px 40px -20px rgba(0, 0, 0, 0.8);
+}
+[data-card][data-focus='own']:active [data-card-frame] {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+/* TV engines draw outlines square, so a card's focus there is a ring of
+   shadow that follows its corners, with a gap of page between. */
+[data-tv] [data-card][data-focus='own']:focus-visible [data-card-frame] {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 6px var(--ring),
+    0 22px 40px -20px rgba(0, 0, 0, 0.8);
+}
+html[data-pointer-focus]
+  [data-card][data-focus='own']:focus-visible
+  [data-card-frame] {
+  transform: none;
+  box-shadow: 0 0 0 1px var(--border);
+}
+/* A card opening in its row, playing a trailer or under its preview draws no
+   ring of its own: the layer over it does. */
+[data-ui='media-row-item'][data-opening] [data-card-frame],
+[data-ui='media-row-item'][data-trailer] [data-card-frame],
+[data-previewed] [data-card-frame] {
+  box-shadow: none !important;
+}
+/* The card picked on a list keeps a signal ring. */
+[data-card][data-highlighted] [data-card-frame] {
+  box-shadow: 0 0 0 2px var(--werk-signal, #e64415);
+}
+
+/* Phones and lite mode: no lift, a hairline only; far cheaper to scroll. */
+@media (hover: none), (max-width: 640px) {
+  [data-card-frame] {
+    transition: none;
+  }
+  [data-card][data-focus='own']:focus-visible [data-card-frame] {
+    transform: none;
+  }
+}
+html[data-perf='lite'] [data-card-frame] {
+  transform: none !important;
+  transition: none;
+}
+
+/* ---------- Fixed badge slots: status top-start, state top-end ---------- */
+
+[data-card-slot] {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  display: flex;
+  gap: 0.25rem;
+  max-width: calc(100% - 1rem);
+  pointer-events: none;
+}
+[data-card-slot='start'] {
+  inset-inline-start: 0.5rem;
+}
+[data-card-slot='end'] {
+  inset-inline-end: 0.5rem;
+}
+[data-card-slot='start'] + [data-card-slot='end'] {
+  max-width: calc(50% - 0.75rem);
+}
+
+/* ---------- Progress: an inset bar, clear of the corners ---------- */
+
+[data-ui='progress-bar'] {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0.5rem;
+  bottom: 0.5rem;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+[data-ui='progress-bar-fill'] {
+  height: 100%;
+  border-radius: inherit;
+}
+[data-tv] [data-ui='progress-bar'] {
+  height: 0.35rem;
+}
+
+/* ---------- Caption: a title of up to two lines, then one info line ---------- */
+
+[data-card-caption] {
+  min-width: 0;
+  padding: 0.5rem 0.125rem 0;
+}
+[data-card-title] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+[data-card-info] {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.125rem;
+}
+[data-card-info] > :first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-card-info] > :last-child:not(:first-child) {
+  flex: none;
+}
+
+/* ---------- No artwork: a typographic tile ---------- */
+
+[data-ui='artwork-fallback'] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  background-color: var(--werk-raised, #232321);
+  color: var(--werk-ink, #f3f2ee);
+}
+[data-ui='artwork-fallback'] > [data-name='mark'] {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--werk-ink-3, #8a8984);
+}
+[data-ui='artwork-fallback'] > [data-name='title'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow-wrap: anywhere;
+  font-family: var(--werk-font-display, inherit);
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+[data-card-frame][data-ratio='wide']
+  [data-ui='artwork-fallback']
+  > [data-name='title'] {
+  -webkit-line-clamp: 2;
+  font-size: 1.35rem;
+}
+@media (min-width: 1024px) {
+  [data-ui='artwork-fallback'] > [data-name='title'] {
+    font-size: 1.3rem;
+  }
+  [data-card-frame][data-ratio='wide']
+    [data-ui='artwork-fallback']
+    > [data-name='title'] {
+    font-size: 1.6rem;
+  }
+}

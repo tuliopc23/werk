@@ -552,7 +552,7 @@ function Preview({
       data-trailer={trailer.playing || undefined}
       style={{ left: at.left, top: at.top, width: at.width, height: at.height }}
       className={cn(
-        'fixed z-30 cursor-pointer overflow-hidden rounded-xl bg-gray-900 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.85)] ring-1 ring-white/10',
+        'fixed z-30 cursor-pointer overflow-hidden rounded-[--card-radius] bg-gray-900 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.85)] ring-1 ring-white/10',
         !at.past &&
           'duration-200 ease-out animate-in fade-in-0 zoom-in-90 motion-reduce:animate-none',
         target.byFocus &&

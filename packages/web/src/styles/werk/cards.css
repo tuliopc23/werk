@@ -1,81 +1,7 @@
-/* Werk cards: large, rounded, quiet until touched. */
-
-/* Larger cards in every row and grid. By the row's shape rather than the card
-   inside, which a long row leaves out past its view and a skeleton lacks. */
-html [data-cards='poster'] [data-ui='media-row-item'],
-html [data-cards='square'] [data-ui='media-row-item'] {
-  flex-basis: clamp(10rem, 13vw, 15.5rem);
-}
-html [data-cards='wide'] [data-ui='media-row-item'] {
-  flex-basis: clamp(min(18rem, 82vw), 24vw, 29rem);
-}
-@media (min-width: 1536px) {
-  html [data-cards='poster'] [data-ui='media-row-item'],
-  html [data-cards='square'] [data-ui='media-row-item'] {
-    flex-basis: clamp(12.5rem, 12vw, 17rem);
-  }
-}
-
-/* The picture: a generous radius, a hairline, depth on hover. */
-html [data-ui='poster-card-image'],
-html [data-ui='wide-card-image'] {
-  border-radius: 1.5rem;
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 14px 30px -18px rgba(0, 0, 0, 0.7);
-  /* The shadow changes at once: easing it repaints the card every frame. */
-  transition: transform 0.25s ease;
-}
-html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
-html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image'],
-html [data-ui='wide-card']:hover [data-ui='wide-card-image'],
-html
-  [data-ui='wide-card']
-  [data-focus='own']:focus-visible
-  [data-ui='wide-card-image'] {
-  box-shadow:
-    0 0 0 1px var(--foreground),
-    0 26px 44px -20px rgba(0, 0, 0, 0.85);
-  transform: translateY(-4px);
-}
-/* A small signal dot lights when a card is the one in hand. */
-html [data-ui='poster-card-image']::after,
-html [data-ui='wide-card-image']::after {
-  content: '';
-  position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 9999px;
-  background: #e64415;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-html [data-ui='poster-card']:hover [data-ui='poster-card-image']::after,
-html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image']::after,
-html [data-ui='wide-card']:hover [data-ui='wide-card-image']::after,
-html
-  [data-ui='wide-card']
-  [data-focus='own']:focus-visible
-  [data-ui='wide-card-image']::after {
-  opacity: 1;
-}
-
-/* The card in hand on a list (the episode now playing, the one picked) keeps a
-   signal ring; the focus frame still draws over it. */
-html [data-ui='wide-card'][data-highlighted] [data-ui='wide-card-image'] {
-  box-shadow:
-    0 0 0 2px var(--werk-signal),
-    0 14px 30px -18px rgba(0, 0, 0, 0.7);
-}
+/* Werk cards: colour and type. Size, corners, badges and focus belong to the
+   card system (components/media/card-system.css). */
 
 /* The caption: a heavy name, a quiet line under it. */
-html [data-ui='poster-card-text'],
-html [data-ui='wide-card-text'] {
-  padding-top: 0.2rem;
-}
 html [data-ui='poster-card-title'],
 html [data-ui='wide-card-title'] {
   font-family: var(--werk-font-display);
@@ -88,12 +14,6 @@ html [data-ui='poster-card-subtitle'],
 html [data-ui='wide-card-subtitle'],
 html [data-ui='wide-card-meta'] {
   font-size: 0.85rem;
-}
-
-/* Progress under a card: a slim orange line in a hairline track. */
-html [data-ui='progress-bar'] {
-  border-radius: 9999px;
-  background-color: var(--subtle-highlight);
 }
 
 /* ---------- Small screens and touch: lighter to scroll, easier to hit ---------- */
@@ -118,16 +38,6 @@ html
   }
 }
 @media (hover: none), (max-width: 640px) {
-  /* A hairline instead of a large soft shadow on every card: far cheaper to paint while scrolling. */
-  html [data-ui='poster-card-image'],
-  html [data-ui='wide-card-image'] {
-    box-shadow: 0 0 0 1px var(--border);
-    transition: none;
-  }
-  html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
-  html [data-ui='wide-card']:hover [data-ui='wide-card-image'] {
-    transform: none;
-  }
   /* Rows glide and settle on a card, and never drag the page sideways with them. */
   html [data-ui='media-row'] [class*='overflow-x-auto'] {
     scroll-snap-type: x proximity;

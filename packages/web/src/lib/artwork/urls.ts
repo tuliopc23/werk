@@ -114,7 +114,7 @@ export function posterUrl(
 export function cardImages(
   client: JellyfinClient,
   item: BaseItemDto,
-  shape: 'poster' | 'landscape' | 'square',
+  shape: 'poster' | 'landscape',
   size?: Size
 ): string[] {
   return [
@@ -213,12 +213,9 @@ export function animatedPosterOf(item: BaseItemDto): string | undefined {
 }
 
 /** The shape a collection's own art was made for; everything else is a poster. */
-export function cardShape(
-  item: BaseItemDto
-): 'poster' | 'landscape' | 'square' {
+export function cardShape(item: BaseItemDto): 'poster' | 'landscape' {
   const ratio = item.PrimaryImageAspectRatio ?? 0.6666;
-  if (ratio > 1.2) return 'landscape';
-  return ratio > 0.85 ? 'square' : 'poster';
+  return ratio > 1.2 ? 'landscape' : 'poster';
 }
 
 export function personImageUrl(

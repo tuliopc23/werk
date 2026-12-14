@@ -175,7 +175,7 @@ function EpisodeRow({
         episode={episode}
         playable={!unavailable && !current}
         watched={!!episode.UserData?.Played}
-        className="w-32 flex-none rounded-lg sm:w-36"
+        className="w-32 flex-none sm:w-36"
         numberClass="text-2xl"
       />
       <div className="min-w-0 flex-1 py-0.5">

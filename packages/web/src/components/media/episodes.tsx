@@ -27,7 +27,13 @@ import {
   unavailableKind,
   unavailableLabel,
 } from '@/lib/format';
-import { Artwork, OpenedPulse, ProgressBar, WatchedMark } from './cards';
+import {
+  Artwork,
+  CardSlot,
+  OpenedPulse,
+  ProgressBar,
+  WatchedMark,
+} from './cards';
 import { OverviewInfo } from './overview';
 import { ItemMenu } from './item-menu';
 import { useVersionPicker } from '@/features/versions/version-picker';
@@ -149,10 +155,9 @@ export function EpisodeThumb({
   return (
     <div
       data-ui="episode-image"
-      className={cn(
-        'relative aspect-video overflow-hidden bg-gray-900 ring-1 ring-white/5',
-        className
-      )}
+      data-card-frame
+      data-ratio="wide"
+      className={className}
     >
       <Artwork
         src={(width) => landscapeUrls(client, episode, { maxWidth: width })}
@@ -173,16 +178,15 @@ export function EpisodeThumb({
         </div>
       )}
       {labels.length > 0 && (
-        <div
-          data-ui="episode-status"
-          className="absolute start-1.5 top-1.5 flex gap-1"
-        >
-          {labels.map((label) => (
-            <Badge key={label} size="sm" intent="gray-solid">
-              {label}
-            </Badge>
-          ))}
-        </div>
+        <CardSlot at="start">
+          <div data-ui="episode-status" className="flex flex-wrap gap-1">
+            {labels.map((label) => (
+              <Badge key={label} size="sm" intent="gray-solid">
+                {label}
+              </Badge>
+            ))}
+          </div>
+        </CardSlot>
       )}
       {watched && <WatchedMark />}
       {progress != null && progress > 0 && <ProgressBar percent={progress} />}
@@ -412,7 +416,7 @@ export function EpisodeCard({
             playable={!!play}
             watched={!!episode.UserData?.Played}
             highlighted={highlighted}
-            className="rounded-xl"
+
             numberClass="text-5xl"
           />
           <Head
@@ -496,7 +500,7 @@ function EpisodeListItem({
             episode={episode}
             playable={!!play}
             watched={!!episode.UserData?.Played}
-            className="rounded-lg sm:row-span-2"
+            className="sm:row-span-2"
             numberClass="text-3xl sm:text-4xl"
           />
           <Head

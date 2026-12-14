@@ -59,14 +59,11 @@ export function ItemsRow({
         <ItemMenu key={item.Id} item={item}>
           <PosterCard
             href={href(itemPath(item))}
-            shape={landscape ? 'landscape' : cardShape(item)}
+            shape={landscape ? 'landscape' : 'poster'}
             image={(width) =>
-              cardImages(
-                client,
-                item,
-                landscape ? 'landscape' : cardShape(item),
-                { maxWidth: width }
-              )
+              cardImages(client, item, landscape ? 'landscape' : 'poster', {
+                maxWidth: width,
+              })
             }
             animated={animatedPosterOf(item)}
             title={item.Name ?? ''}

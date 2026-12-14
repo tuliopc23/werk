@@ -93,7 +93,6 @@ html .UI-VerticalMenu__item:not([data-current='true']) svg {
 
 /* Hover preview (Interface → card previews): a rounded Werk panel with a heavy title. */
 html [data-ui='card-preview'] {
-  border-radius: 1.5rem;
   background-color: var(--paper);
   border: 1px solid var(--border);
 }

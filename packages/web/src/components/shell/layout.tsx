@@ -211,6 +211,11 @@ export function WebLayout() {
   React.useEffect(() => {
     document.documentElement.dataset.nav = nav;
   }, [nav]);
+  // The card system's size, read by every row, grid and placeholder.
+  const [cardSize] = useSetting(settings.interface.posterSize);
+  React.useEffect(() => {
+    document.documentElement.dataset.cardSize = cardSize;
+  }, [cardSize]);
   const live: SidebarItem | null = useLiveTvShown()
     ? {
         id: 'live',
