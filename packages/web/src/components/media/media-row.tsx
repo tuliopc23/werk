@@ -294,6 +294,8 @@ function NativeRow({
           ? e.target.closest('[data-ui=media-row-item]')
           : null;
       if (!(card instanceof HTMLElement) || card.parentElement !== row) return;
+      // Only keys and remotes glide a row, so only theirs keeps its layers.
+      if (anchored()) el.dataset.keys = '';
       // Layout's own offsets, which a glide under way leaves alone.
       const left = startOf(row, el) + startOf(card, row);
       const right = left + card.offsetWidth;
@@ -371,7 +373,7 @@ function NativeRow({
             ref={i === 0 ? layer : undefined}
             data-glide-layer
             // Kept as layers, since one made as a glide starts draws nothing for a frame.
-            className="will-change-transform"
+            className="[[data-keys]_&]:will-change-transform"
           >
             {inside}
           </div>

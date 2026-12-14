@@ -23,9 +23,8 @@ html [data-ui='wide-card-image'] {
   box-shadow:
     0 0 0 1px var(--border),
     0 14px 30px -18px rgba(0, 0, 0, 0.7);
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
+  /* The shadow changes at once: easing it repaints the card every frame. */
+  transition: transform 0.25s ease;
 }
 html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
 html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image'],
