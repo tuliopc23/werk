@@ -29,6 +29,10 @@ msgstr "{address} 无响应。请检查其是否正在运行，然后重试。"
 msgid "{at} on {channelName}"
 msgstr ""
 
+#: src/app/sports/match/page.tsx
+msgid "{attendance} in the ground"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "{cleared, plural, one {Removed # title from the history} other {Removed # titles from the history}}"
 msgstr "{cleared, plural, one {已从观看历史中移除 # 部影片} other {已从观看历史中移除 # 部影片}}"
@@ -91,7 +95,8 @@ msgstr "{downloaded} 已下载"
 msgid "{episodeCount, plural, one {# episode watched} other {# episodes watched}}"
 msgstr "{episodeCount, plural, one {已观看 # 集} other {已观看 # 集}}"
 
-#: src/app/downloads/page.tsx src/app/history/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/seasons.tsx
 msgid "{episodeCount, plural, one {# episode} other {# episodes}}"
 msgstr "{episodeCount, plural, one {# 集} other {# 集}}"
@@ -158,8 +163,10 @@ msgstr "{inProgress, plural, one {进行中 # 项} other {进行中 # 项}}"
 msgid "{key} is taken by {taken}"
 msgstr "{key} 已被 {taken} 占用"
 
-#: src/app/downloads/page.tsx src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/card-preview.tsx src/components/media/episodes.tsx
+#: src/app/downloads/page.tsx
+#: src/app/live-tv/_components/channel-details.tsx
+#: src/components/media/card-preview.tsx
+#: src/components/media/episodes.tsx
 msgid "{left} left"
 msgstr "剩余 {left}"
 
@@ -301,11 +308,13 @@ msgstr ""
 msgid "{source} · version {next} is out"
 msgstr ""
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Back # second} other {Back # seconds}}"
 msgstr "{stepSeconds, plural, one {后退 # 秒} other {后退 # 秒}}"
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Forward # second} other {Forward # seconds}}"
 msgstr "{stepSeconds, plural, one {前进 # 秒} other {前进 # 秒}}"
 
@@ -487,7 +496,8 @@ msgstr "强调色"
 msgid "Accept incoming connections"
 msgstr ""
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
 #: src/components/shell/nav/top-tabs.tsx
@@ -499,17 +509,22 @@ msgid "Account and server"
 msgstr "账户与服务器"
 
 #: src/app/history/page.tsx
+#: src/app/sports/match/page.tsx
 msgid "Actions"
 msgstr "操作"
 
-#: src/app/history/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/cache.tsx src/app/settings/interface.tsx
+#: src/app/history/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/interface.tsx
 #: src/components/shell/layout.tsx
 msgid "Activity"
 msgstr "活动"
 
 #: src/app/settings/_components/css-items.tsx
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
 msgstr "添加"
@@ -539,7 +554,12 @@ msgstr "为 {label} 添加按键"
 msgid "Add a language"
 msgstr "添加语言"
 
-#: src/app.tsx src/app/servers/page.tsx
+#: src/features/sports/feeds.tsx
+msgid "Add a live TV catalog on your server to watch matches here."
+msgstr ""
+
+#: src/app.tsx
+#: src/app/servers/page.tsx
 msgid "Add a server"
 msgstr "添加服务器"
 
@@ -566,7 +586,8 @@ msgstr "添加收藏"
 msgid "Add from Continue watching"
 msgstr "从「继续观看」添加"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Add to playlist"
 msgstr "添加到播放列表"
@@ -583,7 +604,8 @@ msgstr ""
 msgid "Added {name}"
 msgstr "已添加 {name}"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Added to {name}"
 msgstr "已添加到 {name}"
 
@@ -625,12 +647,16 @@ msgstr "播出时间"
 msgid "Airs {day} · {until}"
 msgstr "{day} 播出 · 至 {until}"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/components/media/kind-tabs.tsx src/features/versions/version-list.tsx
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/features/sports/feeds.tsx
+#: src/features/versions/version-list.tsx
 msgid "All"
 msgstr "全部"
 
-#: src/app/home/page.tsx src/features/live-tv/live-tv.ts
+#: src/app/home/page.tsx
+#: src/features/live-tv/live-tv.ts
 #, fuzzy
 msgid "All channels"
 msgstr "频道"
@@ -659,6 +685,10 @@ msgstr "已下载或正在下载"
 msgid "Already in {name}"
 msgstr "已在 {name} 中"
 
+#: src/app/settings/browsing.tsx
+msgid "Also lists channels that hold the rights, where your guide doesn't name the match."
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "Also send to the developer"
 msgstr "同时发送给开发者"
@@ -671,7 +701,8 @@ msgstr "即使你在半小时后重新打开应用也会询问。继续观看的
 msgid "Alt"
 msgstr "Alt"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Always"
 msgstr "始终"
@@ -684,7 +715,8 @@ msgstr "始终显示字幕；如果该版本提供你所用语言的字幕，则
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
 msgstr "观看剧集时手动选择的音轨语言会应用于该剧的其他集数。若选择与上述设置自动选择的音轨相同，则会清除这项手动选择。"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/app/settings/about.tsx
+#: src/app/settings/page.tsx
 #: src/lib/hosts/jellyfin-android.ts
 msgid "Android app"
 msgstr "Android 应用"
@@ -693,7 +725,8 @@ msgstr "Android 应用"
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Android 系统播放器，耗电更少：设备会按视频帧率解码并在屏幕上显示画面。只能播放设备能够解码的视频。样式化字幕的显示效果与 mpv 中相同。"
 
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Anime upscaling"
 msgstr ""
 
@@ -709,11 +742,16 @@ msgstr ""
 msgid "Another relay"
 msgstr "其他中继服务器"
 
+#: src/app/settings/browsing.tsx
+msgid "Any"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Anyone with the invite can join, from any server."
 msgstr "任何服务器上的用户都可以凭邀请加入。"
 
-#: src/app/settings/page.tsx src/lib/hosts/native-shell.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/native-shell.ts
 msgid "App"
 msgstr "应用"
 
@@ -790,7 +828,8 @@ msgstr "应用打开时询问"
 msgid "At 0% there is no background."
 msgstr "设为 0% 时不显示背景。"
 
-#: src/app/settings/page.tsx src/features/player/options.tsx
+#: src/app/settings/page.tsx
+#: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Audio"
 msgstr "音频"
@@ -815,8 +854,10 @@ msgstr "音频：{label}"
 msgid "Auto-play the first version"
 msgstr "自动播放第一个版本"
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/app/settings/player.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/player.tsx
 msgid "Automatic"
 msgstr "自动"
 
@@ -824,12 +865,19 @@ msgstr "自动"
 msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
 msgstr "在窄屏上自动以列表显示剧集，在宽屏上则将剧集横向排列。"
 
-#: src/app/link/page.tsx src/app/player/page.tsx src/app/servers/page.tsx
-#: src/app/settings/_components/licenses.tsx src/app/sign-in/page.tsx
-#: src/app/trailer/page.tsx src/components/back-button.tsx
-#: src/components/shell/history-buttons.tsx src/features/party/not-in-party.tsx
-#: src/features/player/controls.tsx src/features/player/failure.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/sign-in/page.tsx
+#: src/app/trailer/page.tsx
+#: src/components/back-button.tsx
+#: src/components/shell/history-buttons.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/failure.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Back"
 msgstr "返回"
 
@@ -843,7 +891,8 @@ msgid "Back in the player"
 msgstr "内置播放器"
 
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 msgid "Background"
 msgstr "背景"
 
@@ -876,7 +925,8 @@ msgstr "结束前"
 msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
 msgstr "设为负值会让声音提前播放，适用于声音比画面延迟的无线耳机。"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "更大的字幕"
 
@@ -949,6 +999,10 @@ msgstr "亮度 {percent}%"
 msgid "Brightness over HDR video"
 msgstr "亮度 {percent}%"
 
+#: src/app/settings/browsing.tsx
+msgid "Broadcaster regions"
+msgstr ""
+
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
 msgid "Browse the community"
@@ -962,7 +1016,8 @@ msgstr "浏览器主页"
 msgid "Browser Search"
 msgstr "浏览器搜索"
 
-#: src/app/settings/page.tsx src/lib/discord.ts
+#: src/app/settings/page.tsx
+#: src/lib/discord.ts
 msgid "Browsing"
 msgstr "浏览中"
 
@@ -986,7 +1041,8 @@ msgstr "按钮、进度条和高亮效果。"
 msgid "Bytes already played were wrong"
 msgstr ""
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/player.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/player.ts
 msgid "Cache"
 msgstr "缓存"
 
@@ -994,16 +1050,21 @@ msgstr "缓存"
 msgid "Cache size"
 msgstr "缓存大小"
 
-#: src/app/calendar/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/calendar/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Calendar"
 msgstr "日历"
 
-#: src/app/servers/page.tsx src/app/sign-in/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
 msgid "Can’t reach"
 msgstr "无法连接"
 
-#: src/app/sign-in/page.tsx src/components/shell/unreachable.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/shell/unreachable.tsx
 #: src/lib/jellyfin/client.ts
 msgid "Can't reach the server"
 msgstr "无法连接到服务器"
@@ -1012,11 +1073,18 @@ msgstr "无法连接到服务器"
 msgid "Can’t reach the server"
 msgstr "无法连接到服务器"
 
-#: src/app/downloads/page.tsx src/app/settings/_components/version-settings.tsx
-#: src/app/settings/streaming.tsx src/components/send-report.tsx
-#: src/features/playlists/playlists.tsx src/lib/i18n.ts
+#: src/app/downloads/page.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/streaming.tsx
+#: src/components/send-report.tsx
+#: src/features/playlists/playlists.tsx
+#: src/lib/i18n.ts
 msgid "Cancel"
 msgstr "取消"
+
+#: src/features/sports/parts.tsx
+msgid "Cancelled"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Cards"
@@ -1046,7 +1114,8 @@ msgstr "更改文件夹"
 msgid "Change reactions"
 msgstr "更改回应"
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Change server"
 msgstr "更改服务器"
@@ -1077,9 +1146,13 @@ msgstr "频道"
 msgid "Channel up"
 msgstr "频道"
 
-#: src/app/favourites/page.tsx src/app/live-tv/page.tsx src/app/search/page.tsx
-#: src/app/settings/audio.tsx src/features/live-tv/channel-list.tsx
-#: src/features/player/live.tsx src/features/player/options.tsx
+#: src/app/favourites/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/audio.tsx
+#: src/features/live-tv/channel-list.tsx
+#: src/features/player/live.tsx
+#: src/features/player/options.tsx
 msgid "Channels"
 msgstr "频道"
 
@@ -1087,11 +1160,13 @@ msgstr "频道"
 msgid "Channels show here once your setup has an addon with live TV."
 msgstr ""
 
-#: src/features/player/chapters.tsx src/features/player/keys.ts
+#: src/features/player/chapters.tsx
+#: src/features/player/keys.ts
 msgid "Chapter {number}"
 msgstr "第 {number} 章"
 
-#: src/features/player/chapters.tsx src/features/player/options.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/options.tsx
 msgid "Chapters"
 msgstr "章节"
 
@@ -1103,7 +1178,12 @@ msgstr "聊天"
 msgid "Check now"
 msgstr "立即检查"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/index.ts
+#: src/features/sports/feeds.tsx
+msgid "Checking your guide…"
+msgstr ""
+
+#: src/app/settings/apps.tsx
+#: src/lib/hosts/shell/index.ts
 msgid "Checking…"
 msgstr "正在检查…"
 
@@ -1129,7 +1209,8 @@ msgstr "选择服务器"
 msgid "Choose a version"
 msgstr "选择版本"
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "Clear"
 msgstr "清除"
 
@@ -1150,7 +1231,8 @@ msgid "Clear selection"
 msgstr "清除选择"
 
 #: src/components/shell/crash-report.tsx
-#: src/components/shell/window-controls.tsx src/features/player/mini-player.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Close"
 msgstr "关闭"
@@ -1167,8 +1249,10 @@ msgstr "已复制代码"
 msgid "Code or invite link"
 msgstr "代码或邀请链接"
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
-#: src/app/search/page.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
+#: src/app/search/page.tsx
+#: src/lib/format.ts
 msgid "Collections"
 msgstr "合集"
 
@@ -1190,7 +1274,12 @@ msgstr "颜色和自定义 CSS"
 msgid "Combine movie and show results"
 msgstr "合并电影和剧集的搜索结果"
 
-#: src/app/settings/audio.tsx src/lib/playback/controller.ts
+#: src/app/sports/team/page.tsx
+msgid "Coming up"
+msgstr ""
+
+#: src/app/settings/audio.tsx
+#: src/lib/playback/controller.ts
 msgid "Commentary"
 msgstr "评论音轨"
 
@@ -1219,7 +1308,8 @@ msgstr "复制时也会排除配置 ID。"
 msgid "Configuration password"
 msgstr "配置密码"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Configure"
 msgstr "配置"
 
@@ -1254,11 +1344,13 @@ msgstr "连接已断开"
 msgid "Connections"
 msgstr "连接已断开"
 
-#: src/app.tsx src/app/sign-in/page.tsx
+#: src/app.tsx
+#: src/app/sign-in/page.tsx
 msgid "Continue"
 msgstr "继续"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
 #: src/features/player/next-episode.tsx
 msgid "Continue watching"
 msgstr "继续观看"
@@ -1271,7 +1363,8 @@ msgstr "控制项"
 msgid "Copied as JSON"
 msgstr "已复制为 JSON"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Copy"
 msgstr "复制"
 
@@ -1283,7 +1376,8 @@ msgstr "复制为 JSON"
 msgid "Copy code"
 msgstr "复制代码"
 
-#: src/app/player/page.tsx src/features/party/in-party.tsx
+#: src/app/player/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Copy link"
 msgstr "复制链接"
 
@@ -1295,7 +1389,8 @@ msgstr "复制串流链接"
 msgid "Corner button"
 msgstr "角落按钮"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Could not add to {name}"
 msgstr "无法添加到 {name}"
 
@@ -1319,11 +1414,13 @@ msgstr "无法复制代码"
 msgid "Could not copy the invite link"
 msgstr "无法复制邀请链接"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Could not copy the link"
 msgstr "无法复制链接"
 
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
 msgid "Could not copy them"
 msgstr "无法复制这些内容"
 
@@ -1522,6 +1619,11 @@ msgstr "自定义链接"
 msgid "Cyan"
 msgstr "青色"
 
+#: src/features/sports/parts.tsx
+msgctxt "draws"
+msgid "D"
+msgstr ""
+
 #: src/components/media/sort-picker.tsx
 msgid "Date added"
 msgstr ""
@@ -1554,7 +1656,8 @@ msgstr "深紫色"
 
 #. No colour of its own
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx src/lib/i18n.ts
+#: src/app/settings/subtitles.tsx
+#: src/lib/i18n.ts
 msgid "Default"
 msgstr "默认"
 
@@ -1566,7 +1669,8 @@ msgstr "延迟"
 msgid "Delay: {delayLabel}"
 msgstr "延迟：{delayLabel}"
 
-#: src/app/downloads/page.tsx src/features/playlists/playlists.tsx
+#: src/app/downloads/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Delete"
 msgstr "删除"
 
@@ -1591,11 +1695,13 @@ msgstr "正在发送…"
 msgid "Desert"
 msgstr "沙漠"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
+#: src/app/settings/about.tsx
+#: src/app/settings/page.tsx
 msgid "Desktop app"
 msgstr "桌面应用"
 
-#: src/app/item/_components/details.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/details.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
 msgid "Details"
 msgstr "详情"
@@ -1648,12 +1754,15 @@ msgstr "此电脑上未运行 Discord。"
 msgid "Discord refused the status: {message}"
 msgstr "Discord 拒绝了状态更新：{message}"
 
-#: src/app/discover/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/discover/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Discover"
 msgstr "发现"
 
-#: src/components/shell/unreachable.tsx src/features/live-tv/live-reminders.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/live-tv/live-reminders.tsx
 msgid "Dismiss"
 msgstr "关闭"
 
@@ -1685,18 +1794,11 @@ msgstr "杜比视界"
 msgid "Don't wait"
 msgstr ""
 
-#: src/app/settings/page.tsx
-msgid "Donate"
-msgstr "捐赠"
-
-#: src/lib/i18n.ts
-msgid "Donate to Me"
-msgstr "向我捐赠"
-
 #: src/app/settings/_components/gesture-settings.tsx
 #: src/app/settings/_components/reaction-setting.tsx
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/send-report.tsx src/features/player/subtitle-sync.tsx
+#: src/components/send-report.tsx
+#: src/features/player/subtitle-sync.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Done"
 msgstr "完成"
@@ -1709,10 +1811,12 @@ msgstr ""
 msgid "Down"
 msgstr "向下"
 
-#: src/app/item/_components/actions.tsx src/app/settings/about.tsx
+#: src/app/item/_components/actions.tsx
+#: src/app/settings/about.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/downloads/download-button.tsx
-#: src/features/versions/version-list.tsx src/lib/streams/index.ts
+#: src/features/versions/version-list.tsx
+#: src/lib/streams/index.ts
 msgid "Download"
 msgstr "下载"
 
@@ -1733,11 +1837,13 @@ msgstr "下载已暂停"
 msgid "Download the show"
 msgstr "下载此剧集"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloaded"
 msgstr "已下载"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloading"
 msgstr "正在下载"
 
@@ -1754,8 +1860,10 @@ msgstr "正在下载版本 {version}…"
 msgid "Downloading, {percent}%"
 msgstr "正在下载，{percent}%"
 
-#: src/app/downloads/page.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/unreachable.tsx
 msgid "Downloads"
 msgstr "下载"
@@ -1781,7 +1889,8 @@ msgstr "抽屉菜单"
 msgid "Drop"
 msgstr "移除剧集"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Drop show"
 msgstr "移除剧集"
 
@@ -1843,7 +1952,8 @@ msgstr "在已登录的应用中前往「快速连接」并输入此代码，或
 msgid "Enter your password."
 msgstr "请输入密码。"
 
-#: src/components/media/episodes.tsx src/features/player/pause-screen.tsx
+#: src/components/media/episodes.tsx
+#: src/features/player/pause-screen.tsx
 msgid "Episode {number}"
 msgstr "第 {number} 集"
 
@@ -1855,8 +1965,10 @@ msgstr "剧集详情"
 msgid "Episode layout"
 msgstr "剧集布局"
 
-#: src/app/item/_components/seasons.tsx src/app/search/page.tsx
-#: src/app/settings/browsing.tsx src/features/player/episodes.tsx
+#: src/app/item/_components/seasons.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/features/player/episodes.tsx
 #: src/features/player/options.tsx
 msgid "Episodes"
 msgstr "剧集"
@@ -1885,7 +1997,8 @@ msgstr "每{list}"
 msgid "Every {list} at {time}"
 msgstr "每{list}的 {time}"
 
-#: src/app/history/page.tsx src/app/settings/page.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/page.tsx
 msgid "Everyone"
 msgstr "所有人"
 
@@ -1897,7 +2010,8 @@ msgstr "全部内容"
 msgid "Everything unwatched"
 msgstr "所有未观看内容"
 
-#: src/components/shell/window-controls.tsx src/features/player/options.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/options.tsx
 msgid "Exit full screen"
 msgstr "退出全屏"
 
@@ -1918,11 +2032,13 @@ msgstr "导出"
 msgid "Fade"
 msgstr "渐隐"
 
-#: src/app/downloads/page.tsx src/lib/streams/index.ts
+#: src/app/downloads/page.tsx
+#: src/lib/streams/index.ts
 msgid "Failed"
 msgstr "失败"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Fast forward"
 msgstr "快进"
 
@@ -1930,16 +2046,24 @@ msgstr "快进"
 msgid "Faster"
 msgstr "更快"
 
-#: src/app/item/_components/actions.tsx src/features/live-tv/channel-list.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/live-tv/channel-list.tsx
 #, fuzzy
 msgid "Favourite"
 msgstr "收藏"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/settings/apps.tsx src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx src/features/live-tv/live-tv.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
+#: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "收藏"
+
+#: src/app/sports/page.tsx
+msgid "Featured"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Featured on home"
@@ -1948,6 +2072,10 @@ msgstr "在首页精选展示"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Fields"
 msgstr "字段"
+
+#: src/app/sports/match/page.tsx
+msgid "Fight card"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "File"
@@ -1978,7 +2106,8 @@ msgstr "找不到该内容的可用版本"
 msgid "Finding a version to download"
 msgstr "正在查找要下载的版本"
 
-#: src/app/downloads/page.tsx src/app/player/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Finding a version…"
 msgstr "正在查找版本…"
@@ -2015,6 +2144,14 @@ msgstr "浮动胶囊标签"
 #: src/app/settings/downloads.tsx
 msgid "Folder"
 msgstr "文件夹"
+
+#: src/app/sports/team/page.tsx
+msgid "Follow"
+msgstr ""
+
+#: src/app/sports/team/page.tsx
+msgid "Following"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
@@ -2061,6 +2198,10 @@ msgstr "格式"
 msgid "Forward"
 msgstr "前进"
 
+#: src/features/sports/feeds.tsx
+msgid "Found by your addons"
+msgstr ""
+
 #: src/lib/hosts/shell/player.ts
 msgid "Frame timings"
 msgstr "帧时间"
@@ -2070,7 +2211,8 @@ msgstr "帧时间"
 msgid "From the cache"
 msgstr "从头开始"
 
-#: src/app/live-tv/_components/channel-details.tsx src/features/player/live.tsx
+#: src/app/live-tv/_components/channel-details.tsx
+#: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
 msgstr "从头开始"
@@ -2084,9 +2226,19 @@ msgid "Full"
 msgstr "完整"
 
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "全屏"
+
+#: src/features/sports/parts.tsx
+msgid "Full time"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgctxt "goal difference"
+msgid "GD"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2140,7 +2292,8 @@ msgstr "绿色"
 msgid "Grey"
 msgstr "灰色"
 
-#: src/app/live-tv/page.tsx src/app/settings/_components/version-settings.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/_components/version-settings.tsx
 msgid "Group"
 msgstr "分组"
 
@@ -2153,8 +2306,13 @@ msgstr "按日期分组"
 msgid "Groups"
 msgstr "分组"
 
-#: src/app/live-tv/_components/guide.tsx src/app/live-tv/page.tsx
+#: src/app/live-tv/_components/guide.tsx
+#: src/app/live-tv/page.tsx
 msgid "Guide"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "Half-time"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -2210,9 +2368,14 @@ msgstr "此处"
 msgid "Hero"
 msgstr "主视觉"
 
-#: src/app/settings/browsing.tsx src/app/settings/interface.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
 msgid "Hidden"
 msgstr "隐藏"
+
+#: src/app/sports/match/page.tsx
+msgid "Hidden while scores are hidden. Reveal the score to see it."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Hidden, channels also leave search and favourites."
@@ -2230,6 +2393,11 @@ msgstr "隐藏剧集"
 msgid "Hide QR code"
 msgstr "隐藏二维码"
 
+#: src/app/settings/browsing.tsx
+#: src/features/sports/parts.tsx
+msgid "Hide scores"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -2240,8 +2408,10 @@ msgstr "按住"
 msgid "Hold to speed up"
 msgstr "按住时的播放速度"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
 msgstr "首页"
@@ -2344,11 +2514,13 @@ msgstr "在收藏中"
 msgid "In progress"
 msgstr ""
 
-#: src/lib/playback/sound.ts src/lib/subtitles/delay.ts
+#: src/lib/playback/sound.ts
+#: src/lib/subtitles/delay.ts
 msgid "In sync"
 msgstr "同步中"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "In the app's downloads"
 msgstr "在应用的下载中"
 
@@ -2359,6 +2531,10 @@ msgstr ""
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
 msgstr "在此合集内"
+
+#: src/features/sports/feeds.tsx
+msgid "In your TV guide"
+msgstr ""
 
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
@@ -2421,7 +2597,8 @@ msgstr "Jellyfin API"
 msgid "Join"
 msgstr "加入"
 
-#: src/features/party/not-in-party.tsx src/features/party/party-sheet.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/party/party-sheet.tsx
 msgid "Join a party"
 msgstr "加入一起观看"
 
@@ -2478,7 +2655,8 @@ msgstr "已保存在此设备上。"
 msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
 msgstr "已保存在此设备上。选择「+」后按下要添加的按键；也可以使用遥控器、游戏手柄或滚轮。"
 
-#: src/components/shell/input-setup.tsx src/lib/input/actions.ts
+#: src/components/shell/input-setup.tsx
+#: src/lib/input/actions.ts
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
@@ -2486,12 +2664,23 @@ msgstr "键盘快捷键"
 msgid "Keys, remotes and gamepads"
 msgstr "按键、遥控器和游戏手柄"
 
+#: src/features/live-tv/live-reminders.tsx
+msgid "Kicks off at {at}"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgctxt "losses"
+msgid "L"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
 msgstr "标签"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
 msgid "Language"
 msgstr "语言"
 
@@ -2508,7 +2697,8 @@ msgstr "语言与输出"
 msgid "Language and output"
 msgstr "语言与输出"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Large"
 msgstr "大"
 
@@ -2516,6 +2706,20 @@ msgstr "大"
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
 msgstr "稍后"
+
+#: src/app/sports/page.tsx
+msgid "Latest results"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+#: src/app/sports/page.tsx
+#: src/features/sports/league-picker.tsx
+msgid "Leagues"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Least quality for broadcaster channels"
+msgstr ""
 
 #: src/app.tsx
 msgid "Leave {from} to add {adding}?"
@@ -2573,6 +2777,10 @@ msgstr "让电视的解码器自行同步画面和声音，在部分电视上可
 msgid "Licences"
 msgstr ""
 
+#: src/app/sports/match/page.tsx
+msgid "Line-ups"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes."
 msgstr "导入他人分享的配置包，支持本应用格式以及 Fusion 和 Nuvio 使用的格式。作者更新后，配置包也会保持同步。"
@@ -2607,20 +2815,34 @@ msgid "Lists versions this device downloads from usenet itself, from the servers
 msgstr ""
 
 #: src/features/player/live.tsx
+#: src/features/sports/parts.tsx
 msgid "Live"
 msgstr ""
 
-#: src/app/home/page.tsx src/app/live-tv/page.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/features/sports/feeds.tsx
+msgid "Live event channel"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Live now ({liveCount})"
+msgstr ""
+
+#: src/app/home/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr ""
 
 #: src/features/party/in-party.tsx
+#: src/lib/i18n.ts
 msgid "Loading"
 msgstr "正在加载"
 
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 msgid "Loading…"
 msgstr "正在加载…"
 
@@ -2648,7 +2870,8 @@ msgstr ""
 msgid "Lost the connection to {relay}. Reconnecting… Your player carries on, and gets back in step once it's back."
 msgstr "与 {relay} 的连接已断开，正在重新连接…播放器会继续播放，连接恢复后将重新同步。"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Lower subtitles"
 msgstr "降低字幕"
 
@@ -2682,12 +2905,14 @@ msgstr "标记为已观看"
 msgid "Mark unaired episodes"
 msgstr "跳过剧情回顾集"
 
-#: src/app/history/page.tsx src/app/item/_components/actions.tsx
+#: src/app/history/page.tsx
+#: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 msgid "Mark unwatched"
 msgstr "标记为未观看"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Mark watched"
 msgstr "标记为已观看"
 
@@ -2703,9 +2928,21 @@ msgstr "已标记为已观看"
 msgid "Marked unwatched"
 msgstr "已标记为未观看"
 
+#: src/app/settings/browsing.tsx
+msgid "Match by official broadcaster"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Match my device"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Match the video's frame rate"
 msgstr "匹配视频帧率"
+
+#: src/app/sports/competition/page.tsx
+msgid "Matches"
+msgstr ""
 
 #: src/components/shell/window-controls.tsx
 msgid "Maximise"
@@ -2761,9 +2998,12 @@ msgstr "缺失"
 msgid "Monospace"
 msgstr "等宽字体"
 
-#: src/app/downloads/page.tsx src/app/item/_components/header.tsx
-#: src/components/media/episodes.tsx src/components/media/overview.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
+#: src/components/media/episodes.tsx
+#: src/components/media/overview.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "More"
 msgstr "更多"
 
@@ -2809,9 +3049,12 @@ msgstr "上移"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "可在屏幕上的项目之间移动，也可前往「搜索」和「首页」。游戏手柄的方向键和左摇杆也可用于导航。"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Movies"
 msgstr "电影"
 
@@ -2841,7 +3084,8 @@ msgstr "在此窗口中使用 mpv 播放视频，并使用本应用的控制项�
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "此文件夹中的 mpv.conf、input.conf、脚本和着色器会应用于内置 mpv。"
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
 msgid "Mute"
 msgstr "静音"
@@ -2851,7 +3095,8 @@ msgid "Mute key"
 msgstr "静音键"
 
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/media/sort-picker.tsx src/features/playlists/playlists.tsx
+#: src/components/media/sort-picker.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Name"
 msgstr "名称"
 
@@ -2885,7 +3130,8 @@ msgstr "新代码"
 msgid "New playlist"
 msgstr "新建播放列表"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Next"
 msgstr "下一项"
@@ -2894,7 +3140,8 @@ msgstr "下一项"
 msgid "Next audio track"
 msgstr "下一条音轨"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
 #, fuzzy
 msgid "Next channel"
@@ -2904,8 +3151,14 @@ msgstr "下一章"
 msgid "Next chapter"
 msgstr "下一章"
 
-#: src/app/settings/playback.tsx src/features/player/controls.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/sports/page.tsx
+msgid "Next day"
+msgstr ""
+
+#: src/app/settings/playback.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Next episode"
 msgstr "下一集"
 
@@ -2913,7 +3166,12 @@ msgstr "下一集"
 msgid "Next in {playlistName}"
 msgstr "{playlistName} 中的下一项"
 
+#: src/app/sports/team/page.tsx
+msgid "Next match"
+msgstr ""
+
 #: src/app/calendar/page.tsx
+#: src/app/sports/competition/page.tsx
 msgid "Next month"
 msgstr "下个月"
 
@@ -2925,15 +3183,18 @@ msgstr "下一条字幕"
 msgid "Next track"
 msgstr "下一条音轨"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Next trailer"
 msgstr "下一个预告片"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
 msgid "Next up"
 msgstr "接下来播放"
 
-#: src/app/settings/audio.tsx src/features/player/options.tsx
+#: src/app/settings/audio.tsx
+#: src/features/player/options.tsx
 msgid "Night mode"
 msgstr "夜间模式"
 
@@ -2978,7 +3239,8 @@ msgstr "此处没有可下载的剧集"
 msgid "No favourite channels yet."
 msgstr ""
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "No limit"
 msgstr "不限"
 
@@ -2988,6 +3250,14 @@ msgstr "没有匹配的台词。"
 
 #: src/app/live-tv/page.tsx
 msgid "No live TV here"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "No matches in your leagues on this day."
+msgstr ""
+
+#: src/app/sports/competition/page.tsx
+msgid "No matches this month."
 msgstr ""
 
 #: src/features/party/chat.tsx
@@ -3037,6 +3307,14 @@ msgstr "没有符合条件的内容。"
 msgid "No subtitles were found in that file"
 msgstr "该文件中未找到字幕"
 
+#: src/app/sports/competition/page.tsx
+msgid "No table for this competition."
+msgstr ""
+
+#: src/app/sports/competition/page.tsx
+msgid "No teams listed."
+msgstr ""
+
 #: src/lib/streams/index.ts
 #, fuzzy
 msgid "No usenet server could be reached"
@@ -3058,7 +3336,8 @@ msgstr "没有匹配的版本。"
 msgid "No versions were found."
 msgstr "未找到任何版本。"
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "无"
 
@@ -3067,16 +3346,26 @@ msgstr "无"
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
 msgstr "在配置中添加目录，然后刷新。"
 
+#: src/features/sports/feeds.tsx
+msgid "None of your channels carries this yet."
+msgstr ""
+
+#: src/features/sports/feeds.tsx
+msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "None yet, so traffic waits until one is added."
 msgstr ""
 
-#: src/app/settings/subtitles.tsx src/features/player/keys.ts
+#: src/app/settings/subtitles.tsx
+#: src/features/player/keys.ts
 #: src/lib/subtitles/style.ts
 msgid "Normal"
 msgstr "普通"
 
-#: src/features/player/keys.ts src/lib/input/actions.ts
+#: src/features/player/keys.ts
+#: src/lib/input/actions.ts
 msgid "Normal speed"
 msgstr "正常速度"
 
@@ -3106,7 +3395,8 @@ msgstr "暂不"
 msgid "Not sent. Try again"
 msgstr "发送失败，请重试"
 
-#: src/app/settings/browsing.tsx src/app/settings/streaming.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/streaming.tsx
 msgid "Nothing"
 msgstr "无"
 
@@ -3134,22 +3424,31 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "这里还没有内容。可从内容菜单添加，或从下方建议中选择。"
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "这里没有内容。"
+
+#: src/app/sports/page.tsx
+msgid "Nothing is live right now."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
 msgstr "那里没有正在播放的内容。"
 
-#: src/app/favourites/page.tsx src/components/media/random-pick.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
 msgstr "还没有收藏任何内容。"
 
-#: src/app/discover/page.tsx src/app/live-tv/page.tsx
+#: src/app/discover/page.tsx
+#: src/app/live-tv/page.tsx
 #: src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/audio.tsx
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 msgid "Nothing matches."
 msgstr "没有符合条件的内容。"
 
@@ -3193,7 +3492,8 @@ msgstr "现在，请在看到该句台词时点击「已看到」。"
 msgid "Now: {shown}"
 msgstr "当前：{shown}"
 
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 #, fuzzy
 msgid "Nowhere"
 msgstr "这里没有内容。"
@@ -3211,9 +3511,13 @@ msgstr ""
 msgid "Ocean"
 msgstr "海洋"
 
-#: src/app/settings/audio.tsx src/app/settings/streaming.tsx
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/playback/sound.ts
+#: src/app/settings/audio.tsx
+#: src/app/settings/streaming.tsx
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "关闭"
 
@@ -3229,6 +3533,14 @@ msgstr ""
 msgid "Off, the video jumps instead."
 msgstr "关闭后，视频会直接跳转。"
 
+#: src/features/sports/feeds.tsx
+msgid "Official broadcaster"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "og"
+msgstr ""
+
 #: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr ""
@@ -3236,6 +3548,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
 msgstr "较旧的内容会等待服务器响应。离线时则显示所有已保存的内容。"
+
+#: src/app/settings/theme.tsx
+msgid "On"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
@@ -3334,13 +3650,17 @@ msgstr "哎呀！"
 msgid "Opacity: {backgroundOpacity}%"
 msgstr "不透明度：{backgroundOpacity}%"
 
-#: src/app/history/page.tsx src/app/settings/account.tsx
-#: src/app/settings/apps.tsx src/app/settings/downloads.tsx
-#: src/components/media/item-menu.tsx src/components/media/random-pick.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/downloads.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
 msgid "Open"
 msgstr "打开"
 
-#: src/app/downloads/page.tsx src/app/settings/apps.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/apps.tsx
 #: src/app/settings/player.tsx
 msgid "Open folder"
 msgstr "打开文件夹"
@@ -3423,6 +3743,10 @@ msgstr "应用内部使用的选项。"
 msgid "Or type one"
 msgstr "或手动输入"
 
+#: src/app/sports/match/page.tsx
+msgid "Order"
+msgstr ""
+
 #: src/lib/playback/quality.ts
 #, fuzzy
 msgid "Original"
@@ -3472,6 +3796,15 @@ msgstr "输出"
 #: src/features/party/in-party.tsx
 msgid "Over the video"
 msgstr "覆盖在视频上"
+
+#: src/app/sports/match/page.tsx
+msgid "Own goal"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgctxt "games played"
+msgid "P"
+msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
 msgid "Pack address"
@@ -3543,10 +3876,12 @@ msgstr ""
 msgid "Pattern"
 msgstr "匹配模式"
 
-#: src/app/downloads/page.tsx src/features/player/controls.tsx
+#: src/app/downloads/page.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Pause"
 msgstr "暂停"
@@ -3577,6 +3912,14 @@ msgstr "连续播放达到此集数且期间没有按键、点击或按下按钮
 
 #: src/lib/streams/index.ts
 msgid "Peers"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "pen"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "Penalty missed"
 msgstr ""
 
 #: src/app/search/page.tsx
@@ -3615,7 +3958,8 @@ msgstr "选择你在 {heardAt} 听到的台词。"
 msgid "Pick the version to download."
 msgstr "选择要下载的版本。"
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 #: src/lib/input/actions.ts
 msgid "Picture-in-picture"
 msgstr "画中画"
@@ -3641,6 +3985,10 @@ msgstr "缓存大小"
 msgid "Pills above the version list that each apply a search you save, such as one for 4K versions."
 msgstr "显示在版本列表上方的胶囊标签，每个标签都会应用已保存的搜索条件，例如筛选 4K 版本。"
 
+#: src/app/sports/competition/page.tsx
+msgid "Pin"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN 码"
@@ -3658,14 +4006,23 @@ msgstr "退出全屏"
 msgid "Pink"
 msgstr "粉色"
 
-#: src/app/item/_components/header.tsx src/app/item/_components/no-details.tsx
+#: src/app/sports/competition/page.tsx
+msgid "Pinned"
+msgstr ""
+
+#: src/app/item/_components/header.tsx
+#: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/hero.tsx src/components/media/item-menu.tsx
-#: src/components/media/random-pick.tsx src/features/player/controls.tsx
+#: src/components/media/hero.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/playlists/playlists.tsx src/features/remote/remote-sheet.tsx
-#: src/lib/input/actions.ts src/lib/input/keys.ts
+#: src/features/playlists/playlists.tsx
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
+#: src/lib/input/keys.ts
 msgid "Play"
 msgstr "播放"
 
@@ -3722,7 +4079,8 @@ msgstr "立即播放"
 msgid "Play on"
 msgstr "立即播放"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Play on another device"
 msgstr "在其他设备上播放"
@@ -3794,8 +4152,10 @@ msgstr "使用 mpv 播放"
 msgid "Play/Pause"
 msgstr "播放/暂停"
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/exo-stats.ts
-#: src/lib/hosts/shell/player.ts src/lib/playback/webgpu.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/exo-stats.ts
+#: src/lib/hosts/shell/player.ts
+#: src/lib/playback/webgpu.ts
 msgid "Playback"
 msgstr "播放"
 
@@ -3809,7 +4169,8 @@ msgstr "播放"
 msgid "Playback failed"
 msgstr "播放失败：{failure}"
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "Playback failed: {failure}"
 msgstr "播放失败：{failure}"
 
@@ -3817,8 +4178,10 @@ msgstr "播放失败：{failure}"
 msgid "Played here"
 msgstr "在此处播放"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/about.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Player"
 msgstr "播放器"
 
@@ -3832,9 +4195,12 @@ msgid "Player window"
 msgstr "立即播放"
 
 #: src/app/history/_components/sessions.tsx
-#: src/app/item/_components/trailer.tsx src/features/party/in-party.tsx
-#: src/features/player/chapters.tsx src/features/player/episodes.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/trailer.tsx
+#: src/features/party/in-party.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/episodes.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "Playing"
 msgstr "正在播放"
 
@@ -3863,12 +4229,14 @@ msgstr "正在 {name} 上播放"
 msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
 msgstr "播放时，下一集和上一集按钮会跳过标记为填充内容的剧集。你仍可手动播放这些剧集。"
 
-#: src/app/item/_components/actions.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/player/options.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Playlist"
 msgstr "播放列表"
 
-#: src/components/shell/layout.tsx src/features/playlists/playlists.tsx
+#: src/components/shell/layout.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Playlists"
 msgstr "播放列表"
 
@@ -3909,6 +4277,14 @@ msgstr "首页与网格"
 msgid "Posters, backdrops, logos and photos."
 msgstr "海报、背景图、标志和照片。"
 
+#: src/features/sports/parts.tsx
+msgid "Postponed"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Preferred channel languages"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Presets"
 msgstr "预设"
@@ -3940,13 +4316,16 @@ msgctxt "Episode segments showing the next episode"
 msgid "Previews"
 msgstr "预览片段"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Previous"
 msgstr "上一项"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
-#: src/features/player/live.tsx src/lib/input/actions.ts
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/live.tsx
+#: src/lib/input/actions.ts
 #, fuzzy
 msgid "Previous channel"
 msgstr "上一章"
@@ -3955,11 +4334,17 @@ msgstr "上一章"
 msgid "Previous chapter"
 msgstr "上一章"
 
-#: src/features/player/controls.tsx src/lib/input/actions.ts
+#: src/app/sports/page.tsx
+msgid "Previous day"
+msgstr ""
+
+#: src/features/player/controls.tsx
+#: src/lib/input/actions.ts
 msgid "Previous episode"
 msgstr "上一集"
 
 #: src/app/calendar/page.tsx
+#: src/app/sports/competition/page.tsx
 msgid "Previous month"
 msgstr "上个月"
 
@@ -3967,7 +4352,8 @@ msgstr "上个月"
 msgid "Previous track"
 msgstr "上一条音轨"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "上一个预告片"
 
@@ -3983,6 +4369,11 @@ msgstr "制片人"
 msgid "Profile"
 msgstr ""
 
+#: src/features/sports/parts.tsx
+msgctxt "points"
+msgid "Pts"
+msgstr ""
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "将所有按键恢复为原始设置。"
@@ -3991,11 +4382,13 @@ msgstr "将所有按键恢复为原始设置。"
 msgid "QR code"
 msgstr "二维码"
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 msgid "Quality"
 msgstr ""
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 msgid "Quick Connect"
 msgstr "快速连接"
 
@@ -4020,7 +4413,8 @@ msgstr "侧栏"
 msgid "Rainforest"
 msgstr "热带雨林"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Raise subtitles"
 msgstr "提高字幕"
 
@@ -4033,7 +4427,8 @@ msgstr "提高中置声道音量；环绕声通常会将对白放在中置声道
 msgid "Random"
 msgstr "随机选择"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Random episode"
 msgstr "随机一集"
@@ -4046,7 +4441,8 @@ msgstr "随机收藏"
 msgid "Random pick"
 msgstr "随机选择"
 
-#: src/app/item/_components/actions.tsx src/app/item/_components/rating.tsx
+#: src/app/item/_components/actions.tsx
+#: src/app/item/_components/rating.tsx
 msgid "Rate"
 msgstr "评分"
 
@@ -4054,7 +4450,8 @@ msgstr "评分"
 msgid "Rate season"
 msgstr "为整季评分"
 
-#: src/components/media/scores.tsx src/components/media/sort-picker.tsx
+#: src/components/media/scores.tsx
+#: src/components/media/sort-picker.tsx
 #, fuzzy
 msgid "Rating"
 msgstr "等待中"
@@ -4093,6 +4490,10 @@ msgstr "剧情回顾"
 msgid "Recent"
 msgstr "强调色"
 
+#: src/app/sports/team/page.tsx
+msgid "Recent results"
+msgstr ""
+
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "最近搜索"
@@ -4101,7 +4502,8 @@ msgstr "最近搜索"
 msgid "Reconnecting to the party…"
 msgstr "正在重新连接一起观看…"
 
-#: src/components/shell/unreachable.tsx src/features/player/controls.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Reconnecting…"
 msgstr "正在重新连接…"
@@ -4110,7 +4512,8 @@ msgstr "正在重新连接…"
 msgid "Red"
 msgstr "红色"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "刷新"
 
@@ -4135,11 +4538,17 @@ msgstr "上映日期"
 msgid "Released"
 msgstr "上映日期"
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/components/shell/lazy-part.tsx
+msgid "Reload"
+msgstr ""
+
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 msgid "Remember picks per show"
 msgstr "为每部剧集记住选择"
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/match/page.tsx
 msgid "Remind me"
 msgstr ""
 
@@ -4152,10 +4561,12 @@ msgid "Reminder removed"
 msgstr ""
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/match/page.tsx
 msgid "Reminder set"
 msgstr ""
 
-#: src/app/search/page.tsx src/app/servers/page.tsx
+#: src/app/search/page.tsx
+#: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -4166,7 +4577,8 @@ msgstr "移除"
 msgid "Remove {key}"
 msgstr "移除 {key}"
 
-#: src/app/settings/_components/common.tsx src/features/party/in-party.tsx
+#: src/app/settings/_components/common.tsx
+#: src/features/party/in-party.tsx
 msgid "Remove {name}"
 msgstr "移除 {name}"
 
@@ -4232,7 +4644,8 @@ msgstr "已复制报告"
 msgid "Request failed ({status})"
 msgstr "请求失败（{status}）"
 
-#: src/app/history/page.tsx src/app/settings/_components/reaction-setting.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/_components/reaction-setting.tsx
 #: src/features/player/options.tsx
 msgid "Reset"
 msgstr "重置"
@@ -4285,7 +4698,8 @@ msgstr "恢复"
 msgid "Results of what you searched for."
 msgstr "搜索结果。"
 
-#: src/app/downloads/page.tsx src/components/media/item-menu.tsx
+#: src/app/downloads/page.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Resume"
 msgstr "继续播放"
@@ -4298,7 +4712,8 @@ msgstr "继续播放 {code}"
 msgid "Resume all"
 msgstr "全部继续"
 
-#: src/app/item/_components/header.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/header.tsx
+#: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
 msgid "Resume from {resumeAt}"
 msgstr "从 {resumeAt} 继续播放"
@@ -4311,7 +4726,12 @@ msgstr "已自动调整时间并同步"
 msgid "Retry"
 msgstr "重试"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/app/sports/match/page.tsx
+msgid "Reveal score"
+msgstr ""
+
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Rewind"
 msgstr "快退"
 
@@ -4357,7 +4777,8 @@ msgid "Sans serif"
 msgstr "无衬线体"
 
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/player.tsx src/app/settings/streaming.tsx
+#: src/app/settings/player.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Save"
 msgstr "保存"
@@ -4439,6 +4860,18 @@ msgstr "已看到"
 msgid "Saw its subtitle"
 msgstr "已看到对应字幕"
 
+#: src/features/sports/parts.tsx
+msgid "Scores"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Scores and results stay covered until you reveal them."
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "Scores hidden"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr ""
@@ -4451,10 +4884,14 @@ msgstr ""
 msgid "SDH, with sounds described"
 msgstr "SDH 字幕（包含声音描述）"
 
-#: src/app/discover/page.tsx src/app/search/page.tsx
+#: src/app/discover/page.tsx
+#: src/app/search/page.tsx
 #: src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
-#: src/components/shell/layout.tsx src/features/community/browser.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
+#: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
+#: src/features/community/browser.tsx
 #: src/lib/input/actions.ts
 msgid "Search"
 msgstr "搜索"
@@ -4513,7 +4950,9 @@ msgstr "跳转"
 msgid "Seek bar previews"
 msgstr "进度条预览"
 
-#: src/app/history/page.tsx src/lib/i18n.ts src/lib/input/actions.ts
+#: src/app/history/page.tsx
+#: src/lib/i18n.ts
+#: src/lib/input/actions.ts
 msgid "Select"
 msgstr "选择"
 
@@ -4521,7 +4960,8 @@ msgstr "选择"
 msgid "Select all"
 msgstr "全选"
 
-#: src/components/send-report.tsx src/features/party/chat.tsx
+#: src/components/send-report.tsx
+#: src/features/party/chat.tsx
 msgid "Send"
 msgstr "发送"
 
@@ -4529,7 +4969,8 @@ msgstr "发送"
 msgid "Send a report"
 msgstr "发送报告"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Send report"
 msgstr "发送报告"
 
@@ -4574,7 +5015,8 @@ msgstr ""
 msgid "Serif"
 msgstr "衬线体"
 
-#: src/app/settings/about.tsx src/app/settings/account.tsx
+#: src/app/settings/about.tsx
+#: src/app/settings/account.tsx
 msgid "Server"
 msgstr "服务器"
 
@@ -4590,7 +5032,8 @@ msgstr "服务器错误"
 msgid "Set by hand"
 msgstr "手动设置"
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 msgid "Settings"
 msgstr "设置"
 
@@ -4653,6 +5096,10 @@ msgstr "在文件夹中显示"
 msgid "Show messages over the video"
 msgstr "在视频上显示消息"
 
+#: src/app/settings/browsing.tsx
+msgid "Show on the phone's bottom bar"
+msgstr ""
+
 #: src/app/servers/page.tsx
 #, fuzzy
 msgid "Show on the profile picker"
@@ -4665,6 +5112,10 @@ msgstr "在视频上显示回应"
 #: src/app/settings/cache.tsx
 msgid "Show saved pages for up to"
 msgstr "保存页面的最长时间"
+
+#: src/features/sports/parts.tsx
+msgid "Show scores"
+msgstr ""
 
 #: src/features/player/options.tsx
 msgid "Show subtitles earlier"
@@ -4699,9 +5150,12 @@ msgstr "正在显示已保存的页面"
 msgid "Shown"
 msgstr "已显示"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Shows"
 msgstr "剧集"
 
@@ -4759,7 +5213,8 @@ msgstr "登录"
 msgid "Sign in failed"
 msgstr "登录失败"
 
-#: src/app/servers/page.tsx src/app/settings/account.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/account.tsx
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -4779,11 +5234,13 @@ msgstr "要退出此服务器的登录吗？"
 msgid "Signed out"
 msgstr "已退出登录"
 
-#: src/app/settings/subtitles.tsx src/lib/playback/controller.ts
+#: src/app/settings/subtitles.tsx
+#: src/lib/playback/controller.ts
 msgid "Signs and songs"
 msgstr "标志与歌曲"
 
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
 msgid "Size"
 msgstr "大小"
 
@@ -4879,7 +5336,8 @@ msgstr "位置 {n}：{emoji}"
 msgid "Slower"
 msgstr "更慢"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Small"
 msgstr "小"
 
@@ -4887,7 +5345,8 @@ msgstr "小"
 msgid "Small labels on each version for what it has, from packs you link or badges you make."
 msgstr "在每个版本上显示其所包含内容的小标签，来源可以是你关联的配置包或自行创建的标签。"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Smaller subtitles"
 msgstr "更小的字幕"
 
@@ -4895,7 +5354,12 @@ msgstr "更小的字幕"
 msgid "Solid"
 msgstr "纯色"
 
-#: src/lib/party/actions.ts src/lib/party/party.ts
+#: src/app/sports/page.tsx
+msgid "Some leagues could not be read."
+msgstr ""
+
+#: src/lib/party/actions.ts
+#: src/lib/party/party.ts
 msgid "Someone"
 msgstr "某人"
 
@@ -4911,7 +5375,8 @@ msgstr "此设备无法读取的内容"
 msgid "Sort by"
 msgstr ""
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
 #: src/features/player/options.tsx
 msgid "Sound"
 msgstr "声音"
@@ -4948,9 +5413,30 @@ msgstr "速度 {shown}×"
 msgid "Speed up while held"
 msgstr "按住时加速播放"
 
+#: src/app/settings/browsing.tsx
+#: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
+msgid "Sports"
+msgstr ""
+
+#: src/app/sports/competition/page.tsx
+#: src/app/sports/match/page.tsx
+#: src/app/sports/page.tsx
+#: src/app/sports/team/page.tsx
+msgid "Sports data is unavailable right now."
+msgstr ""
+
+#: src/features/sports/home-row.tsx
+msgid "Sports today"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Stable"
 msgstr "稳定版"
+
+#: src/app/sports/competition/page.tsx
+msgid "Standings"
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Start a party"
@@ -4960,6 +5446,10 @@ msgstr "开始一起观看"
 #, fuzzy
 msgid "Start on"
 msgstr "立即重新启动"
+
+#: src/app/settings/theme.tsx
+msgid "Start sound"
+msgstr ""
 
 #: src/app/settings/starting.tsx
 #, fuzzy
@@ -4989,11 +5479,17 @@ msgstr "启动时不显示字幕。"
 msgid "State"
 msgstr "状态"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Statistics"
 msgstr "统计"
 
-#: src/app/history/page.tsx src/app/settings/apps.tsx
+#: src/app/sports/match/page.tsx
+msgid "Stats"
+msgstr ""
+
+#: src/app/history/page.tsx
+#: src/app/settings/apps.tsx
 msgid "Status"
 msgstr "状态"
 
@@ -5001,7 +5497,8 @@ msgstr "状态"
 msgid "Stereo"
 msgstr "立体声"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Stop"
 msgstr "停止"
@@ -5015,12 +5512,14 @@ msgstr "停止聆听"
 msgid "Stops playing"
 msgstr "正在播放"
 
-#: src/app/settings/about.tsx src/lib/playback/use-player.ts
+#: src/app/settings/about.tsx
+#: src/lib/playback/use-player.ts
 #, fuzzy
 msgid "Stream engine"
 msgstr "已复制串流链接"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Stream link copied"
 msgstr "已复制串流链接"
 
@@ -5041,7 +5540,8 @@ msgstr "拉伸"
 msgid "Studios"
 msgstr "制片公司"
 
-#: src/app/settings/interface.tsx src/features/player/options.tsx
+#: src/app/settings/interface.tsx
+#: src/features/player/options.tsx
 msgid "Style"
 msgstr "样式"
 
@@ -5049,6 +5549,10 @@ msgstr "样式"
 #, fuzzy
 msgid "Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app."
 msgstr "动漫中常见的样式化字幕默认保留自己的字体和颜色，启用此选项后才会应用设置。蓝光和 DVD 字幕始终保留原有外观和大小。仅适用于桌面应用。"
+
+#: src/features/sports/pitch.tsx
+msgid "Substitutes"
+msgstr ""
 
 #: src/app/settings/downloads.tsx
 msgid "Subtitle files go next to the video, named so players find them."
@@ -5070,8 +5574,10 @@ msgstr "字幕大小：{label}"
 msgid "Subtitle types"
 msgstr "字幕类型"
 
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
-#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
 msgid "Subtitles"
 msgstr "字幕"
 
@@ -5156,7 +5662,8 @@ msgstr ""
 msgid "Switch"
 msgstr "切换"
 
-#: src/app/settings/account.tsx src/components/media/no-catalogs.tsx
+#: src/app/settings/account.tsx
+#: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
 #, fuzzy
 msgid "Switch profile"
@@ -5174,7 +5681,8 @@ msgstr "根据视频切换电视的刷新率，以获得更流畅的动态画面
 msgid "Sync automatically"
 msgstr "自动同步"
 
-#: src/features/player/subtitle-sync.tsx src/lib/input/actions.ts
+#: src/features/player/subtitle-sync.tsx
+#: src/lib/input/actions.ts
 msgid "Sync by ear"
 msgstr "通过听觉同步"
 
@@ -5220,11 +5728,16 @@ msgid "Tab names"
 msgstr "页面名称"
 
 #: src/app/history/page.tsx
+#: src/app/sports/team/page.tsx
 msgid "Table"
 msgstr "表格"
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
+msgstr ""
+
+#: src/features/player/controls.tsx
+msgid "Tap to play"
 msgstr ""
 
 #: src/features/player/lock.tsx
@@ -5234,6 +5747,14 @@ msgstr "点击解锁"
 #: src/features/player/subtitle-sync.tsx
 msgid "Tap when you hear a line and when its subtitle shows, in either order."
 msgstr "听到某句台词时点击一次，看到对应字幕时再点击一次，先后顺序不限。"
+
+#: src/features/sports/parts.tsx
+msgid "Team"
+msgstr ""
+
+#: src/app/sports/competition/page.tsx
+msgid "Teams"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
@@ -5248,12 +5769,17 @@ msgstr "该地址返回了 {status}。"
 msgid "That did not match. Try again."
 msgstr "不匹配，请重试。"
 
+#: src/features/sports/feed-failover.ts
+msgid "That feed failed. Trying the next one."
+msgstr ""
+
 #: src/lib/subtitles/font-file.ts
 #, fuzzy
 msgid "That file is not a font"
 msgstr "文件过大"
 
-#: src/lib/subtitles/files.ts src/lib/subtitles/font-file.ts
+#: src/lib/subtitles/files.ts
+#: src/lib/subtitles/font-file.ts
 msgid "That file is too big"
 msgstr "文件过大"
 
@@ -5316,6 +5842,10 @@ msgstr "此电脑上安装的 {name}，会在独立窗口中运行，并使用�
 #: src/lib/jellyfin/servers.ts
 msgid "The address must start with http:// or https://."
 msgstr "地址必须以 http:// 或 https:// 开头。"
+
+#: src/app/servers/page.tsx
+msgid "The address of your media server. Any Jellyfin-compatible server works."
+msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
@@ -5501,6 +6031,15 @@ msgstr "对标记为剧情回顾的剧集也执行相同操作。"
 msgid "the server could not convert this version"
 msgstr "播放器无法播放此版本"
 
+#: src/app/player/page.tsx
+msgid "The server didn't answer."
+msgstr ""
+
+#. Follows "Playback failed:"
+#: src/lib/playback/failover.ts
+msgid "the stream did not start"
+msgstr ""
+
 #. Follows "Playback failed:"
 #: src/lib/playback/use-player.ts
 msgid "the stream ended early"
@@ -5560,6 +6099,7 @@ msgid "The whole show"
 msgstr "整部剧集"
 
 #: src/app/settings/page.tsx
+#: src/app/settings/theme.tsx
 msgid "Theme"
 msgstr "主题"
 
@@ -5688,6 +6228,10 @@ msgstr "未找到此项目"
 msgid "This link didn't start: {error}"
 msgstr "此预告片播放失败：{failure}"
 
+#: src/components/shell/lazy-part.tsx
+msgid "This page didn't load."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 #, fuzzy
 msgid "This profile has a PIN."
@@ -5751,7 +6295,8 @@ msgstr "此视频加载失败。"
 msgid "This version is no longer available."
 msgstr "此版本已不可用。"
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "This video didn't load."
 msgstr "此视频加载失败。"
 
@@ -5783,12 +6328,15 @@ msgstr "时间设置"
 msgid "Tiny"
 msgstr ""
 
-#: src/app/history/page.tsx src/app/settings/browsing.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/browsing.tsx
 msgid "Title"
 msgstr "标题"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/cache.tsx src/app/settings/theme.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/theme.tsx
 msgid "Title pages"
 msgstr "内容详情页"
 
@@ -5797,7 +6345,9 @@ msgstr "内容详情页"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "内容标题、简介和串流名称会保留插件提供的语言。"
 
-#: src/app/calendar/page.tsx src/app/live-tv/page.tsx
+#: src/app/calendar/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Today"
 msgstr "今天"
 
@@ -5841,12 +6391,14 @@ msgstr "音轨"
 msgid "Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves."
 msgstr ""
 
-#: src/app/item/_components/actions.tsx src/features/trailers/preview.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/trailers/preview-player.tsx
 #: src/lib/playback/trailers.ts
 msgid "Trailer"
 msgstr "预告片"
 
-#: src/app/item/_components/trailers.tsx src/app/settings/browsing.tsx
+#: src/app/item/_components/trailers.tsx
+#: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "预告片"
 
@@ -5858,10 +6410,15 @@ msgstr "按下方设置的顺序尝试选择字幕。"
 msgid "Troubleshooting"
 msgstr "故障排查"
 
-#: src/app/downloads/page.tsx src/app/sign-in/page.tsx
-#: src/components/media/random-pick.tsx src/features/party/not-in-party.tsx
-#: src/features/versions/version-list.tsx src/lib/playback/failover.ts
-#: src/lib/playback/transcoding.ts src/lib/playback/use-player.ts
+#: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/versions/version-list.tsx
+#: src/lib/playback/failover.ts
+#: src/lib/playback/transcoding.ts
+#: src/lib/playback/use-player.ts
 msgid "Try again"
 msgstr "重试"
 
@@ -5918,7 +6475,8 @@ msgstr "输入发行版本名称，查看它会匹配哪些标签。"
 msgid "Typewriter"
 msgstr "打字机"
 
-#: src/components/media/episodes.tsx src/lib/format.ts
+#: src/components/media/episodes.tsx
+#: src/lib/format.ts
 msgid "Unaired"
 msgstr "尚未播出"
 
@@ -5939,7 +6497,8 @@ msgstr "未完成"
 msgid "Unknown language"
 msgstr "音频语言"
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 msgid "Unmute"
 msgstr "取消静音"
 
@@ -6020,7 +6579,8 @@ msgstr ""
 msgid "Upload while playing"
 msgstr "正在播放"
 
-#: src/app/settings/about.tsx src/components/shell/usage-stats.tsx
+#: src/app/settings/about.tsx
+#: src/components/shell/usage-stats.tsx
 #, fuzzy
 msgid "Usage statistics"
 msgstr "统计"
@@ -6103,7 +6663,8 @@ msgstr "版本 {version} 已准备好安装。"
 msgid "Version searches at once"
 msgstr "同时搜索的版本数"
 
-#: src/app/settings/playback.tsx src/features/player/options.tsx
+#: src/app/settings/playback.tsx
+#: src/features/player/options.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Versions"
 msgstr "版本"
@@ -6154,7 +6715,8 @@ msgstr "视频输出"
 msgid "View"
 msgstr ""
 
-#: src/app/settings/_components/licenses.tsx src/app/settings/about.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/settings/about.tsx
 msgid "Visit"
 msgstr "访问"
 
@@ -6166,7 +6728,8 @@ msgstr "语音搜索失败"
 msgid "Volume"
 msgstr "音量"
 
-#: src/features/player/gestures.ts src/features/player/keys.ts
+#: src/features/player/gestures.ts
+#: src/features/player/keys.ts
 msgid "Volume {percent}%"
 msgstr "音量 {percent}%"
 
@@ -6194,6 +6757,11 @@ msgstr "音量增大键"
 #, fuzzy
 msgid "VPN"
 msgstr "PIN 码"
+
+#: src/features/sports/parts.tsx
+msgctxt "wins"
+msgid "W"
+msgstr ""
 
 #: src/app/settings/starting.tsx
 msgid "Wait for the one chosen"
@@ -6226,6 +6794,7 @@ msgid "Wasted"
 msgstr "更快"
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/match/page.tsx
 #: src/features/live-tv/live-reminders.tsx
 #, fuzzy
 msgid "Watch"
@@ -6244,18 +6813,23 @@ msgstr "以此配置中的其他用户身份观看。设置了 PIN 码的用户�
 msgid "Watch parties"
 msgstr "一起观看"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/party-sheet.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/party-sheet.tsx
+#: src/features/player/options.tsx
 msgid "Watch party"
 msgstr "一起看"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/in-party.tsx src/features/party/party-sheet.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/in-party.tsx
+#: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
 msgid "Watch together"
 msgstr "一起观看"
 
-#: src/app/discover/page.tsx src/app/history/page.tsx
+#: src/app/discover/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/actions.tsx
 msgid "Watched"
 msgstr "已观看"
@@ -6268,7 +6842,8 @@ msgstr "已观看 ×{playCount}"
 msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
 msgstr "此服务器上的已观看标记和续播位置将被移除，收藏会保留。追踪器仍列出的内容会在下次同步时重新出现。"
 
-#: src/app/settings/page.tsx src/features/party/in-party.tsx
+#: src/app/settings/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Watching"
 msgstr "正在观看"
 
@@ -6287,6 +6862,26 @@ msgstr "正在观看 {name}，已播放 {at}"
 #: src/app/settings/about.tsx
 msgid "Web app"
 msgstr "网页应用"
+
+#: src/app/settings/theme.tsx
+msgid "Werk"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Werk Dark"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Werk Light"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Werk Light is warm paper with ink text. Werk Dark is carbon with light text. Both keep the orange accent."
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Werk's signature sound with the logo at start. Some browsers play it only after your first tap."
+msgstr ""
 
 #: src/components/send-report.tsx
 msgid "What happened"
@@ -6460,6 +7055,10 @@ msgstr "宽度"
 msgid "Win"
 msgstr "Win 键"
 
+#: src/features/sports/parts.tsx
+msgid "Win %"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "WireGuard file"
 msgstr ""
@@ -6492,11 +7091,13 @@ msgstr "黄色"
 msgid "Yesterday"
 msgstr ""
 
-#: src/app/settings/page.tsx src/components/shell/nav/account.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/nav/account.tsx
 #: src/components/shell/nav/corner-menu.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
-#: src/components/shell/nav/touch-rail.tsx src/components/shell/nav/tv-rail.tsx
+#: src/components/shell/nav/touch-rail.tsx
+#: src/components/shell/nav/tv-rail.tsx
 msgid "You"
 msgstr "你"
 
@@ -6507,6 +7108,10 @@ msgstr ""
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "你已离开一起观看。"
+
+#: src/app/sports/match/page.tsx
+msgid "You'll be asked at kickoff, while the app is open."
+msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "You'll be reminded at {time}"
@@ -6519,6 +7124,10 @@ msgstr "你的 {name}"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Your badges"
 msgstr "你的标签"
+
+#: src/features/sports/feeds.tsx
+msgid "Your channels could not be read."
+msgstr ""
 
 #: src/lib/playback/player-choice.ts
 msgid "Your own {name}"

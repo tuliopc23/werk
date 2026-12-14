@@ -4440,6 +4440,10 @@ msgstr "Release date"
 msgid "Released"
 msgstr "Released"
 
+#: src/components/shell/lazy-part.tsx
+msgid "Reload"
+msgstr "Reload"
+
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Remember picks per show"
@@ -5612,6 +5616,10 @@ msgstr "Table"
 msgid "Taken down from the community site"
 msgstr "Taken down from the community site"
 
+#: src/features/player/controls.tsx
+msgid "Tap to play"
+msgstr "Tap to play"
+
 #: src/features/player/lock.tsx
 msgid "Tap to unlock"
 msgstr "Tap to unlock"
@@ -5900,6 +5908,15 @@ msgstr "The same for episodes marked as a recap."
 msgid "the server could not convert this version"
 msgstr "the server could not convert this version"
 
+#: src/app/player/page.tsx
+msgid "The server didn't answer."
+msgstr "The server didn't answer."
+
+#. Follows "Playback failed:"
+#: src/lib/playback/failover.ts
+msgid "the stream did not start"
+msgstr "the stream did not start"
+
 #. Follows "Playback failed:"
 #: src/lib/playback/use-player.ts
 msgid "the stream ended early"
@@ -6077,6 +6094,10 @@ msgstr "This item was not found"
 msgid "This link didn't start: {error}"
 msgstr "This link didn't start: {error}"
 
+#: src/components/shell/lazy-part.tsx
+msgid "This page didn't load."
+msgstr "This page didn't load."
+
 #: src/app/sign-in/page.tsx
 msgid "This profile has a PIN."
 msgstr "This profile has a PIN."
@@ -6233,7 +6254,7 @@ msgid "Traffic only leaves through this network adapter, such as a VPN app's. Wh
 msgstr "Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves."
 
 #: src/app/item/_components/actions.tsx
-#: src/features/trailers/preview.tsx
+#: src/features/trailers/preview-player.tsx
 #: src/lib/playback/trailers.ts
 msgid "Trailer"
 msgstr "Trailer"
@@ -6252,6 +6273,7 @@ msgid "Troubleshooting"
 msgstr "Troubleshooting"
 
 #: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
 #: src/app/sign-in/page.tsx
 #: src/components/media/random-pick.tsx
 #: src/features/party/not-in-party.tsx

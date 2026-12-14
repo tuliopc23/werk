@@ -4439,6 +4439,10 @@ msgstr ""
 msgid "Released"
 msgstr ""
 
+#: src/components/shell/lazy-part.tsx
+msgid "Reload"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Remember picks per show"
@@ -5611,6 +5615,10 @@ msgstr ""
 msgid "Taken down from the community site"
 msgstr ""
 
+#: src/features/player/controls.tsx
+msgid "Tap to play"
+msgstr ""
+
 #: src/features/player/lock.tsx
 msgid "Tap to unlock"
 msgstr ""
@@ -5899,6 +5907,15 @@ msgstr ""
 msgid "the server could not convert this version"
 msgstr ""
 
+#: src/app/player/page.tsx
+msgid "The server didn't answer."
+msgstr ""
+
+#. Follows "Playback failed:"
+#: src/lib/playback/failover.ts
+msgid "the stream did not start"
+msgstr ""
+
 #. Follows "Playback failed:"
 #: src/lib/playback/use-player.ts
 msgid "the stream ended early"
@@ -6076,6 +6093,10 @@ msgstr ""
 msgid "This link didn't start: {error}"
 msgstr ""
 
+#: src/components/shell/lazy-part.tsx
+msgid "This page didn't load."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "This profile has a PIN."
 msgstr ""
@@ -6232,7 +6253,7 @@ msgid "Traffic only leaves through this network adapter, such as a VPN app's. Wh
 msgstr ""
 
 #: src/app/item/_components/actions.tsx
-#: src/features/trailers/preview.tsx
+#: src/features/trailers/preview-player.tsx
 #: src/lib/playback/trailers.ts
 msgid "Trailer"
 msgstr ""
@@ -6251,6 +6272,7 @@ msgid "Troubleshooting"
 msgstr ""
 
 #: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
 #: src/app/sign-in/page.tsx
 #: src/components/media/random-pick.tsx
 #: src/features/party/not-in-party.tsx
