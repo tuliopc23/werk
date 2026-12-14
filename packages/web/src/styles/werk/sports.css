@@ -66,23 +66,80 @@ html [data-ui='sports-strip']::-webkit-scrollbar {
   display: none;
 }
 
-html [data-ui='quick-jump'] {
-  flex: none;
-  width: 5.5rem;
+html [data-ui='sports-section-head'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+html [data-ui='sports-partial'],
+html [data-ui='followed-team-retry'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  color: var(--werk-ink-2);
+  font-weight: 600;
+}
+
+html [data-ui='competition-grid'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.625rem;
+}
+html [data-ui='competition-tile'] {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--werk-surface);
+  border: 1px solid var(--werk-hairline);
+  font-weight: 700;
+}
+html[data-tv] [data-ui='competition-grid'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html[data-tv] [data-ui='competition-tile'] {
+  font-size: 1.2rem;
+  padding: 1rem 1.25rem;
+}
+
+html [data-ui='followed-teams'] {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  html [data-ui='followed-teams'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+html [data-ui='followed-team'] {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0;
-  border-radius: 1rem;
-  font-size: 0.75rem;
-  text-align: center;
+  gap: 0.625rem;
+  min-width: 0;
 }
-html [data-ui='quick-jump'] > span:last-child {
+html [data-ui='followed-team-head'] {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  align-self: flex-start;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 1rem;
+}
+html [data-ui='followed-team-head'] strong {
+  font-family: var(--werk-font-heading);
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.015em;
+}
+html [data-ui='followed-team-head'] small {
+  color: var(--werk-ink-3);
+}
+html[data-tv] [data-ui='followed-team-head'] strong {
+  font-size: 1.5rem;
 }
 
 html [data-ui='crest'] {
@@ -196,26 +253,88 @@ html [data-ui='fixture-state'] {
 html [data-ui='fixture-state'] small {
   color: var(--werk-ink-3);
 }
-html [data-ui='fixture-sides'] {
+/* Home, score, away: the score column lines up down the list. */
+html [data-ui='fixture-match'] {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+html [data-ui='fixture-team'] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-weight: 600;
+}
+html [data-ui='fixture-team'][data-side='home'] {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+html [data-ui='fixture-team'][data-lost] {
+  color: var(--werk-ink-3);
+}
+html [data-ui='fixture-score'] {
+  min-width: 4.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--werk-raised);
+  text-align: center;
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html [data-ui='fixture-score'][data-pending] {
+  background: transparent;
+  color: var(--werk-ink-3);
+}
+html [data-ui='fixture-row'][data-live] [data-ui='fixture-score'] {
+  background: var(--werk-signal);
+  color: var(--werk-on-signal);
+}
+html [data-ui='fixture-event'] {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
-html [data-ui='fixture-side'] {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-  font-weight: 500;
+
+/* Read from across the room. */
+html[data-tv] [data-ui='fixture-row'] {
+  padding: 1rem 1.25rem;
+  font-size: 1.25rem;
 }
-html [data-ui='fixture-side'] b {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
+html[data-tv] [data-ui='fixture-state'] {
+  width: 8rem;
+  font-size: 1.05rem;
 }
-html [data-ui='fixture-side'][data-lost] {
-  color: var(--werk-ink-3);
+html[data-tv] [data-ui='fixture-score'] {
+  min-width: 6rem;
+  font-size: 1.5rem;
+}
+html[data-tv] [data-ui='fixture-team'] [data-ui='crest'][data-size='sm'] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+html[data-tv] [data-ui='sports-section'] > h2 {
+  font-size: 1.75rem;
+}
+html[data-tv] [data-ui='fixture-card'] {
+  width: 19rem;
+  font-size: 1.05rem;
+}
+html[data-tv] [data-ui='fixture-card-middle'] b {
+  font-size: 1.75rem;
+}
+html[data-tv] [data-ui='sports-pill'],
+html[data-tv] [data-ui='day-switch'] button {
+  min-height: 3rem;
+  font-size: 1.05rem;
 }
 
 html [data-ui='standings'] {
@@ -489,6 +608,20 @@ html [data-ui='timeline'] time {
   min-width: 3rem;
   color: var(--werk-ink-3);
   font-variant-numeric: tabular-nums;
+}
+html [data-ui='event-mark'] {
+  display: inline-block;
+  vertical-align: -0.125em;
+  margin-inline-end: 0.3rem;
+}
+html [data-ui='timeline'] li[data-kind*='goal'] [data-ui='event-mark'] {
+  color: var(--werk-signal);
+}
+html [data-ui='timeline'] li b {
+  margin-inline-end: 0.3rem;
+}
+html[data-tv] [data-ui='timeline'] li {
+  font-size: 1.15rem;
 }
 html [data-ui='card-mark'] {
   display: inline-block;

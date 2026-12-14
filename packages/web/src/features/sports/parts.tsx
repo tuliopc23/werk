@@ -107,23 +107,25 @@ export const matchPath = (f: Fixture) => to.match(f.competition, f.id, f.start);
 
 function Side({
   team,
-  score,
+  side,
   lost,
 }: {
   team?: Team;
-  score?: string;
+  side: 'home' | 'away';
   lost: boolean;
 }) {
   return (
-    <span data-ui="fixture-side" data-lost={lost || undefined}>
+    <span data-ui="fixture-team" data-side={side} data-lost={lost || undefined}>
       <TeamCrest team={team} size="sm" />
       <span className="truncate">{team?.shortName}</span>
-      <b>{score}</b>
     </span>
   );
 }
 
-/** A match as one row: state on the left, the two sides and their score. */
+/**
+ * A match as one row: its state at the start, then the two sides either side
+ * of a centred score, so a list of rows reads down one column of scores.
+ */
 export function FixtureRow({
   fixture: f,
   dated,
@@ -135,33 +137,53 @@ export function FixtureRow({
 }) {
   const { hidden } = useScores(f.id);
   const played = f.homeScore !== undefined;
+  const score = played
+    ? hidden
+      ? '– –'
+      : `${f.homeScore} – ${f.awayScore}`
+    : undefined;
+  const home = f.home?.shortName ?? '';
+  const away = f.away?.shortName ?? '';
+  const homeScore = f.homeScore ?? '';
+  const awayScore = f.awayScore ?? '';
+  const state = statusLabel(f);
   return (
     <button
       type="button"
       data-ui="fixture-row"
       data-live={isLive(f) || undefined}
+      aria-label={
+        f.home && f.away
+          ? score && !hidden
+            ? t`${home} ${homeScore}, ${away} ${awayScore}, ${state}`
+            : t`${home} against ${away}, ${state}`
+          : undefined
+      }
       onClick={() => navigate(matchPath(f))}
     >
       <span data-ui="fixture-state">
-        <span>{statusLabel(f)}</span>
+        <span>{state}</span>
         {dated && <small>{dayLabel(f.start)}</small>}
         {league && <small>{competition(f.competition)?.name}</small>}
       </span>
       {f.home && f.away ? (
-        <span data-ui="fixture-sides">
+        <span data-ui="fixture-match">
           <Side
             team={f.home}
-            score={played ? (hidden ? '•' : f.homeScore) : undefined}
+            side="home"
             lost={!hidden && f.winner === 'away'}
           />
+          <b data-ui="fixture-score" data-pending={!score || undefined}>
+            {score ?? '–'}
+          </b>
           <Side
             team={f.away}
-            score={played ? (hidden ? '•' : f.awayScore) : undefined}
+            side="away"
             lost={!hidden && f.winner === 'home'}
           />
         </span>
       ) : (
-        <span data-ui="fixture-sides">
+        <span data-ui="fixture-event">
           <span className="truncate font-bold">{f.title}</span>
           <span className="truncate text-[--muted]">
             {[

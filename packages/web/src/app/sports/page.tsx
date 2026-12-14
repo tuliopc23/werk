@@ -2,61 +2,46 @@ import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
+  PiArrowClockwiseBold,
   PiCaretLeftBold,
   PiCaretRightBold,
-  PiMagnifyingGlassBold,
-  PiPlusBold,
 } from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { competition } from '@aiostreams/core/src/sports/catalog';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { SectionSwitch } from '@/components/shell/nav/sections';
+import { PillTabs } from '@/components/pill-tabs';
+import { EmptyState } from '@/components/empty-state';
 import { useSearchParam } from '@/hooks/use-search-param';
-import { navigate, to } from '@/lib/paths';
+import { to } from '@/lib/paths';
 import { dayLabel } from '@/lib/format';
 import { isLive, useHub } from '@/lib/sports/data';
 import {
-  Crest,
-  Empty,
   FixtureCard,
   FixtureRow,
   SpoilerToggle,
   Strip,
-  leagueLogo,
 } from '@/features/sports/parts';
 import { addDays, noon, today } from '@/features/sports/days';
-import { LeaguePicker } from '@/features/sports/league-picker';
 import { useLeaguePins, useTeamPins } from '@/features/sports/pins';
 import { followsMatch, leadMatch } from '@/features/sports/lead';
 import { LeadMatch } from '@/features/sports/watch';
+import { Following } from '@/features/sports/following';
+import { Competitions } from '@/features/sports/competitions';
+import { Anchor } from '@/components/anchor';
 
-export function SportsPage({ date }: { date?: string }) {
+type Tab = 'today' | 'following' | 'competitions';
+
+export function SportsPage({ date, tab }: { date?: string; tab?: string }) {
+  const [, setTab] = useSearchParam('tab');
+  const tabs: { value: Tab; label: string }[] = [
+    { value: 'today', label: t`Today` },
+    { value: 'following', label: t`Following` },
+    { value: 'competitions', label: t`Competitions` },
+  ];
+  const shown = tabs.find((x) => x.value === tab)?.value ?? 'today';
+  const show = (next: Tab) => setTab(next === 'today' ? undefined : next);
   const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today();
-  const [, setDate] = useSearchParam('date');
-  const go = (next: string) => setDate(next === today() ? undefined : next);
-  const leagues = useLeaguePins();
-  const teams = useTeamPins();
-  const [picking, setPicking] = React.useState(false);
   const [liveOnly, setLiveOnly] = React.useState(false);
-  const hub = useHub(day, leagues.list);
-  const liveCount = hub.data?.live ?? 0;
-  const all = hub.data?.groups.flatMap((g) => g.fixtures) ?? [];
-  const follows = followsMatch(teams.has);
-  const lead = leadMatch(all, follows);
-  const weight = (f: (typeof all)[number]) =>
-    (isLive(f) ? 4 : 0) +
-    (follows(f) ? 2 : 0) +
-    (f.status === 'scheduled' ? 1 : 0);
-  const featured = [...all]
-    .filter((f) => f !== lead)
-    .sort((a, b) => weight(b) - weight(a) || a.start.localeCompare(b.start))
-    .slice(0, 6);
-  const groups = (hub.data?.groups ?? [])
-    .map((g) => ({
-      ...g,
-      fixtures: liveOnly ? g.fixtures.filter(isLive) : g.fixtures,
-    }))
-    .filter((g) => g.fixtures.length);
 
   return (
     <PageBody>
@@ -65,108 +50,135 @@ export function SportsPage({ date }: { date?: string }) {
         title={<Trans>Sports</Trans>}
         actions={
           <>
-            <span data-ui="day-switch">
-              <button
-                type="button"
-                aria-label={t`Previous day`}
-                onClick={() => go(addDays(day, -1))}
-              >
-                <PiCaretLeftBold className="rtl:-scale-x-100" />
-              </button>
-              <button type="button" onClick={() => go(today())}>
-                {day === today() ? <Trans>Today</Trans> : dayLabel(noon(day))}
-              </button>
-              <button
-                type="button"
-                aria-label={t`Next day`}
-                onClick={() => go(addDays(day, 1))}
-              >
-                <PiCaretRightBold className="rtl:-scale-x-100" />
-              </button>
-            </span>
-            {(!!liveCount || liveOnly) && (
-              <button
-                type="button"
-                data-ui="sports-pill"
-                aria-pressed={liveOnly}
-                onClick={() => setLiveOnly(!liveOnly)}
-              >
-                <i data-ui="live-dot" />
-                <Trans>Live now ({liveCount})</Trans>
-              </button>
-            )}
+            {shown === 'today' && <DaySwitch day={day} />}
             <SpoilerToggle />
           </>
         }
       />
-
-      <Strip className="!mt-5">
-        <button
-          type="button"
-          data-ui="quick-jump"
-          onClick={() => navigate(to.search())}
-        >
-          <span data-ui="crest" data-size="md" data-round>
-            <PiMagnifyingGlassBold />
-          </span>
-          <span>
-            <Trans>Search</Trans>
-          </span>
-        </button>
-        {leagues.list.map((key) => {
-          const c = competition(key);
-          return (
-            c && (
-              <button
-                key={key}
-                type="button"
-                data-ui="quick-jump"
-                onClick={() => navigate(to.competition(key))}
-              >
-                <Crest name={c.name} src={leagueLogo(c)} />
-                <span>{c.name}</span>
-              </button>
-            )
-          );
-        })}
-        <button
-          type="button"
-          data-ui="quick-jump"
-          onClick={() => setPicking(true)}
-        >
-          <span data-ui="crest" data-size="md" data-round>
-            <PiPlusBold />
-          </span>
-          <span>
-            <Trans>Leagues</Trans>
-          </span>
-        </button>
-      </Strip>
-
-      {hub.isError && !hub.data && (
-        <Empty>
-          <Trans>Sports data is unavailable right now.</Trans>
-        </Empty>
+      <PillTabs
+        name="sports"
+        options={tabs}
+        value={shown}
+        onChange={show}
+        className="!mt-5"
+      />
+      {shown === 'today' && (
+        <Today
+          day={day}
+          liveOnly={liveOnly}
+          setLiveOnly={setLiveOnly}
+          onChooseLeagues={() => show('competitions')}
+        />
       )}
+      {shown === 'following' && (
+        <Following onFind={() => show('competitions')} />
+      )}
+      {shown === 'competitions' && <Competitions />}
+    </PageBody>
+  );
+}
+
+function DaySwitch({ day }: { day: string }) {
+  const [, setDate] = useSearchParam('date');
+  const go = (next: string) => setDate(next === today() ? undefined : next);
+  return (
+    <span data-ui="day-switch" data-nav-row>
+      <button
+        type="button"
+        aria-label={t`Previous day`}
+        onClick={() => go(addDays(day, -1))}
+      >
+        <PiCaretLeftBold className="rtl:-scale-x-100" />
+      </button>
+      <button type="button" onClick={() => go(today())}>
+        {day === today() ? <Trans>Today</Trans> : dayLabel(noon(day))}
+      </button>
+      <button
+        type="button"
+        aria-label={t`Next day`}
+        onClick={() => go(addDays(day, 1))}
+      >
+        <PiCaretRightBold className="rtl:-scale-x-100" />
+      </button>
+    </span>
+  );
+}
+
+function Today({
+  day,
+  liveOnly,
+  setLiveOnly,
+  onChooseLeagues,
+}: {
+  day: string;
+  liveOnly: boolean;
+  setLiveOnly: (next: boolean) => void;
+  onChooseLeagues: () => void;
+}) {
+  const [, setDate] = useSearchParam('date');
+  const leagues = useLeaguePins();
+  const teams = useTeamPins();
+  const hub = useHub(day, leagues.list, leagues.list.length > 0);
+  const liveCount = hub.data?.live ?? 0;
+  const all = hub.data?.groups.flatMap((g) => g.fixtures) ?? [];
+  const lead = leadMatch(all, followsMatch(teams.has));
+  const groups = (hub.data?.groups ?? [])
+    .map((g) => ({
+      ...g,
+      fixtures: liveOnly ? g.fixtures.filter(isLive) : g.fixtures,
+    }))
+    .filter((g) => g.fixtures.length);
+  const retry = () => void hub.refetch();
+
+  if (!leagues.list.length)
+    return (
+      <EmptyState
+        title={<Trans>Pick your leagues</Trans>}
+        action={{
+          label: <Trans>Choose leagues</Trans>,
+          onClick: onChooseLeagues,
+        }}
+      >
+        <Trans>Today shows the matches of the leagues you choose.</Trans>
+      </EmptyState>
+    );
+
+  if (hub.isError && !hub.data)
+    return (
+      <EmptyState title={<Trans>Sports could not be read</Trans>} retry={retry}>
+        <Trans>
+          The scores service did not answer. Check the connection and try again.
+        </Trans>
+      </EmptyState>
+    );
+
+  return (
+    <>
       {hub.isLoading && <Skeleton className="h-64 w-full rounded-3xl" />}
 
       {lead && !liveOnly && <LeadMatch fixture={lead} />}
 
-      {!!featured.length && !liveOnly && (
-        <Strip title={t`Featured`}>
-          {featured.map((f) => (
-            <FixtureCard key={f.id} fixture={f} />
-          ))}
-        </Strip>
+      {(!!liveCount || liveOnly) && (
+        <div className="flex">
+          <button
+            type="button"
+            data-ui="sports-pill"
+            aria-pressed={liveOnly}
+            onClick={() => setLiveOnly(!liveOnly)}
+          >
+            <i data-ui="live-dot" />
+            <Trans>Live now ({liveCount})</Trans>
+          </button>
+        </div>
       )}
 
       <div data-nav-start className="space-y-8">
         {groups.map((g) => (
           <section key={g.competition.key} data-ui="sports-section">
             <h2>
-              <a href={`#${to.competition(g.competition.key)}`}>
+              <Anchor href={`#${to.competition(g.competition.key)}`}>
                 {g.competition.name}
-              </a>
+              </Anchor>
             </h2>
             <div data-ui="fixture-list">
               {g.fixtures.map((f) => (
@@ -175,19 +187,32 @@ export function SportsPage({ date }: { date?: string }) {
             </div>
           </section>
         ))}
-        {!!hub.data && !groups.length && (
-          <Empty>
-            {liveOnly ? (
+        {!!hub.data &&
+          !groups.length &&
+          (liveOnly ? (
+            <EmptyState
+              action={{
+                label: <Trans>Show every match</Trans>,
+                onClick: () => setLiveOnly(false),
+              }}
+            >
               <Trans>Nothing is live right now.</Trans>
-            ) : (
+            </EmptyState>
+          ) : (
+            <EmptyState
+              action={{
+                label: <Trans>Next day</Trans>,
+                onClick: () => setDate(addDays(day, 1)),
+              }}
+            >
               <Trans>No matches in your leagues on this day.</Trans>
-            )}
-          </Empty>
-        )}
+            </EmptyState>
+          ))}
         {hub.data?.partial && (
-          <Empty>
-            <Trans>Some leagues could not be read.</Trans>
-          </Empty>
+          <button type="button" data-ui="sports-partial" onClick={retry}>
+            <PiArrowClockwiseBold aria-hidden />
+            <Trans>Some leagues could not be read. Retry</Trans>
+          </button>
         )}
       </div>
 
@@ -198,7 +223,6 @@ export function SportsPage({ date }: { date?: string }) {
           ))}
         </Strip>
       )}
-      <LeaguePicker open={picking} onClose={() => setPicking(false)} />
-    </PageBody>
+    </>
   );
 }

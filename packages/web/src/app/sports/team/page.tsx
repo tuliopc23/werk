@@ -2,6 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
 import { PiStarBold, PiStarFill } from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
+import { EmptyState } from '@/components/empty-state';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { BackButton } from '@/components/back-button';
 import { to } from '@/lib/paths';
@@ -72,9 +73,15 @@ export function TeamPage({
       />
       {found.isLoading && <Skeleton className="h-64 w-full rounded-3xl" />}
       {found.isError && !detail && (
-        <Empty>
-          <Trans>Sports data is unavailable right now.</Trans>
-        </Empty>
+        <EmptyState
+          title={<Trans>Sports could not be read</Trans>}
+          retry={() => void found.refetch()}
+        >
+          <Trans>
+            The scores service did not answer. Check the connection and try
+            again.
+          </Trans>
+        </EmptyState>
       )}
       {detail && (
         <div data-nav-start className="space-y-8">

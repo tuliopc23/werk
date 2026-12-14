@@ -202,6 +202,41 @@ html [data-ui='empty-state'] p {
   font-family: var(--werk-font-body);
   font-size: 1rem;
 }
+html [data-ui='empty-state'] p {
+  max-width: 32rem;
+}
+html [data-ui='empty-state-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+html [data-ui='empty-state-actions'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+html [data-ui='empty-state-action'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--werk-ink);
+  color: var(--werk-canvas);
+}
+html [data-ui='empty-state-action'][data-quiet] {
+  background: var(--werk-raised);
+  color: var(--werk-ink);
+  border: 1px solid var(--werk-hairline);
+}
+html[data-tv] [data-ui='empty-state-action'] {
+  min-height: 3.25rem;
+  font-size: 1.15rem;
+}
 html [data-luffy-error] [data-luffy-error-title] {
   font-family: var(--werk-font-display);
   font-weight: 800;

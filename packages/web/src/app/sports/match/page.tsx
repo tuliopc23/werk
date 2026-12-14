@@ -2,7 +2,14 @@ import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import { PiBellBold, PiBellFill } from 'react-icons/pi';
+import {
+  PiArrowsLeftRightBold,
+  PiBellBold,
+  PiBellFill,
+  PiMonitorPlayBold,
+  PiSoccerBallFill,
+  PiXCircleBold,
+} from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import type {
@@ -11,6 +18,7 @@ import type {
   MatchEvent,
   Team,
 } from '@aiostreams/core/src/sports/types';
+import { EmptyState } from '@/components/empty-state';
 import { PageBody } from '@/components/shell/page';
 import { BackButton } from '@/components/back-button';
 import { PillTabs } from '@/components/pill-tabs';
@@ -66,9 +74,15 @@ export function MatchPage({
       </div>
       {found.isLoading && <Skeleton className="h-96 w-full rounded-3xl" />}
       {!found.isLoading && !detail && (
-        <Empty>
-          <Trans>Sports data is unavailable right now.</Trans>
-        </Empty>
+        <EmptyState
+          title={<Trans>Sports could not be read</Trans>}
+          retry={() => void found.refetch()}
+        >
+          <Trans>
+            The scores service did not answer. Check the connection and try
+            again.
+          </Trans>
+        </EmptyState>
       )}
       {detail && (
         <div data-ui="match">
@@ -234,18 +248,50 @@ function Hero({
   );
 }
 
-const eventMark = (kind: MatchEvent['kind']) =>
-  kind === 'goal' || kind === 'penalty_goal'
-    ? '⚽'
-    : kind === 'own_goal'
-      ? t`Own goal`
-      : kind === 'penalty_missed'
-        ? t`Penalty missed`
-        : kind === 'substitution'
-          ? '⇄'
-          : kind === 'var'
-            ? 'VAR'
-            : '';
+/** Icons, never emoji: emoji draw differently on every TV, and some not at all. */
+function EventMark({ kind }: { kind: MatchEvent['kind'] }) {
+  switch (kind) {
+    case 'goal':
+      return <PiSoccerBallFill data-ui="event-mark" aria-label={t`Goal`} />;
+    case 'penalty_goal':
+      return (
+        <>
+          <PiSoccerBallFill data-ui="event-mark" aria-hidden />
+          <b>{t`Penalty`}</b>
+        </>
+      );
+    case 'own_goal':
+      return (
+        <>
+          <PiSoccerBallFill data-ui="event-mark" aria-hidden />
+          <b>{t`Own goal`}</b>
+        </>
+      );
+    case 'penalty_missed':
+      return (
+        <>
+          <PiXCircleBold data-ui="event-mark" aria-hidden />
+          <b>{t`Penalty missed`}</b>
+        </>
+      );
+    case 'substitution':
+      return (
+        <PiArrowsLeftRightBold
+          data-ui="event-mark"
+          aria-label={t`Substitution`}
+        />
+      );
+    case 'var':
+      return (
+        <>
+          <PiMonitorPlayBold data-ui="event-mark" aria-hidden />
+          <b>VAR</b>
+        </>
+      );
+    default:
+      return null;
+  }
+}
 
 function Context({
   detail,
@@ -319,7 +365,7 @@ function Context({
                         data-red={e.kind !== 'yellow_card' || undefined}
                       />
                     )}
-                    <b>{eventMark(e.kind)}</b>{' '}
+                    <EventMark kind={e.kind} />{' '}
                     {e.players.join(e.kind === 'substitution' ? ' ← ' : ', ') ||
                       e.text}
                   </span>

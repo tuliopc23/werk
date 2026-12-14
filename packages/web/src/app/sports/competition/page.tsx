@@ -9,6 +9,7 @@ import {
 } from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
+import { EmptyState } from '@/components/empty-state';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { BackButton } from '@/components/back-button';
 import { PillTabs } from '@/components/pill-tabs';
@@ -146,9 +147,15 @@ function Matches({
       </span>
       {matches.isLoading && <Skeleton className="h-64 w-full rounded-3xl" />}
       {matches.isError && !matches.data && (
-        <Empty>
-          <Trans>Sports data is unavailable right now.</Trans>
-        </Empty>
+        <EmptyState
+          title={<Trans>Sports could not be read</Trans>}
+          retry={() => void matches.refetch()}
+        >
+          <Trans>
+            The scores service did not answer. Check the connection and try
+            again.
+          </Trans>
+        </EmptyState>
       )}
       {matches.data && !matches.data.length && (
         <Empty>

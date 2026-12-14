@@ -103,8 +103,11 @@ const sportsRoute = createRoute({
   path: '/sports',
   validateSearch: (search: Record<string, unknown>) => ({
     date: text(search.date),
+    tab: text(search.tab),
   }),
-  staticData: { page: ({ search }) => <SportsPage date={search.date} /> },
+  staticData: {
+    page: ({ search }) => <SportsPage date={search.date} tab={search.tab} />,
+  },
 });
 
 const competitionRoute = createRoute({
