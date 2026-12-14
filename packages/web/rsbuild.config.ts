@@ -11,6 +11,27 @@ import { boundRanges, PATCH_NAME, PATCHED_FILES } from './engine-ranges';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
 
+/** Werk's hosted addresses, kept in the repo so every build agrees; the environment overrides. */
+const werk: { pairRelay?: string | null; webUrl?: string | null } = (() => {
+  try {
+    return JSON.parse(
+      readFileSync(new URL('../../werk.json', import.meta.url), 'utf8')
+    );
+  } catch {
+    // Builds that copy only the packages, as the Docker image does.
+    return {};
+  }
+})();
+
+/** An https address without a trailing slash, or null. */
+function address(value: string | null | undefined): string | null {
+  const trimmed = (value ?? '').trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  if (!/^https:\/\/[^/\s]+/.test(trimmed))
+    throw new Error(`Not an https address: ${trimmed}`);
+  return trimmed;
+}
+
 /**
  * The commit this build comes from, e.g. `a1b2c3d4 (2026-09-25)`: from git, or
  * where there is none, as in the Docker build, from `SOURCE_COMMIT` or the
@@ -174,6 +195,12 @@ export default defineConfig(async ({ envMode }) => {
     __USAGE_STATS__: JSON.stringify(usageStats(standalone)),
     // Set by the TV apps' build: they have no bridge to tell the page.
     __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || null),
+    // The pairing relay (wrangler.pair.jsonc) and the web app's own address,
+    // which the phone opens; without the relay, setting up by phone is hidden.
+    __PAIR_RELAY__: JSON.stringify(
+      address(process.env.PAIR_RELAY ?? werk.pairRelay)
+    ),
+    __WERK_URL__: JSON.stringify(address(process.env.WERK_URL ?? werk.webUrl)),
   };
   const pageIcons = process.env.PAGE_ICONS === 'true';
   const source = {

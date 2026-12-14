@@ -859,6 +859,7 @@ msgstr "Automatik menyenaraikan episod pada skrin sempit dan meletakkannya dalam
 #: src/app/trailer/page.tsx
 #: src/components/back-button.tsx
 #: src/components/shell/history-buttons.tsx
+#: src/features/pairing/pair-screen.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/failure.tsx
@@ -1056,6 +1057,10 @@ msgstr "Tidak dapat mencapai pelayan"
 msgid "Can’t reach the server"
 msgstr "Tidak dapat mencapai pelayan"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Can't reach the setup service. Check your connection and try again."
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -1159,6 +1164,10 @@ msgstr "Sembang"
 msgid "Check now"
 msgstr "Semak sekarang"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Check the server, name and password, then show a new code on your screen and try again."
+msgstr ""
+
 #: src/features/sports/feeds.tsx
 msgid "Checking your guide…"
 msgstr ""
@@ -1223,6 +1232,10 @@ msgstr "Kod"
 #: src/features/party/in-party.tsx
 msgid "Code copied"
 msgstr "Kod disalin"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Code on your screen"
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Code or invite link"
@@ -3066,6 +3079,7 @@ msgid "Never"
 msgstr "Tidak pernah"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "New code"
 msgstr "Kod baharu"
 
@@ -3669,6 +3683,10 @@ msgstr "Pilihan untuk mpv terbina dalam, satu setiap baris, seperti dalam manual
 msgid "Options the app keeps for itself."
 msgstr "Pilihan yang disimpan oleh aplikasi untuk kegunaannya sendiri."
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Or open {shortPage}/#/pair on your phone and enter"
+msgstr ""
+
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Or type one"
 msgstr "Atau taip satu"
@@ -3780,6 +3798,7 @@ msgid "Pass surround audio through"
 msgstr "Lalukan audio bunyi sekeliling (Passthrough)"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Password"
 msgstr "Kata laluan"
 
@@ -4292,6 +4311,14 @@ msgstr "Mengembalikan semua kekunci ke tetapan asal."
 msgid "QR code"
 msgstr "Kod QR"
 
+#: src/features/party/qr-code.tsx
+msgid "QR code of the invite"
+msgstr ""
+
+#: src/features/pairing/pair-screen.tsx
+msgid "QR code to set up this screen"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 msgid "Quality"
@@ -4765,6 +4792,10 @@ msgstr "Dilihat"
 msgid "Saw its subtitle"
 msgstr "Melihat sarikatanya"
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
+msgstr ""
+
 #: src/features/sports/parts.tsx
 msgid "Scores"
 msgstr ""
@@ -4913,6 +4944,10 @@ msgstr "Menghantar trafik torrent dan Usenet peranti ini melalui VPN. Semasa VPN
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Dihantar apabila peranti ini memuat turun NZB keluaran tersebut. Sesetengah pengindeks hanya membalas program muat turun yang dikenalinya."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Sent. Waiting for your screen…"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
 msgstr "Serif"
@@ -4923,6 +4958,7 @@ msgid "Server"
 msgstr "Pelayan"
 
 #: src/app/servers/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Server address"
 msgstr "Alamat pelayan"
 
@@ -4933,6 +4969,20 @@ msgstr "Ralat Pelayan"
 #: src/features/player/options.tsx
 msgid "Set by hand"
 msgstr "Tetap secara manual"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Set up a screen"
+msgstr ""
+
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
+msgid "Set up with your phone"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Setting up a screen from a phone isn't available here."
+msgstr ""
 
 #: src/app/settings/page.tsx
 #: src/components/shell/layout.tsx
@@ -5106,8 +5156,18 @@ msgid "Sign in"
 msgstr "Log masuk"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "Sign in failed"
 msgstr "Log masuk gagal"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in here and your screen signs in too. Your password is sealed with the code and read once."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in on my screen"
+msgstr ""
 
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
@@ -5129,6 +5189,10 @@ msgstr "Log keluar daripada pelayan ini?"
 #: src/app/servers/page.tsx
 msgid "Signed out"
 msgstr "Telah log keluar"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Signing in…"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 #: src/lib/playback/controller.ts
@@ -5649,7 +5713,16 @@ msgstr "Teks"
 msgid "That address answered {status}."
 msgstr "Alamat tersebut memberi maklum balas {status}."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "That code is not complete. It has 10 letters and numbers."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "That code was already used. Show a new one on your screen."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "That did not match. Try again."
 msgstr "Maklumat tidak sepadan. Cuba lagi."
 
@@ -6047,6 +6120,7 @@ msgid "This browser's own window of the video alone, without that bar, but with 
 msgstr "Tetingkap pelayar ini sendiri untuk video sahaja, tanpa bar tersebut, tetapi tanpa sari kata dan hanya butang main dan jeda pelayar."
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "This code has expired."
 msgstr "Kod ini telah tamat tempoh."
 
@@ -6230,6 +6304,7 @@ msgid "Too many tries. Wait a moment and try again."
 msgstr "Terlalu banyak percubaan. Tunggu sebentar dan cuba lagi."
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Terlalu banyak percubaan. Tunggu sebentar, kemudian cuba lagi."
 
@@ -6280,6 +6355,7 @@ msgstr "Penyelesaian Masalah"
 #: src/app/player/page.tsx
 #: src/app/sign-in/page.tsx
 #: src/components/media/random-pick.tsx
+#: src/features/pairing/pair-phone.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/failover.ts
@@ -6499,6 +6575,10 @@ msgstr "Nama pengguna"
 msgid "User or UUID"
 msgstr "Pengguna atau UUID"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Username"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "UUID or alias"
 msgstr "UUID atau alias"
@@ -6639,6 +6719,10 @@ msgstr "Menunggu kelulusan…"
 #: src/lib/streams/index.ts
 msgid "Waiting for peers to send…"
 msgstr "Menunggu rakan setara menghantar…"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Waiting for your phone…"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Wasted"
@@ -6950,6 +7034,10 @@ msgstr "Anda"
 msgid "You can change this later in Settings, under About."
 msgstr "Anda boleh menukar tetapan ini kemudian di Tetapan, di bawah Perihal."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "You can close this page."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Anda telah meninggalkan sesi."
@@ -7001,6 +7089,18 @@ msgstr "Penapis pantas anda"
 #: src/app/item/_components/rating.tsx
 msgid "Your rating"
 msgstr "Penilaian anda"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen could not sign in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signed in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signing in…"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."

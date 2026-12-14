@@ -873,6 +873,7 @@ msgstr "Otomatik, bölümleri dar ekranlarda listelerken geniş ekranlarda sıra
 #: src/app/trailer/page.tsx
 #: src/components/back-button.tsx
 #: src/components/shell/history-buttons.tsx
+#: src/features/pairing/pair-screen.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/failure.tsx
@@ -1073,6 +1074,10 @@ msgstr "Sunucuya ulaşılamıyor"
 msgid "Can’t reach the server"
 msgstr "Sunucuya ulaşılamıyor"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Can't reach the setup service. Check your connection and try again."
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -1178,6 +1183,10 @@ msgstr "Sohbet"
 msgid "Check now"
 msgstr "Şimdi kontrol et"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Check the server, name and password, then show a new code on your screen and try again."
+msgstr ""
+
 #: src/features/sports/feeds.tsx
 msgid "Checking your guide…"
 msgstr ""
@@ -1244,6 +1253,10 @@ msgstr ""
 #: src/features/party/in-party.tsx
 msgid "Code copied"
 msgstr "Kod kopyalandı"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Code on your screen"
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Code or invite link"
@@ -3122,6 +3135,7 @@ msgid "Never"
 msgstr "Asla"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "New code"
 msgstr "Yeni kod"
 
@@ -3738,6 +3752,10 @@ msgstr "Yerleşik mpv seçenekleri. mpv kılavuzundaki biçimde, her satıra bir
 msgid "Options the app keeps for itself."
 msgstr "Uygulamanın kendine ayırdığı seçenekler."
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Or open {shortPage}/#/pair on your phone and enter"
+msgstr ""
+
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Or type one"
 msgstr "Veya bir adres yaz"
@@ -3851,6 +3869,7 @@ msgid "Pass surround audio through"
 msgstr "Çevresel sesi doğrudan aktar"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Password"
 msgstr "Parola"
 
@@ -4380,6 +4399,14 @@ msgstr "Tüm tuşları varsayılan hâline döndürür."
 msgid "QR code"
 msgstr "QR kodu"
 
+#: src/features/party/qr-code.tsx
+msgid "QR code of the invite"
+msgstr ""
+
+#: src/features/pairing/pair-screen.tsx
+msgid "QR code to set up this screen"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 msgid "Quality"
@@ -4857,6 +4884,10 @@ msgstr "Görüldü"
 msgid "Saw its subtitle"
 msgstr "Altyazısını gördüm"
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
+msgstr ""
+
 #: src/features/sports/parts.tsx
 msgid "Scores"
 msgstr ""
@@ -5007,6 +5038,10 @@ msgstr ""
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr ""
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Sent. Waiting for your screen…"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
 msgstr "Serifli"
@@ -5017,6 +5052,7 @@ msgid "Server"
 msgstr "Sunucu"
 
 #: src/app/servers/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Server address"
 msgstr "Sunucu adresi"
 
@@ -5027,6 +5063,20 @@ msgstr "sunucu hatası"
 #: src/features/player/options.tsx
 msgid "Set by hand"
 msgstr "Elle ayarlandı"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Set up a screen"
+msgstr ""
+
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
+msgid "Set up with your phone"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Setting up a screen from a phone isn't available here."
+msgstr ""
 
 #: src/app/settings/page.tsx
 #: src/components/shell/layout.tsx
@@ -5205,8 +5255,18 @@ msgid "Sign in"
 msgstr "Oturum aç"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "Sign in failed"
 msgstr "Oturum açılamadı"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in here and your screen signs in too. Your password is sealed with the code and read once."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in on my screen"
+msgstr ""
 
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
@@ -5228,6 +5288,10 @@ msgstr "Bu sunucudaki oturum kapatılsın mı?"
 #: src/app/servers/page.tsx
 msgid "Signed out"
 msgstr "Oturum kapatıldı"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Signing in…"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 #: src/lib/playback/controller.ts
@@ -5759,7 +5823,16 @@ msgstr "Yazı"
 msgid "That address answered {status}."
 msgstr "Bu adres {status} yanıtını verdi."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "That code is not complete. It has 10 letters and numbers."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "That code was already used. Show a new one on your screen."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "That did not match. Try again."
 msgstr "Eşleşmedi. Yeniden dene."
 
@@ -6165,6 +6238,7 @@ msgid "This browser's own window of the video alone, without that bar, but with 
 msgstr ""
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "This code has expired."
 msgstr "Bu kodun süresi doldu."
 
@@ -6357,6 +6431,7 @@ msgid "Too many tries. Wait a moment and try again."
 msgstr "Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene."
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Çok fazla deneme yapıldı. Biraz bekle, ardından yeniden dene."
 
@@ -6407,6 +6482,7 @@ msgstr "Sorun giderme"
 #: src/app/player/page.tsx
 #: src/app/sign-in/page.tsx
 #: src/components/media/random-pick.tsx
+#: src/features/pairing/pair-phone.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/failover.ts
@@ -6636,6 +6712,10 @@ msgstr "Kullanıcı adı"
 msgid "User or UUID"
 msgstr "Kullanıcı veya UUID"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Username"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "UUID or alias"
 msgstr "UUID veya takma ad"
@@ -6780,6 +6860,10 @@ msgstr "Onay bekleniyor…"
 #, fuzzy
 msgid "Waiting for peers to send…"
 msgstr "Onay bekleniyor…"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Waiting for your phone…"
+msgstr ""
 
 #: src/lib/streams/index.ts
 #, fuzzy
@@ -7096,6 +7180,10 @@ msgstr "Siz"
 msgid "You can change this later in Settings, under About."
 msgstr ""
 
+#: src/features/pairing/pair-phone.tsx
+msgid "You can close this page."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Birlikte izlemeden ayrıldın."
@@ -7148,6 +7236,18 @@ msgstr "Hızlı filtreler"
 #: src/app/item/_components/rating.tsx
 msgid "Your rating"
 msgstr "Puanın"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen could not sign in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signed in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signing in…"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."

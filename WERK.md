@@ -54,11 +54,11 @@ read. `pnpm test` at the root runs every package's tests.
 
 Everything lands in `out/werk-release/`.
 
-| Device | Command | Output |
-| --- | --- | --- |
-| LG and Samsung TVs | `scripts/werk/build-tv.sh` | `werk-webos-VER.ipk`, `werk-webos-legacy-VER.ipk`, `werk-tizen-VER.wgt`, `werk-tizen-legacy-VER.wgt` |
-| Android phones and TV | `scripts/werk/build-android.sh VER` | `werk-android-<cpu>.apk` for arm64-v8a, armeabi-v7a and x86_64, plus `update.json` |
-| Mac | `scripts/werk/build-mac.sh VER` (on the Mac) | `werk-desktop-macos-<arm64 or x86_64>.zip` |
+| Device                | Command                                      | Output                                                                                               |
+| --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| LG and Samsung TVs    | `scripts/werk/build-tv.sh`                   | `werk-webos-VER.ipk`, `werk-webos-legacy-VER.ipk`, `werk-tizen-VER.wgt`, `werk-tizen-legacy-VER.wgt` |
+| Android phones and TV | `scripts/werk/build-android.sh VER`          | `werk-android-<cpu>.apk` for arm64-v8a, armeabi-v7a and x86_64, plus `update.json`                   |
+| Mac                   | `scripts/werk/build-mac.sh VER` (on the Mac) | `werk-desktop-macos-<arm64 or x86_64>.zip`                                                           |
 
 Notes:
 
@@ -99,6 +99,32 @@ It lists the files and asks before uploading. A new release is made as a
 draft; publish it on GitHub when it looks right. Files with the same name are
 replaced.
 
+## Phone setup
+
+A TV or desktop can be signed in from a phone: the screen shows a QR code and
+a 10-character code, the phone opens Werk's `#/pair` page, signs in there, and
+the screen signs in with the same account. The sign-in is sealed on the phone
+with a key made from the code (PBKDF2, AES-GCM, as in watch parties) and left
+with a small relay, which hands it over once and forgets it after five
+minutes. The relay never sees the code, the name or the password.
+
+- Relay: Cloudflare Worker `werk-pair` with a Durable Object, config in
+  `wrangler.pair.jsonc`, code in `packages/web/src/lib/pairing/`.
+- Addresses: `werk.json` at the repo root holds `pairRelay` (the relay) and
+  `webUrl` (the hosted web app, which the QR code opens). Every web build reads
+  it, including the deploy on a push to `werk`. `PAIR_RELAY` and `WERK_URL` in
+  the environment override it for one build. While `pairRelay` is empty the
+  app shows no phone setup.
+
+```sh
+scripts/werk/deploy-pair.sh      # tests, then asks before deploying
+# put the printed https://werk-pair.<you>.workers.dev in werk.json, then
+scripts/werk/deploy-web.sh       # or push to werk
+```
+
+The TV and desktop builds pick the addresses up at build time, so build them
+after `werk.json` is filled in.
+
 ## Settings on your AIOStreams instance
 
 These are server settings on the public instance you sign in to, set in its
@@ -120,6 +146,7 @@ don't change them.
    always see every addon, use Groups instead: fast, cached sources (your
    debrid addons) in group 1, everything else in group 2 with the condition
    `count(cached(totalStreams)) < 3`, Group Behaviour Parallel.
+
 3. **Timeout (ms)** on each addon: 5000 for debrid and cached sources, 8000
    for scrapers and torrent indexers. The instance's default is 7000, and it
    allows between its `MIN_TIMEOUT` and `MAX_TIMEOUT` (1000 to 50000 unless

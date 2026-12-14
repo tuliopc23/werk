@@ -860,6 +860,7 @@ msgstr "Automático: exibe os episódios em uma lista em telas estreitas e em um
 #: src/app/trailer/page.tsx
 #: src/components/back-button.tsx
 #: src/components/shell/history-buttons.tsx
+#: src/features/pairing/pair-screen.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/failure.tsx
@@ -1058,6 +1059,10 @@ msgstr "Não foi possível acessar o servidor"
 msgid "Can’t reach the server"
 msgstr "Não foi possível acessar o servidor"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Can't reach the setup service. Check your connection and try again."
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -1161,6 +1166,10 @@ msgstr "Bate-papo"
 msgid "Check now"
 msgstr "Verificar agora"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Check the server, name and password, then show a new code on your screen and try again."
+msgstr ""
+
 #: src/features/sports/feeds.tsx
 msgid "Checking your guide…"
 msgstr ""
@@ -1225,6 +1234,10 @@ msgstr "Código"
 #: src/features/party/in-party.tsx
 msgid "Code copied"
 msgstr "Código copiado"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Code on your screen"
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Code or invite link"
@@ -3069,6 +3082,7 @@ msgid "Never"
 msgstr "Nunca"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "New code"
 msgstr "Novo código"
 
@@ -3673,6 +3687,10 @@ msgstr "Opções do mpv integrado, uma por linha, conforme listadas no manual do
 msgid "Options the app keeps for itself."
 msgstr "Opções do próprio aplicativo."
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Or open {shortPage}/#/pair on your phone and enter"
+msgstr ""
+
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Or type one"
 msgstr "Ou digite um"
@@ -3784,6 +3802,7 @@ msgid "Pass surround audio through"
 msgstr "Repassar áudio surround"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Password"
 msgstr "Senha"
 
@@ -4296,6 +4315,14 @@ msgstr "Restaura todos os atalhos para as configurações originais."
 msgid "QR code"
 msgstr "Código QR"
 
+#: src/features/party/qr-code.tsx
+msgid "QR code of the invite"
+msgstr ""
+
+#: src/features/pairing/pair-screen.tsx
+msgid "QR code to set up this screen"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 msgid "Quality"
@@ -4769,6 +4796,10 @@ msgstr "Vi"
 msgid "Saw its subtitle"
 msgstr "Vi a legenda"
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
+msgstr ""
+
 #: src/features/sports/parts.tsx
 msgid "Scores"
 msgstr ""
@@ -4917,6 +4948,10 @@ msgstr "Direciona o tráfego de torrent e Usenet deste dispositivo pela VPN. Enq
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Enviado quando este dispositivo baixa o NZB de um release. Alguns indexadores só respondem a programas de download que reconhecem."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Sent. Waiting for your screen…"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
 msgstr "Serifa"
@@ -4927,6 +4962,7 @@ msgid "Server"
 msgstr "Servidor"
 
 #: src/app/servers/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Server address"
 msgstr "Endereço do servidor"
 
@@ -4937,6 +4973,20 @@ msgstr "erro no servidor"
 #: src/features/player/options.tsx
 msgid "Set by hand"
 msgstr "Definido manualmente"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Set up a screen"
+msgstr ""
+
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
+msgid "Set up with your phone"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Setting up a screen from a phone isn't available here."
+msgstr ""
 
 #: src/app/settings/page.tsx
 #: src/components/shell/layout.tsx
@@ -5110,8 +5160,18 @@ msgid "Sign in"
 msgstr "Entrar"
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "Sign in failed"
 msgstr "Falha ao entrar"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in here and your screen signs in too. Your password is sealed with the code and read once."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Sign in on my screen"
+msgstr ""
 
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
@@ -5133,6 +5193,10 @@ msgstr "Sair deste servidor?"
 #: src/app/servers/page.tsx
 msgid "Signed out"
 msgstr "Desconectado"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Signing in…"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 #: src/lib/playback/controller.ts
@@ -5653,7 +5717,16 @@ msgstr "Texto"
 msgid "That address answered {status}."
 msgstr "Aquele endereço respondeu {status}."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "That code is not complete. It has 10 letters and numbers."
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "That code was already used. Show a new one on your screen."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "That did not match. Try again."
 msgstr "Não correspondeu. Tente novamente."
 
@@ -6052,6 +6125,7 @@ msgid "This browser's own window of the video alone, without that bar, but with 
 msgstr "Uma janela do navegador que mostra apenas o vídeo, sem a barra superior nem legendas, com controles só para reproduzir e pausar."
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "This code has expired."
 msgstr "Este código expirou."
 
@@ -6235,6 +6309,7 @@ msgid "Too many tries. Wait a moment and try again."
 msgstr "Tentativas em excesso. Aguarde um momento e tente novamente."
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-phone.tsx
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Tentativas em excesso. Aguarde um momento e tente novamente."
 
@@ -6285,6 +6360,7 @@ msgstr "Solução de problemas"
 #: src/app/player/page.tsx
 #: src/app/sign-in/page.tsx
 #: src/components/media/random-pick.tsx
+#: src/features/pairing/pair-phone.tsx
 #: src/features/party/not-in-party.tsx
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/failover.ts
@@ -6504,6 +6580,10 @@ msgstr "Nome de usuário"
 msgid "User or UUID"
 msgstr "Usuário ou UUID"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Username"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "UUID or alias"
 msgstr "UUID ou apelido"
@@ -6644,6 +6724,10 @@ msgstr "Aguardando aprovação…"
 #: src/lib/streams/index.ts
 msgid "Waiting for peers to send…"
 msgstr "Aguardando os peers enviarem dados…"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Waiting for your phone…"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Wasted"
@@ -6955,6 +7039,10 @@ msgstr "Você"
 msgid "You can change this later in Settings, under About."
 msgstr "Você pode mudar isso depois em Configurações → Sobre."
 
+#: src/features/pairing/pair-phone.tsx
+msgid "You can close this page."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Você saiu da sessão."
@@ -7006,6 +7094,18 @@ msgstr "Seus filtros rápidos"
 #: src/app/item/_components/rating.tsx
 msgid "Your rating"
 msgstr "Sua avaliação"
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen could not sign in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signed in"
+msgstr ""
+
+#: src/features/pairing/pair-phone.tsx
+msgid "Your screen is signing in…"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."

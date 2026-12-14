@@ -17,6 +17,10 @@ declare const __LEGACY_TV__: boolean;
 
 /** The version of the app this page ships in, where the app can't say it; null otherwise. */
 declare const __APP_VERSION__: string | null;
+/** The pairing relay's address, when this build was given one. */
+declare const __PAIR_RELAY__: string | null;
+/** The hosted web app's address, which a phone opens to set up a screen. */
+declare const __WERK_URL__: string | null;
 
 /** Where the apps send their usage statistics, or null for a build that sends none. */
 declare const __USAGE_STATS__: { appKey: string; host: string } | null;
