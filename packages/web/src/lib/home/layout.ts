@@ -2,9 +2,10 @@
  * How the user arranged their home rows: an order, rows pinned to the top and
  * rows hidden. It follows the account, so every device shows the same home.
  *
- * A row is named by its id: `resume`, `next-up`, `live`, `sports`, `upcoming`
- * or `view:<library id>`. A row the layout doesn't know yet, such as a library
- * added since, takes its built-in place beside its neighbours.
+ * A row is named by its id: `resume`, `next-up`, `live`, `upcoming` or
+ * `view:<library id>`. A row the layout doesn't know yet, such as a library
+ * added since, takes its built-in place beside its neighbours. The sports row
+ * of older layouts is now part of `live`, so it reads as that row.
  */
 export interface HomeLayout {
   /** Every row the user has placed, top first. */
@@ -17,6 +18,8 @@ export const DEFAULT_LAYOUT: HomeLayout = { order: [], pinned: [], hidden: [] };
 
 const PIN = '+';
 const HIDE = '-';
+/** Rows merged into another since, read as the row they joined. */
+const MERGED: Record<string, string> = { sports: 'live' };
 
 /** Kept as `id,+pinned,-hidden`; absent is the built-in home. */
 export function parseLayout(raw: string | undefined): HomeLayout {
@@ -26,7 +29,8 @@ export function parseLayout(raw: string | undefined): HomeLayout {
   const hidden: string[] = [];
   for (const entry of raw.split(',')) {
     const mark = entry[0];
-    const id = mark === PIN || mark === HIDE ? entry.slice(1) : entry;
+    const named = mark === PIN || mark === HIDE ? entry.slice(1) : entry;
+    const id = MERGED[named] ?? named;
     if (!id || order.includes(id)) continue;
     order.push(id);
     if (mark === PIN) pinned.push(id);

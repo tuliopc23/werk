@@ -256,3 +256,37 @@ html[data-perf='lite'] [data-card-frame] {
     font-size: 1.6rem;
   }
 }
+
+/* ---------- Rank: only on ranked rows, a heavy numeral at the bottom start ---------- */
+
+[data-ui='card-rank'] {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0.5rem;
+  bottom: 0.625rem;
+  display: block;
+  font-family: var(--werk-font-display, inherit);
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--werk-signal, #e64415);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+[data-ui='card-rank'][data-wide] {
+  font-size: 2.25rem;
+}
+/* Clear of the inset progress bar. */
+[data-ui='card-rank'][data-raised] {
+  bottom: 1.25rem;
+}
+@media (min-width: 1024px) {
+  [data-ui='card-rank'] {
+    font-size: 3.5rem;
+  }
+  [data-ui='card-rank'][data-wide] {
+    font-size: 2.9rem;
+  }
+}

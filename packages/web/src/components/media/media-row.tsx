@@ -1,4 +1,6 @@
 import React from 'react';
+import { Trans } from '@lingui/react/macro';
+import { BiChevronRight } from 'react-icons/bi';
 import { useRouter } from '@tanstack/react-router';
 import {
   Carousel,
@@ -12,6 +14,8 @@ import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { currentHost } from '@/lib/hosts';
+import { href } from '@/lib/paths';
+import { Anchor } from '@/components/anchor';
 import { scrolled, scrollToStart, startOf } from '@/lib/direction';
 import { settings, useSetting, type PosterLine } from '@/lib/settings';
 import { onScreen, RowScroller, ScrollRoot, watch } from '@/hooks/use-in-view';
@@ -534,6 +538,23 @@ export function MediaRow({
         </Carousel>
       )}
     </section>
+  );
+}
+
+/**
+ * A row's way to everything it lists, at the end of its heading. A remote
+ * reaches it with Up from the row's cards, so it is a stop of its own.
+ */
+export function SeeAll({ link }: { link: string }) {
+  return (
+    <Anchor
+      href={href(link)}
+      data-ui="media-row-see-all"
+      className="inline-flex h-8 flex-none items-center gap-0.5 rounded-full pe-2.5 ps-3.5 text-sm font-semibold [[data-tv]_&]:h-10 [[data-tv]_&]:text-base"
+    >
+      <Trans>See all</Trans>
+      <BiChevronRight className="text-lg rtl:-scale-x-100" />
+    </Anchor>
   );
 }
 

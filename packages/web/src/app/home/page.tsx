@@ -1,9 +1,5 @@
-import { SportsRow } from '@/features/sports/home-row';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiCalendar, BiHistory, BiTv } from 'react-icons/bi';
-import { Button } from '@aiostreams/ui/button';
 import { Badge } from '@aiostreams/ui/badge';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -37,17 +33,8 @@ import { settings, useSetting, type FeaturedSource } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
 import { FollowHero, Hero } from '@/components/media/hero';
 import { CardPreviewHost } from '@/components/media/card-preview';
-import { MediaRow } from '@/components/media/media-row';
+import { MediaRow, SeeAll } from '@/components/media/media-row';
 import { ItemsRow, ROW_PAGE } from '@/components/media/items-row';
-import { ChannelCard } from '@/features/live-tv/channel-card';
-import {
-  FAVOURITES,
-  RECENT,
-  useChannelPages,
-  useLiveTvShown,
-  useNow,
-  useSchedules,
-} from '@/features/live-tv/live-tv';
 import { WideCard } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import {
@@ -61,6 +48,8 @@ import { currentHost } from '@/lib/hosts';
 import { shownRows } from '@/lib/home/layout';
 import { ArrangeHome } from '@/features/home/arrange-home';
 import { useHomeRows } from '@/features/home/rows';
+import { LiveNowRow } from '@/features/home/live-now';
+import { isRanked } from '@/lib/home/ranked';
 
 const HERO_ITEMS = 8;
 const HERO_MAX = 10;
@@ -174,17 +163,7 @@ export function HomePage() {
             items={continueItems}
             loading={continueLoading}
             nextUp={nextUpIds}
-            action={
-              <Button
-                size="sm"
-                intent="gray-subtle"
-                className="rounded-full"
-                leftIcon={<BiHistory />}
-                onClick={() => navigate(to.history)}
-              >
-                <Trans>Activity</Trans>
-              </Button>
-            }
+            action={<SeeAll link={to.history} />}
           />
         );
       case 'next-up':
@@ -199,9 +178,7 @@ export function HomePage() {
           />
         );
       case 'live':
-        return <LiveRow key={id} />;
-      case 'sports':
-        return <SportsRow key={id} />;
+        return <LiveNowRow key={id} />;
       case 'upcoming':
         return <UpcomingRow key={id} />;
     }
@@ -332,17 +309,7 @@ function UpcomingRow() {
       title={t`Upcoming`}
       shape="wide"
       loading={upcoming.isLoading}
-      action={
-        <Button
-          size="sm"
-          intent="gray-subtle"
-          className="rounded-full"
-          leftIcon={<BiCalendar />}
-          onClick={() => navigate(to.calendar())}
-        >
-          <Trans>Calendar</Trans>
-        </Button>
-      }
+      action={<SeeAll link={to.calendar()} />}
     >
       {upcoming.data?.Items?.map((item) => (
         <ItemMenu key={item.Id} item={item}>
@@ -367,54 +334,6 @@ function UpcomingRow() {
   );
 }
 
-/** Favourite channels, then those played here lately, with what is on. */
-function LiveRow() {
-  const enabled = useLiveTvShown(true);
-  const favourites = useChannelPages(FAVOURITES, {
-    pageSize: ROW_PAGE,
-    enabled,
-  });
-  const recent = useChannelPages(RECENT, { enabled });
-  const channels = React.useMemo(() => {
-    const seen = new Set<string>();
-    return [favourites.data, recent.data]
-      .flatMap((data) => data?.pages.flatMap((p) => p.Items ?? []) ?? [])
-      .filter((c) => !seen.has(c.Id!) && !!seen.add(c.Id!))
-      .slice(0, ROW_PAGE);
-  }, [favourites.data, recent.data]);
-  const schedules = useSchedules([channels.map((c) => c.Id!)]);
-  const now = useNow();
-  if (!enabled) return null;
-  return (
-    <MediaRow
-      id="live"
-      title={t`Live TV`}
-      shape="wide"
-      loading={favourites.isLoading || recent.isLoading}
-      action={
-        <Button
-          size="sm"
-          intent="gray-subtle"
-          className="rounded-full"
-          leftIcon={<BiTv />}
-          onClick={() => navigate(to.live())}
-        >
-          <Trans>All channels</Trans>
-        </Button>
-      }
-    >
-      {channels.map((channel) => (
-        <ChannelCard
-          key={channel.Id}
-          channel={channel}
-          programmes={schedules.get(channel.Id!)}
-          now={now}
-        />
-      ))}
-    </MediaRow>
-  );
-}
-
 /** What a library's row asks for, which the hero's titles from it share. */
 const rowQuery = (view: BaseItemDto, stock: boolean) => ({
   types: libraryTypes(view),
@@ -434,6 +353,7 @@ function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
       label={libraryLabel(view)}
       link={to.discover(view.Id!)}
       first={first}
+      ranked={isRanked(view.Name ?? '')}
     />
   );
 }

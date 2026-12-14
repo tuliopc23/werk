@@ -51,28 +51,6 @@ html[data-werk-theme='light'] .sp-word {
   fill: #141413;
 }
 
-/* Row numerals: big, heavy, signal orange, set like the numbers on a Braun dial plate. */
-html [data-ui='home-rows'],
-html [data-ui='collection-rows'] {
-  counter-reset: werk-row;
-}
-html [data-ui='media-row'] {
-  counter-increment: werk-row;
-}
-html [data-ui='home-rows'] [data-ui='media-row-title']::before,
-html [data-ui='collection-rows'] [data-ui='media-row-title']::before {
-  content: counter(werk-row);
-  display: inline-block;
-  margin-inline-end: 0.7rem;
-  font-family: var(--werk-font-display);
-  font-weight: 800;
-  font-size: 1.35em;
-  line-height: 0.8;
-  letter-spacing: -0.015em;
-  color: #e64415;
-  transform: translateY(0.06em);
-}
-
 /* One logo file per theme; the other is not drawn. */
 html [data-werk-logo] {
   display: block;

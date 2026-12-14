@@ -212,3 +212,22 @@ html html[data-werk-theme] [data-ui='mobile-nav'] {
   background: none;
   box-shadow: none;
 }
+
+/* A row's "See all": a quiet pill that a remote reaches from the row's cards. */
+html [data-ui='media-row-see-all'] {
+  background: var(--werk-raised);
+  border: 1px solid var(--werk-hairline);
+  color: var(--werk-ink-2);
+  font-family: var(--werk-font-label);
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+html [data-ui='media-row-see-all']:hover,
+html [data-ui='media-row-see-all']:focus-visible {
+  color: var(--werk-ink);
+}
+html [data-ui='media-row-see-all']:focus-visible {
+  background: var(--werk-ink);
+  color: var(--werk-canvas);
+}

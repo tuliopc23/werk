@@ -15,6 +15,9 @@ export interface HomeRow {
 
 export const viewRowId = (view: BaseItemDto) => `view:${view.Id}`;
 
+/** Libraries listed before what's live; the others come after what's coming up. */
+const LEADING_LIBRARIES = 2;
+
 /**
  * The rows home can show now, in their built-in order, which the user's
  * layout arranges. `keep` says whether a row in the layout but not on offer
@@ -31,21 +34,24 @@ export function useHomeRows() {
     () => (all ?? []).filter((view) => !genreRequired || !needsGenre(view)),
     [all, genreRequired]
   );
-  const rows = React.useMemo<HomeRow[]>(
-    () => [
+  // What to pick up first, two libraries, what's on now, what's coming, then the rest.
+  const rows = React.useMemo<HomeRow[]>(() => {
+    const libraryRows = libraries.map((view) => ({
+      id: viewRowId(view),
+      title: view.Name ?? '',
+      view,
+    }));
+    return [
       { id: 'resume', title: t`Continue watching` },
       ...(mergeNextUp ? [] : [{ id: 'next-up', title: t`Next up` }]),
-      ...(liveShown ? [{ id: 'live', title: t`Live TV` }] : []),
-      ...(sports === 'home' ? [{ id: 'sports', title: t`Sports today` }] : []),
+      ...libraryRows.slice(0, LEADING_LIBRARIES),
+      ...(liveShown || sports === 'home'
+        ? [{ id: 'live', title: t`Live now` }]
+        : []),
       { id: 'upcoming', title: t`Upcoming` },
-      ...libraries.map((view) => ({
-        id: viewRowId(view),
-        title: view.Name ?? '',
-        view,
-      })),
-    ],
-    [mergeNextUp, liveShown, sports, libraries]
-  );
+      ...libraryRows.slice(LEADING_LIBRARIES),
+    ];
+  }, [mergeNextUp, liveShown, sports, libraries]);
   // Until the libraries load, a library row in the layout may still be there.
   const keep = React.useCallback(
     (id: string) =>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { BiChevronRight } from 'react-icons/bi';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItemPages, type ItemPagesOptions } from '@/lib/jellyfin/queries';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
@@ -7,8 +6,8 @@ import { itemSubtitle, progressOf } from '@/lib/format';
 import { useSpoilers } from '@/lib/spoilers';
 import { href, itemPath } from '@/lib/paths';
 import { useNear } from '@/hooks/use-in-view';
-import { Anchor } from '@/components/anchor';
-import { MediaRow } from './media-row';
+import { RANKED_SHOWN } from '@/lib/home/ranked';
+import { MediaRow, SeeAll } from './media-row';
 import { PosterCard } from './cards';
 import { ItemMenu } from './item-menu';
 
@@ -27,6 +26,7 @@ export function ItemsRow({
   label,
   link,
   first,
+  ranked,
 }: {
   id: string;
   parentId: string;
@@ -35,6 +35,8 @@ export function ItemsRow({
   label?: string | null;
   link: string;
   first: boolean;
+  /** A chart, whose first cards carry their place. */
+  ranked?: boolean;
 }) {
   const { client } = useSession();
   const [ref, near] = useNear<HTMLElement>('400px', first);
@@ -55,7 +57,7 @@ export function ItemsRow({
   const cards = React.useMemo(
     () =>
       near &&
-      items.map((item) => (
+      items.map((item, i) => (
         <ItemMenu key={item.Id} item={item}>
           <PosterCard
             href={href(itemPath(item))}
@@ -73,10 +75,11 @@ export function ItemsRow({
             favourite={item.UserData?.IsFavorite}
             unwatched={item.UserData?.UnplayedItemCount ?? undefined}
             progress={hidesLength(item) ? null : progressOf(item)}
+            rank={ranked && i < RANKED_SHOWN ? i + 1 : undefined}
           />
         </ItemMenu>
       )),
-    [near, items, landscape, client, hidesLength]
+    [near, items, landscape, client, hidesLength, ranked]
   );
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   const more = React.useCallback(() => {
@@ -89,17 +92,14 @@ export function ItemsRow({
       rowRef={ref}
       id={id}
       title={
-        <Anchor
-          href={href(link)}
-          className="group/title inline-flex items-baseline gap-2"
-        >
+        <span className="inline-flex items-baseline gap-2">
           {title}
           {label && (
             <span className="text-sm font-normal text-[--muted]">{label}</span>
           )}
-          <BiChevronRight className="self-center text-xl text-[--muted] transition-transform group-hover/title:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/title:-translate-x-0.5" />
-        </Anchor>
+        </span>
       }
+      action={<SeeAll link={link} />}
       shape={landscape ? 'wide' : 'poster'}
       loading={!near || (!pages.data && !pages.isError)}
       waiting={!near}

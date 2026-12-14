@@ -1,5 +1,6 @@
 import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
+import { t } from '@lingui/core/macro';
 import { motion, useReducedMotion } from 'motion/react';
 import { BiCheck, BiPlay } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -327,6 +328,22 @@ export function ProgressBar({ percent }: { percent: number }) {
   );
 }
 
+/** A ranked row's place, set large at the picture's bottom start. */
+function Rank({ place, raised }: { place: number; raised: boolean }) {
+  const label = t`Number ${place}`;
+  return (
+    <span
+      data-ui="card-rank"
+      data-wide={place >= 10 || undefined}
+      // Clear of the inset progress bar.
+      data-raised={raised || undefined}
+    >
+      <span className="sr-only">{label}</span>
+      <span aria-hidden>{place}</span>
+    </span>
+  );
+}
+
 /** Points out the item a page opened on with a ring that blinks, then fades. */
 export function OpenedPulse() {
   return (
@@ -401,6 +418,8 @@ export interface PosterCardProps {
   className?: string;
   /** Played over the poster while the card is hovered or focused. */
   animated?: string;
+  /** Its place on a ranked row (a chart, a top list), drawn as a numeral. */
+  rank?: number;
 }
 
 function AnimatedPoster({ src }: { src: string }) {
@@ -461,7 +480,7 @@ export function Caption({
 
 export function PosterCard(props: PosterCardProps) {
   const { href, image, title, subtitle, itemType, watched } = props;
-  const { favourite, unwatched, progress } = props;
+  const { favourite, unwatched, progress, rank } = props;
   const shape = props.shape ?? 'poster';
   // Mounted only while active, so a row of them decodes nothing at rest.
   const [active, setActive] = React.useState(false);
@@ -512,6 +531,9 @@ export function PosterCard(props: PosterCardProps) {
         ) : unwatched ? (
           <UnwatchedCount count={unwatched} />
         ) : null}
+        {rank != null && (
+          <Rank place={rank} raised={progress != null && progress > 0} />
+        )}
         {progress != null && progress > 0 && <ProgressBar percent={progress} />}
       </div>
       <Caption

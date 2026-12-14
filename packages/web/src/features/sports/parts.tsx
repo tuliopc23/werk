@@ -226,20 +226,14 @@ export function Strip({
   title,
   children,
   className,
-  row,
 }: {
   title?: string;
   children: React.ReactNode;
   className?: string;
-  /** Numbered with the page's other rows, as on home. */
-  row?: boolean;
 }) {
   return (
-    <section
-      data-ui={row ? 'media-row' : 'sports-section'}
-      className={row ? undefined : className}
-    >
-      {title && <h2 data-ui={row ? 'media-row-title' : undefined}>{title}</h2>}
+    <section data-ui="sports-section" className={className}>
+      {title && <h2>{title}</h2>}
       <div data-ui="sports-strip" data-nav-row data-nav-group>
         {children}
       </div>

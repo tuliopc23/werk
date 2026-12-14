@@ -1,7 +1,6 @@
 /* Sports: rows, cards, tables and the match page. Plain flex and grid, for old TVs. */
 
-html [data-ui='sports-section'] > h2,
-html [data-ui='media-row'] > h2[data-ui='media-row-title'] {
+html [data-ui='sports-section'] > h2 {
   font-family: var(--werk-font-display);
   font-weight: 800;
   font-size: 1.35rem;
@@ -623,12 +622,6 @@ html [data-ui='bouts'] span[data-winner] {
   font-weight: 700;
 }
 
-/* Holds the home row's height until the day's fixtures are in. */
-html [data-ui='fixture-card'][data-loading] {
-  height: 9.25rem;
-  opacity: 0.5;
-}
-
 /* The day's lead match: your team's, or the main one on now. */
 html [data-ui='lead-match'] {
   display: flex;
@@ -702,4 +695,35 @@ html[data-tv] [data-ui='lead-match-board'] strong {
 html[data-tv] [data-ui='lead-match-board'] b,
 html[data-tv] [data-ui='watch-match'] {
   font-size: 1.15rem;
+}
+
+/* A match on home's Live now row: crests and score fill the card's picture. */
+html [data-ui='fixture-face'] {
+  background: var(--werk-surface);
+  color: var(--werk-ink);
+}
+html [data-ui='fixture-face'] [data-ui='crest'][data-size='lg'] {
+  width: 28%;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 5.5rem;
+}
+html [data-ui='fixture-face-score'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html [data-ui='fixture-face-score'][data-pending] {
+  color: var(--werk-ink-3);
+  font-size: 1.25rem;
+}
+html[data-tv] [data-ui='fixture-face-score'] {
+  font-size: 2.25rem;
+}
+html [data-ui='fixture-tile-state'][data-live] {
+  color: var(--werk-signal);
+  font-weight: 700;
 }

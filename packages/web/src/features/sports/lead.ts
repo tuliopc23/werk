@@ -43,3 +43,19 @@ export const followsMatch =
     [f.home?.id, f.away?.id].some(
       (side) => !!side && has(`${f.competition}/${side}`)
     );
+
+/**
+ * Today's matches for home's "Live now" row: those on now and those still to
+ * come, each with the user's own teams first, then by kickoff.
+ */
+export function liveNowMatches(
+  fixtures: readonly Fixture[],
+  follows: (f: Fixture) => boolean
+): { now: Fixture[]; later: Fixture[] } {
+  const order = (a: Fixture, b: Fixture) =>
+    Number(follows(b)) - Number(follows(a)) || byStart(a, b);
+  return {
+    now: fixtures.filter((f) => LIVE.has(f.status)).sort(order),
+    later: fixtures.filter((f) => f.status === 'scheduled').sort(order),
+  };
+}

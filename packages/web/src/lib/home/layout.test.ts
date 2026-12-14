@@ -106,3 +106,16 @@ test('rows not on offer keep their places when the editor saves', () => {
     'resume',
   ]);
 });
+
+test('the old sports row reads as live, which it joined', () => {
+  assert.deepEqual(parseLayout('resume,-sports,view:a'), {
+    order: ['resume', 'live', 'view:a'],
+    pinned: [],
+    hidden: ['live'],
+  });
+  // Where both were placed, the first place stands.
+  assert.deepEqual(parseLayout('+live,resume,sports').order, [
+    'live',
+    'resume',
+  ]);
+});

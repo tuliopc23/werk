@@ -108,7 +108,11 @@ export const isLive = (f: Fixture | undefined) =>
 
 const POLL_MS = 30_000;
 
-export function useHub(date: string, leagues: readonly string[]) {
+export function useHub(
+  date: string,
+  leagues: readonly string[],
+  enabled = true
+) {
   const tz = new Date().getTimezoneOffset();
   return useSports(
     ['hub', date, leagues.join()],
@@ -117,6 +121,7 @@ export function useHub(date: string, leagues: readonly string[]) {
       stale: 30_000,
       saved: true,
       poll: (hub) => (hub?.live ? POLL_MS : false),
+      enabled,
     }
   );
 }

@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Fixture } from '@aiostreams/core/src/sports/types';
-import { followsMatch, leadMatch, watchSoon, WATCH_EARLY_MS } from './lead';
+import {
+  followsMatch,
+  leadMatch,
+  liveNowMatches,
+  watchSoon,
+  WATCH_EARLY_MS,
+} from './lead';
 
 const match = (
   id: string,
@@ -54,4 +60,25 @@ test('Watch opens a channel when live or close to kickoff', () => {
   assert.ok(watchSoon(match('2', 'scheduled', at(WATCH_EARLY_MS)), now));
   assert.ok(!watchSoon(match('3', 'scheduled', at(WATCH_EARLY_MS + 1)), now));
   assert.ok(!watchSoon(match('4', 'finished', at(-3_600_000)), now));
+});
+
+test('Live now: matches on now and still to come, your team first', () => {
+  const live = match('1', 'live', '2026-12-14T15:00:00Z');
+  const mineLive = match('2', 'halftime', '2026-12-14T16:00:00Z', 'arsenal');
+  const soon = match('3', 'scheduled', '2026-12-14T18:00:00Z');
+  const mineLater = match('4', 'scheduled', '2026-12-14T21:00:00Z', 'arsenal');
+  const done = match('5', 'finished', '2026-12-14T12:00:00Z', 'arsenal');
+  const off = match('6', 'postponed', '2026-12-14T19:00:00Z');
+  const { now, later } = liveNowMatches(
+    [soon, done, live, mineLater, off, mineLive],
+    mine
+  );
+  assert.deepEqual(
+    now.map((f) => f.id),
+    ['2', '1']
+  );
+  assert.deepEqual(
+    later.map((f) => f.id),
+    ['4', '3']
+  );
 });
