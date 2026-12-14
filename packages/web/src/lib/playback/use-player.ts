@@ -363,7 +363,8 @@ export function usePlayer(
         return failover.failed(event.error, event.retry);
       }
       case 'unplayable': {
-        if (!chain[engineAt.current + 1]) return patch({ error: event.reason });
+        // A dead link reads as unreadable too, so another version gets its turn.
+        if (!chain[engineAt.current + 1]) return failover.failed(event.reason);
         appLog(
           'info',
           `player: the next engine plays this version: ${event.reason}`
