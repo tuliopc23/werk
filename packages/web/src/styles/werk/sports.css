@@ -572,7 +572,7 @@ html [data-ui='pitch'] > div > span {
   align-items: center;
   gap: 0.2rem;
   width: 20%;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-align: center;
 }
 html [data-ui='pitch'] b {

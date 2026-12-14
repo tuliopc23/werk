@@ -191,6 +191,7 @@ function DayCell({
         </div>
       )}
       <span
+        data-ui="calendar-day-number"
         className={cn(
           'relative flex size-7 items-center justify-center rounded-full text-sm font-semibold',
           today

@@ -245,8 +245,7 @@ html [data-ui='calendar-day'][data-today] {
   border-color: var(--werk-signal);
   box-shadow: inset 0 0 0 1px var(--werk-signal);
 }
-html [data-ui='calendar-day'][data-today] > :is(span, div):first-of-type,
-html [data-ui='calendar-day'][data-today] time {
+html [data-ui='calendar-day'][data-today] [data-ui='calendar-day-number'] {
   background-color: var(--werk-signal);
   color: var(--werk-on-signal);
   font-weight: 700;

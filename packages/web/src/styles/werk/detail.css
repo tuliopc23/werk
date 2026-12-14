@@ -111,9 +111,12 @@ html [data-ui='episode-synopsis'] {
   line-height: 1.45;
   color: var(--muted-highlight);
 }
-html [data-ui='episode-play'],
 html [data-ui='episode-action'] {
   border-radius: 9999px;
+}
+/* The play veil covers the whole still, so it takes the still's corners. */
+html [data-ui='episode-play'] {
+  border-radius: inherit;
 }
 html [data-ui='episode-status'] {
   font-family: var(--werk-font-label);

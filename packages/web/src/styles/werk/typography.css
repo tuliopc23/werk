@@ -31,6 +31,15 @@ html [data-ui='media-row-title'] {
   letter-spacing: -0.018em;
   line-height: 1.05;
 }
+/* Sections inside a page (search groups, history days, filmography): a heading,
+   a step below a row title. */
+html [data-ui='section-title'] {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
 html [data-ui='poster-card-title'],
 html [data-ui='wide-card-title'],
 html [data-ui='episode-title'] {

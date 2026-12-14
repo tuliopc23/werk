@@ -531,10 +531,7 @@ export function WideCard(props: WideCardProps) {
       <div
         data-ui="wide-card-image"
         data-focus-frame
-        className={cn(
-          'relative aspect-video w-full overflow-hidden rounded-xl bg-gray-900 ring-1 ring-white/5',
-          highlighted && 'ring-2 ring-brand-400'
-        )}
+        className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-900 ring-1 ring-white/5"
       >
         <Artwork
           src={image}

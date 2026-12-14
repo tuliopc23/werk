@@ -148,8 +148,7 @@ html[data-werk-theme='light']
     [data-ui='party-unread'],
     [data-ui='unwatched-count'],
     [data-ui='auth-card'] button[type='submit']:hover,
-    [data-ui='calendar-day'][data-today] > :is(span, div):first-of-type,
-    [data-ui='calendar-day'][data-today] time
+    [data-ui='calendar-day'][data-today] [data-ui='calendar-day-number']
   ) {
   background-color: #c8370f;
   color: #fff;

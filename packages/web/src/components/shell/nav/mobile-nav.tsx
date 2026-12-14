@@ -29,7 +29,7 @@ export function MobileNav({
   );
   // The same height either way, as pages keep the bar's room free.
   const tab = cn(
-    'gap-0.5 rounded-full px-1 text-[0.65rem]',
+    'gap-0.5 rounded-full px-1 text-xs',
     named ? 'flex-1 py-1.5' : 'w-12 py-3'
   );
   const nav = React.useRef<HTMLElement>(null);

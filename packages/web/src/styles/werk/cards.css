@@ -29,7 +29,10 @@ html [data-ui='wide-card-image'] {
 html [data-ui='poster-card']:hover [data-ui='poster-card-image'],
 html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image'],
 html [data-ui='wide-card']:hover [data-ui='wide-card-image'],
-html [data-ui='wide-card']:focus-visible [data-ui='wide-card-image'] {
+html
+  [data-ui='wide-card']
+  [data-focus='own']:focus-visible
+  [data-ui='wide-card-image'] {
   box-shadow:
     0 0 0 1px var(--foreground),
     0 26px 44px -20px rgba(0, 0, 0, 0.85);
@@ -53,8 +56,19 @@ html [data-ui='wide-card-image']::after {
 html [data-ui='poster-card']:hover [data-ui='poster-card-image']::after,
 html [data-ui='poster-card']:focus-visible [data-ui='poster-card-image']::after,
 html [data-ui='wide-card']:hover [data-ui='wide-card-image']::after,
-html [data-ui='wide-card']:focus-visible [data-ui='wide-card-image']::after {
+html
+  [data-ui='wide-card']
+  [data-focus='own']:focus-visible
+  [data-ui='wide-card-image']::after {
   opacity: 1;
+}
+
+/* The card in hand on a list (the episode now playing, the one picked) keeps a
+   signal ring; the focus frame still draws over it. */
+html [data-ui='wide-card'][data-highlighted] [data-ui='wide-card-image'] {
+  box-shadow:
+    0 0 0 2px var(--werk-signal),
+    0 14px 30px -18px rgba(0, 0, 0, 0.7);
 }
 
 /* The caption: a heavy name, a quiet line under it. */
