@@ -57,6 +57,9 @@ import { NoCatalogs } from '@/components/media/no-catalogs';
 import { FILL_WINDOW, PAGE_TOP } from '@/components/shell/page';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { currentHost } from '@/lib/hosts';
+import { shownRows } from '@/lib/home/layout';
+import { ArrangeHome } from '@/features/home/arrange-home';
+import { useHomeRows } from '@/features/home/rows';
 
 const HERO_ITEMS = 8;
 const HERO_MAX = 10;
@@ -152,46 +155,73 @@ export function HomePage() {
   const canFollow = pointer || !!currentHost().tv;
   const follow = heroMode !== 'rotate' && canFollow;
 
+  const home = useHomeRows();
+  const [layout] = useSetting(settings.interface.homeRows);
+  const shown = shownRows(
+    home.rows.map((row) => row.id),
+    layout
+  );
+  const firstLibrary = shown.find((id) => id.startsWith('view:'));
+  const rowOf = (id: string): React.ReactNode => {
+    switch (id) {
+      case 'resume':
+        return (
+          <EpisodeRow
+            key={id}
+            id="resume"
+            title={t`Continue watching`}
+            items={continueItems}
+            loading={continueLoading}
+            nextUp={nextUpIds}
+            action={
+              <Button
+                size="sm"
+                intent="gray-subtle"
+                className="rounded-full"
+                leftIcon={<BiHistory />}
+                onClick={() => navigate(to.history)}
+              >
+                <Trans>Activity</Trans>
+              </Button>
+            }
+          />
+        );
+      case 'next-up':
+        return (
+          <EpisodeRow
+            key={id}
+            id="next-up"
+            title={t`Next up`}
+            items={nextUp.data?.Items}
+            loading={nextUp.isLoading}
+            nextUp={nextUpIds}
+          />
+        );
+      case 'live':
+        return <LiveRow key={id} />;
+      case 'sports':
+        return <SportsRow key={id} />;
+      case 'upcoming':
+        return <UpcomingRow key={id} />;
+    }
+    const view = home.rows.find((row) => row.id === id)?.view;
+    return (
+      view && <LibraryRow key={id} view={view} first={id === firstLibrary} />
+    );
+  };
+
   const rows = (
     <>
-      <EpisodeRow
-        id="resume"
-        title={t`Continue watching`}
-        items={continueItems}
-        loading={continueLoading}
-        nextUp={nextUpIds}
-        action={
-          <Button
-            size="sm"
-            intent="gray-subtle"
-            className="rounded-full"
-            leftIcon={<BiHistory />}
-            onClick={() => navigate(to.history)}
-          >
-            <Trans>Activity</Trans>
-          </Button>
-        }
-      />
-      {!mergeNextUp && (
-        <EpisodeRow
-          id="next-up"
-          title={t`Next up`}
-          items={nextUp.data?.Items}
-          loading={nextUp.isLoading}
-          nextUp={nextUpIds}
-        />
-      )}
-      <LiveRow />
-      <SportsRow />
-      <UpcomingRow />
-      {noCatalogs ? (
+      {shown.map(rowOf)}
+      {noCatalogs && (
         <div className="flex flex-1 flex-col justify-center">
           <NoCatalogs />
         </div>
-      ) : (
-        onHome.map((view, i) => (
-          <LibraryRow key={view.Id} view={view} first={i === 0} />
-        ))
+      )}
+      {!views.isLoading && (
+        <div data-ui="home-arrange" className="flex justify-center pt-2">
+          <ArrangeHome />
+        </div>
       )}
     </>
   );

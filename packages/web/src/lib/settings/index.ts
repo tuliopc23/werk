@@ -8,6 +8,7 @@ import {
   type QuickFilterSettings,
 } from '@/lib/versions';
 import { readBadgeSettings, type BadgeSettings } from '@/lib/badges';
+import { formatLayout, parseLayout, type HomeLayout } from '@/lib/home/layout';
 import {
   type Setting,
   device,
@@ -500,6 +501,8 @@ export const settings = {
         return lines.length ? lines.join(',') : 'none';
       }
     ),
+    /** The home rows' order, and which are pinned or hidden. */
+    homeRows: synced<HomeLayout>('homeRows', parseLayout, formatLayout),
     mergeNextUp: syncedFlag('mergeNextUp', true),
     combineSearch: syncedFlag('combineSearch'),
     blurSpoilers: syncedFlag('blurSpoilers'),

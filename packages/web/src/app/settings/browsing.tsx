@@ -2,6 +2,10 @@ import { t } from '@lingui/core/macro';
 import { Select } from '@aiostreams/ui/select';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Switch } from '@aiostreams/ui/switch';
+import { Button } from '@aiostreams/ui/button';
+import { Trans } from '@lingui/react/macro';
+import { BiSliderAlt } from 'react-icons/bi';
+import { ArrangeHome } from '@/features/home/arrange-home';
 import { useLiveTvView, useViews } from '@/lib/jellyfin/queries';
 import { libraryLabel } from '@/lib/format';
 import { currentHost } from '@/lib/hosts';
@@ -76,6 +80,28 @@ function HomeCard() {
 
   return (
     <SettingsCard name="home" title={t`Home`} holds="profile">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">
+            <Trans>Rows</Trans>
+          </p>
+          <p className="text-sm text-[--muted]">
+            <Trans>Reorder, pin or hide the rows on home.</Trans>
+          </p>
+        </div>
+        <ArrangeHome
+          trigger={
+            <Button
+              size="sm"
+              intent="gray-outline"
+              className="rounded-full"
+              leftIcon={<BiSliderAlt />}
+            >
+              <Trans>Arrange</Trans>
+            </Button>
+          }
+        />
+      </div>
       <Combobox
         multiple
         label={t`Featured on home`}
