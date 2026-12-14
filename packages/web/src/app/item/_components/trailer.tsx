@@ -72,7 +72,14 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
     let timer: ReturnType<typeof setTimeout>;
     const wait = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => (atTop() ? setPlaying(true) : wait()), IDLE_MS);
+      // Not under a dialog, such as the version list, which would only hide it.
+      timer = setTimeout(
+        () =>
+          atTop() && !document.querySelector('[role=dialog][data-state=open]')
+            ? setPlaying(true)
+            : wait(),
+        IDLE_MS
+      );
     };
     wait();
     const options = { capture: true, passive: true };
