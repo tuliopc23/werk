@@ -231,3 +231,22 @@ html [data-ui='media-row-see-all']:focus-visible {
   background: var(--werk-ink);
   color: var(--werk-canvas);
 }
+
+/* The pills along the top of a Live or Library page. */
+html [data-ui='section-switch-item'] {
+  background: var(--werk-raised);
+  border: 1px solid var(--werk-hairline);
+  color: var(--werk-ink-2);
+  font-family: var(--werk-font-label);
+}
+html [data-ui='section-switch-item']:hover {
+  color: var(--werk-ink);
+}
+html [data-ui='section-switch-item'][aria-current='page'] {
+  background: var(--werk-ink);
+  border-color: var(--werk-ink);
+  color: var(--werk-canvas);
+}
+html [data-ui='section-switch-item'][data-active] {
+  color: var(--werk-signal);
+}

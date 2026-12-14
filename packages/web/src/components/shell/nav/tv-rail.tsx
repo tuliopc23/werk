@@ -10,13 +10,12 @@ import { YouIcon } from './account';
 /** A TV's navigation down the side, which opens out with names while it has focus. */
 export function TvRail({
   items,
-  footerItems,
   you,
   open,
   floating = false,
 }: {
   items: SidebarItem[];
-  footerItems: SidebarItem[];
+  /** The avatar, which opens settings. */
   you: SidebarItem;
   /** Always shows the names. */
   open: boolean;
@@ -47,7 +46,7 @@ export function TvRail({
   const account = (
     <NavEntry
       aria-label={you.name}
-      item={{ id: 'account', name: t`You` }}
+      item={{ id: 'account', name: t`You`, isCurrent: you.isCurrent }}
       icon={<YouIcon />}
       onClick={select(you)}
       labelClassName={label}
@@ -79,8 +78,6 @@ export function TvRail({
           {account}
           {divider}
           {items.map(entry)}
-          {divider}
-          {footerItems.map(entry)}
         </GlassSurface>
       </nav>
     );
@@ -124,14 +121,9 @@ export function TvRail({
           className="pointer-events-none absolute inset-y-0 start-0 flex w-20 flex-col gap-1 px-3 py-8 transition-opacity duration-200 will-change-[opacity] group-focus-within/rail:opacity-0"
         >
           {logo}
-          {glyph({ id: 'account' }, <YouIcon />)}
+          {glyph({ id: 'account', isCurrent: you.isCurrent }, <YouIcon />)}
           {divider}
           {items.map((item) => glyph(item, item.iconType && <item.iconType />))}
-          <div className="mt-auto flex flex-col gap-1">
-            {footerItems.map((item) =>
-              glyph(item, item.iconType && <item.iconType />)
-            )}
-          </div>
         </div>
       )}
       <div
@@ -145,9 +137,6 @@ export function TvRail({
         {account}
         {divider}
         {items.map(entry)}
-        <div className="mt-auto flex flex-col gap-1">
-          {footerItems.map(entry)}
-        </div>
       </div>
     </nav>
   );

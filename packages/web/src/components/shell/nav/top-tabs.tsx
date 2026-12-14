@@ -102,7 +102,6 @@ export function TopTabs({
   names,
   tv,
   items,
-  settings,
   you,
 }: {
   style: TopBar;
@@ -110,7 +109,7 @@ export function TopTabs({
   tv: boolean;
   /** Every page, `data-shown` on those the bar shows; the account menu lists the rest. */
   items: SidebarItem[];
-  settings: SidebarItem;
+  /** The avatar, which opens settings. */
   you: SidebarItem;
 }) {
   const entry = (
@@ -198,7 +197,6 @@ export function TopTabs({
       setMenuOpen(true);
     else select(you)(e);
   };
-  const SettingsIcon = settings.iconType;
   const logo = (
     <div
       ref={start}
@@ -234,11 +232,12 @@ export function TopTabs({
         data-ui="top-tabs-actions"
         className="flex items-center gap-1"
       >
-        {entry(settings, SettingsIcon && <SettingsIcon />, select(settings), {
-          shown: true,
-        })}
         {entry(
-          { id: 'account', name: t`Account`, isCurrent: inMenu },
+          {
+            id: 'account',
+            name: you.name,
+            isCurrent: inMenu || you.isCurrent,
+          },
           <YouIcon large />,
           openAccount,
           { shown: true, className: AVATAR_BUTTON }
@@ -253,7 +252,6 @@ export function TopTabs({
         onCover={setCovered}
         places={items}
         inBar={inBar}
-        settings={settings}
         you={you}
       />
       {windowButtons && (

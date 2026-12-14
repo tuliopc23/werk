@@ -23,6 +23,7 @@ import {
 import { landscapeUrls } from '@/lib/artwork/urls';
 import { href, itemPath, navigate, to } from '@/lib/paths';
 import { PageBody } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { Artwork } from '@/components/media/cards';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Anchor } from '@/components/anchor';
@@ -396,6 +397,7 @@ export function CalendarPage({ month }: { month?: string }) {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <div className="space-y-6">
         <div
           data-ui="page-header"

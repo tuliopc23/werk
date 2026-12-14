@@ -149,8 +149,8 @@ function HomeCard() {
           label={t`Live TV`}
           help={t`Hidden, channels also leave search and favourites.`}
           options={[
-            { value: 'home', label: t`On home and in the navigation` },
-            { value: 'nav', label: t`In the navigation only` },
+            { value: 'home', label: t`In Live and on home` },
+            { value: 'nav', label: t`In Live only` },
             { value: 'off', label: t`Hidden` },
           ]}
           value={liveTv}
@@ -208,7 +208,6 @@ function SpoilersCard() {
 
 function SportsCard() {
   const [place, setPlace] = useSetting(settings.interface.sports);
-  const [onBar, setOnBar] = useSetting(settings.interface.sportsOnBar);
   const [leagues, setLeagues] = useSetting(settings.interface.sportsLeagues);
   const [languages, setLanguages] = useSetting(
     settings.interface.sportsLanguages
@@ -223,18 +222,12 @@ function SportsCard() {
       <Select
         label={t`Sports`}
         options={[
-          { value: 'home', label: t`On home and in the navigation` },
-          { value: 'nav', label: t`In the navigation only` },
+          { value: 'home', label: t`In Live and on home` },
+          { value: 'nav', label: t`In Live only` },
           { value: 'off', label: t`Hidden` },
         ]}
         value={place}
         onValueChange={(value) => setPlace(value as LiveTvPlace)}
-      />
-      <Switch
-        side="right"
-        label={t`Show on the phone's bottom bar`}
-        value={onBar}
-        onValueChange={setOnBar}
       />
       <Combobox
         multiple

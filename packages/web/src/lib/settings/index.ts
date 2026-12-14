@@ -514,7 +514,6 @@ export const settings = {
     liveMerge: syncedFlag('liveMerge', true),
     liveFavouritesFirst: syncedFlag('liveFavouritesFirst', true),
     sports: syncedChoice<LiveTvPlace>('sports', LIVE_TV_PLACES, 'home'),
-    sportsOnBar: syncedFlag('sportsOnBar', true),
     /** The old score switch, folded into `spoilers` once on load. */
     sportsHideScores: syncedFlag('sportsHideScores'),
     sportsLeagues: listed('sportsLeagues', DEFAULT_COMPETITIONS),

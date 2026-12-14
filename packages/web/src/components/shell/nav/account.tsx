@@ -156,6 +156,7 @@ export function SidebarAccount({ you }: { you: SidebarItem }) {
           id: 'account',
           name: user.Name ?? t`You`,
           iconType: SidebarAvatar,
+          isCurrent: you.isCurrent,
           onClick: you.onClick,
         },
       ]}

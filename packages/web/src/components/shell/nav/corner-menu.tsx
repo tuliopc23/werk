@@ -17,20 +17,18 @@ const CORNER_SHUT = 62;
  */
 export function CornerMenu({
   items,
-  footerItems,
   you,
   tv,
 }: {
   items: SidebarItem[];
-  footerItems: SidebarItem[];
+  /** The avatar, which opens settings. */
   you: SidebarItem;
   tv: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const list = React.useRef<HTMLDivElement>(null);
   const [size, setSize] = React.useState({ width: 0, height: 0, shift: 0 });
-  const shown =
-    [...items, ...footerItems].find((item) => item.isCurrent) ?? items[0];
+  const shown = items.find((item) => item.isCurrent) ?? items[0];
   React.useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -53,7 +51,7 @@ export function CornerMenu({
   const account = (
     <NavEntry
       aria-label={you.name}
-      item={{ id: 'account', name: t`You` }}
+      item={{ id: 'account', name: t`You`, isCurrent: you.isCurrent }}
       icon={<YouIcon />}
       onClick={select(you)}
       labelClassName={label}
@@ -123,8 +121,7 @@ export function CornerMenu({
           {tv && account}
           {tv && divider}
           {items.map(entry)}
-          {divider}
-          {footerItems.map(entry)}
+          {!tv && divider}
           {!tv && account}
         </div>
       </GlassSurface>

@@ -32,6 +32,7 @@ import {
   type Download,
 } from '@/lib/downloads';
 import { PageBody } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { CachedImage } from '@/components/cached-image';
 import { ProgressRing, percentOf } from '@/features/downloads/download-button';
 import { useVersionPicker } from '@/features/versions/version-picker';
@@ -386,6 +387,7 @@ export function DownloadsPage() {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <div className="space-y-8">
         <div className="space-y-2">
           <h1 data-ui="page-title" className="text-3xl font-bold">

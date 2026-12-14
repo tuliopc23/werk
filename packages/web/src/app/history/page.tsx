@@ -44,6 +44,7 @@ import {
 import { href, itemPath, navigate, to } from '@/lib/paths';
 import { currentHost } from '@/lib/hosts';
 import { PageBody, PageHeader } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { SessionsRow } from './_components/sessions';
 import { PillTabs } from '@/components/pill-tabs';
 import { Artwork, type ArtworkSource } from '@/components/media/cards';
@@ -96,6 +97,7 @@ export function HistoryPage() {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <PageHeader
         title={<Trans>Activity</Trans>}
         actions={

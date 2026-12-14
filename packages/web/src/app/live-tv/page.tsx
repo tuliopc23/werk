@@ -63,6 +63,7 @@ import {
 import { NumberEntry, useNumberEntry } from '@/features/live-tv/channel-number';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { fitsAsPills, PillTabs } from '@/components/pill-tabs';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Select } from '@aiostreams/ui/select';
@@ -476,6 +477,7 @@ export function LiveTvPage({
   );
   const header = (
     <header className="flex flex-none flex-col gap-6">
+      <SectionSwitch />
       <PageHeader
         title={<Trans>Live TV</Trans>}
         actions={

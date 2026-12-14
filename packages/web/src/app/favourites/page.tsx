@@ -18,6 +18,7 @@ import {
 import { useInView } from '@/hooks/use-in-view';
 import { useSearchParam } from '@/hooks/use-search-param';
 import { PageBody, PageHeader } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { PillTabs } from '@/components/pill-tabs';
 import { MixedGrid } from '@/components/media/mixed-grid';
 import { CardGrid } from '@/components/media/media-row';
@@ -91,6 +92,7 @@ export function FavouritesPage({ kind }: { kind?: string }) {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <div className="space-y-6">
         <PageHeader
           title={<Trans>Favourites</Trans>}

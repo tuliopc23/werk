@@ -61,7 +61,8 @@ const BAR_PAGES: ReadonlySet<string> = new Set([
   'home',
   'discover',
   'search',
-  'favourites',
+  'live',
+  'library',
 ]);
 export const onBar = (item: Pick<SidebarItem, 'id'>) =>
   !!item.id && BAR_PAGES.has(item.id);

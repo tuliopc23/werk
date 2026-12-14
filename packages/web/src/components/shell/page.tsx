@@ -11,7 +11,7 @@ export function PageBody({ children }: { children: React.ReactNode }) {
     <div
       data-ui="page-body"
       className={cn(
-        'relative z-[1] space-y-8 px-4 pb-16 lg:ps-0 lg:pe-10 [&>[data-ui=page-header]+*]:!mt-6 [&>[data-ui=page-title]+*]:!mt-6',
+        'relative z-[1] space-y-8 px-4 pb-16 lg:ps-0 lg:pe-10 [&>[data-ui=page-header]+*]:!mt-6 [&>[data-ui=page-title]+*]:!mt-6 [&>[data-ui=section-switch]+*]:!mt-5',
         PAGE_TOP
       )}
     >

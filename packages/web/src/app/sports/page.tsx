@@ -10,6 +10,7 @@ import {
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import { PageBody, PageHeader } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { useSearchParam } from '@/hooks/use-search-param';
 import { navigate, to } from '@/lib/paths';
 import { dayLabel } from '@/lib/format';
@@ -59,6 +60,7 @@ export function SportsPage({ date }: { date?: string }) {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <PageHeader
         title={<Trans>Sports</Trans>}
         actions={
