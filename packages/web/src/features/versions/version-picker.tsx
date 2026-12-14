@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { Modal } from '@aiostreams/ui/modal';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   PRELOADED_MS,
   usePlaybackInfoOptions,
@@ -31,7 +31,11 @@ import { useRestoreFocus } from '@/lib/input';
 import { airsLater, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
 import { itemPath, navigate, to } from '@/lib/paths';
 import { settings, useSetting } from '@/lib/settings';
-import type { BaseItemDto, PlaybackInfoResponse } from '@/lib/jellyfin/types';
+import type {
+  BaseItemDto,
+  PlaybackInfoResponse,
+  SourceInfo,
+} from '@/lib/jellyfin/types';
 import { type Request, Versions, focusSelf } from './version-list';
 import { type Unaired, UnairedQuestion } from './unaired-question';
 import { ExternalPrompt } from './external-prompt';
@@ -138,6 +142,34 @@ export function usePreloadVersions(item: BaseItemDto | undefined) {
         staleTime: PRELOADED_MS,
       });
   }, [preload, id, local, queryClient, infoOptions]);
+}
+
+/**
+ * The version Play opens for `item` from `startMs`, as far as this device knows
+ * without asking: a download, else the remembered or first version when Play
+ * goes straight, else the only one. Null when Play lists them to choose from;
+ * undefined while the versions aren't known.
+ */
+export function useNextVersion(
+  item: BaseItemDto | undefined,
+  startMs: number
+): SourceInfo | null | undefined {
+  const infoOptions = usePlaybackInfoOptions();
+  const straight = useStraightPlay();
+  const downloaded = useFindDownloaded();
+  // Only what preloading or an earlier Play already fetched.
+  const info = useQuery({
+    ...infoOptions(item?.Id ?? ''),
+    enabled: false,
+  }).data;
+  if (!item) return undefined;
+  const local = downloaded(item);
+  if (local?.source && chosenPlayer().kind !== 'link') return local.source;
+  const sources = playableSources(info);
+  if (!sources.length) return undefined;
+  if (straight(item, startMs))
+    return findVersion(sources, rememberedVersion(item, startMs)) ?? sources[0];
+  return sources.length === 1 ? sources[0] : null;
 }
 
 export function useVersionPicker(): PickerValue {

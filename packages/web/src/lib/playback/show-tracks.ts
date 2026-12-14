@@ -83,6 +83,16 @@ export function useShowPicks() {
   });
 }
 
+/** The user's playback settings for `item`, with this show's picks; undefined until known. */
+export function useShowPrefs(
+  item: BaseItemDto | undefined
+): PlaybackPrefs | undefined {
+  const { prefs, isLoading } = usePlaybackPrefs();
+  const picks = useShowPicks().data;
+  if (!item || isLoading) return undefined;
+  return withShowPick(prefs, picks, item);
+}
+
 /** The user's languages, with the ones they picked for this show first. */
 export function withShowPick(
   settings: PlaybackPrefs,

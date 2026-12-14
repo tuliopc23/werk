@@ -38,9 +38,18 @@ import { Overview } from '@/components/media/overview';
 import { Scores, scoresOf } from '@/components/media/scores';
 import { ExternalLinks } from '@/components/media/external-links';
 import {
+  useNextVersion,
   usePreloadVersions,
   useVersionPicker,
 } from '@/features/versions/version-picker';
+import {
+  timeLeftMs,
+  versionAudio,
+  versionPicture,
+} from '@/lib/playback/play-summary';
+import { audioCodes } from '@/lib/playback/track-picks';
+import { useShowPrefs } from '@/lib/playback/show-tracks';
+import { tagName } from '@/lib/languages';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useHold } from '@/hooks/use-hold';
 import { focusDialog, useDialogStart } from '@/lib/input';
@@ -188,13 +197,26 @@ export function Header({
       ? episodeCode(target.ParentIndexNumber, target.IndexNumber)
       : '';
   const resumeAt = clock(resumeMs);
+  const leftMs = timeLeftMs(resumeMs, ticksToMs(target?.RunTimeTicks));
+  const left = duration(leftMs);
   const playLabel = resumeMs
     ? code
-      ? t`Resume ${code}`
-      : t`Resume from ${resumeAt}`
+      ? left
+        ? t({
+            comment: 'Resume an episode, as in Resume S02E04, 18m left',
+            message: `Resume ${code}, ${left} left`,
+          })
+        : t`Resume ${code}`
+      : left
+        ? t({
+            comment: 'Resume a film, as in Resume, 1h 2m left',
+            message: `Resume, ${left} left`,
+          })
+        : t`Resume from ${resumeAt}`
     : code
       ? t`Play ${code}`
       : t`Play`;
+  const playHint = usePlayHint(target, resumeMs);
   const holdPlay = useHold(
     target
       ? () => picker.play(target, { startMs: resumeMs, held: true })
@@ -330,6 +352,7 @@ export function Header({
                       )
                 }
                 {...holdPlay}
+                aria-describedby={playHint ? 'item-play-hint' : undefined}
               >
                 {playLabel}
               </Button>
@@ -375,6 +398,15 @@ export function Header({
             </div>
           )}
         </div>
+        {playHint && (
+          <p
+            id="item-play-hint"
+            data-ui="play-hint"
+            className="-mt-2 text-sm text-[--muted] max-sm:text-center"
+          >
+            {playHint}
+          </p>
+        )}
         {labelled && (
           <div
             data-ui="item-quick-actions"
@@ -446,6 +478,23 @@ export function Header({
  * The next episode of a show still airing, from its latest season, which is
  * where a metadata addon lists what is scheduled.
  */
+/** The picture and sound of the version Play opens, or that it lists them. */
+function usePlayHint(
+  target: BaseItemDto | undefined,
+  startMs: number
+): string | null {
+  const next = useNextVersion(target, startMs);
+  const prefs = useShowPrefs(target);
+  if (next === null) return t`You choose a version when you press Play`;
+  if (!next) return null;
+  const audio = versionAudio(next, prefs ? audioCodes(prefs, next) : []);
+  const parts = [
+    versionPicture(next),
+    audio && (tagName(audio) ?? audio),
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 function NextAiring({ series }: { series: BaseItemDto }) {
   const seasons = useSeasons(series.Id!, true);
   const latest = React.useMemo(
