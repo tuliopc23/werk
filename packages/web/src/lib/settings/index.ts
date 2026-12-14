@@ -509,6 +509,9 @@ export const settings = {
     heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'follow'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
+    /** One channel listed by several sources shows once, the rest as backups. */
+    liveMerge: syncedFlag('liveMerge', true),
+    liveFavouritesFirst: syncedFlag('liveFavouritesFirst', true),
     sports: syncedChoice<LiveTvPlace>('sports', LIVE_TV_PLACES, 'home'),
     sportsOnBar: syncedFlag('sportsOnBar', true),
     sportsHideScores: syncedFlag('sportsHideScores'),

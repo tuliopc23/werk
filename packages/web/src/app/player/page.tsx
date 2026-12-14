@@ -113,8 +113,9 @@ import {
 import { PictureInPicture } from '@/features/player/picture-in-picture';
 import { OBJECT_FIT, usePlayerPage } from '@/features/player/page-chrome';
 import { noteChannelPlayed } from '@/features/live-tv/live-tv';
-import { useZap, type Zap } from '@/features/player/live';
-import { useFeedFailover } from '@/features/sports/feed-failover';
+import { notePlayingChannel, useZap, type Zap } from '@/features/player/live';
+import { useFeedFailover } from '@/features/live-tv/use-failover';
+import { mainFeed } from '@/features/live-tv/failover';
 import { useAction } from '@/lib/input';
 import { MiniPlayer, type MiniVideoPlace } from '@/features/player/mini-player';
 import { noteLastPlayed } from '@/lib/last-played';
@@ -542,8 +543,9 @@ function useReporting(
     if (started && lasting) lastVersions.set(item.Id!, lastVersionOf(source));
   }, [started, lasting, item.Id, source]);
   React.useEffect(() => {
-    if (started && item.Type === 'TvChannel')
-      noteChannelPlayed(user.Id!, item.Id!);
+    if (!started || item.Type !== 'TvChannel') return;
+    noteChannelPlayed(user.Id!, mainFeed(item.Id!));
+    notePlayingChannel(item.Id!);
   }, [started, user.Id, item.Type, item.Id]);
 
   const live = !!source.IsInfiniteStream;
@@ -644,6 +646,8 @@ function Failure({
   useAction('back', leave);
   useAction('live.channelUp', () => step?.(1) ?? false, !!step);
   useAction('live.channelDown', () => step?.(-1) ?? false, !!step);
+  const last = zap?.previous;
+  useAction('live.lastChannel', () => last?.() ?? false, !!last);
   const link =
     item && source && !currentHost().tv
       ? directUrl(client, item.Id!, source)
@@ -1090,7 +1094,7 @@ function Player({
   useKeepAwake(player, !hostPlayer);
   const launchedName = launched?.name ?? '';
   const failure = player.state.error ?? '';
-  useFeedFailover(item.Id!, failure, player.state.started, zap);
+  useFeedFailover(item.Id!, failure, player.state.started, !!zap);
   const pip = useAppPip();
   const covered = !pip && (!player.state.started || !!launched);
   React.useLayoutEffect(() => onCovered(covered), [covered, onCovered]);

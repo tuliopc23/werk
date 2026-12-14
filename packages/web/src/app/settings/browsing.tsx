@@ -164,6 +164,33 @@ function HomeCard() {
 const SPORTS_LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'];
 const SPORTS_REGIONS = ['BR', 'UK', 'US', 'MENA', 'EU'];
 
+function LiveTvCard() {
+  const hasLiveTv = !!useLiveTvView().data;
+  const [merge, setMerge] = useSetting(settings.interface.liveMerge);
+  const [favouritesFirst, setFavouritesFirst] = useSetting(
+    settings.interface.liveFavouritesFirst
+  );
+  if (!hasLiveTv) return null;
+  return (
+    <SettingsCard name="live-tv" title={t`Live TV`} holds="profile">
+      <Switch
+        side="right"
+        label={t`One entry for each channel`}
+        help={t`A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over.`}
+        value={merge}
+        onValueChange={setMerge}
+      />
+      <Switch
+        side="right"
+        label={t`Favourites first`}
+        help={t`Your favourite channels lead every group.`}
+        value={favouritesFirst}
+        onValueChange={setFavouritesFirst}
+      />
+    </SettingsCard>
+  );
+}
+
 function SportsCard() {
   const [place, setPlace] = useSetting(settings.interface.sports);
   const [onBar, setOnBar] = useSetting(settings.interface.sportsOnBar);
@@ -286,6 +313,7 @@ export function BrowsingSection() {
   return (
     <>
       <HomeCard />
+      <LiveTvCard />
       <SportsCard />
       <SettingsCard
         name="posters-and-grids"

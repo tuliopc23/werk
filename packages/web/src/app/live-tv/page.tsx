@@ -27,9 +27,18 @@ import {
   useReminders,
   useSchedules,
   useChannelPages,
+  useLiveLineup,
   useNow,
   type LiveView,
 } from '@/features/live-tv/live-tv';
+import {
+  feedGroupsOf,
+  hasNumber,
+  type Lineup,
+} from '@/features/live-tv/lineup';
+import { setFeedGroups } from '@/features/live-tv/failover';
+import { Button } from '@aiostreams/ui/button';
+import { BiTime } from 'react-icons/bi';
 import { currentHost } from '@/lib/hosts';
 import { airTime, dayLabel } from '@/lib/format';
 import { toast } from 'sonner';
@@ -156,14 +165,16 @@ export function LiveTvPage({
     groups.some((g) => g.id === group)
   )
     setAddonGroup(group);
-  const pages = useChannelPages(group, { enabled: !!view.data });
+  const live = useLiveLineup(group, { enabled: !!view.data });
+  const { pages, lineup, arrange } = live;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
-  const channels = React.useMemo(
-    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
-    [pages.data]
-  );
-  const total = pages.data?.pages.at(-1)?.TotalRecordCount ?? channels.length;
-  React.useEffect(() => setLineup(channels), [channels]);
+  const channels = lineup.channels;
+  const total = live.total;
+  React.useEffect(() => {
+    setLineup(lineup.channels);
+    // A channel listed by several sources hands on to the next if it fails.
+    setFeedGroups('lineup', feedGroupsOf(lineup));
+  }, [lineup]);
   const now = useNow();
   const playback = titleOf(usePlayback());
   const docked = !!playback?.mini;
@@ -225,15 +236,18 @@ export function LiveTvPage({
   };
 
   /** The channel's index, loading on to it with `pages` left to read. */
-  const indexOf = async (match: (c: BaseItemDto) => boolean, pages = 0) => {
-    let list = channels;
+  const indexOf = async (
+    match: (c: BaseItemDto, lineup: Lineup) => boolean,
+    pages = 0
+  ) => {
+    let list = lineup;
     let more = hasNextPage;
-    let index = list.findIndex(match);
+    let index = list.channels.findIndex((c) => match(c, list));
     for (let page = 0; index < 0 && more && page < pages; page++) {
       const next = await fetchNextPage();
-      list = next.data?.pages.flatMap((p) => p.Items ?? []) ?? list;
+      list = next.data ? arrange(next.data) : list;
       more = next.hasNextPage;
-      index = list.findIndex(match);
+      index = list.channels.findIndex((c) => match(c, list));
     }
     return index;
   };
@@ -251,20 +265,20 @@ export function LiveTvPage({
   const placed = React.useRef<string | null>(null);
   const seeking = React.useRef(false);
   React.useEffect(() => {
-    if (!pages.data || placed.current === group) return;
+    if (live.isLoading || !pages.data || placed.current === group) return;
     const far = placed.current === null || seeking.current;
     const typed = seeking.current;
     placed.current = group;
     seeking.current = false;
     const id = lastChannelId() ?? playingId;
-    void indexOf((c) => c.Id === id, id && far ? NUMBER_PAGES : 0).then(
-      (index) => {
-        place(Math.max(0, index));
-        if (typed) focusChannels();
-      }
-    );
+    const isIt = (c: BaseItemDto, list: Lineup) =>
+      c.Id === id || !!list.backups.get(c.Id!)?.some((b) => b.Id === id);
+    void indexOf(isIt, id && far ? NUMBER_PAGES : 0).then((index) => {
+      place(Math.max(0, index));
+      if (typed) focusChannels();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per group
-  }, [pages.data, group]);
+  }, [pages.data, live.isLoading, group]);
 
   const { schedules, onRange, range } = useRowSchedules(channels, {
     ...(guide && { from: dayStart, to: dayStart + DAY_MS }),
@@ -352,7 +366,7 @@ export function LiveTvPage({
   const byNumber = useChannelByNumber();
   const goToNumber = async (number: string) => {
     const index = await indexOf(
-      (c) => c.ChannelNumber === number,
+      (c, list) => hasNumber(list, c, number),
       NUMBER_PAGES
     );
     if (index >= 0) {
@@ -381,6 +395,20 @@ export function LiveTvPage({
     e.preventDefault();
     numbers.type(e.key);
   };
+  // Back to today, at what is on now, on the channel the keys are on.
+  const jumpToNow = () => {
+    setDayOffset(0);
+    place(active, Date.now());
+    focusChannels();
+  };
+  useAction(
+    'live.now',
+    () => {
+      if (isTextField(document.activeElement)) return false;
+      jumpToNow();
+    },
+    guide
+  );
   const fromStart = (programme: BaseItemDto) => {
     if (canPreview())
       playDocked({ itemId: programme.Id!, sourceId: '', startMs: 0 });
@@ -420,7 +448,7 @@ export function LiveTvPage({
       </PageMessage>
     );
 
-  const loading = pages.isLoading || view.isLoading;
+  const loading = live.isLoading || view.isLoading;
   const days = dayOffsets(today, guideRange).map((offset) => ({
     value: offset,
     label: dayName(
@@ -475,6 +503,18 @@ export function LiveTvPage({
                       : undefined
                   )}
                 />
+              )}
+              {guide && (
+                <Button
+                  data-ui="live-now"
+                  size="sm"
+                  intent="gray-subtle"
+                  className="rounded-full"
+                  leftIcon={<BiTime />}
+                  onClick={jumpToNow}
+                >
+                  <Trans>Now</Trans>
+                </Button>
               )}
               {guide && (
                 <DayPicker
@@ -551,6 +591,7 @@ export function LiveTvPage({
               onFromStart={() => programme && fromStart(programme)}
               reminded={reminders.has(programme?.Id)}
               onRemind={() => programme && remind(programme)}
+              backups={lineup.backups.get(shown.Id!)?.length}
             />
           ) : (
             <div className="flex-1" />
@@ -658,6 +699,7 @@ export function LiveTvPage({
                 now={now}
                 playing={docked && playingId === shown.Id}
                 onWatch={() => watch(shown)}
+                backups={lineup.backups.get(shown.Id!)?.length}
               />
             )}
           </aside>

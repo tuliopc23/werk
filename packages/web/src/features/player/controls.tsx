@@ -375,7 +375,11 @@ export function PlayerControls({
     onNext,
     skipSegment: skipping?.skip,
     speedUp: speed.start,
-    zap: channel && { step: channel.step, type: numbers.type },
+    zap: channel && {
+      step: channel.step,
+      type: numbers.type,
+      last: channel.previous,
+    },
   });
 
   const fade =

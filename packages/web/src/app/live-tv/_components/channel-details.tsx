@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
   BiBell,
@@ -98,12 +98,15 @@ export function ChannelDetails({
   now,
   playing,
   onWatch,
+  backups,
 }: {
   channel: BaseItemDto;
   programmes: BaseItemDto[] | undefined;
   now: number;
   playing: boolean;
   onWatch(): void;
+  /** Other feeds of the channel, which take over if it fails. */
+  backups?: number;
 }) {
   const setFavorite = useSetFavorite();
   const favorite = !!channel.UserData?.IsFavorite;
@@ -128,6 +131,7 @@ export function ChannelDetails({
             <span className="tabular-nums">{channel.ChannelNumber} · </span>
           )}
           {channel.Name}
+          <BackupCount count={backups} />
         </p>
         {current ? (
           <>
@@ -205,6 +209,16 @@ const sameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
 /** The programme the guide is on, which may air later. */
+function BackupCount({ count }: { count?: number }) {
+  if (!count) return null;
+  return (
+    <span data-name="backups">
+      {' · '}
+      {plural(count, { one: '# backup feed', other: '# backup feeds' })}
+    </span>
+  );
+}
+
 export function ProgrammeDetails({
   channel,
   programme,
@@ -215,7 +229,9 @@ export function ProgrammeDetails({
   reminded,
   onRemind,
   className,
+  backups,
 }: {
+  backups?: number;
   channel: BaseItemDto;
   programme: BaseItemDto | undefined;
   now: number;
@@ -251,6 +267,7 @@ export function ProgrammeDetails({
           <span className="tabular-nums">{channel.ChannelNumber} · </span>
         )}
         {channel.Name}
+        <BackupCount count={backups} />
       </p>
       <h2 data-name="programme" className="line-clamp-2 text-2xl font-bold">
         {programme?.Name ?? channel.Name}

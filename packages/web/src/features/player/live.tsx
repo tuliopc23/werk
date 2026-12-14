@@ -22,14 +22,32 @@ import type { PlayerController } from '@/lib/playback/controller';
 import { useRestoreFocus } from '@/lib/input';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { ChannelList, useRowSchedules } from '@/features/live-tv/channel-list';
+import { mainFeed } from '@/features/live-tv/failover';
 
-/** The channel zapped away from, which the sheet offers to go back to. */
+/**
+ * The channel played before the one playing, which the last channel button
+ * and key go back to. A backup feed counts as the channel it stands in for.
+ */
 let previousChannel: string | null = null;
+let currentChannel: string | null = null;
 
-function zap(from: string, to: string) {
-  previousChannel = from;
-  rememberChannel(to);
+/** A channel began playing, from anywhere. */
+export function notePlayingChannel(id: string): void {
+  if (currentChannel && mainFeed(currentChannel) !== mainFeed(id))
+    previousChannel = currentChannel;
+  currentChannel = id;
+}
+
+function zap(to: string) {
+  rememberChannel(mainFeed(to));
   zapTo({ itemId: to, sourceId: lastVersions.get(to)?.id ?? '', startMs: 0 });
+}
+
+/** Plays a backup in place of a feed that failed; false where a party plays. */
+export function switchFeed(to: string): boolean {
+  if (party.state()?.status === 'live') return false;
+  zap(to);
+  return true;
 }
 
 export interface Zap {
@@ -51,8 +69,9 @@ export function useZap(itemId: string, enabled: boolean): Zap | undefined {
   const solo = party.state()?.status !== 'live';
   const at = lineup.findIndex((c) => c.Id === itemId);
   const play = (channel: BaseItemDto) => {
-    if (solo && channel.Id !== itemId) zap(itemId, channel.Id!);
+    if (solo && channel.Id !== itemId) zap(channel.Id!);
   };
+  const last = previousChannel;
   return {
     step:
       solo && at >= 0 && lineup.length > 1
@@ -69,8 +88,8 @@ export function useZap(itemId: string, enabled: boolean): Zap | undefined {
     lineup,
     play,
     previous:
-      solo && previousChannel && previousChannel !== itemId
-        ? () => zap(itemId, previousChannel!)
+      solo && last && mainFeed(last) !== mainFeed(itemId)
+        ? () => zap(last)
         : undefined,
   };
 }
@@ -198,6 +217,16 @@ export function LiveBar({
             <Trans>From the start</Trans>
           </button>
         )}
+        {channel.previous && (
+          <button
+            type="button"
+            data-ui="live-last-channel"
+            className="flex-none rounded-md bg-white/20 px-2 py-0.5 text-xs font-semibold hover:bg-white/30"
+            onClick={channel.previous}
+          >
+            <Trans>Last channel</Trans>
+          </button>
+        )}
         {from && to && (
           <span className="ms-auto flex-none tabular-nums text-gray-300">
             {from} – {to}
@@ -265,7 +294,7 @@ export function ChannelsSheet({
               channel.previous?.();
             }}
           >
-            <Trans>Previous channel</Trans>
+            <Trans>Last channel</Trans>
           </button>
         )}
       </div>

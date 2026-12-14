@@ -8,8 +8,8 @@ import type {
   StreamSource,
 } from '@aiostreams/core/src/sports/types';
 import { useSession } from '@/lib/jellyfin/session';
+import { setFeedGroups } from '@/features/live-tv/failover';
 import {
-  matchFeeds,
   noteChannelPlayed,
   rememberChannel,
   setLineup,
@@ -82,8 +82,8 @@ export function Feeds({
 
   const play = (stream: MatchedStream) => {
     const channels = shown.map((s) => feeds.data!.channels.get(s.channelId)!);
-    matchFeeds.clear();
-    for (const c of channels) matchFeeds.add(c.Id!);
+    // A feed that fails hands on to the next, best first.
+    setFeedGroups('match', [channels.map((c) => c.Id!)]);
     setLineup(channels);
     rememberChannel(stream.channelId);
     noteChannelPlayed(user.Id!, stream.channelId);
