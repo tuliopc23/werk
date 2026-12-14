@@ -61,6 +61,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Artwork, ProgressBar, WatchedMark } from '@/components/media/cards';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { createLive, useLive } from '@/lib/live-value';
+import { useSpoilers } from '@/lib/spoilers';
 
 const NAME_LENGTH = 200;
 /** Suggestions offered under a playlist. */
@@ -398,7 +399,8 @@ function PlaylistIndex({
 
 function EntryThumb({ item }: { item: BaseItemDto }) {
   const { client } = useSession();
-  const progress = progressOf(item);
+  const { hidesLength } = useSpoilers();
+  const progress = hidesLength(item) ? null : progressOf(item);
   return (
     <div
       data-ui="playlist-entry-image"
@@ -417,14 +419,14 @@ function EntryThumb({ item }: { item: BaseItemDto }) {
 }
 
 /** A movie's year and length, or an episode's code and name. */
-function entryLine(item: BaseItemDto): string {
+function entryLine(item: BaseItemDto, hideLength: boolean): string {
   if (item.Type === 'Episode') return itemSubtitle(item);
-  return [item.ProductionYear, duration(ticksToMs(item.RunTimeTicks))]
-    .filter(Boolean)
-    .join(' · ');
+  const length = hideLength ? '' : duration(ticksToMs(item.RunTimeTicks));
+  return [item.ProductionYear, length].filter(Boolean).join(' · ');
 }
 
 function EntryText({ item, note }: { item: BaseItemDto; note?: string }) {
+  const { hidesLength } = useSpoilers();
   return (
     <span className="min-w-0 flex-1 py-0.5">
       <span className="line-clamp-2 text-sm font-semibold">
@@ -434,7 +436,7 @@ function EntryText({ item, note }: { item: BaseItemDto; note?: string }) {
         {note ? (
           <span className="font-medium text-white">{note}</span>
         ) : (
-          entryLine(item)
+          entryLine(item, hidesLength(item))
         )}
       </span>
     </span>
@@ -461,9 +463,11 @@ function PlaylistView({
   const [renaming, setRenaming] = React.useState(false);
   const name = playlists.data?.find((p) => p.Id === id)?.Name ?? '';
   const list = entries.data ?? [];
-  const runtime = duration(
-    list.reduce((ms, e) => ms + ticksToMs(e.RunTimeTicks), 0)
-  );
+  const { hidesLength } = useSpoilers();
+  // A total that takes in a hidden replay would give its length away.
+  const runtime = list.some(hidesLength)
+    ? ''
+    : duration(list.reduce((ms, e) => ms + ticksToMs(e.RunTimeTicks), 0));
   const ordered = inPlayOrder(list, order.seed);
   const first =
     ordered.find((e) => playsOn(e) && !e.UserData?.Played) ??

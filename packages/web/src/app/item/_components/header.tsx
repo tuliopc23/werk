@@ -55,6 +55,7 @@ import { useHold } from '@/hooks/use-hold';
 import { focusDialog, useDialogStart } from '@/lib/input';
 import { CachedImage } from '@/components/cached-image';
 import { trailersOf } from '@/lib/playback/trailers';
+import { useSpoilers } from '@/lib/spoilers';
 import {
   Captioned,
   QuickShown,
@@ -84,6 +85,7 @@ function Dot() {
 }
 
 const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
+  const { hidesLength } = useSpoilers();
   const parts: [string, React.ReactNode][] = [];
   const start = item.ProductionYear;
   const end = item.EndDate ? new Date(item.EndDate).getFullYear() : null;
@@ -106,7 +108,7 @@ const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
     ]);
   }
   const runtime = ticksToMs(item.RunTimeTicks);
-  if (runtime && item.Type !== 'Series') {
+  if (runtime && item.Type !== 'Series' && !hidesLength(item)) {
     parts.push(['runtime', duration(runtime)]);
   }
   if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
@@ -191,13 +193,18 @@ export function Header({
         ? item
         : undefined;
   usePreloadVersions(target);
+  const { hidesLength } = useSpoilers();
   const resumeMs = ticksToMs(target?.UserData?.PlaybackPositionTicks);
   const code =
     target?.Type === 'Episode'
       ? episodeCode(target.ParentIndexNumber, target.IndexNumber)
       : '';
-  const resumeAt = clock(resumeMs);
-  const leftMs = timeLeftMs(resumeMs, ticksToMs(target?.RunTimeTicks));
+  // A replay with spoilers hidden says neither where you stopped nor what's left.
+  const hideLength = hidesLength(target);
+  const resumeAt = hideLength ? '' : clock(resumeMs);
+  const leftMs = hideLength
+    ? 0
+    : timeLeftMs(resumeMs, ticksToMs(target?.RunTimeTicks));
   const left = duration(leftMs);
   const playLabel = resumeMs
     ? code
@@ -212,7 +219,9 @@ export function Header({
             comment: 'Resume a film, as in Resume, 1h 2m left',
             message: `Resume, ${left} left`,
           })
-        : t`Resume from ${resumeAt}`
+        : resumeAt
+          ? t`Resume from ${resumeAt}`
+          : t`Resume`
     : code
       ? t`Play ${code}`
       : t`Play`;

@@ -31,6 +31,7 @@ import {
   ticksToMs,
   untilLabel,
 } from '@/lib/format';
+import { useSpoilers } from '@/lib/spoilers';
 import { href, itemPath, navigate, to, versionsPath } from '@/lib/paths';
 import { settings, useSetting, type FeaturedSource } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
@@ -283,6 +284,7 @@ function EpisodeRow({
   const { client } = useSession();
   const picker = useVersionPicker();
   const straight = useStraightPlay();
+  const { hidesLength } = useSpoilers();
   return (
     <MediaRow
       id={id}
@@ -292,7 +294,8 @@ function EpisodeRow({
       action={action}
     >
       {items?.map((item) => {
-        const left = remainingMs(item);
+        const progress = hidesLength(item) ? null : progressOf(item);
+        const left = progress ? remainingMs(item) : 0;
         return (
           <ItemMenu key={item.Id} item={item} offerDrop={nextUp.has(item.Id!)}>
             <WideCard
@@ -306,10 +309,8 @@ function EpisodeRow({
               }
               title={itemTitle(item)}
               subtitle={itemSubtitle(item)}
-              meta={
-                left && progressOf(item) ? `${duration(left)} left` : undefined
-              }
-              progress={progressOf(item)}
+              meta={left ? `${duration(left)} left` : undefined}
+              progress={progress}
             />
           </ItemMenu>
         );

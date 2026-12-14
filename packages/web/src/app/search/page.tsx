@@ -37,6 +37,7 @@ import { linkProblem, parseLink, type PlayLink } from '@/lib/playback/links';
 import { useSearchHistory } from './search-history';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
+import { useSpoilers } from '@/lib/spoilers';
 import { href, itemPath, navigate, to } from '@/lib/paths';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PageBody } from '@/components/shell/page';
@@ -464,6 +465,7 @@ function ResultRow({
   loading: boolean;
   client: JellyfinClient;
 }) {
+  const { hidesLength } = useSpoilers();
   const landscape =
     items.length > 0 &&
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
@@ -494,7 +496,7 @@ function ResultRow({
             watched={item.UserData?.Played}
             favourite={item.UserData?.IsFavorite}
             unwatched={item.UserData?.UnplayedItemCount ?? undefined}
-            progress={progressOf(item)}
+            progress={hidesLength(item) ? null : progressOf(item)}
           />
         </ItemMenu>
       ))}

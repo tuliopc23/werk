@@ -15,6 +15,7 @@ import { clearArtBackground } from '@/lib/artwork/background';
 import { appTag } from '@/lib/community';
 import { checkCssItems, loadCss, storedCss } from '@/lib/css-items';
 import { storage } from '@/lib/storage';
+import { useFoldedSpoilerSwitch } from '@/lib/spoilers';
 
 const CHECKED_KEY = 'aiostreams-web-css-items-checked';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -71,7 +72,8 @@ export function ThemeStyles() {
   const [colors] = useSetting(settings.theme.colors);
   const [css] = useSetting(settings.theme.customCss);
   const [items, setItems] = useSetting(settings.theme.cssItems);
-  const [blurSpoilers] = useSetting(settings.interface.blurSpoilers);
+  const [spoilers] = useSetting(settings.interface.spoilers);
+  useFoldedSpoilerSwitch();
   const [artPages] = useSetting(settings.theme.artBackground);
   const server = useServerInfo();
   const itemCss = useItemCss(items, server.community);
@@ -81,11 +83,8 @@ export function ThemeStyles() {
     if (artOff) clearArtBackground();
   }, [artOff]);
   React.useEffect(() => {
-    document.documentElement.toggleAttribute(
-      'data-blur-spoilers',
-      blurSpoilers
-    );
-  }, [blurSpoilers]);
+    document.documentElement.toggleAttribute('data-blur-spoilers', spoilers);
+  }, [spoilers]);
   const vars = React.useMemo(
     () =>
       Object.entries(themeVariables(colors))

@@ -11,7 +11,7 @@ import {
   FixtureCard,
   FixtureRow,
   FormDots,
-  HideScoresToggle,
+  SpoilerToggle,
   StandingsTable,
   TeamCrest,
 } from '@/features/sports/parts';
@@ -66,7 +66,7 @@ export function TeamPage({
               {pins.has(id) ? <PiStarFill /> : <PiStarBold />}
               {pins.has(id) ? <Trans>Following</Trans> : <Trans>Follow</Trans>}
             </button>
-            <HideScoresToggle />
+            <SpoilerToggle />
           </>
         }
       />

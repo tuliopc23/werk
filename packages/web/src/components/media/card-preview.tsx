@@ -32,6 +32,7 @@ import { Scores, scoresOf } from './scores';
 import { TrailerPreview, useTrailersOn } from '@/features/trailers/preview';
 import { useLatest } from '@/hooks/use-latest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { useSpoilers } from '@/lib/spoilers';
 
 const POINTER_REST_MS = 800;
 const FOCUS_REST_MS = 1200;
@@ -704,10 +705,13 @@ function PreviewBody({
   const episode = item.Type === 'Episode';
   // A show's progress and running time aren't one video's.
   const series = item.Type === 'Series';
-  const progress = progressOf(item);
+  const { hidesLength } = useSpoilers();
+  const hideLength = hidesLength(item);
+  const progress = hideLength ? null : progressOf(item);
   const leftMs = progress && !series ? remainingMs(item) : 0;
   const left = leftMs ? duration(leftMs) : '';
-  const runtime = series ? '' : duration(ticksToMs(item.RunTimeTicks));
+  const runtime =
+    series || hideLength ? '' : duration(ticksToMs(item.RunTimeTicks));
   const parts: [string, React.ReactNode][] = [
     ['year', !episode && item.ProductionYear],
     ['aired', episode && airedLabel(item)],

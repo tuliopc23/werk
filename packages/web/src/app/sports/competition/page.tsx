@@ -20,7 +20,7 @@ import {
   Crest,
   Empty,
   FixtureRow,
-  HideScoresToggle,
+  SpoilerToggle,
   StandingsTable,
   TeamCrest,
   leagueLogo,
@@ -70,7 +70,7 @@ export function CompetitionPage({
               {pins.has(league) ? <PiStarFill /> : <PiStarBold />}
               {pins.has(league) ? <Trans>Pinned</Trans> : <Trans>Pin</Trans>}
             </button>
-            <HideScoresToggle />
+            <SpoilerToggle />
           </>
         }
       />

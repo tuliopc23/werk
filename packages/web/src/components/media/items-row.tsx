@@ -4,6 +4,7 @@ import { useSession } from '@/lib/jellyfin/session';
 import { useItemPages, type ItemPagesOptions } from '@/lib/jellyfin/queries';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
+import { useSpoilers } from '@/lib/spoilers';
 import { href, itemPath } from '@/lib/paths';
 import { useNear } from '@/hooks/use-in-view';
 import { Anchor } from '@/components/anchor';
@@ -49,6 +50,7 @@ export function ItemsRow({
   const landscape =
     items.length > 0 &&
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
+  const { hidesLength } = useSpoilers();
   // Made again only with the items, as the row renders for its paging too.
   const cards = React.useMemo(
     () =>
@@ -73,11 +75,11 @@ export function ItemsRow({
             watched={item.UserData?.Played}
             favourite={item.UserData?.IsFavorite}
             unwatched={item.UserData?.UnplayedItemCount ?? undefined}
-            progress={progressOf(item)}
+            progress={hidesLength(item) ? null : progressOf(item)}
           />
         </ItemMenu>
       )),
-    [near, items, landscape, client]
+    [near, items, landscape, client, hidesLength]
   );
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   const more = React.useCallback(() => {

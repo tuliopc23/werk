@@ -505,7 +505,8 @@ export const settings = {
     homeRows: synced<HomeLayout>('homeRows', parseLayout, formatLayout),
     mergeNextUp: syncedFlag('mergeNextUp', true),
     combineSearch: syncedFlag('combineSearch'),
-    blurSpoilers: syncedFlag('blurSpoilers'),
+    /** The one spoiler switch. Its key is the old episode blur's, so that stays on. */
+    spoilers: syncedFlag('blurSpoilers'),
     heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'follow'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
@@ -514,6 +515,7 @@ export const settings = {
     liveFavouritesFirst: syncedFlag('liveFavouritesFirst', true),
     sports: syncedChoice<LiveTvPlace>('sports', LIVE_TV_PLACES, 'home'),
     sportsOnBar: syncedFlag('sportsOnBar', true),
+    /** The old score switch, folded into `spoilers` once on load. */
     sportsHideScores: syncedFlag('sportsHideScores'),
     sportsLeagues: listed('sportsLeagues', DEFAULT_COMPETITIONS),
     /** `sport/league/teamId`. */

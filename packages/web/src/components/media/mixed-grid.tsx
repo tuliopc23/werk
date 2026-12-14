@@ -4,6 +4,7 @@ import type { JellyfinClient } from '@/lib/jellyfin/client';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
 import { href, itemPath } from '@/lib/paths';
+import { useSpoilers } from '@/lib/spoilers';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PosterCard } from './cards';
 import { ItemMenu } from './item-menu';
@@ -24,6 +25,7 @@ export const MixedGrid = React.memo(function MixedGrid({
   loading?: boolean;
 }) {
   const height = React.useRef(0);
+  const { hidesLength } = useSpoilers();
   const landscape =
     items.length > 0 &&
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
@@ -64,7 +66,7 @@ export const MixedGrid = React.memo(function MixedGrid({
                 watched={child.UserData?.Played}
                 favourite={child.UserData?.IsFavorite}
                 unwatched={child.UserData?.UnplayedItemCount ?? undefined}
-                progress={progressOf(child)}
+                progress={hidesLength(child) ? null : progressOf(child)}
               />
             </ItemMenu>
           </NearCell>

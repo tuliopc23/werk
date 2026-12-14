@@ -191,12 +191,24 @@ function LiveTvCard() {
   );
 }
 
+function SpoilersCard() {
+  const [hidden, setHidden] = useSetting(settings.interface.spoilers);
+  return (
+    <SettingsCard name="spoilers" title={t`Spoilers`} holds="profile">
+      <Switch
+        side="right"
+        label={t`Hide spoilers`}
+        help={t`Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are.`}
+        value={hidden}
+        onValueChange={setHidden}
+      />
+    </SettingsCard>
+  );
+}
+
 function SportsCard() {
   const [place, setPlace] = useSetting(settings.interface.sports);
   const [onBar, setOnBar] = useSetting(settings.interface.sportsOnBar);
-  const [hideScores, setHideScores] = useSetting(
-    settings.interface.sportsHideScores
-  );
   const [leagues, setLeagues] = useSetting(settings.interface.sportsLeagues);
   const [languages, setLanguages] = useSetting(
     settings.interface.sportsLanguages
@@ -223,13 +235,6 @@ function SportsCard() {
         label={t`Show on the phone's bottom bar`}
         value={onBar}
         onValueChange={setOnBar}
-      />
-      <Switch
-        side="right"
-        label={t`Hide scores`}
-        help={t`Scores and results stay covered until you reveal them.`}
-        value={hideScores}
-        onValueChange={setHideScores}
       />
       <Combobox
         multiple
@@ -304,9 +309,6 @@ export function BrowsingSection() {
   const [trailerSound, setTrailerSound] = useSetting(
     settings.interface.trailerSound
   );
-  const [blurSpoilers, setBlurSpoilers] = useSetting(
-    settings.interface.blurSpoilers
-  );
   const [markUnaired, setMarkUnaired] = useSetting(settings.next.markUnaired);
   const touch = !currentHost().tv && matchMedia('(pointer: coarse)').matches;
 
@@ -315,6 +317,7 @@ export function BrowsingSection() {
       <HomeCard />
       <LiveTvCard />
       <SportsCard />
+      <SpoilersCard />
       <SettingsCard
         name="posters-and-grids"
         title={t`Posters and grids`}
@@ -407,13 +410,6 @@ export function BrowsingSection() {
             onValueChange={(value) => setEpisodeLayout(value as EpisodeLayout)}
           />
         </DeviceOnly>
-        <Switch
-          side="right"
-          label={t`Blur episodes you haven't started`}
-          help={t`Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one.`}
-          value={blurSpoilers}
-          onValueChange={setBlurSpoilers}
-        />
         <Switch
           side="right"
           label={t`Mark unaired episodes`}

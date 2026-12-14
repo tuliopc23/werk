@@ -61,7 +61,7 @@ export const TeamCrest = ({
 const revealed = createLive<ReadonlySet<string>>(new Set());
 
 export function useScores(fixtureId: string) {
-  const [hidden] = useSetting(settings.interface.sportsHideScores);
+  const [hidden] = useSetting(settings.interface.spoilers);
   const shown = useLive(revealed);
   return {
     hidden: hidden && !shown.has(fixtureId),
@@ -69,21 +69,26 @@ export function useScores(fixtureId: string) {
   };
 }
 
-export function HideScoresToggle() {
-  const [hidden, setHidden] = useSetting(settings.interface.sportsHideScores);
+export function SpoilerToggle() {
+  const [hidden, setHidden] = useSetting(settings.interface.spoilers);
+  // The one spoiler switch, so it also blurs episodes and hides replay lengths.
   return (
     <button
       type="button"
       data-ui="sports-pill"
       aria-pressed={hidden}
-      aria-label={hidden ? t`Show scores` : t`Hide scores`}
+      title={
+        hidden
+          ? t`Show scores and other spoilers`
+          : t`Hide scores and other spoilers`
+      }
       onClick={() => {
         revealed.set(new Set());
         setHidden(!hidden);
       }}
     >
       {hidden ? <PiEyeSlashBold /> : <PiEyeBold />}
-      {hidden ? <Trans>Scores hidden</Trans> : <Trans>Scores</Trans>}
+      {hidden ? <Trans>Spoilers hidden</Trans> : <Trans>Hide spoilers</Trans>}
     </button>
   );
 }

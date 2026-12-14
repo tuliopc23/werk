@@ -17,6 +17,7 @@ import {
   seasonEpisodeTitle,
 } from '@/components/media/episodes';
 import { SeasonPills } from '@/components/media/season-pills';
+import { useSpoilers } from '@/lib/spoilers';
 
 export function EpisodesSheet({
   item,
@@ -154,6 +155,7 @@ function EpisodeRow({
   onPick(): void;
 }) {
   const unavailable = !!unavailableKind(episode);
+  const { hidesLength } = useSpoilers();
   return (
     <button
       type="button"
@@ -189,7 +191,7 @@ function EpisodeRow({
               <Trans>Playing</Trans>
             </span>
           ) : (
-            episodeLine(episode)
+            episodeLine(episode, hidesLength(episode))
           )}
         </p>
       </div>

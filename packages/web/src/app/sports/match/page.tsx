@@ -28,7 +28,7 @@ import {
   Crest,
   Empty,
   FormDots,
-  HideScoresToggle,
+  SpoilerToggle,
   statusLabel,
   TeamCrest,
   useScores,
@@ -61,7 +61,7 @@ export function MatchPage({
         </a>
         <span className="ms-auto flex gap-2">
           {detail && <Reminder fixture={detail.fixture} />}
-          <HideScoresToggle />
+          <SpoilerToggle />
         </span>
       </div>
       {found.isLoading && <Skeleton className="h-96 w-full rounded-3xl" />}

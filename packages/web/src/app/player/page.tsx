@@ -149,6 +149,7 @@ import { indexForTrack } from '@/lib/remote/tracks';
 import { useLatest } from '@/hooks/use-latest';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { usePlaylistEdits, usePlaylistName } from '@/lib/playlists';
+import { useSpoilers } from '@/lib/spoilers';
 
 interface PlayerProps {
   mini: boolean;
@@ -1213,6 +1214,7 @@ export function PlayerSurface({
     ? subtitleStyle.hdrBrightness
     : 100;
   const pip = useAppPip();
+  const hideLength = useSpoilers().hidesLength(item);
   useFullWindowFor(needsPage);
   const [place, setPlace] = React.useState<MiniVideoPlace | null>(null);
   React.useEffect(() => {
@@ -1271,6 +1273,7 @@ export function PlayerSurface({
             live={live}
             onClose={onClose}
             onLeave={leaveAppPip}
+            hideLength={hideLength}
             onDrag={() => appBridge()?.send({ type: 'window-drag' })}
           />
         )}
@@ -1333,6 +1336,7 @@ export function PlayerSurface({
             live={live}
             onClose={onClose}
             onLeave={closeDocumentPip}
+            hideLength={hideLength}
           />,
           inWindow.document.body
         )}

@@ -69,6 +69,7 @@ import { SyncByEar, SyncToLine } from './subtitle-sync';
 import { Volume } from './volume';
 import { usePlayhead, type Playhead } from '@/lib/playback/playhead';
 import { createLive, useLive, type LiveWriter } from '@/lib/live-value';
+import { useSpoilers } from '@/lib/spoilers';
 
 const IDLE_MS = 5000;
 const BRIEF_IDLE_MS = 1500;
@@ -478,6 +479,9 @@ export function PlayerControls({
   // A remote's scrub shows its pictures in a row rather than over the bar.
   const strip = scrub?.resume !== undefined && player.thumbnails;
   const timeProps = { playhead: player.playhead, atMs: shownAt };
+  // A replay with spoilers hidden keeps its length, end and progress back.
+  const hideLength = useSpoilers().hidesLength(item);
+  const lengthMs = hideLength ? 0 : state.durationMs;
 
   if (!ready)
     return (
@@ -627,7 +631,7 @@ export function PlayerControls({
         <ScrubReadout
           fromMs={scrub.fromMs}
           toMs={scrub.toMs}
-          durationMs={state.durationMs}
+          durationMs={lengthMs}
         />
       )}
       {speed.held && <SpeedPill rate={speed.held} />}
@@ -716,12 +720,8 @@ export function PlayerControls({
               data-ui="player-info"
               className="flex items-center justify-between gap-3 px-0.5 pb-1"
             >
-              <PlayerTime {...timeProps} durationMs={state.durationMs} />
-              <EndsAt
-                {...timeProps}
-                durationMs={state.durationMs}
-                rate={state.rate}
-              />
+              <PlayerTime {...timeProps} durationMs={lengthMs} />
+              <EndsAt {...timeProps} durationMs={lengthMs} rate={state.rate} />
             </div>
             <SeekBar
               playhead={player.playhead}
@@ -739,6 +739,7 @@ export function PlayerControls({
                   : seekBy(direction * seekStep * 1000, false)
               }
               onTogglePlay={() => endScrub(true) || togglePlay()}
+              hideLength={hideLength}
             />
           </>
         )}
@@ -1058,6 +1059,17 @@ export function PlayerTime({
   const at = usePlayedMs(props);
   const [left, setLeft] = useSetting(settings.controls.timeLeft);
   const showLeft = left && durationMs > 0;
+  // With no length known or shown, there's no time left to switch to.
+  if (durationMs <= 0)
+    return (
+      <span
+        data-ui="player-time"
+        dir="ltr"
+        className={cn(TIME, 'text-gray-200')}
+      >
+        {clock(at)}
+      </span>
+    );
   return (
     <button
       type="button"

@@ -19,7 +19,7 @@ import {
   Empty,
   FixtureCard,
   FixtureRow,
-  HideScoresToggle,
+  SpoilerToggle,
   Strip,
   leagueLogo,
 } from '@/features/sports/parts';
@@ -93,7 +93,7 @@ export function SportsPage({ date }: { date?: string }) {
                 <Trans>Live now ({liveCount})</Trans>
               </button>
             )}
-            <HideScoresToggle />
+            <SpoilerToggle />
           </>
         }
       />

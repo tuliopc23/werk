@@ -38,6 +38,7 @@ import { ScrollRoot } from '@/hooks/use-in-view';
 import { fadeIn } from './media-row';
 import { NearCell, scrollParent } from './near-cell';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { useSpoilers } from '@/lib/spoilers';
 
 function episodeNumber(episode: BaseItemDto): string | null {
   const from = episode.IndexNumber;
@@ -53,14 +54,18 @@ export function seasonEpisodeTitle(episode: BaseItemDto): string {
   return episode.Name ? `${number}. ${episode.Name}` : t`Episode ${number}`;
 }
 
-function lengthLabel(episode: BaseItemDto): string {
+function lengthLabel(episode: BaseItemDto, hideLength = false): string {
+  if (hideLength) return '';
   const left = progressOf(episode) ? duration(remainingMs(episode)) : '';
   return left ? t`${left} left` : duration(ticksToMs(episode.RunTimeTicks));
 }
 
-/** When an episode aired or will, and how long it runs. */
-export function episodeLine(episode: BaseItemDto): string {
-  return [airedLabel(episode), lengthLabel(episode)]
+/**
+ * When an episode aired or will, and how long it runs. With the spoiler
+ * switch on, a sports replay leaves its length out.
+ */
+export function episodeLine(episode: BaseItemDto, hideLength = false): string {
+  return [airedLabel(episode), lengthLabel(episode, hideLength)]
     .filter(Boolean)
     .join(' · ');
 }
@@ -139,7 +144,8 @@ export function EpisodeThumb({
     ...(status ? [status] : []),
     ...episodeMarks(episode).map(markLabel),
   ];
-  const progress = progressOf(episode);
+  const { hidesLength } = useSpoilers();
+  const progress = hidesLength(episode) ? null : progressOf(episode);
   return (
     <div
       data-ui="episode-image"
@@ -186,11 +192,12 @@ export function EpisodeThumb({
 }
 
 function EpisodeMeta({ episode }: { episode: BaseItemDto }) {
+  const { hidesLength } = useSpoilers();
   const rating = episode.CommunityRating;
   const parts = (
     [
       ['aired', airedLabel(episode)],
-      ['length', lengthLabel(episode)],
+      ['length', lengthLabel(episode, hidesLength(episode))],
       [
         'rating',
         rating ? (
@@ -229,6 +236,7 @@ function EpisodeActions({
 }) {
   const { client } = useSession();
   const download = useDownloadOf(episode.Id);
+  const { hidesLength } = useSpoilers();
   const tv = !!currentHost().tv;
   if (tv && play) return null;
   return (
@@ -239,7 +247,7 @@ function EpisodeActions({
       {tv ? (
         <OverviewInfo
           title={seasonEpisodeTitle(episode)}
-          line={episodeLine(episode)}
+          line={episodeLine(episode, hidesLength(episode))}
           overview={episode.Overview}
           image={landscapeUrls(client, episode, { maxWidth: 480 })}
           trigger={
@@ -450,10 +458,11 @@ function EpisodeDetails({
   onClose: () => void;
 }) {
   const { client } = useSession();
+  const { hidesLength } = useSpoilers();
   return (
     <OverviewInfo
       title={seasonEpisodeTitle(episode)}
-      line={episodeLine(episode)}
+      line={episodeLine(episode, hidesLength(episode))}
       overview={episode.Overview}
       image={landscapeUrls(client, episode, { maxWidth: 480 })}
       open

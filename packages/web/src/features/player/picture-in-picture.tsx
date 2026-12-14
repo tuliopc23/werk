@@ -36,6 +36,7 @@ export function PictureInPicture({
   onClose,
   onLeave,
   onDrag,
+  hideLength = false,
 }: {
   player: PlayerController;
   skipping?: SegmentSkip;
@@ -44,6 +45,8 @@ export function PictureInPicture({
   /** Back to the full player. */
   onLeave(): void;
   onDrag?(): void;
+  /** A replay with spoilers hidden: no total, and a bar that shows nothing. */
+  hideLength?: boolean;
 }) {
   const root = React.useRef<HTMLDivElement>(null);
   const [stepSeconds] = useSetting(settings.controls.seekStep);
@@ -189,11 +192,12 @@ export function PictureInPicture({
           {!live && durationMs > 0 && (
             <>
               <PlayerTime
-                durationMs={durationMs}
+                durationMs={hideLength ? 0 : durationMs}
                 playhead={player.playhead}
                 atMs={null}
               />
               <SeekBar
+                hideLength={hideLength}
                 playhead={player.playhead}
                 durationMs={durationMs}
                 segments={skipping?.segments ?? NO_SEGMENTS}
