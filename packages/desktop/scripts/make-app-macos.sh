@@ -13,6 +13,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
 cp "$desktop/target/release/aiostreams-desktop" "$app/Contents/MacOS/werk"
 cp -R "$desktop/../web/dist-standalone" "$app/Contents/Resources/web"
+"$desktop/scripts/prune-web.sh" "$app/Contents/Resources/web"
 cp "$desktop/THIRD-PARTY.md" "$app/Contents/Resources/"
 # From `cargo about`, when the caller generated it.
 if [ -f "$desktop/target/third-party-licenses.html" ]; then

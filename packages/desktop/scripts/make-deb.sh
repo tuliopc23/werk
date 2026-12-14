@@ -22,6 +22,7 @@ install -Dm755 "$desktop/target/release/aiostreams-desktop" "$lib/aiostreams-des
 strip "$lib/aiostreams-desktop"
 cp -r "$libs"/. "$lib/"
 cp -r "$web" "$lib/web"
+"$desktop/scripts/prune-web.sh" "$lib/web"
 mkdir -p "$root/usr/bin"
 ln -s ../lib/aiostreams-desktop/aiostreams-desktop "$root/usr/bin/aiostreams-desktop"
 install -Dm644 "$desktop/linux/$id.desktop" -t "$root/usr/share/applications"

@@ -201,6 +201,7 @@ jobs:
           Copy-Item packages/desktop/vendor/${{ matrix.mpv }}/vulkan "$stage/vulkan" -Recurse
           Copy-Item packages/desktop/THIRD-PARTY.md $stage
           Copy-Item packages/web/dist-standalone "$stage/web" -Recurse
+          bash packages/desktop/scripts/prune-web.sh stage/web
           Copy-Item packages/desktop/licences/${{ matrix.target }}.html "$stage/third-party-licenses.html"
           Copy-Item packages/desktop/licences/${{ matrix.target }}.json "$stage/third-party-licenses.json"
 

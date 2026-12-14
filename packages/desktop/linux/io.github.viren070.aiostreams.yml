@@ -159,6 +159,7 @@ modules:
         cargo --offline build --release --manifest-path desktop/Cargo.toml -p aiostreams-desktop --target-dir "$target" &&
         install -Dm755 "$target/release/aiostreams-desktop" -t /app/lib/aiostreams-desktop
       - cp -r web /app/lib/aiostreams-desktop/web
+      - sh desktop/scripts/prune-web.sh /app/lib/aiostreams-desktop/web
       - mkdir -p /app/bin /app/lib/codecs-extra /app/lib/intel-vaapi-driver
       - ln -s ../lib/aiostreams-desktop/aiostreams-desktop /app/bin/aiostreams-desktop
       - install -Dm644 desktop/linux/io.github.viren070.aiostreams.desktop -t /app/share/applications

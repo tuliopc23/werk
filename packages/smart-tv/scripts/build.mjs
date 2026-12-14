@@ -38,6 +38,9 @@ function stageApp(manifest, withVersion, scripts = []) {
   rmSync(stage, { recursive: true, force: true });
   cpSync(join(root, web), stage, {
     recursive: true,
+    // TVs never play through WebGPU. Both draw ASS subtitles with libass, so
+    // that stays.
+    filter: (path) => !path.endsWith('webgpu-player'),
   });
   cpSync(join(root, platform), stage, { recursive: true });
   cpSync(join(root, 'boot.js'), join(stage, 'boot.js'));

@@ -20,6 +20,12 @@ abstract class BundleWebApp : DefaultTask() {
         val target = output.get().asFile.resolve("web")
         output.get().asFile.deleteRecursively()
         source.get().asFile.copyRecursively(target)
+        // The app plays through mpv and ExoPlayer, so the browser's own players
+        // and subtitle renderer are left out.
+        listOf("static/webgpu-player", "static/wasm").forEach { target.resolve(it).deleteRecursively() }
+        listOf("static/assets" to "jassub-worker", "static/font" to "default.").forEach { (dir, prefix) ->
+            target.resolve(dir).listFiles { file -> file.name.startsWith(prefix) }?.forEach { it.delete() }
+        }
     }
 }
 

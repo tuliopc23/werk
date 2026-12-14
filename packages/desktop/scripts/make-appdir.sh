@@ -42,6 +42,7 @@ export AIOSTREAMS_WEB_DIR=$web AIOSTREAMS_LIBMPV=/usr/lib/aiostreams-desktop/lib
 
 mkdir -p "$APPDIR/share/aiostreams-desktop"
 cp -r "$web" "$APPDIR/share/aiostreams-desktop/web"
+"$desktop/scripts/prune-web.sh" "$APPDIR/share/aiostreams-desktop/web"
 cp -r "$libs/licenses" "$APPDIR/lib/aiostreams-desktop/licenses"
 crates=$desktop/licences/$(uname -m)-unknown-linux-gnu.json
 [ -f "$crates" ] && install -Dm644 "$crates" "$APPDIR/lib/aiostreams-desktop/third-party-licenses.json"
