@@ -160,6 +160,8 @@ fn content_type(path: &Path) -> &'static str {
         "ico" => "image/x-icon",
         "woff2" => "font/woff2",
         "woff" => "font/woff",
+        "mp3" => "audio/mpeg",
+        "wasm" => "application/wasm",
         _ => "application/octet-stream",
     }
 }

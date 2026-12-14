@@ -3,14 +3,14 @@
 # library they load, into an AppImage folder for vpk to pack. Needs the libs and the
 # standalone web app beforehand:
 #   docker run --rm -v "$PWD:/src" ghcr.io/pkgforge-dev/archlinux:latest \
-#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/AIOStreams.AppDir
+#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/Werk.AppDir
 set -euo pipefail
 
 # quick-sharun, and the slimmed Arch packages of Mesa and GTK it bundles.
 anylinux=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/cd66fadf079bb9084538f8fd82b5b544c25bc897/useful-tools
 desktop=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$1")
-id=io.github.viren070.aiostreams
+id=club.werk.desktop
 libs=$desktop/vendor/linux-$(uname -m)
 web=$(realpath "$desktop/../web/dist-standalone")
 [ -f "$libs/libmpv.so.2" ] || { echo "Fetch the libs first: scripts/fetch-libs-linux.sh" >&2 && exit 1; }

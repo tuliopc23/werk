@@ -1,4 +1,4 @@
-app-id: io.github.viren070.aiostreams
+app-id: club.werk.desktop
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
@@ -162,17 +162,17 @@ modules:
       - sh desktop/scripts/prune-web.sh /app/lib/aiostreams-desktop/web
       - mkdir -p /app/bin /app/lib/codecs-extra /app/lib/intel-vaapi-driver
       - ln -s ../lib/aiostreams-desktop/aiostreams-desktop /app/bin/aiostreams-desktop
-      - install -Dm644 desktop/linux/io.github.viren070.aiostreams.desktop -t /app/share/applications
-      - python3 desktop/linux/metainfo-releases.py desktop/linux/io.github.viren070.aiostreams.metainfo.xml desktop/CHANGELOG.md desktop/Cargo.toml
-      - install -Dm644 desktop/linux/io.github.viren070.aiostreams.metainfo.xml -t /app/share/metainfo
-      - install -Dm644 desktop/app/icons/werk.png /app/share/icons/hicolor/512x512/apps/io.github.viren070.aiostreams.png
-      - install -Dm644 LICENSE desktop/THIRD-PARTY.md -t /app/share/licenses/io.github.viren070.aiostreams
+      - install -Dm644 desktop/linux/club.werk.desktop.desktop -t /app/share/applications
+      - python3 desktop/linux/metainfo-releases.py desktop/linux/club.werk.desktop.metainfo.xml desktop/CHANGELOG.md desktop/Cargo.toml
+      - install -Dm644 desktop/linux/club.werk.desktop.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 desktop/app/icons/werk.png /app/share/icons/hicolor/512x512/apps/club.werk.desktop.png
+      - install -Dm644 LICENSE desktop/THIRD-PARTY.md -t /app/share/licenses/club.werk.desktop
       - python3 desktop/linux/license-index.py /app/lib/aiostreams-desktop/licenses
       # The crates' licences, which CI makes beforehand.
       - crates=desktop/licences/$(uname -m)-unknown-linux-gnu;
         if [ -f "$crates.json" ]; then
         install -Dm644 "$crates.json" /app/lib/aiostreams-desktop/third-party-licenses.json &&
-        install -Dm644 "$crates.html" /app/share/licenses/io.github.viren070.aiostreams/third-party-licenses.html;
+        install -Dm644 "$crates.html" /app/share/licenses/club.werk.desktop/third-party-licenses.html;
         fi
     sources:
       - type: dir

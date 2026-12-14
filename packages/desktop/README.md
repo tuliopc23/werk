@@ -119,7 +119,7 @@ There are three downloads, each for x64 and arm64:
 - **.deb:** `scripts/make-deb.sh` packs a release build made on Ubuntu 24.04 with the libs and the
   page, and apt brings GTK, WebKitGTK and the rest. It installs an AppArmor profile that lets
   WebKit's sandbox run on Ubuntu 24.04 and later, which restrict the user namespaces it needs.
-- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/io.github.viren070.aiostreams.yml`
+- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/club.werk.desktop.yml`
   after the page: the GNOME 51 runtime, with libmpv and the libraries it needs built in. It needs
   `flatpak` 1.15.6 or newer, `flatpak-builder`, `python3-aiohttp`, `python3-tomlkit` and the
   Flathub remote. Ubuntu 24.04's Flatpak is older; `ppa:flatpak/stable` has a newer one. Under
@@ -181,7 +181,7 @@ mpv reads `mpv.conf`, `input.conf`, scripts and shaders from:
 
 - Windows: `%APPDATA%\AIOStreams Desktop\mpv`, or `data\mpv` in a portable copy.
 - Linux: `~/.config/AIOStreams Desktop/mpv`, or
-  `~/.var/app/io.github.viren070.aiostreams/config/AIOStreams Desktop/mpv` in the Flatpak.
+  `~/.var/app/club.werk.desktop/config/AIOStreams Desktop/mpv` in the Flatpak.
 - macOS: `~/Library/Application Support/AIOStreams Desktop/mpv`.
 
 A commented `mpv.conf` is written on first run. Keys the page does not use are passed to mpv, so
@@ -195,7 +195,7 @@ Each day the app runs gets a log file, and the last seven are kept:
 
 - Windows: `%LOCALAPPDATA%\AIOStreams Desktop\logs`, or `data\logs` in a portable copy.
 - Linux: `~/.local/share/AIOStreams Desktop/logs`, or
-  `~/.var/app/io.github.viren070.aiostreams/data/AIOStreams Desktop/logs` in the Flatpak.
+  `~/.var/app/club.werk.desktop/data/AIOStreams Desktop/logs` in the Flatpak.
 - macOS: `~/Library/Application Support/AIOStreams Desktop/logs`.
 
 There is a line per event: startup versions and paths, each file loaded and how it played and ended,

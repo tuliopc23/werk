@@ -262,7 +262,7 @@ pub fn run(app: App) {
         bridge,
     } = app;
     // The window's app id and class, which desktops match to its entry and icon.
-    glib::set_prgname(Some("io.github.viren070.aiostreams"));
+    glib::set_prgname(Some("club.werk.desktop"));
     glib::set_application_name("Werk");
     // From 4.16 GTK draws with Vulkan, which stutters mpv's OpenGL frames in fullscreen.
     let minor = gtk4::minor_version();
