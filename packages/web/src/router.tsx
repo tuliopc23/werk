@@ -15,25 +15,28 @@ import { navigate, setNavigator, to } from './lib/paths';
 import { lastCatalog } from './lib/settings';
 import { openStartPage } from './lib/start-page';
 import { HomePage } from './app/home/page';
-import { DiscoverIndex, DiscoverPage } from './app/discover/page';
-import { FavouritesPage } from './app/favourites/page';
-import { CalendarPage } from './app/calendar/page';
-import { LiveTvPage } from './app/live-tv/page';
-import { SportsPage } from './app/sports/page';
-import { CompetitionPage } from './app/sports/competition/page';
-import { TeamPage } from './app/sports/team/page';
-import { MatchPage } from './app/sports/match/page';
-import { SearchPage } from './app/search/page';
-import { ItemPage } from './app/item/page';
-import { PersonPage } from './app/person/page';
-import { HistoryPage } from './app/history/page';
-import { DownloadsPage } from './app/downloads/page';
+import {
+  CalendarPage,
+  CompetitionPage,
+  DiscoverIndex,
+  DiscoverPage,
+  DownloadsPage,
+  FavouritesPage,
+  HistoryPage,
+  ItemPage,
+  LiveTvPage,
+  MatchPage,
+  PersonPage,
+  SearchPage,
+  SettingsPage,
+  SportsPage,
+  TeamPage,
+  TrailerPage,
+} from './pages';
 import { openPlayback } from './lib/playback/session';
 import { endNowPlaying } from './lib/playback/now-playing';
-import { TrailerPage } from './app/trailer/page';
 import { Button } from '@aiostreams/ui/button';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
-import { SettingsPage } from './app/settings/page';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -288,7 +291,13 @@ function TrailerRouteView(): React.ReactElement {
   // Here, not in the page, which each trailer remounts.
   React.useEffect(() => endNowPlaying, []);
   return (
-    <TrailerPage key={`${itemId}|${trailer}`} itemId={itemId} index={trailer} />
+    <React.Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
+      <TrailerPage
+        key={`${itemId}|${trailer}`}
+        itemId={itemId}
+        index={trailer}
+      />
+    </React.Suspense>
   );
 }
 

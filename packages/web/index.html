@@ -199,6 +199,23 @@
           transform: scale(1.03);
         }
       }
+      html[data-sp-brief] .sp-dots circle,
+      html[data-sp-brief] .sp-word path {
+        opacity: 1;
+      }
+      html[data-sp-brief] .sp-bar {
+        transform: none;
+      }
+      html[data-sp-brief] .sp-dots .sp-signal {
+        fill: #e64415;
+      }
+      html[data-sp-brief] #splash[data-ending] {
+        animation-duration: 0.2s;
+      }
+      html[data-sp-brief] #splash[data-ending] .splash-logo,
+      html[data-sp-brief] #root[data-arriving] {
+        animation: none;
+      }
       @media (prefers-reduced-motion: reduce) {
         html[data-sp-go] .sp-dots circle,
         html[data-sp-go] .sp-dots .sp-signal,
@@ -277,6 +294,27 @@
           window.__werkSplashStart = performance.now();
           root.setAttribute('data-sp-go', '');
         }
+        // The full motion and chime once a day; a later start shows the mark
+        // only for as long as the app takes.
+        try {
+          var today = new Date().toDateString();
+          if (localStorage.getItem('werk-intro-day') === today) {
+            root.setAttribute('data-sp-brief', '');
+            return;
+          }
+          localStorage.setItem('werk-intro-day', today);
+        } catch (e) {}
+        var chime;
+        function skip() {
+          go();
+          if (chime) chime.pause();
+          window.__werkSplashStart = -1e9;
+          dispatchEvent(new Event('werk-splash-skip'));
+          removeEventListener('keydown', skip, true);
+          removeEventListener('pointerdown', skip, true);
+        }
+        addEventListener('keydown', skip, true);
+        addEventListener('pointerdown', skip, true);
         var quiet = false;
         try {
           quiet =
@@ -285,7 +323,7 @@
             root.getAttribute('data-perf') === 'lite';
         } catch (e) {}
         if (quiet || typeof Audio === 'undefined') return go();
-        var chime = new Audio('./werk-chime.mp3');
+        chime = new Audio('./werk-chime.mp3');
         chime.preload = 'auto';
         chime.volume = 0.85;
         chime.addEventListener('playing', go, { once: true });

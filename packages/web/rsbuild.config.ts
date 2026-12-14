@@ -143,6 +143,14 @@ function usageStats(standalone: boolean) {
   return standalone && appKey && host ? { appKey, host } : null;
 }
 
+/** The text and heading faces the first screen is drawn in. */
+const FIRST_FONTS = {
+  preload: {
+    type: 'all-assets' as const,
+    include: [/diatype-400\.\w+\.woff2$/, /akzidenz-800\.\w+\.woff2$/],
+  },
+};
+
 /**
  * `--env-mode standalone` builds the app on its own, with a server list,
  * instead of the copy each server hosts at `/web`.
@@ -204,6 +212,7 @@ export default defineConfig(async ({ envMode }) => {
       plugins: [pluginReact(), pluginLicenses([engine.root])],
       // core-js must not be polyfilled with itself.
       source: legacy ? { ...source, exclude: [/[\\/]core-js[\\/]/] } : source,
+      performance: FIRST_FONTS,
       tools: legacy
         ? {
             ...tools,
@@ -253,6 +262,7 @@ export default defineConfig(async ({ envMode }) => {
     plugins: [pluginReact(), pluginLicenses([engine.root])],
     source,
     tools,
+    performance: FIRST_FONTS,
     html: {
       template: './index.html',
       templateParameters: { root: '/', icons: true, splash: false },

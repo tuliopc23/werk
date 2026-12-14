@@ -119,12 +119,15 @@ const StackPage = React.memo(function StackPage({
           'invisible absolute inset-x-0 top-0 [content-visibility:hidden]'
       )}
     >
-      <PageShown.Provider value={open && shown}>
-        <PageSearch.Provider value={entry.searchStr}>
-          {entry.view}
-        </PageSearch.Provider>
-      </PageShown.Provider>
-      {open && shown && <PageScroll />}
+      {/* Scroll is restored once the page's code has loaded and it has drawn. */}
+      <React.Suspense fallback={null}>
+        <PageShown.Provider value={open && shown}>
+          <PageSearch.Provider value={entry.searchStr}>
+            {entry.view}
+          </PageSearch.Provider>
+        </PageShown.Provider>
+        {open && shown && <PageScroll />}
+      </React.Suspense>
     </motion.div>
   );
 });

@@ -77,12 +77,7 @@ import type {
   PlayerOptions,
   PlayerController,
 } from '@/lib/playback/controller';
-import {
-  settings,
-  useSetting,
-  type SubtitleStyle,
-  type VideoFit,
-} from '@/lib/settings';
+import { settings, useSetting, type SubtitleStyle } from '@/lib/settings';
 import {
   SUBTITLE_LIFT_EASE,
   SUBTITLE_LIFT_MS,
@@ -116,6 +111,7 @@ import {
   useDocumentPip,
 } from '@/lib/playback/document-pip';
 import { PictureInPicture } from '@/features/player/picture-in-picture';
+import { OBJECT_FIT, usePlayerPage } from '@/features/player/page-chrome';
 import { noteChannelPlayed } from '@/features/live-tv/live-tv';
 import { useZap, type Zap } from '@/features/player/live';
 import { useFeedFailover } from '@/features/sports/feed-failover';
@@ -179,27 +175,6 @@ interface PlayerProps {
  * The page keeps no scrollbar, or the space reserved for one, over the video,
  * and no backdrop (see PageBackground).
  */
-export function usePlayerPage(enabled = true) {
-  React.useLayoutEffect(() => {
-    if (!enabled) return;
-    const html = document.documentElement;
-    const previous = [html.style.overflowY, html.style.scrollbarGutter];
-    html.style.overflowY = 'hidden';
-    html.style.scrollbarGutter = 'auto';
-    html.classList.add('playing');
-    return () => {
-      [html.style.overflowY, html.style.scrollbarGutter] = previous;
-      html.classList.remove('playing');
-    };
-  }, [enabled]);
-}
-
-export const OBJECT_FIT: Record<VideoFit, string> = {
-  fit: 'object-contain',
-  crop: 'object-cover',
-  stretch: 'object-fill',
-};
-
 export function pageEngines(
   video: React.RefObject<HTMLVideoElement | null>
 ): EngineFactory[] {

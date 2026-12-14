@@ -49,7 +49,6 @@ import {
   usePlayback,
 } from '@/lib/playback/session';
 import { playsWithWebGpu } from '@/lib/playback/player-choice';
-import { warmWebGpu } from '@/lib/playback/webgpu';
 import { settings, useSetting } from '@/lib/settings';
 import { useAction } from '@/lib/input';
 import { VersionPickerProvider } from '@/features/versions/version-picker';
@@ -59,8 +58,7 @@ import { WatchNextSync } from './watch-next';
 import { ReminderHost } from '@/features/live-tv/live-reminders';
 import { RandomPick } from '@/components/media/random-pick';
 import { ItemMenuHost } from '@/components/media/item-menu';
-import { PlayerPage } from '@/app/player/page';
-import { LinkPage } from '@/app/link/page';
+import { LinkPage, PlayerPage, preloadPages } from '@/pages';
 import { GlideLayers } from './glide-layers';
 import { UpdatePrompt } from './update-prompt';
 import { UsageStats } from './usage-stats';
@@ -130,12 +128,33 @@ function useWebGpuWarmUp() {
     )
       return;
     const timer = setTimeout(
-      () => void warmWebGpu(() => !!playbackNow()),
+      () =>
+        void import('@/lib/playback/webgpu').then(
+          (m) => m.warmWebGpu(() => !!playbackNow()),
+          () => {}
+        ),
       WARM_UP_AFTER_MS
     );
     return () => clearTimeout(timer);
   }, []);
 }
+
+/** The other pages' code, once the first one has drawn. */
+function usePagesAhead() {
+  React.useEffect(() => {
+    let stopped = false;
+    const timer = setTimeout(
+      () => void preloadPages(() => stopped),
+      PRELOAD_AFTER_MS
+    );
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
+}
+
+const PRELOAD_AFTER_MS = 1500;
 
 /** After the app's first pages have loaded what they need. */
 const WARM_UP_AFTER_MS = 10_000;
@@ -454,25 +473,29 @@ export function WebLayout() {
         </AppSidebarProvider>
       </div>
       {playing && <Outlet />}
-      {playback &&
-        ('link' in playback ? (
-          <LinkPage
-            key={playbackKey(playback)}
-            text={playback.link}
-            name={playback.name}
-            startMs={playback.startMs}
-            mini={playback.mini}
-          />
-        ) : (
-          <PlayerPage
-            key={playbackKey(playback)}
-            itemId={playback.itemId}
-            sourceId={playback.sourceId}
-            startMs={playback.startMs}
-            playlist={playback.playlist}
-            mini={playback.mini}
-          />
-        ))}
+      <React.Suspense
+        fallback={<div className="fixed inset-0 z-50 bg-black" />}
+      >
+        {playback &&
+          ('link' in playback ? (
+            <LinkPage
+              key={playbackKey(playback)}
+              text={playback.link}
+              name={playback.name}
+              startMs={playback.startMs}
+              mini={playback.mini}
+            />
+          ) : (
+            <PlayerPage
+              key={playbackKey(playback)}
+              itemId={playback.itemId}
+              sourceId={playback.sourceId}
+              startMs={playback.startMs}
+              playlist={playback.playlist}
+              mini={playback.mini}
+            />
+          ))}
+      </React.Suspense>
       <PartyHost />
       <RemoteSheet />
     </>
@@ -517,6 +540,7 @@ function PagesWork({
   useDiscordBrowsing(pathname);
   usePendingStops();
   useWebGpuWarmUp();
+  usePagesAhead();
   useAction('search', () => navigate(to.search()));
   useAction('home', () => navigate(to.home));
   return (

@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import React from 'react';
 import { toast } from 'sonner';
 import { useHeldInvites } from '@/lib/party/actions';
 import { usePartyFollow } from '@/lib/party/follow';
@@ -8,7 +9,11 @@ import {
   openPartySheet,
   usePartySheetOpen,
 } from './sheet-state';
-import { PartySheet } from './party-sheet';
+
+/** Loaded when first opened, then kept so it can animate shut. */
+const PartySheet = React.lazy(() =>
+  import('./party-sheet').then((m) => ({ default: m.PartySheet }))
+);
 
 const onPlayer = () => /^#\/play\//.test(window.location.hash);
 
@@ -18,6 +23,8 @@ export function PartyHost() {
   // The video is what someone joining came for.
   usePartyFollow(closePartySheet);
   const sheetOpen = usePartySheetOpen();
+  const [wanted, setWanted] = React.useState(sheetOpen);
+  if (sheetOpen && !wanted) setWanted(true);
   usePartyEvent((event) => {
     switch (event.type) {
       case 'members':
@@ -41,5 +48,10 @@ export function PartyHost() {
         return void toast(event.reason);
     }
   });
-  return <PartySheet />;
+  if (!wanted) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <PartySheet />
+    </React.Suspense>
+  );
 }

@@ -30,7 +30,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PlayerControls } from '@/features/player/controls';
 import { Cover } from '@/features/player/cover';
 import { PlayerFailure } from '@/features/player/failure';
-import { OBJECT_FIT, usePlayerPage } from '@/app/player/page';
+import { OBJECT_FIT, usePlayerPage } from '@/features/player/page-chrome';
 
 interface TrailerProps {
   item: BaseItemDto;
