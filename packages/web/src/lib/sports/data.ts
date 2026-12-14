@@ -21,6 +21,7 @@ import type {
   Team,
   TeamDetail,
 } from '@aiostreams/core/src/sports/types';
+import { usePageShown } from '@/lib/page-shown';
 import { useSession } from '@/lib/jellyfin/session';
 import { useKey, useLiveTvView } from '@/lib/jellyfin/queries';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
@@ -84,7 +85,12 @@ function useSports<T>(
   } = {}
 ) {
   const { client } = useSession();
+  // A page kept hidden stops asking, and catches up when it shows again.
+  const shown = usePageShown();
   return useQuery({
+    subscribed: shown,
+    // Scores move while the app is away.
+    refetchOnWindowFocus: true,
     queryKey: ['sports', client.base, ...key],
     meta: opts.saved ? { cache: 'home' } : undefined,
     queryFn: async () => ask(await sourceFor(client)),

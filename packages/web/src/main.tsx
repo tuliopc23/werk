@@ -23,6 +23,8 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       retry: false,
+      // Server events carry changes; only what to watch next asks on return.
+      refetchOnWindowFocus: false,
       persister,
       // Runs even while the server is out of reach, so saved copies still load.
       networkMode: 'offlineFirst',

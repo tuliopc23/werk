@@ -6,6 +6,7 @@ import {
   useQueries,
   useQuery,
 } from '@tanstack/react-query';
+import { usePageShown } from '@/lib/page-shown';
 import { useSession } from '@/lib/jellyfin/session';
 import { useGenres, useKey, useLiveTvView } from '@/lib/jellyfin/queries';
 import { storage, storedMap } from '@/lib/storage';
@@ -333,8 +334,10 @@ function mergeSchedules(
 
 export function useNow(stepMs = 30_000, enabled = true): number {
   const [now, setNow] = React.useState(Date.now);
+  // Stands still on a page kept hidden.
+  const ticking = usePageShown() && enabled;
   React.useEffect(() => {
-    if (!enabled) return;
+    if (!ticking) return;
     setNow(Date.now());
     let timer = 0;
     const tick = () => {
@@ -343,6 +346,6 @@ export function useNow(stepMs = 30_000, enabled = true): number {
     };
     timer = window.setTimeout(tick, stepMs - (Date.now() % stepMs));
     return () => window.clearTimeout(timer);
-  }, [stepMs, enabled]);
+  }, [stepMs, ticking]);
   return now;
 }

@@ -230,8 +230,8 @@ html [data-luffy-error] [data-luffy-error-title] {
   font-size: 1.75rem;
   letter-spacing: -0.025em;
 }
-/* The signal dot breathes once, slowly, wherever the mark rests. */
-html [data-ui='werk-mark'] circle[data-signal] {
+/* The signal dot breathes slowly on an empty page, not on every card without art. */
+html [data-ui='empty-state'] [data-ui='werk-mark'] circle[data-signal] {
   transform-box: fill-box;
   transform-origin: center;
   animation: werk-breathe 3.2s ease-in-out infinite;

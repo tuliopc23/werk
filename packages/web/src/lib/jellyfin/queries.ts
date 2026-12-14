@@ -94,6 +94,7 @@ export function useResume() {
   return useQuery({
     queryKey: [...useKey(), 'resume'],
     meta: { cache: 'home' },
+    refetchOnWindowFocus: true,
     queryFn: () =>
       client.get<BaseItemDtoQueryResult>('/UserItems/Resume', {
         userId: user.Id,
@@ -108,6 +109,7 @@ export function useNextUp() {
   return useQuery({
     queryKey: [...useKey(), 'next-up'],
     meta: { cache: 'home' },
+    refetchOnWindowFocus: true,
     queryFn: () =>
       client.get<BaseItemDtoQueryResult>('/Shows/NextUp', {
         userId: user.Id,
