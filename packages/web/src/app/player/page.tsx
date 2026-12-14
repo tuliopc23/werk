@@ -24,7 +24,7 @@ import {
   usePlaybackInfoOptions,
   useSegments,
 } from '@/lib/jellyfin/playback-info';
-import { useRefreshAll } from '@/lib/jellyfin/watch-state';
+import { useRefreshWatchState } from '@/lib/jellyfin/watch-state';
 import {
   findVersion,
   lastVersionOf,
@@ -528,9 +528,9 @@ function useReporting(
     };
   });
   const reporter = React.useRef<PlaybackReporter | null>(null);
-  const refreshAll = useRefreshAll();
-  const refresh = React.useRef(refreshAll);
-  refresh.current = refreshAll;
+  const refreshWatched = useRefreshWatchState();
+  const refresh = React.useRef(refreshWatched);
+  refresh.current = refreshWatched;
   const { started, paused, stream } = player.state;
   const session = stream ? stream.playSessionId : playSessionId;
   const liveStreamId = stream?.liveStreamId;

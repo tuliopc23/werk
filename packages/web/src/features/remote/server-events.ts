@@ -1,6 +1,9 @@
 import React from 'react';
 import { currentHost } from '@/lib/hosts';
-import { useRefreshWatchState } from '@/lib/jellyfin/watch-state';
+import {
+  usePatchWatchState,
+  useRefreshWatchState,
+} from '@/lib/jellyfin/watch-state';
 import { REMOTE_CAPABILITIES } from '@/lib/remote/capabilities';
 import {
   commandOf,
@@ -27,15 +30,47 @@ const ignored = (command: RemoteCommand) =>
   document.hidden &&
   (command.kind === 'show' || command.kind === 'play');
 
+/** The pushed state by item, where it's this user's. */
+function userDataIn(data: unknown, userId: string): [string, object][] {
+  const push = data as {
+    UserId?: string;
+    UserDataList?: { ItemId?: string }[];
+  } | null;
+  if (push?.UserId && push.UserId !== userId) return [];
+  return (push?.UserDataList ?? []).flatMap(({ ItemId, ...rest }) =>
+    // The server leaves out what is unset, which must clear what was there.
+    ItemId
+      ? [
+          [
+            ItemId,
+            {
+              PlayedPercentage: undefined,
+              Rating: undefined,
+              Likes: undefined,
+              ...rest,
+            },
+          ],
+        ]
+      : []
+  );
+}
+
 /**
  * Refreshes watch state when the server pushes a change made elsewhere, once
  * nothing plays, and hands on what other devices send.
  */
 export function useServerEvents(playing: boolean): void {
-  const { client } = useSession();
+  const { client, user } = useSession();
   const refresh = useLatest(useRefreshWatchState());
+  const patch = useLatest(usePatchWatchState());
   const isPlaying = useLatest(playing);
   const held = React.useRef(false);
+  const changes = React.useRef(new Map<string, object>());
+  const apply = React.useCallback(() => {
+    patch.current(changes.current);
+    changes.current = new Map();
+    void refresh.current();
+  }, [patch, refresh]);
   React.useEffect(() => {
     const token = client.token;
     if (!token) return;
@@ -72,9 +107,11 @@ export function useServerEvents(playing: boolean): void {
               ws.send(JSON.stringify({ MessageType: 'KeepAlive' }));
           }, seconds * 500);
         } else if (message.MessageType === 'UserDataChanged') {
+          for (const [id, data] of userDataIn(message.Data, user.Id!))
+            changes.current.set(id, data);
           if (isPlaying.current) return void (held.current = true);
           clearTimeout(settle);
-          settle = setTimeout(() => void refresh.current(), SETTLE_MS);
+          settle = setTimeout(apply, SETTLE_MS);
         } else {
           const command = commandOf(message.MessageType, message.Data);
           if (command && !ignored(command)) sendRemote(command);
@@ -95,11 +132,11 @@ export function useServerEvents(playing: boolean): void {
       clearInterval(keepAlive);
       socket?.close();
     };
-  }, [client, refresh, isPlaying]);
+  }, [client, user.Id, apply, isPlaying]);
 
   React.useEffect(() => {
     if (playing || !held.current) return;
     held.current = false;
-    void refresh.current();
-  }, [playing, refresh]);
+    apply();
+  }, [playing, apply]);
 }
