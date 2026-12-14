@@ -48,12 +48,14 @@
         var root = document.documentElement;
         root.setAttribute('data-werk-theme', light ? 'light' : 'dark');
         if (light) root.style.backgroundColor = '#f2f0ea';
-        // Older TV web views get the lite skin: no blur, shadow or animation.
+        // TVs' web views, Android TV's included, get the lite skin: no blur,
+        // shadow or animation.
         var ua = navigator.userAgent || '';
         var chrome = /Chrom(e|ium)\/(\d+)/.exec(ua);
         if (
           /Web0S|webOS|Tizen|SMART-?TV|NetCast|HbbTV/i.test(ua) ||
-          (chrome && +chrome[2] < 90)
+          (chrome && +chrome[2] < 90) ||
+          (window.werkApp && window.werkApp.tv)
         )
           root.setAttribute('data-perf', 'lite');
       })();
@@ -320,7 +322,8 @@
           quiet =
             localStorage.getItem('werk-sound') === 'off' ||
             matchMedia('(prefers-reduced-motion: reduce)').matches ||
-            root.getAttribute('data-perf') === 'lite';
+            (root.getAttribute('data-perf') === 'lite' &&
+              !(window.werkApp && window.werkApp.tv));
         } catch (e) {}
         if (quiet || typeof Audio === 'undefined') return go();
         chime = new Audio('./werk-chime.mp3');

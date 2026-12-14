@@ -17,8 +17,11 @@ export type PageView = (match: {
   search: Record<string, string | undefined>;
 }) => React.ReactElement;
 
-/** Pages kept behind the open one, besides the last Home. */
-const KEPT = 4;
+/**
+ * Pages kept behind the open one, besides the last Home; one on a TV's weaker
+ * engine, where each costs memory and style work.
+ */
+const KEPT = document.documentElement.dataset.perf === 'lite' ? 1 : 4;
 
 const PAGE_FADE = {
   initial: { opacity: 0, top: 6 },

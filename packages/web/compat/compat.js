@@ -198,18 +198,21 @@
     function add(el, side, px) {
       el.__werkGap = el.__werkGap || {};
       if (el.__werkGap[side] === undefined) el.__werkGap[side] = el.style[side];
-      var base = parseFloat(getComputedStyle(el)[side]) || 0;
-      el.style[side] = base + px + 'px';
+      el.style[side] = px + 'px';
     }
 
-    function gap(el, style) {
+    // Each pass writes, then reads, then writes, for the engine to work the
+    // styles out once instead of after every change.
+    function clearGap(el) {
       var kids = el.children;
-      var i;
-      for (i = 0; i < kids.length; i++) unset(kids[i]);
+      for (var i = 0; i < kids.length; i++) unset(kids[i]);
       if (el.__werkWrap) {
         el.style.marginBottom = el.style.marginRight = '';
         el.__werkWrap = false;
       }
+    }
+
+    function gap(el, style, writes) {
       if (style.display !== 'flex' && style.display !== 'inline-flex') return;
       var x = parseFloat(style.columnGap) || 0;
       var y = parseFloat(style.rowGap) || 0;
@@ -217,8 +220,9 @@
       var column = style.flexDirection.indexOf('column') === 0;
       var reverse = style.flexDirection.indexOf('reverse') > 0;
       var wrap = style.flexWrap !== 'nowrap';
+      var kids = el.children;
       var flow = [];
-      for (i = 0; i < kids.length; i++) {
+      for (var i = 0; i < kids.length; i++) {
         var s = getComputedStyle(kids[i]);
         if (
           s.display !== 'none' &&
@@ -227,14 +231,22 @@
         )
           flow.push(kids[i]);
       }
+      function plan(kid, side, px) {
+        var base = parseFloat(getComputedStyle(kid)[side]) || 0;
+        writes.push(function () {
+          add(kid, side, base + px);
+        });
+      }
       if (wrap && !column) {
         flow.forEach(function (k) {
-          if (x) add(k, 'marginRight', x);
-          if (y) add(k, 'marginBottom', y);
+          if (x) plan(k, 'marginRight', x);
+          if (y) plan(k, 'marginBottom', y);
         });
-        if (x) el.style.marginRight = -x + 'px';
-        if (y) el.style.marginBottom = -y + 'px';
-        el.__werkWrap = true;
+        writes.push(function () {
+          if (x) el.style.marginRight = -x + 'px';
+          if (y) el.style.marginBottom = -y + 'px';
+          el.__werkWrap = true;
+        });
         return;
       }
       var side = column
@@ -245,25 +257,27 @@
           ? 'marginRight'
           : 'marginLeft';
       var size = column ? y : x;
-      if (size) for (i = 1; i < flow.length; i++) add(flow[i], side, size);
+      if (size) for (i = 1; i < flow.length; i++) plan(flow[i], side, size);
     }
 
-    function ratio(el, style) {
+    function ratio(el, style, writes) {
       var r = parseFloat(style.getPropertyValue('--werk-ar'));
       if (!r) {
-        if (el.__werkRatio) {
-          el.style.height = '';
-          el.__werkRatio = false;
-        }
+        if (el.__werkRatio)
+          writes.push(function () {
+            el.style.height = '';
+            el.__werkRatio = false;
+          });
         return;
       }
       var w = el.offsetWidth;
       if (!w) return;
       var h = Math.round(w / r) + 'px';
-      if (el.style.height !== h) {
-        el.style.height = h;
-        el.__werkRatio = true;
-      }
+      if (el.style.height !== h)
+        writes.push(function () {
+          el.style.height = h;
+          el.__werkRatio = true;
+        });
     }
 
     function has() {
@@ -312,18 +326,26 @@
 
     var dirty = new Set();
     var queued = false;
-    function one(el) {
-      if (el.nodeType !== 1 || !el.isConnected) return;
-      var style = getComputedStyle(el);
-      if (needGap) gap(el, style);
-      if (needRatio) ratio(el, style);
-    }
     function flush() {
       queued = false;
       if (needHas) has();
-      var list = Array.from(dirty);
+      var list = Array.from(dirty).filter(function (el) {
+        return el.nodeType === 1 && el.isConnected;
+      });
       dirty.clear();
-      list.forEach(one);
+      if (needGap) list.forEach(clearGap);
+      // Heights after margins, which can change how wide a box ends up.
+      if (needGap) pass(list, gap);
+      if (needRatio) pass(list, ratio);
+    }
+    function pass(list, plan) {
+      var writes = [];
+      list.forEach(function (el) {
+        plan(el, getComputedStyle(el), writes);
+      });
+      writes.forEach(function (write) {
+        write();
+      });
     }
     function queue(el, deep) {
       if (!el || el.nodeType !== 1) return;

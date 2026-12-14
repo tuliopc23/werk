@@ -72,7 +72,11 @@ export default function JellyfinWebApp() {
   return (
     <DirectionProvider dir={rtl ? 'rtl' : 'ltr'}>
       <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
-        <MotionConfig reducedMotion="user">
+        <MotionConfig
+          reducedMotion={
+            document.documentElement.dataset.perf === 'lite' ? 'always' : 'user'
+          }
+        >
           <Toaster
             // It reads its props once.
             key={rtl ? 'rtl' : 'ltr'}
