@@ -183,6 +183,7 @@ export function useChannelPages(
   const recent = group === RECENT ? recentChannels(user.Id!) : null;
   return useInfiniteQuery({
     queryKey: [...useKey(), 'live-channels', group, pageSize, recent?.join()],
+    meta: { cache: 'home' },
     initialPageParam: 0,
     queryFn: async ({ pageParam, signal }) => {
       if (recent) {

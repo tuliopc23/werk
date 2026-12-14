@@ -79,11 +79,14 @@ function useSports<T>(
     stale?: number;
     poll?: (data: T | undefined) => number | false;
     enabled?: boolean;
+    /** Kept between launches, so it shows at once. */
+    saved?: boolean;
   } = {}
 ) {
   const { client } = useSession();
   return useQuery({
     queryKey: ['sports', client.base, ...key],
+    meta: opts.saved ? { cache: 'home' } : undefined,
     queryFn: async () => ask(await sourceFor(client)),
     staleTime: opts.stale ?? 60_000,
     refetchInterval: (query) =>
@@ -106,6 +109,7 @@ export function useHub(date: string, leagues: readonly string[]) {
     (s) => s.hub([...leagues], date, tz),
     {
       stale: 30_000,
+      saved: true,
       poll: (hub) => (hub?.live ? POLL_MS : false),
     }
   );

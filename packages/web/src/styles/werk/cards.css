@@ -1,14 +1,17 @@
 /* Werk cards: large, rounded, quiet until touched. */
 
-/* Larger cards in every row and grid. */
-html [data-ui='media-row-item']:has([data-ui='poster-card']) {
+/* Larger cards in every row and grid. By the row's shape rather than the card
+   inside, which a long row leaves out past its view and a skeleton lacks. */
+html [data-cards='poster'] [data-ui='media-row-item'],
+html [data-cards='square'] [data-ui='media-row-item'] {
   flex-basis: clamp(10rem, 13vw, 15.5rem);
 }
-html [data-ui='media-row-item']:has([data-ui='wide-card']) {
+html [data-cards='wide'] [data-ui='media-row-item'] {
   flex-basis: clamp(min(18rem, 82vw), 24vw, 29rem);
 }
 @media (min-width: 1536px) {
-  html [data-ui='media-row-item']:has([data-ui='poster-card']) {
+  html [data-cards='poster'] [data-ui='media-row-item'],
+  html [data-cards='square'] [data-ui='media-row-item'] {
     flex-basis: clamp(12.5rem, 12vw, 17rem);
   }
 }

@@ -619,3 +619,9 @@ html [data-ui='bouts'] span {
 html [data-ui='bouts'] span[data-winner] {
   font-weight: 700;
 }
+
+/* Holds the home row's height until the day's fixtures are in. */
+html [data-ui='fixture-card'][data-loading] {
+  height: 9.25rem;
+  opacity: 0.5;
+}

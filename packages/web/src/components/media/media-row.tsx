@@ -495,6 +495,8 @@ export function MediaRow({
       data-ui="media-row"
       data-row={id}
       data-shape={shape}
+      // Set where the cards take the shape's width, for a skin to size them by.
+      data-cards={itemClass ? undefined : shape}
       data-nav-group
       data-nav-box
       data-nav-resume
