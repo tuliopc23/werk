@@ -26,6 +26,8 @@ import {
 import { addDays, noon, today } from '@/features/sports/days';
 import { LeaguePicker } from '@/features/sports/league-picker';
 import { useLeaguePins, useTeamPins } from '@/features/sports/pins';
+import { followsMatch, leadMatch } from '@/features/sports/lead';
+import { LeadMatch } from '@/features/sports/watch';
 
 export function SportsPage({ date }: { date?: string }) {
   const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today();
@@ -38,15 +40,14 @@ export function SportsPage({ date }: { date?: string }) {
   const hub = useHub(day, leagues.list);
   const liveCount = hub.data?.live ?? 0;
   const all = hub.data?.groups.flatMap((g) => g.fixtures) ?? [];
-  const followed = (side: string | undefined, key: string) =>
-    !!side && teams.has(`${key}/${side}`);
+  const follows = followsMatch(teams.has);
+  const lead = leadMatch(all, follows);
   const weight = (f: (typeof all)[number]) =>
     (isLive(f) ? 4 : 0) +
-    (followed(f.home?.id, f.competition) || followed(f.away?.id, f.competition)
-      ? 2
-      : 0) +
+    (follows(f) ? 2 : 0) +
     (f.status === 'scheduled' ? 1 : 0);
   const featured = [...all]
+    .filter((f) => f !== lead)
     .sort((a, b) => weight(b) - weight(a) || a.start.localeCompare(b.start))
     .slice(0, 6);
   const groups = (hub.data?.groups ?? [])
@@ -146,6 +147,8 @@ export function SportsPage({ date }: { date?: string }) {
         </Empty>
       )}
       {hub.isLoading && <Skeleton className="h-64 w-full rounded-3xl" />}
+
+      {lead && !liveOnly && <LeadMatch fixture={lead} />}
 
       {!!featured.length && !liveOnly && (
         <Strip title={t`Featured`}>

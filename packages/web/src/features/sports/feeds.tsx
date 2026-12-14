@@ -8,17 +8,11 @@ import type {
   StreamSource,
 } from '@aiostreams/core/src/sports/types';
 import { useSession } from '@/lib/jellyfin/session';
-import { setFeedGroups } from '@/features/live-tv/failover';
-import {
-  noteChannelPlayed,
-  rememberChannel,
-  setLineup,
-} from '@/features/live-tv/live-tv';
-import { useVersionPicker } from '@/features/versions/version-picker';
 import { PillTabs } from '@/components/pill-tabs';
 import { posterUrl } from '@/lib/artwork/urls';
 import type { useFeeds } from '@/lib/sports/data';
 import { Empty } from './parts';
+import { useMatchPlayer } from './watch';
 
 const reason = (source: StreamSource) =>
   source === 'guide'
@@ -37,8 +31,8 @@ export function Feeds({
   fixture: Fixture;
   feeds: ReturnType<typeof useFeeds>;
 }) {
-  const { client, user } = useSession();
-  const picker = useVersionPicker();
+  const { client } = useSession();
+  const playMatch = useMatchPlayer();
   const [language, setLanguage] = React.useState('');
   if (!feeds.hasLiveTv)
     return (
@@ -80,15 +74,7 @@ export function Feeds({
   ];
   const shown = language ? all.filter((s) => s.language === language) : all;
 
-  const play = (stream: MatchedStream) => {
-    const channels = shown.map((s) => feeds.data!.channels.get(s.channelId)!);
-    // A feed that fails hands on to the next, best first.
-    setFeedGroups('match', [channels.map((c) => c.Id!)]);
-    setLineup(channels);
-    rememberChannel(stream.channelId);
-    noteChannelPlayed(user.Id!, stream.channelId);
-    picker.play(feeds.data!.channels.get(stream.channelId)!);
-  };
+  const play = (stream: MatchedStream) => playMatch(feeds.data!, shown, stream);
 
   return (
     <div className="space-y-4">

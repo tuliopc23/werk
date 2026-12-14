@@ -344,7 +344,8 @@ html [data-ui='match-hero'] {
 html [data-ui='match-hero'] > * {
   position: relative;
 }
-html:not([data-perf='lite']) [data-ui='match-hero']::before {
+html:not([data-perf='lite']) [data-ui='match-hero']::before,
+html:not([data-perf='lite']) [data-ui='lead-match']::before {
   content: '';
   position: absolute;
   top: 0;
@@ -361,7 +362,9 @@ html:not([data-perf='lite']) [data-ui='match-hero']::before {
   );
 }
 html[data-werk-theme='light']:not([data-perf='lite'])
-  [data-ui='match-hero']::before {
+  [data-ui='match-hero']::before,
+html[data-werk-theme='light']:not([data-perf='lite'])
+  [data-ui='lead-match']::before {
   opacity: 0.08;
 }
 html [data-ui='match-board'] {
@@ -624,4 +627,79 @@ html [data-ui='bouts'] span[data-winner] {
 html [data-ui='fixture-card'][data-loading] {
   height: 9.25rem;
   opacity: 0.5;
+}
+
+/* The day's lead match: your team's, or the main one on now. */
+html [data-ui='lead-match'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid var(--werk-hairline);
+  background-color: var(--werk-surface);
+  position: relative;
+  overflow: hidden;
+}
+html [data-ui='lead-match'] > * {
+  position: relative;
+}
+html [data-ui='lead-match-top'] {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: var(--werk-ink-3);
+}
+html [data-ui='lead-match-board'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  border-radius: 1rem;
+  padding: 0.25rem 0;
+}
+html [data-ui='lead-match-board'] > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+html [data-ui='lead-match-board'] b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+html [data-ui='lead-match-board'] strong {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 2.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+html [data-ui='watch-match'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+html [data-ui='watch-match-note'] {
+  text-align: center;
+  font-size: 0.9rem;
+}
+html[data-tv] [data-ui='lead-match-board'] strong {
+  font-size: 3.25rem;
+}
+html[data-tv] [data-ui='lead-match-board'] b,
+html[data-tv] [data-ui='watch-match'] {
+  font-size: 1.15rem;
 }

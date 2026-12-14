@@ -34,6 +34,8 @@ import {
   useScores,
 } from '@/features/sports/parts';
 import { Feeds } from '@/features/sports/feeds';
+import { WatchMatch } from '@/features/sports/watch';
+import { watchSoon } from '@/features/sports/lead';
 import { Lineup } from '@/features/sports/pitch';
 import { barColors } from '@/features/sports/colors';
 
@@ -70,11 +72,28 @@ export function MatchPage({
       )}
       {detail && (
         <div data-ui="match">
-          <Hero league={league} detail={detail} />
-          <Context detail={detail} tab={tab} />
+          <Match league={league} detail={detail} tab={tab} />
         </div>
       )}
     </PageBody>
+  );
+}
+
+function Match({
+  league,
+  detail,
+  tab,
+}: {
+  league: string;
+  detail: MatchDetail;
+  tab?: string;
+}) {
+  const feeds = useFeeds(detail.fixture);
+  return (
+    <>
+      <Hero league={league} detail={detail} feeds={feeds} />
+      <Context detail={detail} tab={tab} feeds={feeds} />
+    </>
   );
 }
 
@@ -131,7 +150,15 @@ function Club({ league, team }: { league: string; team: Team }) {
   );
 }
 
-function Hero({ league, detail }: { league: string; detail: MatchDetail }) {
+function Hero({
+  league,
+  detail,
+  feeds,
+}: {
+  league: string;
+  detail: MatchDetail;
+  feeds: ReturnType<typeof useFeeds>;
+}) {
   const f = detail.fixture;
   const { hidden, reveal } = useScores(f.id);
   const played = f.homeScore !== undefined;
@@ -182,6 +209,7 @@ function Hero({ league, detail }: { league: string; detail: MatchDetail }) {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {watchSoon(f) && <WatchMatch feeds={feeds} />}
       {!hidden && !!f.goals.length && (
         <div data-ui="scorers">
           {(['home', 'away'] as const).map((side) => (
@@ -219,11 +247,18 @@ const eventMark = (kind: MatchEvent['kind']) =>
             ? 'VAR'
             : '';
 
-function Context({ detail, tab }: { detail: MatchDetail; tab?: string }) {
+function Context({
+  detail,
+  tab,
+  feeds,
+}: {
+  detail: MatchDetail;
+  tab?: string;
+  feeds: ReturnType<typeof useFeeds>;
+}) {
   const f = detail.fixture;
   const [, setTab] = useSearchParam('tab');
   const hideScores = useScores(f.id).hidden;
-  const feeds = useFeeds(f);
   const events = detail.events.filter(
     (e) => !['kickoff', 'halftime', 'fulltime'].includes(e.kind)
   );
