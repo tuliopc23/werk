@@ -4,6 +4,7 @@ import { useFeature } from './server-info';
 import type { BaseItemDto, BaseItemDtoQueryResult } from './types';
 import { patchUserData, type UserDataChanges } from './patch-user-data';
 import { useKey } from './queries';
+import { putBack, resumeState, takeOut, type Taken } from './resume-list';
 
 /** For an edit of many titles at once: everything is fetched again. */
 export function useRefreshAll() {
@@ -132,22 +133,64 @@ export function useSetPlayed() {
   });
 }
 
+/**
+ * Takes a title off Continue watching, out of the cached list at once, and
+ * gives back what an undo needs to put it where it stood.
+ */
 export function useClearResume() {
   const { client, user } = useSession();
+  const queryClient = useQueryClient();
+  const key = useKey();
   const edited = useEdited();
   return useMutation({
-    mutationFn: (itemId: string) =>
+    mutationFn: (item: BaseItemDto) =>
       client.post(
-        `/UserItems/${itemId}/UserData`,
+        `/UserItems/${item.Id}/UserData`,
         { PlaybackPositionTicks: 0 },
         { userId: user.Id }
       ),
-    onMutate: (itemId) =>
-      edited.patch(itemId, {
+    onMutate: async (item): Promise<Taken | null> => {
+      const resumeKey = [...key, 'resume'];
+      await queryClient.cancelQueries({ queryKey: resumeKey });
+      let taken: Taken | null = null;
+      queryClient.setQueryData<BaseItemDtoQueryResult>(resumeKey, (list) => {
+        const out = takeOut(list, item.Id!);
+        taken = out.taken;
+        return out.list;
+      });
+      edited.patch(item.Id!, {
         PlaybackPositionTicks: 0,
         PlayedPercentage: undefined,
-      }),
-    onSettled: (_data, error, itemId) => edited.settled(itemId, !!error),
+      });
+      return taken;
+    },
+    onSettled: (_data, error, item) => edited.settled(item.Id!, !!error),
+  });
+}
+
+/** Puts a title back on Continue watching, at the point it was taken off. */
+export function useRestoreResume() {
+  const { client, user } = useSession();
+  const queryClient = useQueryClient();
+  const key = useKey();
+  const edited = useEdited();
+  return useMutation({
+    mutationFn: (v: { item: BaseItemDto; taken: Taken | null }) =>
+      client.post(
+        `/UserItems/${v.item.Id}/UserData`,
+        { PlaybackPositionTicks: resumeState(v.item).PlaybackPositionTicks },
+        { userId: user.Id }
+      ),
+    onMutate: async ({ item, taken }) => {
+      const resumeKey = [...key, 'resume'];
+      await queryClient.cancelQueries({ queryKey: resumeKey });
+      if (taken)
+        queryClient.setQueryData<BaseItemDtoQueryResult>(resumeKey, (list) =>
+          putBack(list, taken)
+        );
+      edited.patch(item.Id!, resumeState(item));
+    },
+    onSettled: (_data, error, v) => edited.settled(v.item.Id!, !!error),
   });
 }
 

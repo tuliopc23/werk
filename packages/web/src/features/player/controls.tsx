@@ -776,6 +776,13 @@ export function PlayerControls({
             onParty={onParty}
             quality={quality}
             notice={showNotice}
+            sleepEndLabel={
+              channel
+                ? undefined
+                : item.Type === 'Episode'
+                  ? t`End of this episode`
+                  : t`End of this title`
+            }
           />
         </div>
       </div>

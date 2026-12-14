@@ -150,6 +150,8 @@ import { useLatest } from '@/hooks/use-latest';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { usePlaylistEdits, usePlaylistName } from '@/lib/playlists';
 import { useSpoilers } from '@/lib/spoilers';
+import { stopsAtEnd } from '@/lib/playback/sleep-timer';
+import { useSleepTimer } from '@/features/player/sleep';
 
 interface PlayerProps {
   mini: boolean;
@@ -436,7 +438,8 @@ function useEnded(item: BaseItemDto, mini: boolean, close?: () => void) {
   const onEnded = React.useCallback(() => ended.current(), []);
   const connect = (next: ReturnType<typeof useUpNextPrompt>) => {
     ended.current = () => {
-      if (!next.autoplay || !next.next) return stop();
+      // The sleep timer, set to stop at the end, is used up here.
+      if (stopsAtEnd() || !next.autoplay || !next.next) return stop();
       void next.playOn().then((ok) => {
         if (!ok) stop();
       });
@@ -1215,6 +1218,7 @@ export function PlayerSurface({
     : 100;
   const pip = useAppPip();
   const hideLength = useSpoilers().hidesLength(item);
+  useSleepTimer(player);
   useFullWindowFor(needsPage);
   const [place, setPlace] = React.useState<MiniVideoPlace | null>(null);
   React.useEffect(() => {

@@ -29,7 +29,6 @@ import {
 } from '@aiostreams/ui/context-menu';
 import {
   offersFavourite,
-  useClearResume,
   useSetDropped,
   useSetFavorite,
   useSetPlayed,
@@ -38,6 +37,7 @@ import {
 import { useRemoteDevices } from '@/lib/jellyfin/history';
 import { useFeature } from '@/lib/jellyfin/server-info';
 import { openRemote } from '@/features/remote/remote-sheet';
+import { useRemoveFromResume } from './remove-resume';
 import { openRandom } from './random-pick';
 import { toast } from 'sonner';
 import { itemTitle, ticksToMs } from '@/lib/format';
@@ -272,7 +272,7 @@ export function ItemMenu({
 function ItemMenuContent({ item, onPage, onDetails, offerDrop }: MenuTarget) {
   const setPlayed = useSetPlayed();
   const setPlayedUpTo = useSetPlayedUpTo();
-  const clearResume = useClearResume();
+  const removeFromResume = useRemoveFromResume();
   const setFavorite = useSetFavorite();
   const setDropped = useSetDropped();
   const canDrop = useFeature('dropped');
@@ -362,7 +362,7 @@ function ItemMenuContent({ item, onPage, onDetails, offerDrop }: MenuTarget) {
           {resumeMs > 0 && (
             <ContextMenuItem
               data-name="remove-resume"
-              onSelect={() => clearResume.mutate(item.Id!)}
+              onSelect={() => removeFromResume(item)}
             >
               <BiReset /> <Trans>Remove from continue watching</Trans>
             </ContextMenuItem>

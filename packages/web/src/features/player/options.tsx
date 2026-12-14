@@ -21,6 +21,7 @@ import {
   LuMaximize,
   LuMinimize,
   LuMinus,
+  LuMoon,
   LuPictureInPicture,
   LuPlus,
   LuRatio,
@@ -74,6 +75,15 @@ import { useParty } from '@/lib/party/party';
 import { RATES, rateLabel } from './keys';
 import { useLatest } from '@/hooks/use-latest';
 import { qualityOptions } from '@/lib/playback/quality';
+import { useLive } from '@/lib/live-value';
+import { duration } from '@/lib/format';
+import {
+  SLEEP_MINUTES,
+  SLEEP_OFF,
+  sleepIn,
+  sleepLeftMs,
+  sleepTimer,
+} from '@/lib/playback/sleep-timer';
 
 /** Opens in the menu's place from a row under its list. */
 interface MenuPage {
@@ -561,6 +571,78 @@ export interface Quality {
   select(bitrate: number): void;
 }
 
+/** Redraws a running timer's time left while its button shows. */
+const SLEEP_TICK_MS = 15_000;
+
+function SleepMenu({
+  endLabel,
+  menu,
+}: {
+  /** What stopping at the end means here; none for a live channel. */
+  endLabel?: string;
+  menu: { open: boolean; onOpenChange(open: boolean): void };
+}) {
+  const timer = useLive(sleepTimer);
+  const [, tick] = React.useReducer((n: number) => n + 1, 0);
+  React.useEffect(() => {
+    if (timer.kind !== 'at') return;
+    const id = window.setInterval(tick, SLEEP_TICK_MS);
+    return () => window.clearInterval(id);
+  }, [timer]);
+  const leftMs = sleepLeftMs(timer);
+  // Under a minute reads as a minute, never as nothing.
+  const left = leftMs === null ? '' : duration(Math.max(leftMs, 60_000));
+  const label =
+    timer.kind === 'at'
+      ? t`Sleep timer, ${left} left`
+      : timer.kind === 'end' && endLabel
+        ? t`Sleep timer, stops at the end`
+        : t`Sleep timer`;
+  const options = [
+    { id: '', label: t`Off` },
+    ...SLEEP_MINUTES.map((minutes) => ({
+      id: String(minutes),
+      label: duration(minutes * 60_000),
+      detail:
+        timer.kind === 'at' && timer.minutes === minutes
+          ? t`${left} left`
+          : undefined,
+    })),
+    ...(endLabel ? [{ id: 'end', label: endLabel }] : []),
+  ];
+  const value =
+    timer.kind === 'at'
+      ? String(timer.minutes)
+      : timer.kind === 'end' && endLabel
+        ? 'end'
+        : '';
+  return (
+    <Menu
+      name="sleep"
+      label={label}
+      icon={
+        <span className="relative">
+          <LuMoon />
+          {timer.kind !== 'off' && (
+            <span
+              data-ui="sleep-running"
+              className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-brand-400"
+            />
+          )}
+        </span>
+      }
+      options={options}
+      value={value}
+      onSelect={(id) =>
+        sleepTimer.set(
+          !id ? SLEEP_OFF : id === 'end' ? { kind: 'end' } : sleepIn(Number(id))
+        )
+      }
+      {...menu}
+    />
+  );
+}
+
 export function OptionButtons({
   player,
   onMenu,
@@ -575,6 +657,7 @@ export function OptionButtons({
   onParty,
   quality,
   notice,
+  sleepEndLabel,
 }: {
   player: PlayerController;
   onMenu(open: boolean): void;
@@ -589,6 +672,8 @@ export function OptionButtons({
   onSyncToLine(): void;
   quality?: Quality;
   notice(text: string): void;
+  /** What the sleep timer's stop at the end means here; none for a live channel. */
+  sleepEndLabel?: string;
 }) {
   const { state } = player;
   const { prefs } = usePlaybackPrefs();
@@ -762,6 +847,7 @@ export function OptionButtons({
           {...menuState('quality')}
         />
       )}
+      <SleepMenu endLabel={sleepEndLabel} menu={menuState('sleep')} />
       {player.fit && <FitButton notice={notice} />}
       {onParty && (
         <ControlButton

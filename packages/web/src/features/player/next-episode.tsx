@@ -46,6 +46,8 @@ import type {
 import { CachedImage } from '@/components/cached-image';
 import { PlayerAction } from './buttons';
 import { usePlayhead } from '@/lib/playback/playhead';
+import { useLive } from '@/lib/live-value';
+import { sleepTimer } from '@/lib/playback/sleep-timer';
 
 /** How long a stream opened ahead stays open once nothing asks for it. */
 const WARM_HOLD_MS = 15_000;
@@ -197,7 +199,9 @@ export function useUpNextPrompt({
   const [fallbackFirst] = useSetting(settings.next.fallbackFirst);
   const [stillWatching] = useSetting(settings.next.stillWatching);
   const { prefs } = usePlaybackPrefs();
-  const autoplay = prefs.EnableNextEpisodeAutoPlay !== false;
+  // A sleep timer set to stop at the end holds the next title back.
+  const sleepsAtEnd = useLive(sleepTimer).kind === 'end';
+  const autoplay = prefs.EnableNextEpisodeAutoPlay !== false && !sleepsAtEnd;
   const { durationMs, paused } = player.state;
 
   const outro = segments?.find((s) => String(s.Type) === 'Outro');
