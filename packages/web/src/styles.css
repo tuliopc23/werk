@@ -143,7 +143,8 @@
   }
 }
 
-[data-ui='item-quick-action']:not([data-shown], [data-name='more']) {
+[data-ui='item-quick-action']:not([data-shown], [data-name='more']),
+[data-ui='item-more-action'][data-shown] {
   display: none;
 }
 [data-ui='mobile-nav-item']:not([data-shown], [data-name='account']),

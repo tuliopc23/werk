@@ -42,7 +42,7 @@ import {
 
 export const QuickShown = React.createContext<string[] | null>(null);
 
-/** What the phone row fills its three places from, in this order. */
+/** What the header's row fills its three labelled places from, in this order; the rest go under More. */
 const QUICK = [
   'trailer',
   'watched',
@@ -81,9 +81,10 @@ function useOffered(item: BaseItemDto, target?: BaseItemDto) {
 export function useQuickActions(
   item: BaseItemDto,
   target?: BaseItemDto
-): string[] {
+): { shown: string[]; total: number } {
   const offered = useOffered(item, target);
-  return QUICK.filter((name) => offered[name]).slice(0, 3);
+  const all = QUICK.filter((name) => offered[name]);
+  return { shown: all.slice(0, 3), total: all.length };
 }
 
 export function Captioned({

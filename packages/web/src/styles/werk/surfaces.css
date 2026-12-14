@@ -884,8 +884,7 @@ html
   :is(
     [data-ui='unwatched-count'],
     [data-ui='watched-badge'],
-    [data-ui='wide-card-badge'],
-    [data-ui='season-indicator']
+    [data-ui='wide-card-badge']
   ) {
   font-family: var(--werk-font-label);
   font-weight: 600;

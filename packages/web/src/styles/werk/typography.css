@@ -11,8 +11,7 @@ html [data-ui='item-title'] {
   text-wrap: balance;
 }
 html [data-ui='hero-overview'],
-html [data-ui='overview-text'],
-html [data-ui='item-tagline'] {
+html [data-ui='overview-text'] {
   font-size: clamp(1rem, 1.25vw, 1.25rem);
   line-height: 1.5;
   max-width: 46ch;

@@ -1,17 +1,14 @@
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { BiCalendarAlt, BiDotsHorizontalRounded } from 'react-icons/bi';
+import { BiDotsHorizontalRounded } from 'react-icons/bi';
 import { IoPlay } from 'react-icons/io5';
 import { LuRotateCcw } from 'react-icons/lu';
-import { Badge } from '@aiostreams/ui/badge';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { Tooltip } from '@aiostreams/ui/tooltip';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
-import { currentHost } from '@/lib/hosts';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   useEpisodes,
@@ -20,12 +17,7 @@ import {
   useSeasons,
 } from '@/lib/jellyfin/queries';
 import { offersFavourite } from '@/lib/jellyfin/watch-state';
-import {
-  cardShape,
-  landscapeUrls,
-  logoUrl,
-  posterUrl,
-} from '@/lib/artwork/urls';
+import { landscapeUrls, logoUrl, posterUrl } from '@/lib/artwork/urls';
 import {
   clock,
   dayLabel,
@@ -65,12 +57,13 @@ import {
 
 export function HeaderSkeleton() {
   return (
-    <div className="flex items-end gap-8">
-      <Skeleton className="hidden aspect-[2/3] h-auto w-56 rounded-xl md:block" />
-      <div className="flex-1 space-y-4">
-        <Skeleton className="h-12 w-2/3" />
-        <Skeleton className="h-5 w-1/3" />
-        <Skeleton className="h-20 w-full max-w-2xl" />
+    <div className="max-w-3xl space-y-4 max-sm:flex max-sm:flex-col max-sm:items-center">
+      <Skeleton className="h-12 w-2/3" />
+      <Skeleton className="h-5 w-1/2" />
+      <Skeleton className="h-12 w-full" />
+      <div className="flex w-full items-center gap-4 pt-1">
+        <Skeleton className="h-14 w-full rounded-full sm:w-52" />
+        <Skeleton className="hidden h-14 w-60 rounded-2xl sm:block" />
       </div>
     </div>
   );
@@ -84,6 +77,7 @@ function Dot() {
   );
 }
 
+/** Everything about the title on one line: years, rating, length, scores, genres, next airing. */
 const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
   const { hidesLength } = useSpoilers();
   const parts: [string, React.ReactNode][] = [];
@@ -112,21 +106,27 @@ const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
     parts.push(['runtime', duration(runtime)]);
   }
   if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
-  if (item.Type === 'Series' && item.Status) {
-    parts.push(['status', item.Status]);
-  }
-  if (!parts.length) return null;
+  const genres = item.Genres?.slice(0, 2).join(', ');
+  if (genres) parts.push(['genres', genres]);
+  const airing = item.Type === 'Series' && item.Status === 'Continuing';
+  if (!parts.length && !airing) return null;
   return (
     <div
       data-ui="item-meta"
-      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-gray-200 max-sm:justify-center"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-gray-200 max-sm:justify-center sm:flex-nowrap"
     >
       {parts.map(([name, part], i) => (
         <React.Fragment key={name}>
           {i > 0 && <Dot />}
-          <span data-name={name}>{part}</span>
+          <span
+            data-name={name}
+            className={name === 'genres' ? 'min-w-0 truncate' : 'flex-none'}
+          >
+            {part}
+          </span>
         </React.Fragment>
       ))}
+      {airing && <NextAiring series={item} separated={parts.length > 0} />}
     </div>
   );
 });
@@ -160,9 +160,11 @@ export function Header({
   const nextUpPending = item.Type === 'Series' && nextUp.isPending;
   const logo = logoUrl(client, item, { maxWidth: 416 });
   const [logoFailed, setLogoFailed] = React.useState(false);
-  const poster = posterUrl(client, item, { maxWidth: 320 });
-  const collection = item.Type === 'BoxSet';
-  const badge = collection && !hero && !(logo && !logoFailed) ? poster : null;
+  // A collection without art across the top shows its poster beside its name.
+  const badge =
+    item.Type === 'BoxSet' && !hero && !(logo && !logoFailed)
+      ? posterUrl(client, item, { maxWidth: 160 })
+      : null;
   const name =
     logo && !logoFailed ? (
       <CachedImage
@@ -202,45 +204,44 @@ export function Header({
   // A replay with spoilers hidden says neither where you stopped nor what's left.
   const hideLength = hidesLength(target);
   const resumeAt = hideLength ? '' : clock(resumeMs);
-  const leftMs = hideLength
-    ? 0
-    : timeLeftMs(resumeMs, ticksToMs(target?.RunTimeTicks));
+  const runtimeMs = ticksToMs(target?.RunTimeTicks);
+  const leftMs = hideLength ? 0 : timeLeftMs(resumeMs, runtimeMs);
   const left = duration(leftMs);
-  const playLabel = resumeMs
+  const playMain = resumeMs
     ? code
-      ? left
-        ? t({
-            comment: 'Resume an episode, as in Resume S02E04, 18m left',
-            message: `Resume ${code}, ${left} left`,
-          })
-        : t`Resume ${code}`
-      : left
-        ? t({
-            comment: 'Resume a film, as in Resume, 1h 2m left',
-            message: `Resume, ${left} left`,
-          })
-        : resumeAt
-          ? t`Resume from ${resumeAt}`
-          : t`Resume`
+      ? t`Resume ${code}`
+      : t`Resume`
     : code
       ? t`Play ${code}`
       : t`Play`;
+  const playSub = resumeMs
+    ? left
+      ? t`${left} left`
+      : resumeAt
+        ? t`From ${resumeAt}`
+        : ''
+    : '';
+  const playLabel = playSub ? `${playMain}, ${playSub}` : playMain;
+  const watchedPercent =
+    resumeMs && runtimeMs && !hideLength
+      ? Math.min(100, Math.max(2, (resumeMs / runtimeMs) * 100))
+      : 0;
   const playHint = usePlayHint(target, resumeMs);
   const holdPlay = useHold(
     target
       ? () => picker.play(target, { startMs: resumeMs, held: true })
       : undefined
   );
-  const quick =
-    useMediaQuery('(pointer: coarse) and (max-width: 639px)') &&
-    !currentHost().tv;
   // A collection may offer nothing besides its links, which then stay in line.
   const labelled =
-    quick &&
-    (item.Type !== 'BoxSet' ||
-      offersFavourite(item.Type, !!item.UserData?.IsFavorite) ||
-      !!trailersOf(item).length);
-  const shown = useQuickActions(item, target);
+    item.Type !== 'BoxSet' ||
+    offersFavourite(item.Type, !!item.UserData?.IsFavorite) ||
+    !!trailersOf(item).length;
+  const actions = useQuickActions(item, target);
+  const restart = !!resumeMs && !!target;
+  const hasMore =
+    actions.total > actions.shown.length || restart || !!links?.length;
+  const phone = useMediaQuery('(max-width: 639px)');
   const [more, setMore] = React.useState(false);
   const moreBox = React.useRef<HTMLDivElement>(null);
   useDialogStart(moreBox, more);
@@ -249,179 +250,106 @@ export function Header({
   );
 
   return (
-    <div
-      data-ui="item-header"
-      data-nav-top
-      className="flex flex-col gap-6 md:flex-row md:items-end md:gap-8"
-    >
-      {poster && !collection && (
-        <CachedImage
-          data-ui="item-poster"
-          src={poster}
-          alt=""
-          className={cn(
-            'hidden flex-none rounded-xl object-cover shadow-2xl ring-1 ring-white/10 md:block',
-            cardShape(item) === 'poster'
-              ? 'aspect-[2/3] w-48 lg:w-56'
-              : 'aspect-video w-80'
-          )}
-        />
-      )}
-      <div className="min-w-0 max-w-3xl flex-1 space-y-4">
-        <div data-ui="item-heading" className="space-y-4">
-          {badge ? (
-            <div
-              data-ui="item-name"
-              className="flex items-center gap-4 max-sm:justify-center"
-            >
-              <CachedImage
-                data-ui="item-badge"
-                src={badge}
-                alt=""
-                className={cn(
-                  'flex-none rounded-lg object-cover ring-1 ring-white/10',
-                  cardShape(item) === 'poster'
-                    ? 'aspect-[2/3] h-20'
-                    : 'aspect-video h-14 lg:h-16'
-                )}
-              />
-              {name}
-            </div>
-          ) : (
-            name
-          )}
-          {item.Taglines?.[0] && (
-            <p
-              data-ui="item-tagline"
-              className="text-base italic text-gray-300 max-sm:text-center"
-            >
-              {item.Taglines[0]}
-            </p>
-          )}
-          <MetaRow item={item} />
-          {item.Type === 'Series' && item.Status === 'Continuing' && (
-            <NextAiring series={item} />
-          )}
-          {!!item.Genres?.length && (
-            <div
-              data-ui="item-genres"
-              className="flex flex-wrap gap-1.5 max-sm:justify-center"
-            >
-              {item.Genres.map((genre) => (
-                <Badge
-                  key={genre}
-                  data-ui="item-genre"
-                  intent="white"
-                  size="md"
-                >
-                  {genre}
-                </Badge>
-              ))}
-            </div>
-          )}
-          <Overview
-            title={item.Name ?? ''}
-            line={[item.ProductionYear, item.Genres?.slice(0, 3).join(', ')]
-              .filter(Boolean)
-              .join(' · ')}
-            overview={item.Overview}
-            image={overviewImage}
-            clampClass="max-h-[4lh]"
-            className="text-sm leading-relaxed text-gray-300 sm:text-base"
-          />
-        </div>
-        <div
-          data-ui="item-actions"
-          className="flex flex-wrap items-center gap-2 max-sm:justify-center"
-        >
-          {(target || nextUpPending) && (
-            <div className="flex w-full items-center gap-2 sm:w-auto">
-              <Button
-                data-ui="item-action"
-                data-name="play"
-                data-nav-start
-                intent="white"
-                className={cn(
-                  'flex-1 rounded-full sm:flex-none',
-                  item.Type === 'Series' && 'sm:min-w-[9.5rem]',
-                  quick && 'h-12 text-base'
-                )}
-                leftIcon={<IoPlay className="text-xl" />}
-                onClick={() =>
-                  target
-                    ? picker.play(target, { startMs: resumeMs })
-                    : void fetchNextUp(item.Id!).then(
-                        (episode) =>
-                          episode &&
-                          picker.play(episode, {
-                            startMs: ticksToMs(
-                              episode.UserData?.PlaybackPositionTicks
-                            ),
-                          })
-                      )
-                }
-                {...holdPlay}
-                aria-describedby={playHint ? 'item-play-hint' : undefined}
-              >
-                {playLabel}
-              </Button>
-              {!!resumeMs && target && (
-                <Tooltip
-                  trigger={
-                    <IconButton
-                      data-ui="item-action"
-                      data-name="restart"
-                      intent="gray-subtle"
-                      size={quick ? 'lg' : 'md'}
-                      className="rounded-full text-2xl"
-                      icon={<LuRotateCcw />}
-                      aria-label={t`Play from the start`}
-                      onClick={() => picker.play(target, { startMs: 0 })}
-                      {...holdRestart}
-                    />
-                  }
-                >
-                  <Trans>Play from the start</Trans>
-                </Tooltip>
-              )}
-            </div>
-          )}
-          {!labelled && (
-            <SecondaryActions
-              item={item}
-              season={season}
-              target={target}
-              resumeMs={resumeMs}
-            />
-          )}
-          {!labelled && !!links?.length && (
-            <span
-              data-ui="item-actions-divider"
-              className="mx-1 hidden h-6 w-px bg-white/10 sm:block"
-              aria-hidden
-            />
-          )}
-          {!labelled && (
-            <div className="basis-full sm:basis-auto">
-              <ExternalLinks links={links} />
-            </div>
-          )}
-        </div>
-        {playHint && (
-          <p
-            id="item-play-hint"
-            data-ui="play-hint"
-            className="-mt-2 text-sm text-[--muted] max-sm:text-center"
+    <div data-ui="item-header" data-nav-top className="max-w-3xl space-y-5">
+      <div data-ui="item-heading" className="space-y-3">
+        {badge ? (
+          <div
+            data-ui="item-name"
+            className="flex items-center gap-4 max-sm:justify-center"
           >
-            {playHint}
-          </p>
+            <CachedImage
+              data-ui="item-badge"
+              src={badge}
+              alt=""
+              className="aspect-[2/3] h-20 flex-none rounded-lg object-cover ring-1 ring-white/10"
+            />
+            {name}
+          </div>
+        ) : (
+          name
         )}
-        {labelled && (
+        <MetaRow item={item} />
+        <Overview
+          title={item.Name ?? ''}
+          line={[item.ProductionYear, item.Genres?.slice(0, 3).join(', ')]
+            .filter(Boolean)
+            .join(' · ')}
+          overview={item.Overview}
+          image={overviewImage}
+          clampClass="max-h-[2lh]"
+          className="text-sm leading-relaxed text-gray-300 sm:text-base"
+        />
+      </div>
+      <div
+        data-ui="item-actions"
+        className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6"
+      >
+        {(target || nextUpPending) && (
+          <div className="flex w-full sm:w-auto">
+            <Button
+              data-ui="item-action"
+              data-name="play"
+              data-nav-start
+              data-resume={resumeMs ? true : undefined}
+              intent="white"
+              className={cn(
+                'relative h-14 flex-1 justify-start overflow-hidden rounded-full px-7 text-lg font-semibold max-sm:justify-center sm:min-w-[12rem] sm:flex-none',
+                watchedPercent > 0 && 'pb-2'
+              )}
+              leftIcon={<IoPlay className="text-2xl" />}
+              aria-label={playLabel}
+              onClick={() =>
+                target
+                  ? picker.play(target, { startMs: resumeMs })
+                  : void fetchNextUp(item.Id!).then(
+                      (episode) =>
+                        episode &&
+                        picker.play(episode, {
+                          startMs: ticksToMs(
+                            episode.UserData?.PlaybackPositionTicks
+                          ),
+                        })
+                    )
+              }
+              {...holdPlay}
+              aria-describedby={playHint ? 'item-play-hint' : undefined}
+            >
+              <span className="flex min-w-0 flex-col items-start text-start leading-tight">
+                <span data-name="label" className="max-w-full truncate">
+                  {playMain}
+                </span>
+                {playSub && (
+                  <span
+                    data-name="left"
+                    className="text-xs font-medium opacity-70"
+                  >
+                    {playSub}
+                  </span>
+                )}
+              </span>
+              {watchedPercent > 0 && (
+                <span
+                  data-ui="item-play-progress"
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-7 bottom-2 h-1 overflow-hidden rounded-full"
+                >
+                  <span className="absolute inset-0 bg-current opacity-[0.15]" />
+                  <span
+                    data-ui="item-play-progress-fill"
+                    className="relative block h-full rounded-full bg-brand-500"
+                    style={{ width: `${watchedPercent}%` }}
+                  />
+                </span>
+              )}
+            </Button>
+          </div>
+        )}
+        {labelled ? (
           <div
             data-ui="item-quick-actions"
-            className="grid auto-cols-fr grid-flow-col gap-1"
+            className="grid auto-cols-fr grid-flow-col gap-1 sm:flex sm:gap-2 sm:[&>*]:w-[4.75rem]"
           >
-            <QuickShown.Provider value={shown}>
+            <QuickShown.Provider value={actions.shown}>
               <SecondaryActions
                 item={item}
                 season={season}
@@ -430,39 +358,78 @@ export function Header({
                 caption="item-quick-action"
               />
             </QuickShown.Provider>
-            <Captioned
-              ui="item-quick-action"
-              name="more"
-              label={t`More`}
-              order={shown.length}
-            >
-              <IconButton
-                data-ui="item-action"
-                data-name="more"
-                intent="gray-subtle"
-                className="rounded-full"
-                icon={<BiDotsHorizontalRounded />}
-                aria-label={t`More`}
-                onClick={() => setMore(true)}
-              />
-            </Captioned>
+            {hasMore && (
+              <Captioned
+                ui="item-quick-action"
+                name="more"
+                label={t`More`}
+                order={actions.shown.length}
+              >
+                <IconButton
+                  data-ui="item-action"
+                  data-name="more"
+                  intent="gray-subtle"
+                  className="rounded-full"
+                  icon={<BiDotsHorizontalRounded />}
+                  aria-label={t`More`}
+                  aria-haspopup="dialog"
+                  onClick={() => setMore(true)}
+                />
+              </Captioned>
+            )}
           </div>
+        ) : (
+          !!links?.length && <ExternalLinks links={links} />
         )}
-        {labelled && (
-          <Drawer
-            data-ui="dialog"
-            data-name="item-more"
-            open={more}
-            onOpenChange={setMore}
-            onOpenAutoFocus={focusDialog}
-            title={item.Name ?? ''}
-            side="bottom"
+      </div>
+      {playHint && (
+        <p
+          id="item-play-hint"
+          data-ui="play-hint"
+          className="-mt-2 text-sm text-[--muted] max-sm:text-center"
+        >
+          {playHint}
+        </p>
+      )}
+      {labelled && hasMore && (
+        <Drawer
+          data-ui="dialog"
+          data-name="item-more"
+          open={more}
+          onOpenChange={setMore}
+          onOpenAutoFocus={focusDialog}
+          title={item.Name ?? ''}
+          side={phone ? 'bottom' : 'right'}
+          size="sm"
+        >
+          <div
+            ref={moreBox}
+            data-nav-start
+            className="grid grid-cols-4 gap-x-1 gap-y-4 py-2"
           >
-            <div
-              ref={moreBox}
-              data-nav-start
-              className="grid grid-cols-4 gap-x-1 gap-y-4 py-2"
-            >
+            {restart && (
+              <Captioned
+                ui="item-more-action"
+                name="restart"
+                label={t`From the start`}
+                order={-1}
+              >
+                <IconButton
+                  data-ui="item-action"
+                  data-name="restart"
+                  intent="gray-subtle"
+                  className="rounded-full"
+                  icon={<LuRotateCcw />}
+                  aria-label={t`Play from the start`}
+                  onClick={() => {
+                    setMore(false);
+                    if (target) picker.play(target, { startMs: 0 });
+                  }}
+                  {...holdRestart}
+                />
+              </Captioned>
+            )}
+            <QuickShown.Provider value={actions.shown}>
               <SecondaryActions
                 item={item}
                 season={season}
@@ -470,23 +437,19 @@ export function Header({
                 resumeMs={resumeMs}
                 caption="item-more-action"
               />
+            </QuickShown.Provider>
+          </div>
+          {!!links?.length && (
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <ExternalLinks links={links} />
             </div>
-            {!!links?.length && (
-              <div className="mt-4 border-t border-white/10 pt-4">
-                <ExternalLinks links={links} />
-              </div>
-            )}
-          </Drawer>
-        )}
-      </div>
+          )}
+        </Drawer>
+      )}
     </div>
   );
 }
 
-/**
- * The next episode of a show still airing, from its latest season, which is
- * where a metadata addon lists what is scheduled.
- */
 /** The picture and sound of the version Play opens, or that it lists them. */
 function usePlayHint(
   target: BaseItemDto | undefined,
@@ -504,7 +467,14 @@ function usePlayHint(
   return parts.length ? parts.join(' · ') : null;
 }
 
-function NextAiring({ series }: { series: BaseItemDto }) {
+/** The next episode of a show still airing, from its latest season, where a metadata addon lists what is scheduled. */
+function NextAiring({
+  series,
+  separated,
+}: {
+  series: BaseItemDto;
+  separated: boolean;
+}) {
   const seasons = useSeasons(series.Id!, true);
   const latest = React.useMemo(
     () =>
@@ -518,17 +488,22 @@ function NextAiring({ series }: { series: BaseItemDto }) {
     (e) => e.PremiereDate && Date.parse(e.PremiereDate) > Date.now()
   );
   if (!next?.PremiereDate) return null;
+  const code = episodeCode(next.ParentIndexNumber, next.IndexNumber);
+  const when = untilLabel(next.PremiereDate);
   return (
-    <p
-      data-ui="item-next-airing"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm max-sm:justify-center"
-    >
-      <BiCalendarAlt className="text-lg text-[--muted]" />
-      <span className="font-semibold">
-        {episodeCode(next.ParentIndexNumber, next.IndexNumber)}
+    <>
+      {separated && <Dot />}
+      <span
+        data-ui="item-next-airing"
+        data-name="next-airing"
+        className="flex-none"
+        title={dayLabel(next.PremiereDate)}
+      >
+        {t({
+          comment: 'The next episode of a show, as in S02E05 airs tomorrow',
+          message: `${code} airs ${when}`,
+        })}
       </span>
-      <span>airs {untilLabel(next.PremiereDate)}</span>
-      <span className="text-[--muted]">{dayLabel(next.PremiereDate)}</span>
-    </p>
+    </>
   );
 }

@@ -161,7 +161,6 @@ html[data-werk-theme='light'][data-art-wash]:not(.playing)
 html .UI-Badge__root,
 html [data-ui='score'],
 html [data-ui='meta-separator'],
-html [data-ui='item-genre'],
 html [data-ui='item-rating'],
 html [data-ui='item-certification'],
 html [data-ui='theme-preset'],

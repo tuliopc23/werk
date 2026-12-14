@@ -1,15 +1,12 @@
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { BiCheck, BiChevronRight } from 'react-icons/bi';
+import { BiChevronRight } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
-import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { currentHost } from '@/lib/hosts';
-import { useSession } from '@/lib/jellyfin/session';
 import { useEpisodes, useSeasons, openingSeason } from '@/lib/jellyfin/queries';
-import { posterUrl } from '@/lib/artwork/urls';
 import { isUnaired } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
 import { settings, useSetting } from '@/lib/settings';
@@ -20,12 +17,10 @@ import {
   EpisodeListSkeleton,
   upToIndex,
 } from '@/components/media/episodes';
-import { ItemMenu } from '@/components/media/item-menu';
 import { SeasonPills } from '@/components/media/season-pills';
 import { RatingButton } from './rating';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { navWait, tab, tabList } from '@/lib/input';
-import { CachedImage } from '@/components/cached-image';
+import { navWait } from '@/lib/input';
 import { Section } from './section';
 
 export function Seasons({
@@ -73,11 +68,6 @@ export function Seasons({
   const items = episodes.data?.Items ?? [];
   const loading = seasons.isLoading || episodes.isLoading;
   const summary = seasonSummary(season, items);
-  // Seasons without art of their own carry the show's poster.
-  const ownPosters = list.some(
-    (s) =>
-      s.ImageTags?.Primary && s.ImageTags.Primary !== series.ImageTags?.Primary
-  );
   const summaryLine = (summary || (rateSeason && season)) && (
     <p
       data-ui="season-summary"
@@ -102,12 +92,8 @@ export function Seasons({
   }, [episodes.data, focusEpisodeId]);
 
   return (
-    <Section name="episodes" title={ownPosters ? undefined : t`Episodes`}>
-      {ownPosters ? (
-        <SeasonPosters seasons={list} selected={seasonId} onSelect={pick} />
-      ) : (
-        <SeasonPills seasons={list} selected={seasonId} onSelect={pick} />
-      )}
+    <Section name="episodes" title={t`Episodes`}>
+      <SeasonPills seasons={list} selected={seasonId} onSelect={pick} />
       {season?.Overview && (
         <p
           data-ui="season-overview"
@@ -120,12 +106,7 @@ export function Seasons({
       {layout === 'row' ? (
         loading ? (
           <div ref={navWait}>
-            <MediaRow
-              key="loading"
-              shape="wide"
-              itemClass={ROW_WIDTH}
-              loading
-            />
+            <MediaRow key="loading" shape="wide" loading />
           </div>
         ) : (
           <div ref={focusIndex >= 0 ? focused : undefined}>
@@ -133,7 +114,6 @@ export function Seasons({
               key={seasonId}
               id={`episodes:${seasonId}`}
               shape="wide"
-              itemClass={ROW_WIDTH}
               startIndex={focusIndex >= 0 ? focusIndex : upToIndex(items)}
               header={summaryLine}
               action={
@@ -173,121 +153,6 @@ export function Seasons({
     </Section>
   );
 }
-
-const ROW_WIDTH =
-  'basis-[85%] sm:basis-[20rem] lg:basis-[22rem] 2xl:basis-[24rem]';
-
-function useSlidingBar(selected: string | undefined) {
-  const bars = React.useRef(new Map<string, HTMLElement>());
-  const last = React.useRef(selected);
-  React.useLayoutEffect(() => {
-    const from = last.current && bars.current.get(last.current);
-    const to = selected && bars.current.get(selected);
-    last.current = selected;
-    if (!from || !to || from === to) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const dx =
-      from.getBoundingClientRect().left - to.getBoundingClientRect().left;
-    to.animate(
-      { transform: [`translateX(${dx}px)`, 'none'] },
-      { duration: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-    );
-  }, [selected]);
-  return (id: string) => (el: HTMLElement | null) => {
-    if (el) bars.current.set(id, el);
-    else bars.current.delete(id);
-  };
-}
-
-// Apart from the episodes below, which redraw as they arrive and as the season settles.
-const SeasonPosters = React.memo(function SeasonPosters({
-  seasons,
-  selected,
-  onSelect,
-}: {
-  seasons: BaseItemDto[];
-  selected?: string;
-  onSelect: (id: string) => void;
-}) {
-  const { client } = useSession();
-  const bar = useSlidingBar(selected);
-  return (
-    <div {...tabList}>
-      <MediaRow
-        id="seasons"
-        title={t`Episodes`}
-        shape="poster"
-        itemClass="basis-[7rem] sm:basis-[8rem] lg:basis-[8.5rem]"
-      >
-        {seasons.map((s) => {
-          const isSelected = s.Id === selected;
-          const poster = posterUrl(client, s, { maxWidth: 120 });
-          return (
-            <ItemMenu key={s.Id} item={s} onPage>
-              <button
-                type="button"
-                data-ui="season-poster"
-                data-selected={isSelected || undefined}
-                data-focus="own"
-                {...tab(isSelected, () => onSelect(s.Id!))}
-                onClick={() => onSelect(s.Id!)}
-                className="group/season w-full space-y-2 text-start"
-              >
-                <div
-                  data-focus-frame
-                  className="relative aspect-[2/3] overflow-hidden rounded-lg bg-gray-900"
-                >
-                  {poster && (
-                    <CachedImage
-                      src={poster}
-                      alt=""
-                      loading="lazy"
-                      className={cn(
-                        'absolute inset-0 h-full w-full object-cover transition-opacity [transition-duration:250ms]',
-                        !isSelected &&
-                          'opacity-40 group-hover/season:opacity-100 group-focus-visible/season:opacity-100'
-                      )}
-                    />
-                  )}
-                  {/* Drawn inside, since the row clips anything outside it. */}
-                  <span className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-white/10" />
-                  {s.UserData?.Played && (
-                    <span
-                      data-ui="watched-badge"
-                      className="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-brand-500 text-white"
-                    >
-                      <BiCheck />
-                    </span>
-                  )}
-                </div>
-                <p
-                  data-ui="season-name"
-                  className={cn(
-                    'truncate text-sm font-medium transition-colors [transition-duration:250ms]',
-                    isSelected
-                      ? 'text-white'
-                      : 'text-[--muted] group-hover/season:text-white group-focus-visible/season:text-white'
-                  )}
-                >
-                  {s.Name}
-                </p>
-                <span
-                  ref={bar(s.Id!)}
-                  data-ui="season-indicator"
-                  aria-hidden
-                  className={cn(
-                    '-mt-1 block h-0.5 w-6 rounded-full bg-brand-500',
-                    !isSelected && 'opacity-0'
-                  )}
-                />
-              </button>
-            </ItemMenu>
-          );
-        })}
-      </MediaRow>
-    </div>
-  );
-});
 
 function AllEpisodes({
   title,

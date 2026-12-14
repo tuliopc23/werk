@@ -11,22 +11,23 @@ html .tracking-widest {
   letter-spacing: 0 !important;
 }
 
-/* Header: a large rounded poster that sits like an object on the page. */
-html [data-ui='item-poster'] {
-  border-radius: 1.75rem;
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 36px 60px -28px rgba(0, 0, 0, 0.85);
-}
 html [data-ui='item-header'] [data-ui='overview'],
 html [data-ui='item-header'] p {
   font-family: var(--werk-font-body);
 }
-html [data-ui='item-genres'] [data-ui='item-genre'] {
-  border-radius: 9999px;
-  padding: 0.25rem 0.8rem;
-  font-size: 0.8rem;
-  font-weight: 500;
+/* Play: the time left on its own quiet line, the bar inset like a card's. */
+html [data-ui='item-action'][data-name='play'] [data-name='label'] {
+  font-family: var(--werk-font-heading);
+  letter-spacing: -0.01em;
+}
+html [data-ui='item-action'][data-name='play'] [data-name='left'] {
+  font-family: var(--werk-font-label);
+}
+html [data-ui='item-play-progress-fill'] {
+  background-color: var(--werk-signal, #e64415);
+}
+html [data-ui='item-next-airing'] {
+  font-weight: 600;
 }
 
 /* Section titles on detail pages sit plain: the numbers belong to the home rows. */
@@ -84,11 +85,6 @@ html [data-ui='season-pills'] button[aria-selected='true'],
 html [data-ui='season-pills'] button[data-selected='true'] {
   background: var(--foreground);
   color: var(--background);
-}
-html [data-ui='season-name'] {
-  font-family: var(--werk-font-display);
-  font-weight: 800;
-  letter-spacing: -0.028em;
 }
 
 /* Episodes: a rounded still, a heavy name, a muted line. */

@@ -40,7 +40,7 @@ html [data-ui='seek-bar-progress'] {
 
 /* Light: the primary action is ink on paper; the start motion follows the theme. */
 html[data-werk-theme='light'] [data-ui='hero-action']:first-child,
-html[data-werk-theme='light'] [data-ui='item-action']:first-child {
+html[data-werk-theme='light'] [data-ui='item-action'][data-name='play'] {
   background-color: #141413;
   color: #f2f0ea;
 }

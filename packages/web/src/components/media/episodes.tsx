@@ -29,6 +29,7 @@ import {
 } from '@/lib/format';
 import {
   Artwork,
+  Caption,
   CardSlot,
   OpenedPulse,
   ProgressBar,
@@ -155,6 +156,7 @@ export function EpisodeThumb({
   return (
     <div
       data-ui="episode-image"
+      data-focus-frame
       data-card-frame
       data-ratio="wide"
       className={className}
@@ -165,16 +167,17 @@ export function EpisodeThumb({
         own={ownImages(episode)}
         standIn={<EpisodeNumber episode={episode} className={numberClass} />}
         className={cn(
-          playable && '[@media(hover:hover)]:group-hover/episode:scale-[1.03]',
+          playable &&
+            '[@media(hover:hover)]:group-hover/episode:scale-[1.03] group-focus-visible/episode:scale-[1.03]',
           unavailable && 'opacity-40 grayscale'
         )}
       />
       {playable && (
         <div
           data-ui="episode-play"
-          className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors [@media(hover:hover)]:group-hover/episode:bg-black/30"
+          className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-focus-visible/episode:bg-black/30 [@media(hover:hover)]:group-hover/episode:bg-black/30"
         >
-          <BiPlay className="text-4xl text-white opacity-0 drop-shadow transition-opacity [@media(hover:hover)]:group-hover/episode:opacity-90" />
+          <BiPlay className="text-4xl text-white opacity-0 drop-shadow transition-opacity group-focus-visible/episode:opacity-90 [@media(hover:hover)]:group-hover/episode:opacity-90" />
         </div>
       )}
       {labels.length > 0 && (
@@ -304,22 +307,15 @@ function Head({
   play,
   onHold,
   className,
-  oneLine,
-  thumbRing,
 }: {
   episode: BaseItemDto;
   play: (() => void) | undefined;
-  /** A mouse press held on the title; rows leave it out, since dragging them would set it off. */
+  /** A mouse press held on the title. */
   onHold?: () => void;
   className?: string;
-  /** Keeps a row's cards level. */
-  oneLine?: boolean;
-  /** Focus rings a card's thumbnail, as other cards do; a list's row marks it itself. */
-  thumbRing?: boolean;
 }) {
   const hold = useHold(onHold, { menu: true });
   const title = seasonEpisodeTitle(episode);
-  const clamp = oneLine ? 'line-clamp-1' : 'line-clamp-2';
   return (
     <div data-ui="episode-head" className={cn('min-w-0', className)}>
       <div className="flex items-start gap-2">
@@ -332,24 +328,14 @@ function Head({
             {...hold}
             data-focus="own"
             data-nav-card
-            className={cn(
-              "min-w-0 flex-1 text-start text-sm font-semibold after:absolute after:inset-0 after:rounded-xl after:content-[''] sm:text-base",
-              thumbRing &&
-                "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-[1] before:aspect-video before:rounded-xl before:content-[''] focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-[--ring] [[data-tv]_&]:focus-visible:before:ring-[3px]"
-            )}
+            className="min-w-0 flex-1 text-start text-sm font-semibold after:absolute after:inset-0 after:rounded-xl after:content-[''] sm:text-base"
           >
-            <span className={clamp} title={oneLine ? title : undefined}>
-              {title}
-            </span>
+            <span className="line-clamp-2">{title}</span>
           </button>
         ) : (
           <p
             data-ui="episode-title"
-            className={cn(
-              'min-w-0 flex-1 text-sm font-semibold sm:text-base',
-              clamp
-            )}
-            title={oneLine ? title : undefined}
+            className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold sm:text-base"
           >
             {title}
           </p>
@@ -391,6 +377,11 @@ export function episodeState(episode: BaseItemDto) {
   };
 }
 
+/**
+ * An episode in a row, drawn as every other card: its still, then its name and
+ * one line of when it aired and how long it runs. Select plays it; one that
+ * can't play yet opens its details. The rest is in its menu.
+ */
 export function EpisodeCard({
   episode,
   highlighted,
@@ -400,6 +391,12 @@ export function EpisodeCard({
 }) {
   const play = usePlay(episode);
   const details = useDetails(episode);
+  const { hidesLength } = useSpoilers();
+  const rating = episode.CommunityRating;
+  const state = {
+    ...episodeState(episode),
+    'data-highlighted': highlighted || undefined,
+  };
   return (
     <>
       <ItemMenu item={episode} onPage onDetails={details.show}>
@@ -407,26 +404,40 @@ export function EpisodeCard({
           ref={details.root}
           data-ui="episode-card"
           data-nav-box
-          {...episodeState(episode)}
-          data-highlighted={highlighted || undefined}
-          className="group/episode relative space-y-2"
+          {...state}
+          className="relative"
         >
-          <EpisodeThumb
-            episode={episode}
-            playable={!!play}
-            watched={!!episode.UserData?.Played}
-            highlighted={highlighted}
-
-            numberClass="text-5xl"
-          />
-          <Head
-            episode={episode}
-            play={play}
-            className="px-0.5 pt-2"
-            oneLine
-            thumbRing
-          />
-          <Synopsis episode={episode} className="line-clamp-3 px-0.5" />
+          <button
+            type="button"
+            data-card
+            data-focus="own"
+            data-nav-card
+            {...state}
+            onClick={() => (play ? play() : details.show())}
+            aria-haspopup={play ? undefined : 'dialog'}
+            className="group/episode block w-full text-start"
+          >
+            <EpisodeThumb
+              episode={episode}
+              playable={!!play}
+              watched={!!episode.UserData?.Played}
+              highlighted={highlighted}
+              numberClass="text-5xl"
+            />
+            <Caption
+              name="wide-card"
+              title={seasonEpisodeTitle(episode)}
+              info={episodeLine(episode, hidesLength(episode))}
+              aside={
+                rating ? (
+                  <>
+                    <BiSolidStar className="-mt-0.5 inline text-yellow-400" />{' '}
+                    {rating.toFixed(1)}
+                  </>
+                ) : undefined
+              }
+            />
+          </button>
         </div>
       </ItemMenu>
       {details.dialog}
@@ -443,7 +454,7 @@ function useDetails(episode: BaseItemDto) {
     // Once the dialog lets go of it, as the menu that opened it is gone.
     setTimeout(() =>
       root.current
-        ?.querySelector<HTMLElement>('[data-ui=episode-title]')
+        ?.querySelector<HTMLElement>('[data-card], [data-ui=episode-title]')
         ?.focus()
     );
   };
@@ -608,7 +619,7 @@ export function EpisodeListSkeleton({ columns }: { columns?: boolean }) {
           key={i}
           className="grid grid-cols-[40%_minmax(0,1fr)] gap-x-3 gap-y-2 p-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-4"
         >
-          <Skeleton className="aspect-video h-auto w-full rounded-lg sm:row-span-2" />
+          <Skeleton className="aspect-video h-auto w-full rounded-[--card-radius] sm:row-span-2" />
           <div className="space-y-2 self-center sm:self-start sm:pt-1">
             <Skeleton className="h-4 w-3/4 rounded" />
             <Skeleton className="h-3 w-1/3 rounded" />

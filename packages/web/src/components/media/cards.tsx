@@ -422,7 +422,8 @@ function AnimatedPoster({ src }: { src: string }) {
 }
 
 /** A card's caption: a title of up to two lines, then one info line. */
-function Caption({
+/** A card's words under its picture: a title of up to two lines, then one info line. */
+export function Caption({
   name,
   title,
   info,
