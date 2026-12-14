@@ -492,7 +492,11 @@ export function PlayerControls({
           </div>
         )}
         {state.blocked && (
-          <div className="absolute inset-0 flex items-center justify-center">
+          // Below the cover's logo and loading bar, which hold the middle.
+          <div
+            data-ui="player-blocked"
+            className="absolute inset-x-0 bottom-[calc(14vh+env(safe-area-inset-bottom))] flex justify-center"
+          >
             <Button
               intent="white"
               className="rounded-full"
