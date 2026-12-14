@@ -27,7 +27,7 @@ import { RatingButton } from './rating';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { openAddToPlaylist } from '@/features/playlists/playlists';
 import { playable } from '@/lib/playlists';
-import { downloadsHost, useMayDownload } from '@/lib/downloads';
+import { useMayDownload } from '@/lib/downloads';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { TrailerButton } from './trailers';
 import { trailersOf } from '@/lib/playback/trailers';

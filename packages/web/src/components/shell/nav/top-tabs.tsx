@@ -1,5 +1,4 @@
 import React from 'react';
-import { t } from '@lingui/core/macro';
 import {
   BarWindowButtons,
   pageDrawsWindowButtons,

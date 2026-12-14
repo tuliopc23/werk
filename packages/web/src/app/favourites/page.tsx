@@ -1,11 +1,9 @@
-import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { BiShuffle } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItemPages } from '@/lib/jellyfin/queries';
 import {
@@ -18,6 +16,9 @@ import {
 import { useInView } from '@/hooks/use-in-view';
 import { useSearchParam } from '@/hooks/use-search-param';
 import { PageBody, PageHeader } from '@/components/shell/page';
+import { FilterBar } from '@/components/filter-bar';
+import { EmptyState } from '@/components/empty-state';
+import { navigate, to } from '@/lib/paths';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { PillTabs } from '@/components/pill-tabs';
 import { MixedGrid } from '@/components/media/mixed-grid';
@@ -94,9 +95,10 @@ export function FavouritesPage({ kind }: { kind?: string }) {
     <PageBody>
       <SectionSwitch />
       <div className="space-y-6">
-        <PageHeader
-          title={<Trans>Favourites</Trans>}
-          actions={
+        <PageHeader title={<Trans>Favourites</Trans>} />
+        <FilterBar
+          name="favourites"
+          end={
             !channels && (
               <>
                 <SortPicker
@@ -119,19 +121,27 @@ export function FavouritesPage({ kind }: { kind?: string }) {
               </>
             )
           }
-        />
-        <PillTabs
-          name="kind"
-          options={kinds}
-          value={types}
-          onChange={(next) =>
-            setKind(next === KINDS[0].value ? undefined : next)
-          }
-        />
+        >
+          <PillTabs
+            name="kind"
+            options={kinds}
+            value={types}
+            onChange={(next) =>
+              setKind(next === KINDS[0].value ? undefined : next)
+            }
+          />
+        </FilterBar>
         {channels ? (
           <FavouriteChannels />
         ) : pages.isError ? (
-          <LuffyError title={t`Could not load your favourites`} />
+          <EmptyState
+            title={<Trans>Your favourites could not be read</Trans>}
+            retry={() => void pages.refetch()}
+          >
+            <Trans>
+              The server did not answer. Check the connection and try again.
+            </Trans>
+          </EmptyState>
         ) : (
           <>
             <div data-nav-start>
@@ -142,12 +152,17 @@ export function FavouritesPage({ kind }: { kind?: string }) {
               />
             </div>
             {!pages.isLoading && !items.length && (
-              <div data-ui="empty-state">
-                <WerkMark />
-                <p className="text-[--muted]">
-                  <Trans>Nothing marked as a favourite yet.</Trans>
-                </p>
-              </div>
+              <EmptyState
+                title={<Trans>No favourites yet</Trans>}
+                action={{
+                  label: <Trans>Browse Discover</Trans>,
+                  onClick: () => navigate(to.discover()),
+                }}
+              >
+                <Trans>
+                  Choose Add favourite on any film or show and it is kept here.
+                </Trans>
+              </EmptyState>
             )}
           </>
         )}
@@ -183,7 +198,16 @@ function FavouriteChannels() {
     [channels.length]
   );
   if (pages.isError)
-    return <LuffyError title={t`Could not load your favourites`} />;
+    return (
+      <EmptyState
+        title={<Trans>Your favourite channels could not be read</Trans>}
+        retry={() => void pages.refetch()}
+      >
+        <Trans>
+          The server did not answer. Check the connection and try again.
+        </Trans>
+      </EmptyState>
+    );
   return (
     <>
       <div data-nav-start>
@@ -199,9 +223,17 @@ function FavouriteChannels() {
         </CardGrid>
       </div>
       {!pages.isLoading && !channels.length && (
-        <p className="text-[--muted]">
-          <Trans>No favourite channels yet.</Trans>
-        </p>
+        <EmptyState
+          title={<Trans>No favourite channels yet</Trans>}
+          action={{
+            label: <Trans>Open Live TV</Trans>,
+            onClick: () => navigate(to.live()),
+          }}
+        >
+          <Trans>
+            Choose Add favourite on a channel in Live TV and it is kept here.
+          </Trans>
+        </EmptyState>
       )}
       <div ref={sentinel} />
     </>

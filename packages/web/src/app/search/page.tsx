@@ -49,6 +49,9 @@ import { MediaRow } from '@/components/media/media-row';
 import { PosterCard } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import { PeopleRow } from '@/components/media/people';
+import { PillTabs } from '@/components/pill-tabs';
+import { FilterBar } from '@/components/filter-bar';
+import { EmptyState } from '@/components/empty-state';
 
 const SUGGESTIONS = 5;
 const SEARCH_AFTER_MS = 1000;
@@ -63,8 +66,28 @@ function nameWords(text: string): string[] {
   );
 }
 
+/** What the filter bar narrows the results to. */
+type SearchKind =
+  | 'all'
+  | 'movies'
+  | 'shows'
+  | 'collections'
+  | 'episodes'
+  | 'people'
+  | 'channels';
+type FoundKind = Exclude<SearchKind, 'all'>;
+const KIND_ORDER: FoundKind[] = [
+  'movies',
+  'shows',
+  'collections',
+  'episodes',
+  'people',
+  'channels',
+];
+
 export function SearchPage({ initialTerm }: { initialTerm: string }) {
   const { client, user } = useSession();
+  const [kind, setKind] = React.useState<SearchKind>('all');
   const [term, setTerm] = React.useState(initialTerm);
   // A term picked rather than typed, which suggests nothing.
   const [chosen, setChosen] = React.useState(initialTerm);
@@ -168,6 +191,54 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
     !!channelItems.length ||
     !!collectionItems.length ||
     !!episodeItems.length;
+  // A search that failed outright, as opposed to one that found nothing.
+  const failed =
+    (combine ? mixed.isError : movies.isError && shows.isError) &&
+    people.isError;
+  const retry = () => {
+    for (const q of [
+      mixed,
+      movies,
+      shows,
+      people,
+      channels,
+      collections,
+      episodes,
+    ])
+      if (q.isError) void q.refetch();
+  };
+
+  // Only kinds this search found are offered; a kind the next search lacks
+  // falls back to everything rather than to an empty page.
+  const mixedItems = mixed.isPlaceholderData ? [] : (mixed.data?.Items ?? []);
+  const kindItems: Partial<Record<FoundKind, BaseItemDto[]>> = {
+    movies: combine ? mixedItems.filter((i) => i.Type === 'Movie') : movieItems,
+    shows: combine ? mixedItems.filter((i) => i.Type === 'Series') : showItems,
+    collections: collectionItems,
+    episodes: episodeItems,
+  };
+  const counts: Record<FoundKind, number> = {
+    movies: kindItems.movies!.length,
+    shows: kindItems.shows!.length,
+    collections: collectionItems.length,
+    episodes: episodeItems.length,
+    people: named.length,
+    channels: live ? channelItems.length : 0,
+  };
+  const kinds = KIND_ORDER.filter((k) => counts[k] > 0);
+  const shownKind: SearchKind =
+    kind !== 'all' && kinds.includes(kind) ? kind : 'all';
+  const kindShown = (k: FoundKind) => shownKind === 'all' || shownKind === k;
+  const kindLabels: Record<SearchKind, string> = {
+    all: t`All`,
+    movies: t`Movies`,
+    shows: t`Shows`,
+    collections: t`Collections`,
+    episodes: t`Episodes`,
+    people: t`People`,
+    channels: t`Channels`,
+  };
+  const narrowed = kindItems[shownKind as FoundKind];
 
   return (
     <PageBody>
@@ -267,6 +338,20 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
           </ul>
         </section>
       )}
+      {searching && kinds.length > 1 && (
+        <FilterBar name="search">
+          <PillTabs
+            name="search-kind"
+            options={(['all', ...kinds] as SearchKind[]).map((value) => ({
+              value,
+              label: kindLabels[value],
+              note: value === 'all' ? undefined : String(counts[value]),
+            }))}
+            value={shownKind}
+            onChange={setKind}
+          />
+        </FilterBar>
+      )}
       {searching && (
         <div
           data-ui="search-results"
@@ -276,66 +361,82 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
           }}
         >
           <CardPreviewHost>
-            {peopleFirst && peopleRow}
-            {combine ? (
-              <MixedGrid
-                items={mixed.data?.Items ?? []}
-                client={client}
-                loading={mixed.isLoading}
-              />
+            {narrowed ? (
+              // One kind reads as a grid, not as a row to scroll.
+              <MixedGrid items={narrowed} client={client} />
             ) : (
               <>
-                <ResultRow
-                  id="search:movies"
-                  title={t`Movies`}
-                  items={movieItems}
-                  loading={moviesLoading}
-                  client={client}
-                />
-                <ResultRow
-                  id="search:shows"
-                  title={t`Shows`}
-                  items={showItems}
-                  loading={showsLoading}
-                  client={client}
-                />
+                {peopleFirst && kindShown('people') && peopleRow}
+                {shownKind === 'all' &&
+                  (combine ? (
+                    <MixedGrid
+                      items={mixed.data?.Items ?? []}
+                      client={client}
+                      loading={mixed.isLoading}
+                    />
+                  ) : (
+                    <>
+                      <ResultRow
+                        id="search:movies"
+                        title={t`Movies`}
+                        items={movieItems}
+                        loading={moviesLoading}
+                        client={client}
+                      />
+                      <ResultRow
+                        id="search:shows"
+                        title={t`Shows`}
+                        items={showItems}
+                        loading={showsLoading}
+                        client={client}
+                      />
+                    </>
+                  ))}
+                {shownKind === 'all' && !!collectionItems.length && (
+                  <ResultRow
+                    id="search:collections"
+                    title={t`Collections`}
+                    items={collectionItems}
+                    loading={false}
+                    client={client}
+                  />
+                )}
+                {shownKind === 'all' && !!episodeItems.length && (
+                  <ResultRow
+                    id="search:episodes"
+                    title={t`Episodes`}
+                    items={episodeItems}
+                    loading={false}
+                    client={client}
+                  />
+                )}
+                {!peopleFirst && kindShown('people') && peopleRow}
+                {live && kindShown('channels') && (
+                  <ChannelRow
+                    items={channelItems}
+                    loading={channels.isLoading || channels.isPlaceholderData}
+                  />
+                )}
               </>
-            )}
-            {!!collectionItems.length && (
-              <ResultRow
-                id="search:collections"
-                title={t`Collections`}
-                items={collectionItems}
-                loading={false}
-                client={client}
-              />
-            )}
-            {!!episodeItems.length && (
-              <ResultRow
-                id="search:episodes"
-                title={t`Episodes`}
-                items={episodeItems}
-                loading={false}
-                client={client}
-              />
-            )}
-            {!peopleFirst && peopleRow}
-            {live && (
-              <ChannelRow
-                items={channelItems}
-                loading={channels.isLoading || channels.isPlaceholderData}
-              />
             )}
           </CardPreviewHost>
         </div>
       )}
-      {searching && !loading && !found && (
-        <div data-ui="empty-state">
-          <WerkMark />
-          <p className="text-[--muted]">
-            <Trans>Nothing found for “{query}”.</Trans>
-          </p>
-        </div>
+      {searching && !loading && !found && failed && (
+        <EmptyState title={<Trans>Search didn’t answer</Trans>} retry={retry}>
+          <Trans>The server couldn’t be reached. Try again in a moment.</Trans>
+        </EmptyState>
+      )}
+      {searching && !loading && !found && !failed && (
+        <EmptyState
+          title={<Trans>Nothing found for “{query}”</Trans>}
+          action={{
+            label: <Trans>Browse Discover</Trans>,
+            onClick: () => navigate(to.discover()),
+          }}
+        >
+          <Trans>Try another spelling, or fewer words.</Trans>
+        </EmptyState>
       )}
       {!searching && (
         // Before anything is typed, the page rests on the mark rather than a blank ground.

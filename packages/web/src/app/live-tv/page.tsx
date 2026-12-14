@@ -4,7 +4,6 @@ import React from 'react';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { useLiveTvView } from '@/lib/jellyfin/queries';
 import {
   ALL,
@@ -65,6 +64,8 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { fitsAsPills, PillTabs } from '@/components/pill-tabs';
+import { FilterBar } from '@/components/filter-bar';
+import { EmptyState } from '@/components/empty-state';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Select } from '@aiostreams/ui/select';
 import { useVersionPicker } from '@/features/versions/version-picker';
@@ -433,19 +434,24 @@ export function LiveTvPage({
   if (view.isError)
     return (
       <PageMessage>
-        <LuffyError title={t`Could not load Live TV`} />
+        <EmptyState
+          title={<Trans>Live TV could not be read</Trans>}
+          retry={() => void view.refetch()}
+        >
+          <Trans>
+            The server did not answer. Check the connection and try again.
+          </Trans>
+        </EmptyState>
       </PageMessage>
     );
   if (!view.isLoading && !view.data)
     return (
       <PageMessage>
-        <LuffyError title={t`No live TV here`} className="mt-0">
-          <p className="text-sm text-[--muted]">
-            <Trans>
-              Channels show here once your setup has an addon with live TV.
-            </Trans>
-          </p>
-        </LuffyError>
+        <EmptyState title={<Trans>No live TV here</Trans>}>
+          <Trans>
+            Channels show here once your setup has an addon with live TV.
+          </Trans>
+        </EmptyState>
       </PageMessage>
     );
 
@@ -468,9 +474,18 @@ export function LiveTvPage({
     });
   };
   const empty = !loading && !channels.length && (
-    <p className="p-4 text-[--muted]">
+    <EmptyState
+      action={
+        group !== ALL && groups.some((g) => g.id === ALL)
+          ? {
+              label: <Trans>Show all channels</Trans>,
+              onClick: () => chooseGroup(ALL),
+            }
+          : undefined
+      }
+    >
       <Trans>No channels in this group.</Trans>
-    </p>
+    </EmptyState>
   );
   const numberShown = numbers.typed && (
     <NumberEntry typed={numbers.typed} className="fixed z-50" />
@@ -478,9 +493,10 @@ export function LiveTvPage({
   const header = (
     <header className="flex flex-none flex-col gap-6">
       <SectionSwitch />
-      <PageHeader
-        title={<Trans>Live TV</Trans>}
-        actions={
+      <PageHeader title={<Trans>Live TV</Trans>} />
+      <FilterBar
+        name="live"
+        end={
           (picked || guide) && (
             <>
               {picked && (
@@ -535,8 +551,7 @@ export function LiveTvPage({
             </>
           )
         }
-      />
-      <div data-ui="live-controls" className="flex flex-col gap-3">
+      >
         <PillTabs
           name="live-group"
           options={(picked ? ownGroups : groups).map((g) => ({
@@ -562,7 +577,7 @@ export function LiveTvPage({
             }}
           />
         )}
-      </div>
+      </FilterBar>
     </header>
   );
 

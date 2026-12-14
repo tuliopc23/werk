@@ -16,7 +16,6 @@ import { Button, IconButton } from '@aiostreams/ui/button';
 import { Checkbox } from '@aiostreams/ui/checkbox';
 import { DropdownMenu, DropdownMenuItem } from '@aiostreams/ui/dropdown-menu';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import {
   ConfirmationDialog,
   useConfirmationDialog,
@@ -32,7 +31,7 @@ import {
   useOwnTotals,
 } from '@/lib/jellyfin/history';
 import { useClearHistory, useSetPlayed } from '@/lib/jellyfin/watch-state';
-import { posterUrl, landscapeUrls } from '@/lib/artwork/urls';
+import { landscapeUrls, posterUrl } from '@/lib/artwork/urls';
 import {
   clock,
   dateFormat,
@@ -44,10 +43,17 @@ import {
 import { href, itemPath, navigate, to } from '@/lib/paths';
 import { currentHost } from '@/lib/hosts';
 import { PageBody, PageHeader } from '@/components/shell/page';
+import { FilterBar } from '@/components/filter-bar';
+import { EmptyState } from '@/components/empty-state';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { SessionsRow } from './_components/sessions';
 import { PillTabs } from '@/components/pill-tabs';
-import { Artwork, type ArtworkSource } from '@/components/media/cards';
+import {
+  Artwork,
+  ProgressBar,
+  WatchedMark,
+  type ArtworkSource,
+} from '@/components/media/cards';
 import { UserAvatar } from '@/components/user-avatar';
 import type { HistoryEntry, WebUser } from '@/lib/jellyfin/types';
 import { Anchor } from '@/components/anchor';
@@ -102,27 +108,6 @@ export function HistoryPage() {
         title={<Trans>Activity</Trans>}
         actions={
           <>
-            <div
-              data-ui="history-view"
-              className="flex gap-1 rounded-full bg-gray-900 p-1"
-            >
-              <IconButton
-                size="xs"
-                intent={view === 'days' ? 'white' : 'gray-basic'}
-                className="rounded-full"
-                icon={<BiGridAlt />}
-                aria-label={t`Group by day`}
-                onClick={() => setView('days')}
-              />
-              <IconButton
-                size="xs"
-                intent={view === 'table' ? 'white' : 'gray-basic'}
-                className="rounded-full"
-                icon={<BiListUl />}
-                aria-label={t`Table`}
-                onClick={() => setView('table')}
-              />
-            </div>
             {full && <ExportButton />}
             {full && selected && <ResetButton owner={selected} />}
           </>
@@ -132,29 +117,64 @@ export function HistoryPage() {
 
       <SessionsRow sessions={sessions} />
 
-      {owners.length > 1 && (
-        <UserChips
-          owners={owners}
-          users={users}
-          selected={userId}
-          onSelect={setUserId}
-        />
-      )}
-
-      {full && (
-        <PillTabs
-          name="source"
-          options={[
-            { value: false, label: t`Everything` },
-            { value: true, label: t`Played here` },
-          ]}
-          value={localOnly}
-          onChange={setLocalOnly}
-        />
-      )}
+      <FilterBar
+        name="history"
+        end={
+          <div
+            data-ui="history-view"
+            className="flex gap-1 rounded-full bg-gray-900 p-1"
+          >
+            <IconButton
+              size="xs"
+              intent={view === 'days' ? 'white' : 'gray-basic'}
+              className="rounded-full"
+              icon={<BiGridAlt />}
+              aria-label={t`Group by day`}
+              aria-pressed={view === 'days'}
+              onClick={() => setView('days')}
+            />
+            <IconButton
+              size="xs"
+              intent={view === 'table' ? 'white' : 'gray-basic'}
+              className="rounded-full"
+              icon={<BiListUl />}
+              aria-label={t`Table`}
+              aria-pressed={view === 'table'}
+              onClick={() => setView('table')}
+            />
+          </div>
+        }
+      >
+        {owners.length > 1 && (
+          <UserChips
+            owners={owners}
+            users={users}
+            selected={userId}
+            onSelect={setUserId}
+          />
+        )}
+        {full && (
+          <PillTabs
+            name="source"
+            options={[
+              { value: false, label: t`Everything` },
+              { value: true, label: t`Played here` },
+            ]}
+            value={localOnly}
+            onChange={setLocalOnly}
+          />
+        )}
+      </FilterBar>
 
       {history.isError ? (
-        <LuffyError title={t`Could not load the history`} />
+        <EmptyState
+          title={<Trans>Your activity could not be read</Trans>}
+          retry={() => void history.refetch()}
+        >
+          <Trans>
+            The server did not answer. Check the connection and try again.
+          </Trans>
+        </EmptyState>
       ) : history.isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }, (_, i) => (
@@ -162,13 +182,30 @@ export function HistoryPage() {
           ))}
         </div>
       ) : unlisted ? (
-        <p className="text-[--muted]">
+        <EmptyState title={<Trans>No activity on this server</Trans>}>
           <Trans>This server can&apos;t list what you&apos;ve watched.</Trans>
-        </p>
+        </EmptyState>
       ) : !entries.length ? (
-        <p className="text-[--muted]">
-          <Trans>Nothing watched yet.</Trans>
-        </p>
+        <EmptyState
+          title={<Trans>Nothing watched yet</Trans>}
+          action={
+            localOnly
+              ? {
+                  label: <Trans>Show everything</Trans>,
+                  onClick: () => setLocalOnly(false),
+                }
+              : {
+                  label: <Trans>Browse Discover</Trans>,
+                  onClick: () => navigate(to.discover()),
+                }
+          }
+        >
+          {localOnly ? (
+            <Trans>Nothing has been played on this device yet.</Trans>
+          ) : (
+            <Trans>What you watch shows here, day by day.</Trans>
+          )}
+        </EmptyState>
       ) : view === 'days' ? (
         <Days entries={entries} names={userId ? null : names} />
       ) : (
@@ -365,7 +402,7 @@ function Days({
             </div>
             <div
               data-ui="history-tiles"
-              className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3"
+              className="grid grid-cols-1 gap-3 lg:grid-cols-2"
             >
               {day.tiles.map((tile) => (
                 <DayTile
@@ -413,6 +450,7 @@ function DayTile({
   const titleHref = href(
     to.item(tile.show && item.SeriesId ? item.SeriesId : item.Id!)
   );
+  const title = (tile.show ? item.SeriesName || item.Name : item.Name) ?? '';
   const range = many
     ? `${episodeCode(sorted[0].item.ParentIndexNumber, sorted[0].item.IndexNumber)} – ${episodeCode(
         sorted[sorted.length - 1].item.ParentIndexNumber,
@@ -424,32 +462,39 @@ function DayTile({
     <div
       data-ui="history-tile"
       data-open={open || undefined}
-      className={cn(
-        'rounded-xl border border-white/5 bg-gray-950/60',
-        open && 'md:col-span-2 2xl:col-span-3'
-      )}
+      className={cn(open && 'lg:col-span-2')}
     >
-      <div className="flex gap-3 p-3">
-        <Anchor href={titleHref} className="w-14 flex-none">
-          <Poster
-            src={(width) => posterUrl(client, item, { maxWidth: width })}
+      <div data-ui="history-tile-main">
+        <Anchor
+          href={titleHref}
+          data-ui="history-tile-art"
+          data-card-frame
+          data-ratio="wide"
+          aria-label={title}
+        >
+          <Artwork
+            src={(width) => landscapeUrls(client, item, { maxWidth: width })}
+            alt=""
           />
+          {!many && !first.played && first.durationMs > 0 && (
+            <ProgressBar
+              percent={(first.positionMs / first.durationMs) * 100}
+            />
+          )}
+          {!many && first.played && <WatchedMark />}
         </Anchor>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <Anchor
-            href={titleHref}
-            className="block truncate font-semibold hover:underline"
-          >
-            {tile.show ? item.SeriesName || item.Name : item.Name}
+        <div data-ui="history-tile-text">
+          <Anchor href={titleHref} data-ui="history-tile-title">
+            {title}
           </Anchor>
           {names && (
-            <p className="truncate text-xs text-[--muted]">
+            <p className="truncate text-sm text-[--muted]">
               {names.get(first.userId)}
             </p>
           )}
           {tile.show && many && (
             <p className="text-sm">
-              <span className="font-medium text-brand-300">
+              <span className="font-semibold text-brand-300">
                 {plural(episodeCount, {
                   one: '# episode',
                   other: '# episodes',
@@ -460,10 +505,10 @@ function DayTile({
           )}
           {!many && <EntryLine entry={first} showName={tile.show} />}
         </div>
-        <div className="flex flex-none flex-col items-end justify-between">
+        <div data-ui="history-tile-actions">
           {many ? (
             <IconButton
-              size="xs"
+              size="sm"
               intent="gray-basic"
               icon={open ? <BiChevronUp /> : <BiChevronDown />}
               aria-label={open ? t`Hide episodes` : t`Show episodes`}
@@ -476,12 +521,12 @@ function DayTile({
         </div>
       </div>
       {open && (
-        <div className="grid grid-cols-1 gap-2 border-t border-white/5 p-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-ui="history-tile-episodes">
           {sorted.map((entry) => (
             <div
               key={entry.itemKey}
               data-ui="history-entry"
-              className="flex items-center gap-3 rounded-lg bg-gray-900/60 p-2"
+              className="flex items-center gap-3 rounded-xl p-2"
             >
               <Anchor
                 href={href(itemPath(entry.item))}

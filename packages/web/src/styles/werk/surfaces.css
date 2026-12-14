@@ -53,10 +53,10 @@ html [data-ui='live-preview'] {
   border: 1px solid var(--border);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
-html [data-ui='live-controls'] {
-  gap: 0.5rem;
-}
-html [data-ui='live-controls'] :is(button, a),
+html
+  [data-ui='filter-bar'][data-name='live']
+  [data-ui='filter-bar-end']
+  :is(button, a),
 html [data-ui='live-watch'],
 html [data-ui='live-remind'],
 html [data-ui='live-from-start'],
@@ -274,8 +274,32 @@ html [data-ui='calendar-today-line'] > span {
   font-family: var(--werk-font-label);
   font-weight: 600;
 }
+html [data-ui='calendar-today-line'] > span {
+  color: var(--werk-on-signal);
+}
 html [data-ui='calendar-agenda'] {
   border-radius: 1.25rem;
+}
+/* In the filter bar the month sits beside its arrows, not above the page. */
+html [data-ui='filter-bar'] [data-ui='calendar-month'] {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+/* The agenda is the TV's calendar, read from across the room. */
+html[data-tv] [data-ui='calendar-agenda'] h2 {
+  font-size: 1.15rem;
+}
+html[data-tv] [data-ui='calendar-entry'] {
+  padding: 0.5rem;
+  gap: 1.25rem;
+}
+html[data-tv] [data-ui='calendar-entry'] > div:first-child {
+  width: 13rem;
+}
+html[data-tv] [data-ui='calendar-entry'] p {
+  font-size: 1.2rem;
+}
+html[data-tv] [data-ui='calendar-entry'] p + p {
+  font-size: 1rem;
 }
 html [data-ui='calendar-loading'] {
   border-radius: 1.5rem;
@@ -877,6 +901,32 @@ html [data-ui='top-menu-page'][data-current='true'] {
 html [data-ui='top-window-buttons'] button,
 html [data-ui='window-controls'] button {
   border-radius: 9999px;
+}
+
+/* ---------- Channel cards: the channel's logo on the programme's picture ---------- */
+html [data-ui='channel-card-mark'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  max-width: 5.5rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.6rem;
+  background-color: rgba(20, 20, 19, 0.72);
+  backdrop-filter: blur(6px);
+}
+html [data-ui='channel-card-mark'] img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+html[data-perf='lite'] [data-ui='channel-card-mark'] {
+  backdrop-filter: none;
+  background-color: rgba(20, 20, 19, 0.88);
+}
+html[data-tv] [data-ui='channel-card-mark'] {
+  height: 2.6rem;
+  max-width: 7rem;
 }
 
 /* ---------- Small badges and ratings ---------- */

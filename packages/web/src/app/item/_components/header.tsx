@@ -1,6 +1,5 @@
 import React from 'react';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { BiDotsHorizontalRounded } from 'react-icons/bi';
 import { IoPlay } from 'react-icons/io5';
 import { LuRotateCcw } from 'react-icons/lu';

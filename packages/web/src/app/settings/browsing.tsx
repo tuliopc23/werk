@@ -284,6 +284,23 @@ function SportsCard() {
   );
 }
 
+/** What home shows and in what order. */
+export function HomeSection() {
+  return <HomeCard />;
+}
+
+/** Channels, matches and what stays hidden until you look. */
+export function LiveSportsSection() {
+  return (
+    <>
+      <LiveTvCard />
+      <SportsCard />
+      <SpoilersCard />
+    </>
+  );
+}
+
+/** How titles look wherever you browse them. */
 export function BrowsingSection() {
   const [combineSearch, setCombineSearch] = useSetting(
     settings.interface.combineSearch
@@ -307,10 +324,6 @@ export function BrowsingSection() {
 
   return (
     <>
-      <HomeCard />
-      <LiveTvCard />
-      <SportsCard />
-      <SpoilersCard />
       <SettingsCard
         name="posters-and-grids"
         title={t`Posters and grids`}

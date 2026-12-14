@@ -7,7 +7,6 @@ import { usePageShown } from '@/lib/page-shown';
 import { usePlayback } from '@/lib/playback/session';
 import { useParty } from '@/lib/party/party';
 import { createLive, useLive } from '@/lib/live-value';
-import { to } from '@/lib/paths';
 import { type Trailer } from '@/lib/playback/trailers';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 

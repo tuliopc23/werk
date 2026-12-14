@@ -11,8 +11,13 @@ export const to = {
   home: '/',
   history: '/history',
   downloads: '/downloads',
-  calendar: (month?: string) =>
-    month ? `/calendar?month=${month}` : '/calendar',
+  calendar: (month?: string, view?: string) => {
+    const params = new URLSearchParams();
+    if (month) params.set('month', month);
+    if (view) params.set('view', view);
+    const query = params.toString();
+    return `/calendar${query ? `?${query}` : ''}`;
+  },
   favourites: (kind?: string) =>
     kind ? `/favourites?kind=${kind}` : '/favourites',
   live: (opts: { group?: string; view?: string } = {}) => {

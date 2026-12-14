@@ -6,7 +6,7 @@ import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { LoadingSpinner, Spinner } from '@aiostreams/ui/loading-spinner';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
+import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { cn } from '@aiostreams/ui/core/styling';
 import { formatLocale } from '@/lib/i18n';
 import { useSession } from '@/lib/jellyfin/session';
@@ -27,6 +27,14 @@ import { SectionSwitch } from '@/components/shell/nav/sections';
 import { Artwork } from '@/components/media/cards';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Anchor } from '@/components/anchor';
+import { FilterBar } from '@/components/filter-bar';
+import { PillTabs } from '@/components/pill-tabs';
+import { EmptyState } from '@/components/empty-state';
+import { currentHost } from '@/lib/hosts';
+
+type CalendarView = 'month' | 'agenda';
+/** Where a month grid has room; narrower screens always list the days. */
+const ROOMY = '(min-width: 768px)';
 
 function monthKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -366,8 +374,22 @@ function Agenda({
   );
 }
 
-export function CalendarPage({ month }: { month?: string }) {
+export function CalendarPage({
+  month,
+  view: asked,
+}: {
+  month?: string;
+  view?: string;
+}) {
   const first = parseMonth(month);
+  const roomy = useMediaQuery(ROOMY);
+  // A remote reads a list far better than it moves around a grid.
+  const preferred: CalendarView = currentHost().tv ? 'agenda' : 'month';
+  const chosen: CalendarView =
+    asked === 'agenda' || asked === 'month' ? asked : preferred;
+  const view: CalendarView = roomy ? chosen : 'agenda';
+  // Only a choice that differs from the default is kept in the address.
+  const viewParam = chosen === preferred ? undefined : chosen;
   const days = gridDays(first, React.useMemo(weekStart, []));
   const [openDay, setOpenDay] = React.useState<Date | null>(null);
   // A day either side, for dates that arrive as midnight UTC.
@@ -390,98 +412,132 @@ export function CalendarPage({ month }: { month?: string }) {
   const go = (offset: number) =>
     navigate(
       to.calendar(
-        monthKey(new Date(first.getFullYear(), first.getMonth() + offset, 1))
+        monthKey(new Date(first.getFullYear(), first.getMonth() + offset, 1)),
+        viewParam
       ),
       { replace: true }
     );
+  const nextMonth = () => go(1);
+  const agenda = (
+    <Agenda
+      key={monthKey(first)}
+      days={days}
+      month={first.getMonth()}
+      byDay={byDay}
+      current={current}
+    />
+  );
 
   return (
     <PageBody>
       <SectionSwitch />
       <div className="space-y-6">
-        <div
-          data-ui="page-header"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2"
-        >
-          <h1 data-ui="page-title" className="text-3xl font-bold">
-            <Trans>Calendar</Trans>
-          </h1>
-          <div data-ui="calendar-nav" className="flex items-center gap-1">
-            <IconButton
-              data-name="previous"
-              size="sm"
-              intent="gray-subtle"
-              className="rounded-full"
-              icon={<LuChevronLeft className="rtl:-scale-x-100" />}
-              aria-label={t`Previous month`}
-              onClick={() => go(-1)}
-            />
-            <IconButton
-              data-name="next"
-              size="sm"
-              intent="gray-subtle"
-              className="rounded-full"
-              icon={<LuChevronRight className="rtl:-scale-x-100" />}
-              aria-label={t`Next month`}
-              onClick={() => go(1)}
-            />
-            <span
-              data-ui="calendar-month"
-              className="ms-2 text-lg font-semibold"
-            >
-              {dateFormat({ month: 'long', year: 'numeric' }).format(first)}
-            </span>
-            {calendar.isLoading && (
-              <Spinner
-                data-ui="calendar-loading"
-                className="ms-2 hidden size-5 md:inline"
+        <h1 data-ui="page-title" className="text-3xl font-bold">
+          <Trans>Calendar</Trans>
+        </h1>
+        <FilterBar
+          name="calendar"
+          end={
+            <div data-ui="calendar-nav" className="flex items-center gap-1">
+              <IconButton
+                data-name="previous"
+                size="sm"
+                intent="gray-subtle"
+                className="rounded-full"
+                icon={<LuChevronLeft className="rtl:-scale-x-100" />}
+                aria-label={t`Previous month`}
+                onClick={() => go(-1)}
               />
-            )}
-          </div>
-          {!current && (
-            <Button
-              data-ui="calendar-today"
-              size="sm"
-              intent="gray-outline"
-              className="rounded-full"
-              onClick={() => navigate(to.calendar(), { replace: true })}
-            >
-              <Trans>Today</Trans>
-            </Button>
+              <span
+                data-ui="calendar-month"
+                className="min-w-[9ch] text-center text-lg font-semibold"
+              >
+                {dateFormat({ month: 'long', year: 'numeric' }).format(first)}
+              </span>
+              <IconButton
+                data-name="next"
+                size="sm"
+                intent="gray-subtle"
+                className="rounded-full"
+                icon={<LuChevronRight className="rtl:-scale-x-100" />}
+                aria-label={t`Next month`}
+                onClick={nextMonth}
+              />
+              {!current && (
+                <Button
+                  data-ui="calendar-today"
+                  size="sm"
+                  intent="gray-outline"
+                  className="ms-1 rounded-full"
+                  onClick={() =>
+                    navigate(to.calendar(undefined, viewParam), {
+                      replace: true,
+                    })
+                  }
+                >
+                  <Trans>Today</Trans>
+                </Button>
+              )}
+              {calendar.isFetching && (
+                <Spinner data-ui="calendar-loading" className="ms-2 size-5" />
+              )}
+            </div>
+          }
+        >
+          {roomy && (
+            <PillTabs
+              name="calendar-view"
+              options={[
+                { value: 'month' as const, label: t`Month` },
+                { value: 'agenda' as const, label: t`Agenda` },
+              ]}
+              value={view}
+              onChange={(next) =>
+                navigate(
+                  to.calendar(month, next === preferred ? undefined : next),
+                  { replace: true }
+                )
+              }
+            />
           )}
-        </div>
+        </FilterBar>
 
         {calendar.isError ? (
-          <LuffyError title={t`Could not load the calendar`} />
+          <EmptyState
+            title={<Trans>The calendar didn’t load</Trans>}
+            retry={() => void calendar.refetch()}
+          >
+            <Trans>
+              The server couldn’t be reached. Try again in a moment.
+            </Trans>
+          </EmptyState>
+        ) : calendar.isLoading && view === 'agenda' ? (
+          <LoadingSpinner />
         ) : (
           <>
-            <div className="hidden md:block">
+            {view === 'month' ? (
               <MonthGrid
                 days={days}
                 month={first.getMonth()}
                 byDay={byDay}
                 onOpen={setOpenDay}
               />
-            </div>
-            <div className="md:hidden">
-              {calendar.isLoading ? (
-                <LoadingSpinner />
-              ) : (
-                <Agenda
-                  key={monthKey(first)}
-                  days={days}
-                  month={first.getMonth()}
-                  byDay={byDay}
-                  current={current}
-                />
-              )}
-            </div>
+            ) : (
+              agenda
+            )}
             {!calendar.isLoading && !inMonth && (
-              <p className="text-[--muted]">
+              <EmptyState
+                title={<Trans>Nothing airs this month</Trans>}
+                action={{
+                  label: <Trans>Next month</Trans>,
+                  onClick: nextMonth,
+                }}
+              >
                 <Trans>
-                  Nothing airs this month from your shows or watchlist.
+                  New episodes of the shows you follow or keep on your watchlist
+                  appear here.
                 </Trans>
-              </p>
+              </EmptyState>
             )}
           </>
         )}

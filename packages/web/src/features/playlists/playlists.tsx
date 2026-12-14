@@ -62,6 +62,7 @@ import { Artwork, ProgressBar, WatchedMark } from '@/components/media/cards';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { createLive, useLive } from '@/lib/live-value';
 import { useSpoilers } from '@/lib/spoilers';
+import { EmptyState } from '@/components/empty-state';
 
 const NAME_LENGTH = 200;
 /** Suggestions offered under a playlist. */
@@ -618,9 +619,11 @@ function PlaylistView({
           className="relative min-h-0 flex-1 overflow-y-auto border-t border-white/5 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         >
           {entries.isError && !list.length && (
-            <p className="py-6 text-center text-sm text-[--muted]">
-              <Trans>Could not load this playlist.</Trans>
-            </p>
+            <EmptyState
+              className="py-4"
+              title={<Trans>This playlist didn’t load</Trans>}
+              retry={() => void entries.refetch()}
+            />
           )}
           {entries.isSuccess && !list.length && (
             <div data-ui="empty-state" className="py-4">

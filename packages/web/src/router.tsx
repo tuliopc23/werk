@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import {
@@ -35,8 +34,7 @@ import {
 } from './pages';
 import { openPlayback } from './lib/playback/session';
 import { endNowPlaying } from './lib/playback/now-playing';
-import { Button } from '@aiostreams/ui/button';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
+import { EmptyState } from './components/empty-state';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -165,9 +163,12 @@ const calendarRoute = createRoute({
   path: '/calendar',
   validateSearch: (search: Record<string, unknown>) => ({
     month: search.month == null ? undefined : String(search.month),
+    view: search.view == null ? undefined : String(search.view),
   }),
   staticData: {
-    page: ({ search }) => <CalendarPage month={search.month} />,
+    page: ({ search }) => (
+      <CalendarPage month={search.month} view={search.view} />
+    ),
   },
 });
 
@@ -363,18 +364,15 @@ const routeTree = rootRoute.addChildren([
 function NotFoundPage(): React.ReactElement {
   return (
     <PageMessage>
-      <LuffyError title={t`There is nothing here`} className="mt-0">
-        <p className="text-sm text-[--muted]">
-          <Trans>The link may be old, or the page moved.</Trans>
-        </p>
-        <Button
-          intent="white"
-          className="mt-4 rounded-full"
-          onClick={() => navigate(to.home, { replace: true })}
-        >
-          <Trans>Go home</Trans>
-        </Button>
-      </LuffyError>
+      <EmptyState
+        title={<Trans>There is nothing here</Trans>}
+        action={{
+          label: <Trans>Go home</Trans>,
+          onClick: () => navigate(to.home, { replace: true }),
+        }}
+      >
+        <Trans>The link may be old, or the page moved.</Trans>
+      </EmptyState>
     </PageMessage>
   );
 }

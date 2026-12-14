@@ -70,7 +70,7 @@ import {
 } from '@/lib/artwork/background';
 import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
-import { Logo, onBar } from './nav/common';
+import { Logo } from './nav/common';
 import { SidebarAccount } from './nav/account';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';

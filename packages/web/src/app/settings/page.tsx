@@ -1,4 +1,3 @@
-import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -11,6 +10,7 @@ import {
   LuCirclePlay,
   LuDatabase,
   LuDownload,
+  LuHouse,
   LuInfo,
   LuKeyboard,
   LuLayoutGrid,
@@ -19,6 +19,7 @@ import {
   LuSmartphone,
   LuPalette,
   LuPanelsTopLeft,
+  LuRadioTower,
   LuSearch,
   LuTv,
   LuUser,
@@ -27,7 +28,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aiostreams/ui/tabs';
 import { Card } from '@aiostreams/ui/card';
-import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Select } from '@aiostreams/ui/select';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
@@ -58,15 +58,16 @@ import { PlayerSection } from './player';
 import { AudioSection } from './audio';
 import { SubtitlesSection } from './subtitles';
 import { InterfaceSection } from './interface';
-import { BrowsingSection } from './browsing';
+import { BrowsingSection, HomeSection, LiveSportsSection } from './browsing';
 import { ThemeSection } from './theme';
 import { CacheSection } from './cache';
 import { DownloadsSection } from './downloads';
 import { AccountSection } from './account';
 import { AppSection, DesktopSection, AndroidSection } from './apps';
 import { AboutSection } from './about';
+import { EmptyState } from '@/components/empty-state';
 
-type Group = 'watching' | 'look' | 'app';
+type Group = 'watching' | 'browsing' | 'look' | 'app';
 
 interface Section {
   id: string;
@@ -80,7 +81,12 @@ interface Section {
 }
 
 const groupLabel = (group: Group) =>
-  ({ watching: t`Watching`, look: t`Look and feel`, app: t`App` })[group];
+  ({
+    watching: t`Watching`,
+    browsing: t`Browsing`,
+    look: t`Look and feel`,
+    app: t`App`,
+  })[group];
 
 function sections(): Section[] {
   const host = currentHost();
@@ -125,6 +131,33 @@ function sections(): Section[] {
       Content: SubtitlesSection,
     },
     {
+      id: 'home',
+      label: t`Home`,
+      description: t`What home shows, and in what order`,
+      icon: LuHouse,
+      group: 'browsing' as const,
+      holds: ['profile'],
+      Content: HomeSection,
+    },
+    {
+      id: 'live',
+      label: t`Live and sports`,
+      description: t`Channels, leagues and spoilers`,
+      icon: LuRadioTower,
+      group: 'browsing' as const,
+      holds: ['profile'],
+      Content: LiveSportsSection,
+    },
+    {
+      id: 'browsing',
+      label: t`Posters and titles`,
+      description: t`Posters, trailers and episodes`,
+      icon: LuLayoutGrid,
+      group: 'browsing' as const,
+      holds: ['profile', 'device'],
+      Content: BrowsingSection,
+    },
+    {
       id: 'interface',
       label: t`Interface`,
       description: t`Language and navigation`,
@@ -132,15 +165,6 @@ function sections(): Section[] {
       group: 'look' as const,
       holds: ['profile', 'device'],
       Content: InterfaceSection,
-    },
-    {
-      id: 'browsing',
-      label: t`Browsing`,
-      description: t`Home, posters, trailers and episodes`,
-      icon: LuLayoutGrid,
-      group: 'look' as const,
-      holds: ['profile', 'device'],
-      Content: BrowsingSection,
     },
     {
       id: 'theme',
@@ -404,12 +428,9 @@ function SearchResults({
         ))}
       </div>
       {none && (
-        <div data-ui="empty-state">
-          <WerkMark className="size-12" />
-          <p data-ui="settings-no-results" className="text-[--muted]">
-            <Trans>No setting matches.</Trans>
-          </p>
-        </div>
+        <EmptyState title={<Trans>No setting matches</Trans>}>
+          <Trans>Try another word, like subtitles, theme or remote.</Trans>
+        </EmptyState>
       )}
     </>
   );

@@ -8,7 +8,6 @@ import { BackButton } from '@/components/back-button';
 import { to } from '@/lib/paths';
 import { useTeam } from '@/lib/sports/data';
 import {
-  Empty,
   FixtureCard,
   FixtureRow,
   FormDots,
