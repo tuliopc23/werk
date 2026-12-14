@@ -14,7 +14,7 @@ import { NearCell } from './near-cell';
 const FIRST_DRAWN = 30;
 
 /** Cards in the shape their art was made for; collections may be landscape. */
-export function MixedGrid({
+export const MixedGrid = React.memo(function MixedGrid({
   items,
   client,
   loading,
@@ -72,4 +72,4 @@ export function MixedGrid({
       </CardGrid>
     </CardPreviewHost>
   );
-}
+});

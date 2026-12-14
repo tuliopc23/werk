@@ -139,11 +139,14 @@ function DayCell({
   const [hovered, setHovered] = React.useState<BaseItemDto>();
   const listed = items.slice(0, SHOWN_PER_DAY);
   const shown = hovered ?? items[0];
+  // The other entries' art is fetched once the pointer is over the day.
+  const [browsed, setBrowsed] = React.useState(false);
   const extra = items.length - SHOWN_PER_DAY;
   return (
     <div
       data-ui="calendar-day"
       data-today={today || undefined}
+      onPointerEnter={() => setBrowsed(true)}
       role={items.length ? 'button' : undefined}
       tabIndex={items.length ? 0 : undefined}
       onClick={items.length ? onOpen : undefined}
@@ -160,9 +163,9 @@ function DayCell({
       )}
     >
       {shown && (
-        // Every listed episode's art is kept, so hovering one fades between them.
+        // Each listed episode's art is kept once browsed, so hovering one fades between them.
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          {listed.map((item) => (
+          {(browsed ? listed : [shown]).map((item) => (
             <div
               key={item.Id}
               data-ui="calendar-day-art"

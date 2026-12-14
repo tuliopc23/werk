@@ -51,6 +51,7 @@ import { UserAvatar } from '@/components/user-avatar';
 import type { HistoryEntry, WebUser } from '@/lib/jellyfin/types';
 import { Anchor } from '@/components/anchor';
 import { useInView } from '@/hooks/use-in-view';
+import { NearCell } from '@/components/media/near-cell';
 
 type View = 'days' | 'table';
 
@@ -314,6 +315,8 @@ function groupByDay(entries: HistoryEntry[]): Day[] {
   return [...all.filter((d) => d.date), ...all.filter((d) => !d.date)];
 }
 
+const DAYS_DRAWN = 3;
+
 function Days({
   entries,
   names,
@@ -322,36 +325,58 @@ function Days({
   names: Map<string, string> | null;
 }) {
   const days = React.useMemo(() => groupByDay(entries), [entries]);
+  const height = React.useRef(0);
+  // Kept here, as a day scrolled well away draws nothing until it is back.
+  const [opened, setOpened] = React.useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpened((was) => {
+      const next = new Set(was);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   return (
     <div className="space-y-8">
-      {days.map((day) => (
-        <section key={day.key} data-ui="history-day" className="space-y-3">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h2 data-ui="section-title" className="text-lg font-semibold">
-              {(day.date &&
-                dateFormat({
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                }).format(day.date)) ??
-                t`Date not known`}
-            </h2>
-            {day.runtimeMs > 0 && (
-              <span className="text-sm text-[--muted]">
-                <Watched ms={day.runtimeMs} />
-              </span>
-            )}
-          </div>
-          <div
-            data-ui="history-tiles"
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3"
-          >
-            {day.tiles.map((tile) => (
-              <DayTile key={tile.key} tile={tile} names={names} />
-            ))}
-          </div>
-        </section>
+      {days.map((day, i) => (
+        <NearCell
+          key={day.key}
+          first={i < DAYS_DRAWN}
+          height={height}
+          estimate="min-h-48"
+        >
+          <section data-ui="history-day" className="space-y-3">
+            <div className="flex flex-wrap items-baseline gap-x-3">
+              <h2 data-ui="section-title" className="text-lg font-semibold">
+                {(day.date &&
+                  dateFormat({
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  }).format(day.date)) ??
+                  t`Date not known`}
+              </h2>
+              {day.runtimeMs > 0 && (
+                <span className="text-sm text-[--muted]">
+                  <Watched ms={day.runtimeMs} />
+                </span>
+              )}
+            </div>
+            <div
+              data-ui="history-tiles"
+              className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3"
+            >
+              {day.tiles.map((tile) => (
+                <DayTile
+                  key={tile.key}
+                  tile={tile}
+                  names={names}
+                  open={opened.has(`${day.key}|${tile.key}`)}
+                  onToggle={() => toggle(`${day.key}|${tile.key}`)}
+                />
+              ))}
+            </div>
+          </section>
+        </NearCell>
       ))}
     </div>
   );
@@ -365,12 +390,15 @@ function Watched({ ms }: { ms: number }) {
 function DayTile({
   tile,
   names,
+  open,
+  onToggle,
 }: {
   tile: Tile;
   names: Map<string, string> | null;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const { client } = useSession();
-  const [open, setOpen] = React.useState(false);
   const first = tile.entries[0];
   const item = first.item;
   const sorted = [...tile.entries].sort(
@@ -437,7 +465,7 @@ function DayTile({
               intent="gray-basic"
               icon={open ? <BiChevronUp /> : <BiChevronDown />}
               aria-label={open ? t`Hide episodes` : t`Show episodes`}
-              onClick={() => setOpen((v) => !v)}
+              onClick={onToggle}
             />
           ) : (
             <EntryMenu entries={[first]} />

@@ -75,7 +75,11 @@ export function FavouritesPage({ kind }: { kind?: string }) {
     sortBy: SORTS[sort.key],
     descending: sort.descending,
   });
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  // The same list until a page changes it, for the grid to skip other renders.
+  const items = React.useMemo(
+    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
+    [pages.data]
+  );
   const sentinel = useInView<HTMLDivElement>(
     () => {
       if (pages.hasNextPage && !pages.isFetchingNextPage)

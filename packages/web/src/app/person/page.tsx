@@ -1,3 +1,4 @@
+import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Skeleton } from '@aiostreams/ui/skeleton';
@@ -109,7 +110,11 @@ function Filmography({ personId }: { personId: string }) {
   const { client } = useSession();
   const [types, setTypes] = useKindParam();
   const pages = usePersonItems(personId, types);
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  // The same list until a page changes it, for the grid to skip other renders.
+  const items = React.useMemo(
+    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
+    [pages.data]
+  );
   const total = pages.data?.pages[0]?.TotalRecordCount;
   // Keyed on pages, not items: a page can hold nothing this setup can open.
   const sentinel = useInView<HTMLDivElement>(

@@ -279,7 +279,11 @@ export function DiscoverPage({
     enabled: !!view && !genres.isLoading,
     ...(stock && { sortBy: SORTS[sort.key], descending: sort.descending }),
   });
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  // The same list until a page changes it, for the grid to skip other renders.
+  const items = React.useMemo(
+    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
+    [pages.data]
+  );
   // A catalog's total is a guess until it has been read to the end.
   const total =
     stock || !pages.hasNextPage
