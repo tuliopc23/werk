@@ -13,7 +13,7 @@ import { appLog } from '@/lib/hosts/shell/bridge';
 import { streamRows } from '@/lib/streams';
 import { useLatest } from '@/hooks/use-latest';
 import type { Chapter } from './chapters';
-import { useFailover } from './failover';
+import { useFailover, type FailoverActions } from './failover';
 import { useLiveRecovery } from './live-recovery';
 import {
   initialState,
@@ -280,10 +280,13 @@ export function usePlayer(
     if (laterSubtitles?.length) addLater.current();
   }, [laterSubtitles, addLater]);
 
-  const failover = useFailover(!liveSource, startMs, state, {
+  const failoverActions: FailoverActions = {
     positionMs: () => playhead.positionMs,
+    // Samsung's player and WebGPU report no ranges at all.
     loadedMs: () =>
-      playhead.buffered.reduce((sum, r) => sum + r.endMs - r.startMs, 0),
+      playhead.buffered.length
+        ? playhead.buffered.reduce((sum, r) => sum + r.endMs - r.startMs, 0)
+        : null,
     load: (at) => {
       restart();
       engine.load(latestFile.current(at));
@@ -302,8 +305,16 @@ export function usePlayer(
       patch({ error: null });
       setRetry(undefined);
     },
-    next: (at) => latest.current.onFailover?.(at) ?? Promise.resolve(false),
-  });
+    next: (at) =>
+      latest.current.onFailover?.(at) ?? Promise.resolve(false),
+  };
+  const failover = useFailover(
+    !liveSource,
+    startMs,
+    state,
+    failoverActions,
+    !engine.external
+  );
 
   handle.current = (event) => {
     switch (event.type) {

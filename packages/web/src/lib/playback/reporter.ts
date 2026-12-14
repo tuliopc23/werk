@@ -88,11 +88,16 @@ export class PlaybackReporter {
       | 'Pause'
       | 'Unpause'
       | 'AudioTrackChange'
-      | 'SubtitleTrackChange'
+      | 'SubtitleTrackChange',
+    /** Lets the report leave while the system puts the page to sleep. */
+    keepalive = false
   ): void {
     if (this.stopped) return;
     void this.client
-      .post('/Sessions/Playing/Progress', this.body({ EventName: event }))
+      .request('POST', '/Sessions/Playing/Progress', {
+        body: this.body({ EventName: event }),
+        keepalive,
+      })
       .catch(() => {});
   }
 

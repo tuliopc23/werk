@@ -264,14 +264,19 @@ export function PlayerPage({
   const sources = local ? [local.source!] : playableSources(info.data);
   const source = named ? sources.find((s) => s.Id === named) : sources[0];
   const channel = item.data?.Type === 'TvChannel';
-  const gone =
-    !playing &&
-    !!item.data &&
-    (info.data ? !source : !sourceId && !!listed.error);
+  const gone = !playing && !!item.data && !!info.data && !source;
+  // The server didn't answer, which says nothing about the version.
+  const unanswered = !playing
+    ? !info.data && info.isError
+      ? info
+      : !sourceId && !listed.data && listed.isError
+        ? listed
+        : undefined
+    : undefined;
   // A named version that is gone: its release from another addon, else the
   // first where the setting skips the list.
   let standIn: SourceInfo | undefined;
-  if (gone && info.data && !instead && !channel) {
+  if (gone && !instead && !channel) {
     const last = lastVersions.get(itemId);
     standIn =
       findVersion(sources, last?.id === named ? last : undefined) ??
@@ -361,7 +366,9 @@ export function PlayerPage({
       ? t`This video didn't load.`
       : engine.failed
         ? t`This version didn't start.`
-        : t`This version is no longer available.`;
+        : unanswered
+          ? t`The server didn't answer.`
+          : t`This version is no longer available.`;
   if (mini && !playing)
     return <MiniPlayer item={item.data} error={loading ? undefined : failed} />;
   return (
@@ -392,7 +399,17 @@ export function PlayerPage({
           />
         </VersionPickerProvider>
       ) : loading ? null : (
-        <Failure itemId={itemId} message={failed} zap={zap} />
+        <Failure
+          itemId={itemId}
+          message={failed}
+          zap={zap}
+          retry={
+            unanswered && {
+              label: t`Try again`,
+              run: () => void unanswered.refetch(),
+            }
+          }
+        />
       )}
     </>
   );
@@ -557,31 +574,46 @@ function useReporting(
   const live = !!source.IsInfiniteStream;
   React.useEffect(() => {
     if (!started) return;
-    const current = new PlaybackReporter(
-      client,
-      {
-        itemId: item.Id!,
-        mediaSourceId: source.Id!,
-        playSessionId: session,
-        userId: user.Id,
-        live,
-        transcode: transcoded ? { liveStreamId } : undefined,
-      },
-      () => ({
-        ms: player.playhead.positionMs,
-        paused: state.current.paused,
-        durationMs: state.current.durationMs,
-        ...tracks.current(),
-      })
-    );
-    current.start();
-    reporter.current = current;
-    const onHide = () => void current.stop();
+    const create = () =>
+      new PlaybackReporter(
+        client,
+        {
+          itemId: item.Id!,
+          mediaSourceId: source.Id!,
+          playSessionId: session,
+          userId: user.Id,
+          live,
+          transcode: transcoded ? { liveStreamId } : undefined,
+        },
+        () => ({
+          ms: player.playhead.positionMs,
+          paused: state.current.paused,
+          durationMs: state.current.durationMs,
+          ...tracks.current(),
+        })
+      );
+    reporter.current = create();
+    reporter.current.start();
+    const onHide = () => void reporter.current?.stop();
+    // A phone may kill a hidden page without another word, so say where it is.
+    const onVisibility = () => {
+      if (document.hidden) reporter.current?.progress('TimeUpdate', true);
+    };
+    // Back from the browser's page cache, after the stop was already sent.
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      reporter.current = create();
+      reporter.current.start();
+    };
     window.addEventListener('pagehide', onHide);
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisibility);
       // The position it leaves is what the pages behind offer to resume; live keeps none.
-      void current.stop().then(() => {
+      void reporter.current?.stop().then(() => {
         if (!live) refresh.current();
       });
       reporter.current = null;

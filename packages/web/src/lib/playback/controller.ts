@@ -37,6 +37,8 @@ export interface PlayerState {
   loaded: boolean;
   paused: boolean;
   waiting: boolean;
+  /** The browser waits for a tap or a key before it lets the video play. */
+  blocked?: boolean;
   durationMs: number;
   volume: number;
   /** Above 1 where the player can boost past the file's own level. */

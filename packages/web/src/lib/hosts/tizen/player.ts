@@ -370,6 +370,7 @@ export const avPlayEngine: EngineFactory = (emit) => {
         'position:fixed;left:0;top:0;width:100%;height:100%;z-index:-20';
       document.body.prepend(shown);
 
+      let positioned = false;
       const onPrepared = () => {
         videoSize = videoSizeOf(av);
         moved.forEach((onMoved) => onMoved());
@@ -387,7 +388,16 @@ export const avPlayEngine: EngineFactory = (emit) => {
           listTracks();
           emit({ type: 'loaded' });
         });
-        if (next.startMs) seekTo(next.startMs);
+        // Already there where the seek before preparing took.
+        if (
+          next.startMs &&
+          !(positioned && Math.abs(av.getCurrentTime() - next.startMs) < 5000)
+        )
+          seekTo(next.startMs);
+        else if (next.startMs) {
+          position = next.startMs;
+          emit({ type: 'position', positionMs: position });
+        }
         if (next.paused) return report({ paused: true });
         run(() => {
           av.play();
@@ -433,6 +443,16 @@ export const avPlayEngine: EngineFactory = (emit) => {
             // eslint-disable-next-line lingui/no-unlocalized-strings -- AVPlay's syntax
             'STARTBITRATE=HIGHEST|SKIPBITRATE=LOWEST'
           );
+        // Set while idle, a resume buffers once. Not every TV takes it here.
+        if (next.startMs)
+          try {
+            av.seekTo(
+              next.startMs,
+              () => {},
+              () => (positioned = false)
+            );
+            positioned = true;
+          } catch {}
         av.prepareAsync(onPrepared, (error) =>
           emit({ type: 'failed', error: errorMessage(error) })
         );

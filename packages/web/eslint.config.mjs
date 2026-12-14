@@ -4,7 +4,15 @@ import lingui from 'eslint-plugin-lingui';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'dist-standalone/**'] },
+  // A test's names are read by developers, never by a viewer.
+  {
+    ignores: [
+      'dist/**',
+      'dist-standalone/**',
+      'dist-legacy/**',
+      'src/**/*.test.ts',
+    ],
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: {

@@ -516,9 +516,10 @@ export function webGpuEngine(
         return unplayable('engine-unavailable');
       if (navigator.userActivation?.hasBeenActive === false) {
         paused = true;
-        set({ paused: true, waiting: false });
+        set({ paused: true, waiting: false, blocked: true });
         await activated();
         if (load !== opening) return;
+        set({ blocked: false });
       }
       const opened = (player = module.createEmbeddedPlayer(
         { container, video: el },

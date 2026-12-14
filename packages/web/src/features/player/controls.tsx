@@ -14,6 +14,7 @@ import {
   LuSkipBack,
   LuSkipForward,
 } from 'react-icons/lu';
+import { Button } from '@aiostreams/ui/button';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
 import { clock, clockTime, itemSubtitle, itemTitle } from '@/lib/format';
@@ -488,6 +489,19 @@ export function PlayerControls({
             <ControlButton name="exit" label={t`Back`} onClick={onBack}>
               <LuArrowLeft className="rtl:-scale-x-100" />
             </ControlButton>
+          </div>
+        )}
+        {state.blocked && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Button
+              intent="white"
+              className="rounded-full"
+              leftIcon={<LuPlay />}
+              autoFocus
+              onClick={() => player.setPaused(false)}
+            >
+              <Trans>Tap to play</Trans>
+            </Button>
           </div>
         )}
       </div>
