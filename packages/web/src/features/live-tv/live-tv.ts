@@ -211,7 +211,9 @@ export function useChannelPages(
           Limit: pageSize,
           IsFavorite: group === FAVOURITES || undefined,
           GenreIds: group === FAVOURITES || group === ALL ? undefined : group,
-          AddCurrentProgram: true,
+          // The server reads every channel's guide before answering, so the
+          // list comes first and `useSchedules` fills the programmes in.
+          AddCurrentProgram: false,
           EnableTotalRecordCount: true,
         },
         signal

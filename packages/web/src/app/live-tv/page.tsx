@@ -25,6 +25,7 @@ import {
   useChannelGroups,
   useGuideRange,
   useReminders,
+  useSchedules,
   useChannelPages,
   useNow,
   type LiveView,
@@ -178,10 +179,12 @@ export function LiveTvPage({
   // Without a guide every row would be empty. A guide catalog marks the view, and
   // programmes from channels' own metas show on the lineup's first page.
   const lineupStart = useChannelPages(ALL, { enabled: !!view.data });
-  const hasGuide =
+  const guideCatalog =
     (view.data as { aiostreams?: { guide?: boolean } } | null | undefined)
-      ?.aiostreams?.guide === true ||
-    !!lineupStart.data?.pages[0]?.Items?.some((c) => c.CurrentProgram);
+      ?.aiostreams?.guide === true;
+  const firstIds = lineupStart.data?.pages[0]?.Items?.map((c) => c.Id!) ?? [];
+  const firstSchedules = useSchedules([firstIds], { enabled: !guideCatalog });
+  const hasGuide = guideCatalog || firstSchedules.size > 0;
   const guide = wide && shownView === 'guide' && hasGuide;
   const guideRange = useGuideRange().data;
   const reminders = useReminders();
