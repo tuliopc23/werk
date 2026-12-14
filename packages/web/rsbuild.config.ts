@@ -103,6 +103,8 @@ const STINGER = {
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
   { from: './manifest.json', to: 'manifest.json' },
+  // Cloudflare's caching rules; other hosts ignore the file.
+  { from: './cloudflare/_headers', to: '_headers' },
   ...[
     'web-app-manifest-192x192.png',
     'web-app-manifest-512x512.png',
