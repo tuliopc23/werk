@@ -32,13 +32,26 @@ msgstr "{at} di {channelName}"
 msgid "{attendance} in the ground"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "{backups, plural, one {On {channel}, # backup if it fails} other {On {channel}, # backups if it fails}}"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "{cleared, plural, one {Removed # title from the history} other {Removed # titles from the history}}"
 msgstr "{cleared, plural, other {Mengeluarkan # tajuk daripada sejarah}}"
 
+#. The next episode of a show, as in S02E05 airs tomorrow
+#: src/app/item/_components/header.tsx
+msgid "{code} airs {when}"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "{connected} connected, {sending} sending, {known} known"
 msgstr "{connected} bersambung, {sending} sedang dihantar, {known} dikenali"
+
+#: src/app/live-tv/_components/channel-details.tsx
+msgid "{count, plural, one {# backup feed} other {# backup feeds}}"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "{count, plural, one {# minute} other {# minutes}}"
@@ -134,6 +147,14 @@ msgstr "{height}%"
 msgid "{help} {bytes}."
 msgstr "{help} {bytes}."
 
+#: src/features/sports/parts.tsx
+msgid "{home} {homeScore}, {away} {awayScore}, {state}"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "{home} against {away}, {state}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{host}'s party"
 msgstr "Sesi {host}"
@@ -161,9 +182,11 @@ msgid "{key} is taken by {taken}"
 msgstr "{key} telah digunakan oleh {taken}"
 
 #: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/media/card-preview.tsx
 #: src/components/media/episodes.tsx
+#: src/features/player/options.tsx
 msgid "{left} left"
 msgstr "Baki {left}"
 
@@ -348,9 +371,21 @@ msgstr "{used} daripada kandungan yang telah dimainkan, disimpan supaya ia dapat
 msgid "{used} used. Past this, what was used longest ago goes first."
 msgstr "{used} digunakan. Selepas ini, apa yang paling lama digunakan akan dibuang dahulu."
 
+#: src/components/shell/layout.tsx
+msgid "{userName}, settings"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "{value}%"
 msgstr "{value}%"
+
+#: src/features/playback-check/dialog.tsx
+msgid "{when}, {format}: {message}"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "{when}: {message}"
+msgstr ""
 
 #: src/features/party/party-layer.tsx
 msgid "{who} jumped to {to}"
@@ -424,6 +459,10 @@ msgstr "Bunyi sekeliling 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Lencana dipaparkan pada setiap versi yang teksnya sepadan dengan coraknya: nama dan perihalan yang ditulis oleh pembentuk anda, nama fail, dan tag yang dibaca daripadanya."
 
+#: src/app/settings/browsing.tsx
+msgid "A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Kod dicari pada geganti yang dipilih di atas."
@@ -480,6 +519,26 @@ msgstr "Seminggu"
 msgid "About"
 msgstr "Perihal"
 
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more. {suggested} plays smoothly at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and your setting allows {cap}. {suggested} plays smoothly at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and your setting allows {cap}. Even the lowest quality may stutter at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server."
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Accent"
 msgstr "Penyerlah"
@@ -489,10 +548,8 @@ msgid "Accept incoming connections"
 msgstr "Terima sambungan masuk"
 
 #: src/app/settings/page.tsx
-#: src/components/shell/layout.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
-#: src/components/shell/nav/top-tabs.tsx
 msgid "Account"
 msgstr "Akaun"
 
@@ -506,11 +563,10 @@ msgid "Actions"
 msgstr "Tindakan"
 
 #: src/app/history/page.tsx
-#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Activity"
 msgstr "Aktiviti"
 
@@ -623,6 +679,10 @@ msgstr "Iklan"
 msgid "Advanced"
 msgstr "Lanjutan"
 
+#: src/app/calendar/page.tsx
+msgid "Agenda"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr "Di hadapan"
@@ -637,13 +697,13 @@ msgstr "Bersiaran {day} · {until}"
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/sports/feeds.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
 msgstr "Semua"
 
-#: src/app/home/page.tsx
 #: src/features/live-tv/live-tv.ts
 msgid "All channels"
 msgstr "Semua saluran"
@@ -697,6 +757,10 @@ msgstr "Sentiasa"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Sentiasa memaparkan sarikata, dalam bahasa anda apabila versi memilikinya."
+
+#: src/features/sports/sport.tsx
+msgid "American football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
@@ -782,6 +846,14 @@ msgstr "Adakah anda masih menonton?"
 msgid "Are you sure you want to continue?"
 msgstr "Adakah anda pasti ingin meneruskan?"
 
+#: src/app/settings/browsing.tsx
+msgid "Arrange"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Arrange home"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Articles"
 msgstr "Artikel"
@@ -809,6 +881,10 @@ msgstr "Tanya jika anda masih menonton"
 #: src/app/settings/account.tsx
 msgid "Ask when the app opens"
 msgstr "Tanya apabila aplikasi dibuka"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Asking the server…"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "At 0% there is no background."
@@ -876,6 +952,10 @@ msgstr "Butang kembali"
 msgid "Back in the player"
 msgstr "Kembali dalam pemain"
 
+#: src/lib/input/actions.ts
+msgid "Back to the channel you watched before this one, and again to return."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 #: src/app/settings/theme.tsx
@@ -901,6 +981,14 @@ msgstr "Lencana daripada komuniti"
 #: src/app/settings/interface.tsx
 msgid "Bar"
 msgstr "Bar"
+
+#: src/features/sports/sport.tsx
+msgid "Baseball"
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Basketball"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Before the end"
@@ -934,14 +1022,6 @@ msgstr "Menggabungkan sari kata pada kad grafik dan bukannya pemproses, yang men
 #: src/lib/i18n.ts
 msgid "Blue"
 msgstr "Biru"
-
-#: src/app/settings/browsing.tsx
-msgid "Blur episodes you haven't started"
-msgstr "Kaburkan episod yang belum anda tonton"
-
-#: src/app/settings/browsing.tsx
-msgid "Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one."
-msgstr "Mengaburkan gambar, tajuk dan perihalan sehingga penunjuk, papan kekunci atau kawalan jauh diarahkan padanya."
 
 #: src/app/settings/subtitles.tsx
 msgid "Bold"
@@ -985,6 +1065,13 @@ msgstr "Kecerahan pada video HDR"
 
 #: src/app/settings/browsing.tsx
 msgid "Broadcaster regions"
+msgstr ""
+
+#: src/app/downloads/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/history/page.tsx
+#: src/app/search/page.tsx
+msgid "Browse Discover"
 msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
@@ -1035,10 +1122,9 @@ msgid "Cache size"
 msgstr "Saiz cache"
 
 #: src/app/calendar/page.tsx
-#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Calendar"
 msgstr "Kalendar"
 
@@ -1146,6 +1232,10 @@ msgstr "Saluran"
 msgid "Channels show here once your setup has an addon with live TV."
 msgstr "Saluran akan dipaparkan di sini setelah penyediaan anda mempunyai addon dengan TV langsung."
 
+#: src/app/settings/page.tsx
+msgid "Channels, leagues and spoilers"
+msgstr ""
+
 #: src/features/player/chapters.tsx
 #: src/features/player/keys.ts
 msgid "Chapter {number}"
@@ -1160,12 +1250,28 @@ msgstr "Bab"
 msgid "Chat"
 msgstr "Sembang"
 
+#: src/app/settings/playback.tsx
+msgid "Check"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Check again"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Check now"
 msgstr "Semak sekarang"
 
 #: src/features/pairing/pair-phone.tsx
 msgid "Check the server, name and password, then show a new code on your screen and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Checking"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Checking the server, this device and the connection…"
 msgstr ""
 
 #: src/features/sports/feeds.tsx
@@ -1176,6 +1282,10 @@ msgstr ""
 #: src/lib/hosts/shell/index.ts
 msgid "Checking…"
 msgstr "Menyemak…"
+
+#: src/app/settings/playback.tsx
+msgid "Checks the server, what this device decodes, the connection and the last video that failed."
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Choose"
@@ -1197,6 +1307,19 @@ msgstr "Pilih pelayan"
 msgid "Choose a version"
 msgstr "Pilih versi"
 
+#: src/app/favourites/page.tsx
+msgid "Choose Add favourite on a channel in Live TV and it is kept here."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Choose Add favourite on any film or show and it is kept here."
+msgstr ""
+
+#: src/app/sports/page.tsx
+#: src/features/sports/competitions.tsx
+msgid "Choose leagues"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -1210,6 +1333,10 @@ msgstr "Kosongkan semua"
 msgid "Clear everything"
 msgstr "Kosongkan segalanya"
 
+#: src/app/discover/page.tsx
+msgid "Clear filters"
+msgstr ""
+
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Kosongkan penilaian"
@@ -1220,6 +1347,7 @@ msgstr "Kosongkan pilihan"
 
 #: src/components/shell/crash-report.tsx
 #: src/components/shell/window-controls.tsx
+#: src/features/playback-check/dialog.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Close"
@@ -1228,6 +1356,10 @@ msgstr "Tutup"
 #: src/app/settings/account.tsx
 msgid "Code"
 msgstr "Kod"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Code {status}. Whoever runs the server can find out more in its logs."
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Code copied"
@@ -1281,6 +1413,10 @@ msgstr "Komuniti, versi {version}"
 msgid "Compatibility"
 msgstr "Keserasian"
 
+#: src/app/sports/page.tsx
+msgid "Competitions"
+msgstr ""
+
 #: src/components/media/people.tsx
 msgid "Composer"
 msgstr "Penggubah"
@@ -1310,6 +1446,10 @@ msgstr "Sahkan"
 msgid "Connect"
 msgstr "Sambung"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Connect it to a network, then check again."
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Connected to Discord."
 msgstr "Bersambung ke Discord."
@@ -1321,6 +1461,10 @@ msgstr "Menyambung ke rakan setara…"
 #: src/lib/streams/index.ts
 msgid "Connecting to the usenet servers…"
 msgstr "Menyambung ke pelayan Usenet…"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Connection"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Connection lost"
@@ -1337,6 +1481,7 @@ msgstr "Teruskan"
 
 #: src/app/home/page.tsx
 #: src/app/settings/browsing.tsx
+#: src/features/home/rows.ts
 #: src/features/player/next-episode.tsx
 msgid "Continue watching"
 msgstr "Teruskan menonton"
@@ -1431,21 +1576,9 @@ msgstr "Tidak dapat menyertai"
 msgid "Could not list the episodes"
 msgstr "Tidak dapat menyenaraikan episod"
 
-#: src/app/live-tv/page.tsx
-msgid "Could not load Live TV"
-msgstr "Gagal memuatkan TV Langsung"
-
-#: src/app/calendar/page.tsx
-msgid "Could not load the calendar"
-msgstr "Tidak dapat memuatkan kalendar"
-
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "Tidak dapat memuatkan episod."
-
-#: src/app/history/page.tsx
-msgid "Could not load the history"
-msgstr "Tidak dapat memuatkan sejarah"
 
 #: src/features/playlists/playlists.tsx
 msgid "Could not load the playlists."
@@ -1454,34 +1587,6 @@ msgstr "Tidak dapat memuatkan senarai main."
 #: src/features/versions/version-list.tsx
 msgid "Could not load the versions: {loadError}"
 msgstr "Tidak dapat memuatkan versi: {loadError}"
-
-#: src/app/person/page.tsx
-msgid "Could not load their work"
-msgstr "Tidak dapat memuatkan karya mereka"
-
-#: src/app/discover/page.tsx
-msgid "Could not load this catalog"
-msgstr "Tidak dapat memuatkan katalog ini"
-
-#: src/app/person/page.tsx
-msgid "Could not load this person"
-msgstr "Tidak dapat memuatkan profil individu ini"
-
-#: src/features/playlists/playlists.tsx
-msgid "Could not load this playlist."
-msgstr "Tidak dapat memuatkan senarai main ini."
-
-#: src/app/item/page.tsx
-msgid "Could not load this title"
-msgstr "Tidak dapat memuatkan tajuk ini"
-
-#: src/app/discover/page.tsx
-msgid "Could not load your catalogs"
-msgstr "Tidak dapat memuatkan katalog anda"
-
-#: src/app/favourites/page.tsx
-msgid "Could not load your favourites"
-msgstr "Tidak dapat memuatkan kegemaran anda"
 
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
@@ -1506,6 +1611,10 @@ msgstr "Tidak dapat menambahkannya. Cuba lagi sebentar lagi."
 #: src/app/settings/_components/css-items.tsx
 msgid "Couldn't fetch the update. Try again in a moment."
 msgstr "Tidak dapat mengambil kemas kini. Cuba lagi sebentar lagi."
+
+#: src/features/playback-check/dialog.tsx
+msgid "Couldn't measure the connection"
+msgstr ""
 
 #: src/lib/party/follow.ts
 msgid "Couldn't open {title}."
@@ -1780,6 +1889,7 @@ msgstr "Jangan tunggu"
 #: src/app/settings/_components/reaction-setting.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/send-report.tsx
+#: src/features/home/arrange-home.tsx
 #: src/features/player/subtitle-sync.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Done"
@@ -1801,6 +1911,10 @@ msgstr "Bawah"
 #: src/lib/streams/index.ts
 msgid "Download"
 msgstr "Muat turun"
+
+#: src/app/downloads/page.tsx
+msgid "Download a movie or episode from its page, or a whole season from the show’s."
+msgstr ""
 
 #: src/features/versions/unaired-question.tsx
 msgid "Download anyway"
@@ -1843,7 +1957,7 @@ msgstr "Memuat turun, {percent}%"
 #: src/app/downloads/page.tsx
 #: src/app/settings/interface.tsx
 #: src/app/settings/page.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/components/shell/unreachable.tsx
 msgid "Downloads"
 msgstr "Muat turun"
@@ -1889,6 +2003,14 @@ msgstr "Setiap penapis dipaparkan sebagai pil di atas senarai versi. Carian iala
 #: src/app/settings/_components/version-settings.tsx
 msgid "Edit"
 msgstr "Sunting"
+
+#: src/features/player/controls.tsx
+msgid "End of this episode"
+msgstr ""
+
+#: src/features/player/controls.tsx
+msgid "End of this title"
+msgstr ""
 
 #: src/features/player/controls.tsx
 msgid "Ends at {endsAt}"
@@ -1959,6 +2081,10 @@ msgstr "Episod tamat tanpa menawarkan episod seterusnya."
 msgid "Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong."
 msgstr "Episode yang belum disiarkan akan ditunjukkan sebagai belum disiarkan, meminta pengesahan sebelum dimainkan, dan dilangkau apabila memainkan atau memuat turun sesuatu musim. Matikan jika tarikh siarannya kerap tidak tepat."
 
+#: src/app/settings/browsing.tsx
+msgid "Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are."
+msgstr ""
+
 #: src/lib/input/keys.ts
 msgid "Esc"
 msgstr "Esc"
@@ -1983,6 +2109,14 @@ msgstr "Semua orang"
 #: src/app/history/page.tsx
 msgid "Everything"
 msgstr "Semua benda"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Everything checks out here. If a video still won't play, try another version of it."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Everything here checks out, so most likely that version itself. Another version should play."
+msgstr ""
 
 #: src/features/downloads/download-button.tsx
 msgid "Everything unwatched"
@@ -2032,13 +2166,13 @@ msgstr "Kegemaran"
 #: src/app/favourites/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "Kegemaran"
 
-#: src/app/sports/page.tsx
-msgid "Featured"
+#: src/app/settings/browsing.tsx
+msgid "Favourites first"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -2051,6 +2185,10 @@ msgstr "Medan"
 
 #: src/app/sports/match/page.tsx
 msgid "Fight card"
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Fighting"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -2073,9 +2211,21 @@ msgstr "Tapis"
 msgid "Filter versions"
 msgstr "Tapis versi"
 
+#: src/components/filter-bar.tsx
+msgid "Filters"
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "Find a team"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Find versions when a title opens"
 msgstr "Cari versi apabila tajuk dibuka"
+
+#: src/features/sports/watch.tsx
+msgid "Finding a channel"
+msgstr ""
 
 #: src/features/downloads/download-button.tsx
 msgid "Finding a version to download"
@@ -2098,6 +2248,10 @@ msgstr "Mencari versi"
 #: src/features/player/next-episode.tsx
 msgid "Finding versions of {name}…"
 msgstr "Mencari versi {name}…"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Fine"
+msgstr ""
 
 #: src/app/item/_components/details.tsx
 msgid "First aired"
@@ -2123,6 +2277,7 @@ msgstr "Folder"
 msgid "Follow"
 msgstr ""
 
+#: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Following"
 msgstr ""
@@ -2146,6 +2301,10 @@ msgstr "Fon"
 #: src/app/settings/subtitles.tsx
 msgid "Font file"
 msgstr "Fail fon"
+
+#: src/features/sports/sport.tsx
+msgid "Football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
@@ -2179,10 +2338,15 @@ msgstr ""
 msgid "Frame timings"
 msgstr "Masa bingkai"
 
+#: src/app/item/_components/header.tsx
+msgid "From {resumeAt}"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "From the cache"
 msgstr "Dari cache"
 
+#: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
@@ -2255,6 +2419,10 @@ msgstr "Siarkan secara langsung"
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "Pergi ke rancangan"
+
+#: src/app/sports/match/page.tsx
+msgid "Goal"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2340,6 +2508,7 @@ msgstr "Sepanduk utama"
 
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/features/home/arrange-home.tsx
 msgid "Hidden"
 msgstr "Tersembunyi"
 
@@ -2355,6 +2524,10 @@ msgstr "Tersembunyi, saluran juga dialih keluar daripada carian dan kegemaran."
 msgid "Hide"
 msgstr "Sembunyi"
 
+#: src/features/home/arrange-home.tsx
+msgid "Hide {title}"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Hide episodes"
 msgstr "Sembunyikan episod"
@@ -2363,9 +2536,13 @@ msgstr "Sembunyikan episod"
 msgid "Hide QR code"
 msgstr "Sembunyikan kod QR"
 
+#: src/features/sports/parts.tsx
+msgid "Hide scores and other spoilers"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 #: src/features/sports/parts.tsx
-msgid "Hide scores"
+msgid "Hide spoilers"
 msgstr ""
 
 #. Holding the next key down, as in Hold + Enter
@@ -2380,6 +2557,7 @@ msgstr "Tahan untuk mempercepatkan"
 #: src/app/settings/apps.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
@@ -2388,10 +2566,6 @@ msgstr "Laman utama"
 #: src/app/settings/cache.tsx
 msgid "Home and libraries"
 msgstr "Laman utama dan pustaka"
-
-#: src/app/settings/page.tsx
-msgid "Home, posters, trailers and episodes"
-msgstr "Laman utama, poster, treler dan episod"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
@@ -2453,6 +2627,10 @@ msgstr "Cara menggunakan aplikasi dan fungsi setiap tetapan."
 msgid "Huge"
 msgstr "Sangat Besar"
 
+#: src/features/sports/sport.tsx
+msgid "Ice hockey"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Image"
 msgstr "Imej"
@@ -2465,6 +2643,10 @@ msgstr "Import"
 msgid "Import a file"
 msgstr "Import fail"
 
+#: src/features/playback-check/dialog.tsx
+msgid "In {ms} ms."
+msgstr ""
+
 #: src/lib/discord.ts
 msgid "In Activity"
 msgstr "Dalam Aktiviti"
@@ -2476,6 +2658,14 @@ msgstr "Dalam Teroka"
 #: src/lib/discord.ts
 msgid "In Favourites"
 msgstr "Dalam Kegemaran"
+
+#: src/app/settings/browsing.tsx
+msgid "In Live and on home"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "In Live only"
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "In progress"
@@ -2491,9 +2681,9 @@ msgstr "Disegerakkan"
 msgid "In the app's downloads"
 msgstr "Dalam muat turun aplikasi"
 
-#: src/app/settings/browsing.tsx
-msgid "In the navigation only"
-msgstr "Dalam navigasi sahaja"
+#: src/lib/input/actions.ts
+msgid "In the guide, back to today and what is on now."
+msgstr ""
 
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
@@ -2543,9 +2733,29 @@ msgstr "Ia tidak disertakan dengan teks lesen."
 msgid "It carries this device's details and the app's recent log. Passwords and tokens are left out."
 msgstr "Ia mengandungi butiran peranti ini dan log terkini apl. Kata laluan dan token tidak disertakan."
 
+#: src/components/media/remove-resume.tsx
+msgid "It couldn't be put back on Continue watching"
+msgstr ""
+
+#: src/components/media/remove-resume.tsx
+msgid "It couldn't be removed from Continue watching"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "It decodes every format itself, so none needs converting."
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Ia tidak sampai kepada pembangun, hanya pelayan ini: {forwardError}"
+
+#: src/features/playback-check/dialog.tsx
+msgid "It may be down or restarting, or something between here and the server blocks the way. The app keeps trying on its own."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "It took {seconds} seconds. A busy server, or a long way to it, holds a video up before it starts."
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "It will be undone unless you keep it."
@@ -2579,6 +2789,10 @@ msgstr "Menyertai sesi…"
 #: src/lib/input/actions.ts
 msgid "Jump through the video"
 msgstr "Melompat dalam video"
+
+#: src/lib/input/actions.ts
+msgid "Jump to now"
+msgstr ""
 
 #: src/lib/format.ts
 msgid "just now"
@@ -2667,6 +2881,19 @@ msgstr "Bahasa dan output"
 msgid "Large"
 msgstr "Besar"
 
+#: src/features/player/live.tsx
+#: src/lib/input/actions.ts
+msgid "Last channel"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Last failure"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Last failure: {title}"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -2677,7 +2904,6 @@ msgid "Latest results"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
-#: src/app/sports/page.tsx
 #: src/features/sports/league-picker.tsx
 msgid "Leagues"
 msgstr ""
@@ -2718,6 +2944,10 @@ msgstr "Kiri"
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Dibiarkan kosong, poster berdiri sendiri. Poster tanpa karya seni masih memaparkan tajuknya."
 
+#: src/features/player/seek-bar.tsx
+msgid "Length hidden"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Less dialogue boost"
 msgstr "Kurangkan peningkatan dialog"
@@ -2737,6 +2967,11 @@ msgstr "Membenarkan penyahsulit TV mengekalkan kesegeraan gambar dan bunyi secar
 #: src/app/settings/player.tsx
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Membenarkan penyahsulit TV mengekalkan kesegeraan gambar dan bunyi secara kendiri."
+
+#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
+msgid "Library"
+msgstr ""
 
 #: src/app/settings/_components/licenses.tsx
 msgid "Licences"
@@ -2778,27 +3013,40 @@ msgstr "Menyenaraikan versi yang dimainkan terus daripada rakan setara torrent."
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Menyenaraikan versi yang peranti ini muat turun sendiri daripada Usenet, daripada pelayan yang ditetapkan dalam konfigurasi anda. Sambungannya dikira ke arah had setiap pelayan."
 
+#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/player/live.tsx
 #: src/features/sports/parts.tsx
 msgid "Live"
 msgstr "Langsung"
 
+#: src/app/settings/page.tsx
+msgid "Live and sports"
+msgstr ""
+
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
+msgstr ""
+
+#: src/features/home/live-now.tsx
+#: src/features/home/rows.ts
+msgid "Live now"
 msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now ({liveCount})"
 msgstr ""
 
-#: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "TV Langsung"
+
+#: src/app/live-tv/page.tsx
+msgid "Live TV could not be read"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -2894,6 +3142,10 @@ msgstr "Ditandakan sebagai belum ditonton"
 msgid "Match by official broadcaster"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "Match details"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Match my device"
 msgstr ""
@@ -2909,6 +3161,10 @@ msgstr ""
 #: src/components/shell/window-controls.tsx
 msgid "Maximise"
 msgstr "Maksimumkan"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Measuring the speed from the server…"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Medium"
@@ -2958,6 +3214,10 @@ msgstr "Data hilang"
 msgid "Monospace"
 msgstr "Monospace"
 
+#: src/app/calendar/page.tsx
+msgid "Month"
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/item/_components/header.tsx
 #: src/components/media/episodes.tsx
@@ -2987,6 +3247,22 @@ msgstr "Bahasa lain ({hidden})"
 msgid "More like this"
 msgstr "Lagi seperti ini"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the connection, which is slow right now."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the format: this device can't decode it, and it was sent as it is."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the server, which isn't answering now."
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Motor racing"
+msgstr ""
+
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
 msgstr "Alihkan {name} ke bawah"
@@ -2994,6 +3270,14 @@ msgstr "Alihkan {name} ke bawah"
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} up"
 msgstr "Alihkan {name} ke atas"
+
+#: src/features/home/arrange-home.tsx
+msgid "Move {title} down"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Move {title} up"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
@@ -3083,6 +3367,10 @@ msgstr "Tidak pernah"
 msgid "New code"
 msgstr "Kod baharu"
 
+#: src/app/calendar/page.tsx
+msgid "New episodes of the shows you follow or keep on your watchlist appear here."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Senarai main baharu"
@@ -3146,6 +3434,7 @@ msgstr "Treler seterusnya"
 
 #: src/app/home/page.tsx
 #: src/app/settings/browsing.tsx
+#: src/features/home/rows.ts
 msgid "Next up"
 msgstr "Seterusnya"
 
@@ -3161,6 +3450,10 @@ msgstr "Nightly"
 #: src/app/settings/apps.tsx
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Binaan Nightly datang daripada setiap perubahan, mendahului keluaran rasmi, dan mungkin tidak stabil."
+
+#: src/app/history/page.tsx
+msgid "No activity on this server"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "No badges match."
@@ -3191,8 +3484,16 @@ msgid "No episodes to download there"
 msgstr "Tiada episod untuk dimuat turun di situ"
 
 #: src/app/favourites/page.tsx
-msgid "No favourite channels yet."
-msgstr "Tiada saluran kegemaran lagi."
+msgid "No favourite channels yet"
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "No favourites yet"
+msgstr ""
+
+#: src/features/sports/competitions.tsx
+msgid "No leagues chosen. Their matches fill the Today page once you pick some."
+msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -3213,6 +3514,10 @@ msgstr ""
 
 #: src/app/sports/competition/page.tsx
 msgid "No matches this month."
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "No matches to show for this team."
 msgstr ""
 
 #: src/features/party/chat.tsx
@@ -3252,8 +3557,8 @@ msgid "No server answered at that address."
 msgstr "Tiada pelayan memberi maklum balas pada alamat tersebut."
 
 #: src/app/settings/page.tsx
-msgid "No setting matches."
-msgstr "Tiada tetapan yang sepadan."
+msgid "No setting matches"
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -3261,6 +3566,10 @@ msgstr "Tiada sarikata ditemui dalam fail tersebut"
 
 #: src/app/sports/competition/page.tsx
 msgid "No table for this competition."
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "No teams followed yet"
 msgstr ""
 
 #: src/app/sports/competition/page.tsx
@@ -3287,6 +3596,10 @@ msgstr "Tiada versi yang sepadan."
 msgid "No versions were found."
 msgstr "Tiada versi ditemui."
 
+#: src/features/playback-check/dialog.tsx
+msgid "none"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
@@ -3297,6 +3610,7 @@ msgid "None of your addons has details for {id}. Add a metadata addon to your co
 msgstr "Tiada addon anda yang mempunyai butiran untuk {id}. Tambahkan addon metadata pada konfigurasi anda, kemudian segar semula."
 
 #: src/features/sports/feeds.tsx
+#: src/features/sports/watch.tsx
 msgid "None of your channels carries this yet."
 msgstr ""
 
@@ -3350,20 +3664,28 @@ msgid "Nothing"
 msgstr "Tiada apa-apa"
 
 #: src/app/calendar/page.tsx
-msgid "Nothing airs this month from your shows or watchlist."
-msgstr "Tiada rancangan anda yang bersiaran pada bulan ini."
+msgid "Nothing airs this month"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Nothing came back within {seconds} seconds, so a video wouldn't start either."
+msgstr ""
 
 #: src/app/downloads/page.tsx
-msgid "Nothing downloaded yet. Download a movie or episode from its page, or a whole season from the show's."
-msgstr "Belum ada yang dimuat turun. Muat turun filem atau episod daripada halamannya."
+msgid "Nothing downloaded yet"
+msgstr ""
 
 #: src/app/search/page.tsx
-msgid "Nothing found for “{query}”."
-msgstr "Tiada hasil ditemui untuk “{query}”."
+msgid "Nothing found for “{query}”"
+msgstr ""
 
-#: src/app/person/page.tsx
-msgid "Nothing found."
-msgstr "Tiada apa-apa ditemui."
+#: src/app/history/page.tsx
+msgid "Nothing has been played on this device yet."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Nothing has failed here"
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Nothing here runs on this version of the app yet."
@@ -3373,10 +3695,13 @@ msgstr "Tiada apa-apa di sini yang berjalan pada versi aplikasi ini buat masa in
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Belum ada apa-apa di sini. Tambah tajuk daripada menu atau cadangan di bawah."
 
-#: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Tiada apa-apa di sini."
+
+#: src/app/discover/page.tsx
+msgid "Nothing in this catalog matches these filters."
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Nothing is live right now."
@@ -3386,7 +3711,6 @@ msgstr ""
 msgid "Nothing is playing there."
 msgstr "Tiada apa-apa dimainkan di sana."
 
-#: src/app/favourites/page.tsx
 #: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
 msgstr "Belum ada yang ditandakan sebagai kegemaran."
@@ -3401,6 +3725,10 @@ msgstr "Belum ada yang ditandakan sebagai kegemaran."
 msgid "Nothing matches."
 msgstr "Tiada yang sepadan."
 
+#: src/app/person/page.tsx
+msgid "Nothing of theirs here yet"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Nothing playing yet."
 msgstr "Belum ada yang dimainkan."
@@ -3414,8 +3742,8 @@ msgid "Nothing was heard"
 msgstr "Tiada apa yang didengari"
 
 #: src/app/history/page.tsx
-msgid "Nothing watched yet."
-msgstr "Belum ada yang ditonton."
+msgid "Nothing watched yet"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Nothing yet. Anything anyone plays now plays for everyone."
@@ -3424,6 +3752,10 @@ msgstr "Belum ada apa-apa. Apa sahaja yang dimainkan sesiapa sekarang akan dimai
 #: src/app.tsx
 msgid "Notifications"
 msgstr "Pemberitahuan"
+
+#: src/app/live-tv/page.tsx
+msgid "Now"
+msgstr ""
 
 #: src/app/history/_components/sessions.tsx
 msgid "Now playing"
@@ -3445,6 +3777,10 @@ msgstr "Kini: {shown}"
 #: src/app/settings/theme.tsx
 msgid "Nowhere"
 msgstr "Tiada"
+
+#: src/components/media/cards.tsx
+msgid "Number {place}"
+msgstr ""
 
 #: src/lib/playback/links.ts
 msgid "NZB links can't play in the app yet."
@@ -3500,6 +3836,10 @@ msgstr "Item lebih lama akan menunggu pelayan. Tanpa sambungan, semua yang disim
 msgid "On"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "On {channel}"
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
 msgstr "di {relay}"
@@ -3507,10 +3847,6 @@ msgstr "di {relay}"
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "On either side of the video, by the skip length."
 msgstr "Di kedua-dua belah video, mengikut tempoh langkau."
-
-#: src/app/settings/browsing.tsx
-msgid "On home and in the navigation"
-msgstr "Di laman utama dan dalam navigasi"
 
 #: src/app/settings/browsing.tsx
 msgid "On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details."
@@ -3547,6 +3883,10 @@ msgstr "Sebaik sahaja anda menyoroti tajuk seketika. Dalam sepanduk utama, hanya
 #: src/app/settings/starting.tsx
 msgid "One at a time"
 msgstr "Satu demi satu"
+
+#: src/app/settings/browsing.tsx
+msgid "One entry for each channel"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "One network only"
@@ -3605,6 +3945,10 @@ msgstr "Kelegapan: {backgroundOpacity}%"
 msgid "Open"
 msgstr "Buka"
 
+#: src/features/sports/following.tsx
+msgid "Open a team from its competition and choose Follow. Its next match and latest result show here, and its matches lead the Today page."
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/player.tsx
@@ -3618,6 +3962,10 @@ msgstr "Buka halamannya"
 #: src/features/versions/version-list.tsx
 msgid "Open link"
 msgstr "Buka pautan"
+
+#: src/app/favourites/page.tsx
+msgid "Open Live TV"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -3844,6 +4192,10 @@ msgstr "Dijeda"
 msgid "Paused · {of}"
 msgstr "Dijeda · {of}"
 
+#: src/features/player/sleep.ts
+msgid "Paused by the sleep timer"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Paused on {name}"
 msgstr "Dijeda pada {name}"
@@ -3862,6 +4214,10 @@ msgstr "Rakan setara"
 
 #: src/app/sports/match/page.tsx
 msgid "pen"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "Penalty"
 msgstr ""
 
 #: src/app/sports/match/page.tsx
@@ -3904,6 +4260,10 @@ msgstr "Pilih baris yang anda dengar pada {heardAt}."
 msgid "Pick the version to download."
 msgstr "Pilih versi untuk dimuat turun."
 
+#: src/app/sports/page.tsx
+msgid "Pick your leagues"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 #: src/lib/input/actions.ts
@@ -3938,6 +4298,10 @@ msgstr ""
 msgid "PIN"
 msgstr "PIN"
 
+#: src/features/home/arrange-home.tsx
+msgid "Pin {title}"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
 msgstr "PIN atau kata laluan"
@@ -3951,7 +4315,16 @@ msgid "Pink"
 msgstr "Merah Jambu"
 
 #: src/app/sports/competition/page.tsx
+#: src/features/home/arrange-home.tsx
 msgid "Pinned"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Pinned · {kind}"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Pinned rows stay at the top. Changes follow your account to every device."
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4167,7 +4540,7 @@ msgstr "Main balik automatik dan butang episod akan melangkau episod pengisi (fi
 msgid "Playlist"
 msgstr "Senarai main"
 
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Playlists"
 msgstr "Senarai main"
@@ -4204,9 +4577,17 @@ msgstr "Saiz poster"
 msgid "Posters and grids"
 msgstr "Poster dan grid"
 
+#: src/app/settings/page.tsx
+msgid "Posters and titles"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Posters, backdrops, logos and photos."
 msgstr "Poster, latar belakang, logo dan foto."
+
+#: src/app/settings/page.tsx
+msgid "Posters, trailers and episodes"
+msgstr ""
 
 #: src/features/sports/parts.tsx
 msgid "Postponed"
@@ -4254,10 +4635,13 @@ msgstr "Sebelumnya"
 
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
-#: src/features/player/live.tsx
 #: src/lib/input/actions.ts
 msgid "Previous channel"
 msgstr "Saluran sebelumnya"
+
+#: src/lib/input/keys.ts
+msgid "Previous channel button"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Previous chapter"
@@ -4286,6 +4670,7 @@ msgstr "Trek sebelumnya"
 msgid "Previous trailer"
 msgstr "Treler sebelumnya"
 
+#: src/features/playback-check/dialog.tsx
 #: src/lib/streams/index.ts
 msgid "Problem"
 msgstr "Masalah"
@@ -4323,6 +4708,10 @@ msgstr ""
 #: src/features/player/options.tsx
 msgid "Quality"
 msgstr "Kualiti"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Quality set to {capLabel}"
+msgstr ""
 
 #: src/app/settings/account.tsx
 #: src/app/sign-in/page.tsx
@@ -4549,6 +4938,10 @@ msgstr "Keluarkan daripada senarai, simpan fail"
 msgid "Remove server"
 msgstr "Keluarkan pelayan"
 
+#: src/components/media/remove-resume.tsx
+msgid "Removed {title} from Continue watching"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Removed from history"
 msgstr "Dikeluarkan daripada sejarah"
@@ -4556,6 +4949,10 @@ msgstr "Dikeluarkan daripada sejarah"
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr "Tukar nama"
+
+#: src/app/settings/browsing.tsx
+msgid "Reorder, pin or hide the rows on home."
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Repeat"
@@ -4611,6 +5008,10 @@ msgstr "Tetap semula sejarah"
 msgid "Reset theme"
 msgstr "Tetap semula tema"
 
+#: src/features/home/arrange-home.tsx
+msgid "Reset to the default"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Restart"
 msgstr "Mula semula"
@@ -4632,6 +5033,7 @@ msgid "Results of what you searched for."
 msgstr "Hasil carian anda."
 
 #: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
 #: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Resume"
@@ -4645,7 +5047,6 @@ msgstr "Sambung {code}"
 msgid "Resume all"
 msgstr "Sambung semua"
 
-#: src/app/item/_components/header.tsx
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
 msgid "Resume from {resumeAt}"
@@ -4655,6 +5056,7 @@ msgstr "Sambung dari {resumeAt}"
 msgid "Retimed and synced automatically"
 msgstr "Dilaras semula dan disegerakkan secara automatik"
 
+#: src/components/empty-state.tsx
 #: src/lib/i18n.ts
 msgid "Retry"
 msgstr "Cuba lagi"
@@ -4683,6 +5085,10 @@ msgstr "Penonton Rotten Tomatoes"
 #: src/app/settings/browsing.tsx
 msgid "Row"
 msgstr "Baris"
+
+#: src/app/settings/browsing.tsx
+msgid "Rows"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
@@ -4796,18 +5202,6 @@ msgstr "Melihat sarikatanya"
 msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
 msgstr ""
 
-#: src/features/sports/parts.tsx
-msgid "Scores"
-msgstr ""
-
-#: src/app/settings/browsing.tsx
-msgid "Scores and results stay covered until you reveal them."
-msgstr ""
-
-#: src/features/sports/parts.tsx
-msgid "Scores hidden"
-msgstr ""
-
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Tatal ke atas untuk kawalan main balik"
@@ -4825,7 +5219,6 @@ msgstr "SDH, dengan penerangan bunyi"
 #: src/app/settings/_components/licenses.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/apps.tsx
-#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/features/community/browser.tsx
 #: src/lib/input/actions.ts
@@ -4839,6 +5232,10 @@ msgstr "Cari lagi"
 #: src/app/search/page.tsx
 msgid "Search by voice"
 msgstr "Cari guna suara"
+
+#: src/app/search/page.tsx
+msgid "Search didn’t answer"
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
@@ -4863,6 +5260,10 @@ msgstr "Mencari"
 #: src/features/player/pause-screen.tsx
 msgid "Season {season}"
 msgstr "Musim {season}"
+
+#: src/components/media/media-row.tsx
+msgid "See all"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -4954,6 +5355,7 @@ msgstr "Serif"
 
 #: src/app/settings/about.tsx
 #: src/app/settings/account.tsx
+#: src/features/playback-check/dialog.tsx
 msgid "Server"
 msgstr "Pelayan"
 
@@ -5030,13 +5432,29 @@ msgstr "Pintasan"
 msgid "Show {name}"
 msgstr "Paparkan {name}"
 
+#: src/features/home/arrange-home.tsx
+msgid "Show {title}"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Show a skip button"
 msgstr "Paparkan butang langkau"
 
+#: src/app/live-tv/page.tsx
+msgid "Show all channels"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Show episodes"
 msgstr "Paparkan episod"
+
+#: src/app/sports/page.tsx
+msgid "Show every match"
+msgstr ""
+
+#: src/app/history/page.tsx
+msgid "Show everything"
+msgstr ""
 
 #: src/app/downloads/page.tsx
 msgid "Show in folder"
@@ -5045,10 +5463,6 @@ msgstr "Papar dalam folder"
 #: src/app/settings/playback.tsx
 msgid "Show messages over the video"
 msgstr "Paparkan mesej di atas video"
-
-#: src/app/settings/browsing.tsx
-msgid "Show on the phone's bottom bar"
-msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Show on the profile picker"
@@ -5063,7 +5477,7 @@ msgid "Show saved pages for up to"
 msgstr "Paparkan halaman disimpan sehingga"
 
 #: src/features/sports/parts.tsx
-msgid "Show scores"
+msgid "Show scores and other spoilers"
 msgstr ""
 
 #: src/features/player/options.tsx
@@ -5173,6 +5587,10 @@ msgstr ""
 #: src/app/settings/account.tsx
 msgid "Sign out"
 msgstr "Log keluar"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Sign out and back in, then try again."
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Sign out of {targetName}?"
@@ -5288,6 +5706,18 @@ msgstr "Segmen dilangkau"
 msgid "Skipping"
 msgstr "Pelangkauan"
 
+#: src/features/player/options.tsx
+msgid "Sleep timer"
+msgstr ""
+
+#: src/features/player/options.tsx
+msgid "Sleep timer, {left} left"
+msgstr ""
+
+#: src/features/player/options.tsx
+msgid "Sleep timer, stops at the end"
+msgstr ""
+
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Slot {n}: {emoji}"
 msgstr "Slot {n}: {emoji}"
@@ -5315,7 +5745,7 @@ msgid "Solid"
 msgstr "Padu"
 
 #: src/app/sports/page.tsx
-msgid "Some leagues could not be read."
+msgid "Some leagues could not be read. Retry"
 msgstr ""
 
 #: src/lib/party/actions.ts
@@ -5374,8 +5804,16 @@ msgid "Speed up while held"
 msgstr "Lajukan semasa ditekan"
 
 #: src/app/settings/browsing.tsx
+msgid "Spoilers"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "Spoilers hidden"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
 #: src/app/sports/page.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Sports"
 msgstr ""
 
@@ -5383,11 +5821,7 @@ msgstr ""
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
-msgid "Sports data is unavailable right now."
-msgstr ""
-
-#: src/features/sports/home-row.tsx
-msgid "Sports today"
+msgid "Sports could not be read"
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -5503,6 +5937,10 @@ msgstr "Sari kata bergaya, yang lazim dalam anime, mengekalkan fon dan warna ter
 
 #: src/features/sports/pitch.tsx
 msgid "Substitutes"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "Substitution"
 msgstr ""
 
 #: src/app/settings/downloads.tsx
@@ -5704,6 +6142,10 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
+#: src/features/sports/sport.tsx
+msgid "Tennis"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Text"
@@ -5726,7 +6168,7 @@ msgstr ""
 msgid "That did not match. Try again."
 msgstr "Maklumat tidak sepadan. Cuba lagi."
 
-#: src/features/sports/feed-failover.ts
+#: src/features/live-tv/use-failover.ts
 msgid "That feed failed. Trying the next one."
 msgstr ""
 
@@ -5787,6 +6229,10 @@ msgstr "Geganti tersebut menjalankan versi sesi tontonan yang berbeza."
 msgid "That title could not be opened"
 msgstr "Tajuk tersebut tidak dapat dibuka"
 
+#: src/features/playback-check/dialog.tsx
+msgid "That was a while ago, so it says little about now."
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "That you are searching, not what for."
 msgstr "Hanya menyatakan anda sedang membuat carian, bukan kandungan carian."
@@ -5843,6 +6289,10 @@ msgstr "Pemain aplikasi dan pilihannya, seperti memulakan video dalam mod melint
 msgid "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages."
 msgstr "Karya seni tajuk yang sedang anda lihat, dikaburkan dan digelapkan, di belakang halaman ini. Senarai versi memaparkannya bersama halaman tajuk."
 
+#: src/app/calendar/page.tsx
+msgid "The calendar didn’t load"
+msgstr ""
+
 #: src/features/community/browser.tsx
 msgid "The community site didn't answer. Try again in a moment."
 msgstr "Laman komuniti tidak memberikan respons. Cuba lagi sebentar lagi."
@@ -5850,6 +6300,18 @@ msgstr "Laman komuniti tidak memberikan respons. Cuba lagi sebentar lagi."
 #: src/lib/packs.ts
 msgid "The community site took this down."
 msgstr "Laman komuniti telah mengalih keluar item ini."
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is fast enough"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is slow for full quality"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is slower than your quality setting"
+msgstr ""
 
 #: src/app/settings/_components/settings-card.tsx
 msgid "The default for every device. A device that changes it keeps its own."
@@ -5980,13 +6442,72 @@ msgstr "Yang selebihnya menunggu giliran."
 msgid "The same for episodes marked as a recap."
 msgstr "Sama seperti episod yang ditandakan sebagai imbas kembali."
 
+#: src/app/sports/competition/page.tsx
+#: src/app/sports/match/page.tsx
+#: src/app/sports/page.tsx
+#: src/app/sports/team/page.tsx
+msgid "The scores service did not answer. Check the connection and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server answered with an error"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server answers"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server converted {codecs}"
+msgstr ""
+
 #. Follows "Playback failed:"
 #: src/lib/playback/transcoding.ts
 msgid "the server could not convert this version"
 msgstr "Pelayan tidak dapat menukar versi ini"
 
+#: src/app/calendar/page.tsx
+#: src/app/search/page.tsx
+msgid "The server couldn’t be reached. Try again in a moment."
+msgstr ""
+
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/history/page.tsx
+#: src/app/live-tv/page.tsx
+msgid "The server did not answer. Check the connection and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server didn't answer in time"
+msgstr ""
+
 #: src/app/player/page.tsx
 msgid "The server didn't answer."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server is slow to answer"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server isn't answering"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server no longer knows this device"
+msgstr ""
+
+#: src/app/discover/page.tsx
+msgid "The server or the addon behind it did not answer. Try again, or pick another catalog."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The speed test didn't finish, which happens when the server doesn't answer."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The speed test didn't finish. This device is also set to save data, which can slow video down."
 msgstr ""
 
 #. Follows "Playback failed:"
@@ -6037,6 +6558,14 @@ msgstr "pemain TV gagal ({code})"
 msgid "The usenet servers refused the sign-in"
 msgstr "Pelayan Usenet menolak log masuk"
 
+#: src/features/playback-check/dialog.tsx
+msgid "The version that failed uses it and was sent as it is. Another version in a format this device plays should work."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The version that failed uses it, and your account can't have the server convert files. Another version in a format this device plays should work."
+msgstr ""
+
 #: src/lib/playback/player-choice.ts
 msgid "the video app Android picks"
 msgstr "aplikasi video yang dipilih oleh Android"
@@ -6048,6 +6577,10 @@ msgstr "Output video bertukar apabila aplikasi dibuka semula."
 #: src/features/downloads/download-button.tsx
 msgid "The whole show"
 msgstr "Keseluruhan rancangan"
+
+#: src/app/person/page.tsx
+msgid "Their work didn’t load"
+msgstr ""
 
 #: src/app/settings/page.tsx
 #: src/app/settings/theme.tsx
@@ -6119,6 +6652,14 @@ msgstr "Pemain pelayar ini sendiri, yang memainkan format yang disokong oleh pel
 msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
 msgstr "Tetingkap pelayar ini sendiri untuk video sahaja, tanpa bar tersebut, tetapi tanpa sari kata dan hanya butang main dan jeda pelayar."
 
+#: src/app/discover/page.tsx
+msgid "This catalog could not be read"
+msgstr ""
+
+#: src/app/discover/page.tsx
+msgid "This catalog is empty."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 #: src/features/pairing/pair-screen.tsx
 msgid "This code has expired."
@@ -6127,6 +6668,14 @@ msgstr "Kod ini telah tamat tempoh."
 #: src/lib/hosts/shell/index.ts
 msgid "This copy does not update itself."
 msgstr "Salinan ini tidak mengemas kini secara automatik."
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device can't decode {codecs}"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device can't decode it, so the server sent a format it can. That part worked."
+msgstr ""
 
 #: src/lib/playback/links.ts
 msgid "This device can't play files by their path."
@@ -6143,6 +6692,22 @@ msgstr "Peranti ini tidak dapat memainkan pautan YouTube."
 #: src/lib/party/follow.ts
 msgid "This device couldn't read what the party is playing."
 msgstr "Peranti ini tidak dapat membaca apa yang sedang dimainkan oleh sesi."
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device decodes few formats"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device decodes the usual formats"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device hasn't kept a failure to play."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device is offline"
+msgstr ""
 
 #: src/lib/playback/shaders.ts
 msgid "This is a GLSL shader. Convert it to a .wgsl pass file first."
@@ -6174,6 +6739,18 @@ msgstr "Pautan ini tidak dapat dimulakan: {error}"
 
 #: src/components/shell/lazy-part.tsx
 msgid "This page didn't load."
+msgstr ""
+
+#: src/app/person/page.tsx
+msgid "This person didn’t load"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This player opens any file"
+msgstr ""
+
+#: src/features/playlists/playlists.tsx
+msgid "This playlist didn’t load"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -6211,6 +6788,14 @@ msgstr "Pelayan ini menggayakan aplikasi untuk semua orang. CSS anda terpakai di
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "Rancangan ini belum mempunyai episod untuk dipilih."
+
+#: src/features/sports/following.tsx
+msgid "This team could not be read. Retry"
+msgstr ""
+
+#: src/app/item/page.tsx
+msgid "This title didn’t load"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."
@@ -6291,6 +6876,10 @@ msgstr "Tajuk, sinopsis dan nama versi kekal dalam bahasa yang dihantar oleh pel
 msgid "Today"
 msgstr "Hari ini"
 
+#: src/app/sports/page.tsx
+msgid "Today shows the matches of the leagues you choose."
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 msgid "Tomorrow"
 msgstr "Esok"
@@ -6348,6 +6937,7 @@ msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Dicuba mengikut urutan untuk sarikata yang ditunjukkan oleh tetapan di bawah."
 
 #: src/app/settings/apps.tsx
+#: src/app/settings/playback.tsx
 msgid "Troubleshooting"
 msgstr "Penyelesaian Masalah"
 
@@ -6363,6 +6953,14 @@ msgstr "Penyelesaian Masalah"
 #: src/lib/playback/use-player.ts
 msgid "Try again"
 msgstr "Cuba lagi"
+
+#: src/app/search/page.tsx
+msgid "Try another spelling, or fewer words."
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "Try another word, like subtitles, theme or remote."
+msgstr ""
 
 #: src/lib/party/party.ts
 msgid "Try starting the party again."
@@ -6404,6 +7002,10 @@ msgstr "Mematikan salah satu daripadanya akan turut mengosongkannya."
 msgid "Turns it on or off for what is playing."
 msgstr "Hidupkan atau matikannya untuk kandungan yang sedang dimainkan."
 
+#: src/components/shell/nav/sections.tsx
+msgid "TV"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Dua minggu"
@@ -6425,6 +7027,10 @@ msgstr "Belum Bersiaran"
 msgid "Under posters"
 msgstr "Di bawah poster"
 
+#: src/components/media/remove-resume.tsx
+msgid "Undo"
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 msgid "Undrop show"
 msgstr "Batal gugur rancangan"
@@ -6432,6 +7038,10 @@ msgstr "Batal gugur rancangan"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "Belum selesai"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Unknown"
+msgstr ""
 
 #: src/lib/playback/controller.ts
 msgid "Unknown language"
@@ -6445,6 +7055,18 @@ msgstr "Nyahsenyap"
 #: src/lib/i18n.ts
 msgid "Unnamed"
 msgstr "Tanpa nama"
+
+#: src/features/home/arrange-home.tsx
+msgid "Unpin {title}"
+msgstr ""
+
+#: src/features/live-tv/channel-card.tsx
+msgid "Until {until}"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Untitled library"
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "Unwatched"
@@ -6479,6 +7101,7 @@ msgid "Up to date."
 msgstr "Terkini."
 
 #: src/app/home/page.tsx
+#: src/features/home/rows.ts
 msgid "Upcoming"
 msgstr "Akan Datang"
 
@@ -6518,6 +7141,10 @@ msgstr "Muat naik semasa memainkan"
 #: src/components/shell/usage-stats.tsx
 msgid "Usage statistics"
 msgstr "Statistik penggunaan"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Use {capLabel}"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Use {name}"
@@ -6645,6 +7272,10 @@ msgstr "Video sahaja"
 msgid "Video output"
 msgstr "Output video"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Video: {video}. Sound: {audio}. The server converts anything else."
+msgstr ""
+
 #: src/app/settings/_components/licenses.tsx
 msgid "View"
 msgstr "Lihat"
@@ -6731,6 +7362,7 @@ msgstr "Terbuang"
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/app/sports/match/page.tsx
 #: src/features/live-tv/live-reminders.tsx
+#: src/features/sports/watch.tsx
 msgid "Watch"
 msgstr "Tonton"
 
@@ -6747,14 +7379,14 @@ msgid "Watch parties"
 msgstr "Sesi tontonan"
 
 #: src/app/item/_components/actions.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
 msgid "Watch party"
 msgstr "Sesi tontonan"
 
 #: src/app/item/_components/actions.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/party/in-party.tsx
 #: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
@@ -6820,6 +7452,10 @@ msgstr ""
 msgid "What happened"
 msgstr "Apa yang berlaku"
 
+#: src/app/settings/page.tsx
+msgid "What home shows, and in what order"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "What other peers may download from this device each second, while a torrent is open."
 msgstr "Apa yang boleh dimuat turun oleh rakan setara lain daripada peranti ini setiap saat, semasa torrent dibuka."
@@ -6855,6 +7491,10 @@ msgstr "Tindakan apabila menyentuh atau memegang video."
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "What you can send from a party's chat."
 msgstr "Apa yang boleh anda hantar daripada sembang sesi."
+
+#: src/app/history/page.tsx
+msgid "What you watch shows here, day by day."
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "What your Discord profile shows."
@@ -6976,6 +7616,11 @@ msgstr "Siapa yang menonton"
 msgid "Who's watching?"
 msgstr "Siapa yang menonton?"
 
+#: src/app/settings/playback.tsx
+#: src/features/playback-check/dialog.tsx
+msgid "Why won't it play?"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Width"
 msgstr "Lebar"
@@ -7000,9 +7645,17 @@ msgstr "Bersama {names}"
 msgid "With a finger or the mouse button, at the held speed."
 msgstr "Dengan jari atau butang tetikus, pada kelajuan yang ditahan."
 
+#: src/features/playback-check/dialog.tsx
+msgid "Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Words or /pattern/"
 msgstr "Perkataan atau /corak/"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Worth a look"
+msgstr ""
 
 #: src/components/media/people.tsx
 msgid "Writer"
@@ -7038,6 +7691,10 @@ msgstr "Anda boleh menukar tetapan ini kemudian di Tetapan, di bawah Perihal."
 msgid "You can close this page."
 msgstr ""
 
+#: src/app/item/_components/header.tsx
+msgid "You choose a version when you press Play"
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Anda telah meninggalkan sesi."
@@ -7054,12 +7711,41 @@ msgstr "Anda akan diingatkan pada {time}"
 msgid "Your {name}"
 msgstr "{name} anda"
 
+#: src/app/history/page.tsx
+msgid "Your activity could not be read"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Your badges"
 msgstr "Lencana anda"
 
+#: src/app/discover/page.tsx
+msgid "Your catalogs could not be read"
+msgstr ""
+
+#: src/app/person/page.tsx
+msgid "Your catalogs list nothing they appear in."
+msgstr ""
+
 #: src/features/sports/feeds.tsx
+#: src/features/sports/watch.tsx
 msgid "Your channels could not be read."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Your favourite channels could not be read"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Your favourite channels lead every group."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Your favourites could not be read"
+msgstr ""
+
+#: src/features/sports/competitions.tsx
+msgid "Your leagues"
 msgstr ""
 
 #: src/lib/playback/player-choice.ts

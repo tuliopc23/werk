@@ -32,13 +32,26 @@ msgstr "{at} στο {channelName}"
 msgid "{attendance} in the ground"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "{backups, plural, one {On {channel}, # backup if it fails} other {On {channel}, # backups if it fails}}"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "{cleared, plural, one {Removed # title from the history} other {Removed # titles from the history}}"
 msgstr "{cleared, plural, one {Αφαιρέθηκε # τίτλος από το ιστορικό} other {Αφαιρέθηκαν # τίτλοι από το ιστορικό}}"
 
+#. The next episode of a show, as in S02E05 airs tomorrow
+#: src/app/item/_components/header.tsx
+msgid "{code} airs {when}"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "{connected} connected, {sending} sending, {known} known"
 msgstr "{connected} συνδεδεμένοι, {sending} στέλνουν, {known} γνωστοί"
+
+#: src/app/live-tv/_components/channel-details.tsx
+msgid "{count, plural, one {# backup feed} other {# backup feeds}}"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "{count, plural, one {# minute} other {# minutes}}"
@@ -134,6 +147,14 @@ msgstr "{height}%"
 msgid "{help} {bytes}."
 msgstr "{help} {bytes}."
 
+#: src/features/sports/parts.tsx
+msgid "{home} {homeScore}, {away} {awayScore}, {state}"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "{home} against {away}, {state}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{host}'s party"
 msgstr "Ομαδική προβολή · {host}"
@@ -161,9 +182,11 @@ msgid "{key} is taken by {taken}"
 msgstr "Το {key} χρησιμοποιείται ήδη για: {taken}"
 
 #: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/media/card-preview.tsx
 #: src/components/media/episodes.tsx
+#: src/features/player/options.tsx
 msgid "{left} left"
 msgstr "Υπόλοιπο: {left}"
 
@@ -348,8 +371,20 @@ msgstr "{used} από όσα έπαιξαν, αποθηκευμένα για ν�
 msgid "{used} used. Past this, what was used longest ago goes first."
 msgstr "Χρησιμοποιούνται {used}. Όταν ξεπεραστεί αυτό το όριο, αφαιρούνται πρώτα όσα έχουν να χρησιμοποιηθούν περισσότερο καιρό."
 
+#: src/components/shell/layout.tsx
+msgid "{userName}, settings"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "{value}%"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "{when}, {format}: {message}"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "{when}: {message}"
 msgstr ""
 
 #: src/features/party/party-layer.tsx
@@ -424,6 +459,10 @@ msgstr "Περιβάλλων ήχος 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Μια ετικέτα εμφανίζεται σε κάθε έκδοση της οποίας το κείμενο ταιριάζει με το μοτίβο της: το όνομα και η περιγραφή που δημιουργεί ο μορφοποιητής σου, το όνομα του αρχείου και οι ετικέτες που εντοπίζονται σε αυτό."
 
+#: src/app/settings/browsing.tsx
+msgid "A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Η αναζήτηση κωδικού γίνεται στον διακομιστή αναμετάδοσης που έχει επιλεγεί παραπάνω."
@@ -480,6 +519,26 @@ msgstr "Μία εβδομάδα"
 msgid "About"
 msgstr "Σχετικά"
 
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more. {suggested} plays smoothly at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and your setting allows {cap}. {suggested} plays smoothly at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server, and your setting allows {cap}. Even the lowest quality may stutter at this speed."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "About {mbps} Mbps from the server."
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Accent"
 msgstr "Χρώμα έμφασης"
@@ -489,10 +548,8 @@ msgid "Accept incoming connections"
 msgstr "Αποδοχή εισερχόμενων συνδέσεων"
 
 #: src/app/settings/page.tsx
-#: src/components/shell/layout.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
-#: src/components/shell/nav/top-tabs.tsx
 msgid "Account"
 msgstr "Λογαριασμός"
 
@@ -506,11 +563,10 @@ msgid "Actions"
 msgstr "Ενέργειες"
 
 #: src/app/history/page.tsx
-#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Activity"
 msgstr "Δραστηριότητα"
 
@@ -624,6 +680,10 @@ msgstr "Διαφημίσεις"
 msgid "Advanced"
 msgstr "Για προχωρημένους"
 
+#: src/app/calendar/page.tsx
+msgid "Agenda"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr "Μπροστά"
@@ -638,13 +698,13 @@ msgstr "Προβάλλεται {day} · {until}"
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/sports/feeds.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
 msgstr "Όλα"
 
-#: src/app/home/page.tsx
 #: src/features/live-tv/live-tv.ts
 msgid "All channels"
 msgstr "Όλα τα κανάλια"
@@ -698,6 +758,10 @@ msgstr "Πάντα"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Εμφανίζει πάντα υπότιτλους, στη γλώσσα σου όταν η έκδοση τους διαθέτει."
+
+#: src/features/sports/sport.tsx
+msgid "American football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
@@ -783,6 +847,14 @@ msgstr "Συνεχίζεις να παρακολουθείς;"
 msgid "Are you sure you want to continue?"
 msgstr "Θέλεις σίγουρα να συνεχίσεις;"
 
+#: src/app/settings/browsing.tsx
+msgid "Arrange"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Arrange home"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Articles"
 msgstr "Άρθρα"
@@ -810,6 +882,10 @@ msgstr "Ερώτηση αν συνεχίζεις να παρακολουθείς
 #: src/app/settings/account.tsx
 msgid "Ask when the app opens"
 msgstr "Ερώτηση κατά το άνοιγμα της εφαρμογής"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Asking the server…"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "At 0% there is no background."
@@ -877,6 +953,10 @@ msgstr "Κουμπί επιστροφής"
 msgid "Back in the player"
 msgstr "Επιστροφή στο πρόγραμμα αναπαραγωγής"
 
+#: src/lib/input/actions.ts
+msgid "Back to the channel you watched before this one, and again to return."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 #: src/app/settings/theme.tsx
@@ -902,6 +982,14 @@ msgstr "Ετικέτες από την κοινότητα"
 #: src/app/settings/interface.tsx
 msgid "Bar"
 msgstr "Γραμμή"
+
+#: src/features/sports/sport.tsx
+msgid "Baseball"
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Basketball"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Before the end"
@@ -935,14 +1023,6 @@ msgstr "Συνθέτει τους υπότιτλους πάνω στο βίντ�
 #: src/lib/i18n.ts
 msgid "Blue"
 msgstr "Μπλε"
-
-#: src/app/settings/browsing.tsx
-msgid "Blur episodes you haven't started"
-msgstr "Θόλωση επεισοδίων που δεν έχεις ξεκινήσει"
-
-#: src/app/settings/browsing.tsx
-msgid "Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one."
-msgstr "Θολώνει τις εικόνες, τους τίτλους και τις περιγραφές τους μέχρι να εστιάσεις σε κάποιο με τον δείκτη, το πληκτρολόγιο ή το τηλεχειριστήριο."
 
 #: src/app/settings/subtitles.tsx
 msgid "Bold"
@@ -987,6 +1067,13 @@ msgstr "Φωτεινότητα {percent}%"
 
 #: src/app/settings/browsing.tsx
 msgid "Broadcaster regions"
+msgstr ""
+
+#: src/app/downloads/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/history/page.tsx
+#: src/app/search/page.tsx
+msgid "Browse Discover"
 msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
@@ -1037,10 +1124,9 @@ msgid "Cache size"
 msgstr "Μέγεθος προσωρινής μνήμης"
 
 #: src/app/calendar/page.tsx
-#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Calendar"
 msgstr "Ημερολόγιο"
 
@@ -1148,6 +1234,10 @@ msgstr "Κανάλια"
 msgid "Channels show here once your setup has an addon with live TV."
 msgstr "Τα κανάλια εμφανίζονται εδώ όταν η διαμόρφωσή σου περιλαμβάνει πρόσθετο ζωντανής τηλεόρασης."
 
+#: src/app/settings/page.tsx
+msgid "Channels, leagues and spoilers"
+msgstr ""
+
 #: src/features/player/chapters.tsx
 #: src/features/player/keys.ts
 msgid "Chapter {number}"
@@ -1162,12 +1252,28 @@ msgstr "Κεφάλαια"
 msgid "Chat"
 msgstr "Συνομιλία"
 
+#: src/app/settings/playback.tsx
+msgid "Check"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Check again"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Check now"
 msgstr "Έλεγχος τώρα"
 
 #: src/features/pairing/pair-phone.tsx
 msgid "Check the server, name and password, then show a new code on your screen and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Checking"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Checking the server, this device and the connection…"
 msgstr ""
 
 #: src/features/sports/feeds.tsx
@@ -1178,6 +1284,10 @@ msgstr ""
 #: src/lib/hosts/shell/index.ts
 msgid "Checking…"
 msgstr "Γίνεται έλεγχος…"
+
+#: src/app/settings/playback.tsx
+msgid "Checks the server, what this device decodes, the connection and the last video that failed."
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Choose"
@@ -1199,6 +1309,19 @@ msgstr "Επίλεξε διακομιστή"
 msgid "Choose a version"
 msgstr "Επίλεξε έκδοση"
 
+#: src/app/favourites/page.tsx
+msgid "Choose Add favourite on a channel in Live TV and it is kept here."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Choose Add favourite on any film or show and it is kept here."
+msgstr ""
+
+#: src/app/sports/page.tsx
+#: src/features/sports/competitions.tsx
+msgid "Choose leagues"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -1212,6 +1335,10 @@ msgstr "Εκκαθάριση όλων"
 msgid "Clear everything"
 msgstr "Εκκαθάριση των πάντων"
 
+#: src/app/discover/page.tsx
+msgid "Clear filters"
+msgstr ""
+
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Αφαίρεση βαθμολογίας"
@@ -1222,6 +1349,7 @@ msgstr "Εκκαθάριση επιλογής"
 
 #: src/components/shell/crash-report.tsx
 #: src/components/shell/window-controls.tsx
+#: src/features/playback-check/dialog.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Close"
@@ -1230,6 +1358,10 @@ msgstr "Κλείσιμο"
 #: src/app/settings/account.tsx
 msgid "Code"
 msgstr "Κωδικός"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Code {status}. Whoever runs the server can find out more in its logs."
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Code copied"
@@ -1283,6 +1415,10 @@ msgstr "Κοινότητα, έκδοση {version}"
 msgid "Compatibility"
 msgstr "Συμβατότητα"
 
+#: src/app/sports/page.tsx
+msgid "Competitions"
+msgstr ""
+
 #: src/components/media/people.tsx
 msgid "Composer"
 msgstr "Συνθέτης"
@@ -1312,6 +1448,10 @@ msgstr "Επιβεβαίωση"
 msgid "Connect"
 msgstr "Σύνδεση"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Connect it to a network, then check again."
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Connected to Discord."
 msgstr "Έγινε σύνδεση με το Discord."
@@ -1323,6 +1463,10 @@ msgstr "Σύνδεση με ομότιμους…"
 #: src/lib/streams/index.ts
 msgid "Connecting to the usenet servers…"
 msgstr "Σύνδεση με τους διακομιστές Usenet…"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Connection"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Connection lost"
@@ -1339,6 +1483,7 @@ msgstr "Συνέχεια"
 
 #: src/app/home/page.tsx
 #: src/app/settings/browsing.tsx
+#: src/features/home/rows.ts
 #: src/features/player/next-episode.tsx
 msgid "Continue watching"
 msgstr "Συνέχεια παρακολούθησης"
@@ -1433,21 +1578,9 @@ msgstr "Δεν ήταν δυνατή η συμμετοχή"
 msgid "Could not list the episodes"
 msgstr "Δεν ήταν δυνατή η εμφάνιση των επεισοδίων"
 
-#: src/app/live-tv/page.tsx
-msgid "Could not load Live TV"
-msgstr "Δεν ήταν δυνατή η φόρτωση της ζωντανής τηλεόρασης"
-
-#: src/app/calendar/page.tsx
-msgid "Could not load the calendar"
-msgstr "Δεν ήταν δυνατή η φόρτωση του ημερολογίου"
-
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "Δεν ήταν δυνατή η φόρτωση των επεισοδίων."
-
-#: src/app/history/page.tsx
-msgid "Could not load the history"
-msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού"
 
 #: src/features/playlists/playlists.tsx
 msgid "Could not load the playlists."
@@ -1456,34 +1589,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των λιστών αν�
 #: src/features/versions/version-list.tsx
 msgid "Could not load the versions: {loadError}"
 msgstr "Δεν ήταν δυνατή η φόρτωση των εκδόσεων: {loadError}"
-
-#: src/app/person/page.tsx
-msgid "Could not load their work"
-msgstr "Δεν ήταν δυνατή η φόρτωση των έργων"
-
-#: src/app/discover/page.tsx
-msgid "Could not load this catalog"
-msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του καταλόγου"
-
-#: src/app/person/page.tsx
-msgid "Could not load this person"
-msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του προσώπου"
-
-#: src/features/playlists/playlists.tsx
-msgid "Could not load this playlist."
-msgstr "Δεν ήταν δυνατή η φόρτωση αυτής της λίστας αναπαραγωγής."
-
-#: src/app/item/page.tsx
-msgid "Could not load this title"
-msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του τίτλου"
-
-#: src/app/discover/page.tsx
-msgid "Could not load your catalogs"
-msgstr "Δεν ήταν δυνατή η φόρτωση των καταλόγων σου"
-
-#: src/app/favourites/page.tsx
-msgid "Could not load your favourites"
-msgstr "Δεν ήταν δυνατή η φόρτωση των αγαπημένων σου"
 
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
@@ -1508,6 +1613,10 @@ msgstr "Δεν ήταν δυνατή η προσθήκη. Δοκίμασε ξα�
 #: src/app/settings/_components/css-items.tsx
 msgid "Couldn't fetch the update. Try again in a moment."
 msgstr "Δεν ήταν δυνατή η λήψη της ενημέρωσης. Δοκίμασε ξανά σε λίγο."
+
+#: src/features/playback-check/dialog.tsx
+msgid "Couldn't measure the connection"
+msgstr ""
 
 #: src/lib/party/follow.ts
 msgid "Couldn't open {title}."
@@ -1782,6 +1891,7 @@ msgstr "Χωρίς αναμονή"
 #: src/app/settings/_components/reaction-setting.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/send-report.tsx
+#: src/features/home/arrange-home.tsx
 #: src/features/player/subtitle-sync.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Done"
@@ -1803,6 +1913,10 @@ msgstr "Κάτω"
 #: src/lib/streams/index.ts
 msgid "Download"
 msgstr "Λήψη"
+
+#: src/app/downloads/page.tsx
+msgid "Download a movie or episode from its page, or a whole season from the show’s."
+msgstr ""
 
 #: src/features/versions/unaired-question.tsx
 msgid "Download anyway"
@@ -1845,7 +1959,7 @@ msgstr "Γίνεται λήψη, {percent}%"
 #: src/app/downloads/page.tsx
 #: src/app/settings/interface.tsx
 #: src/app/settings/page.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/components/shell/unreachable.tsx
 msgid "Downloads"
 msgstr "Λήψεις"
@@ -1891,6 +2005,14 @@ msgstr "Κάθε φίλτρο εμφανίζεται ως μικρό κουμπ�
 #: src/app/settings/_components/version-settings.tsx
 msgid "Edit"
 msgstr "Επεξεργασία"
+
+#: src/features/player/controls.tsx
+msgid "End of this episode"
+msgstr ""
+
+#: src/features/player/controls.tsx
+msgid "End of this title"
+msgstr ""
 
 #: src/features/player/controls.tsx
 msgid "Ends at {endsAt}"
@@ -1961,6 +2083,10 @@ msgstr "Τα επεισόδια τελειώνουν χωρίς πρόταση �
 msgid "Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong."
 msgstr "Τα επεισόδια που δεν έχουν προβληθεί ακόμη επισημαίνονται ως τέτοια, ζητούν επιβεβαίωση πριν από την αναπαραγωγή και παραλείπονται κατά τη συνεχή αναπαραγωγή ή τη λήψη μιας σεζόν. Απενεργοποίησέ το αν οι ημερομηνίες προβολής τους είναι συχνά λανθασμένες."
 
+#: src/app/settings/browsing.tsx
+msgid "Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are."
+msgstr ""
+
 #: src/lib/input/keys.ts
 msgid "Esc"
 msgstr "Esc"
@@ -1985,6 +2111,14 @@ msgstr "Όλοι"
 #: src/app/history/page.tsx
 msgid "Everything"
 msgstr "Τα πάντα"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Everything checks out here. If a video still won't play, try another version of it."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Everything here checks out, so most likely that version itself. Another version should play."
+msgstr ""
 
 #: src/features/downloads/download-button.tsx
 msgid "Everything unwatched"
@@ -2034,13 +2168,13 @@ msgstr "Αγαπημένο"
 #: src/app/favourites/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "Αγαπημένα"
 
-#: src/app/sports/page.tsx
-msgid "Featured"
+#: src/app/settings/browsing.tsx
+msgid "Favourites first"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -2053,6 +2187,10 @@ msgstr "Πεδία"
 
 #: src/app/sports/match/page.tsx
 msgid "Fight card"
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Fighting"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -2075,9 +2213,21 @@ msgstr "Φίλτρο"
 msgid "Filter versions"
 msgstr "Φιλτράρισμα εκδόσεων"
 
+#: src/components/filter-bar.tsx
+msgid "Filters"
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "Find a team"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Find versions when a title opens"
 msgstr "Αναζήτηση εκδόσεων κατά το άνοιγμα ενός τίτλου"
+
+#: src/features/sports/watch.tsx
+msgid "Finding a channel"
+msgstr ""
 
 #: src/features/downloads/download-button.tsx
 msgid "Finding a version to download"
@@ -2100,6 +2250,10 @@ msgstr "Αναζήτηση εκδόσεων"
 #: src/features/player/next-episode.tsx
 msgid "Finding versions of {name}…"
 msgstr "Αναζήτηση εκδόσεων του {name}…"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Fine"
+msgstr ""
 
 #: src/app/item/_components/details.tsx
 msgid "First aired"
@@ -2125,6 +2279,7 @@ msgstr "Φάκελος"
 msgid "Follow"
 msgstr ""
 
+#: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Following"
 msgstr ""
@@ -2149,6 +2304,10 @@ msgstr "Γραμματοσειρά"
 #, fuzzy
 msgid "Font file"
 msgstr "Εισαγωγή αρχείου"
+
+#: src/features/sports/sport.tsx
+msgid "Football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
@@ -2182,10 +2341,15 @@ msgstr ""
 msgid "Frame timings"
 msgstr "Χρονισμός καρέ"
 
+#: src/app/item/_components/header.tsx
+msgid "From {resumeAt}"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "From the cache"
 msgstr "Από την προσωρινή μνήμη"
 
+#: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
@@ -2258,6 +2422,10 @@ msgstr "Μετάβαση στη ζωντανή μετάδοση"
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "Μετάβαση στη σειρά"
+
+#: src/app/sports/match/page.tsx
+msgid "Goal"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2343,6 +2511,7 @@ msgstr "Κεντρικό πλαίσιο"
 
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/features/home/arrange-home.tsx
 msgid "Hidden"
 msgstr "Κρυφό"
 
@@ -2358,6 +2527,10 @@ msgstr "Αν κρύψεις τα κανάλια, δεν εμφανίζονται
 msgid "Hide"
 msgstr "Απόκρυψη"
 
+#: src/features/home/arrange-home.tsx
+msgid "Hide {title}"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Hide episodes"
 msgstr "Απόκρυψη επεισοδίων"
@@ -2366,9 +2539,13 @@ msgstr "Απόκρυψη επεισοδίων"
 msgid "Hide QR code"
 msgstr "Απόκρυψη κωδικού QR"
 
+#: src/features/sports/parts.tsx
+msgid "Hide scores and other spoilers"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 #: src/features/sports/parts.tsx
-msgid "Hide scores"
+msgid "Hide spoilers"
 msgstr ""
 
 #. Holding the next key down, as in Hold + Enter
@@ -2383,6 +2560,7 @@ msgstr "Παρατεταμένο πάτημα για επιτάχυνση"
 #: src/app/settings/apps.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
@@ -2391,10 +2569,6 @@ msgstr "Αρχική"
 #: src/app/settings/cache.tsx
 msgid "Home and libraries"
 msgstr "Αρχική και βιβλιοθήκες"
-
-#: src/app/settings/page.tsx
-msgid "Home, posters, trailers and episodes"
-msgstr "Αρχική, αφίσες, τρέιλερ και επεισόδια"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
@@ -2456,6 +2630,10 @@ msgstr "Πώς να χρησιμοποιείς την εφαρμογή και τ
 msgid "Huge"
 msgstr "Τεράστιο"
 
+#: src/features/sports/sport.tsx
+msgid "Ice hockey"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Image"
 msgstr "Εικόνα"
@@ -2468,6 +2646,10 @@ msgstr "Εισαγωγή"
 msgid "Import a file"
 msgstr "Εισαγωγή αρχείου"
 
+#: src/features/playback-check/dialog.tsx
+msgid "In {ms} ms."
+msgstr ""
+
 #: src/lib/discord.ts
 msgid "In Activity"
 msgstr "Στη Δραστηριότητα"
@@ -2479,6 +2661,14 @@ msgstr "Στην Ανακάλυψη"
 #: src/lib/discord.ts
 msgid "In Favourites"
 msgstr "Στα Αγαπημένα"
+
+#: src/app/settings/browsing.tsx
+msgid "In Live and on home"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "In Live only"
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "In progress"
@@ -2494,9 +2684,9 @@ msgstr "Σε συγχρονισμό"
 msgid "In the app's downloads"
 msgstr "Στις λήψεις της εφαρμογής"
 
-#: src/app/settings/browsing.tsx
-msgid "In the navigation only"
-msgstr "Μόνο στην πλοήγηση"
+#: src/lib/input/actions.ts
+msgid "In the guide, back to today and what is on now."
+msgstr ""
 
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
@@ -2546,9 +2736,29 @@ msgstr "Δεν συνοδευόταν από κείμενο άδειας χρή�
 msgid "It carries this device's details and the app's recent log. Passwords and tokens are left out."
 msgstr "Περιλαμβάνει τα στοιχεία αυτής της συσκευής και το πρόσφατο αρχείο καταγραφής της εφαρμογής. Οι κωδικοί πρόσβασης και τα διακριτικά πρόσβασης παραλείπονται."
 
+#: src/components/media/remove-resume.tsx
+msgid "It couldn't be put back on Continue watching"
+msgstr ""
+
+#: src/components/media/remove-resume.tsx
+msgid "It couldn't be removed from Continue watching"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "It decodes every format itself, so none needs converting."
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Έφτασε μόνο σε αυτόν τον διακομιστή, όχι στον προγραμματιστή: {forwardError}"
+
+#: src/features/playback-check/dialog.tsx
+msgid "It may be down or restarting, or something between here and the server blocks the way. The app keeps trying on its own."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "It took {seconds} seconds. A busy server, or a long way to it, holds a video up before it starts."
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "It will be undone unless you keep it."
@@ -2582,6 +2792,10 @@ msgstr "Γίνεται συμμετοχή στην ομαδική προβολή
 #: src/lib/input/actions.ts
 msgid "Jump through the video"
 msgstr "Μετακίνηση στο βίντεο"
+
+#: src/lib/input/actions.ts
+msgid "Jump to now"
+msgstr ""
 
 #: src/lib/format.ts
 msgid "just now"
@@ -2670,6 +2884,19 @@ msgstr "Γλώσσα και έξοδος"
 msgid "Large"
 msgstr "Μεγάλο"
 
+#: src/features/player/live.tsx
+#: src/lib/input/actions.ts
+msgid "Last channel"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Last failure"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Last failure: {title}"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -2680,7 +2907,6 @@ msgid "Latest results"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
-#: src/app/sports/page.tsx
 #: src/features/sports/league-picker.tsx
 msgid "Leagues"
 msgstr ""
@@ -2721,6 +2947,10 @@ msgstr "Αριστερά"
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Αν μείνει κενό, εμφανίζονται μόνο οι αφίσες. Μια αφίσα χωρίς εικόνα εξακολουθεί να εμφανίζει τον τίτλο της."
 
+#: src/features/player/seek-bar.tsx
+msgid "Length hidden"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Less dialogue boost"
 msgstr "Μικρότερη ενίσχυση διαλόγων"
@@ -2740,6 +2970,11 @@ msgstr "Επιτρέπει στον αποκωδικοποιητή της τηλ
 #: src/app/settings/player.tsx
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Επιτρέπει στον αποκωδικοποιητή της τηλεόρασης να συγχρονίζει την εικόνα και τον ήχο, για πιο ομαλή αναπαραγωγή 4K και HDR σε ορισμένες τηλεοράσεις. Απενεργοποίησέ το αν η εικόνα κολλάει ή παραμένει μαύρη."
+
+#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
+msgid "Library"
+msgstr ""
 
 #: src/app/settings/_components/licenses.tsx
 msgid "Licences"
@@ -2781,27 +3016,40 @@ msgstr "Εμφανίζει εκδόσεις που παίζουν απευθεί
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Εμφανίζει εκδόσεις που κατεβάζει η ίδια η συσκευή από τους διακομιστές Usenet της διαμόρφωσής σου. Οι συνδέσεις της προσμετρώνται στο όριο κάθε διακομιστή."
 
+#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/player/live.tsx
 #: src/features/sports/parts.tsx
 msgid "Live"
 msgstr "Ζωντανά"
 
+#: src/app/settings/page.tsx
+msgid "Live and sports"
+msgstr ""
+
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
+msgstr ""
+
+#: src/features/home/live-now.tsx
+#: src/features/home/rows.ts
+msgid "Live now"
 msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now ({liveCount})"
 msgstr ""
 
-#: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "Ζωντανή τηλεόραση"
+
+#: src/app/live-tv/page.tsx
+msgid "Live TV could not be read"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -2897,6 +3145,10 @@ msgstr "Σημειώθηκε ότι δεν το έχεις δει"
 msgid "Match by official broadcaster"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "Match details"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Match my device"
 msgstr ""
@@ -2912,6 +3164,10 @@ msgstr ""
 #: src/components/shell/window-controls.tsx
 msgid "Maximise"
 msgstr "Μεγιστοποίηση"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Measuring the speed from the server…"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Medium"
@@ -2961,6 +3217,10 @@ msgstr "Λείπουν δεδομένα"
 msgid "Monospace"
 msgstr "Σταθερού πλάτους"
 
+#: src/app/calendar/page.tsx
+msgid "Month"
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/item/_components/header.tsx
 #: src/components/media/episodes.tsx
@@ -2990,6 +3250,22 @@ msgstr "Περισσότερες γλώσσες ({hidden})"
 msgid "More like this"
 msgstr "Παρόμοιοι τίτλοι"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the connection, which is slow right now."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the format: this device can't decode it, and it was sent as it is."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Most likely the server, which isn't answering now."
+msgstr ""
+
+#: src/features/sports/sport.tsx
+msgid "Motor racing"
+msgstr ""
+
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
 msgstr "Μετακίνηση του {name} κάτω"
@@ -2997,6 +3273,14 @@ msgstr "Μετακίνηση του {name} κάτω"
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} up"
 msgstr "Μετακίνηση του {name} πάνω"
+
+#: src/features/home/arrange-home.tsx
+msgid "Move {title} down"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Move {title} up"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
@@ -3086,6 +3370,10 @@ msgstr "Ποτέ"
 msgid "New code"
 msgstr "Νέος κωδικός"
 
+#: src/app/calendar/page.tsx
+msgid "New episodes of the shows you follow or keep on your watchlist appear here."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Νέα λίστα αναπαραγωγής"
@@ -3149,6 +3437,7 @@ msgstr "Επόμενο τρέιλερ"
 
 #: src/app/home/page.tsx
 #: src/app/settings/browsing.tsx
+#: src/features/home/rows.ts
 msgid "Next up"
 msgstr "Επόμενα επεισόδια"
 
@@ -3164,6 +3453,10 @@ msgstr "Nightly"
 #: src/app/settings/apps.tsx
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Οι εκδόσεις Nightly δημιουργούνται με κάθε αλλαγή, πριν από τις επίσημες κυκλοφορίες, και ενδέχεται να παρουσιάζουν προβλήματα."
+
+#: src/app/history/page.tsx
+msgid "No activity on this server"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "No badges match."
@@ -3194,8 +3487,16 @@ msgid "No episodes to download there"
 msgstr "Δεν υπάρχουν επεισόδια για λήψη εκεί"
 
 #: src/app/favourites/page.tsx
-msgid "No favourite channels yet."
-msgstr "Δεν υπάρχουν ακόμη αγαπημένα κανάλια."
+msgid "No favourite channels yet"
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "No favourites yet"
+msgstr ""
+
+#: src/features/sports/competitions.tsx
+msgid "No leagues chosen. Their matches fill the Today page once you pick some."
+msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -3216,6 +3517,10 @@ msgstr ""
 
 #: src/app/sports/competition/page.tsx
 msgid "No matches this month."
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "No matches to show for this team."
 msgstr ""
 
 #: src/features/party/chat.tsx
@@ -3255,8 +3560,8 @@ msgid "No server answered at that address."
 msgstr "Δεν αποκρίθηκε κανένας διακομιστής σε αυτή τη διεύθυνση."
 
 #: src/app/settings/page.tsx
-msgid "No setting matches."
-msgstr "Δεν βρέθηκαν ρυθμίσεις."
+msgid "No setting matches"
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -3264,6 +3569,10 @@ msgstr "Δεν βρέθηκαν υπότιτλοι σε αυτό το αρχεί
 
 #: src/app/sports/competition/page.tsx
 msgid "No table for this competition."
+msgstr ""
+
+#: src/features/sports/following.tsx
+msgid "No teams followed yet"
 msgstr ""
 
 #: src/app/sports/competition/page.tsx
@@ -3290,6 +3599,10 @@ msgstr "Δεν ταιριάζει καμία έκδοση."
 msgid "No versions were found."
 msgstr "Δεν βρέθηκαν εκδόσεις."
 
+#: src/features/playback-check/dialog.tsx
+msgid "none"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
@@ -3300,6 +3613,7 @@ msgid "None of your addons has details for {id}. Add a metadata addon to your co
 msgstr "Κανένα από τα πρόσθετά σου δεν διαθέτει λεπτομέρειες για το {id}. Πρόσθεσε ένα πρόσθετο μεταδεδομένων στη διαμόρφωσή σου και κάνε ανανέωση."
 
 #: src/features/sports/feeds.tsx
+#: src/features/sports/watch.tsx
 msgid "None of your channels carries this yet."
 msgstr ""
 
@@ -3353,20 +3667,28 @@ msgid "Nothing"
 msgstr "Τίποτα"
 
 #: src/app/calendar/page.tsx
-msgid "Nothing airs this month from your shows or watchlist."
-msgstr "Δεν προβάλλεται κάτι αυτόν τον μήνα από τις σειρές σου ή τη λίστα παρακολούθησης."
+msgid "Nothing airs this month"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Nothing came back within {seconds} seconds, so a video wouldn't start either."
+msgstr ""
 
 #: src/app/downloads/page.tsx
-msgid "Nothing downloaded yet. Download a movie or episode from its page, or a whole season from the show's."
-msgstr "Δεν έχει γίνει ακόμη καμία λήψη. Κατέβασε μια ταινία ή ένα επεισόδιο από τη σελίδα του ή μια ολόκληρη σεζόν από τη σελίδα της σειράς."
+msgid "Nothing downloaded yet"
+msgstr ""
 
 #: src/app/search/page.tsx
-msgid "Nothing found for “{query}”."
-msgstr "Δεν βρέθηκε τίποτα για «{query}»."
+msgid "Nothing found for “{query}”"
+msgstr ""
 
-#: src/app/person/page.tsx
-msgid "Nothing found."
-msgstr "Δεν βρέθηκε τίποτα."
+#: src/app/history/page.tsx
+msgid "Nothing has been played on this device yet."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "Nothing has failed here"
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Nothing here runs on this version of the app yet."
@@ -3376,10 +3698,13 @@ msgstr "Κανένα από αυτά τα στοιχεία δεν είναι α�
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Δεν υπάρχει ακόμη τίποτα εδώ. Πρόσθεσε τίτλους από το μενού τους ή από τις παρακάτω προτάσεις."
 
-#: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Δεν υπάρχει τίποτα εδώ."
+
+#: src/app/discover/page.tsx
+msgid "Nothing in this catalog matches these filters."
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Nothing is live right now."
@@ -3389,7 +3714,6 @@ msgstr ""
 msgid "Nothing is playing there."
 msgstr "Δεν αναπαράγεται τίποτα εκεί."
 
-#: src/app/favourites/page.tsx
 #: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
 msgstr "Δεν έχει προστεθεί ακόμη τίποτα στα αγαπημένα."
@@ -3404,6 +3728,10 @@ msgstr "Δεν έχει προστεθεί ακόμη τίποτα στα αγα
 msgid "Nothing matches."
 msgstr "Δεν υπάρχει καμία αντιστοιχία."
 
+#: src/app/person/page.tsx
+msgid "Nothing of theirs here yet"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Nothing playing yet."
 msgstr "Δεν αναπαράγεται ακόμη τίποτα."
@@ -3417,8 +3745,8 @@ msgid "Nothing was heard"
 msgstr "Δεν ακούστηκε τίποτα"
 
 #: src/app/history/page.tsx
-msgid "Nothing watched yet."
-msgstr "Δεν έχεις παρακολουθήσει ακόμη τίποτα."
+msgid "Nothing watched yet"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Nothing yet. Anything anyone plays now plays for everyone."
@@ -3427,6 +3755,10 @@ msgstr "Δεν υπάρχει ακόμη τίποτα. Από εδώ και πέ
 #: src/app.tsx
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
+
+#: src/app/live-tv/page.tsx
+msgid "Now"
+msgstr ""
 
 #: src/app/history/_components/sessions.tsx
 msgid "Now playing"
@@ -3448,6 +3780,10 @@ msgstr "Τώρα: {shown}"
 #: src/app/settings/theme.tsx
 msgid "Nowhere"
 msgstr "Πουθενά"
+
+#: src/components/media/cards.tsx
+msgid "Number {place}"
+msgstr ""
 
 #: src/lib/playback/links.ts
 msgid "NZB links can't play in the app yet."
@@ -3503,6 +3839,10 @@ msgstr "Τα παλαιότερα περιμένουν απόκριση από �
 msgid "On"
 msgstr ""
 
+#: src/features/sports/watch.tsx
+msgid "On {channel}"
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "on {relay}"
 msgstr "στον διακομιστή αναμετάδοσης {relay}"
@@ -3510,10 +3850,6 @@ msgstr "στον διακομιστή αναμετάδοσης {relay}"
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "On either side of the video, by the skip length."
 msgstr "Στη μία ή την άλλη πλευρά του βίντεο, κατά το καθορισμένο διάστημα μετακίνησης."
-
-#: src/app/settings/browsing.tsx
-msgid "On home and in the navigation"
-msgstr "Στην αρχική και στην πλοήγηση"
 
 #: src/app/settings/browsing.tsx
 msgid "On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details."
@@ -3550,6 +3886,10 @@ msgstr "Όταν μείνεις για λίγο σε έναν τίτλο. Στο
 #: src/app/settings/starting.tsx
 msgid "One at a time"
 msgstr "Μία κάθε φορά"
+
+#: src/app/settings/browsing.tsx
+msgid "One entry for each channel"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "One network only"
@@ -3609,6 +3949,10 @@ msgstr "Αδιαφάνεια: {backgroundOpacity}%"
 msgid "Open"
 msgstr "Άνοιγμα"
 
+#: src/features/sports/following.tsx
+msgid "Open a team from its competition and choose Follow. Its next match and latest result show here, and its matches lead the Today page."
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/player.tsx
@@ -3622,6 +3966,10 @@ msgstr "Άνοιγμα της σελίδας του"
 #: src/features/versions/version-list.tsx
 msgid "Open link"
 msgstr "Άνοιγμα συνδέσμου"
+
+#: src/app/favourites/page.tsx
+msgid "Open Live TV"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -3848,6 +4196,10 @@ msgstr "Σε παύση"
 msgid "Paused · {of}"
 msgstr "Σε παύση · {of}"
 
+#: src/features/player/sleep.ts
+msgid "Paused by the sleep timer"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Paused on {name}"
 msgstr "Σε παύση: {name}"
@@ -3866,6 +4218,10 @@ msgstr "Ομότιμοι"
 
 #: src/app/sports/match/page.tsx
 msgid "pen"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "Penalty"
 msgstr ""
 
 #: src/app/sports/match/page.tsx
@@ -3908,6 +4264,10 @@ msgstr "Επίλεξε την ατάκα που άκουσες στο {heardAt}.
 msgid "Pick the version to download."
 msgstr "Επίλεξε την έκδοση για λήψη."
 
+#: src/app/sports/page.tsx
+msgid "Pick your leagues"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 #: src/lib/input/actions.ts
@@ -3942,6 +4302,10 @@ msgstr ""
 msgid "PIN"
 msgstr "PIN"
 
+#: src/features/home/arrange-home.tsx
+msgid "Pin {title}"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
 msgstr "PIN ή κωδικός πρόσβασης"
@@ -3955,7 +4319,16 @@ msgid "Pink"
 msgstr "Ροζ"
 
 #: src/app/sports/competition/page.tsx
+#: src/features/home/arrange-home.tsx
 msgid "Pinned"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Pinned · {kind}"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Pinned rows stay at the top. Changes follow your account to every device."
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4171,7 +4544,7 @@ msgstr "Η συνεχής αναπαραγωγή και τα κουμπιά επ
 msgid "Playlist"
 msgstr "Λίστα αναπαραγωγής"
 
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Playlists"
 msgstr "Λίστες αναπαραγωγής"
@@ -4208,9 +4581,17 @@ msgstr "Μέγεθος αφίσας"
 msgid "Posters and grids"
 msgstr "Αφίσες και πλέγματα"
 
+#: src/app/settings/page.tsx
+msgid "Posters and titles"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Posters, backdrops, logos and photos."
 msgstr "Αφίσες, εικόνες φόντου, λογότυπα και φωτογραφίες."
+
+#: src/app/settings/page.tsx
+msgid "Posters, trailers and episodes"
+msgstr ""
 
 #: src/features/sports/parts.tsx
 msgid "Postponed"
@@ -4258,10 +4639,13 @@ msgstr "Προηγούμενο"
 
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
-#: src/features/player/live.tsx
 #: src/lib/input/actions.ts
 msgid "Previous channel"
 msgstr "Προηγούμενο κανάλι"
+
+#: src/lib/input/keys.ts
+msgid "Previous channel button"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Previous chapter"
@@ -4290,6 +4674,7 @@ msgstr "Προηγούμενο κομμάτι"
 msgid "Previous trailer"
 msgstr "Προηγούμενο τρέιλερ"
 
+#: src/features/playback-check/dialog.tsx
 #: src/lib/streams/index.ts
 msgid "Problem"
 msgstr "Πρόβλημα"
@@ -4327,6 +4712,10 @@ msgstr ""
 #: src/features/player/options.tsx
 msgid "Quality"
 msgstr "Ποιότητα"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Quality set to {capLabel}"
+msgstr ""
 
 #: src/app/settings/account.tsx
 #: src/app/sign-in/page.tsx
@@ -4553,6 +4942,10 @@ msgstr "Αφαίρεση από τη λίστα, διατήρηση του αρ�
 msgid "Remove server"
 msgstr "Αφαίρεση διακομιστή"
 
+#: src/components/media/remove-resume.tsx
+msgid "Removed {title} from Continue watching"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Removed from history"
 msgstr "Αφαιρέθηκε από το ιστορικό"
@@ -4560,6 +4953,10 @@ msgstr "Αφαιρέθηκε από το ιστορικό"
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr "Μετονομασία"
+
+#: src/app/settings/browsing.tsx
+msgid "Reorder, pin or hide the rows on home."
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Repeat"
@@ -4615,6 +5012,10 @@ msgstr "Επαναφορά ιστορικού"
 msgid "Reset theme"
 msgstr "Επαναφορά θέματος"
 
+#: src/features/home/arrange-home.tsx
+msgid "Reset to the default"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Restart"
 msgstr "Επανεκκίνηση"
@@ -4636,6 +5037,7 @@ msgid "Results of what you searched for."
 msgstr "Τα αποτελέσματα της αναζήτησής σου."
 
 #: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
 #: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Resume"
@@ -4649,7 +5051,6 @@ msgstr "Συνέχιση {code}"
 msgid "Resume all"
 msgstr "Συνέχιση όλων"
 
-#: src/app/item/_components/header.tsx
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
 msgid "Resume from {resumeAt}"
@@ -4659,6 +5060,7 @@ msgstr "Συνέχιση από {resumeAt}"
 msgid "Retimed and synced automatically"
 msgstr "Προσαρμόστηκε ο χρονισμός και έγινε αυτόματος συγχρονισμός"
 
+#: src/components/empty-state.tsx
 #: src/lib/i18n.ts
 msgid "Retry"
 msgstr "Νέα προσπάθεια"
@@ -4687,6 +5089,10 @@ msgstr "Κοινό του Rotten Tomatoes"
 #: src/app/settings/browsing.tsx
 msgid "Row"
 msgstr "Σειρά καρτών"
+
+#: src/app/settings/browsing.tsx
+msgid "Rows"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
@@ -4800,18 +5206,6 @@ msgstr "Εμφανίστηκε ο υπότιτλος"
 msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
 msgstr ""
 
-#: src/features/sports/parts.tsx
-msgid "Scores"
-msgstr ""
-
-#: src/app/settings/browsing.tsx
-msgid "Scores and results stay covered until you reveal them."
-msgstr ""
-
-#: src/features/sports/parts.tsx
-msgid "Scores hidden"
-msgstr ""
-
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Κύλησε προς τα πάνω για τα στοιχεία ελέγχου"
@@ -4829,7 +5223,6 @@ msgstr "SDH, με περιγραφή ήχων"
 #: src/app/settings/_components/licenses.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/apps.tsx
-#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/features/community/browser.tsx
 #: src/lib/input/actions.ts
@@ -4843,6 +5236,10 @@ msgstr "Νέα αναζήτηση"
 #: src/app/search/page.tsx
 msgid "Search by voice"
 msgstr "Φωνητική αναζήτηση"
+
+#: src/app/search/page.tsx
+msgid "Search didn’t answer"
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
@@ -4867,6 +5264,10 @@ msgstr "Γίνεται αναζήτηση"
 #: src/features/player/pause-screen.tsx
 msgid "Season {season}"
 msgstr "Σεζόν {season}"
+
+#: src/components/media/media-row.tsx
+msgid "See all"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -4958,6 +5359,7 @@ msgstr "Με πατούρες"
 
 #: src/app/settings/about.tsx
 #: src/app/settings/account.tsx
+#: src/features/playback-check/dialog.tsx
 msgid "Server"
 msgstr "Διακομιστής"
 
@@ -5034,13 +5436,29 @@ msgstr "Συντομεύσεις"
 msgid "Show {name}"
 msgstr "Εμφάνιση του {name}"
 
+#: src/features/home/arrange-home.tsx
+msgid "Show {title}"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Show a skip button"
 msgstr "Εμφάνιση κουμπιού παράλειψης"
 
+#: src/app/live-tv/page.tsx
+msgid "Show all channels"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Show episodes"
 msgstr "Εμφάνιση επεισοδίων"
+
+#: src/app/sports/page.tsx
+msgid "Show every match"
+msgstr ""
+
+#: src/app/history/page.tsx
+msgid "Show everything"
+msgstr ""
 
 #: src/app/downloads/page.tsx
 msgid "Show in folder"
@@ -5049,10 +5467,6 @@ msgstr "Εμφάνιση στον φάκελο"
 #: src/app/settings/playback.tsx
 msgid "Show messages over the video"
 msgstr "Εμφάνιση μηνυμάτων πάνω στο βίντεο"
-
-#: src/app/settings/browsing.tsx
-msgid "Show on the phone's bottom bar"
-msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Show on the profile picker"
@@ -5067,7 +5481,7 @@ msgid "Show saved pages for up to"
 msgstr "Εμφάνιση αποθηκευμένων σελίδων για έως"
 
 #: src/features/sports/parts.tsx
-msgid "Show scores"
+msgid "Show scores and other spoilers"
 msgstr ""
 
 #: src/features/player/options.tsx
@@ -5177,6 +5591,10 @@ msgstr ""
 #: src/app/settings/account.tsx
 msgid "Sign out"
 msgstr "Αποσύνδεση"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Sign out and back in, then try again."
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Sign out of {targetName}?"
@@ -5292,6 +5710,18 @@ msgstr "Το τμήμα παραλείφθηκε"
 msgid "Skipping"
 msgstr "Παραλείψεις"
 
+#: src/features/player/options.tsx
+msgid "Sleep timer"
+msgstr ""
+
+#: src/features/player/options.tsx
+msgid "Sleep timer, {left} left"
+msgstr ""
+
+#: src/features/player/options.tsx
+msgid "Sleep timer, stops at the end"
+msgstr ""
+
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Slot {n}: {emoji}"
 msgstr "Θέση {n}: {emoji}"
@@ -5319,7 +5749,7 @@ msgid "Solid"
 msgstr "Αδιαφανές"
 
 #: src/app/sports/page.tsx
-msgid "Some leagues could not be read."
+msgid "Some leagues could not be read. Retry"
 msgstr ""
 
 #: src/lib/party/actions.ts
@@ -5378,8 +5808,16 @@ msgid "Speed up while held"
 msgstr "Επιτάχυνση με παρατεταμένο πάτημα"
 
 #: src/app/settings/browsing.tsx
+msgid "Spoilers"
+msgstr ""
+
+#: src/features/sports/parts.tsx
+msgid "Spoilers hidden"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
 #: src/app/sports/page.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 msgid "Sports"
 msgstr ""
 
@@ -5387,11 +5825,7 @@ msgstr ""
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
-msgid "Sports data is unavailable right now."
-msgstr ""
-
-#: src/features/sports/home-row.tsx
-msgid "Sports today"
+msgid "Sports could not be read"
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -5507,6 +5941,10 @@ msgstr "Οι υπότιτλοι με μορφοποίηση, συνηθισμέ�
 
 #: src/features/sports/pitch.tsx
 msgid "Substitutes"
+msgstr ""
+
+#: src/app/sports/match/page.tsx
+msgid "Substitution"
 msgstr ""
 
 #: src/app/settings/downloads.tsx
@@ -5708,6 +6146,10 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
+#: src/features/sports/sport.tsx
+msgid "Tennis"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Text"
@@ -5730,7 +6172,7 @@ msgstr ""
 msgid "That did not match. Try again."
 msgstr "Δεν ταιριάζει. Δοκίμασε ξανά."
 
-#: src/features/sports/feed-failover.ts
+#: src/features/live-tv/use-failover.ts
 msgid "That feed failed. Trying the next one."
 msgstr ""
 
@@ -5792,6 +6234,10 @@ msgstr "Αυτός ο διακομιστής αναμετάδοσης χρησι
 msgid "That title could not be opened"
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτού του τίτλου"
 
+#: src/features/playback-check/dialog.tsx
+msgid "That was a while ago, so it says little about now."
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "That you are searching, not what for."
 msgstr "Ότι κάνεις αναζήτηση, χωρίς να φαίνεται τι αναζητάς."
@@ -5848,6 +6294,10 @@ msgstr "Το πρόγραμμα αναπαραγωγής της εφαρμογή
 msgid "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages."
 msgstr "Η εικόνα του τρέχοντος τίτλου εμφανίζεται θολή και σκοτεινή πίσω από αυτές τις σελίδες. Εμφανίζεται και στη λίστα εκδόσεων όταν είναι ενεργή για τις σελίδες τίτλων."
 
+#: src/app/calendar/page.tsx
+msgid "The calendar didn’t load"
+msgstr ""
+
 #: src/features/community/browser.tsx
 msgid "The community site didn't answer. Try again in a moment."
 msgstr "Ο ιστότοπος της κοινότητας δεν απάντησε. Δοκίμασε ξανά σε λίγο."
@@ -5855,6 +6305,18 @@ msgstr "Ο ιστότοπος της κοινότητας δεν απάντησ�
 #: src/lib/packs.ts
 msgid "The community site took this down."
 msgstr "Αυτό το στοιχείο αποσύρθηκε από τον ιστότοπο της κοινότητας."
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is fast enough"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is slow for full quality"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The connection is slower than your quality setting"
+msgstr ""
 
 #: src/app/settings/_components/settings-card.tsx
 msgid "The default for every device. A device that changes it keeps its own."
@@ -5985,13 +6447,72 @@ msgstr "Οι υπόλοιπες περιμένουν τη σειρά τους."
 msgid "The same for episodes marked as a recap."
 msgstr "Το ίδιο ισχύει για τα επεισόδια που έχουν επισημανθεί ως ανακεφαλαιώσεις."
 
+#: src/app/sports/competition/page.tsx
+#: src/app/sports/match/page.tsx
+#: src/app/sports/page.tsx
+#: src/app/sports/team/page.tsx
+msgid "The scores service did not answer. Check the connection and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server answered with an error"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server answers"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server converted {codecs}"
+msgstr ""
+
 #. Follows "Playback failed:"
 #: src/lib/playback/transcoding.ts
 msgid "the server could not convert this version"
 msgstr "ο διακομιστής δεν μπόρεσε να μετατρέψει αυτή την έκδοση"
 
+#: src/app/calendar/page.tsx
+#: src/app/search/page.tsx
+msgid "The server couldn’t be reached. Try again in a moment."
+msgstr ""
+
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/history/page.tsx
+#: src/app/live-tv/page.tsx
+msgid "The server did not answer. Check the connection and try again."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server didn't answer in time"
+msgstr ""
+
 #: src/app/player/page.tsx
 msgid "The server didn't answer."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server is slow to answer"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server isn't answering"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The server no longer knows this device"
+msgstr ""
+
+#: src/app/discover/page.tsx
+msgid "The server or the addon behind it did not answer. Try again, or pick another catalog."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The speed test didn't finish, which happens when the server doesn't answer."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The speed test didn't finish. This device is also set to save data, which can slow video down."
 msgstr ""
 
 #. Follows "Playback failed:"
@@ -6042,6 +6563,14 @@ msgstr "το πρόγραμμα αναπαραγωγής της τηλεόρασ
 msgid "The usenet servers refused the sign-in"
 msgstr "Οι διακομιστές Usenet απέρριψαν τα στοιχεία σύνδεσης"
 
+#: src/features/playback-check/dialog.tsx
+msgid "The version that failed uses it and was sent as it is. Another version in a format this device plays should work."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "The version that failed uses it, and your account can't have the server convert files. Another version in a format this device plays should work."
+msgstr ""
+
 #: src/lib/playback/player-choice.ts
 msgid "the video app Android picks"
 msgstr "η εφαρμογή βίντεο που επιλέγει το Android"
@@ -6053,6 +6582,10 @@ msgstr "Η έξοδος βίντεο αλλάζει όταν ανοίξει ξα
 #: src/features/downloads/download-button.tsx
 msgid "The whole show"
 msgstr "Ολόκληρη η σειρά"
+
+#: src/app/person/page.tsx
+msgid "Their work didn’t load"
+msgstr ""
 
 #: src/app/settings/page.tsx
 #: src/app/settings/theme.tsx
@@ -6124,6 +6657,14 @@ msgstr "Το ενσωματωμένο πρόγραμμα αναπαραγωγή�
 msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
 msgstr "Το παράθυρο βίντεο του προγράμματος περιήγησης, χωρίς επάνω γραμμή ή υπότιτλους. Διαθέτει μόνο τα κουμπιά αναπαραγωγής και παύσης του προγράμματος περιήγησης."
 
+#: src/app/discover/page.tsx
+msgid "This catalog could not be read"
+msgstr ""
+
+#: src/app/discover/page.tsx
+msgid "This catalog is empty."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 #: src/features/pairing/pair-screen.tsx
 msgid "This code has expired."
@@ -6132,6 +6673,14 @@ msgstr "Αυτός ο κωδικός έχει λήξει."
 #: src/lib/hosts/shell/index.ts
 msgid "This copy does not update itself."
 msgstr "Αυτό το αντίγραφο δεν ενημερώνεται αυτόματα."
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device can't decode {codecs}"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device can't decode it, so the server sent a format it can. That part worked."
+msgstr ""
 
 #: src/lib/playback/links.ts
 msgid "This device can't play files by their path."
@@ -6148,6 +6697,22 @@ msgstr "Αυτή η συσκευή δεν μπορεί να παίξει συν�
 #: src/lib/party/follow.ts
 msgid "This device couldn't read what the party is playing."
 msgstr "Αυτή η συσκευή δεν μπόρεσε να διαβάσει τι αναπαράγεται στην ομαδική προβολή."
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device decodes few formats"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device decodes the usual formats"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device hasn't kept a failure to play."
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This device is offline"
+msgstr ""
 
 #: src/lib/playback/shaders.ts
 msgid "This is a GLSL shader. Convert it to a .wgsl pass file first."
@@ -6179,6 +6744,18 @@ msgstr "Η αναπαραγωγή του συνδέσμου δεν ξεκίνη�
 
 #: src/components/shell/lazy-part.tsx
 msgid "This page didn't load."
+msgstr ""
+
+#: src/app/person/page.tsx
+msgid "This person didn’t load"
+msgstr ""
+
+#: src/features/playback-check/dialog.tsx
+msgid "This player opens any file"
+msgstr ""
+
+#: src/features/playlists/playlists.tsx
+msgid "This playlist didn’t load"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -6216,6 +6793,14 @@ msgstr "Αυτός ο διακομιστής ορίζει την εμφάνισ�
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "Αυτή η σειρά δεν έχει ακόμη επεισόδια για επιλογή."
+
+#: src/features/sports/following.tsx
+msgid "This team could not be read. Retry"
+msgstr ""
+
+#: src/app/item/page.tsx
+msgid "This title didn’t load"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."
@@ -6296,6 +6881,10 @@ msgstr "Οι τίτλοι, οι περιλήψεις και τα ονόματα 
 msgid "Today"
 msgstr "Σήμερα"
 
+#: src/app/sports/page.tsx
+msgid "Today shows the matches of the leagues you choose."
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 msgid "Tomorrow"
 msgstr "Αύριο"
@@ -6353,6 +6942,7 @@ msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Δοκιμάζονται με τη σειρά για τους υπότιτλους που εμφανίζει η παρακάτω ρύθμιση."
 
 #: src/app/settings/apps.tsx
+#: src/app/settings/playback.tsx
 msgid "Troubleshooting"
 msgstr "Αντιμετώπιση προβλημάτων"
 
@@ -6368,6 +6958,14 @@ msgstr "Αντιμετώπιση προβλημάτων"
 #: src/lib/playback/use-player.ts
 msgid "Try again"
 msgstr "Δοκίμασε ξανά"
+
+#: src/app/search/page.tsx
+msgid "Try another spelling, or fewer words."
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "Try another word, like subtitles, theme or remote."
+msgstr ""
 
 #: src/lib/party/party.ts
 msgid "Try starting the party again."
@@ -6409,6 +7007,10 @@ msgstr "Η απενεργοποίηση μιας επιλογής διαγράφ
 msgid "Turns it on or off for what is playing."
 msgstr "Ενεργοποιεί ή απενεργοποιεί τη ρύθμιση για το βίντεο που παίζει."
 
+#: src/components/shell/nav/sections.tsx
+msgid "TV"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Δύο εβδομάδες"
@@ -6430,6 +7032,10 @@ msgstr "Δεν έχει προβληθεί ακόμη"
 msgid "Under posters"
 msgstr "Κάτω από τις αφίσες"
 
+#: src/components/media/remove-resume.tsx
+msgid "Undo"
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 msgid "Undrop show"
 msgstr "Αναίρεση εγκατάλειψης σειράς"
@@ -6437,6 +7043,10 @@ msgstr "Αναίρεση εγκατάλειψης σειράς"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "Ημιτελής"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Unknown"
+msgstr ""
 
 #: src/lib/playback/controller.ts
 msgid "Unknown language"
@@ -6450,6 +7060,18 @@ msgstr "Άρση σίγασης"
 #: src/lib/i18n.ts
 msgid "Unnamed"
 msgstr "Χωρίς όνομα"
+
+#: src/features/home/arrange-home.tsx
+msgid "Unpin {title}"
+msgstr ""
+
+#: src/features/live-tv/channel-card.tsx
+msgid "Until {until}"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Untitled library"
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "Unwatched"
@@ -6484,6 +7106,7 @@ msgid "Up to date."
 msgstr "Είναι ενημερωμένο."
 
 #: src/app/home/page.tsx
+#: src/features/home/rows.ts
 msgid "Upcoming"
 msgstr "Προσεχώς"
 
@@ -6523,6 +7146,10 @@ msgstr "Αποστολή κατά την αναπαραγωγή"
 #: src/components/shell/usage-stats.tsx
 msgid "Usage statistics"
 msgstr "Στατιστικά χρήσης"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Use {capLabel}"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Use {name}"
@@ -6650,6 +7277,10 @@ msgstr "Μόνο βίντεο"
 msgid "Video output"
 msgstr "Έξοδος βίντεο"
 
+#: src/features/playback-check/dialog.tsx
+msgid "Video: {video}. Sound: {audio}. The server converts anything else."
+msgstr ""
+
 #: src/app/settings/_components/licenses.tsx
 msgid "View"
 msgstr "Προβολή"
@@ -6736,6 +7367,7 @@ msgstr "Περιττά δεδομένα"
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/app/sports/match/page.tsx
 #: src/features/live-tv/live-reminders.tsx
+#: src/features/sports/watch.tsx
 msgid "Watch"
 msgstr "Παρακολούθηση"
 
@@ -6752,14 +7384,14 @@ msgid "Watch parties"
 msgstr "Ομαδικές προβολές"
 
 #: src/app/item/_components/actions.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
 msgid "Watch party"
 msgstr "Ομαδική προβολή"
 
 #: src/app/item/_components/actions.tsx
-#: src/components/shell/layout.tsx
+#: src/components/shell/nav/sections.tsx
 #: src/features/party/in-party.tsx
 #: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
@@ -6825,6 +7457,10 @@ msgstr ""
 msgid "What happened"
 msgstr "Τι συνέβη"
 
+#: src/app/settings/page.tsx
+msgid "What home shows, and in what order"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "What other peers may download from this device each second, while a torrent is open."
 msgstr "Πόσα δεδομένα μπορούν να κατεβάζουν οι ομότιμοι από αυτή τη συσκευή ανά δευτερόλεπτο, όσο είναι ανοιχτό ένα torrent."
@@ -6860,6 +7496,10 @@ msgstr "Τι γίνεται όταν αγγίζεις ή κρατάς πατημ
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "What you can send from a party's chat."
 msgstr "Τι μπορείς να στείλεις από τη συνομιλία μιας ομαδικής προβολής."
+
+#: src/app/history/page.tsx
+msgid "What you watch shows here, day by day."
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "What your Discord profile shows."
@@ -6981,6 +7621,11 @@ msgstr "Ποιος παρακολουθεί"
 msgid "Who's watching?"
 msgstr "Ποιος παρακολουθεί;"
 
+#: src/app/settings/playback.tsx
+#: src/features/playback-check/dialog.tsx
+msgid "Why won't it play?"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Width"
 msgstr "Πλάτος"
@@ -7005,9 +7650,17 @@ msgstr "Με {names}"
 msgid "With a finger or the mouse button, at the held speed."
 msgstr "Κράτησε πατημένο με το δάχτυλο ή το κουμπί του ποντικιού για αναπαραγωγή στην καθορισμένη ταχύτητα."
 
+#: src/features/playback-check/dialog.tsx
+msgid "Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Words or /pattern/"
 msgstr "Λέξεις ή /μοτίβο/"
+
+#: src/features/playback-check/dialog.tsx
+msgid "Worth a look"
+msgstr ""
 
 #: src/components/media/people.tsx
 msgid "Writer"
@@ -7043,6 +7696,10 @@ msgstr "Μπορείς να το αλλάξεις αργότερα από τις
 msgid "You can close this page."
 msgstr ""
 
+#: src/app/item/_components/header.tsx
+msgid "You choose a version when you press Play"
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Αποχώρησες από την ομαδική προβολή."
@@ -7059,12 +7716,41 @@ msgstr "Θα λάβεις υπενθύμιση στις {time}"
 msgid "Your {name}"
 msgstr "Το {name} σου"
 
+#: src/app/history/page.tsx
+msgid "Your activity could not be read"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Your badges"
 msgstr "Οι ετικέτες σου"
 
+#: src/app/discover/page.tsx
+msgid "Your catalogs could not be read"
+msgstr ""
+
+#: src/app/person/page.tsx
+msgid "Your catalogs list nothing they appear in."
+msgstr ""
+
 #: src/features/sports/feeds.tsx
+#: src/features/sports/watch.tsx
 msgid "Your channels could not be read."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Your favourite channels could not be read"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Your favourite channels lead every group."
+msgstr ""
+
+#: src/app/favourites/page.tsx
+msgid "Your favourites could not be read"
+msgstr ""
+
+#: src/features/sports/competitions.tsx
+msgid "Your leagues"
 msgstr ""
 
 #: src/lib/playback/player-choice.ts
