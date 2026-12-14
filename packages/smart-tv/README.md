@@ -42,14 +42,14 @@ the build signs it with that profile instead, through Tizen Studio's `tizen` com
 ## Releases
 
 release-please releases this package on its own (`smart-tv-v*` tags, `chore(smart-tv): release` pull
-requests), and the TV Release workflow attaches `aiostreams-webos-<version>.ipk` and
-`aiostreams-tizen-<version>.wgt` to each release. Like the desktop app, page changes reach the
+requests), and the TV Release workflow attaches `werk-webos-<version>.ipk` and
+`werk-tizen-<version>.wgt` to each release. Like the desktop app, page changes reach the
 changelog through the `chore(smart-tv): update the web app` pull request that moves `web-app.lock`
 forward. The TV Check workflow builds both packages when anything here changes; run it by hand to
 get them as artifacts of the run.
 
 Each release also refreshes the rolling `smart-tv` release, which holds the newest packages as
-`aiostreams-webos.ipk` and `aiostreams-tizen.wgt` (its notes come from `feed-release.md`), and the
+`werk-webos.ipk` and `werk-tizen.wgt` (its notes come from `feed-release.md`), and the
 `smart-tv-feed` branch, whose one file is the Homebrew Channel repository for the webOS package.
 
 ## Install
