@@ -53,8 +53,8 @@ import club.werk.app.exoplayer.subtitles.SubtitleScript
 import club.werk.app.exoplayer.subtitles.SubtitleSink
 import club.werk.app.exoplayer.subtitles.Subtitles
 import club.werk.app.exoplayer.video.DolbyVisionRoute
-import club.werk.app.exoplayer.video.Upscaler
 import club.werk.app.exoplayer.video.MediaCaps
+import club.werk.app.exoplayer.video.Upscaler
 import club.werk.app.exoplayer.video.VideoFrames
 import club.werk.app.exoplayer.video.dolbyVisionRoute
 import club.werk.app.logs.AppLog
@@ -70,6 +70,7 @@ import club.werk.app.playback.Skip
 import club.werk.app.playback.Sound
 import club.werk.app.playback.Style
 import club.werk.app.playback.UpscaleNetwork
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -316,6 +317,7 @@ class ExoEngine(private val context: Context) : Engine {
         loader.execute {
             Upscaler(
                 UpscaleNetwork.load(),
+                CrashGuard(File(context.filesDir, "upscaler-setup")),
                 onReady = { ready ->
                     main.post {
                         when {
