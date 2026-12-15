@@ -132,8 +132,7 @@ after `werk.json` is filled in.
 
 ## What Werk adds
 
-- **Play:** the button names what it plays (Play, Resume 41:20, Play S2 E5),
-  and its stream info is fetched when Play is focused.
+- **Play:** the button names what it plays (Play, Resume 41:20, Play S2 E5).
 - **Home:** Settings > Home arranges the rows; hidden rows stay one tap away.
 - **Live TV:** channel cards lead with what's on now; favourites come first;
   `Shift+L` or the remote's Previous Channel goes back to the last channel and
