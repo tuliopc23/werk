@@ -108,6 +108,11 @@ with a key made from the code (PBKDF2, AES-GCM, as in watch parties) and left
 with a small relay, which hands it over once and forgets it after five
 minutes. The relay never sees the code, the name or the password.
 
+Two guards against a look-alike link: the QR link carries only the code, so
+the phone types its own server address, and the phone says to go on only
+when that exact code is on your own screen. The screen then asks "Sign in as
+NAME on HOST?" before it signs in, and "Not me" turns it down.
+
 - Relay: Cloudflare Worker `werk-pair` with a Durable Object, config in
   `wrangler.pair.jsonc`, code in `packages/web/src/lib/pairing/`.
 - Addresses: `werk.json` at the repo root holds `pairRelay` (the relay) and
@@ -124,6 +129,25 @@ scripts/werk/deploy-web.sh       # or push to werk
 
 The TV and desktop builds pick the addresses up at build time, so build them
 after `werk.json` is filled in.
+
+## What Werk adds
+
+- **Play:** the button names what it plays (Play, Resume 41:20, Play S2 E5),
+  and its stream info is fetched when Play is focused.
+- **Home:** Settings > Home arranges the rows; hidden rows stay one tap away.
+- **Live TV:** channel cards lead with what's on now; favourites come first;
+  `Shift+L` or the remote's Previous Channel goes back to the last channel and
+  `N` shows what's on now. Feeds of one channel are merged, and a dead feed
+  switches to the next one by itself.
+- **Sports:** Watch on a match finds its channels, the lead match sits on top,
+  and the spoiler switch hides scores until you reveal them.
+- **Sleep timer:** in the player; fades the sound out and offers Undo.
+- **Why won't it play:** the player explains a failed stream and offers the
+  next one.
+- **Browsing:** one filter bar on Live TV, Search and Calendar; Calendar has
+  Month and Agenda views; every list has a proper empty state.
+- **Settings:** grouped as Watching, Browsing, Look and feel, and App.
+- **Phone setup:** see below.
 
 ## Settings on your AIOStreams instance
 

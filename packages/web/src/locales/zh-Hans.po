@@ -574,7 +574,6 @@ msgstr "操作"
 #: src/app/settings/apps.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/nav/sections.tsx
 msgid "Activity"
 msgstr "活动"
 
@@ -2587,6 +2586,10 @@ msgstr ""
 msgid "Hide spoilers"
 msgstr ""
 
+#: src/components/shell/nav/sections.tsx
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -3711,6 +3714,10 @@ msgstr "未找到"
 msgid "Not found on this computer. Choose where {name} is installed."
 msgstr "此电脑上未找到。请选择 {name} 的安装位置。"
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Not me"
+msgstr ""
+
 #: src/app/settings/_components/css-items.tsx
 #: src/features/versions/external-prompt.tsx
 msgid "Not now"
@@ -3969,9 +3976,17 @@ msgstr "只能添加 {names} 文件"
 msgid "Only forced"
 msgstr "仅强制字幕"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Only go on if this exact code is showing on your own screen right now. Whoever holds the screen with this code gets your sign-in."
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "Only I control playback"
 msgstr "仅我可以控制播放"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Only if you just sent this from your own phone."
+msgstr ""
 
 #: src/app/settings/downloads.tsx
 msgid "Only on Wi-Fi"
@@ -5667,8 +5682,13 @@ msgid "Sign another device in as you, with the code it shows."
 msgstr ""
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "Sign in"
 msgstr "登录"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Sign in as <0>{user}</0> on <1>{host}</1>?"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 #: src/features/pairing/pair-phone.tsx
@@ -5704,6 +5724,10 @@ msgstr "要在此浏览器中退出登录吗？"
 #: src/app/settings/account.tsx
 msgid "Sign out of this server?"
 msgstr "要退出此服务器的登录吗？"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Sign-in turned down on this screen."
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Signed out"
@@ -6273,7 +6297,7 @@ msgid "That code is not complete. It has 10 letters and numbers."
 msgstr ""
 
 #: src/features/pairing/pair-phone.tsx
-msgid "That code was already used. Show a new one on your screen."
+msgid "That code was already used, possibly by someone else. Show a new one on your screen."
 msgstr ""
 
 #: src/app/sign-in/page.tsx

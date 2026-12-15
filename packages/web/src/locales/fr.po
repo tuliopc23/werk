@@ -574,7 +574,6 @@ msgstr "Actions"
 #: src/app/settings/apps.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/interface.tsx
-#: src/components/shell/nav/sections.tsx
 msgid "Activity"
 msgstr "Activité"
 
@@ -2589,6 +2588,10 @@ msgstr ""
 msgid "Hide spoilers"
 msgstr ""
 
+#: src/components/shell/nav/sections.tsx
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -3714,6 +3717,10 @@ msgstr "introuvable"
 msgid "Not found on this computer. Choose where {name} is installed."
 msgstr "Introuvable sur cet ordinateur. Indiquez l'emplacement où {name} est installé."
 
+#: src/features/pairing/pair-screen.tsx
+msgid "Not me"
+msgstr ""
+
 #: src/app/settings/_components/css-items.tsx
 #: src/features/versions/external-prompt.tsx
 msgid "Not now"
@@ -3972,9 +3979,17 @@ msgstr "Seuls les fichiers {names} peuvent être ajoutés"
 msgid "Only forced"
 msgstr "Forcés uniquement"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Only go on if this exact code is showing on your own screen right now. Whoever holds the screen with this code gets your sign-in."
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "Only I control playback"
 msgstr "Seul moi contrôle la lecture"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Only if you just sent this from your own phone."
+msgstr ""
 
 #: src/app/settings/downloads.tsx
 msgid "Only on Wi-Fi"
@@ -5666,8 +5681,13 @@ msgid "Sign another device in as you, with the code it shows."
 msgstr ""
 
 #: src/app/sign-in/page.tsx
+#: src/features/pairing/pair-screen.tsx
 msgid "Sign in"
 msgstr "Se connecter"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Sign in as <0>{user}</0> on <1>{host}</1>?"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 #: src/features/pairing/pair-phone.tsx
@@ -5703,6 +5723,10 @@ msgstr "Se déconnecter de ce navigateur ?"
 #: src/app/settings/account.tsx
 msgid "Sign out of this server?"
 msgstr "Se déconnecter de ce serveur ?"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Sign-in turned down on this screen."
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Signed out"
@@ -6271,7 +6295,7 @@ msgid "That code is not complete. It has 10 letters and numbers."
 msgstr ""
 
 #: src/features/pairing/pair-phone.tsx
-msgid "That code was already used. Show a new one on your screen."
+msgid "That code was already used, possibly by someone else. Show a new one on your screen."
 msgstr ""
 
 #: src/app/sign-in/page.tsx
