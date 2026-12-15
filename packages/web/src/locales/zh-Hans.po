@@ -945,6 +945,10 @@ msgstr "音频描述，会讲述屏幕上显示的内容"
 msgid "Audio languages"
 msgstr "音频语言"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "音频类型"
@@ -1551,6 +1555,10 @@ msgstr "继续观看"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "控制项"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3785,6 +3793,10 @@ msgstr ""
 msgid "Not now"
 msgstr "暂不"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr "发送失败，请重试"
@@ -5286,6 +5298,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "内容行、目录和日历。"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"

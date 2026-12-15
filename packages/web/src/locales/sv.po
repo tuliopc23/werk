@@ -938,6 +938,10 @@ msgstr "Syntolkning som beskriver vad som händer på skärmen"
 msgid "Audio languages"
 msgstr "Ljudspråk"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "Ljudtyper"
@@ -1533,6 +1537,10 @@ msgstr "Fortsätt titta"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "Kontroller"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3734,6 +3742,10 @@ msgstr ""
 msgid "Not now"
 msgstr "Inte nu"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr "Skickades inte. Försök igen"
@@ -5208,6 +5220,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Rader, kataloger och kalendern."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"

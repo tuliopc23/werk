@@ -931,6 +931,10 @@ msgstr "Àudio descripció, narrant què hi ha en pantalla"
 msgid "Audio languages"
 msgstr "Idiomes d'àudio"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "Tipus d'àudio"
@@ -1524,6 +1528,10 @@ msgstr "Continuar mirant"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "Controls"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3723,6 +3731,10 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr ""
@@ -5194,6 +5206,10 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
 msgstr ""
 
 #: src/lib/streams/index.ts

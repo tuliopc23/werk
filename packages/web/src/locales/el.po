@@ -932,6 +932,10 @@ msgstr "Ηχητική περιγραφή όσων εμφανίζονται στ
 msgid "Audio languages"
 msgstr "Γλώσσες ήχου"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "Τύποι ήχου"
@@ -1526,6 +1530,10 @@ msgstr "Συνέχεια παρακολούθησης"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "Στοιχεία ελέγχου"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3726,6 +3734,10 @@ msgstr ""
 msgid "Not now"
 msgstr "Όχι τώρα"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr "Δεν στάλθηκε. Δοκίμασε ξανά"
@@ -5199,6 +5211,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Σειρές καρτών, κατάλογοι και ημερολόγιο."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"

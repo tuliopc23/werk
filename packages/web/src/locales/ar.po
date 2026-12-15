@@ -941,6 +941,10 @@ msgstr "الوصف الصوتي، يروي ما يظهر على الشاشة"
 msgid "Audio languages"
 msgstr "لغات الصوت"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "أنواع الصوت"
@@ -1543,6 +1547,10 @@ msgstr "متابعة المشاهدة"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "عناصر التحكم"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3760,6 +3768,10 @@ msgstr ""
 msgid "Not now"
 msgstr "ليس الآن"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr "لم تُرسل. حاول مرة أخرى"
@@ -5247,6 +5259,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "الصفوف والكتالوجات والتقويم."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"

@@ -932,6 +932,10 @@ msgstr "Audiodeskrypcja (opisuje to, co dzieje się na ekranie)"
 msgid "Audio languages"
 msgstr "Języki audio"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Audio service"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Audio types"
 msgstr "Rodzaje audio"
@@ -1526,6 +1530,10 @@ msgstr "Kontynuuj oglądanie"
 #: src/app/settings/player.tsx
 msgid "Controls"
 msgstr "Sterowanie"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Converts DTS and TrueHD audio on this TV. Refresh checks it again."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Copied as JSON"
@@ -3726,6 +3734,10 @@ msgstr ""
 msgid "Not now"
 msgstr "Nie teraz"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Not running"
+msgstr ""
+
 #: src/features/party/chat.tsx
 msgid "Not sent. Try again"
 msgstr "Nie wysłano. Spróbuj ponownie"
@@ -5199,6 +5211,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Rzędy, katalogi i kalendarz."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Running"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"
