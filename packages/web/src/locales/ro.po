@@ -193,6 +193,10 @@ msgstr "{key} e luat de {taken}"
 msgid "{left} left"
 msgstr "{left} rămas"
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr "{members, plural, one {# vizionează} other {# vizionează}}"
@@ -879,6 +883,18 @@ msgstr ""
 msgid "Artwork"
 msgstr "Grafică"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
 msgstr ""
@@ -1503,6 +1519,14 @@ msgstr "Conexiune pierdută"
 #, fuzzy
 msgid "Connections"
 msgstr "Conexiune pierdută"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
+msgstr ""
 
 #: src/app.tsx
 #: src/app/sign-in/page.tsx
@@ -2392,6 +2416,7 @@ msgstr "De la început"
 msgid "Frosted glass"
 msgstr "Sticlă mată"
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr "Complet"
@@ -2675,6 +2700,10 @@ msgstr ""
 msgid "Image"
 msgstr "Imagine"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Importă"
@@ -2936,6 +2965,14 @@ msgstr ""
 msgid "Last failure: {title}"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -3054,6 +3091,10 @@ msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
 msgstr ""
 
 #: src/components/shell/layout.tsx
@@ -3500,6 +3541,10 @@ msgstr "Nightly"
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Versiunile Nightly sunt generate la fiecare modificare, înainte de lansările oficiale, și pot conține erori."
 
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "No activity on this server"
 msgstr ""
@@ -3653,9 +3698,14 @@ msgid "none"
 msgstr ""
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "Niciunul"
+
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
+msgstr ""
 
 #: src/app/item/_components/no-details.tsx
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
@@ -3799,6 +3849,10 @@ msgstr "Nu s-a auzit nimic"
 
 #: src/app/history/page.tsx
 msgid "Nothing watched yet"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -4302,6 +4356,10 @@ msgstr "Persoane"
 msgid "People and invite"
 msgstr "Persoane și invitație"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Alege o culoare"
@@ -4397,6 +4455,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4880,6 +4942,10 @@ msgstr ""
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Citește și decodează singur fișierul și îl afișează pe placa grafică, astfel încât redă și formate pe care acest browser nu le poate reda, cum ar fi HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD și DTS. O versiune pe care nu o poate reda ajunge la playerul propriu al browserului."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Recap"
 msgstr "Recapitulare"
@@ -4891,6 +4957,10 @@ msgstr "Recapitulări"
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
 msgstr "Recente"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr ""
 
 #: src/app/sports/team/page.tsx
 msgid "Recent results"
@@ -4915,6 +4985,7 @@ msgid "Red"
 msgstr "Roșu"
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Reîmprospătează"
@@ -5089,6 +5160,10 @@ msgstr "Resetează tema"
 
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -5628,6 +5703,10 @@ msgstr "Afișează subtitrări în limba ta, dacă sunetul nu este deja în ea."
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Afișează ora din zi în partea de sus a playerului, împreună cu comenzile."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
 msgstr "Amestecă"
@@ -5894,6 +5973,10 @@ msgstr "Viteză {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Accelerează cât timp este ținut apăsat"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Spoilers"
@@ -6649,12 +6732,12 @@ msgid "The torrent has no such file"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
-msgstr "televizorul nu poate reda acest format"
+msgid "the TV cannot play this format ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
-msgstr "televizorul nu a putut încărca fluxul"
+msgid "the TV could not load the stream ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
@@ -6985,6 +7068,10 @@ msgstr "Pagini de titluri"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Titlurile, sinopsele și numele versiunilor rămân în limba trimisă de server."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7121,6 +7208,10 @@ msgstr "O activează sau o dezactivează pentru ce se redă."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -7797,6 +7888,10 @@ msgstr "An"
 #: src/lib/i18n.ts
 msgid "Yellow"
 msgstr "Galben"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
+msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "Yesterday"

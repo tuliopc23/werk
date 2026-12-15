@@ -193,6 +193,10 @@ msgstr "{key} er allerede brukt av {taken}"
 msgid "{left} left"
 msgstr "{left} igjen"
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr "{members, plural, one {# ser på} other {# ser på}}"
@@ -878,6 +882,18 @@ msgstr ""
 msgid "Artwork"
 msgstr "Bilder"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
 msgstr ""
@@ -1500,6 +1516,14 @@ msgstr "Mistet forbindelsen"
 #, fuzzy
 msgid "Connections"
 msgstr "Mistet forbindelsen"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
+msgstr ""
 
 #: src/app.tsx
 #: src/app/sign-in/page.tsx
@@ -2388,6 +2412,7 @@ msgstr "Fra starten"
 msgid "Frosted glass"
 msgstr "Frostet glass"
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr "Full"
@@ -2670,6 +2695,10 @@ msgstr ""
 msgid "Image"
 msgstr "Bilde"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Importer"
@@ -2930,6 +2959,14 @@ msgstr ""
 msgid "Last failure: {title}"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -3048,6 +3085,10 @@ msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
 msgstr ""
 
 #: src/components/shell/layout.tsx
@@ -3492,6 +3533,10 @@ msgstr "Nightly"
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Nightly-bygg lages av hver endring, før utgivelser, og kan være ustabile."
 
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "No activity on this server"
 msgstr ""
@@ -3645,9 +3690,14 @@ msgid "none"
 msgstr ""
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "Ingen"
+
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
+msgstr ""
 
 #: src/app/item/_components/no-details.tsx
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
@@ -3791,6 +3841,10 @@ msgstr "Ingenting ble hørt"
 
 #: src/app/history/page.tsx
 msgid "Nothing watched yet"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -4292,6 +4346,10 @@ msgstr "Personer"
 msgid "People and invite"
 msgstr "Personer og invitasjon"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Velg en farge"
@@ -4386,6 +4444,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4867,6 +4929,10 @@ msgstr ""
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Leser og dekoder filen selv og tegner den på grafikkortet, så den spiller også formater denne nettleseren ikke kan, som HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD og DTS. En versjon den ikke kan spille, går til nettleserens egen spiller."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Recap"
 msgstr "Sammendrag"
@@ -4878,6 +4944,10 @@ msgstr "Sammendrag"
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
 msgstr "Nylige"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr ""
 
 #: src/app/sports/team/page.tsx
 msgid "Recent results"
@@ -4902,6 +4972,7 @@ msgid "Red"
 msgstr "Rød"
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Oppdater"
@@ -5076,6 +5147,10 @@ msgstr "Tilbakestill tema"
 
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -5612,6 +5687,10 @@ msgstr "Viser undertekster på ditt språk med mindre lyden allerede er det."
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Viser klokkeslettet øverst i spilleren sammen med kontrollene."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
 msgstr "Tilfeldig rekkefølge"
@@ -5878,6 +5957,10 @@ msgstr "Hastighet {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Raskere mens du holder inne"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Spoilers"
@@ -6630,12 +6713,12 @@ msgid "The torrent has no such file"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
-msgstr "TV-en kan ikke spille dette formatet"
+msgid "the TV cannot play this format ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
-msgstr "TV-en kunne ikke laste strømmen"
+msgid "the TV could not load the stream ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
@@ -6965,6 +7048,10 @@ msgstr "Tittelsider"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Titler, sammendrag og versjonsnavn forblir på språket serveren sender."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7101,6 +7188,10 @@ msgstr "Slår det av eller på for det som spilles."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -7773,6 +7864,10 @@ msgstr "År"
 #: src/lib/i18n.ts
 msgid "Yellow"
 msgstr "Gul"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
+msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "Yesterday"

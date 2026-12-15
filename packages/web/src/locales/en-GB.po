@@ -186,6 +186,10 @@ msgstr "{key} is taken by {taken}"
 msgid "{left} left"
 msgstr "{left} left"
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr "{lostMs} ms lost, {day}"
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr "{members, plural, one {# watching} other {# watching}}"
@@ -865,6 +869,18 @@ msgstr "Articles the file can't play without are missing"
 msgid "Artwork"
 msgstr "Artwork"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr "Artwork blocked by CORS"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr "Artwork worker"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr "Artwork worker failed"
+
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
 msgstr "As a tab and on home"
@@ -1480,6 +1496,14 @@ msgstr "Connection lost"
 #: src/lib/streams/index.ts
 msgid "Connections"
 msgstr "Connections"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr "Constrained"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
+msgstr "Constrained turns off hover previews, the background wash and most motion."
 
 #: src/app.tsx
 #: src/app/sign-in/page.tsx
@@ -2364,6 +2388,7 @@ msgstr "From the start"
 msgid "Frosted glass"
 msgstr "Frosted glass"
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr "Full"
@@ -2646,6 +2671,10 @@ msgstr "Ice hockey"
 msgid "Image"
 msgstr "Image"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr "Images whose host sends no permission for this page, so they can't be read."
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Import"
@@ -2905,6 +2934,14 @@ msgstr "Last failure"
 msgid "Last failure: {title}"
 msgstr "Last failure: {title}"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr "Last playback failure"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr "Last slow measure"
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -3023,6 +3060,10 @@ msgstr "Lists versions that play straight from a torrent's peers."
 #: src/app/settings/streaming.tsx
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
+msgstr "Lite"
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3462,6 +3503,10 @@ msgstr "Nightly"
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Nightly builds come from every change, ahead of releases, and can break."
 
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr "No"
+
 #: src/app/history/page.tsx
 msgid "No activity on this server"
 msgstr "No activity on this server"
@@ -3612,9 +3657,14 @@ msgid "none"
 msgstr "none"
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "None"
+
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
+msgstr "None caught"
 
 #: src/app/item/_components/no-details.tsx
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
@@ -3759,6 +3809,10 @@ msgstr "Nothing was heard"
 #: src/app/history/page.tsx
 msgid "Nothing watched yet"
 msgstr "Nothing watched yet"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
+msgstr "Nothing yet"
 
 #: src/features/party/in-party.tsx
 msgid "Nothing yet. Anything anyone plays now plays for everyone."
@@ -4255,6 +4309,10 @@ msgstr "People"
 msgid "People and invite"
 msgstr "People and invite"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr "Performance tier"
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Pick a colour"
@@ -4349,6 +4407,10 @@ msgstr "Pinned · {kind}"
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
 msgstr "Pinned rows stay at the top. Changes follow your account to every device."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
+msgstr "Platform"
 
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
@@ -4824,6 +4886,10 @@ msgstr "Reading the release…"
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr "Reads the counts again."
+
 #: src/lib/format.ts
 msgid "Recap"
 msgstr "Recap"
@@ -4835,6 +4901,10 @@ msgstr "Recaps"
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
 msgstr "Recent"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr "Recent errors"
 
 #: src/app/sports/team/page.tsx
 msgid "Recent results"
@@ -4859,6 +4929,7 @@ msgid "Red"
 msgstr "Red"
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Refresh"
@@ -5034,6 +5105,10 @@ msgstr "Reset theme"
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
 msgstr "Reset to the default"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
+msgstr "Resize observer"
 
 #: src/app/settings/player.tsx
 msgid "Restart"
@@ -5568,6 +5643,10 @@ msgstr "Shows subtitles in your language unless the audio already is."
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Shows the time of day at the top of the player with the controls."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr "Shrinks artwork to the size it is drawn at."
+
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
 msgstr "Shuffle"
@@ -5834,6 +5913,10 @@ msgstr "Speed {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Speed up while held"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr "Speed, artwork and recent errors on this TV"
 
 #: src/app/settings/browsing.tsx
 msgid "Spoilers"
@@ -6576,12 +6659,12 @@ msgid "The torrent has no such file"
 msgstr "The torrent has no such file"
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
-msgstr "the TV cannot play this format"
+msgid "the TV cannot play this format ({code})"
+msgstr "the TV cannot play this format ({code})"
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
-msgstr "the TV could not load the stream"
+msgid "the TV could not load the stream ({code})"
+msgstr "the TV could not load the stream ({code})"
 
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
@@ -6903,6 +6986,10 @@ msgstr "Title pages"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Titles, synopses and version names stay in the language the server sends."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr "Tizen version"
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7038,6 +7125,10 @@ msgstr "Turns it on or off for what is playing."
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
 msgstr "TV"
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
+msgstr "TV diagnostics"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
@@ -7701,6 +7792,10 @@ msgstr "Year"
 #: src/lib/i18n.ts
 msgid "Yellow"
 msgstr "Yellow"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
+msgstr "Yes"
 
 #: src/app/live-tv/page.tsx
 msgid "Yesterday"

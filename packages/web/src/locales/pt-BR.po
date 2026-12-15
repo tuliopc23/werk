@@ -190,6 +190,10 @@ msgstr "{key} já está sendo usada por {taken}"
 msgid "{left} left"
 msgstr "{left} restantes"
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr "{members, plural, one {# assistindo} other {# assistindo}}"
@@ -868,7 +872,19 @@ msgstr "Faltam artigos essenciais para reproduzir o arquivo"
 
 #: src/app/settings/cache.tsx
 msgid "Artwork"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr ""
 msgstr "Imagens"
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr ""
+
 
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
@@ -1484,7 +1500,15 @@ msgid "Connection lost"
 msgstr "Conexão perdida"
 
 #: src/lib/streams/index.ts
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr ""
 msgid "Connections"
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
+msgstr ""
+
 msgstr "Conexões"
 
 #: src/app.tsx
@@ -2368,6 +2392,7 @@ msgid "From the start"
 msgstr "Desde o início"
 
 #: src/app/settings/theme.tsx
+#: src/app/settings/diagnostics.tsx
 msgid "Frosted glass"
 msgstr "Vidro fosco"
 
@@ -2650,6 +2675,10 @@ msgid "Ice hockey"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr ""
+
 msgid "Image"
 msgstr "Imagem"
 
@@ -2908,7 +2937,15 @@ msgstr ""
 msgid "Last failure"
 msgstr ""
 
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr ""
 #: src/features/playback-check/dialog.tsx
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr ""
+
 msgid "Last failure: {title}"
 msgstr ""
 
@@ -3028,6 +3065,10 @@ msgid "Lists versions that play straight from a torrent's peers."
 msgstr "Lista versões reproduzidas diretamente dos peers do torrent."
 
 #: src/app/settings/streaming.tsx
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
+msgstr ""
+
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Lista versões que este dispositivo baixa diretamente da Usenet pelos servidores configurados. Suas conexões contam para o limite de cada servidor."
 
@@ -3465,6 +3506,10 @@ msgstr "Modo noturno"
 msgid "Nightly"
 msgstr "Nightly"
 
+
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr ""
 #: src/app/settings/apps.tsx
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "As versões de desenvolvimento são geradas a cada alteração, antes dos lançamentos oficiais, e podem apresentar problemas."
@@ -3616,10 +3661,15 @@ msgstr "Nenhuma versão foi encontrada."
 
 #: src/features/playback-check/dialog.tsx
 msgid "none"
+#: src/app/settings/diagnostics.tsx
 msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
+msgstr ""
+
 msgid "None"
 msgstr "Nenhum"
 
@@ -3764,6 +3814,10 @@ msgid "Nothing was heard"
 msgstr "Nenhum som foi detectado"
 
 #: src/app/history/page.tsx
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
+msgstr ""
+
 msgid "Nothing watched yet"
 msgstr ""
 
@@ -4259,6 +4313,10 @@ msgstr ""
 msgid "People"
 msgstr "Pessoas"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "People and invite"
 msgstr "Participantes e convite"
@@ -4352,6 +4410,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned · {kind}"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/features/home/arrange-home.tsx
@@ -4828,6 +4890,10 @@ msgstr "Leitura antecipada"
 msgid "Reading the release…"
 msgstr "Processando o release…"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Lê e decodifica o arquivo, usando a placa de vídeo para exibir a imagem. Reproduz formatos que o navegador não suporta, como HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD e DTS. Se não conseguir reproduzir uma versão, usa o player do navegador."
@@ -4839,6 +4905,10 @@ msgstr "Recapitulação"
 #: src/app/settings/playback.tsx
 msgid "Recaps"
 msgstr "Recapitulações"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr ""
 
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
@@ -4863,6 +4933,7 @@ msgid "Reconnecting…"
 msgstr "Reconectando…"
 
 #: src/lib/i18n.ts
+#: src/app/settings/diagnostics.tsx
 msgid "Red"
 msgstr "Vermelho"
 
@@ -5038,6 +5109,10 @@ msgstr "Redefinir histórico"
 #: src/app/settings/theme.tsx
 msgid "Reset theme"
 msgstr "Redefinir tema"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
+msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
@@ -5572,6 +5647,10 @@ msgstr "Mostra os resultados da busca em uma única grade em vez de uma fileira 
 msgid "Shows subtitles in your language unless the audio already is."
 msgstr "Mostra legendas no seu idioma, a menos que o áudio já esteja."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Mostra a hora atual no topo do player, junto aos controles."
@@ -5838,6 +5917,10 @@ msgstr "Velocidade"
 #: src/features/player/keys.ts
 msgid "Speed {shown}×"
 msgstr "Velocidade {shown}×"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
@@ -6585,12 +6668,12 @@ msgid "The torrent has no such file"
 msgstr "O torrent não contém o arquivo solicitado"
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
-msgstr "a TV não pode reproduzir este formato"
+msgid "the TV cannot play this format ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
-msgstr "a TV não pôde carregar o stream"
+msgid "the TV could not load the stream ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
@@ -6912,6 +6995,10 @@ msgstr "Páginas de títulos"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Títulos, sinopses e nomes das versões ficam no idioma em que o servidor os envia."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7046,6 +7133,10 @@ msgstr "Ativa ou desativa a melhoria no vídeo atual."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -7710,6 +7801,10 @@ msgstr "Ano"
 #: src/lib/i18n.ts
 msgid "Yellow"
 msgstr "Amarelo"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
+msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "Yesterday"

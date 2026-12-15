@@ -193,6 +193,10 @@ msgstr ""
 msgid "{left} left"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr ""
@@ -874,6 +878,18 @@ msgstr ""
 msgid "Artwork"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
 msgstr ""
@@ -1488,6 +1504,14 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Connections"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
 msgstr ""
 
 #: src/app.tsx
@@ -2373,6 +2397,7 @@ msgstr ""
 msgid "Frosted glass"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr ""
@@ -2655,6 +2680,10 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr ""
@@ -2914,6 +2943,14 @@ msgstr ""
 msgid "Last failure: {title}"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -3031,6 +3068,10 @@ msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
 msgstr ""
 
 #: src/components/shell/layout.tsx
@@ -3471,6 +3512,10 @@ msgstr ""
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "No activity on this server"
 msgstr ""
@@ -3621,8 +3666,13 @@ msgid "none"
 msgstr ""
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
 msgstr ""
 
 #: src/app/item/_components/no-details.tsx
@@ -3767,6 +3817,10 @@ msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Nothing watched yet"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -4264,6 +4318,10 @@ msgstr ""
 msgid "People and invite"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr ""
@@ -4357,6 +4415,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4833,6 +4895,10 @@ msgstr ""
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Recap"
 msgstr ""
@@ -4843,6 +4909,10 @@ msgstr ""
 
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
 msgstr ""
 
 #: src/app/sports/team/page.tsx
@@ -4868,6 +4938,7 @@ msgid "Red"
 msgstr ""
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr ""
@@ -5042,6 +5113,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -5577,6 +5652,10 @@ msgstr ""
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
 msgstr ""
@@ -5842,6 +5921,10 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -6585,11 +6668,11 @@ msgid "The torrent has no such file"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
+msgid "the TV cannot play this format ({code})"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
+msgid "the TV could not load the stream ({code})"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
@@ -6912,6 +6995,10 @@ msgstr ""
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7046,6 +7133,10 @@ msgstr ""
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -7709,6 +7800,10 @@ msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Yellow"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
 msgstr ""
 
 #: src/app/live-tv/page.tsx

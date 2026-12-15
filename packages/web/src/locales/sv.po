@@ -192,6 +192,10 @@ msgstr "{key} används redan för {taken}"
 msgid "{left} left"
 msgstr "{left} kvar"
 
+#: src/app/settings/diagnostics.tsx
+msgid "{lostMs} ms lost, {day}"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "{members, plural, one {# watching} other {# watching}}"
 msgstr "{members, plural, one {# tittare} other {# tittare}}"
@@ -876,6 +880,18 @@ msgstr "Nödvändiga artiklar saknas"
 msgid "Artwork"
 msgstr "Bildmaterial"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork blocked by CORS"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Artwork worker failed"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
 msgstr ""
@@ -1493,6 +1509,14 @@ msgstr "Anslutningen bröts"
 #: src/lib/streams/index.ts
 msgid "Connections"
 msgstr "Anslutningar"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Constrained turns off hover previews, the background wash and most motion."
+msgstr ""
 
 #: src/app.tsx
 #: src/app/sign-in/page.tsx
@@ -2378,6 +2402,7 @@ msgstr "Från början"
 msgid "Frosted glass"
 msgstr "Frostat glas"
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr "Full"
@@ -2660,6 +2685,10 @@ msgstr ""
 msgid "Image"
 msgstr "Bild"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Images whose host sends no permission for this page, so they can't be read."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Importera"
@@ -2919,6 +2948,14 @@ msgstr ""
 msgid "Last failure: {title}"
 msgstr ""
 
+#: src/app/settings/diagnostics.tsx
+msgid "Last playback failure"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last slow measure"
+msgstr ""
+
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
@@ -3038,6 +3075,10 @@ msgstr "Visar versioner som spelas upp direkt från torrentens noder."
 #: src/app/settings/streaming.tsx
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Visar versioner som enheten hämtar direkt från Usenet via servrarna i konfigurationen. Anslutningarna räknas mot varje servers gräns."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Lite"
+msgstr ""
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3477,6 +3518,10 @@ msgstr "Nattlig version"
 msgid "Nightly builds come from every change, ahead of releases, and can break."
 msgstr "Nattliga byggen skapas vid varje ändring före versionerna släpps och kan innehålla fel."
 
+#: src/app/settings/diagnostics.tsx
+msgid "No"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "No activity on this server"
 msgstr ""
@@ -3627,9 +3672,14 @@ msgid "none"
 msgstr ""
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "Ingen"
+
+#: src/app/settings/diagnostics.tsx
+msgid "None caught"
+msgstr ""
 
 #: src/app/item/_components/no-details.tsx
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
@@ -3773,6 +3823,10 @@ msgstr "Inget hördes"
 
 #: src/app/history/page.tsx
 msgid "Nothing watched yet"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -4272,6 +4326,10 @@ msgstr "Personer"
 msgid "People and invite"
 msgstr "Personer och inbjudan"
 
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Välj en färg"
@@ -4365,6 +4423,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4841,6 +4903,10 @@ msgstr "Läser in versionen…"
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Läser och avkodar filen och renderar den med grafikkortet, så att även format som webbläsaren saknar stöd för kan spelas upp, till exempel HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD och DTS. Versioner som inte kan spelas upp öppnas i webbläsarens egen spelare."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Recap"
 msgstr "Sammanfattning"
@@ -4852,6 +4918,10 @@ msgstr "Sammanfattningar"
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
 msgstr "Senaste"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr ""
 
 #: src/app/sports/team/page.tsx
 msgid "Recent results"
@@ -4876,6 +4946,7 @@ msgid "Red"
 msgstr "Röd"
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Uppdatera"
@@ -5050,6 +5121,10 @@ msgstr "Återställ tema"
 
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -5585,6 +5660,10 @@ msgstr "Visar undertexter på ditt språk om ljudet inte redan är på det språ
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Visar klockslaget längst upp i spelaren tillsammans med kontrollerna."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
 msgstr "Blanda"
@@ -5851,6 +5930,10 @@ msgstr "Hastighet {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Öka hastigheten medan knappen hålls ned"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Spoilers"
@@ -6594,12 +6677,12 @@ msgid "The torrent has no such file"
 msgstr "Torrenten saknar den filen"
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV cannot play this format"
-msgstr "tv:n kan inte spela upp det här formatet"
+msgid "the TV cannot play this format ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
-msgid "the TV could not load the stream"
-msgstr "tv:n kunde inte läsa in strömmen"
+msgid "the TV could not load the stream ({code})"
+msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
@@ -6923,6 +7006,10 @@ msgstr "Titelsidor"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Titlar, sammanfattningar och versionsnamn visas på det språk servern skickar."
 
+#: src/app/settings/diagnostics.tsx
+msgid "Tizen version"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/sports/page.tsx
@@ -7057,6 +7144,10 @@ msgstr "Slår på eller av funktionen för det som spelas upp."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "TV diagnostics"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -7724,6 +7815,10 @@ msgstr "År"
 #: src/lib/i18n.ts
 msgid "Yellow"
 msgstr "Gul"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Yes"
+msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "Yesterday"
