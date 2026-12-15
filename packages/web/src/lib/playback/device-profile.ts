@@ -110,19 +110,48 @@ function pageProfiles(tv: boolean): DirectPlayProfile[] {
     .map((p) => ({ ...p, Type: 'Video' }));
 }
 
+/* eslint-disable lingui/no-unlocalized-strings -- Jellyfin's codec and container names */
+/**
+ * Samsung's AVPlay opens only what its own pipeline decodes, which the page's
+ * `canPlayType` overstates (MKV, WebM, Opus, FLAC and VP9 read as playable on
+ * older sets, then fail in AVPlay). Matches the Tizen profile Nuvio ships.
+ */
+function tizenProfiles(major: number): DirectPlayProfile[] {
+  return [
+    {
+      Type: 'Video',
+      Container: 'mkv,mp4,m4v,mov,ts',
+      VideoCodec: major >= 6 ? 'h264,hevc,av1' : 'h264,hevc',
+      AudioCodec: 'aac,mp3,ac3,eac3',
+    },
+  ];
+}
+/* eslint-enable lingui/no-unlocalized-strings */
+
+/** Tizen's major version, from the host's system report (`5.5` reads as 5). */
+function tizenMajor(): number {
+  const version = currentHost().system?.().version ?? '';
+  return Number.parseInt(version, 10) || 0;
+}
+
 /**
  * What this device's player opens as it is, and how it takes the rest, from
  * which a server picks the file itself or its own conversion. Players that
  * read any file take them all.
  */
 export function deviceProfile(maxBitrate?: number): DeviceProfile {
+  const host = currentHost();
   const any = opensAny();
+  // AVPlay's conversions are stereo: a 5.1 stream through its HLS path stutters on the older sets.
+  const avPlay = host.name === 'tizen' && !!host.player;
   return {
     ...(maxBitrate && { MaxStreamingBitrate: maxBitrate }),
     DirectPlayProfiles: any
       ? [{ Type: 'Video' }]
-      : pageProfiles(!!currentHost().tv),
-    TranscodingProfiles: [CONVERTED],
+      : avPlay
+        ? tizenProfiles(tizenMajor())
+        : pageProfiles(!!host.tv),
+    TranscodingProfiles: [avPlay ? { ...CONVERTED, MaxAudioChannels: '2' } : CONVERTED],
     // A text subtitle gets an address only for a client that says it takes
     // one: a styled script keeps its own, the rest come as WebVTT.
     SubtitleProfiles: [
