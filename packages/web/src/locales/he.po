@@ -6933,6 +6933,10 @@ msgstr "הקדימון הזה לא נוגן: {failure}"
 msgid "This trailer is gone."
 msgstr "הקדימון הזה אינו זמין עוד."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 msgid "This version didn't start."
 msgstr "לא ניתן להתחיל לנגן את הגרסה הזאת."

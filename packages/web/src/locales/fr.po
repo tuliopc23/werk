@@ -7059,6 +7059,10 @@ msgstr "Cette bande-annonce n'a pas pu être lue : {failure}"
 msgid "This trailer is gone."
 msgstr "Cette bande-annonce n'est plus disponible."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 #, fuzzy
 msgid "This version didn't start."

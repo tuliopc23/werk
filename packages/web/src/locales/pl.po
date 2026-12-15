@@ -6938,6 +6938,10 @@ msgstr "Ten zwiastun się nie odtworzył: {failure}"
 msgid "This trailer is gone."
 msgstr "Ten zwiastun nie jest już dostępny."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 msgid "This version didn't start."
 msgstr "Ta wersja nie uruchomiła się."

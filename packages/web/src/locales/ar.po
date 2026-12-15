@@ -7010,6 +7010,10 @@ msgstr "لم يُشغَّل هذا الإعلان التشويقي: {failure}"
 msgid "This trailer is gone."
 msgstr "هذا الإعلان التشويقي لم يعد موجودًا."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 #, fuzzy
 msgid "This version didn't start."

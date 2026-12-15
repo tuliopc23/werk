@@ -7046,6 +7046,10 @@ msgstr "Este trailer não foi reproduzido: {failure}"
 msgid "This trailer is gone."
 msgstr "Este trailer já não existe."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 #, fuzzy
 msgid "This version didn't start."

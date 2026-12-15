@@ -7029,6 +7029,10 @@ msgstr "Cuplikan ini gagal diputar: {failure}"
 msgid "This trailer is gone."
 msgstr "Cuplikan ini sudah tidak tersedia."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 #, fuzzy
 msgid "This version didn't start."

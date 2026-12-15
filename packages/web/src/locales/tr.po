@@ -7055,6 +7055,10 @@ msgstr "Bu fragman oynatılamadı: {failure}"
 msgid "This trailer is gone."
 msgstr "Bu fragman artık mevcut değil."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 #, fuzzy
 msgid "This version didn't start."

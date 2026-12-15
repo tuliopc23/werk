@@ -6938,6 +6938,10 @@ msgstr "Αυτό το τρέιλερ δεν αναπαράχθηκε: {failure}"
 msgid "This trailer is gone."
 msgstr "Αυτό το τρέιλερ δεν είναι πλέον διαθέσιμο."
 
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr ""
+
 #: src/app/player/page.tsx
 msgid "This version didn't start."
 msgstr "Η αναπαραγωγή αυτής της έκδοσης δεν ξεκίνησε."
