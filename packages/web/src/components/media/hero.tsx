@@ -975,7 +975,7 @@ function FollowDetails({ item }: { item: BaseItemDto }) {
     <HeroDetails
       item={details.data ?? item}
       // Three lines kept, so the title does not jump as details arrive.
-      overviewClass="line-clamp-3 h-[3lh] sm:text-base"
+      overviewClass="line-clamp-3 h-[4.5em] supports-[height:1lh]:h-[3lh] sm:text-base"
       // On a TV it shows the card with focus, which Select already opens.
       actions={!currentHost().tv}
     />

@@ -275,7 +275,7 @@ export function Header({
             .join(' · ')}
           overview={item.Overview}
           image={overviewImage}
-          clampClass="max-h-[2lh]"
+          clampClass="max-h-[3em] supports-[height:1lh]:max-h-[2lh]"
           className="text-sm leading-relaxed text-gray-300 sm:text-base"
         />
       </div>

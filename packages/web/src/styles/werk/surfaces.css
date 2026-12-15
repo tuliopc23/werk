@@ -74,7 +74,7 @@ html [data-ui='live-watch'] {
 }
 html [data-ui='live-watch']:hover {
   background-color: var(--werk-signal);
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
 }
 html [data-ui='live-favourite'][aria-pressed='true'] svg,
 html [data-ui='live-favourite'][data-active] svg {
@@ -447,7 +447,7 @@ html [data-ui='playlist-entry-play'] {
 }
 html [data-ui='playlist-entry-play']:hover {
   background-color: var(--werk-signal);
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
 }
 
 /* ---------- Search, random, discover ---------- */
@@ -590,7 +590,7 @@ html [data-ui='party-tabs'] > [aria-selected='true'] {
 }
 html [data-ui='party-unread'] {
   background-color: var(--werk-signal);
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
   border-radius: 9999px;
   font-family: var(--werk-font-numeric);
 }
@@ -943,7 +943,7 @@ html
 }
 html [data-ui='unwatched-count'] {
   background-color: var(--werk-signal);
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
   border-radius: 9999px;
   font-family: var(--werk-font-numeric);
 }

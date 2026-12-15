@@ -219,3 +219,9 @@ html[data-werk-theme='light']
 html[data-werk-theme='light'] [data-ui='avatar'] {
   color: #141413;
 }
+/* The one solid action on a paused-by-browser player keeps its fill. */
+html[data-werk-theme='light'] [data-ui='player-blocked'] button {
+  border-color: transparent;
+  background-color: #f3f2ee;
+  color: #141413 !important;
+}

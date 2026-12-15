@@ -69,7 +69,7 @@ export function useSections(): Record<Section, SectionEntry[]> {
       },
       {
         id: 'history',
-        name: t`Activity`,
+        name: t`History`,
         icon: PiClockCounterClockwiseBold,
         path: to.history,
       },

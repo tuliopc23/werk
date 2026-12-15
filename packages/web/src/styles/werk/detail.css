@@ -113,6 +113,27 @@ html [data-ui='episode-action'] {
 html [data-ui='episode-play'] {
   border-radius: inherit;
 }
+/* One round play mark on every playable card, signal on any artwork, either theme. */
+html [data-ui='card-play-disc'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+  font-size: 1.9rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+html [data-ui='card-play-disc'] svg {
+  margin-inline-start: 0.15rem;
+}
+html[data-tv] [data-ui='card-play-disc'] {
+  width: 4rem;
+  height: 4rem;
+  font-size: 2.3rem;
+}
 html [data-ui='episode-status'] {
   font-family: var(--werk-font-label);
 }

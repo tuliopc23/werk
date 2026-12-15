@@ -79,7 +79,9 @@ const PARTS = [
 
 /** One at a time, so an older TV has room to draw between them. */
 export async function preloadPages(stopped: () => boolean) {
-  for (const part of PARTS) {
+  // A lite device keeps its memory for the two pages it opens most.
+  const lite = document.documentElement.dataset.perf === 'lite';
+  for (const part of lite ? PARTS.slice(0, 2) : PARTS) {
     if (stopped()) return;
     // Offline, say: it loads when opened instead.
     await part.preload().catch(() => {});

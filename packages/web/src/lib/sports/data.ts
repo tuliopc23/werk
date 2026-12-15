@@ -90,7 +90,7 @@ function useSports<T>(
   return useQuery({
     subscribed: shown,
     // Scores move while the app is away.
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     queryKey: ['sports', client.base, ...key],
     meta: opts.saved ? { cache: 'home' } : undefined,
     queryFn: async () => ask(await sourceFor(client)),

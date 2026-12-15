@@ -177,7 +177,12 @@ export function EpisodeThumb({
           data-ui="episode-play"
           className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-focus-visible/episode:bg-black/30 [@media(hover:hover)]:group-hover/episode:bg-black/30"
         >
-          <BiPlay className="text-4xl text-white opacity-0 drop-shadow transition-opacity group-focus-visible/episode:opacity-90 [@media(hover:hover)]:group-hover/episode:opacity-90" />
+          <span
+            data-ui="card-play-disc"
+            className="opacity-0 transition-opacity group-focus-visible/episode:opacity-100 [@media(hover:hover)]:group-hover/episode:opacity-100"
+          >
+            <BiPlay aria-hidden />
+          </span>
         </div>
       )}
       {labels.length > 0 && (

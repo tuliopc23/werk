@@ -614,7 +614,9 @@ export function WideCard(props: WideCardProps) {
             data-ui="wide-card-play"
             className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity [transition-duration:250ms] group-hover/wide:opacity-100 group-focus-visible/wide-link:opacity-100"
           >
-            <BiPlay className="text-5xl text-white opacity-90 drop-shadow" />
+            <span data-ui="card-play-disc">
+              <BiPlay aria-hidden />
+            </span>
           </div>
         )}
         {badge && (
