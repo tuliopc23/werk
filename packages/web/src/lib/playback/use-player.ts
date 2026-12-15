@@ -305,8 +305,7 @@ export function usePlayer(
       patch({ error: null });
       setRetry(undefined);
     },
-    next: (at) =>
-      latest.current.onFailover?.(at) ?? Promise.resolve(false),
+    next: (at) => latest.current.onFailover?.(at) ?? Promise.resolve(false),
   };
   const failover = useFailover(
     !liveSource,
@@ -601,6 +600,7 @@ export function usePlayer(
       playhead.set({ positionMs: ms });
     },
     setVolume: (volume) => setVolume(volume),
+    fadeVolume: (volume) => engine.setVolume(volume, live.current.muted),
     toggleMute: () => {
       const { volume, muted } = live.current;
       setVolume(muted && volume === 0 ? 0.5 : volume, !muted);

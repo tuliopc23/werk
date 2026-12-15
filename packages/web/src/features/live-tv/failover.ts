@@ -27,6 +27,11 @@ export function setFeedGroups(
   groups[source] = byId;
 }
 
+/** A channel outside the match's group was played: the match is over. */
+export function leaveMatchUnless(id: string): void {
+  if (groups.match.size && !groups.match.has(id)) groups.match = new Map();
+}
+
 /** The feeds carrying the same as this one, best first; a match's come first. */
 export const feedGroup = (id: string): readonly string[] | undefined =>
   groups.match.get(id) ?? groups.lineup.get(id);
@@ -112,11 +117,21 @@ export class FeedFailover {
     this.onSwitch(next, id);
   }
 
-  /** Nothing plays any more. */
+  /**
+   * Nothing plays any more. A switch under way is kept, with the feeds its
+   * run has tried: the player closes and opens again for the next feed, and
+   * that feed must not start the run over.
+   */
   stop(): void {
     this.stopTimer();
     this.playing = null;
+  }
+
+  /** Forgets the run, as when the player is left. */
+  reset(): void {
+    this.stop();
     this.switchedTo = null;
+    this.tried = new Set();
   }
 
   get waitingForPicture(): boolean {

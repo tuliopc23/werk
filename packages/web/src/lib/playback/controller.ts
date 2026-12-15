@@ -105,6 +105,11 @@ export interface PlayerController {
   setPaused(paused: boolean): void;
   seek(ms: number, snapMs?: number): void;
   setVolume(volume: number): void;
+  /**
+   * Sets the volume for a moment, as a fade does: mute stays as it is and
+   * nothing is saved, so the next session starts at the volume chosen.
+   */
+  fadeVolume(volume: number): void;
   toggleMute(): void;
   /** Missing where the player plays at one speed. */
   setRate?: (rate: number) => void;

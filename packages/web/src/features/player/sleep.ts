@@ -34,7 +34,7 @@ export function useSleepTimer(player: PlayerController) {
     let wait = 0;
     const restore = () => {
       if (before === null) return;
-      latest.current.player.setVolume(before);
+      latest.current.player.fadeVolume(before);
       before = null;
     };
     const tick = () => {
@@ -48,9 +48,15 @@ export function useSleepTimer(player: PlayerController) {
         return;
       }
       // A player in its own window keeps its own volume.
-      if (left <= SLEEP_FADE_MS && !player.external && !player.state.paused) {
+      // A muted player has nothing to fade.
+      if (
+        left <= SLEEP_FADE_MS &&
+        !player.external &&
+        !player.state.paused &&
+        !player.state.muted
+      ) {
         before ??= player.state.volume;
-        player.setVolume(before * fadeShare(left));
+        player.fadeVolume(before * fadeShare(left));
       } else restore();
       wait = window.setTimeout(
         tick,

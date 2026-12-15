@@ -28,7 +28,8 @@ export function useMatchPlayer() {
   const picker = useVersionPicker();
   return (data: Feeds, order: MatchedStream[], first = order[0]) => {
     if (!first) return;
-    const channels = order
+    // The channel picked heads the group, so it counts as itself.
+    const channels = [first, ...order.filter((s) => s !== first)]
       .map((s) => data.channels.get(s.channelId))
       .filter((c) => !!c);
     setFeedGroups('match', [channels.map((c) => c.Id!)]);

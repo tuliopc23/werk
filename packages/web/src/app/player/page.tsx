@@ -551,8 +551,9 @@ function useReporting(
   }, [started, lasting, item.Id, source]);
   React.useEffect(() => {
     if (!started || item.Type !== 'TvChannel') return;
-    noteChannelPlayed(user.Id!, mainFeed(item.Id!));
+    // First, so a channel outside a match's backups ends the match.
     notePlayingChannel(item.Id!);
+    noteChannelPlayed(user.Id!, mainFeed(item.Id!));
   }, [started, user.Id, item.Type, item.Id]);
 
   const live = !!source.IsInfiniteStream;

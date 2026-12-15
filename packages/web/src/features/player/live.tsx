@@ -22,7 +22,7 @@ import type { PlayerController } from '@/lib/playback/controller';
 import { useRestoreFocus } from '@/lib/input';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { ChannelList, useRowSchedules } from '@/features/live-tv/channel-list';
-import { mainFeed } from '@/features/live-tv/failover';
+import { leaveMatchUnless, mainFeed } from '@/features/live-tv/failover';
 
 /**
  * The channel played before the one playing, which the last channel button
@@ -33,6 +33,7 @@ let currentChannel: string | null = null;
 
 /** A channel began playing, from anywhere. */
 export function notePlayingChannel(id: string): void {
+  leaveMatchUnless(id);
   if (currentChannel && mainFeed(currentChannel) !== mainFeed(id))
     previousChannel = currentChannel;
   currentChannel = id;

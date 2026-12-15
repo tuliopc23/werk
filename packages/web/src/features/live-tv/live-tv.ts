@@ -261,11 +261,18 @@ export function useLiveLineup(group: string, opts: { enabled?: boolean } = {}) {
     pageSize: FAVOURITES_PAGE,
   });
   // Favourites are few, so all of them are read before the list shows.
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = favouritePages;
+  // A page that failed stops the reading: the list shows with the favourites
+  // read so far rather than asking again and again.
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = favouritePages;
+  const readMore = hasNextPage && !isFetchNextPageError;
   React.useEffect(() => {
-    if (withFavourites && hasNextPage && !isFetchingNextPage)
-      void fetchNextPage();
-  }, [withFavourites, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (withFavourites && readMore && !isFetchingNextPage) void fetchNextPage();
+  }, [withFavourites, readMore, isFetchingNextPage, fetchNextPage]);
   const favourites = React.useMemo(
     () =>
       withFavourites
@@ -296,8 +303,7 @@ export function useLiveLineup(group: string, opts: { enabled?: boolean } = {}) {
       : lineup.channels.length,
     isLoading:
       pages.isLoading ||
-      (withFavourites &&
-        (favouritePages.isLoading || favouritePages.hasNextPage)),
+      (withFavourites && (favouritePages.isLoading || readMore)),
   };
 }
 
