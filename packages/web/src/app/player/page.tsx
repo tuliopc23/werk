@@ -923,7 +923,14 @@ function Player({
     const server = transcodeServer(client, user.Id!, item.Id!, maxBitrate);
     if (transcodes(source))
       return [transcodingEngine(hostPlayer ?? page(), server)];
-    if (hostPlayer) return [hostPlayer];
+    // A TV's own player that refuses a file hands it to the server's conversion.
+    if (hostPlayer)
+      return [
+        hostPlayer,
+        ...(source.SupportsTranscoding
+          ? [transcodingEngine(hostPlayer, server)]
+          : []),
+      ];
     return [
       ...pageEngines(video),
       ...(source.SupportsTranscoding
