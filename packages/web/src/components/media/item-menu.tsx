@@ -55,7 +55,7 @@ import {
 import { useHeroTarget } from './hero';
 import { useCardPreview } from './card-preview';
 import { useArtTarget } from '@/lib/artwork/background';
-import { openAddToPlaylist } from '@/features/playlists/playlists';
+import { openAddToPlaylist } from '@/features/playlists/sheet-state';
 import { playable as canPlay } from '@/lib/playlists';
 import { usingKeys } from '@/lib/input';
 import type { BaseItemDto } from '@/lib/jellyfin/types';

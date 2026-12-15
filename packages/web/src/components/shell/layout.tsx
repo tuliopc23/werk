@@ -56,8 +56,7 @@ import { GlideLayers } from './glide-layers';
 import { UpdatePrompt } from './update-prompt';
 import { UsageStats } from './usage-stats';
 import { usageStatsOffered } from '@/lib/usage-stats';
-import { PartyHost } from '@/features/party/party-host';
-import { PlaylistsHost } from '@/features/playlists/playlists';
+import { useSheet } from '@/features/playlists/sheet-state';
 import { noteSectionPage, sectionPage, sectionStart } from '@/lib/sections';
 import { sectionPaths, useSections } from './nav/sections';
 import { useTrailerCovers } from '@/features/trailers/preview';
@@ -77,6 +76,28 @@ import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
 import { CornerMenu } from './nav/corner-menu';
 import { TOP_BAR_HEIGHT, TopTabs } from './nav/top-tabs';
+
+const PartyHost = React.lazy(() =>
+  import('@/features/party/party-host').then((m) => ({ default: m.PartyHost }))
+);
+const PlaylistsSheets = React.lazy(() =>
+  import('@/features/playlists/playlists').then((m) => ({
+    default: m.PlaylistsHost,
+  }))
+);
+
+/** Loaded when first opened, then kept so it can animate shut. */
+function PlaylistsHost() {
+  const { open, adding } = useSheet();
+  const [wanted, setWanted] = React.useState(false);
+  if ((open || adding) && !wanted) setWanted(true);
+  if (!wanted) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <PlaylistsSheets />
+    </React.Suspense>
+  );
+}
 
 /**
  * The backdrop as one element that never fades with the screens, so a
@@ -404,7 +425,9 @@ export function WebLayout() {
             />
           ))}
       </React.Suspense>
-      <PartyHost />
+      <React.Suspense fallback={null}>
+        <PartyHost />
+      </React.Suspense>
       <RemoteSheet />
     </>
   );

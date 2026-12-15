@@ -60,32 +60,13 @@ import {
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Artwork, ProgressBar, WatchedMark } from '@/components/media/cards';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { createLive, useLive } from '@/lib/live-value';
+import { setSheet, useSheet } from './sheet-state';
 import { useSpoilers } from '@/lib/spoilers';
 import { EmptyState } from '@/components/empty-state';
 
 const NAME_LENGTH = 200;
 /** Suggestions offered under a playlist. */
 const SUGGESTED = 8;
-
-interface Sheet {
-  open: boolean;
-  playlist?: string;
-  adding: BaseItemDto[] | null;
-}
-
-const sheet = createLive<Sheet>({ open: false, adding: null });
-
-const setSheet = (next: Partial<Sheet>) =>
-  sheet.set({ ...sheet.get(), ...next });
-
-export const openPlaylists = (playlist?: string) =>
-  setSheet({ open: true, playlist });
-
-export const openAddToPlaylist = (items: BaseItemDto[]) =>
-  setSheet({ adding: items });
-
-const useSheet = () => useLive(sheet);
 
 const resumeMs = (item: BaseItemDto) =>
   item.UserData?.Played ? 0 : ticksToMs(item.UserData?.PlaybackPositionTicks);

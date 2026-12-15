@@ -25,7 +25,7 @@ import { useRemoteDevices } from '@/lib/jellyfin/history';
 import { fullTitle } from '@/lib/format';
 import { RatingButton } from './rating';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { openAddToPlaylist } from '@/features/playlists/playlists';
+import { openAddToPlaylist } from '@/features/playlists/sheet-state';
 import { playable } from '@/lib/playlists';
 import { useMayDownload } from '@/lib/downloads';
 import type { BaseItemDto } from '@/lib/jellyfin/types';

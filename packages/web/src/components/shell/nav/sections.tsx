@@ -18,7 +18,7 @@ import { useParty } from '@/lib/party/party';
 import { sectionPage, type Section } from '@/lib/sections';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
 import { openPartySheet } from '@/features/party/sheet-state';
-import { openPlaylists } from '@/features/playlists/playlists';
+import { openPlaylists } from '@/features/playlists/sheet-state';
 
 /** A page of a group, or something the group opens over the page. */
 export interface SectionEntry {
