@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { BiDotsHorizontalRounded } from 'react-icons/bi';
@@ -46,6 +47,11 @@ import { useHold } from '@/hooks/use-hold';
 import { focusDialog, useDialogStart } from '@/lib/input';
 import { CachedImage } from '@/components/cached-image';
 import { trailersOf } from '@/lib/playback/trailers';
+import {
+  PRELOADED_MS,
+  usePlaybackInfoOptions,
+} from '@/lib/jellyfin/playback-info';
+import { PlayerPage } from '@/pages';
 import { useSpoilers } from '@/lib/spoilers';
 import {
   Captioned,
@@ -226,6 +232,17 @@ export function Header({
       ? Math.min(100, Math.max(2, (resumeMs / runtimeMs) * 100))
       : 0;
   const playHint = usePlayHint(target, resumeMs);
+  const queryClient = useQueryClient();
+  const infoOptions = usePlaybackInfoOptions();
+  // Play is about to be pressed: have its versions and the player ready.
+  const readyPlay = () => {
+    if (target?.Id)
+      void queryClient.prefetchQuery({
+        ...infoOptions(target.Id),
+        staleTime: PRELOADED_MS,
+      });
+    void PlayerPage.preload().catch(() => undefined);
+  };
   const holdPlay = useHold(
     target
       ? () => picker.play(target, { startMs: resumeMs, held: true })
@@ -311,6 +328,8 @@ export function Header({
                     )
               }
               {...holdPlay}
+              onFocus={readyPlay}
+              onPointerEnter={readyPlay}
               aria-describedby={playHint ? 'item-play-hint' : undefined}
             >
               <span className="flex min-w-0 flex-col items-start text-start leading-tight">
