@@ -738,6 +738,10 @@ msgstr "Redan nedladdat eller på väg"
 msgid "Already in {name}"
 msgstr "Finns redan i {name}"
 
+#: src/features/pairing/pair-phone.tsx
+msgid "Also copy this phone's theme and playback settings"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Also lists channels that hold the rights, where your guide doesn't name the match."
 msgstr ""
@@ -7794,6 +7798,10 @@ msgstr ""
 #: src/lib/playback/player-choice.ts
 msgid "Your own {name}"
 msgstr "Din egen {name}"
+
+#: src/features/pairing/pair-screen.tsx
+msgid "Your phone's theme and playback settings come with it."
+msgstr ""
 
 #: src/lib/playback/player-choice.ts
 msgid "your player"
