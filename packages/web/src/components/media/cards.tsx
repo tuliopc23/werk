@@ -48,34 +48,47 @@ function useBox() {
   const [box, setBox] = React.useState<Box>();
   const observer = React.useRef<ResizeObserver | null>(null);
   React.useEffect(() => () => observer.current?.disconnect(), []);
-  const measure = React.useCallback((el: Element | null) => {
-    observer.current?.disconnect();
-    observer.current = null;
-    if (!el) return;
-    const next = new ResizeObserver(([entry]) => {
-      const width = entry.contentRect.width;
-      const device = deviceSize(entry);
-      if (!width || !device.width || !device.height) return;
-      setBox((prev) => {
-        if (!prev) return { width, device };
-        // Small changes are left to CSS scaling rather than redrawn.
-        const same =
-          near(prev.device.width, device.width) &&
-          near(prev.device.height, device.height);
-        if (width <= prev.width && same) return prev;
-        return {
-          width: Math.max(width, prev.width),
-          device: same ? prev.device : device,
-        };
-      });
+  const take = React.useCallback((width: number, device: Box['device']) => {
+    if (!width || !device.width || !device.height) return;
+    setBox((prev) => {
+      if (!prev) return { width, device };
+      // Small changes are left to CSS scaling rather than redrawn.
+      const same =
+        near(prev.device.width, device.width) &&
+        near(prev.device.height, device.height);
+      if (width <= prev.width && same) return prev;
+      return {
+        width: Math.max(width, prev.width),
+        device: same ? prev.device : device,
+      };
     });
-    try {
-      next.observe(el, { box: 'device-pixel-content-box' });
-    } catch {
-      next.observe(el);
-    }
-    observer.current = next;
   }, []);
+  const measure = React.useCallback(
+    (el: Element | null) => {
+      observer.current?.disconnect();
+      observer.current = null;
+      if (!el) return;
+      // Read now as well: an older engine's observer can be slow to report a
+      // box that was laid out hidden, and the artwork waits on its size.
+      if (el instanceof HTMLElement && el.offsetWidth) {
+        const ratio = drawnRatio();
+        take(el.offsetWidth, {
+          width: Math.round(el.offsetWidth * ratio),
+          height: Math.round(el.offsetHeight * ratio),
+        });
+      }
+      const next = new ResizeObserver(([entry]) =>
+        take(entry.contentRect.width, deviceSize(entry))
+      );
+      try {
+        next.observe(el, { box: 'device-pixel-content-box' });
+      } catch {
+        next.observe(el);
+      }
+      observer.current = next;
+    },
+    [take]
+  );
   return [box, measure] as const;
 }
 
