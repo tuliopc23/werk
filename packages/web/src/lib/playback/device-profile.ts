@@ -5,6 +5,8 @@ import type {
 import { currentHost } from '@/lib/hosts';
 import { playsWithWebGpu } from './player-choice';
 import type { DecoderSupport } from './diagnose';
+import { TV_AUDIO } from './codecs';
+import { tizenMajor } from '@/lib/hosts/tizen/capabilities';
 
 /* eslint-disable lingui/no-unlocalized-strings -- Jellyfin's codec names and media types */
 /** Jellyfin's video codecs, and how a browser is asked about each. */
@@ -122,17 +124,11 @@ function tizenProfiles(major: number): DirectPlayProfile[] {
       Type: 'Video',
       Container: 'mkv,mp4,m4v,mov,ts',
       VideoCodec: major >= 6 ? 'h264,hevc,av1' : 'h264,hevc',
-      AudioCodec: 'aac,mp3,ac3,eac3',
+      AudioCodec: TV_AUDIO.join(','),
     },
   ];
 }
 /* eslint-enable lingui/no-unlocalized-strings */
-
-/** Tizen's major version, from the host's system report (`5.5` reads as 5). */
-function tizenMajor(): number {
-  const version = currentHost().system?.().version ?? '';
-  return Number.parseInt(version, 10) || 0;
-}
 
 /**
  * What this device's player opens as it is, and how it takes the rest, from
@@ -151,7 +147,9 @@ export function deviceProfile(maxBitrate?: number): DeviceProfile {
       : avPlay
         ? tizenProfiles(tizenMajor())
         : pageProfiles(!!host.tv),
-    TranscodingProfiles: [avPlay ? { ...CONVERTED, MaxAudioChannels: '2' } : CONVERTED],
+    TranscodingProfiles: [
+      avPlay ? { ...CONVERTED, MaxAudioChannels: '2' } : CONVERTED,
+    ],
     // A text subtitle gets an address only for a client that says it takes
     // one: a styled script keeps its own, the rest come as WebVTT.
     SubtitleProfiles: [

@@ -65,12 +65,13 @@ function tracksOf(av: AvPlay, type: 'AUDIO' | 'TEXT'): AvTrack[] {
     });
 }
 
+/** The TV's own error code stays in every message, so "Why won't it play" can show it. */
 function errorMessage(error: unknown): string {
   const code = String((error as { name?: string } | null)?.name ?? error);
   if (/CONNECTION|NETWORK|INVALID_URI|TIMEOUT/i.test(code))
-    return t`the TV could not load the stream`;
+    return t`the TV could not load the stream (${code})`;
   if (/NOT_SUPPORTED|UNSUPPORTED/i.test(code))
-    return t`the TV cannot play this format`;
+    return t`the TV cannot play this format (${code})`;
   return t`the TV's player failed (${code})`;
 }
 
