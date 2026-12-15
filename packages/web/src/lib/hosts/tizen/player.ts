@@ -458,11 +458,21 @@ export const avPlayEngine: EngineFactory = (emit) => {
             );
             positioned = true;
           } catch {}
+        // Refused before anything played, so the next engine (the server's own
+        // conversion) can take the version rather than the player giving up.
         av.prepareAsync(onPrepared, (error) =>
-          emit({ type: 'failed', error: errorMessage(error) })
+          emit({
+            type: 'unplayable',
+            reason: errorMessage(error),
+            positionMs: next.startMs || undefined,
+          })
         );
       } catch (error) {
-        emit({ type: 'failed', error: errorMessage(error) });
+        emit({
+          type: 'unplayable',
+          reason: errorMessage(error),
+          positionMs: next.startMs || undefined,
+        });
       }
 
       const tick = setInterval(() => {
