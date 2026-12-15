@@ -60,7 +60,7 @@ import {
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Artwork, ProgressBar, WatchedMark } from '@/components/media/cards';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { setSheet, useSheet } from './sheet-state';
+import { openPlaylists, setSheet, useSheet } from './sheet-state';
 import { useSpoilers } from '@/lib/spoilers';
 import { EmptyState } from '@/components/empty-state';
 
