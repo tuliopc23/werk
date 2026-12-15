@@ -86,7 +86,7 @@ export function PairPhonePage() {
   const [code, setCode] = React.useState(
     linked.code ? formatPairCode(linked.code) : ''
   );
-  const [address, setAddress] = React.useState(linked.server);
+  const [address, setAddress] = React.useState('');
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -137,7 +137,7 @@ export function PairPhonePage() {
       } else {
         setError(
           result === 'used'
-            ? t`That code was already used. Show a new one on your screen.`
+            ? t`That code was already used, possibly by someone else. Show a new one on your screen.`
             : t`Can't reach the setup service. Check your connection and try again.`
         );
         shake();
@@ -196,6 +196,13 @@ export function PairPhonePage() {
               className="font-mono tracking-[0.15em]"
               required
             />
+            <p data-ui="pair-warning" className="text-xs text-[--muted]">
+              <Trans>
+                Only go on if this exact code is showing on your own screen
+                right now. Whoever holds the screen with this code gets your
+                sign-in.
+              </Trans>
+            </p>
             <TextInput
               label={t`Server address`}
               placeholder="https://media.example.com"
@@ -204,6 +211,7 @@ export function PairPhonePage() {
               autoComplete="url"
               inputMode="url"
               spellCheck={false}
+              autoFocus={!!linked.code}
               required
             />
             <TextInput
@@ -213,7 +221,6 @@ export function PairPhonePage() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              autoFocus={!!linked.code && !!linked.server}
             />
             <PasswordInput
               label={t`Password`}

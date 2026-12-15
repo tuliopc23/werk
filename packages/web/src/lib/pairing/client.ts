@@ -32,21 +32,21 @@ export const canPair = () => !!pairRelay() && !!pairPage();
 export { newCode as newPairCode, normaliseCode as normalisePairCode };
 export const formatPairCode = formatCode;
 
-/** The address in the QR code: the phone's page with the code, and the server when known. */
-export function pairLink(code: string, server?: string | null): string {
+/**
+ * The address in the QR code: the phone's page with the code. It carries no
+ * server, as a link that filled one in would let anyone send a phone to a
+ * look-alike server's sign-in.
+ */
+export function pairLink(code: string): string {
   const params = new URLSearchParams({ c: code });
-  if (server) params.set('s', server);
   return `${pairPage()}/#/pair?${params.toString()}`;
 }
 
-/** What the phone's page was opened with. */
-export function readPairLink(hash: string): { code: string; server: string } {
+/** What the phone's page was opened with. A server in the link is ignored. */
+export function readPairLink(hash: string): { code: string } {
   const query = hash.split('?')[1] ?? '';
   const params = new URLSearchParams(query);
-  return {
-    code: normaliseCode(params.get('c') ?? '') ?? '',
-    server: params.get('s') ?? '',
-  };
+  return { code: normaliseCode(params.get('c') ?? '') ?? '' };
 }
 
 export const isPairLink = (hash: string) => /^#\/pair(\?|$)/.test(hash);
@@ -189,14 +189,24 @@ export interface HeldSignIn {
 }
 
 let held: (HeldSignIn & { base: string }) | null = null;
+let heldTimer: ReturnType<typeof setTimeout> | null = null;
+/** A held sign-in nobody takes is dropped, so a password never lingers. */
+const HOLD_MS = 60_000;
 
 export function holdSignIn(base: string, signIn: HeldSignIn) {
   held = { base, ...signIn };
+  if (heldTimer) clearTimeout(heldTimer);
+  heldTimer = setTimeout(() => {
+    held = null;
+    heldTimer = null;
+  }, HOLD_MS);
 }
 
 export function takeSignIn(base: string): HeldSignIn | null {
   if (held?.base !== base) return null;
   const { username, password, report } = held;
   held = null;
+  if (heldTimer) clearTimeout(heldTimer);
+  heldTimer = null;
   return { username, password, report };
 }

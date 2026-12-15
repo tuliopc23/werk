@@ -28,6 +28,7 @@ const MAX_CODES = 3;
 
 type Step =
   | { kind: 'waiting'; code: string; round: number }
+  | { kind: 'confirm'; received: Received }
   | { kind: 'signing-in' }
   | { kind: 'idle'; error: string | null };
 
@@ -37,11 +38,10 @@ type Step =
  * and the relay hands it over once.
  */
 export function PairScreen({
-  server,
   onPaired,
   onBack,
 }: {
-  /** The server this screen is on already, which the phone's form fills in. */
+  /** The server this screen is on already. Not passed to the phone. */
   server?: string | null;
   /** Signs in with what came; a throw puts its message on this screen. */
   onPaired: (received: Received) => Promise<void>;
@@ -71,18 +71,27 @@ export function PairScreen({
         );
         return;
       }
-      setStep({ kind: 'signing-in' });
-      try {
-        await paired.current(received);
-      } catch (err) {
-        setStep({
-          kind: 'idle',
-          error: (err as Error | undefined)?.message || t`Sign in failed`,
-        });
-      }
+      // Nothing signs in until someone at this screen says it is theirs.
+      setStep({ kind: 'confirm', received });
     });
     return () => controller.abort();
   }, [code, round]);
+
+  const confirm = async (received: Received) => {
+    setStep({ kind: 'signing-in' });
+    try {
+      await paired.current(received);
+    } catch (err) {
+      setStep({
+        kind: 'idle',
+        error: (err as Error | undefined)?.message || t`Sign in failed`,
+      });
+    }
+  };
+  const decline = (received: Received) => {
+    void received.report(false);
+    setStep({ kind: 'idle', error: t`Sign-in turned down on this screen.` });
+  };
 
   const restart = () =>
     setStep({ kind: 'waiting', code: newPairCode(), round: 1 });
@@ -111,7 +120,7 @@ export function PairScreen({
           {step.kind === 'waiting' ? (
             <motion.div key={step.code} {...FADE} className="space-y-4">
               <QrCode
-                text={pairLink(step.code, server)}
+                text={pairLink(step.code)}
                 label={t`QR code to set up this screen`}
                 className="mx-auto aspect-square w-52 rounded-xl [html[data-tv]_&]:w-64"
               />
@@ -136,6 +145,13 @@ export function PairScreen({
                 <Trans>Waiting for your phone…</Trans>
               </p>
             </motion.div>
+          ) : step.kind === 'confirm' ? (
+            <ConfirmStep
+              key="confirm"
+              received={step.received}
+              onConfirm={() => void confirm(step.received)}
+              onDecline={() => decline(step.received)}
+            />
           ) : step.kind === 'signing-in' ? (
             <motion.div
               key="signing-in"
@@ -171,4 +187,54 @@ export function PairScreen({
       </motion.div>
     </Screen>
   );
+}
+
+function ConfirmStep({
+  received,
+  onConfirm,
+  onDecline,
+}: {
+  received: Received;
+  onConfirm: () => void;
+  onDecline: () => void;
+}) {
+  const user = received.payload.username;
+  const host = hostOf(received.payload.base);
+  return (
+    <motion.div {...FADE} data-ui="pair-confirm" className="space-y-4">
+      <p className="text-base">
+        <Trans>
+          Sign in as <strong>{user}</strong> on <strong>{host}</strong>?
+        </Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>Only if you just sent this from your own phone.</Trans>
+      </p>
+      <div className="flex gap-2" data-nav-row>
+        <Button
+          intent="white"
+          className="flex-1 rounded-full"
+          onClick={onConfirm}
+          autoFocus
+        >
+          <Trans>Sign in</Trans>
+        </Button>
+        <Button
+          intent="gray-subtle"
+          className="flex-1 rounded-full"
+          onClick={onDecline}
+        >
+          <Trans>Not me</Trans>
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
+
+function hostOf(base: string): string {
+  try {
+    return new URL(base).host;
+  } catch {
+    return base;
+  }
 }

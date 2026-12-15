@@ -30,6 +30,9 @@ function reply(status: number, body?: unknown): Response {
 }
 
 async function readJson(request: Request): Promise<unknown> {
+  // Turn a large body away before reading it.
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_SEALED + 64) return null;
   const text = await request.text();
   if (text.length > MAX_SEALED + 64) return null;
   try {
