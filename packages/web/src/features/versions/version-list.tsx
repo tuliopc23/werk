@@ -54,6 +54,8 @@ import { settings, useSetting } from '@/lib/settings';
 import type { BaseItemDto, SourceInfo } from '@/lib/jellyfin/types';
 import { compileQuery, versionText } from '@/lib/versions';
 import { matchBadges } from '@/lib/badges';
+import { audioDirect } from '@/lib/hosts/tizen/capabilities';
+import { defaultAudioCodec } from '@/lib/playback/codecs';
 import { CachedImage } from '@/components/cached-image';
 import { PillRow } from '@/components/pill-row';
 import { BadgeChip, useBadges } from './version-badges';
@@ -605,6 +607,7 @@ export function Versions({
                       ))}
                     </span>
                   )}
+                  <TvAudioNote source={source} />
                 </span>
               </button>
               {!!actions.length && (
@@ -683,6 +686,17 @@ const NOTICE_ICONS: Record<string, React.ReactNode> = {
   statistic: <BiBarChartAlt2 />,
   external: <BiLink />,
 };
+
+/** Says when this TV's own player can't decode a version's audio, which is picked last. */
+function TvAudioNote({ source }: { source: SourceInfo }) {
+  const codec = defaultAudioCodec(source);
+  if (!codec || audioDirect(codec)) return null;
+  return (
+    <span data-ui="version-tv-audio" className="block text-xs text-gray-300">
+      {t`This TV can't play its ${codec} audio`}
+    </span>
+  );
+}
 
 /** An addon message, pipeline error or statistic: text, and a link at most. */
 function Notice({ notice }: { notice: SourceInfo }) {
