@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { PasswordInput } from '@aiostreams/ui/password-input';
+import { Checkbox } from '@aiostreams/ui/checkbox';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import {
   AUTH_CARD,
@@ -20,6 +21,7 @@ import {
   JellyfinError,
 } from '@/lib/jellyfin/client';
 import type { AuthenticationResult } from '@/lib/jellyfin/types';
+import { readPairSettings } from '@/lib/pairing/settings';
 import { findServer } from '@/lib/jellyfin/servers';
 import {
   canPair,
@@ -89,6 +91,7 @@ export function PairPhonePage() {
   const [address, setAddress] = React.useState('');
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [copy, setCopy] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<Stage>({ kind: 'form' });
@@ -130,6 +133,7 @@ export function PairPhonePage() {
         ...server,
         username,
         password,
+        ...(copy && { settings: readPairSettings() }),
       });
       if (result === 'sent') {
         setPassword('');
@@ -227,6 +231,11 @@ export function PairPhonePage() {
               value={password}
               onValueChange={setPassword}
               autoComplete="current-password"
+            />
+            <Checkbox
+              value={copy}
+              onValueChange={(value) => setCopy(value === true)}
+              label={t`Also copy this phone's theme and playback settings`}
             />
             <ErrorLine error={error} />
             <Button

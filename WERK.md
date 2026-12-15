@@ -106,7 +106,9 @@ a 10-character code, the phone opens Werk's `#/pair` page, signs in there, and
 the screen signs in with the same account. The sign-in is sealed on the phone
 with a key made from the code (PBKDF2, AES-GCM, as in watch parties) and left
 with a small relay, which hands it over once and forgets it after five
-minutes. The relay never sees the code, the name or the password.
+minutes. A box on the phone, off by default, also sends its theme and
+playback settings that are kept per device; the screen applies them once you
+confirm there. Pairing needs WebCrypto, so it isn't offered over plain http. The relay never sees the code, the name or the password.
 
 Two guards against a look-alike link: the QR link carries only the code, so
 the phone types its own server address, and the phone says to go on only

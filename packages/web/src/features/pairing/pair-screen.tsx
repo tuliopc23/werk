@@ -22,6 +22,7 @@ import {
   receivePairing,
   type Received,
 } from '@/lib/pairing/client';
+import { applyPairSettings } from '@/lib/pairing/settings';
 
 /** Codes shown in a row before the screen stops asking the relay. */
 const MAX_CODES = 3;
@@ -80,6 +81,8 @@ export function PairScreen({
   const confirm = async (received: Received) => {
     setStep({ kind: 'signing-in' });
     try {
+      const { settings } = received.payload;
+      if (settings) applyPairSettings(settings);
       await paired.current(received);
     } catch (err) {
       setStep({
@@ -210,6 +213,11 @@ function ConfirmStep({
       <p className="text-sm text-[--muted]">
         <Trans>Only if you just sent this from your own phone.</Trans>
       </p>
+      {received.payload.settings && (
+        <p className="text-sm text-[--muted]">
+          <Trans>Your phone's theme and playback settings come with it.</Trans>
+        </p>
+      )}
       <div className="flex gap-2" data-nav-row>
         <Button
           intent="white"

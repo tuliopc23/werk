@@ -1,3 +1,4 @@
+import { applyWerkTheme, type WerkTheme } from '@/lib/werk-theme';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -48,23 +49,6 @@ const presetName = (name: string) =>
     Rainforest: t`Rainforest`,
     Ocean: t`Ocean`,
   })[name] ?? name;
-
-type WerkTheme = 'system' | 'light' | 'dark';
-
-/** Werk's light and dark themes: the saved choice, else the system's. */
-function applyWerkTheme(choice: WerkTheme) {
-  try {
-    if (choice === 'system') localStorage.removeItem('werk-theme');
-    else localStorage.setItem('werk-theme', choice);
-  } catch {}
-  const light =
-    choice === 'light' ||
-    (choice === 'system' &&
-      window.matchMedia('(prefers-color-scheme: light)').matches);
-  const root = document.documentElement;
-  root.setAttribute('data-werk-theme', light ? 'light' : 'dark');
-  root.style.backgroundColor = light ? '#f2f0ea' : '#141413';
-}
 
 function StartSound() {
   const [on, setOn] = React.useState(() => {

@@ -32,4 +32,15 @@ export interface PairPayload {
   logo: string | null;
   username: string;
   password: string;
+  /** The phone's device settings, when it chose to copy them. */
+  settings?: PairSettings;
+}
+
+export interface PairSettings {
+  theme?: 'system' | 'light' | 'dark';
+  sound?: boolean;
+  quality?: number;
+  back?: 'stop' | 'minimise';
+  dialogueBoost?: number;
+  nightMode?: boolean;
 }
