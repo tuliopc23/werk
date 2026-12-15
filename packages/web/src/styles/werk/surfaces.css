@@ -920,7 +920,7 @@ html [data-ui='channel-card-mark'] img {
   max-width: 100%;
   object-fit: contain;
 }
-html[data-perf='lite'] [data-ui='channel-card-mark'] {
+html[data-perf] [data-ui='channel-card-mark'] {
   backdrop-filter: none;
   background-color: rgba(20, 20, 19, 0.88);
 }

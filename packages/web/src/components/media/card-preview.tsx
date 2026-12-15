@@ -9,6 +9,8 @@ import { useItem } from '@/lib/jellyfin/queries';
 import { currentHost } from '@/lib/hosts';
 import { appBridge } from '@/lib/hosts/shell/bridge';
 import { settings, useSetting } from '@/lib/settings';
+import { useLive } from '@/lib/live-value';
+import { perfTier } from '@/lib/perf/tier';
 import { pageRtl } from '@/lib/direction';
 import { easeLayers, GLIDE_MS } from '@/lib/input/glide';
 import {
@@ -216,7 +218,9 @@ export function CardPreviewHost({ children }: { children: React.ReactNode }) {
   const pointer = useMediaQuery(
     '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
   );
-  const on = enabled && (pointer || !!currentHost().tv);
+  // A TV measured slow shows the focus ring only: the previews are the cost.
+  const constrained = useLive(perfTier) === 'constrained';
+  const on = enabled && !constrained && (pointer || !!currentHost().tv);
   const [shown, setShown] = React.useState<Shown | null>(null);
   const shownRef = React.useRef(shown);
   shownRef.current = shown;

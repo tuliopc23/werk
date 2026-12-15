@@ -1,6 +1,7 @@
 import React from 'react';
 import { useReducedMotion } from 'motion/react';
 import { cn } from '@aiostreams/ui/core/styling';
+import { perfTier } from '@/lib/perf/tier';
 import { currentHost } from '@/lib/hosts';
 import { settings, useSetting, type TrailerSpot } from '@/lib/settings';
 import { usePageShown } from '@/lib/page-shown';
@@ -51,10 +52,16 @@ export function probe(): Probe {
 export function useTrailersAllowed(spot: TrailerSpot): boolean {
   const [on] = useSetting(settings.interface.trailer[spot]);
   const still = useReducedMotion();
+  const constrained = useLive(perfTier) === 'constrained';
   // The 2020 TVs' builds keep trailers off: their one player is already
   // busy with the title, and a second stream over the cards stalls it.
   return (
-    !__LEGACY_TV__ && on && !still && !saveData() && probe().framed
+    !__LEGACY_TV__ &&
+    !constrained &&
+    on &&
+    !still &&
+    !saveData() &&
+    probe().framed
   );
 }
 

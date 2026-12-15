@@ -629,7 +629,7 @@ html[data-tv][data-blur-spoilers]
   filter: var(--spoiler-text, blur(5px));
 }
 /* TVs cover what's hidden, as a heavy blur is slow on them. */
-html[data-perf='lite'] {
+html[data-perf] {
   --spoiler-art: brightness(0);
   --spoiler-text: opacity(0);
 }

@@ -128,7 +128,7 @@ html[data-pointer-focus]
     transform: none;
   }
 }
-html[data-perf='lite'] [data-card-frame] {
+html[data-perf] [data-card-frame] {
   transform: none !important;
   transition: none;
 }

@@ -462,8 +462,8 @@ html [data-ui='match-hero'] {
 html [data-ui='match-hero'] > * {
   position: relative;
 }
-html:not([data-perf='lite']) [data-ui='match-hero']::before,
-html:not([data-perf='lite']) [data-ui='lead-match']::before {
+html:not([data-perf]) [data-ui='match-hero']::before,
+html:not([data-perf]) [data-ui='lead-match']::before {
   content: '';
   position: absolute;
   top: 0;
@@ -479,9 +479,9 @@ html:not([data-perf='lite']) [data-ui='lead-match']::before {
     var(--away, transparent)
   );
 }
-html[data-werk-theme='light']:not([data-perf='lite'])
+html[data-werk-theme='light']:not([data-perf])
   [data-ui='match-hero']::before,
-html[data-werk-theme='light']:not([data-perf='lite'])
+html[data-werk-theme='light']:not([data-perf])
   [data-ui='lead-match']::before {
   opacity: 0.08;
 }

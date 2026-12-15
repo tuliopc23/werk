@@ -1,7 +1,10 @@
-/* Older TVs: the same look, without the costly parts (blur, motion, hover scaling). */
-html[data-perf='lite'] *,
-html[data-perf='lite'] *::before,
-html[data-perf='lite'] *::after {
+/* Older TVs: the same look, without the costly parts (blur, motion, hover scaling).
+   `lite` is every TV; `constrained` is a TV measured slow (lib/perf/tier.ts),
+   which also drops the previews and the art wash in script. Spoiler covers
+   apply to both, so nothing is revealed by a tier change. */
+html[data-perf] *,
+html[data-perf] *::before,
+html[data-perf] *::after {
   transition: none !important;
   animation: none !important;
   animation-delay: 0s !important;
@@ -9,14 +12,18 @@ html[data-perf='lite'] *::after {
   -webkit-backdrop-filter: none !important;
   scroll-behavior: auto !important;
 }
-html[data-perf='lite'] [data-ui='poster-card'],
-html[data-perf='lite'] [data-ui='wide-card'],
-html[data-perf='lite'] [data-ui='open-card'],
-html[data-perf='lite'] [data-ui='episode-card'] {
+html[data-perf] [data-ui='poster-card'],
+html[data-perf] [data-ui='wide-card'],
+html[data-perf] [data-ui='open-card'],
+html[data-perf] [data-ui='episode-card'] {
   transform: none !important;
   scale: none !important;
 }
-html[data-perf='lite'] :focus-visible:not([data-focus='own']) {
+html[data-perf] :focus-visible:not([data-focus='own']) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+/* Measured slow: no layer kept for a change that no longer comes. */
+html[data-perf='constrained'] * {
+  will-change: auto !important;
 }
