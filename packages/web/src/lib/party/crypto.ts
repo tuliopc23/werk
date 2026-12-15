@@ -29,17 +29,18 @@ function fromBase64url(text: string): Uint8Array {
 
 async function derive(
   code: string,
-  salt: Uint8Array<ArrayBuffer>
+  salt: Uint8Array<ArrayBuffer>,
+  iterations: number
 ): Promise<Uint8Array> {
   const secret = new TextEncoder().encode(code);
   const subtle = globalThis.crypto?.subtle;
   if (!subtle)
-    return pbkdf2Async(sha256, secret, salt, { c: ITERATIONS, dkLen: 48 });
+    return pbkdf2Async(sha256, secret, salt, { c: iterations, dkLen: 48 });
   const base = await subtle.importKey('raw', secret, 'PBKDF2', false, [
     'deriveBits',
   ]);
   const bits = await subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     base,
     384
   );
@@ -49,9 +50,10 @@ async function derive(
 /** A code's id on a relay and the key to what is sealed under it, for one use (`salt`). */
 export async function codeKeys(
   code: string,
-  salt: Uint8Array<ArrayBuffer>
+  salt: Uint8Array<ArrayBuffer>,
+  iterations = ITERATIONS
 ): Promise<PartyKeys> {
-  const bits = await derive(code, salt);
+  const bits = await derive(code, salt, iterations);
   return { id: base64url(bits.subarray(0, 16)), key: bits.slice(16) };
 }
 

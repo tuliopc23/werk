@@ -12,7 +12,9 @@ import {
  * socket open, as 2020 TVs and sleeping phones drop sockets quietly.
  */
 
-const SALT = new TextEncoder().encode('werk-pair-1');
+const SALT = new TextEncoder().encode('werk-pair-2');
+/** Both ends must agree, so pairing is only offered with WebCrypto. */
+const ITERATIONS = 600_000;
 const POLL_MS = 2_000;
 const REQUEST_MS = 10_000;
 
@@ -26,8 +28,18 @@ export function pairPage(): string | null {
   return origin + pathname.replace(/index\.html$/, '').replace(/\/+$/, '');
 }
 
-/** Pairing needs both a relay and a page a phone can open. */
-export const canPair = () => !!pairRelay() && !!pairPage();
+/** Pairing needs a relay, a page a phone can open, and WebCrypto. */
+export const canPair = () =>
+  !!globalThis.crypto?.subtle && !!pairRelay() && !!pairPage();
+
+let last: { code: string; keys: ReturnType<typeof codeKeys> } | null = null;
+
+/** Deriving is slow, and sending and following a code both need it. */
+function pairKeys(code: string) {
+  if (last?.code !== code)
+    last = { code, keys: codeKeys(code, SALT, ITERATIONS) };
+  return last.keys;
+}
 
 export { newCode as newPairCode, normaliseCode as normalisePairCode };
 export const formatPairCode = formatCode;
@@ -90,7 +102,7 @@ export async function sendPairing(
   code: string,
   payload: PairPayload
 ): Promise<SendResult> {
-  const { id, key } = await codeKeys(code, SALT);
+  const { id, key } = await pairKeys(code);
   try {
     const res = await call(`/v1/${id}`, {
       method: 'PUT',
@@ -109,7 +121,7 @@ export async function followPairing(
   onState: (state: PairState) => void,
   signal: AbortSignal
 ): Promise<void> {
-  const { id } = await codeKeys(code, SALT);
+  const { id } = await pairKeys(code);
   const until = Date.now() + PAIR_TTL_MS;
   while (!signal.aborted && Date.now() < until) {
     try {
@@ -150,7 +162,7 @@ export async function receivePairing(
   code: string,
   signal: AbortSignal
 ): Promise<Received | null> {
-  const { id, key } = await codeKeys(code, SALT);
+  const { id, key } = await pairKeys(code);
   if (!PAIR_ID.test(id)) return null;
   const until = Date.now() + PAIR_TTL_MS;
   while (!signal.aborted && Date.now() < until) {
