@@ -1,5 +1,5 @@
 {
   "//": "Werk's hosted addresses, read by the web build. PAIR_RELAY and WERK_URL in the environment override them. See WERK.md, Phone setup.",
-  "pairRelay": null,
-  "webUrl": null
+  "pairRelay": "https://werk-pair.contact-e32.workers.dev",
+  "webUrl": "https://moderately-enough-quail.edgecompute.app"
 }

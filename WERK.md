@@ -2,7 +2,7 @@
 
 Werk is our fork of [AIOStreams](https://github.com/Viren070/AIOStreams). The
 stream engine and the server come from upstream; the app you use (packages/web,
-the TV, Android and desktop shells, and the Cloudflare host) is ours.
+the TV, Android and desktop shells, and the hosting) is ours.
 
 Nothing here runs on GitHub Actions. Every check, build, deploy and release is
 run on your machine with the scripts in `scripts/werk/`. They need Node 24 and
@@ -10,13 +10,9 @@ pnpm; each prints what else it needs.
 
 ## Branches
 
-- `werk`: what is live on Cloudflare. Merge into it only when you mean to ship.
+- `werk`: what is live. Merge into it only when you mean to ship.
 - `werk-polish` (or any other branch): work in progress. Pushing it deploys
   nothing.
-
-The old workflow `.github/workflows/werk-deploy.yml` still deploys the web app
-when `werk` is pushed, if Actions is switched on for the repository. With
-Actions off, `scripts/werk/deploy-web.sh` is the only way it goes live.
 
 ## Merging upstream
 
@@ -80,12 +76,15 @@ Notes:
 
 ## Putting it out
 
-Web app (Cloudflare Worker `werk-web`, config in `wrangler.werk.jsonc`):
+Web app (Fastly Compute service `werk-web`, in `packages/fastly`):
 
 ```sh
-pnpm dlx wrangler@4 login     # once
-scripts/werk/deploy-web.sh    # runs the checks, then asks before deploying
+fastly auth login             # once
+scripts/werk/deploy-web.sh    # runs the checks, then asks before publishing
 ```
+
+It is live at https://moderately-enough-quail.edgecompute.app. Only the
+phone-setup relay runs on Cloudflare (see Phone setup).
 
 Installers to a GitHub release on `tuliopc23/werk`:
 
@@ -119,14 +118,14 @@ NAME on HOST?" before it signs in, and "Not me" turns it down.
   `wrangler.pair.jsonc`, code in `packages/web/src/lib/pairing/`.
 - Addresses: `werk.json` at the repo root holds `pairRelay` (the relay) and
   `webUrl` (the hosted web app, which the QR code opens). Every web build reads
-  it, including the deploy on a push to `werk`. `PAIR_RELAY` and `WERK_URL` in
+  it. `PAIR_RELAY` and `WERK_URL` in
   the environment override it for one build. While `pairRelay` is empty the
   app shows no phone setup.
 
 ```sh
 scripts/werk/deploy-pair.sh      # tests, then asks before deploying
 # put the printed https://werk-pair.<you>.workers.dev in werk.json, then
-scripts/werk/deploy-web.sh       # or push to werk
+scripts/werk/deploy-web.sh
 ```
 
 The TV and desktop builds pick the addresses up at build time, so build them
