@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLatest } from '@/hooks/use-latest';
 import { usePageShown } from '@/lib/page-shown';
+import { notePace } from '@/lib/perf/tier';
 import { action, actionsFor, type ActionId } from './actions';
 import {
   activate,
@@ -295,6 +296,7 @@ function onKey(e: KeyboardEvent, early: boolean): void {
   keys = true;
   if (early) {
     inputs++;
+    notePace();
     const at = down.get(e.key);
     if (e.repeat || (at !== undefined && e.timeStamp - at < REPEAT_GAP_MS))
       repeats.add(e);

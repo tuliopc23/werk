@@ -153,6 +153,7 @@ import { openPartySheet } from '@/features/party/sheet-state';
 import { usePlaylistEdits, usePlaylistName } from '@/lib/playlists';
 import { useSpoilers } from '@/lib/spoilers';
 import { stopsAtEnd } from '@/lib/playback/sleep-timer';
+import { setPaceSuspended } from '@/lib/perf/tier';
 import { useSleepTimer } from '@/features/player/sleep';
 
 interface PlayerProps {
@@ -273,6 +274,11 @@ export function PlayerPage({
   const engine = useEngineStart(client, itemId, source, fromEngine);
   const engineStream = playing?.engine?.stream;
   React.useEffect(() => () => engineStream?.close(), [engineStream]);
+  // The TV's player works while this page is open: its load is not the UI's pace.
+  React.useEffect(() => {
+    setPaceSuspended(true);
+    return () => setPaceSuspended(false);
+  }, []);
   const opened = engine.opened;
   const won = opened && opened.source.Id !== source?.Id ? opened : null;
   const fromLink =

@@ -10,6 +10,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { currentWash } from '@/lib/artwork/background';
 import { pageOpening } from '@/lib/page-open';
 import { PageSearch, PageShown } from '@/lib/page-shown';
+import { lowPerf } from '@/lib/perf/tier';
 import { PageScroll } from './page-scroll';
 
 export type PageView = (match: {
@@ -21,7 +22,7 @@ export type PageView = (match: {
  * Pages kept behind the open one, besides the last Home; one on a TV's weaker
  * engine, where each costs memory and style work.
  */
-const KEPT = document.documentElement.dataset.perf === 'lite' ? 1 : 4;
+const KEPT = lowPerf() ? 1 : 4;
 
 const PAGE_FADE = {
   initial: { opacity: 0, top: 6 },

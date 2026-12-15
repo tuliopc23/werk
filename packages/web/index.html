@@ -70,6 +70,26 @@
           (window.werkApp && window.werkApp.tv)
         )
           root.setAttribute('data-perf', 'lite');
+        // A TV measured slow in two sessions starts constrained, before first
+        // paint. The same rule as lib/perf/tier-record.ts.
+        if (root.getAttribute('data-perf') === 'lite') {
+          try {
+            var forced = localStorage.getItem('werk-debug-tv-tier');
+            var stored = JSON.parse(
+              localStorage.getItem('werk-tv-tier') || 'null'
+            );
+            if (
+              forced === 'constrained' ||
+              (forced !== 'lite' &&
+                stored &&
+                stored.tier === 'constrained' &&
+                stored.appVersion === '<%= appVersion %>' &&
+                (stored.slowSessions || 1) >= 2 &&
+                Date.now() - stored.at < 604800000)
+            )
+              root.setAttribute('data-perf', 'constrained');
+          } catch (e) {}
+        }
       })();
     </script>
     <script>
@@ -334,7 +354,7 @@
           quiet =
             localStorage.getItem('werk-sound') === 'off' ||
             matchMedia('(prefers-reduced-motion: reduce)').matches ||
-            (root.getAttribute('data-perf') === 'lite' &&
+            (/^(lite|constrained)$/.test(root.getAttribute('data-perf') || '') &&
               !(window.werkApp && window.werkApp.tv));
         } catch (e) {}
         if (quiet || typeof Audio === 'undefined') return go();

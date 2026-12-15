@@ -254,7 +254,12 @@ export default defineConfig(async ({ envMode }) => {
         : tools,
       html: {
         template: './index.html',
-        templateParameters: { root: './', icons: pageIcons, splash: true },
+        templateParameters: {
+          root: './',
+          icons: pageIcons,
+          splash: true,
+          appVersion: process.env.APP_VERSION || '',
+        },
         ...(legacy && {
           tags: [
             {
@@ -294,7 +299,12 @@ export default defineConfig(async ({ envMode }) => {
     performance: FIRST_FONTS,
     html: {
       template: './index.html',
-      templateParameters: { root: '/', icons: true, splash: false },
+      templateParameters: {
+        root: '/',
+        icons: true,
+        splash: false,
+        appVersion: process.env.APP_VERSION || '',
+      },
     },
     output: { assetPrefix: ASSET_PREFIX, copy: [engine.copy] },
     dev: { assetPrefix: ASSET_PREFIX },

@@ -1,4 +1,5 @@
 import React from 'react';
+import { lowPerf } from '@/lib/perf/tier';
 
 /** Outlasts index.html's exit animations. */
 const EXIT_MS = 750;
@@ -20,7 +21,7 @@ export function endSplash(): void {
   const html = document.documentElement;
   const wait =
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    html.dataset.perf === 'lite' ||
+    lowPerf() ||
     // Seen already today: only as long as the app takes.
     html.hasAttribute('data-sp-brief')
       ? 0

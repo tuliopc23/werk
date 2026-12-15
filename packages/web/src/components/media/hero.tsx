@@ -31,6 +31,7 @@ import {
   useArtBackground,
 } from '@/lib/artwork/background';
 import { GlideLayers } from '@/components/shell/glide-layers';
+import { lowPerf } from '@/lib/perf/tier';
 import {
   TrailerPreview,
   TrailerVeil,
@@ -139,7 +140,7 @@ interface Layer {
 
 let nextLayer = 0;
 /** Fading layers kept at once, as each holds a whole decoded backdrop. */
-const MAX_LAYERS = document.documentElement.dataset.perf === 'lite' ? 2 : 4;
+const MAX_LAYERS = lowPerf() ? 2 : 4;
 /** How long the last backdrop waits on the next before fading, so it doesn't sit behind another item. */
 const WAIT_MS = 500;
 

@@ -66,6 +66,7 @@ import {
 } from './lib/pairing/client';
 import { PairPhonePage } from './features/pairing/pair-phone';
 import { PairScreen } from './features/pairing/pair-screen';
+import { lowPerf } from './lib/perf/tier';
 import {
   holdPaired,
   resolvePaired,
@@ -91,9 +92,7 @@ export default function JellyfinWebApp() {
     <DirectionProvider dir={rtl ? 'rtl' : 'ltr'}>
       <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
         <MotionConfig
-          reducedMotion={
-            document.documentElement.dataset.perf === 'lite' ? 'always' : 'user'
-          }
+          reducedMotion={lowPerf() ? 'always' : 'user'}
         >
           <Toaster
             // It reads its props once.
