@@ -9,6 +9,10 @@ import { useLive } from '@/lib/live-value';
 import { caughtErrors } from '@/lib/perf/errors';
 import { lastMeasure, perfTier, type PerfTier } from '@/lib/perf/tier';
 import { useLastFailure } from '@/lib/playback/last-failure';
+import {
+  audioServiceReady,
+  ensureAudioService,
+} from '@/lib/hosts/tizen/audio-convert';
 import { SettingsCard, SettingsRow } from './_components/settings-card';
 
 function tierName(tier: PerfTier): string {
@@ -47,6 +51,16 @@ export function DiagnosticsSection() {
         {host.name === 'tizen' && (
           <SettingsRow label={t`Tizen version`}>
             <span className="text-sm text-[--muted]">{version || '…'}</span>
+          </SettingsRow>
+        )}
+        {host.name === 'tizen' && (
+          <SettingsRow
+            label={t`Audio service`}
+            help={t`Converts DTS and TrueHD audio on this TV. Refresh checks it again.`}
+          >
+            <span className="text-sm text-[--muted]">
+              {audioServiceReady() ? t`Running` : t`Not running`}
+            </span>
           </SettingsRow>
         )}
         <SettingsRow
@@ -100,7 +114,11 @@ export function DiagnosticsSection() {
           <Button
             intent="gray-outline"
             className="w-full rounded-full sm:w-auto"
-            onClick={refresh}
+            onClick={() => {
+              refresh();
+              if (host.name === 'tizen')
+                void ensureAudioService().then(() => refresh());
+            }}
           >
             <Trans>Refresh</Trans>
           </Button>
