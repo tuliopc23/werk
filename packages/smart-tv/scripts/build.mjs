@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -33,7 +34,8 @@ function run(command, args, options = {}) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
-function stageApp(manifest, withVersion, scripts = []) {
+// `tags` are script elements to put in the head, before the page's own.
+function stageApp(manifest, withVersion, tags = []) {
   const stage = join(out, platform);
   rmSync(stage, { recursive: true, force: true });
   cpSync(join(root, web), stage, {
@@ -47,14 +49,33 @@ function stageApp(manifest, withVersion, scripts = []) {
   const file = join(stage, manifest);
   writeFileSync(file, withVersion(readFileSync(file, 'utf8')));
   const index = join(stage, 'index.html');
-  const tags = ['boot.js', ...scripts].map(
-    (src) => `<script src="${src}"></script>`
-  );
+  const head = ['<script src="boot.js"></script>', ...tags].join('');
   writeFileSync(
     index,
-    readFileSync(index, 'utf8').replace('<head>', `<head>${tags.join('')}`)
+    readFileSync(index, 'utf8').replace('<head>', `<head>${head}`)
   );
   return stage;
+}
+
+// The on-TV audio service that converts DTS and TrueHD (see converter/). The
+// page starts it through the TV's wrt:service module, and that module is
+// imported inline: a module script loaded from file:// is blocked.
+function stageConverter(stage) {
+  const converter = join(root, 'converter');
+  const tizen = join(stage, 'services', 'tizen');
+  mkdirSync(tizen, { recursive: true });
+  cpSync(join(converter, 'audio-service.js'), join(tizen, 'audio-service.js'));
+  cpSync(join(converter, 'runtime'), join(tizen, 'runtime'), {
+    recursive: true,
+  });
+  cpSync(join(converter, 'dts'), join(tizen, 'runtime', 'dts'), {
+    recursive: true,
+  });
+  // Node 4's TLS needs this CA bundle to reach the sources (see converter/NOTICE.md).
+  cpSync(
+    join(converter, 'plugin-ca.pem'),
+    join(stage, 'services', 'plugin-ca.pem')
+  );
 }
 
 function sign(stage, profile) {
@@ -99,8 +120,12 @@ if (platform === 'webos') {
   const stage = stageApp(
     'config.xml',
     (text) => text.replace('<widget ', `<widget version="${version}" `),
-    ['$WEBAPIS/webapis/webapis.js']
+    [
+      '<script src="$WEBAPIS/webapis/webapis.js"></script>',
+      '<script type="module">import * as service from "wrt:service"; window.__werkWrtService = service;</script>',
+    ]
   );
+  stageConverter(stage);
   const profile = process.env.TIZEN_PROFILE;
   if (profile) sign(stage, profile);
   else writeUnsigned(stage, join(out, legacy ? 'Werk-legacy.wgt' : 'Werk.wgt'));
