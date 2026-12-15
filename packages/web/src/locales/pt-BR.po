@@ -872,11 +872,12 @@ msgstr "Faltam artigos essenciais para reproduzir o arquivo"
 
 #: src/app/settings/cache.tsx
 msgid "Artwork"
+msgstr ""
 
 #: src/app/settings/diagnostics.tsx
 msgid "Artwork blocked by CORS"
-msgstr ""
 msgstr "Imagens"
+
 #: src/app/settings/diagnostics.tsx
 msgid "Artwork worker"
 msgstr ""
@@ -884,7 +885,6 @@ msgstr ""
 #: src/app/settings/diagnostics.tsx
 msgid "Artwork worker failed"
 msgstr ""
-
 
 #: src/app/settings/browsing.tsx
 msgid "As a tab and on home"
@@ -1500,15 +1500,15 @@ msgid "Connection lost"
 msgstr "Conexão perdida"
 
 #: src/lib/streams/index.ts
+msgid "Connections"
+msgstr ""
 
 #: src/app/settings/diagnostics.tsx
 msgid "Constrained"
 msgstr ""
-msgid "Connections"
+
 #: src/app/settings/diagnostics.tsx
 msgid "Constrained turns off hover previews, the background wash and most motion."
-msgstr ""
-
 msgstr "Conexões"
 
 #: src/app.tsx
@@ -2392,10 +2392,10 @@ msgid "From the start"
 msgstr "Desde o início"
 
 #: src/app/settings/theme.tsx
-#: src/app/settings/diagnostics.tsx
 msgid "Frosted glass"
 msgstr "Vidro fosco"
 
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
 msgstr "Completa"
@@ -2675,12 +2675,12 @@ msgid "Ice hockey"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
+msgid "Image"
+msgstr "Imagem"
+
 #: src/app/settings/diagnostics.tsx
 msgid "Images whose host sends no permission for this page, so they can't be read."
 msgstr ""
-
-msgid "Image"
-msgstr "Imagem"
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
@@ -2937,16 +2937,16 @@ msgstr ""
 msgid "Last failure"
 msgstr ""
 
+#: src/features/playback-check/dialog.tsx
+msgid "Last failure: {title}"
+msgstr ""
 
 #: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr ""
-#: src/features/playback-check/dialog.tsx
+
 #: src/app/settings/diagnostics.tsx
 msgid "Last slow measure"
-msgstr ""
-
-msgid "Last failure: {title}"
 msgstr ""
 
 #: src/app/live-tv/_components/channel-details.tsx
@@ -3065,12 +3065,12 @@ msgid "Lists versions that play straight from a torrent's peers."
 msgstr "Lista versões reproduzidas diretamente dos peers do torrent."
 
 #: src/app/settings/streaming.tsx
+msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
+msgstr "Lista versões que este dispositivo baixa diretamente da Usenet pelos servidores configurados. Suas conexões contam para o limite de cada servidor."
+
 #: src/app/settings/diagnostics.tsx
 msgid "Lite"
 msgstr ""
-
-msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
-msgstr "Lista versões que este dispositivo baixa diretamente da Usenet pelos servidores configurados. Suas conexões contam para o limite de cada servidor."
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3506,13 +3506,13 @@ msgstr "Modo noturno"
 msgid "Nightly"
 msgstr "Nightly"
 
+#: src/app/settings/apps.tsx
+msgid "Nightly builds come from every change, ahead of releases, and can break."
+msgstr "As versões de desenvolvimento são geradas a cada alteração, antes dos lançamentos oficiais, e podem apresentar problemas."
 
 #: src/app/settings/diagnostics.tsx
 msgid "No"
 msgstr ""
-#: src/app/settings/apps.tsx
-msgid "Nightly builds come from every change, ahead of releases, and can break."
-msgstr "As versões de desenvolvimento são geradas a cada alteração, antes dos lançamentos oficiais, e podem apresentar problemas."
 
 #: src/app/history/page.tsx
 msgid "No activity on this server"
@@ -3661,17 +3661,17 @@ msgstr "Nenhuma versão foi encontrada."
 
 #: src/features/playback-check/dialog.tsx
 msgid "none"
-#: src/app/settings/diagnostics.tsx
 msgstr ""
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
+msgid "None"
+msgstr "Nenhum"
+
 #: src/app/settings/diagnostics.tsx
 msgid "None caught"
 msgstr ""
-
-msgid "None"
-msgstr "Nenhum"
 
 #: src/app/item/_components/no-details.tsx
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
@@ -3814,11 +3814,11 @@ msgid "Nothing was heard"
 msgstr "Nenhum som foi detectado"
 
 #: src/app/history/page.tsx
-#: src/app/settings/diagnostics.tsx
-msgid "Nothing yet"
+msgid "Nothing watched yet"
 msgstr ""
 
-msgid "Nothing watched yet"
+#: src/app/settings/diagnostics.tsx
+msgid "Nothing yet"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -4313,13 +4313,13 @@ msgstr ""
 msgid "People"
 msgstr "Pessoas"
 
-#: src/app/settings/diagnostics.tsx
-msgid "Performance tier"
-msgstr ""
-
 #: src/features/party/in-party.tsx
 msgid "People and invite"
 msgstr "Participantes e convite"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Performance tier"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Pick a colour"
@@ -4412,12 +4412,12 @@ msgstr ""
 msgid "Pinned · {kind}"
 msgstr ""
 
-#: src/app/settings/diagnostics.tsx
-msgid "Platform"
-msgstr ""
-
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/app/item/_components/header.tsx
@@ -4890,13 +4890,13 @@ msgstr "Leitura antecipada"
 msgid "Reading the release…"
 msgstr "Processando o release…"
 
-#: src/app/settings/diagnostics.tsx
-msgid "Reads the counts again."
-msgstr ""
-
 #: src/app/settings/player.tsx
 msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
 msgstr "Lê e decodifica o arquivo, usando a placa de vídeo para exibir a imagem. Reproduz formatos que o navegador não suporta, como HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD e DTS. Se não conseguir reproduzir uma versão, usa o player do navegador."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Reads the counts again."
+msgstr ""
 
 #: src/lib/format.ts
 msgid "Recap"
@@ -4906,13 +4906,13 @@ msgstr "Recapitulação"
 msgid "Recaps"
 msgstr "Recapitulações"
 
-#: src/app/settings/diagnostics.tsx
-msgid "Recent errors"
-msgstr ""
-
 #: src/features/live-tv/live-tv.ts
 msgid "Recent"
 msgstr "Recentes"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Recent errors"
+msgstr ""
 
 #: src/app/sports/team/page.tsx
 msgid "Recent results"
@@ -4933,11 +4933,11 @@ msgid "Reconnecting…"
 msgstr "Reconectando…"
 
 #: src/lib/i18n.ts
-#: src/app/settings/diagnostics.tsx
 msgid "Red"
 msgstr "Vermelho"
 
 #: src/app/item/_components/no-details.tsx
+#: src/app/settings/diagnostics.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Recarregar"
@@ -5110,12 +5110,12 @@ msgstr "Redefinir histórico"
 msgid "Reset theme"
 msgstr "Redefinir tema"
 
-#: src/app/settings/diagnostics.tsx
-msgid "Resize observer"
-msgstr ""
-
 #: src/features/home/arrange-home.tsx
 msgid "Reset to the default"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Resize observer"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -5647,13 +5647,13 @@ msgstr "Mostra os resultados da busca em uma única grade em vez de uma fileira 
 msgid "Shows subtitles in your language unless the audio already is."
 msgstr "Mostra legendas no seu idioma, a menos que o áudio já esteja."
 
-#: src/app/settings/diagnostics.tsx
-msgid "Shrinks artwork to the size it is drawn at."
-msgstr ""
-
 #: src/app/settings/player.tsx
 msgid "Shows the time of day at the top of the player with the controls."
 msgstr "Mostra a hora atual no topo do player, junto aos controles."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Shrinks artwork to the size it is drawn at."
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Shuffle"
@@ -5918,13 +5918,13 @@ msgstr "Velocidade"
 msgid "Speed {shown}×"
 msgstr "Velocidade {shown}×"
 
-#: src/app/settings/page.tsx
-msgid "Speed, artwork and recent errors on this TV"
-msgstr ""
-
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Acelerar enquanto pressionado"
+
+#: src/app/settings/page.tsx
+msgid "Speed, artwork and recent errors on this TV"
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Spoilers"
@@ -6672,6 +6672,10 @@ msgid "the TV cannot play this format ({code})"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
+msgid "the TV could not convert this audio"
+msgstr ""
+
+#: src/lib/hosts/tizen/player.ts
 msgid "the TV could not load the stream ({code})"
 msgstr ""
 
@@ -6932,15 +6936,15 @@ msgstr "Este trailer não carregou."
 
 #: src/app/trailer/page.tsx
 msgid "This trailer didn't play: {failure}"
-
-#: src/features/versions/version-list.tsx
-msgid "This TV can't play its {codec} audio"
 msgstr ""
-msgstr "Este trailer não foi reproduzido: {failure}"
 
 #: src/app/trailer/page.tsx
 msgid "This trailer is gone."
 msgstr "Este trailer não está mais disponível."
+
+#: src/features/versions/version-list.tsx
+msgid "This TV can't play its {codec} audio"
+msgstr "Este trailer não foi reproduzido: {failure}"
 
 #: src/app/player/page.tsx
 msgid "This version didn't start."

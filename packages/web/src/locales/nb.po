@@ -6717,6 +6717,10 @@ msgid "the TV cannot play this format ({code})"
 msgstr ""
 
 #: src/lib/hosts/tizen/player.ts
+msgid "the TV could not convert this audio"
+msgstr ""
+
+#: src/lib/hosts/tizen/player.ts
 msgid "the TV could not load the stream ({code})"
 msgstr ""
 
