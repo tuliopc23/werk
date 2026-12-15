@@ -1,6 +1,7 @@
 import { currentHost } from './hosts';
 import { isTextField } from './input/focus';
 import { startFramePace } from './perf/tier';
+import { recordErrors } from './perf/errors';
 
 /**
  * A TV lays the page out at 1280 x 720 whatever its resolution, a size read
@@ -10,6 +11,7 @@ export function setupTv(): void {
   if (!currentHost().tv) return;
   document.documentElement.dataset.tv = '';
   startFramePace();
+  recordErrors();
   document
     .querySelector('meta[name="viewport"]')
     ?.setAttribute('content', 'width=1280, viewport-fit=cover');

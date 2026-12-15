@@ -4,6 +4,7 @@ import { Trans } from '@lingui/react/macro';
 import { useReducedMotion } from 'motion/react';
 import type { IconType } from 'react-icons';
 import {
+  LuActivity,
   LuAppWindow,
   LuCaptions,
   LuChevronRight,
@@ -65,6 +66,7 @@ import { DownloadsSection } from './downloads';
 import { AccountSection } from './account';
 import { AppSection, DesktopSection, AndroidSection } from './apps';
 import { AboutSection } from './about';
+import { DiagnosticsSection } from './diagnostics';
 import { EmptyState } from '@/components/empty-state';
 
 type Group = 'watching' | 'browsing' | 'look' | 'app';
@@ -252,6 +254,18 @@ function sections(): Section[] {
             group: 'app' as const,
             holds: ['device'] as Holds[],
             Content: AppSection,
+          },
+        ]
+      : []),
+    ...(host.tv
+      ? [
+          {
+            id: 'diagnostics',
+            label: t`TV diagnostics`,
+            description: t`Speed, artwork and recent errors on this TV`,
+            icon: LuActivity,
+            group: 'app' as const,
+            Content: DiagnosticsSection,
           },
         ]
       : []),

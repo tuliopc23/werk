@@ -40,6 +40,14 @@ function readRecord(
   }
 }
 
+/** This build's stored measure, slow or not yet confirmed, for the diagnostics page. */
+export function storedRecord(
+  appVersion: string,
+  storage: TierStore | null | undefined
+): TierRecord | null {
+  return readRecord(storage, appVersion);
+}
+
 /** 'constrained' when this build was measured slow in confirming sessions recently. */
 export function measuredTier(
   appVersion: string,
@@ -63,7 +71,8 @@ export function recordSlowSession(
   now: number = Date.now()
 ): void {
   const previous = readRecord(storage, appVersion);
-  const slowSessions = (Number(previous?.slowSessions) || (previous ? 1 : 0)) + 1;
+  const slowSessions =
+    (Number(previous?.slowSessions) || (previous ? 1 : 0)) + 1;
   try {
     storage?.setItem(
       TIER_KEY,

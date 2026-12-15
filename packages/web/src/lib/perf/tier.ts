@@ -4,6 +4,8 @@ import {
   clearMeasuredTier,
   forcedTier,
   recordSlowSession,
+  storedRecord,
+  type TierRecord,
   type TierStore,
 } from './tier-record';
 
@@ -17,10 +19,16 @@ export type PerfTier = 'full' | 'lite' | 'constrained';
 const APP_VERSION = String(__APP_VERSION__ ?? '');
 
 function tierOf(value: string | undefined): PerfTier {
-  return value === 'constrained' ? 'constrained' : value === 'lite' ? 'lite' : 'full';
+  return value === 'constrained'
+    ? 'constrained'
+    : value === 'lite'
+      ? 'lite'
+      : 'full';
 }
 
-const tier = createLive<PerfTier>(tierOf(document.documentElement.dataset.perf));
+const tier = createLive<PerfTier>(
+  tierOf(document.documentElement.dataset.perf)
+);
 
 export const perfTier: Live<PerfTier> = tier;
 
@@ -71,6 +79,11 @@ export function startFramePace(storage: TierStore | null = localStore()): void {
 /** Called on every key press, from the input dispatcher. */
 export function notePace(): void {
   pace?.noteKey();
+}
+
+/** The stored measure for this build, for the diagnostics page. */
+export function lastMeasure(): TierRecord | null {
+  return storedRecord(APP_VERSION, localStore());
 }
 
 /** Pauses measuring while the TV's own player is working, so playback is not billed. */
