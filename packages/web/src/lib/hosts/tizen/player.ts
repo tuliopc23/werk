@@ -10,6 +10,11 @@ import { subtitleHeight, subtitleScale } from '@/lib/subtitles/style';
 import type { PictureSurface, SubtitleLayer } from '@/lib/subtitles/surface';
 import { ownTrackLabel } from '@/lib/playback/controller';
 import {
+  CONVERTED_AUDIO,
+  defaultAudioCodec,
+  defaultAudioOrdinal,
+} from '@/lib/playback/codecs';
+import {
   drawSubtitle,
   EMBEDDED as OWN,
   fetchCues,
@@ -28,6 +33,11 @@ import {
   type VideoFrame,
 } from '@/lib/playback/engine';
 import type { AvPlay } from '.';
+import {
+  convertTrack,
+  ensureAudioService,
+  type Conversion,
+} from './audio-convert';
 
 interface AvTrack {
   index: number;
@@ -137,6 +147,8 @@ export const avPlayEngine: EngineFactory = (emit) => {
   let nextSeek: number | null = null;
   let queued: (() => void)[] = [];
   let teardown = () => {};
+  // The audio of this file converted on the TV, when its own track can't play.
+  let conversion: Conversion | null = null;
   const run = (fn: () => void) => {
     if (seeking) queued.push(fn);
     else fn();
@@ -208,6 +220,9 @@ export const avPlayEngine: EngineFactory = (emit) => {
     });
   };
 
+  const conversionFailed = () =>
+    emit({ type: 'failed', error: t`the TV could not convert this audio` });
+
   const seekTo = (ms: number) => {
     position = ms;
     positionAt = performance.now();
@@ -226,11 +241,19 @@ export const avPlayEngine: EngineFactory = (emit) => {
       queued = [];
       fns.forEach((fn) => fn());
     };
-    try {
-      av.seekTo(ms, done, done);
-    } catch {
+    const seek = () => {
+      try {
+        av.seekTo(ms, done, done);
+      } catch {
+        done();
+      }
+    };
+    if (!conversion) return seek();
+    // The rewritten file must have the audio at the target before AVPlay seeks.
+    conversion.prepare(ms).then(seek, () => {
       done();
-    }
+      conversionFailed();
+    });
   };
 
   /** AVPlay lists a file's plain text tracks alone, in the file's order. */
@@ -411,70 +434,105 @@ export const avPlayEngine: EngineFactory = (emit) => {
         });
       };
 
-      try {
-        // Another engine's file gives way, as AVPlay plays one at a time.
-        if (av.getState() !== 'NONE') {
-          av.stop();
-          av.close();
-        }
-        openedBy = self;
-        av.open(next.url);
-        av.setListener({
-          onbufferingstart: () => report({ waiting: true }),
-          onbufferingcomplete: () => report({ waiting: false }),
-          onstreamcompleted: () => emit({ type: 'ended' }),
-          onerror: (type: string) =>
-            emit({ type: 'failed', error: errorMessage(type) }),
-          onsubtitlechange: (duration: number, text: string) => {
-            const at = position;
-            // AVPlay breaks lines with <br> and ends a line, or an empty one, with control characters.
-            const line = text
-              .replace(/<br\s*\/?>/gi, '\n')
-              .replace(/[\0\r]/g, '')
-              .trim();
-            embeddedCue = line
-              ? { startMs: at, endMs: at + Number(duration), text: line }
-              : null;
-            showText();
-          },
-        });
-        place();
-        av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
-        if (next.source.IsInfiniteStream)
-          av.setStreamingProperty('USER_AGENT', liveUserAgent(next.headers));
-        // AVPlay starts a trailer's playlist on its smallest size and stays there.
-        if (/^https:\/\/[^/]+\.googlevideo\.com\//.test(next.url))
-          av.setStreamingProperty(
-            'ADAPTIVE_INFO',
-            // eslint-disable-next-line lingui/no-unlocalized-strings -- AVPlay's syntax
-            'STARTBITRATE=HIGHEST|SKIPBITRATE=LOWEST'
-          );
-        // Set while idle, a resume buffers once. Not every TV takes it here.
-        if (next.startMs)
-          try {
-            av.seekTo(
-              next.startMs,
-              () => {},
-              () => (positioned = false)
+      const open = (url: string, converted: boolean) => {
+        try {
+          // Another engine's file gives way, as AVPlay plays one at a time.
+          if (av.getState() !== 'NONE') {
+            av.stop();
+            av.close();
+          }
+          openedBy = self;
+          av.open(url);
+          av.setListener({
+            onbufferingstart: () => report({ waiting: true }),
+            onbufferingcomplete: () => report({ waiting: false }),
+            onstreamcompleted: () => emit({ type: 'ended' }),
+            onerror: (type: string) =>
+              emit({ type: 'failed', error: errorMessage(type) }),
+            onsubtitlechange: (duration: number, text: string) => {
+              const at = position;
+              // AVPlay breaks lines with <br> and ends a line, or an empty one, with control characters.
+              const line = text
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/[\0\r]/g, '')
+                .trim();
+              embeddedCue = line
+                ? { startMs: at, endMs: at + Number(duration), text: line }
+                : null;
+              showText();
+            },
+          });
+          place();
+          av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
+          if (next.source.IsInfiniteStream)
+            av.setStreamingProperty('USER_AGENT', liveUserAgent(next.headers));
+          // AVPlay starts a trailer's playlist on its smallest size and stays there.
+          if (/^https:\/\/[^/]+\.googlevideo\.com\//.test(next.url))
+            av.setStreamingProperty(
+              'ADAPTIVE_INFO',
+              // eslint-disable-next-line lingui/no-unlocalized-strings -- AVPlay's syntax
+              'STARTBITRATE=HIGHEST|SKIPBITRATE=LOWEST'
             );
-            positioned = true;
-          } catch {}
-        // Refused before anything played, so the next engine (the server's own
-        // conversion) can take the version rather than the player giving up.
-        av.prepareAsync(onPrepared, (error) =>
+          // Set while idle, a resume buffers once. Not every TV takes it here.
+          // A converted file is sought once it is prepared, in onPrepared.
+          if (next.startMs && !converted)
+            try {
+              av.seekTo(
+                next.startMs,
+                () => {},
+                () => (positioned = false)
+              );
+              positioned = true;
+            } catch {}
+          // Refused before anything played, so the next engine (the server's own
+          // conversion) can take the version rather than the player giving up.
+          av.prepareAsync(onPrepared, (error) =>
+            emit({
+              type: 'unplayable',
+              reason: errorMessage(error),
+              positionMs: next.startMs || undefined,
+            })
+          );
+        } catch (error) {
           emit({
             type: 'unplayable',
             reason: errorMessage(error),
             positionMs: next.startMs || undefined,
+          });
+        }
+      };
+
+      // A DTS or TrueHD default track is converted on the TV when the packaged
+      // service answers. Otherwise, or when that fails before playback starts,
+      // the original opens as before, and AVPlay reports the track unplayable.
+      const codec = defaultAudioCodec(next.source);
+      const ordinal =
+        codec && CONVERTED_AUDIO.includes(codec)
+          ? defaultAudioOrdinal(next.source)
+          : null;
+      if (ordinal === null) open(next.url, false);
+      else
+        void ensureAudioService()
+          .then((up) => {
+            if (!up) throw new Error('no audio service');
+            return convertTrack(next.url, ordinal, {
+              position: () => position,
+              playing: () => playing,
+              onFail: () => {
+                if (file === next) conversionFailed();
+              },
+            });
           })
-        );
-      } catch (error) {
-        emit({
-          type: 'unplayable',
-          reason: errorMessage(error),
-          positionMs: next.startMs || undefined,
-        });
-      }
+          .then(
+            (made) => {
+              if (file !== next) return made.close();
+              conversion = made;
+              open(made.mediaUrl, true);
+            },
+            () => {
+              if (file === next) open(next.url, false);
+            }
+          );
 
       const tick = setInterval(() => {
         if (seeking) return;
@@ -504,6 +562,9 @@ export const avPlayEngine: EngineFactory = (emit) => {
 
       teardown = () => {
         clearInterval(tick);
+        file = null;
+        conversion?.close();
+        conversion = null;
         document.removeEventListener('visibilitychange', onVisibility);
         audioControl?.unsetVolumeChangeListener();
         if (openedBy === self)

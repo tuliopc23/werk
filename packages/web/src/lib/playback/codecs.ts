@@ -7,14 +7,36 @@ import type { SourceInfo } from '@/lib/jellyfin/types';
  */
 export const TV_AUDIO: readonly string[] = ['aac', 'mp3', 'ac3', 'eac3'];
 
-/** The codec of the audio a version starts on, if it says. */
-export function defaultAudioCodec(source: SourceInfo): string | undefined {
+/**
+ * Audio a TV can play once the packaged service converts it to AC-3 (see
+ * hosts/tizen/audio-convert.ts). Without the service it stays unplayable.
+ */
+export const CONVERTED_AUDIO: readonly string[] = ['dts', 'truehd'];
+
+/** The audio stream a version starts on: its default, else its first. */
+function defaultAudio(source: SourceInfo) {
   const streams = source.MediaStreams ?? [];
-  const audio =
+  return (
     streams.find(
       (s) => s.Type === 'Audio' && s.Index === source.DefaultAudioStreamIndex
-    ) ?? streams.find((s) => s.Type === 'Audio');
-  return audio?.Codec?.toLowerCase() ?? undefined;
+    ) ?? streams.find((s) => s.Type === 'Audio')
+  );
+}
+
+/** The codec of the audio a version starts on, if it says. */
+export function defaultAudioCodec(source: SourceInfo): string | undefined {
+  return defaultAudio(source)?.Codec?.toLowerCase() ?? undefined;
+}
+
+/**
+ * The position of the audio a version starts on among its audio tracks, which
+ * is the track number the service reads it by. Null when there is none.
+ */
+export function defaultAudioOrdinal(source: SourceInfo): number | null {
+  const audio = (source.MediaStreams ?? []).filter((s) => s.Type === 'Audio');
+  const picked = defaultAudio(source);
+  const at = picked ? audio.indexOf(picked) : -1;
+  return at >= 0 ? at : null;
 }
 
 /**

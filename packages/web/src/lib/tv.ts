@@ -2,6 +2,7 @@ import { currentHost } from './hosts';
 import { isTextField } from './input/focus';
 import { startFramePace } from './perf/tier';
 import { recordErrors } from './perf/errors';
+import { ensureAudioService } from './hosts/tizen/audio-convert';
 
 /**
  * A TV lays the page out at 1280 x 720 whatever its resolution, a size read
@@ -12,6 +13,8 @@ export function setupTv(): void {
   document.documentElement.dataset.tv = '';
   startFramePace();
   recordErrors();
+  // Versions rank by what the TV plays, which depends on its audio service.
+  if (currentHost().name === 'tizen') void ensureAudioService();
   document
     .querySelector('meta[name="viewport"]')
     ?.setAttribute('content', 'width=1280, viewport-fit=cover');
