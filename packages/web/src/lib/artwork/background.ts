@@ -95,12 +95,18 @@ async function washHere(src: string): Promise<WashFrame | null> {
 const recent: WashFrame[] = [];
 const RECENT = 3;
 
+/** Frees a frame's pixels: layers draw copies, so none shows it any more. */
+function release(image: WashFrame['image']) {
+  if (image instanceof ImageBitmap) image.close();
+  else {
+    image.width = 0;
+    image.height = 0;
+  }
+}
+
 function retire(was: WashFrame) {
   recent.push(was);
-  while (recent.length > RECENT) {
-    const old = recent.shift()!;
-    if (old.image instanceof ImageBitmap) old.image.close();
-  }
+  while (recent.length > RECENT) release(recent.shift()!.image);
 }
 
 async function frameOf(src: string): Promise<WashFrame | null> {
@@ -262,8 +268,7 @@ export function releaseArtSelection() {
 }
 
 export function clearArtBackground() {
-  for (const f of [frame, ...recent.splice(0)])
-    if (f?.image instanceof ImageBitmap) f.image.close();
+  for (const f of [frame, ...recent.splice(0)]) if (f) release(f.image);
   frame = null;
   markRoot();
   paintPanels(null);

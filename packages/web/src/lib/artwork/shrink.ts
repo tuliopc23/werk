@@ -21,6 +21,21 @@ export const canShrink =
   typeof OffscreenCanvas === 'function' &&
   typeof createImageBitmap === 'function';
 
+/** What the artwork worker needs, and whether it has failed here, for the diagnostics page. */
+export function artworkSupport(): {
+  worker: boolean;
+  offscreenCanvas: boolean;
+  imageBitmap: boolean;
+  failed: boolean;
+} {
+  return {
+    worker: typeof Worker === 'function',
+    offscreenCanvas: typeof OffscreenCanvas === 'function',
+    imageBitmap: typeof createImageBitmap === 'function',
+    failed: broken,
+  };
+}
+
 const IN_FLIGHT = 4;
 /**
  * A job still running after this long, as a huge image or a slow host's is,
