@@ -25,6 +25,7 @@ import {
   StandingsTable,
   TeamCrest,
   leagueLogo,
+  useWerkThemeChange,
 } from '@/features/sports/parts';
 import { addMonths, noon, thisMonth, today } from '@/features/sports/days';
 import { useLeaguePins } from '@/features/sports/pins';
@@ -38,6 +39,7 @@ export function CompetitionPage({
   tab?: string;
   month?: string;
 }) {
+  useWerkThemeChange();
   const c = competition(league);
   const pins = useLeaguePins();
   const [, setTab] = useSearchParam('tab');

@@ -21,6 +21,7 @@ import {
 import {
   Crest,
   leagueLogo,
+  useWerkThemeChange,
   matchPath,
   statusLabel,
   TeamCrest,
@@ -123,6 +124,7 @@ function FixtureTile({ fixture: f }: { fixture: Fixture }) {
 }
 
 function FixtureFace({ fixture: f }: { fixture: Fixture }) {
+  useWerkThemeChange();
   const { hidden } = useScores(f.id);
   const played = f.homeScore !== undefined;
   const league = competition(f.competition);

@@ -3,7 +3,7 @@ import { Modal } from '@aiostreams/ui/modal';
 import { PiCheckBold } from 'react-icons/pi';
 import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { useLeaguePins } from './pins';
-import { Crest, leagueLogo } from './parts';
+import { Crest, leagueLogo, useWerkThemeChange } from './parts';
 
 export function LeaguePicker({
   open,
@@ -12,6 +12,7 @@ export function LeaguePicker({
   open: boolean;
   onClose: () => void;
 }) {
+  useWerkThemeChange();
   const pins = useLeaguePins();
   return (
     <Modal

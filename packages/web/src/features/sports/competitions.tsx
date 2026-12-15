@@ -5,7 +5,7 @@ import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import type { Competition } from '@aiostreams/core/src/sports/types';
 import { Anchor } from '@/components/anchor';
 import { to } from '@/lib/paths';
-import { Crest, leagueLogo } from './parts';
+import { Crest, leagueLogo, useWerkThemeChange } from './parts';
 import { useLeaguePins } from './pins';
 import { LeaguePicker } from './league-picker';
 import { SPORT_ORDER, SportIcon, sportName } from './sport';
@@ -65,6 +65,7 @@ export function Competitions() {
 }
 
 function Tiles({ list }: { list: readonly Competition[] }) {
+  useWerkThemeChange();
   return (
     <div data-ui="competition-grid" data-nav-wrap data-nav-group>
       {list.map((c) => (

@@ -40,14 +40,26 @@
         try {
           saved = localStorage.getItem('werk-theme');
         } catch (e) {}
+        var system =
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)');
         var light =
-          saved === 'light' ||
-          (saved !== 'dark' &&
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: light)').matches);
+          saved === 'light' || (saved !== 'dark' && !!system && system.matches);
         var root = document.documentElement;
         root.setAttribute('data-werk-theme', light ? 'light' : 'dark');
         if (light) root.style.backgroundColor = '#f2f0ea';
+        // Follows the system while no choice is saved.
+        function follow() {
+          try {
+            if (localStorage.getItem('werk-theme')) return;
+          } catch (e) {}
+          var now = system.matches;
+          root.setAttribute('data-werk-theme', now ? 'light' : 'dark');
+          root.style.backgroundColor = now ? '#f2f0ea' : '#141413';
+        }
+        if (system && system.addEventListener)
+          system.addEventListener('change', follow);
+        else if (system && system.addListener) system.addListener(follow);
         // TVs' web views, Android TV's included, get the lite skin: no blur,
         // shadow or animation.
         var ua = navigator.userAgent || '';

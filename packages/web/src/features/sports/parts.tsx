@@ -36,6 +36,21 @@ export function Crest({
   );
 }
 
+function watchTheme(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.documentElement, {
+    attributeFilter: ['data-werk-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+/** Re-renders what picks a `leagueLogo` when the theme changes. */
+export const useWerkThemeChange = () =>
+  React.useSyncExternalStore(
+    watchTheme,
+    () => document.documentElement.dataset.werkTheme
+  );
+
 /** ESPN draws league marks twice: white ones for dark pages. */
 export const leagueLogo = (c: { logo?: string; logoDark?: string }) =>
   document.documentElement.dataset.werkTheme === 'light'
