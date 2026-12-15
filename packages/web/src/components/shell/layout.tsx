@@ -14,6 +14,7 @@ import {
   PiHouseLineBold as BiHomeAlt2,
   PiSlidersHorizontalBold as BiCog,
   PiMagnifyingGlassBold as BiSearch,
+  PiTrophyBold as BiTrophy,
   PiArrowsLeftRightBold as BiTransferAlt,
 } from 'react-icons/pi';
 import {
@@ -218,8 +219,11 @@ export function WebLayout() {
   React.useEffect(() => noteSectionPage(pathname), [pathname]);
   const section = sectionPage(pathname)?.section;
   const sections = useSections();
-  const livePaths = sectionPaths(sections.live);
   const libraryPaths = sectionPaths(sections.library);
+  // Sports has its own tab as well as its place beside live TV.
+  const sportsShown = sections.live.some((entry) => entry.id === 'sports');
+  const onSports = sectionPage(pathname)?.root === to.sports();
+  const liveTvShown = sections.live.some((entry) => entry.id === 'live-tv');
   const items: SidebarItem[] = [
     {
       id: 'home',
@@ -228,6 +232,17 @@ export function WebLayout() {
       isCurrent: pathname === '/',
       onClick: () => navigate(to.home),
     },
+    ...(sportsShown
+      ? [
+          {
+            id: 'sports',
+            name: t`Sports`,
+            iconType: BiTrophy,
+            isCurrent: onSports,
+            onClick: () => navigate(to.sports()),
+          },
+        ]
+      : []),
     {
       id: 'discover',
       name: t`Discover`,
@@ -243,14 +258,14 @@ export function WebLayout() {
       isCurrent: pathname.startsWith('/search'),
       onClick: () => navigate(to.search()),
     },
-    ...(livePaths.length
+    ...(liveTvShown
       ? [
           {
             id: 'live',
             name: t`Live`,
             iconType: BiLive,
-            isCurrent: section === 'live',
-            onClick: () => navigate(sectionStart('live', livePaths)!),
+            isCurrent: section === 'live' && !(sportsShown && onSports),
+            onClick: () => navigate(to.live()),
           },
         ]
       : []),

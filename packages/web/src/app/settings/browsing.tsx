@@ -222,8 +222,8 @@ function SportsCard() {
       <Select
         label={t`Sports`}
         options={[
-          { value: 'home', label: t`In Live and on home` },
-          { value: 'nav', label: t`In Live only` },
+          { value: 'home', label: t`As a tab and on home` },
+          { value: 'nav', label: t`As a tab only` },
           { value: 'off', label: t`Hidden` },
         ]}
         value={place}

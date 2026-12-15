@@ -882,6 +882,14 @@ msgstr ""
 msgid "Artwork"
 msgstr "Görsel"
 
+#: src/app/settings/browsing.tsx
+msgid "As a tab and on home"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "As a tab only"
+msgstr ""
+
 #: src/features/party/in-party.tsx
 msgid "As the host"
 msgstr "Sunucu olarak"
@@ -5937,6 +5945,7 @@ msgstr ""
 
 #: src/app/settings/browsing.tsx
 #: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
 msgstr ""

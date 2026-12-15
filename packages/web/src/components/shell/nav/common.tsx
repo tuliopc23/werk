@@ -59,6 +59,7 @@ export function select(item: SidebarItem) {
 /** Pages the bottom bar shows; every page is in the bar and its menu, so a stylesheet can move any. */
 const BAR_PAGES: ReadonlySet<string> = new Set([
   'home',
+  'sports',
   'discover',
   'search',
   'live',

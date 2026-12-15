@@ -140,7 +140,7 @@ after `werk.json` is filled in.
   `Shift+L` or the remote's Previous Channel goes back to the last channel and
   `N` shows what's on now. Feeds of one channel are merged, and a dead feed
   switches to the next one by itself.
-- **Sports:** Watch on a match finds its channels, the lead match sits on top,
+- **Sports:** its own tab beside Home, and still beside live TV; Watch on a match finds its channels, the lead match sits on top,
   and the spoiler switch hides scores until you reveal them.
 - **Sleep timer:** in the player; fades the sound out and offers Undo.
 - **Why won't it play:** the player explains a failed stream and offers the
