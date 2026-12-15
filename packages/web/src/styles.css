@@ -547,7 +547,7 @@ html[data-blur-spoilers]
     [data-menu-open] > *
   )
   [data-ui='artwork'] {
-  filter: blur(12px);
+  filter: var(--spoiler-art, blur(12px));
 }
 /* The text inside a title: a filter on the title itself would trap the overlay
    that makes the whole episode its button. */
@@ -575,7 +575,63 @@ html[data-blur-spoilers]
     [data-ui='wide-card-subtitle'],
     [data-ui='calendar-entry-subtitle']
   ) {
-  filter: blur(5px);
+  filter: var(--spoiler-text, blur(5px));
+}
+/* A TV's focus is always somewhere, so it reveals nothing there. */
+html[data-tv][data-blur-spoilers]
+  :is(
+    [data-ui='episode-card'],
+    [data-ui='episode-list-item'],
+    [data-ui='player-episode'],
+    [data-row='next-up'] [data-ui='wide-card'],
+    [data-row='upcoming'] [data-ui='wide-card'],
+    [data-row='resume'] [data-ui='wide-card'],
+    [data-ui='calendar-entry'][data-episode],
+    [data-ui='calendar-day']:not(:hover)
+      [data-ui='calendar-day-art'][data-episode]
+  ):focus-within:not(
+    [data-watched],
+    [data-in-progress],
+    [data-current],
+    :hover,
+    [data-menu-open] > *
+  )
+  [data-ui='artwork'],
+html[data-tv][data-blur-spoilers]
+  [data-ui='calendar-day']:focus-within:not(:hover)
+  [data-ui='calendar-day-art'][data-episode]
+  [data-ui='artwork'] {
+  filter: var(--spoiler-art, blur(12px));
+}
+html[data-tv][data-blur-spoilers]
+  :is(
+    [data-ui='episode-card'],
+    [data-ui='episode-list-item'],
+    [data-ui='player-episode'],
+    [data-row='next-up'] [data-ui='wide-card'],
+    [data-row='upcoming'] [data-ui='wide-card'],
+    [data-row='resume'] [data-ui='wide-card'],
+    [data-ui='calendar-entry'][data-episode]
+  ):focus-within:not(
+    [data-watched],
+    [data-in-progress],
+    [data-current],
+    :hover,
+    [data-menu-open] > *
+  )
+  :is(
+    [data-ui='episode-title'] > span,
+    p[data-ui='episode-title'],
+    [data-ui='episode-synopsis'],
+    [data-ui='wide-card-subtitle'],
+    [data-ui='calendar-entry-subtitle']
+  ) {
+  filter: var(--spoiler-text, blur(5px));
+}
+/* TVs cover what's hidden, as a heavy blur is slow on them. */
+html[data-perf='lite'] {
+  --spoiler-art: brightness(0);
+  --spoiler-text: opacity(0);
 }
 html[data-blur-spoilers]:not([data-tv])
   :is(
