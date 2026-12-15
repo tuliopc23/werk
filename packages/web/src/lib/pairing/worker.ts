@@ -4,7 +4,7 @@
  * (wrangler.pair.jsonc), apart from the web app. Not part of the app bundle.
  */
 import { PairBox, type BoxStore } from './box';
-import { handlePair } from './relay-http';
+import { handlePair, tooMany } from './relay-http';
 import { PAIR_ID } from './protocol';
 
 /* Just the parts of the Workers runtime used here. */
@@ -23,6 +23,9 @@ interface DurableObjectNamespace {
 }
 interface Env {
   PAIR_BOX: DurableObjectNamespace;
+  PAIR_LIMIT: {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  };
 }
 
 export class PairBoxObject {
@@ -40,6 +43,10 @@ export class PairBoxObject {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (request.method !== 'OPTIONS') {
+      const key = request.headers.get('cf-connecting-ip') ?? '';
+      if (!(await env.PAIR_LIMIT.limit({ key })).success) return tooMany();
+    }
     const id = /^\/v1\/([^/]+)/.exec(new URL(request.url).pathname)?.[1];
     // Preflights and bad paths are answered here, without waking an object.
     if (!id || !PAIR_ID.test(id) || request.method === 'OPTIONS')

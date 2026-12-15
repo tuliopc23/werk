@@ -9,5 +9,14 @@
     "bindings": [{ "name": "PAIR_BOX", "class_name": "PairBoxObject" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairBoxObject"] }],
+  // Requests per address a minute: a screen and a phone on one network poll
+  // about 60 between them.
+  "ratelimits": [
+    {
+      "name": "PAIR_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 150, "period": 60 },
+    },
+  ],
   "observability": { "enabled": true },
 }

@@ -29,6 +29,8 @@ function reply(status: number, body?: unknown): Response {
   });
 }
 
+export const tooMany = () => reply(429, { error: 'too many requests' });
+
 async function readJson(request: Request): Promise<unknown> {
   // Turn a large body away before reading it.
   const declared = Number(request.headers.get('content-length') ?? '0');
