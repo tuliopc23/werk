@@ -51,7 +51,11 @@ export function probe(): Probe {
 export function useTrailersAllowed(spot: TrailerSpot): boolean {
   const [on] = useSetting(settings.interface.trailer[spot]);
   const still = useReducedMotion();
-  return on && !still && !saveData() && probe().framed;
+  // The 2020 TVs' builds keep trailers off: their one player is already
+  // busy with the title, and a second stream over the cards stalls it.
+  return (
+    !__LEGACY_TV__ && on && !still && !saveData() && probe().framed
+  );
 }
 
 /** Whether trailers may start by themselves in `spot` here and now. */
