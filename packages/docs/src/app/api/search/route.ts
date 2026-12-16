@@ -7,34 +7,48 @@ import {
 
 export const revalidate = false;
 
-export const { staticGET: GET } = createSearchAPI('advanced', {
-  // https://docs.orama.com/docs/orama-js/supported-languages
-  language: 'english',
-  indexes: [
-    ...source.getPages().map(
-      (page): AdvancedIndex => ({
+function buildSearchApi() {
+  return Promise.all(
+    source.getPages().map(
+      async (page): Promise<AdvancedIndex> => ({
         id: page.url,
         title: page.data.title,
         description: page.data.description,
         url: page.url,
         breadcrumbs: docsBreadcrumbs(page.url),
-        structuredData: page.data.structuredData,
+        structuredData: await page.data.structuredData(),
       })
-    ),
-    ...getChangelogEntries().map(
-      (page): AdvancedIndex => ({
-        id: page.url,
-        title: page.data.version
-          ? `${page.data.title} (v${page.data.version})`
-          : page.data.title,
-        description: page.data.description,
-        url: page.url,
-        breadcrumbs: ['Changelog'],
-        structuredData: page.data.structuredData,
+    )
+  ).then((docIndexes) =>
+    Promise.all(
+      getChangelogEntries().map(
+        async (page): Promise<AdvancedIndex> => ({
+          id: page.url,
+          title: page.data.version
+            ? `${page.data.title} (v${page.data.version})`
+            : page.data.title,
+          description: page.data.description,
+          url: page.url,
+          breadcrumbs: ['Changelog'],
+          structuredData: await page.data.structuredData(),
+        })
+      )
+    ).then((changelogIndexes) =>
+      createSearchAPI('advanced', {
+        language: 'english',
+        indexes: [...docIndexes, ...changelogIndexes],
       })
-    ),
-  ],
-});
+    )
+  );
+}
+
+let searchApiPromise: ReturnType<typeof buildSearchApi> | undefined;
+
+export async function GET(request: Request) {
+  searchApiPromise ??= buildSearchApi();
+  const { staticGET } = await searchApiPromise;
+  return staticGET();
+}
 
 function docsBreadcrumbs(url: string): string[] | undefined {
   const tree = source.getPageTree();
