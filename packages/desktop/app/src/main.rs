@@ -378,10 +378,26 @@ pub fn start_player(
     emit: impl Fn(Outbound) + Send + Sync + 'static,
 ) -> Player {
     let mpv_dir = &paths.mpv;
+    let cache_dir = mpv_dir.join("cache");
+    let _ = std::fs::create_dir_all(&cache_dir);
+    let cache_dir = cache_dir.to_string_lossy().into_owned();
     let mut defaults: Vec<(&str, String)> = vec![
         ("config-dir", mpv_dir.to_string_lossy().into_owned()),
         ("config", "yes".into()),
+        ("gpu-shader-cache-dir", cache_dir.clone()),
+        ("icc-cache-dir", cache_dir),
         ("audio-client-name", "Werk".into()),
+        // Smooth seeking and 4K remux buffering in RAM without SSD wear.
+        ("cache", "yes".into()),
+        ("cache-on-disk", "no".into()),
+        ("demuxer-readahead-secs", "30".into()),
+        ("network-timeout", "15".into()),
+        ("hr-seek", "yes".into()),
+        ("hr-seek-framedrop", "no".into()),
+        // Prevent clicks/pops and HDMI/AirPlay dropouts on seek/pause.
+        ("audio-stream-silence", "yes".into()),
+        ("gapless-audio", "yes".into()),
+        ("audio-pitch-correction", "yes".into()),
         // `%23%` quotes the next 23 characters, whose commas would split the option.
         (
             "stream-lavf-o",

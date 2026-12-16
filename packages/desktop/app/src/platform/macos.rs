@@ -963,17 +963,22 @@ pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
             // Needs OpenGL 4.4, which macOS lacks, and each try waits on the main thread.
             ("vd-lavc-dr", "no".into()),
         ],
-        Drawn::Metal(layer) => vec![
-            ("vo", "gpu-next".into()),
-            ("gpu-api", "vulkan".into()),
-            ("gpu-context", "moltenvk".into()),
-            ("wid", wid(layer)),
-            ("hwdec", "auto-safe".into()),
-            // Only read when mpv starts.
-            ("target-colorspace-hint", "yes".into()),
-            ("sub-hdr-peak", video::REFERENCE_WHITE.to_string()),
-            ("image-subs-hdr-peak", video::REFERENCE_WHITE.to_string()),
-        ],
+        Drawn::Metal(layer) => {
+            let mut opts = vec![
+                ("vo", "gpu-next".into()),
+                ("gpu-api", "vulkan".into()),
+                ("gpu-context", "moltenvk".into()),
+                ("wid", wid(layer)),
+                ("hwdec", "auto-safe".into()),
+                ("hwdec-codecs", "all".into()),
+                // Only read when mpv starts.
+                ("target-colorspace-hint", "yes".into()),
+                ("sub-hdr-peak", video::REFERENCE_WHITE.to_string()),
+                ("image-subs-hdr-peak", video::REFERENCE_WHITE.to_string()),
+            ];
+            opts.extend(super::gpu_next_quality_options());
+            opts
+        }
         Drawn::SampleBuffer(display) => vec![
             ("vo", "avfoundation".into()),
             ("wid", wid(display)),

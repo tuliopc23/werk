@@ -612,15 +612,16 @@ pub fn window_icon() -> Option<Icon> {
 }
 
 pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
-    vec![
+    let mut opts = vec![
         ("wid", (video.hwnd as i64).to_string()),
         ("vo", "gpu-next,gpu,".into()),
         ("gpu-context", "d3d11".into()),
         ("hwdec", "auto-safe".into()),
-        ("tone-mapping", "bt.2390".into()),
         // mpv's default lets picture subtitles reach 1000 nits on an HDR screen.
         ("image-subs-hdr-peak", "sdr".into()),
-    ]
+    ];
+    opts.extend(super::gpu_next_quality_options());
+    opts
 }
 
 pub fn display_probe(video: &VideoSurface) -> Option<DisplayProbe> {
