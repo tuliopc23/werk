@@ -1120,7 +1120,7 @@ msgstr ""
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
-msgstr ""
+msgstr "前往发现"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -3129,11 +3129,11 @@ msgstr ""
 #: src/features/player/live.tsx
 #: src/features/sports/parts.tsx
 msgid "Live"
-msgstr ""
+msgstr "直播"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
-msgstr ""
+msgstr "直播电视和体育"
 
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
@@ -3153,11 +3153,11 @@ msgstr ""
 #: src/app/settings/interface.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
-msgstr ""
+msgstr "直播电视"
 
 #: src/app/live-tv/page.tsx
 msgid "Live TV could not be read"
-msgstr ""
+msgstr "无法读取直播电视"
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -4123,7 +4123,7 @@ msgstr "打开链接"
 
 #: src/app/favourites/page.tsx
 msgid "Open Live TV"
-msgstr ""
+msgstr "打开直播电视"
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -6052,14 +6052,14 @@ msgstr ""
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
-msgstr ""
+msgstr "体育"
 
 #: src/app/sports/competition/page.tsx
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Sports could not be read"
-msgstr ""
+msgstr "无法读取体育"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -7284,7 +7284,7 @@ msgstr ""
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/app/settings/page.tsx
 msgid "TV diagnostics"

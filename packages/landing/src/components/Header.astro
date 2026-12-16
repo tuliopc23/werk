@@ -1,0 +1,43 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes, type PageId } from '../i18n/routes';
+import Wordmark from './Wordmark.astro';
+interface Props { lang: Lang; page: PageId }
+const { lang, page } = Astro.props;
+const t = dict[lang].nav;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const home = routes.home.path[lang];
+const base = home === '/' ? '' : home;
+const connect = routes.connect.path[lang];
+const switchTo = routes[page === 'notfound' ? 'home' : page].path[other];
+const links = [
+  { href: home, label: t.home, current: page === 'home' },
+  { href: routes.features.path[lang], label: t.features, current: page === 'features' },
+  { href: `${base}/#planos`, label: t.plans, current: false },
+  { href: `${base}/#duvidas`, label: t.faq, current: false },
+];
+---
+<header class="hdr" data-hdr>
+  <div class="hdr__in">
+    <a class="hdr__logo" href={home} aria-label="Werk"><Wordmark /></a>
+    <nav class="hdr__nav" aria-label={t.main}>
+      {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}><span>{l.label}</span></a>)}
+    </nav>
+    <div class="hdr__tools">
+      <a class="hdr__lang" href={switchTo} hreflang={dict[other].htmlLang} lang={dict[other].htmlLang}>{t.lang}</a>
+      <a class="btn" href={connect} data-magnetic aria-current={page === 'connect' ? 'page' : undefined}>{t.cta}</a>
+      <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="sheet" data-burger>
+        <span class="sr">{t.menu}</span><i></i><i></i>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="sheet" id="sheet" data-sheet hidden>
+  <nav aria-label={t.menu}>
+    {links.map((l, i) => <a href={l.href} data-sheet-link><b class="num">0{i + 1}</b>{l.label}</a>)}
+  </nav>
+  <div class="sheet__foot">
+    <a class="btn" href={connect}>{t.cta}</a>
+    <a class="hdr__lang" href={switchTo} hreflang={dict[other].htmlLang} lang={dict[other].htmlLang}>{t.lang}</a>
+  </div>
+</div>

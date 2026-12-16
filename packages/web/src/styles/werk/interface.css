@@ -200,6 +200,15 @@ html[data-werk-theme='light'] [data-ui='top-tabs-pages'] svg,
 html[data-werk-theme='light'] [data-ui='top-tabs-end'] svg {
   color: rgba(20, 20, 19, 0.6);
 }
+html[data-werk-theme='light']
+  :is(.glass-surface:not([data-surface='solid']), [data-ui='top-tabs'])
+  :is(
+    [data-ui='nav-item'],
+    [data-ui='mobile-nav-item'],
+    [data-ui='top-menu-page']
+  ):not([aria-current='page']) {
+  color: rgba(20, 20, 19, 0.72);
+}
 html[data-werk-theme='light'] .UI-VerticalMenu__item[data-current='true'] {
   background-color: rgba(20, 20, 19, 0.08);
 }
@@ -208,7 +217,7 @@ html[data-werk-theme='light'] [data-ui='top-tabs'] > div[aria-hidden] {
 }
 
 /* The floating mobile bar sits on the page with no strip behind it. */
-html html[data-werk-theme] [data-ui='mobile-nav'] {
+html[data-werk-theme] [data-ui='mobile-nav'] {
   background: none;
   box-shadow: none;
 }

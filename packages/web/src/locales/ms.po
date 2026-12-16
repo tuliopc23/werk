@@ -1103,7 +1103,7 @@ msgstr ""
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
-msgstr ""
+msgstr "Pergi ke Teroka"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -3086,7 +3086,7 @@ msgstr "Langsung"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
-msgstr ""
+msgstr "TV Langsung dan Sukan"
 
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
@@ -3110,7 +3110,7 @@ msgstr "TV Langsung"
 
 #: src/app/live-tv/page.tsx
 msgid "Live TV could not be read"
-msgstr ""
+msgstr "TV Langsung tidak dapat dibaca"
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -4058,7 +4058,7 @@ msgstr "Buka pautan"
 
 #: src/app/favourites/page.tsx
 msgid "Open Live TV"
-msgstr ""
+msgstr "Buka TV Langsung"
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -5951,14 +5951,14 @@ msgstr ""
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
-msgstr ""
+msgstr "Sukan"
 
 #: src/app/sports/competition/page.tsx
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Sports could not be read"
-msgstr ""
+msgstr "Sukan tidak dapat dibaca"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -7152,7 +7152,7 @@ msgstr "Hidupkan atau matikannya untuk kandungan yang sedang dimainkan."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/app/settings/page.tsx
 msgid "TV diagnostics"

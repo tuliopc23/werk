@@ -145,7 +145,7 @@ function SubsectionTrigger({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="w-full text-left border-l-4 border-[--brand] bg-[--subtle] px-4 py-3 rounded-r-[--radius] hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+        className="w-full text-left border border-[--brand]/40 bg-[--subtle] px-4 py-3 rounded-[--radius] hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:pointer-events-none"
       >
         <div className="flex items-center justify-between gap-3">
           <div>

@@ -1103,7 +1103,7 @@ msgstr ""
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
-msgstr ""
+msgstr "מעבר לגילוי תכנים"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -3086,7 +3086,7 @@ msgstr "שידור חי"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
-msgstr ""
+msgstr "טלוויזיה בשידור חי וספורט"
 
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
@@ -3110,7 +3110,7 @@ msgstr "טלוויזיה בשידור חי"
 
 #: src/app/live-tv/page.tsx
 msgid "Live TV could not be read"
-msgstr ""
+msgstr "לא ניתן לקרוא את הטלוויזיה בשידור חי"
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -4058,7 +4058,7 @@ msgstr "פתיחת קישור"
 
 #: src/app/favourites/page.tsx
 msgid "Open Live TV"
-msgstr ""
+msgstr "פתיחת טלוויזיה בשידור חי"
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -5951,14 +5951,14 @@ msgstr ""
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
-msgstr ""
+msgstr "ספורט"
 
 #: src/app/sports/competition/page.tsx
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Sports could not be read"
-msgstr ""
+msgstr "לא ניתן לקרוא את הספורט"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -7152,7 +7152,7 @@ msgstr "הפעלה או כיבוי עבור התוכן המתנגן."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/app/settings/page.tsx
 msgid "TV diagnostics"

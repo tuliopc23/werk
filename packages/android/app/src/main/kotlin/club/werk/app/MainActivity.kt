@@ -127,9 +127,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         if (!webViewUsable(this)) return setContentView(outdatedWebView(this))
-        // The page is dark whatever the system's theme, so the bars keep light icons.
-        val dark = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { true }
-        enableEdgeToEdge(dark, dark)
+        val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(barStyle, barStyle)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG || BuildConfig.INSPECTABLE)
 
         playback = Playback(this) { engine ->

@@ -283,7 +283,7 @@ html [data-ui='skip-segment'] button {
 }
 html [data-ui='skip-segment'] button:hover {
   background-color: #e64415;
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
 }
 html [data-ui='next-episode-action'][data-name='play'],
 html [data-ui='still-watching-action'][data-name='continue'] {
@@ -294,7 +294,7 @@ html [data-ui='still-watching-action'][data-name='continue'] {
 html [data-ui='next-episode-action'][data-name='play']:hover,
 html [data-ui='still-watching-action'][data-name='continue']:hover {
   background-color: #e64415;
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
 }
 html [data-ui='next-episode-action'][data-name='hide'],
 html [data-ui='still-watching-action'][data-name='back'] {
@@ -558,7 +558,7 @@ html [data-ui='sync-line'] > span:first-child {
 }
 html [data-ui='sync-line'][data-closest] {
   background-color: rgba(230, 68, 21, 0.14);
-  box-shadow: inset 3px 0 0 #e64415;
+  box-shadow: inset 0 0 0 1px rgba(230, 68, 21, 0.55);
 }
 
 /* Live bar. */

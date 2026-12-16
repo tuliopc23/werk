@@ -1115,7 +1115,7 @@ msgstr ""
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
-msgstr ""
+msgstr "Ir a Descubrir"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -3115,7 +3115,7 @@ msgstr "En vivo"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
-msgstr ""
+msgstr "TV en vivo y deportes"
 
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
@@ -3139,7 +3139,7 @@ msgstr "TV en vivo"
 
 #: src/app/live-tv/page.tsx
 msgid "Live TV could not be read"
-msgstr ""
+msgstr "No se puede leer la TV en vivo"
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -4099,7 +4099,7 @@ msgstr "Abrir enlace"
 
 #: src/app/favourites/page.tsx
 msgid "Open Live TV"
-msgstr ""
+msgstr "Abrir TV en vivo"
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -6010,14 +6010,14 @@ msgstr ""
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
-msgstr ""
+msgstr "Deportes"
 
 #: src/app/sports/competition/page.tsx
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Sports could not be read"
-msgstr ""
+msgstr "No se pueden leer los deportes"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -7234,7 +7234,7 @@ msgstr "Activa o desactiva para lo que se está reproduciendo."
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/app/settings/page.tsx
 msgid "TV diagnostics"

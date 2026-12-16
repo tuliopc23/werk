@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -78,13 +79,19 @@ function stageConverter(stage) {
   );
 }
 
-function sign(stage, profile) {
+function sign(stage, profile, legacy) {
   // The CLI resolves relative paths against its own folder. On Windows it is a
   // batch file, so it runs in a shell, which needs the paths quoted.
   const shell = process.platform === 'win32';
   const path = (p) => (shell ? `"${p}"` : p);
-  const args = ['package', '-t', 'wgt', '-s', profile, '-o', path(out)];
+  const outdir = legacy ? join(out, 'tizen-legacy-pkg') : out;
+  if (legacy) mkdirSync(outdir, { recursive: true });
+  const args = ['package', '-t', 'wgt', '-s', profile, '-o', path(outdir)];
   run('tizen', [...args, '--', path(stage)], { shell });
+  if (legacy) {
+    const built = join(outdir, 'Werk.wgt');
+    if (existsSync(built)) cpSync(built, join(out, 'Werk-legacy.wgt'));
+  }
 }
 
 // Installers sign it for each TV with that TV's own certificate.
@@ -127,7 +134,7 @@ if (platform === 'webos') {
   );
   stageConverter(stage);
   const profile = process.env.TIZEN_PROFILE;
-  if (profile) sign(stage, profile);
+  if (profile) sign(stage, profile, legacy);
   else writeUnsigned(stage, join(out, legacy ? 'Werk-legacy.wgt' : 'Werk.wgt'));
 } else {
   console.error('Usage: node scripts/build.mjs <webos|tizen>');

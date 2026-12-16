@@ -176,7 +176,7 @@ html [data-ui='channel-row']:hover > * {
   background-color: var(--subtle-highlight);
 }
 html [data-ui='channel-row'][data-playing] [data-ui='channel-number'] {
-  color: var(--werk-signal);
+  color: var(--brand);
 }
 html [data-ui='channel-details'],
 html [data-ui='programme-details'] {
@@ -473,7 +473,7 @@ html [data-ui='search-link'] {
 }
 html [data-ui='search-voice'][aria-pressed='true'],
 html [data-ui='search-voice'][data-listening] {
-  color: var(--werk-signal);
+  color: var(--brand);
 }
 html [data-ui='search-suggestions'],
 html [data-ui='search-history'] {
@@ -742,7 +742,7 @@ html [data-ui='sign-in-links'] {
   color: var(--muted-highlight);
 }
 html [data-ui='sign-in-links'] a:hover {
-  color: var(--werk-signal);
+  color: var(--brand);
 }
 html [data-ui='report-sent'] {
   font-family: var(--werk-font-label);

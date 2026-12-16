@@ -1,0 +1,31 @@
+---
+import '../styles/global.css';
+import { dict, type Lang } from '../i18n/index';
+import type { PageId } from '../i18n/routes';
+import Seo from '../components/Seo.astro';
+import JsonLd from '../components/JsonLd.astro';
+interface Props { lang: Lang; page: PageId; lights?: 'on' | 'off' }
+const { lang, page, lights = 'on' } = Astro.props;
+---
+<!doctype html>
+<html lang={dict[lang].htmlLang} data-lights={lights}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Seo lang={lang} page={page} />
+    <JsonLd lang={lang} page={page} />
+    <link rel="preload" href="/fonts/akzidenz-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/diatype-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
+    <div class="gridlines" aria-hidden="true">{Array.from({ length: 12 }, () => <i></i>)}</div>
+    <slot name="header" />
+    <main id="main"><slot /></main>
+    <slot name="footer" />
+    <script>import '../scripts/motion';</script>
+  </body>
+</html>

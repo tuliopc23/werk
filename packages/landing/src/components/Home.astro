@@ -1,0 +1,135 @@
+---
+import { dict, bgFor, CTA_HREF, connectHref, type Lang, type ShotId } from '../i18n/index';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Tv from './Tv.astro';
+import Bg from './Bg.astro';
+import Spec from './Spec.astro';
+import Wordmark from './Wordmark.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const n = t.chapters.length;
+const stageShots: ShotId[] = ['home', ...t.chapters.map((c) => c.shot)];
+const layouts = ['hero', ...t.chapters.map((c) => c.layout)];
+const pad = (i: number) => String(i).padStart(2, '0');
+---
+<Base lang={lang} page="home" lights="off">
+  <Header slot="header" lang={lang} page="home" />
+
+  <section class="story" data-story data-layouts={layouts.join(',')} aria-label={t.chaptersLabel}>
+    <div class="story__pin" data-pin data-layout="hero">
+      <div class="story__bgs" aria-hidden="true">
+        <div class="bg-wall" data-bgitem><Bg id="wall" eager /></div>
+        {t.chapters.map((c) => <div class="bg-item" data-bgitem><Bg id={bgFor[c.shot]} /></div>)}
+        <div class="story__shade"></div>
+      </div>
+
+      <div class="story__hero" data-hero>
+        <h1 class="display" data-hero-title>
+          {t.hero.title.map((l) => <span class="ln">{l}</span>)}
+        </h1>
+        <div class="story__sub">
+          <p class="lead">{t.hero.lead}</p>
+          <div class="story__cta">
+            <a class="btn" href={CTA_HREF} data-magnetic>{t.hero.primary}<span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn--glass" href="#como">{t.hero.secondary}</a>
+          </div>
+          <p class="facts">{t.hero.facts}</p>
+        </div>
+      </div>
+
+      <Tv stage shots={stageShots} alt={t.hero.alt} eager />
+
+      <div class="story__chapters" id="como">
+        {t.chapters.map((c, i) => (
+          <article class="chapter" data-chapter id={c.id}>
+            <div class="chapter__bg" aria-hidden="true"><Bg id={bgFor[c.shot]} /></div>
+            <div class="chapter__body">
+              <p class="chapter__no num">{pad(i + 1)} / {pad(n)}</p>
+              <h2 class="h1">{c.title}</h2>
+              <p class="chapter__claim">{c.claim}</p>
+              <Spec rows={c.specs} />
+            </div>
+            <Tv shots={[c.shot]} alt={c.title} />
+          </article>
+        ))}
+      </div>
+
+      <div class="rail">
+        {t.chapters.map((_, i) => <span class="rail__tick" data-tick aria-hidden="true"><b class="num">{pad(i + 1)}</b><i></i></span>)}
+        <a class="rail__skip" href="#planos">{t.skip}</a>
+      </div>
+    </div>
+    <div class="story__stage"><Tv shots={['home']} alt={t.hero.alt} eager /></div>
+  </section>
+
+  <section class="compare" data-compare>
+    <div class="wrap">
+      <div class="compare__head">
+        <h2 class="h1" data-split>{t.compare.title}</h2>
+        <p class="lead">{t.compare.lead}</p>
+      </div>
+      <div class="sheet-table" role="table">
+        <div class="sheet-table__head" role="row"><span role="columnheader"></span><span role="columnheader">{t.compare.raw}</span><span role="columnheader">{t.compare.werk}</span></div>
+        {t.compare.rows.map((r) => (
+          <div class="sheet-table__row" role="row" data-row>
+            <b role="rowheader">{r.label}</b>
+            <span class="sheet-table__raw" data-strike role="cell">{r.raw}</span>
+            <span class="sheet-table__werk" role="cell">{r.werk}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="plans" id="planos">
+    <div class="wrap">
+      <div class="plans__head">
+        <h2 class="h1" data-split>{t.plans.title}</h2>
+        <p class="lead">{t.plans.lead}</p>
+      </div>
+      <div class="plans__grid">
+        {t.plans.items.map((p, i) => (
+          <article class="plan" data-plan>
+            <div class="plan__art" aria-hidden="true"><Bg id={i === 0 ? 'plan-8k' : 'plan-library'} /><span class="label">{p.tag}</span></div>
+            <div class="plan__top"><h3 class="h3">{p.name}</h3></div>
+            <div class="plan__price"><b class="num">{p.price}</b><span class="label">{p.per}</span></div>
+            <p class="plan__blurb">{p.blurb}</p>
+            <Spec rows={p.specs} />
+            <div class="plan__cta">
+              <a class="btn" href={CTA_HREF}>{p.cta}<span class="arr" aria-hidden="true">→</span></a>
+              <a class="btn btn--quiet" href={connectHref(lang)}>{t.final.secondary}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="label plans__note">{t.plans.note}</p>
+    </div>
+  </section>
+
+  <section class="faq" id="duvidas">
+    <div class="wrap grid">
+      <h2 class="h1 faq__title" data-split>{t.faq.title}</h2>
+      <div class="faq__list">
+        {t.faq.items.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <div class="final__head">
+        <p class="h2">{t.final.line}</p>
+        <div class="final__row">
+          <a class="btn" href={CTA_HREF} data-magnetic>{t.final.cta}<span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn--quiet" href={connectHref(lang)}>{t.final.secondary}</a>
+        </div>
+      </div>
+      <Wordmark class="final__mark" data-final />
+    </div>
+  </section>
+
+  <Footer slot="footer" lang={lang} />
+</Base>

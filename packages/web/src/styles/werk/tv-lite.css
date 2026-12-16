@@ -23,7 +23,11 @@ html[data-perf] :focus-visible:not([data-focus='own']) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-/* Measured slow: no layer kept for a change that no longer comes. */
-html[data-perf='constrained'] * {
+html[data-tv][data-perf] :focus-visible:not([data-focus='own']) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Drop persistent will-change layers on lite and constrained TVs. */
+html[data-perf] * {
   will-change: auto !important;
 }

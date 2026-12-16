@@ -1,0 +1,1345 @@
+{
+ "start": "2026-12-15T20:33:10.685Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-15T20:35:57.936Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 41,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T20:36:08.870Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 41,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T20:39:48.140Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 36,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T20:42:53.661Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 26,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T20:45:39.138Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T20:46:27.842Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "dist/index.html",
+  "url": null,
+  "root": "dist",
+  "kind": "software",
+  "category": "TV and film app for Brazilian households",
+  "primary": "Entrar pelo WhatsApp",
+  "rounds": 3,
+  "start": "2026-12-15T20:33:10.685Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "84df919ccba9db70:542c861f",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "84df919ccba9db70",
+ "page": "dist/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "pinned",
+    "where": "main#main > section.story > div.pin-spacer > div.story__pin \"Isto é um app. Não uma lista. O Werk tra\"",
+    "msg": "held on screen for 5 screens of scroll (a pin-spacer) while the page moves on",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "pinned"
+    ],
+    "wheres": [
+     "main#main > section.story > div.pin-spacer > div.story__pin \"Isto é um app. Não uma lista. O Werk tra\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main#main > section.compare \"Lista IPTV comum, ou Werk.\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main#main > section.compare \"Lista IPTV comum, ou Werk.\""
+    ]
+   },
+   {
+    "check": "cta",
+    "where": "main#main > section.story",
+    "msg": "the hero has no button (the nav's does not count)",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "cta"
+    ],
+    "wheres": [
+     "main#main > section.story"
+    ]
+   },
+   {
+    "check": "copy-fact",
+    "where": "div.pin-spacer > div.story__pin > div.story__hero > h1.display \"Isto é um app. Não uma lista.\"",
+    "msg": "the first screen holds no number, price, date, place, platform or genre",
+    "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-fact"
+    ],
+    "wheres": [
+     "div.pin-spacer > div.story__pin > div.story__hero > h1.display \"Isto é um app. Não uma lista.\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\"",
+    "msg": "\"Lista IPTV comum, ou Werk.\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"Dúvidas\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.story / main#main > section.compare",
+    "msg": "111px between these sections, -64% against the median 310px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main#main > section.story / main#main > section.compare"
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#planos / section#duvidas",
+    "msg": "533px between these sections, +72% against the median 310px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#planos / section#duvidas"
+    ]
+   },
+   {
+    "check": "empty-area",
+    "where": "main#main > section.story \"Isto é um app. Não uma lista.\"",
+    "msg": "77% of the section is empty: 4160px above its first content, in its 5400px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "empty-area"
+    ],
+    "wheres": [
+     "main#main > section.story \"Isto é um app. Não uma lista.\""
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "main#main > section.story \"Isto é um app.Não uma lista.O Werk trans\"",
+    "msg": "the hero ends at 5400px on a 900px screen, 4500px below the fold: it ends at the fold, 1px either way (SR-1)",
+    "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "main#main > section.story \"Isto é um app.Não uma lista.O Werk trans\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "footer.footer \"TV, filmes, séries e esportes.InícioRecu\"",
+    "msg": "the section is 168px tall (0.2 screens), 732px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "footer.footer \"TV, filmes, séries e esportes.InícioRecu\""
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\"",
+    "msg": "a top border across 92% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+    "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\""
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\"",
+    "msg": "a bottom border across 92% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+    "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "footer.footer \"TV, filmes, séries e esportes.InícioRecu\"",
+    "msg": "the screen at scroll 9168px (the top of section 6) shows 168px of section 6 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "footer.footer \"TV, filmes, séries e esportes.InícioRecu\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > section.compare \"Lista IPTV comum, ou Werk.A diferença es\"",
+    "msg": "the content of section 2 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > section.compare \"Lista IPTV comum, ou Werk.A diferença es\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "section#planos \"PlanosDois jeitos de começar.Lista de ca\"",
+    "msg": "the content of section 3 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 4 more like it: \"DúvidasO Werk é um app d\", \"Pronto para assistir?Ent\", \"TV, filmes, séries e esp\") (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "section#planos \"PlanosDois jeitos de começar.Lista de ca\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "a.skip \"Pular para o conteúdo\"",
+    "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "a.skip \"Pular para o conteúdo\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div.gridlines",
+    "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 3 more like it: \"InícioRecursosPlanosDúvi\", \"TV, filmes, séries e esp\", \"Isto é um app.Não uma li\") (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div.gridlines"
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap > div.sheet-table > div.sheet-table__head > span:nth-of-type(2) \"App de lista comum\"",
+    "msg": "1 text block starts on a left line at x 294, 294px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div.wrap > div.sheet-table > div.sheet-table__head > span:nth-of-type(2) \"App de lista comum\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\"",
+    "msg": "16 text blocks start on a left line at x 58, 58px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also \"Lista IPTV comum, ou Werk.\", \"A diferença está no que você usa\", \"Informações\") (and 3 more like it: \"Lista IPTV comum, ou Wer\", \"Planos\", \"Dúvidas\") (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\"",
+    "msg": "a box over half the container wide runs 58-1382px, not on the container's lines at 0-1440px (SR-6)",
+    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > section.final > div.wrap > svg.wordmark.final__mark \"Werk\"",
+    "msg": "a <svg> over half the container wide runs 58-1382px, not on the container's lines at 0-1440px (and 1 more like it: \"© 2026 Werk. Todos os di\") (SR-6)",
+    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > section.final > div.wrap > svg.wordmark.final__mark \"Werk\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\"",
+    "msg": "a row of 2 items: its first item starts at 294px, the container's left line at 0px; its last item ends at 1382px, the container's right line at 1440px (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#planos > div.wrap > div.plans__grid \"Lista de canaisCanais 8K00R$ por mêsCana\"",
+    "msg": "a row of 2 items: its first item starts at 58px, the container's left line at 0px; its last item ends at 1382px, the container's right line at 1440px (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#planos > div.wrap > div.plans__grid \"Lista de canaisCanais 8K00R$ por mêsCana\""
+    ]
+   },
+   {
+    "check": "split-pair",
+    "where": "section#duvidas > div.wrap.grid \"DúvidasO Werk é um app de IPTV?O Werk é \"",
+    "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 619, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (SR-8)",
+    "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "split-pair"
+    ],
+    "wheres": [
+     "section#duvidas > div.wrap.grid \"DúvidasO Werk é um app de IPTV?O Werk é \""
+    ]
+   },
+   {
+    "check": "spill",
+    "where": "article#esportes > div.chapter__bg",
+    "msg": "runs 761px past the bottom edge of the panel it sits on (div.story__bgs > div.bg-wall > picture > img.bg.bg--wall)",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "spill"
+    ],
+    "wheres": [
+     "article#esportes > div.chapter__bg"
+    ]
+   },
+   {
+    "check": "tilt",
+    "where": "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\"",
+    "msg": "rotated -7.0°",
+    "fix": "set it straight",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "tilt"
+    ],
+    "wheres": [
+     "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\""
+    ]
+   },
+   {
+    "check": "photo-upscale",
+    "where": "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\"",
+    "msg": "wall.DpcSfxBf_4PUXB.avif: 1755x1105 shown at 850x1556, blown up 1.41x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\""
+    ]
+   },
+   {
+    "check": "edge-right",
+    "where": "footer.footer a.footer__logo",
+    "msg": "ends at x 133.6; the right line is 1382.4",
+    "fix": "end it on the .wrap right line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-right"
+    ],
+    "wheres": [
+     "footer.footer a.footer__logo"
+    ]
+   },
+   {
+    "check": "hero-fold",
+    "where": "section.story section.story \"Isto é um app.Não uma lista.O We\"",
+    "msg": "ends at y 5400, past the fold (900): 6.00 screens tall",
+    "fix": "the hero fills the first screen alone, its button inside it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-fold"
+    ],
+    "wheres": [
+     "section.story section.story \"Isto é um app.Não uma lista.O We\""
+    ]
+   },
+   {
+    "check": "screen-height",
+    "where": "#planos section.plans \"PlanosDois jeitos de começar.Lis\"",
+    "msg": "1972px, 2.34 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+    "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-height"
+    ],
+    "wheres": [
+     "#planos section.plans \"PlanosDois jeitos de começar.Lis\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "no-visual",
+    "where": "main#main > section.story \"Isto é um app.Não uma lista.\"",
+    "msg": "pictures, effects and mocks cover 17% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#duvidas \"Dúvidas\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.hdr > div.hdr__in > div.hdr__tools > a.btn \"Começar\"",
+    "msg": "\"Começar\" does not start with a verb (book, buy, try, start, get, see...) (and 2 more like it: \"Entrar pelo WhatsApp →\", \"Quero este plano →\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "div.story__hero > div.story__sub > div.story__cta > a.btn:nth-of-type(1) \"Entrar pelo WhatsApp →\"",
+    "msg": "2 labels for one target /0000000000: \"Entrar pelo WhatsApp →\", \"Quero este plano →\"",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "(the page)",
+    "msg": "the page has no visible h1",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\"",
+    "msg": "turned in 3D (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "contrast",
+    "where": "div.story__pin > div.story__hero > div.story__sub > p.facts \"Web, Windows, macOS, Linux, Android, LG \"",
+    "msg": "body text over a picture reads at 4.4:1 at its worst tenth (needs 4.5:1) (inside a held section or scroll scene, whose motion --quick does not check) (and 6 more like it: \"05\", \"Barra de tempo\", \"05 / 05\", \"Do seu jeito, na hora.\", ...)",
+    "fix": "put the text on a calm part of the picture, or on a solid panel",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.compare / section#planos",
+    "msg": "489px between these sections, +58% against the median 310px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.final / footer.footer",
+    "msg": "160px between these sections, -48% against the median 310px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-family",
+    "where": "header.hdr",
+    "msg": "the nav changes form as the page scrolls: its fill changes from #141413 to #e8e6e0",
+    "fix": "keep one nav on every screen: the same bar, fill, links and type",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#duvidas \"Dúvidas\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"Dúvidas\" 135); 47 words a screen across the page (512 words in 11 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.chapter__body > dl.spec > div:nth-of-type(2) > dt \"Barra de tempo\"",
+    "msg": "a small 15px line is laid over the lower half of the picture sports.C1Kixx32_Z29vKbj.avif: \"Barra de tempo\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.plans__grid > article.plan:nth-of-type(1) > div.plan__art > span.label \"Lista de canais\"",
+    "msg": "a small 15px line is laid over the lower half of the picture plan-8k.BwahT4kb_Z1nVHrw.avif: \"Lista de canais\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.plans__grid > article.plan:nth-of-type(2) > div.plan__art > span.label \"Filmes e séries\"",
+    "msg": "a small 15px line is laid over the lower half of the picture plan-library.DZyVMqtb_bfKad.avif: \"Filmes e séries\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "section#planos \"Planos\"",
+    "msg": "44% of the section is empty: 224px above its first content, 32px of empty rows between its content, 256px under its last (p.label.plans__note), 12% beside content that covers under half the container, in its 1638px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "focus-visible",
+    "where": "div.plans__grid:nth-of-type(2) > article.plan:nth-of-type(1) > div.plan__cta:nth-of-type(4) > a.btn:nth-of-type(1) \"Quero este plano\"",
+    "msg": "Tab stop 11, a \"Quero este plano\": its focus ring fades in instead of showing at once",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "a.skip \"Pular para o conteúdo\"",
+    "msg": "the first Tab stop is \"Pular para o conteúdo\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#planos / section#duvidas",
+    "msg": "533px of air between the content of these two sections: 128-480px (64-600px WARN) (every gap out of the band at 1440px, top to bottom: 489px after \"Lista IPTV comum, ou\", 533px after \"PlanosDois jeitos de\") (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "main#main > section.compare / section#planos",
+    "msg": "489px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\"",
+    "msg": "h2 headings in 2 sizes, 36px (\"Esportes\") to 44px (x1.22)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "section.final > div.wrap > div.final__head > p.h2 \"Pronto para assistir?\"",
+    "msg": "1 line of plain text set larger than the section headings (44px against h2 36px)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#duvidas / main#main > section.final",
+    "msg": "331px between these sections, +50% against the median 220px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "div.wrap > div.plans__grid > article.plan:nth-of-type(2) > p.plan__blurb \"Filmes e séries com capa, notas e legend\"",
+    "msg": "its last line holds only \"uso.\"",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-repeat",
+    "where": "div.tv > div.tv__screen > picture > img.shot \"live.PkxzO7q8_2scwzW.avif\"",
+    "msg": "the photograph live.PkxzO7q8_2scwzW.avif is shown 2 times on the page: a picture the visitor has already seen",
+    "fix": "show each photograph once: a different picture of what this section names, or none",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 146,
+   "layout": 13
+  }
+ },
+ "open": [
+  {
+   "check": "no-visual",
+   "where": "main#main > section.compare \"Lista IPTV comum, ou Werk.\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main#main > section.compare \"Lista IPTV comum, ou Werk.\""
+   ]
+  },
+  {
+   "check": "cta",
+   "where": "main#main > section.story",
+   "msg": "the hero has no button (the nav's does not count)",
+   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "cta"
+   ],
+   "wheres": [
+    "main#main > section.story"
+   ]
+  },
+  {
+   "check": "copy-fact",
+   "where": "div.pin-spacer > div.story__pin > div.story__hero > h1.display \"Isto é um app. Não uma lista.\"",
+   "msg": "the first screen holds no number, price, date, place, platform or genre",
+   "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-fact"
+   ],
+   "wheres": [
+    "div.pin-spacer > div.story__pin > div.story__hero > h1.display \"Isto é um app. Não uma lista.\""
+   ]
+  },
+  {
+   "check": "copy-headings",
+   "where": "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\"",
+   "msg": "\"Lista IPTV comum, ou Werk.\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"Dúvidas\")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "main#main > section.story / main#main > section.compare",
+   "msg": "111px between these sections, -64% against the median 310px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main#main > section.story / main#main > section.compare"
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#planos / section#duvidas",
+   "msg": "533px between these sections, +72% against the median 310px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#planos / section#duvidas"
+   ]
+  },
+  {
+   "check": "empty-area",
+   "where": "main#main > section.story \"Isto é um app. Não uma lista.\"",
+   "msg": "77% of the section is empty: 4160px above its first content, in its 5400px of rows (WARN over 35%, FAIL over 50%)",
+   "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "empty-area"
+   ],
+   "wheres": [
+    "main#main > section.story \"Isto é um app. Não uma lista.\""
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "footer.footer \"TV, filmes, séries e esportes.InícioRecu\"",
+   "msg": "the section is 168px tall (0.2 screens), 732px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "footer.footer \"TV, filmes, séries e esportes.InícioRecu\""
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\"",
+   "msg": "a top border across 92% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+   "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\""
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\"",
+   "msg": "a bottom border across 92% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+   "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "footer.footer \"TV, filmes, séries e esportes.InícioRecu\"",
+   "msg": "the screen at scroll 9168px (the top of section 6) shows 168px of section 6 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "footer.footer \"TV, filmes, séries e esportes.InícioRecu\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > section.compare \"Lista IPTV comum, ou Werk.A diferença es\"",
+   "msg": "the content of section 2 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > section.compare \"Lista IPTV comum, ou Werk.A diferença es\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "section#planos \"PlanosDois jeitos de começar.Lista de ca\"",
+   "msg": "the content of section 3 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 4 more like it: \"DúvidasO Werk é um app d\", \"Pronto para assistir?Ent\", \"TV, filmes, séries e esp\") (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "section#planos \"PlanosDois jeitos de começar.Lista de ca\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "a.skip \"Pular para o conteúdo\"",
+   "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "a.skip \"Pular para o conteúdo\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div.gridlines",
+   "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 3 more like it: \"InícioRecursosPlanosDúvi\", \"TV, filmes, séries e esp\", \"Isto é um app.Não uma li\") (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div.gridlines"
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div.wrap > div.sheet-table > div.sheet-table__head > span:nth-of-type(2) \"App de lista comum\"",
+   "msg": "1 text block starts on a left line at x 294, 294px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div.wrap > div.sheet-table > div.sheet-table__head > span:nth-of-type(2) \"App de lista comum\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\"",
+   "msg": "16 text blocks start on a left line at x 58, 58px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also \"Lista IPTV comum, ou Werk.\", \"A diferença está no que você usa\", \"Informações\") (and 3 more like it: \"Lista IPTV comum, ou Wer\", \"Planos\", \"Dúvidas\") (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "section.compare > div.wrap > div.compare__head > h2.h1 \"Lista IPTV comum, ou Werk.\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\"",
+   "msg": "a box over half the container wide runs 58-1382px, not on the container's lines at 0-1440px (SR-6)",
+   "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > section.compare > div.wrap > div.sheet-table \"App de lista comumWerkInformaçõesSó o no\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > section.final > div.wrap > svg.wordmark.final__mark \"Werk\"",
+   "msg": "a <svg> over half the container wide runs 58-1382px, not on the container's lines at 0-1440px (and 1 more like it: \"© 2026 Werk. Todos os di\") (SR-6)",
+   "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > section.final > div.wrap > svg.wordmark.final__mark \"Werk\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\"",
+   "msg": "a row of 2 items: its first item starts at 294px, the container's left line at 0px; its last item ends at 1382px, the container's right line at 1440px (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section.compare > div.wrap > div.sheet-table > div.sheet-table__head \"App de lista comumWerk\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#planos > div.wrap > div.plans__grid \"Lista de canaisCanais 8K00R$ por mêsCana\"",
+   "msg": "a row of 2 items: its first item starts at 58px, the container's left line at 0px; its last item ends at 1382px, the container's right line at 1440px (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#planos > div.wrap > div.plans__grid \"Lista de canaisCanais 8K00R$ por mêsCana\""
+   ]
+  },
+  {
+   "check": "split-pair",
+   "where": "section#duvidas > div.wrap.grid \"DúvidasO Werk é um app de IPTV?O Werk é \"",
+   "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 619, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (SR-8)",
+   "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "split-pair"
+   ],
+   "wheres": [
+    "section#duvidas > div.wrap.grid \"DúvidasO Werk é um app de IPTV?O Werk é \""
+   ]
+  },
+  {
+   "check": "spill",
+   "where": "article#esportes > div.chapter__bg",
+   "msg": "runs 761px past the bottom edge of the panel it sits on (div.story__bgs > div.bg-wall > picture > img.bg.bg--wall)",
+   "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "spill"
+   ],
+   "wheres": [
+    "article#esportes > div.chapter__bg"
+   ]
+  },
+  {
+   "check": "photo-upscale",
+   "where": "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\"",
+   "msg": "wall.DpcSfxBf_4PUXB.avif: 1755x1105 shown at 850x1556, blown up 1.41x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\""
+   ]
+  },
+  {
+   "check": "screen-height",
+   "where": "#planos section.plans \"PlanosDois jeitos de começar.Lis\"",
+   "msg": "1972px, 2.34 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+   "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-height"
+   ],
+   "wheres": [
+    "#planos section.plans \"PlanosDois jeitos de começar.Lis\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "pinned",
+   "where": "main#main > section.story > div.pin-spacer > div.story__pin \"Isto é um app. Não uma lista. O Werk tra\"",
+   "msg": "held on screen for 5 screens of scroll (a pin-spacer) while the page moves on",
+   "fix": "let the section scroll with the page",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "pinned"
+   ],
+   "wheres": [
+    "main#main > section.story > div.pin-spacer > div.story__pin \"Isto é um app. Não uma lista. O Werk tra\""
+   ],
+   "reason": "The pinned scrolltelling story with Flip layouts is the core of the brief (scrolltelling and Flip are mandatory); it is desktop and motion-enabled only and falls back to stacked chapters."
+  },
+  {
+   "check": "hero-screen",
+   "where": "main#main > section.story \"Isto é um app.Não uma lista.O Werk trans\"",
+   "msg": "the hero ends at 5400px on a 900px screen, 4500px below the fold: it ends at the fold, 1px either way (SR-1)",
+   "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "main#main > section.story \"Isto é um app.Não uma lista.O Werk trans\""
+   ],
+   "reason": "The story's first state is exactly one screen; the pin spacer adds the scroll length for the chapters that follow."
+  },
+  {
+   "check": "tilt",
+   "where": "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\"",
+   "msg": "rotated -7.0°",
+   "fix": "set it straight",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "tilt"
+   ],
+   "wheres": [
+    "div.story__bgs > div.bg-wall > picture > img.bg.bg--wall \"img: wall.DpcSfxBf_4PUXB.avif\""
+   ],
+   "reason": "The poster wall is a decorative background tilted on purpose; the 3D tilt applies on desktop only and the page text never tilts."
+  },
+  {
+   "check": "edge-right",
+   "where": "footer.footer a.footer__logo",
+   "msg": "ends at x 133.6; the right line is 1382.4",
+   "fix": "end it on the .wrap right line",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-right"
+   ],
+   "wheres": [
+    "footer.footer a.footer__logo"
+   ],
+   "reason": "The footer logo is a left-aligned item in a 12 column footer grid, it is not meant to end on the right line."
+  },
+  {
+   "check": "hero-fold",
+   "where": "section.story section.story \"Isto é um app.Não uma lista.O We\"",
+   "msg": "ends at y 5400, past the fold (900): 6.00 screens tall",
+   "fix": "the hero fills the first screen alone, its button inside it",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-fold"
+   ],
+   "wheres": [
+    "section.story section.story \"Isto é um app.Não uma lista.O We\""
+   ],
+   "reason": "The hero is the pinned story: its first screen fills the fold alone and the remaining chapters play in the same pin; the section height is the pin length, by design."
+  }
+ ],
+ "warnCount": 24,
+ "at": "2026-12-15T20:42:53.662Z",
+ "openTold": true
+}

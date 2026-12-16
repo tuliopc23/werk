@@ -182,5 +182,38 @@ don't change them.
 ## Design
 
 The Werk skin uses Akzidenz-Grotesk Pro and ABC Diatype, kept in
-`packages/web/src/styles/werk/fonts-premium/`. `WERK_UI_RULES.md` at the root
-has the type, colour and component rules.
+`packages/web/src/styles/werk/fonts-premium/`. `WERK_UI_RULES.md` and `DESIGN.md`
+at the root have the type, colour, token, and component rules.
+
+## Playback & Cutting-Edge MPV (`gpu-next` / Dolby Vision / Audio)
+
+Desktop playback (`packages/desktop`) bundles `mpv v0.42.0-dev` with `libdovi`
+(3.4.0), `libplacebo` (v7.387.0), and `MoltenVK` (1.4.1 on macOS arm64; see
+`packages/desktop/libs-macos.pin`), integrated via commit `dae3f205c`:
+
+- **Shared `gpu-next` quality profile** (`packages/desktop/app/src/platform/mod.rs`
+  `gpu_next_quality_options()`, wired into macOS `Drawn::Metal` with
+  `hwdec-codecs=all` and Windows `d3d11`):
+  - HDR & Dolby Vision: `tone-mapping=spline`, `hdr-compute-peak=yes`,
+    `allow-delayed-peak-detect=yes`, `gamut-mapping-mode=perceptual`.
+  - Balanced Movies + Animation scaling: `scale=ewa_lanczossharp`,
+    `cscale=ewa_lanczossharp`, `dscale=mitchell`, `correct-downscaling=yes`,
+    `linear-downscaling=yes`, `sigmoid-upscaling=yes`.
+  - Debanding & dithering: single-pass deband (`deband=yes`,
+    `deband-iterations=1`, `deband-threshold=32`, `deband-range=16`,
+    `deband-grain=16`), `dither-depth=auto`, `temporal-dither=yes`.
+- **Caching, seeking & audio defaults** (`packages/desktop/app/src/main.rs` &
+  `mpv.conf`):
+  - Persistent shader & ICC caches (`gpu-shader-cache-dir`, `icc-cache-dir` under
+    `paths.mpv/cache`), RAM-only demuxer (`cache=yes`, `cache-on-disk=no`,
+    `demuxer-readahead-secs=30`, `network-timeout=15`), and frame-accurate seeking
+    (`hr-seek=yes`, `hr-seek-framedrop=no`).
+  - Audio continuity: `audio-stream-silence=yes`, `gapless-audio=yes`,
+    `audio-pitch-correction=yes`, with opt-in overrides in `mpv.conf`
+    (`# ao=avfoundation` for Spatial Audio, `# audio-exclusive=yes`, `# deband=no`).
+- **Cross-platform alignment:**
+  - **Android / Android TV (`packages/android`):** Dual native engines (`mpv` +
+    Media3 `exoplayer` with `libass` ASS rendering) and Rust `werk_upscaler`
+    (`natives/rust`) driven through `window.werkApp`.
+  - **Web & Smart TVs (`packages/web`, `packages/smart-tv`):** Browser/TV media
+    playback with `dist-standalone` and 2020-compatible `dist-legacy` builds.

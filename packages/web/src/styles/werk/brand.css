@@ -30,7 +30,7 @@ html [data-ui='auth-card'] button[type='submit'] {
 }
 html [data-ui='auth-card'] button[type='submit']:hover {
   background-color: #e64415;
-  color: #f3f2ee;
+  color: var(--werk-on-signal);
 }
 html [data-ui='progress-bar-fill'],
 html [data-ui='mini-player-progress-fill'],

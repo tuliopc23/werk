@@ -1105,7 +1105,7 @@ msgstr ""
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
-msgstr ""
+msgstr "Άνοιγμα Ανακάλυψης"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -3089,7 +3089,7 @@ msgstr "Ζωντανά"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
-msgstr ""
+msgstr "Ζωντανή τηλεόραση και αθλητικά"
 
 #: src/features/sports/feeds.tsx
 msgid "Live event channel"
@@ -3113,7 +3113,7 @@ msgstr "Ζωντανή τηλεόραση"
 
 #: src/app/live-tv/page.tsx
 msgid "Live TV could not be read"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση της ζωντανής τηλεόρασης"
 
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
@@ -4062,7 +4062,7 @@ msgstr "Άνοιγμα συνδέσμου"
 
 #: src/app/favourites/page.tsx
 msgid "Open Live TV"
-msgstr ""
+msgstr "Άνοιγμα ζωντανής τηλεόρασης"
 
 #: src/lib/i18n.ts
 msgid "Open main menu"
@@ -5955,14 +5955,14 @@ msgstr ""
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 msgid "Sports"
-msgstr ""
+msgstr "Αθλητικά"
 
 #: src/app/sports/competition/page.tsx
 #: src/app/sports/match/page.tsx
 #: src/app/sports/page.tsx
 #: src/app/sports/team/page.tsx
 msgid "Sports could not be read"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των αθλητικών"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -7157,7 +7157,7 @@ msgstr "Ενεργοποιεί ή απενεργοποιεί τη ρύθμιση
 
 #: src/components/shell/nav/sections.tsx
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/app/settings/page.tsx
 msgid "TV diagnostics"

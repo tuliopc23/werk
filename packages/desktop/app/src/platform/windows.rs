@@ -616,9 +616,11 @@ pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
         ("wid", (video.hwnd as i64).to_string()),
         ("vo", "gpu-next,gpu,".into()),
         ("gpu-context", "d3d11".into()),
+        ("target-colorspace-hint", "yes".into()),
         ("hwdec", "auto-safe".into()),
+        ("hwdec-codecs", "all".into()),
         // mpv's default lets picture subtitles reach 1000 nits on an HDR screen.
-        ("image-subs-hdr-peak", "sdr".into()),
+        ("image-subs-hdr-peak", "203".into()),
     ];
     opts.extend(super::gpu_next_quality_options());
     opts
