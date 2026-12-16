@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { ExternalLinkIcon } from 'lucide-react';
 import {
   Accordion,
