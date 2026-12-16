@@ -21,5 +21,5 @@ minimumReleaseAgeExclude:
   - '@aiostreams/webgpu-player@0.5.3'
 
 patchedDependencies:
-  '@radix-ui/react-select@2.4.1': patches/@radix-ui__react-select@2.4.1.patch
-  stremthru: patches/stremthru.patch
+  '@radix-ui/react-select@2.4.4': patches/@radix-ui__react-select@2.4.4.patch
+  stremthru@0.13.0: patches/stremthru@0.13.0.patch

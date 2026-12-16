@@ -1,14 +1,13 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c968d511ef9 100644
+index 3f6a40261173a7565d5c58ecde9533274e361ed5..b941f20ec0013596782366309e72f9f003da1637 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -60,13 +60,15 @@ class StremThruStore {
+@@ -64,13 +64,15 @@ class StremThruStore {
      return await this.#client.request("/v0/store/magnets", {
        body,
        method: "POST",
--      params: clientIp ? { client_ip: clientIp } : {}
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "addMagnet"
++      methodName: "addMagnet",
+       params: clientIp ? { client_ip: clientIp } : {}
      });
    }
    async checkMagnet(params) {
@@ -20,13 +19,12 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
      });
    }
    async generateLink({
-@@ -76,14 +78,15 @@ class StremThruStore {
+@@ -80,14 +82,15 @@ class StremThruStore {
      return await this.#client.request(`/v0/store/link/generate`, {
        body: { link },
        method: "POST",
--      params: clientIp ? { client_ip: clientIp } : {}
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "generateLink"
++      methodName: "generateLink",
+       params: clientIp ? { client_ip: clientIp } : {}
      });
    }
    async getMagnet(magnetId) {
@@ -39,7 +37,7 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
    }
    async listMagnets({
      limit,
-@@ -96,11 +99,71 @@ class StremThruStore {
+@@ -100,11 +103,71 @@ class StremThruStore {
      if (offset) {
        params["offset"] = String(offset);
      }
@@ -68,8 +66,8 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
 +    return await this.#client.request("/v0/store/newz", {
 +      body,
 +      method: "POST",
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "addNewz"
++      methodName: "addNewz",
++      params: clientIp ? { client_ip: clientIp } : {}
 +    });
 +  }
 +  async checkNewz(params) {
@@ -86,8 +84,8 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
 +    return await this.#client.request("/v0/store/newz/link/generate", {
 +      body: { link },
 +      method: "POST",
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "generateNewzLink"
++      methodName: "generateNewzLink",
++      params: clientIp ? { client_ip: clientIp } : {}
 +    });
 +  }
 +  async getNewz(newzId) {
@@ -113,7 +111,97 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
      });
    }
  }
-@@ -115,7 +178,7 @@ class StremThru {
+@@ -123,23 +186,26 @@ class StremThruStoreNewz {
+     }
+     return await this.#client.request("/v0/store/newz", {
+       body,
+-      method: "POST"
++      method: "POST",
++      methodName: "addNewz"
+     });
+   }
+   async check(params) {
+     return await this.#client.request("/v0/store/newz/check", {
+       method: "GET",
+-      params: { hash: params.hash }
++      params: { hash: params.hash },
++      methodName: "checkNewz"
+     });
+   }
+   async generateLink({ link }) {
+     return await this.#client.request("/v0/store/newz/link/generate", {
+       body: { link },
+-      method: "POST"
++      method: "POST",
++      methodName: "generateNewzLink"
+     });
+   }
+   async get(newzId) {
+-    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "GET" });
++    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "GET", methodName: "getNewz" });
+   }
+   async list({
+     limit,
+@@ -152,10 +218,10 @@ class StremThruStoreNewz {
+     if (offset) {
+       params["offset"] = String(offset);
+     }
+-    return await this.#client.request("/v0/store/newz", { method: "GET", params });
++    return await this.#client.request("/v0/store/newz", { method: "GET", params, methodName: "listNewz" });
+   }
+   async remove(newzId) {
+-    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "DELETE" });
++    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "DELETE", methodName: "removeNewz" });
+   }
+ }
+ class StremThruStoreTorz {
+@@ -173,7 +239,8 @@ class StremThruStoreTorz {
+     }
+     return await this.#client.request("/v0/store/torz", {
+       body,
+-      method: "POST"
++      method: "POST",
++      methodName: "addTorz"
+     });
+   }
+   async check(params) {
+@@ -185,17 +252,19 @@ class StremThruStoreTorz {
+     }
+     return await this.#client.request("/v0/store/torz/check", {
+       method: "GET",
+-      params: queryParams
++      params: queryParams,
++      methodName: "checkTorz"
+     });
+   }
+   async generateLink({ link }) {
+     return await this.#client.request("/v0/store/torz/link/generate", {
+       body: { link },
+-      method: "POST"
++      method: "POST",
++      methodName: "generateTorzLink"
+     });
+   }
+   async get(torzId) {
+-    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "GET" });
++    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "GET", methodName: "getTorz" });
+   }
+   async list({
+     limit,
+@@ -208,10 +277,10 @@ class StremThruStoreTorz {
+     if (offset) {
+       params["offset"] = String(offset);
+     }
+-    return await this.#client.request("/v0/store/torz", { method: "GET", params });
++    return await this.#client.request("/v0/store/torz", { method: "GET", params, methodName: "listTorz" });
+   }
+   async remove(torzId) {
+-    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "DELETE" });
++    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "DELETE", methodName: "removeTorz" });
+   }
+ }
+ class StremThru {
+@@ -225,7 +294,7 @@ class StremThru {
        "User-Agent": [USER_AGENT, config.userAgent].filter(Boolean).join(" ")
      };
      if (config.timeout) {
@@ -122,7 +210,7 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
      }
      if (config.auth) {
        if (typeof config.auth === "object" && "user" in config.auth) {
-@@ -134,13 +197,14 @@ class StremThru {
+@@ -244,13 +313,14 @@ class StremThru {
      this.store = new StremThruStore(this, config.clientIp);
    }
    async health() {
@@ -138,7 +226,7 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
      ...options
    } = {}) {
      const url = new URL(endpoint, this.baseUrl);
-@@ -158,7 +222,10 @@ class StremThru {
+@@ -268,7 +338,10 @@ class StremThru {
        method
      };
      if (this.#timeout) {
@@ -151,20 +239,19 @@ index ba4052dca3d5b5e0d8687533478d6e0e315ba584..1e568218d9105c322e95d7c40ee99c96
      if (body instanceof URLSearchParams) {
        headers.set("Content-Type", "application/x-www-form-urlencoded");
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index c57456a18d2415b15af91a664fcabb3589fcd645..5700208c3c22517e0c6b7c96057ed6c66404aa37 100644
+index ea65ddcfa3ecf0db9d9718fa3886502ce5121c78..a0405cb2ca7ff7b7f1d903a24ec746d9379d2fdb 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
-@@ -1,6 +1,9 @@
- type StoreMagnetStatus = "cached" | "downloaded" | "downloading" | "failed" | "invalid" | "processing" | "queued" | "unknown" | "uploading";
-+type StoreNewzStatus = "cached" | "queued" | "downloading" | "processing" | "downloaded" | "failed" | "invalid" | "unknown";
+@@ -3,6 +3,8 @@ type StoreNewzStatus = "cached" | "downloaded" | "downloading" | "failed" | "inv
+ type StoreTorzStatus = "cached" | "downloaded" | "downloading" | "failed" | "invalid" | "processing" | "queued" | "unknown" | "uploading";
  type StoreUserSubscriptionStatus = "expired" | "premium" | "trial";
  
-+type StremThruMethodName = "addMagnet" | "checkMagnet" | "generateLink" | "getMagnet" | "getUser" | "listMagnets" | "removeMagnet" | "addNewz" | "checkNewz" | "generateNewzLink" | "getNewz" | "listNewz" | "removeNewz" | "health";
++type StremThruMethodName = "addMagnet" | "checkMagnet" | "generateLink" | "getMagnet" | "getUser" | "listMagnets" | "removeMagnet" | "addNewz" | "checkNewz" | "generateNewzLink" | "getNewz" | "listNewz" | "removeNewz" | "addTorz" | "checkTorz" | "generateTorzLink" | "getTorz" | "listTorz" | "removeTorz" | "health";
 +
  type StremThruConfig = {
      auth?: string | {
          pass: string;
-@@ -12,7 +15,9 @@ type StremThruConfig = {
+@@ -14,7 +16,9 @@ type StremThruConfig = {
  } & {
      baseUrl: string;
      clientIp?: string;
@@ -175,10 +262,10 @@ index c57456a18d2415b15af91a664fcabb3589fcd645..5700208c3c22517e0c6b7c96057ed6c6
      userAgent?: string;
  };
  type ResponseMeta = {
-@@ -128,6 +133,90 @@ declare class StremThruStore {
-         data: null;
-         meta: ResponseMeta;
-     }>;
+@@ -27,6 +31,90 @@ declare class StremThruStore {
+     newz: StremThruStoreNewz;
+     torz: StremThruStoreTorz;
+     constructor(client: StremThru, clientIp?: string);
 +    addNewz({ clientIp, link, file, }: {
 +        clientIp?: string;
 +    } & ({
@@ -263,38 +350,19 @@ index c57456a18d2415b15af91a664fcabb3589fcd645..5700208c3c22517e0c6b7c96057ed6c6
 +        data: null;
 +        meta: ResponseMeta;
 +    }>;
- }
- declare class StremThru {
-     #private;
-@@ -140,9 +229,10 @@ declare class StremThru {
-         };
-         meta: ResponseMeta;
-     }>;
--    request<T>(endpoint: string, { body, headers, method, params, ...options }?: Omit<RequestInit, "body"> & {
-+    request<T>(endpoint: string, { body, headers, method, params, methodName, ...options }?: Omit<RequestInit, "body"> & {
-         body?: FormData | Record<string, unknown> | URLSearchParams;
-         params?: Record<string, string | string[]> | URLSearchParams;
-+        methodName?: StremThruMethodName;
-     }): Promise<{
-         data: T;
-         meta: ResponseMeta;
-@@ -163,4 +253,4 @@ declare class StremThruError extends Error {
-     });
- }
- 
--export { type ErrorCode, type ErrorType, type StoreMagnetStatus, type StoreUserSubscriptionStatus, StremThru, type StremThruConfig, StremThruError };
-+export { type ErrorCode, type ErrorType, type StoreMagnetStatus, type StoreNewzStatus, type StoreUserSubscriptionStatus, StremThru, type StremThruConfig, StremThruError, type StremThruMethodName };
+     addMagnet({ clientIp, magnet, torrent, }: {
+         clientIp?: string;
+     } & ({
 diff --git a/dist/index.mjs b/dist/index.mjs
-index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdcedfdbe9ef 100644
+index 15f1270205f78cb89c9b8805587179932a9cfe72..6c048da8ab06498b2b3f0d20c2644532cb8513a5 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -58,13 +58,15 @@ class StremThruStore {
+@@ -62,13 +62,15 @@ class StremThruStore {
      return await this.#client.request("/v0/store/magnets", {
        body,
        method: "POST",
--      params: clientIp ? { client_ip: clientIp } : {}
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "addMagnet"
++      methodName: "addMagnet",
+       params: clientIp ? { client_ip: clientIp } : {}
      });
    }
    async checkMagnet(params) {
@@ -306,13 +374,12 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
      });
    }
    async generateLink({
-@@ -74,14 +76,15 @@ class StremThruStore {
+@@ -78,14 +80,15 @@ class StremThruStore {
      return await this.#client.request(`/v0/store/link/generate`, {
        body: { link },
        method: "POST",
--      params: clientIp ? { client_ip: clientIp } : {}
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "generateLink"
++      methodName: "generateLink",
+       params: clientIp ? { client_ip: clientIp } : {}
      });
    }
    async getMagnet(magnetId) {
@@ -325,7 +392,7 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
    }
    async listMagnets({
      limit,
-@@ -94,11 +97,71 @@ class StremThruStore {
+@@ -98,11 +101,71 @@ class StremThruStore {
      if (offset) {
        params["offset"] = String(offset);
      }
@@ -354,8 +421,8 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
 +    return await this.#client.request("/v0/store/newz", {
 +      body,
 +      method: "POST",
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "addNewz"
++      methodName: "addNewz",
++      params: clientIp ? { client_ip: clientIp } : {}
 +    });
 +  }
 +  async checkNewz(params) {
@@ -372,8 +439,8 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
 +    return await this.#client.request("/v0/store/newz/link/generate", {
 +      body: { link },
 +      method: "POST",
-+      params: clientIp ? { client_ip: clientIp } : {},
-+      methodName: "generateNewzLink"
++      methodName: "generateNewzLink",
++      params: clientIp ? { client_ip: clientIp } : {}
 +    });
 +  }
 +  async getNewz(newzId) {
@@ -399,7 +466,97 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
      });
    }
  }
-@@ -113,7 +176,7 @@ class StremThru {
+@@ -121,23 +184,26 @@ class StremThruStoreNewz {
+     }
+     return await this.#client.request("/v0/store/newz", {
+       body,
+-      method: "POST"
++      method: "POST",
++      methodName: "addNewz"
+     });
+   }
+   async check(params) {
+     return await this.#client.request("/v0/store/newz/check", {
+       method: "GET",
+-      params: { hash: params.hash }
++      params: { hash: params.hash },
++      methodName: "checkNewz"
+     });
+   }
+   async generateLink({ link }) {
+     return await this.#client.request("/v0/store/newz/link/generate", {
+       body: { link },
+-      method: "POST"
++      method: "POST",
++      methodName: "generateNewzLink"
+     });
+   }
+   async get(newzId) {
+-    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "GET" });
++    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "GET", methodName: "getNewz" });
+   }
+   async list({
+     limit,
+@@ -150,10 +216,10 @@ class StremThruStoreNewz {
+     if (offset) {
+       params["offset"] = String(offset);
+     }
+-    return await this.#client.request("/v0/store/newz", { method: "GET", params });
++    return await this.#client.request("/v0/store/newz", { method: "GET", params, methodName: "listNewz" });
+   }
+   async remove(newzId) {
+-    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "DELETE" });
++    return await this.#client.request(`/v0/store/newz/${newzId}`, { method: "DELETE", methodName: "removeNewz" });
+   }
+ }
+ class StremThruStoreTorz {
+@@ -171,7 +237,8 @@ class StremThruStoreTorz {
+     }
+     return await this.#client.request("/v0/store/torz", {
+       body,
+-      method: "POST"
++      method: "POST",
++      methodName: "addTorz"
+     });
+   }
+   async check(params) {
+@@ -183,17 +250,19 @@ class StremThruStoreTorz {
+     }
+     return await this.#client.request("/v0/store/torz/check", {
+       method: "GET",
+-      params: queryParams
++      params: queryParams,
++      methodName: "checkTorz"
+     });
+   }
+   async generateLink({ link }) {
+     return await this.#client.request("/v0/store/torz/link/generate", {
+       body: { link },
+-      method: "POST"
++      method: "POST",
++      methodName: "generateTorzLink"
+     });
+   }
+   async get(torzId) {
+-    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "GET" });
++    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "GET", methodName: "getTorz" });
+   }
+   async list({
+     limit,
+@@ -206,10 +275,10 @@ class StremThruStoreTorz {
+     if (offset) {
+       params["offset"] = String(offset);
+     }
+-    return await this.#client.request("/v0/store/torz", { method: "GET", params });
++    return await this.#client.request("/v0/store/torz", { method: "GET", params, methodName: "listTorz" });
+   }
+   async remove(torzId) {
+-    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "DELETE" });
++    return await this.#client.request(`/v0/store/torz/${torzId}`, { method: "DELETE", methodName: "removeTorz" });
+   }
+ }
+ class StremThru {
+@@ -223,7 +292,7 @@ class StremThru {
        "User-Agent": [USER_AGENT, config.userAgent].filter(Boolean).join(" ")
      };
      if (config.timeout) {
@@ -408,7 +565,7 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
      }
      if (config.auth) {
        if (typeof config.auth === "object" && "user" in config.auth) {
-@@ -132,13 +195,14 @@ class StremThru {
+@@ -242,13 +311,14 @@ class StremThru {
      this.store = new StremThruStore(this, config.clientIp);
    }
    async health() {
@@ -424,7 +581,7 @@ index 967875150536c2753269cace3b4cc9882a261b37..1a275cc2756679fe89031c135abbbdce
      ...options
    } = {}) {
      const url = new URL(endpoint, this.baseUrl);
-@@ -156,7 +220,10 @@ class StremThru {
+@@ -266,7 +336,10 @@ class StremThru {
        method
      };
      if (this.#timeout) {
