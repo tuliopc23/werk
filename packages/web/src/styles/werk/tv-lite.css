@@ -1,0 +1,33 @@
+/* Older TVs: the same look, without the costly parts (blur, motion, hover scaling).
+   `lite` is every TV; `constrained` is a TV measured slow (lib/perf/tier.ts),
+   which also drops the previews and the art wash in script. Spoiler covers
+   apply to both, so nothing is revealed by a tier change. */
+html[data-perf] *,
+html[data-perf] *::before,
+html[data-perf] *::after {
+  transition: none !important;
+  animation: none !important;
+  animation-delay: 0s !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-perf] [data-ui='poster-card'],
+html[data-perf] [data-ui='wide-card'],
+html[data-perf] [data-ui='open-card'],
+html[data-perf] [data-ui='episode-card'] {
+  transform: none !important;
+  scale: none !important;
+}
+html[data-perf] :focus-visible:not([data-focus='own']) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+html[data-tv][data-perf] :focus-visible:not([data-focus='own']) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Drop persistent will-change layers on lite and constrained TVs. */
+html[data-perf] * {
+  will-change: auto !important;
+}

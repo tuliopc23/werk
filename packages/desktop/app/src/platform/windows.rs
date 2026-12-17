@@ -70,7 +70,7 @@ pub const PIP: bool = true;
 pub const WEB_DATA_DIR: &str = "WebView2";
 
 /// The main window's class, which a second launch looks the first one up by.
-pub const WINDOW_CLASS: &str = "AIOStreamsDesktop";
+pub const WINDOW_CLASS: &str = "WerkDesktop";
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
@@ -85,7 +85,7 @@ fn instance_key(data_dir: &Path) -> String {
     let hash = key.bytes().fold(0xcbf29ce484222325u64, |h, b| {
         (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
     });
-    format!("AIOStreamsDesktop-{hash:016x}")
+    format!("WerkDesktop-{hash:016x}")
 }
 
 /// One copy per data folder, whose WebView2 profile two copies cannot share: a
@@ -235,7 +235,7 @@ pub fn register_links() {
             );
         }
     };
-    set(&root, None, "URL:AIOStreams");
+    set(&root, None, "URL:Werk");
     set(&root, Some("URL Protocol"), "");
     set(
         &format!(r"{root}\DefaultIcon"),
@@ -400,7 +400,7 @@ impl VideoSurface {
     pub fn new(window: &Window) -> Result<Self, String> {
         let (parent, size) = (window.hwnd(), window.inner_size());
         let (width, height) = (size.width, size.height);
-        let class = wide("AIOStreamsVideo");
+        let class = wide("WerkVideo");
         unsafe {
             let instance = GetModuleHandleW(std::ptr::null());
             let wc = WNDCLASSW {
@@ -612,15 +612,18 @@ pub fn window_icon() -> Option<Icon> {
 }
 
 pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
-    vec![
+    let mut opts = vec![
         ("wid", (video.hwnd as i64).to_string()),
         ("vo", "gpu-next,gpu,".into()),
         ("gpu-context", "d3d11".into()),
+        ("target-colorspace-hint", "yes".into()),
         ("hwdec", "auto-safe".into()),
-        ("tone-mapping", "bt.2390".into()),
+        ("hwdec-codecs", "all".into()),
         // mpv's default lets picture subtitles reach 1000 nits on an HDR screen.
-        ("image-subs-hdr-peak", "sdr".into()),
-    ]
+        ("image-subs-hdr-peak", "203".into()),
+    ];
+    opts.extend(super::gpu_next_quality_options());
+    opts
 }
 
 pub fn display_probe(video: &VideoSurface) -> Option<DisplayProbe> {
@@ -695,7 +698,7 @@ pub fn choose_folder(window: &Window, title: &str) -> Option<PathBuf> {
 
 pub fn fatal(message: &str) -> ! {
     log::error!("{message}");
-    let (text, title) = (wide(message), wide("AIOStreams"));
+    let (text, title) = (wide(message), wide("Werk"));
     unsafe {
         MessageBoxW(
             std::ptr::null_mut(),

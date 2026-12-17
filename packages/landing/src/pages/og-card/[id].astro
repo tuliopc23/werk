@@ -1,0 +1,57 @@
+---
+// Share-image source: 1200x630 cards, one per page and language.
+// They are captured once into public/og/ (see scripts/og.sh) and are not part of the site:
+// the route only exists while OG_CARDS=1 is set.
+import '../../styles/global.css';
+import { dict, bgFor, type Lang } from '../../i18n/index';
+import Wordmark from '../../components/Wordmark.astro';
+import Bg from '../../components/Bg.astro';
+
+export function getStaticPaths() {
+  if (process.env.OG_CARDS !== '1') return [];
+  return (['pt', 'en'] as Lang[]).flatMap((lang) =>
+    ['home', 'features', 'connect'].map((page) => ({ params: { id: `${page}-${lang}` }, props: { page, lang } })),
+  );
+}
+const { page, lang } = Astro.props as { page: 'home' | 'features' | 'connect'; lang: Lang };
+const t = dict[lang];
+const copy = {
+  home: { lines: t.hero.title as string[], sub: t.hero.facts, bg: 'wall' as const },
+  features: { lines: [t.features.title], sub: t.features.lead, bg: bgFor.sports },
+  connect: { lines: [t.connect.title], sub: t.connect.lead, bg: bgFor.live },
+}[page];
+---
+<!doctype html>
+<html lang={t.htmlLang} data-lights="off">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>og {page} {lang}</title>
+    <style is:global>
+      html, body { margin: 0; background: #141413; }
+      .card { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #f3f2ee; background: #141413; }
+      .card .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.72) saturate(1.05); transform: none !important; }
+      .card__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 10 9 / 0.88) 0%, rgb(10 10 9 / 0.55) 55%, rgb(10 10 9 / 0.2) 100%), linear-gradient(0deg, rgb(10 10 9 / 0.7), transparent 45%); }
+      .card__in { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; }
+      .card .wordmark { display: block; flex: none; align-self: flex-start; height: 56px; width: auto; max-width: 260px; color: #f3f2ee; }
+      .card h1 { margin: 0; font: 700 112px/0.95 var(--display); letter-spacing: -0.035em; max-width: 900px; }
+      .card h1 span { display: block; }
+      .card p { margin: 28px 0 0; font: 400 30px/1.35 var(--text); color: #d2cec5; max-width: 760px; }
+      .card__bar { width: 72px; height: 6px; background: #e64415; margin-bottom: 28px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <Bg id={copy.bg} eager />
+      <div class="card__shade"></div>
+      <div class="card__in">
+        <Wordmark />
+        <div>
+          <div class="card__bar"></div>
+          <h1>{copy.lines.map((l) => <span>{l}</span>)}</h1>
+          <p>{copy.sub}</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

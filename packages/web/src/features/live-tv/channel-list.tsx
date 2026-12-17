@@ -352,28 +352,35 @@ const ChannelRow = React.memo(function ChannelRow({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
-            <span className="truncate">{channel.Name}</span>
-            {channel.UserData?.IsFavorite && (
-              <BiSolidHeart
-                aria-label={t`Favourite`}
-                className="flex-none text-xs text-[--muted]"
-              />
-            )}
+          {/* Programme first: what is on leads, the channel follows. */}
+          <p
+            data-name={current ? 'now' : 'channel'}
+            className="truncate text-sm font-semibold"
+          >
+            {current ? current.Name : channel.Name}
           </p>
-          {current ? (
-            <>
-              <p data-name="now" className="truncate text-xs text-gray-300">
-                {current.Name}
-              </p>
-              <div className="mt-1 h-0.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full bg-white/60"
-                  style={{ width: `${airedShare(current, now) * 100}%` }}
+          {(current || channel.UserData?.IsFavorite) && (
+            <p
+              data-name="channel-name"
+              className="flex items-center gap-1.5 truncate text-xs text-[--muted]"
+            >
+              {current && <span className="truncate">{channel.Name}</span>}
+              {channel.UserData?.IsFavorite && (
+                <BiSolidHeart
+                  aria-label={t`Favourite`}
+                  className="flex-none text-xs text-[--muted]"
                 />
-              </div>
-            </>
-          ) : null}
+              )}
+            </p>
+          )}
+          {current && (
+            <div className="mt-1 h-0.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full bg-white/60"
+                style={{ width: `${airedShare(current, now) * 100}%` }}
+              />
+            </div>
+          )}
           {next && (
             <p
               data-name="next"

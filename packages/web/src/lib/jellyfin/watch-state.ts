@@ -2,32 +2,111 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from './session';
 import { useFeature } from './server-info';
 import type { BaseItemDto, BaseItemDtoQueryResult } from './types';
+import { patchUserData, type UserDataChanges } from './patch-user-data';
 import { useKey } from './queries';
+import { putBack, resumeState, takeOut, type Taken } from './resume-list';
 
-/** Watch-state edits change every list, so each one refreshes them all. */
+/** For an edit of many titles at once: everything is fetched again. */
 export function useRefreshAll() {
   const queryClient = useQueryClient();
   const key = useKey();
   return () => queryClient.invalidateQueries({ queryKey: key });
 }
 
+type UserData = Partial<NonNullable<BaseItemDto['UserData']>>;
+
 const NOT_WATCH_STATE = new Set(['playback-info', 'segments']);
 
-/** {@link useRefreshAll} for the server's pushes, which come during playback, so versions stay. */
+/** The lists an edit moves titles into or out of. */
+const MOVES = new Set([
+  'item',
+  'resume',
+  'next-up',
+  'seasons',
+  'episodes',
+  'activity',
+  'history',
+  'own-history',
+  'own-total',
+]);
+
+const movesTitles = (queryKey: readonly unknown[]) =>
+  MOVES.has(String(queryKey[3])) ||
+  // A list filtered by watch state or favourites.
+  (queryKey[3] === 'items' && !!queryKey[5]);
+
+/** Writes the changes into what's cached, so it shows before any fetch. */
+export function usePatchWatchState() {
+  const queryClient = useQueryClient();
+  const key = useKey();
+  return (changes: UserDataChanges) => {
+    if (!changes.size) return;
+    queryClient.setQueriesData(
+      {
+        queryKey: key,
+        predicate: (query) => !NOT_WATCH_STATE.has(String(query.queryKey[3])),
+      },
+      (data) => {
+        const patched = patchUserData(data, changes);
+        // Undefined leaves the query as it was, its age included.
+        return patched === data ? undefined : patched;
+      }
+    );
+  };
+}
+
+/**
+ * Fetches again the lists a change moves titles between, and leaves the rest,
+ * already patched or unaffected, to be fetched when next opened. Versions stay,
+ * as these come during playback.
+ */
 export function useRefreshWatchState() {
   const queryClient = useQueryClient();
   const key = useKey();
-  return () =>
-    queryClient.invalidateQueries({
+  return () => {
+    void queryClient.invalidateQueries({
       queryKey: key,
-      predicate: (query) => !NOT_WATCH_STATE.has(String(query.queryKey[3])),
+      refetchType: 'none',
+      predicate: (query) =>
+        !NOT_WATCH_STATE.has(String(query.queryKey[3])) &&
+        !movesTitles(query.queryKey),
     });
+    return queryClient.invalidateQueries({
+      queryKey: key,
+      predicate: (query) => movesTitles(query.queryKey),
+    });
+  };
+}
+
+/** Patches one title's state at once, then refreshes what that moves. */
+function useEdited() {
+  const queryClient = useQueryClient();
+  const key = useKey();
+  const patch = usePatchWatchState();
+  const refreshAll = useRefreshAll();
+  const refresh = useRefreshWatchState();
+  return {
+    patch: (itemId: string, change: UserData) =>
+      patch(new Map([[itemId, change]])),
+    settled: (itemId: string, failed: boolean) => {
+      // A refused change is undone by fetching everything again.
+      if (failed) return refreshAll();
+      const all = refresh();
+      const details = {
+        queryKey: [...key, 'item', itemId],
+        type: 'active',
+      } as const;
+      return queryClient.getQueryCache().find(details)
+        ? queryClient.refetchQueries(details, { cancelRefetch: false })
+        : all;
+    },
+  };
 }
 
 /** Marks as another user when the item is in that user's history. */
 export function useSetPlayed() {
   const { clientFor, user } = useSession();
-  const refresh = useRefreshAll();
+  const edited = useEdited();
   return useMutation({
     mutationFn: async (v: {
       itemId: string;
@@ -41,21 +120,77 @@ export function useSetPlayed() {
         ? client.post(path, undefined, { userId })
         : client.delete(path, { userId });
     },
-    onSettled: refresh,
+    onMutate: (v) => {
+      // Another profile's state isn't what's on screen.
+      if (v.userId && v.userId !== user.Id) return;
+      edited.patch(v.itemId, {
+        Played: v.played,
+        PlaybackPositionTicks: 0,
+        PlayedPercentage: undefined,
+      });
+    },
+    onSettled: (_data, error, v) => edited.settled(v.itemId, !!error),
   });
 }
 
+/**
+ * Takes a title off Continue watching, out of the cached list at once, and
+ * gives back what an undo needs to put it where it stood.
+ */
 export function useClearResume() {
   const { client, user } = useSession();
-  const refresh = useRefreshAll();
+  const queryClient = useQueryClient();
+  const key = useKey();
+  const edited = useEdited();
   return useMutation({
-    mutationFn: (itemId: string) =>
+    mutationFn: (item: BaseItemDto) =>
       client.post(
-        `/UserItems/${itemId}/UserData`,
+        `/UserItems/${item.Id}/UserData`,
         { PlaybackPositionTicks: 0 },
         { userId: user.Id }
       ),
-    onSettled: refresh,
+    onMutate: async (item): Promise<Taken | null> => {
+      const resumeKey = [...key, 'resume'];
+      await queryClient.cancelQueries({ queryKey: resumeKey });
+      let taken: Taken | null = null;
+      queryClient.setQueryData<BaseItemDtoQueryResult>(resumeKey, (list) => {
+        const out = takeOut(list, item.Id!);
+        taken = out.taken;
+        return out.list;
+      });
+      edited.patch(item.Id!, {
+        PlaybackPositionTicks: 0,
+        PlayedPercentage: undefined,
+      });
+      return taken;
+    },
+    onSettled: (_data, error, item) => edited.settled(item.Id!, !!error),
+  });
+}
+
+/** Puts a title back on Continue watching, at the point it was taken off. */
+export function useRestoreResume() {
+  const { client, user } = useSession();
+  const queryClient = useQueryClient();
+  const key = useKey();
+  const edited = useEdited();
+  return useMutation({
+    mutationFn: (v: { item: BaseItemDto; taken: Taken | null }) =>
+      client.post(
+        `/UserItems/${v.item.Id}/UserData`,
+        { PlaybackPositionTicks: resumeState(v.item).PlaybackPositionTicks },
+        { userId: user.Id }
+      ),
+    onMutate: async ({ item, taken }) => {
+      const resumeKey = [...key, 'resume'];
+      await queryClient.cancelQueries({ queryKey: resumeKey });
+      if (taken)
+        queryClient.setQueryData<BaseItemDtoQueryResult>(resumeKey, (list) =>
+          putBack(list, taken)
+        );
+      edited.patch(item.Id!, resumeState(item));
+    },
+    onSettled: (_data, error, v) => edited.settled(v.item.Id!, !!error),
   });
 }
 
@@ -125,7 +260,7 @@ export const offersFavourite = (type: BaseItemDto['Type'], favorite: boolean) =>
 
 export function useSetFavorite() {
   const { client, user } = useSession();
-  const refresh = useRefreshAll();
+  const edited = useEdited();
   return useMutation({
     mutationFn: (v: { itemId: string; favorite: boolean }) => {
       const path = `/UserFavoriteItems/${v.itemId}`;
@@ -133,13 +268,14 @@ export function useSetFavorite() {
         ? client.post(path, undefined, { userId: user.Id })
         : client.delete(path, { userId: user.Id });
     },
-    onSettled: refresh,
+    onMutate: (v) => edited.patch(v.itemId, { IsFavorite: v.favorite }),
+    onSettled: (_data, error, v) => edited.settled(v.itemId, !!error),
   });
 }
 
 export function useSetDropped() {
   const { client, user } = useSession();
-  const refresh = useRefreshAll();
+  const edited = useEdited();
   return useMutation({
     // A like undrops, where clearing the rating would clear a numeric one too.
     mutationFn: (v: { itemId: string; dropped: boolean }) =>
@@ -147,14 +283,15 @@ export function useSetDropped() {
         userId: user.Id,
         Likes: !v.dropped,
       }),
-    onSettled: refresh,
+    onMutate: (v) => edited.patch(v.itemId, { Likes: !v.dropped }),
+    onSettled: (_data, error, v) => edited.settled(v.itemId, !!error),
   });
 }
 
 /** From 0 to 10; `null` clears it. */
 export function useSetRating() {
   const { client, user } = useSession();
-  const refresh = useRefreshAll();
+  const edited = useEdited();
   return useMutation({
     mutationFn: (v: { itemId: string; rating: number | null }) =>
       v.rating == null
@@ -164,7 +301,8 @@ export function useSetRating() {
             { Rating: v.rating },
             { userId: user.Id }
           ),
-    onSettled: refresh,
+    onMutate: (v) => edited.patch(v.itemId, { Rating: v.rating ?? undefined }),
+    onSettled: (_data, error, v) => edited.settled(v.itemId, !!error),
   });
 }
 

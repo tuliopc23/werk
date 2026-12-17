@@ -1,8 +1,4 @@
 import './styles.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -27,6 +23,8 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       retry: false,
+      // Server events carry changes; only what to watch next asks on return.
+      refetchOnWindowFocus: false,
       persister,
       // Runs even while the server is out of reach, so saved copies still load.
       networkMode: 'offlineFirst',

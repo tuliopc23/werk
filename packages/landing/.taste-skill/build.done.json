@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "TV and film app for Brazilian households",
+ "primary": "Entrar pelo WhatsApp",
+ "rounds": 3,
+ "start": "2026-12-15T20:33:10.685Z",
+ "by": "gate.mjs --start"
+}

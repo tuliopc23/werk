@@ -39,7 +39,7 @@ export function BadgeChip({
     <span
       data-ui="version-badge"
       className={cn(
-        'inline-flex h-[1.375rem] flex-none items-center rounded-md border px-1.5 text-[0.6875rem] font-semibold leading-none',
+        'inline-flex h-[1.375rem] flex-none items-center rounded-md border px-1.5 text-xs font-semibold leading-none',
         image ? 'border-transparent' : 'border-white/60 text-white',
         className
       )}

@@ -1,0 +1,19 @@
+---
+interface Props { class?: string; bar?: boolean }
+const { class: cls, bar = true } = Astro.props;
+---
+<svg class:list={['wordmark', cls]} viewBox="0 0 668 246" role="img" aria-label="Werk" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(-218, -377)" fill="currentColor">
+    <path d="M 218 410 L 250 410 L 273 534 L 295 424 L 321 424 L 343 534 L 366 410 L 398 410 L 362 582 L 328 582 L 308 470 L 288 582 L 254 582 Z" />
+    <path d="M 422 385 L 524 385 L 524 414 L 453 414 L 453 469 L 514 469 L 514 497 L 453 497 L 453 553 L 524 553 L 524 582 L 422 582 Z" />
+    <path d="M 550 385 L 613 385 C 648 385 668 407 668 441 C 668 468 654 488 630 495 L 670 582 L 635 582 L 598 498 L 581 498 L 581 582 L 550 582 Z M 581 413 L 581 470 L 611 470 C 628 470 637 459 637 441 C 637 423 628 413 611 413 Z" fill-rule="evenodd" />
+    <path d="M 692 410 L 723 410 L 723 485 L 770 410 L 804 410 L 752 489 L 806 582 L 770 582 L 732 514 L 723 528 L 723 582 L 692 582 Z" />
+  </g>
+  {bar && <rect x="0" y="230" width="588" height="8" fill="#E64415" />}
+  {bar && <g fill="currentColor" opacity=".28">
+    <circle cx="612" cy="14" r="6" /><circle cx="634" cy="14" r="6" />
+    <circle cx="612" cy="36" r="6" /><circle cx="634" cy="36" r="6" /><circle cx="656" cy="36" r="6" />
+    <circle cx="612" cy="58" r="6" /><circle cx="634" cy="58" r="6" /><circle cx="656" cy="58" r="6" />
+  </g>}
+  {bar && <circle cx="656" cy="14" r="6" fill="#E64415" />}
+</svg>

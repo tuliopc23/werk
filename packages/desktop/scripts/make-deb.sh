@@ -8,7 +8,7 @@ set -euo pipefail
 desktop=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$1")
 arch=$(uname -m)
-id=io.github.viren070.aiostreams
+id=club.werk.desktop
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$desktop/Cargo.toml" | head -1)
 libs=$desktop/vendor/linux-$arch
 web=$desktop/../web/dist-standalone
@@ -22,15 +22,17 @@ install -Dm755 "$desktop/target/release/aiostreams-desktop" "$lib/aiostreams-des
 strip "$lib/aiostreams-desktop"
 cp -r "$libs"/. "$lib/"
 cp -r "$web" "$lib/web"
+"$desktop/scripts/prune-web.sh" "$lib/web"
 mkdir -p "$root/usr/bin"
 ln -s ../lib/aiostreams-desktop/aiostreams-desktop "$root/usr/bin/aiostreams-desktop"
 install -Dm644 "$desktop/linux/$id.desktop" -t "$root/usr/share/applications"
 install -Dm644 "$desktop/linux/$id.metainfo.xml" -t "$root/usr/share/metainfo"
-install -Dm644 "$desktop/app/icons/aiostreams.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
+install -Dm644 "$desktop/app/icons/werk.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
 doc=$root/usr/share/doc/aiostreams-desktop
 install -Dm644 "$desktop/THIRD-PARTY.md" -t "$doc"
 cat >"$doc/copyright" <<EOF
-AIOStreams desktop app, licensed under the AGPL-3.0-only: https://github.com/Viren070/AIOStreams
+Werk, a fork of AIOStreams (https://github.com/Viren070/AIOStreams), licensed under
+the AGPL-3.0-only: https://github.com/tuliopc23/werk
 The libraries in /usr/lib/aiostreams-desktop keep their own licences, in licenses/ there.
 EOF
 crates=$desktop/licences/$arch-unknown-linux-gnu
@@ -81,14 +83,14 @@ cat >"$root/DEBIAN/control" <<EOF
 Package: aiostreams-desktop
 Version: $version
 Architecture: $(dpkg --print-architecture)
-Maintainer: Viren070 <viren070@protonmail.com>
+Maintainer: Werk <noreply@github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $depends, ca-certificates
 Section: video
 Priority: optional
-Homepage: https://github.com/Viren070/AIOStreams
-Description: AIOStreams in a native window, playing through mpv
- The AIOStreams app as a desktop app: browse your servers and libraries and
+Homepage: https://github.com/tuliopc23/werk
+Description: Werk in a native window, playing through mpv
+ The Werk app as a desktop app: browse your servers and libraries and
  play them with libmpv, with hardware decoding through VA-API or NVDEC.
 EOF
 mkdir -p "$(dirname "$out")"

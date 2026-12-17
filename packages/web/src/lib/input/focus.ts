@@ -340,7 +340,8 @@ function nearest(
   const scored: Candidate[] = [];
   const els = everything
     ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (el) => !el.closest('[data-nav-out]')
+        // Ruled out before measuring, which lays out a page kept hidden.
+        (el) => !ruledOut(el) && !el.closest('[data-nav-out]')
       )
     : candidates(root, from, rect, dir);
   for (const el of els) {
@@ -632,7 +633,10 @@ function first(root: Element): HTMLElement | null {
   const start = startOf(root);
   if (start) return start;
   const area = root.querySelector('main') ?? root;
-  const all = (el: Element) => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  const all = (el: Element) =>
+    [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => !ruledOut(el)
+    );
   const el =
     all(area).find(
       (el) => onScreen(el) && canFocus(el) && !el.closest('nav')

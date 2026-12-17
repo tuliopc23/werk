@@ -617,7 +617,7 @@ struct Awake {
 /// inhibitor where the compositor has one, else through the desktop session.
 pub fn keep_awake_for(window: &gtk4::Window) {
     let app = gtk4::Application::new(
-        Some("io.github.viren070.aiostreams"),
+        Some("club.werk.desktop"),
         gio::ApplicationFlags::NON_UNIQUE,
     );
     if let Err(e) = app.register(None::<&gio::Cancellable>) {
@@ -659,7 +659,7 @@ pub fn open_external(url: &str) {
 
 pub fn fatal(message: &str) -> ! {
     log::error!("{message}");
-    eprintln!("AIOStreams: {message}");
+    eprintln!("Werk: {message}");
     std::process::exit(1)
 }
 

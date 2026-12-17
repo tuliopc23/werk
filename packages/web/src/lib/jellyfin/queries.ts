@@ -4,6 +4,7 @@ import {
   keepPreviousData,
   type QueryCache,
   queryOptions,
+  infiniteQueryOptions,
   useInfiniteQuery,
   useQueries,
   useQuery,
@@ -94,6 +95,7 @@ export function useResume() {
   return useQuery({
     queryKey: [...useKey(), 'resume'],
     meta: { cache: 'home' },
+    refetchOnWindowFocus: false,
     queryFn: () =>
       client.get<BaseItemDtoQueryResult>('/UserItems/Resume', {
         userId: user.Id,
@@ -108,6 +110,7 @@ export function useNextUp() {
   return useQuery({
     queryKey: [...useKey(), 'next-up'],
     meta: { cache: 'home' },
+    refetchOnWindowFocus: false,
     queryFn: () =>
       client.get<BaseItemDtoQueryResult>('/Shows/NextUp', {
         userId: user.Id,
@@ -173,60 +176,76 @@ export interface ItemPagesOptions {
  * The items of a library or collection, in the catalog's order. A library is
  * asked for recursively by its types, as a server may keep its movies in folders.
  */
-export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
+function useItemPagesOptions() {
   const { client, user } = useSession();
-  const pageSize = opts.pageSize ?? PAGE;
-  return useInfiniteQuery({
-    queryKey: [
-      ...useKey(),
-      'items',
-      parentId,
-      opts.filter,
-      opts.types,
-      opts.genreId,
-      opts.genre,
-      opts.recursive,
-      pageSize,
-      opts.sortBy,
-      opts.descending,
-    ],
-    meta: { cache: 'home' },
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      client.get<BaseItemDtoQueryResult>('/Items', {
-        userId: user.Id,
-        ParentId: parentId,
-        StartIndex: pageParam,
-        Limit: pageParam ? pageSize : Math.min(pageSize, FIRST_PAGE),
-        IncludeItemTypes: opts.types,
-        GenreIds: opts.genreId,
-        Genres: opts.genre,
-        Recursive: opts.recursive,
-        Filters: opts.filter ? FILTERS[opts.filter] : undefined,
-        SortBy: opts.sortBy,
-        SortOrder: opts.sortBy
-          ? opts.descending
-            ? 'Descending'
-            : 'Ascending'
-          : undefined,
-        EnableTotalRecordCount: true,
-      }),
-    getNextPageParam: (last, pages) => {
-      const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
-      return last.Items?.length && loaded < (last.TotalRecordCount ?? 0)
-        ? loaded
-        : undefined;
-    },
-    enabled: opts.enabled ?? true,
-    staleTime: 5 * 60_000,
-  });
+  const key = useKey();
+  return (parentId: string, opts: ItemPagesOptions) => {
+    const pageSize = opts.pageSize ?? PAGE;
+    return infiniteQueryOptions({
+      queryKey: [
+        ...key,
+        'items',
+        parentId,
+        opts.filter,
+        opts.types,
+        opts.genreId,
+        opts.genre,
+        opts.recursive,
+        pageSize,
+        opts.sortBy,
+        opts.descending,
+      ],
+      meta: { cache: 'home' },
+      initialPageParam: 0,
+      queryFn: ({ pageParam }) =>
+        client.get<BaseItemDtoQueryResult>('/Items', {
+          userId: user.Id,
+          ParentId: parentId,
+          StartIndex: pageParam,
+          Limit: pageParam ? pageSize : Math.min(pageSize, FIRST_PAGE),
+          IncludeItemTypes: opts.types,
+          GenreIds: opts.genreId,
+          Genres: opts.genre,
+          Recursive: opts.recursive,
+          Filters: opts.filter ? FILTERS[opts.filter] : undefined,
+          SortBy: opts.sortBy,
+          SortOrder: opts.sortBy
+            ? opts.descending
+              ? 'Descending'
+              : 'Ascending'
+            : undefined,
+          EnableTotalRecordCount: true,
+        }),
+      getNextPageParam: (last, pages) => {
+        const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
+        return last.Items?.length && loaded < (last.TotalRecordCount ?? 0)
+          ? loaded
+          : undefined;
+      },
+      enabled: opts.enabled ?? true,
+      staleTime: 5 * 60_000,
+    });
+  };
 }
 
-export function useLibraryHeads(views: BaseItemDto[], limit: number) {
+export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
+  return useInfiniteQuery(useItemPagesOptions()(parentId, opts));
+}
+
+/**
+ * The first titles of each library, from the request its row on home makes
+ * (`row`) where the two ask the same, so it is sent once.
+ */
+export function useLibraryHeads(
+  views: BaseItemDto[],
+  limit: number,
+  row: (view: BaseItemDto) => ItemPagesOptions
+) {
   const { client, user } = useSession();
   const key = useKey();
   const queryClient = useQueryClient();
   const genres = useGenresOptions();
+  const pages = useItemPagesOptions();
   const genreRequired = useFeature('genreRequired');
   const { stock } = useServerInfo();
   return useQueries({
@@ -240,11 +259,18 @@ export function useLibraryHeads(views: BaseItemDto[], limit: number) {
           genreRequired && !required
             ? undefined
             : await queryClient.fetchQuery(genres(view.Id!));
+        const genre = defaultGenre(offered?.Items, required);
+        if (!genre) {
+          const { pages: loaded } = await queryClient.fetchInfiniteQuery(
+            pages(view.Id!, row(view))
+          );
+          return { Items: loaded[0]?.Items?.slice(0, limit) };
+        }
         return client.get<BaseItemDtoQueryResult>('/Items', {
           userId: user.Id,
           ParentId: view.Id,
           IncludeItemTypes: libraryTypes(view),
-          GenreIds: defaultGenre(offered?.Items, required)?.Id,
+          GenreIds: genre.Id,
           Recursive: true,
           Limit: limit,
           ...(stock && { SortBy: NEWEST, SortOrder: 'Descending' }),
@@ -470,7 +496,7 @@ function listedItem(
  * With `page`, for the title's page: a list already loaded that shows the item
  * stands in until it arrives, and it is asked for as the page starts to draw.
  */
-function useItemOptions() {
+export function useItemOptions() {
   const { client, user } = useSession();
   const key = useKey();
   return (itemId: string) =>

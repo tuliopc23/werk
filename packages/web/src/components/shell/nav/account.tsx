@@ -92,12 +92,14 @@ export function AccountMenu({
   trigger,
   places = [],
   items,
+  onBar: shown = onBar,
   ...position
 }: {
   trigger: React.ReactNode;
   /** Pages listed above the account's actions. */
   places?: SidebarItem[];
   items: SidebarItem[];
+  onBar?: (item: SidebarItem) => boolean;
 } & Pick<DropdownMenuProps, 'side' | 'align' | 'sideOffset'>) {
   const { client, user } = useSession();
   const info = useServerInfo();
@@ -126,7 +128,7 @@ export function AccountMenu({
                   key={item.name}
                   data-ui={group === places ? 'account-menu-page' : undefined}
                   data-name={item.id}
-                  data-shown={(group === places && onBar(item)) || undefined}
+                  data-shown={(group === places && shown(item)) || undefined}
                   onClick={item.onClick}
                 >
                   {Icon && <Icon className="text-lg" />}
@@ -154,6 +156,7 @@ export function SidebarAccount({ you }: { you: SidebarItem }) {
           id: 'account',
           name: user.Name ?? t`You`,
           iconType: SidebarAvatar,
+          isCurrent: you.isCurrent,
           onClick: you.onClick,
         },
       ]}

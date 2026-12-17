@@ -487,7 +487,7 @@ pub enum Outbound {
         state: &'static str,
         message: Option<String>,
     },
-    /// An `aiostreams://` link the app was opened with.
+    /// A `werk://` link the app was opened with.
     Link {
         url: String,
     },

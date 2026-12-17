@@ -24,7 +24,7 @@ import {
   usePlaybackInfoOptions,
   useSegments,
 } from '@/lib/jellyfin/playback-info';
-import { useRefreshAll } from '@/lib/jellyfin/watch-state';
+import { useRefreshWatchState } from '@/lib/jellyfin/watch-state';
 import {
   findVersion,
   lastVersionOf,
@@ -64,6 +64,8 @@ import {
   transcodeServer,
   transcodingEngine,
 } from '@/lib/playback/transcoding';
+import { noteFailure } from '@/lib/playback/last-failure';
+import { PlaybackCheckButton } from '@/features/playback-check/dialog';
 import { mayConvert } from '@/lib/playback/quality';
 import { serverChapters, trickplayFeed } from '@/lib/playback/trickplay';
 import { useNowPlaying } from '@/lib/playback/now-playing';
@@ -77,12 +79,7 @@ import type {
   PlayerOptions,
   PlayerController,
 } from '@/lib/playback/controller';
-import {
-  settings,
-  useSetting,
-  type SubtitleStyle,
-  type VideoFit,
-} from '@/lib/settings';
+import { settings, useSetting, type SubtitleStyle } from '@/lib/settings';
 import {
   SUBTITLE_LIFT_EASE,
   SUBTITLE_LIFT_MS,
@@ -116,8 +113,11 @@ import {
   useDocumentPip,
 } from '@/lib/playback/document-pip';
 import { PictureInPicture } from '@/features/player/picture-in-picture';
+import { OBJECT_FIT, usePlayerPage } from '@/features/player/page-chrome';
 import { noteChannelPlayed } from '@/features/live-tv/live-tv';
-import { useZap, type Zap } from '@/features/player/live';
+import { notePlayingChannel, useZap, type Zap } from '@/features/player/live';
+import { useFeedFailover } from '@/features/live-tv/use-failover';
+import { mainFeed } from '@/features/live-tv/failover';
 import { useAction } from '@/lib/input';
 import { MiniPlayer, type MiniVideoPlace } from '@/features/player/mini-player';
 import { noteLastPlayed } from '@/lib/last-played';
@@ -151,6 +151,10 @@ import { indexForTrack } from '@/lib/remote/tracks';
 import { useLatest } from '@/hooks/use-latest';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { usePlaylistEdits, usePlaylistName } from '@/lib/playlists';
+import { useSpoilers } from '@/lib/spoilers';
+import { stopsAtEnd } from '@/lib/playback/sleep-timer';
+import { setPaceSuspended } from '@/lib/perf/tier';
+import { useSleepTimer } from '@/features/player/sleep';
 
 interface PlayerProps {
   mini: boolean;
@@ -178,27 +182,6 @@ interface PlayerProps {
  * The page keeps no scrollbar, or the space reserved for one, over the video,
  * and no backdrop (see PageBackground).
  */
-export function usePlayerPage(enabled = true) {
-  React.useLayoutEffect(() => {
-    if (!enabled) return;
-    const html = document.documentElement;
-    const previous = [html.style.overflowY, html.style.scrollbarGutter];
-    html.style.overflowY = 'hidden';
-    html.style.scrollbarGutter = 'auto';
-    html.classList.add('playing');
-    return () => {
-      [html.style.overflowY, html.style.scrollbarGutter] = previous;
-      html.classList.remove('playing');
-    };
-  }, [enabled]);
-}
-
-export const OBJECT_FIT: Record<VideoFit, string> = {
-  fit: 'object-contain',
-  crop: 'object-cover',
-  stretch: 'object-fill',
-};
-
 export function pageEngines(
   video: React.RefObject<HTMLVideoElement | null>
 ): EngineFactory[] {
@@ -263,14 +246,19 @@ export function PlayerPage({
   const sources = local ? [local.source!] : playableSources(info.data);
   const source = named ? sources.find((s) => s.Id === named) : sources[0];
   const channel = item.data?.Type === 'TvChannel';
-  const gone =
-    !playing &&
-    !!item.data &&
-    (info.data ? !source : !sourceId && !!listed.error);
+  const gone = !playing && !!item.data && !!info.data && !source;
+  // The server didn't answer, which says nothing about the version.
+  const unanswered = !playing
+    ? !info.data && info.isError
+      ? info
+      : !sourceId && !listed.data && listed.isError
+        ? listed
+        : undefined
+    : undefined;
   // A named version that is gone: its release from another addon, else the
   // first where the setting skips the list.
   let standIn: SourceInfo | undefined;
-  if (gone && info.data && !instead && !channel) {
+  if (gone && !instead && !channel) {
     const last = lastVersions.get(itemId);
     standIn =
       findVersion(sources, last?.id === named ? last : undefined) ??
@@ -286,6 +274,11 @@ export function PlayerPage({
   const engine = useEngineStart(client, itemId, source, fromEngine);
   const engineStream = playing?.engine?.stream;
   React.useEffect(() => () => engineStream?.close(), [engineStream]);
+  // The TV's player works while this page is open: its load is not the UI's pace.
+  React.useEffect(() => {
+    setPaceSuspended(true);
+    return () => setPaceSuspended(false);
+  }, []);
   const opened = engine.opened;
   const won = opened && opened.source.Id !== source?.Id ? opened : null;
   const fromLink =
@@ -360,7 +353,9 @@ export function PlayerPage({
       ? t`This video didn't load.`
       : engine.failed
         ? t`This version didn't start.`
-        : t`This version is no longer available.`;
+        : unanswered
+          ? t`The server didn't answer.`
+          : t`This version is no longer available.`;
   if (mini && !playing)
     return <MiniPlayer item={item.data} error={loading ? undefined : failed} />;
   return (
@@ -391,7 +386,18 @@ export function PlayerPage({
           />
         </VersionPickerProvider>
       ) : loading ? null : (
-        <Failure itemId={itemId} message={failed} zap={zap} />
+        <Failure
+          itemId={itemId}
+          item={item.data}
+          message={failed}
+          zap={zap}
+          retry={
+            unanswered && {
+              label: t`Try again`,
+              run: () => void unanswered.refetch(),
+            }
+          }
+        />
       )}
     </>
   );
@@ -441,7 +447,8 @@ function useEnded(item: BaseItemDto, mini: boolean, close?: () => void) {
   const onEnded = React.useCallback(() => ended.current(), []);
   const connect = (next: ReturnType<typeof useUpNextPrompt>) => {
     ended.current = () => {
-      if (!next.autoplay || !next.next) return stop();
+      // The sleep timer, set to stop at the end, is used up here.
+      if (stopsAtEnd() || !next.autoplay || !next.next) return stop();
       void next.playOn().then((ok) => {
         if (!ok) stop();
       });
@@ -535,9 +542,9 @@ function useReporting(
     };
   });
   const reporter = React.useRef<PlaybackReporter | null>(null);
-  const refreshAll = useRefreshAll();
-  const refresh = React.useRef(refreshAll);
-  refresh.current = refreshAll;
+  const refreshWatched = useRefreshWatchState();
+  const refresh = React.useRef(refreshWatched);
+  refresh.current = refreshWatched;
   const { started, paused, stream } = player.state;
   const session = stream ? stream.playSessionId : playSessionId;
   const liveStreamId = stream?.liveStreamId;
@@ -549,38 +556,55 @@ function useReporting(
     if (started && lasting) lastVersions.set(item.Id!, lastVersionOf(source));
   }, [started, lasting, item.Id, source]);
   React.useEffect(() => {
-    if (started && item.Type === 'TvChannel')
-      noteChannelPlayed(user.Id!, item.Id!);
+    if (!started || item.Type !== 'TvChannel') return;
+    // First, so a channel outside a match's backups ends the match.
+    notePlayingChannel(item.Id!);
+    noteChannelPlayed(user.Id!, mainFeed(item.Id!));
   }, [started, user.Id, item.Type, item.Id]);
 
   const live = !!source.IsInfiniteStream;
   React.useEffect(() => {
     if (!started) return;
-    const current = new PlaybackReporter(
-      client,
-      {
-        itemId: item.Id!,
-        mediaSourceId: source.Id!,
-        playSessionId: session,
-        userId: user.Id,
-        live,
-        transcode: transcoded ? { liveStreamId } : undefined,
-      },
-      () => ({
-        ms: player.playhead.positionMs,
-        paused: state.current.paused,
-        durationMs: state.current.durationMs,
-        ...tracks.current(),
-      })
-    );
-    current.start();
-    reporter.current = current;
-    const onHide = () => void current.stop();
+    const create = () =>
+      new PlaybackReporter(
+        client,
+        {
+          itemId: item.Id!,
+          mediaSourceId: source.Id!,
+          playSessionId: session,
+          userId: user.Id,
+          live,
+          transcode: transcoded ? { liveStreamId } : undefined,
+        },
+        () => ({
+          ms: player.playhead.positionMs,
+          paused: state.current.paused,
+          durationMs: state.current.durationMs,
+          ...tracks.current(),
+        })
+      );
+    reporter.current = create();
+    reporter.current.start();
+    const onHide = () => void reporter.current?.stop();
+    // A phone may kill a hidden page without another word, so say where it is.
+    const onVisibility = () => {
+      if (document.hidden) reporter.current?.progress('TimeUpdate', true);
+    };
+    // Back from the browser's page cache, after the stop was already sent.
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      reporter.current = create();
+      reporter.current.start();
+    };
     window.addEventListener('pagehide', onHide);
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisibility);
       // The position it leaves is what the pages behind offer to resume; live keeps none.
-      void current.stop().then(() => {
+      void reporter.current?.stop().then(() => {
         if (!live) refresh.current();
       });
       reporter.current = null;
@@ -620,11 +644,14 @@ function Failure({
   onVersions,
   retry,
   zap,
+  started = false,
 }: {
   itemId: string;
   message: string;
   item?: BaseItemDto;
   source?: SourceInfo;
+  /** Something had played before it failed. */
+  started?: boolean;
   onVersions?: () => void;
   retry?: { label: string; run(): void };
   zap?: Zap;
@@ -636,6 +663,21 @@ function Failure({
   useAction('back', leave);
   useAction('live.channelUp', () => step?.(1) ?? false, !!step);
   useAction('live.channelDown', () => step?.(-1) ?? false, !!step);
+  const last = zap?.previous;
+  useAction('live.lastChannel', () => last?.() ?? false, !!last);
+  // Kept for "Why won't it play", once for each failure shown.
+  const noted = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const key = `${itemId}\n${message}`;
+    if (noted.current === key) return;
+    noted.current = key;
+    noteFailure({
+      message,
+      item,
+      source,
+      stage: started ? 'playback' : 'start',
+    });
+  }, [itemId, message, item, source, started]);
   const link =
     item && source && !currentHost().tv
       ? directUrl(client, item.Id!, source)
@@ -719,6 +761,7 @@ function Failure({
               <Trans>Copy link</Trans>
             </Button>
           )}
+          <PlaybackCheckButton />
         </div>
       </div>
     </div>
@@ -886,7 +929,14 @@ function Player({
     const server = transcodeServer(client, user.Id!, item.Id!, maxBitrate);
     if (transcodes(source))
       return [transcodingEngine(hostPlayer ?? page(), server)];
-    if (hostPlayer) return [hostPlayer];
+    // A TV's own player that refuses a file hands it to the server's conversion.
+    if (hostPlayer)
+      return [
+        hostPlayer,
+        ...(source.SupportsTranscoding
+          ? [transcodingEngine(hostPlayer, server)]
+          : []),
+      ];
     return [
       ...pageEngines(video),
       ...(source.SupportsTranscoding
@@ -1082,6 +1132,7 @@ function Player({
   useKeepAwake(player, !hostPlayer);
   const launchedName = launched?.name ?? '';
   const failure = player.state.error ?? '';
+  useFeedFailover(item.Id!, failure, player.state.started, !!zap);
   const pip = useAppPip();
   const covered = !pip && (!player.state.started || !!launched);
   React.useLayoutEffect(() => onCovered(covered), [covered, onCovered]);
@@ -1113,6 +1164,7 @@ function Player({
               item={item}
               source={source}
               message={t`Playback failed: ${failure}`}
+              started={player.state.started}
               onVersions={switchVersion}
               retry={player.retry}
               zap={zap}
@@ -1200,6 +1252,8 @@ export function PlayerSurface({
     ? subtitleStyle.hdrBrightness
     : 100;
   const pip = useAppPip();
+  const hideLength = useSpoilers().hidesLength(item);
+  useSleepTimer(player);
   useFullWindowFor(needsPage);
   const [place, setPlace] = React.useState<MiniVideoPlace | null>(null);
   React.useEffect(() => {
@@ -1258,6 +1312,7 @@ export function PlayerSurface({
             live={live}
             onClose={onClose}
             onLeave={leaveAppPip}
+            hideLength={hideLength}
             onDrag={() => appBridge()?.send({ type: 'window-drag' })}
           />
         )}
@@ -1292,7 +1347,7 @@ export function PlayerSurface({
                   ref={video}
                   data-ui="video"
                   className={cn(
-                    'h-full w-full bg-black transition-opacity duration-700 ease-out',
+                    'h-full w-full bg-black transition-opacity duration-200 ease-out',
                     mini || inWindow ? 'object-contain' : OBJECT_FIT[fit],
                     !player.state.started && 'opacity-0'
                   )}
@@ -1320,6 +1375,7 @@ export function PlayerSurface({
             live={live}
             onClose={onClose}
             onLeave={closeDocumentPip}
+            hideLength={hideLength}
           />,
           inWindow.document.body
         )}

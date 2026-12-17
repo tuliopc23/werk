@@ -43,6 +43,9 @@ import {
 /** A cue would show `{\an8}`-style tags as text. */
 const cueText = (text: string) => text.replace(/\{\\[^}]*\}/g, '');
 
+/** How often HLS may be recovered before the version counts as failed. */
+const HLS_RECOVER_EVERY_MS = 60_000;
+
 /** HLS through a script, for a browser with no player for it, until the next file. */
 async function openHls(
   el: HTMLVideoElement,
@@ -58,15 +61,28 @@ async function openHls(
   }
   const hls = new Hls({
     startPosition: file.source.IsInfiniteStream ? -1 : file.startMs / 1000,
+    // Unlimited by default, which fills a TV's memory over a long watch.
+    backBufferLength: 60,
   });
+  const recoveredAt = new Map<string, number>();
   hls.on(Hls.Events.ERROR, (_, data) => {
-    if (data.fatal)
-      failed(
-        t({
-          comment: 'Follows "Playback failed:"',
-          message: 'the stream stopped loading',
-        })
-      );
+    if (!data.fatal) return;
+    const now = Date.now();
+    const recently =
+      now - (recoveredAt.get(data.type) ?? 0) < HLS_RECOVER_EVERY_MS;
+    // A link that never loaded has nothing to pick up again.
+    if (!recently && el.readyState) {
+      recoveredAt.set(data.type, now);
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) return hls.startLoad();
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR)
+        return hls.recoverMediaError();
+    }
+    failed(
+      t({
+        comment: 'Follows "Playback failed:"',
+        message: 'the stream stopped loading',
+      })
+    );
   });
   hls.loadSource(file.url);
   hls.attachMedia(el);
@@ -154,6 +170,8 @@ export function videoEngine(
 ): EngineFactory {
   return (emit) => {
     let file: EngineFile | null = null;
+    // React empties the ref before a page that leaves closes its player.
+    let element: HTMLVideoElement | null = null;
     let subtitles: ServerSubtitle[] = [];
     let elements: HTMLTrackElement[] = [];
     let files: FileTrack[] = [];
@@ -337,6 +355,7 @@ export function videoEngine(
         detach();
         dropHls();
         removeElements();
+        element = el;
         file = next;
         subtitles = next.subtitles;
         delayMs = next.subtitleDelayMs;
@@ -349,7 +368,8 @@ export function videoEngine(
           const opened = embeddedSubtitles(
             next.url,
             next.headers,
-            currentHost().fetchFile
+            currentHost().fetchFile,
+            next.prefs.SubtitleMode === 'None'
           );
           embedded = opened;
           void opened.subtitles.then((found) => {
@@ -383,7 +403,12 @@ export function videoEngine(
           durationchange: () => set({ durationMs: el.duration * 1000 || 0 }),
           playing: () => {
             embedded?.setPlaying(true);
-            set({ started: true, paused: false, waiting: false });
+            set({
+              started: true,
+              paused: false,
+              waiting: false,
+              blocked: false,
+            });
           },
           pause: () => set({ paused: true }),
           play: () => set({ paused: false }),
@@ -439,6 +464,14 @@ export function videoEngine(
         onFullscreen();
         el.autoplay = !next.paused;
         if (next.paused) set({ paused: true });
+        // Autoplay fails silently, where asking says the browser wants a tap.
+        const play = () => {
+          if (next.paused) return;
+          el.play().catch((error: unknown) => {
+            if (file === next && (error as Error)?.name === 'NotAllowedError')
+              set({ blocked: true, waiting: false });
+          });
+        };
         if (linkType(next.url) === HLS && !el.canPlayType(HLS))
           void openHls(
             el,
@@ -448,10 +481,14 @@ export function videoEngine(
             (error) =>
               emit({ type: 'failed', error, unsupported: !el.readyState })
           ).then((opened) => {
-            if (file === next) hls = opened;
-            else opened?.destroy();
+            if (file !== next) return opened?.destroy();
+            hls = opened;
+            play();
           });
-        else el.src = next.url;
+        else {
+          el.src = next.url;
+          play();
+        }
       },
       // Browsers keep a closed player in their media controls until its video drops the stream.
       close() {
@@ -460,7 +497,8 @@ export function videoEngine(
         dropHls();
         removeElements();
         file = null;
-        const el = video.current;
+        const el = element;
+        element = null;
         if (!el) return;
         el.pause();
         el.removeAttribute('src');

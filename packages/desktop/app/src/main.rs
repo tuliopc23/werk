@@ -91,7 +91,7 @@ fn args() -> Args {
 
 fn app_dir(base: Option<PathBuf>) -> PathBuf {
     base.unwrap_or_else(std::env::temp_dir)
-        .join("AIOStreams Desktop")
+        .join("Werk")
 }
 
 /// A portable copy's own folder. Velopack runs the app from `<root>/current`,
@@ -160,6 +160,8 @@ fn content_type(path: &Path) -> &'static str {
         "ico" => "image/x-icon",
         "woff2" => "font/woff2",
         "woff" => "font/woff",
+        "mp3" => "audio/mpeg",
+        "wasm" => "application/wasm",
         _ => "application/octet-stream",
     }
 }
@@ -293,7 +295,7 @@ fn main() {
         None => (app_dir(dirs::config_dir()), app_dir(dirs::data_local_dir())),
     };
     let download_folder = match (&portable, dirs::video_dir()) {
-        (None, Some(videos)) => videos.join("AIOStreams"),
+        (None, Some(videos)) => videos.join("Werk"),
         _ => data_dir.join("downloads"),
     };
     let logs = data_dir.join("logs");
@@ -349,7 +351,7 @@ fn main() {
 }
 
 pub fn receive_script(message: &Outbound) -> String {
-    format!("window.__aiostreamsAppReceive?.({})", message.to_json())
+    format!("window.__werkAppReceive?.({})", message.to_json())
 }
 
 fn mpv_config_dir(config_dir: &Path) -> PathBuf {
@@ -376,10 +378,26 @@ pub fn start_player(
     emit: impl Fn(Outbound) + Send + Sync + 'static,
 ) -> Player {
     let mpv_dir = &paths.mpv;
+    let cache_dir = mpv_dir.join("cache");
+    let _ = std::fs::create_dir_all(&cache_dir);
+    let cache_dir = cache_dir.to_string_lossy().into_owned();
     let mut defaults: Vec<(&str, String)> = vec![
         ("config-dir", mpv_dir.to_string_lossy().into_owned()),
         ("config", "yes".into()),
-        ("audio-client-name", "AIOStreams".into()),
+        ("gpu-shader-cache-dir", cache_dir.clone()),
+        ("icc-cache-dir", cache_dir),
+        ("audio-client-name", "Werk".into()),
+        // Smooth seeking and 4K remux buffering in RAM without SSD wear.
+        ("cache", "yes".into()),
+        ("cache-on-disk", "no".into()),
+        ("demuxer-readahead-secs", "30".into()),
+        ("network-timeout", "15".into()),
+        ("hr-seek", "yes".into()),
+        ("hr-seek-framedrop", "no".into()),
+        // Prevent clicks/pops and HDMI/AirPlay dropouts on seek/pause.
+        ("audio-stream-silence", "yes".into()),
+        ("gapless-audio", "yes".into()),
+        ("audio-pitch-correction", "yes".into()),
         // `%23%` quotes the next 23 characters, whose commas would split the option.
         (
             "stream-lavf-o",
@@ -790,7 +808,7 @@ pub fn handle(
         Inbound::Diagnostics { web, server } => {
             let (mpv, ffmpeg) = player.as_ref().map(Player::versions).unwrap_or_default();
             let text = format!(
-                "AIOStreams Desktop {}\nweb=\"{}\" server=\"{}\"\nmpv=\"{}\" ffmpeg={}\nlog={}\n\n{}",
+                "Werk Desktop {}\nweb=\"{}\" server=\"{}\"\nmpv=\"{}\" ffmpeg={}\nlog={}\n\n{}",
                 about(),
                 web.unwrap_or_default(),
                 server.unwrap_or_default(),

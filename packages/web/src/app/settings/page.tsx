@@ -4,13 +4,14 @@ import { Trans } from '@lingui/react/macro';
 import { useReducedMotion } from 'motion/react';
 import type { IconType } from 'react-icons';
 import {
+  LuActivity,
   LuAppWindow,
   LuCaptions,
   LuChevronRight,
   LuCirclePlay,
   LuDatabase,
   LuDownload,
-  LuHeart,
+  LuHouse,
   LuInfo,
   LuKeyboard,
   LuLayoutGrid,
@@ -19,6 +20,7 @@ import {
   LuSmartphone,
   LuPalette,
   LuPanelsTopLeft,
+  LuRadioTower,
   LuSearch,
   LuTv,
   LuUser,
@@ -27,13 +29,10 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aiostreams/ui/tabs';
 import { Card } from '@aiostreams/ui/card';
-import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Select } from '@aiostreams/ui/select';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
-import { DonationModal } from '@aiostreams/ui/shared/donation-modal';
-import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { currentHost } from '@/lib/hosts';
 import { shellHost } from '@/lib/hosts/shell';
@@ -60,15 +59,17 @@ import { PlayerSection } from './player';
 import { AudioSection } from './audio';
 import { SubtitlesSection } from './subtitles';
 import { InterfaceSection } from './interface';
-import { BrowsingSection } from './browsing';
+import { BrowsingSection, HomeSection, LiveSportsSection } from './browsing';
 import { ThemeSection } from './theme';
 import { CacheSection } from './cache';
 import { DownloadsSection } from './downloads';
 import { AccountSection } from './account';
 import { AppSection, DesktopSection, AndroidSection } from './apps';
 import { AboutSection } from './about';
+import { DiagnosticsSection } from './diagnostics';
+import { EmptyState } from '@/components/empty-state';
 
-type Group = 'watching' | 'look' | 'app';
+type Group = 'watching' | 'browsing' | 'look' | 'app';
 
 interface Section {
   id: string;
@@ -82,7 +83,12 @@ interface Section {
 }
 
 const groupLabel = (group: Group) =>
-  ({ watching: t`Watching`, look: t`Look and feel`, app: t`App` })[group];
+  ({
+    watching: t`Watching`,
+    browsing: t`Browsing`,
+    look: t`Look and feel`,
+    app: t`App`,
+  })[group];
 
 function sections(): Section[] {
   const host = currentHost();
@@ -127,6 +133,33 @@ function sections(): Section[] {
       Content: SubtitlesSection,
     },
     {
+      id: 'home',
+      label: t`Home`,
+      description: t`What home shows, and in what order`,
+      icon: LuHouse,
+      group: 'browsing' as const,
+      holds: ['profile'],
+      Content: HomeSection,
+    },
+    {
+      id: 'live',
+      label: t`Live and sports`,
+      description: t`Channels, leagues and spoilers`,
+      icon: LuRadioTower,
+      group: 'browsing' as const,
+      holds: ['profile'],
+      Content: LiveSportsSection,
+    },
+    {
+      id: 'browsing',
+      label: t`Posters and titles`,
+      description: t`Posters, trailers and episodes`,
+      icon: LuLayoutGrid,
+      group: 'browsing' as const,
+      holds: ['profile', 'device'],
+      Content: BrowsingSection,
+    },
+    {
       id: 'interface',
       label: t`Interface`,
       description: t`Language and navigation`,
@@ -134,15 +167,6 @@ function sections(): Section[] {
       group: 'look' as const,
       holds: ['profile', 'device'],
       Content: InterfaceSection,
-    },
-    {
-      id: 'browsing',
-      label: t`Browsing`,
-      description: t`Home, posters, trailers and episodes`,
-      icon: LuLayoutGrid,
-      group: 'look' as const,
-      holds: ['profile', 'device'],
-      Content: BrowsingSection,
     },
     {
       id: 'theme',
@@ -230,6 +254,18 @@ function sections(): Section[] {
             group: 'app' as const,
             holds: ['device'] as Holds[],
             Content: AppSection,
+          },
+        ]
+      : []),
+    ...(host.tv
+      ? [
+          {
+            id: 'diagnostics',
+            label: t`TV diagnostics`,
+            description: t`Speed, artwork and recent errors on this TV`,
+            icon: LuActivity,
+            group: 'app' as const,
+            Content: DiagnosticsSection,
           },
         ]
       : []),
@@ -406,28 +442,11 @@ function SearchResults({
         ))}
       </div>
       {none && (
-        <p data-ui="settings-no-results" className="text-[--muted]">
-          <Trans>No setting matches.</Trans>
-        </p>
+        <EmptyState title={<Trans>No setting matches</Trans>}>
+          <Trans>Try another word, like subtitles, theme or remote.</Trans>
+        </EmptyState>
       )}
     </>
-  );
-}
-
-function DonateButton({ onClick }: { onClick(): void }) {
-  return (
-    <div className="flex basis-full justify-center pt-1">
-      <Button
-        data-ui="settings-donate"
-        size="sm"
-        intent="gray-outline"
-        className="rounded-full"
-        leftIcon={<LuHeart />}
-        onClick={onClick}
-      >
-        <Trans>Donate</Trans>
-      </Button>
-    </div>
   );
 }
 
@@ -438,7 +457,6 @@ interface SettingsProps {
   who: string | undefined;
   whoseField: React.ReactNode;
   onQuery(query: string): void;
-  onDonate(): void;
 }
 
 function NarrowSettings({
@@ -449,7 +467,6 @@ function NarrowSettings({
   who,
   whoseField,
   onQuery,
-  onDonate,
 }: SettingsProps & { picked: Section | undefined }) {
   // Latched, or a class added on a later render plays the entrance then.
   const [slidIn] = React.useState(pageOpening);
@@ -488,7 +505,7 @@ function NarrowSettings({
         <div data-ui="settings-tabs" data-nav-start className="space-y-4">
           {grouped(all).map(([group, items]) => (
             <div key={group} className="space-y-2">
-              <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-[--muted]">
+              <p className="px-1 text-xs font-semibold text-[--muted]">
                 {groupLabel(group)}
               </p>
               <Card
@@ -520,7 +537,6 @@ function NarrowSettings({
               </Card>
             </div>
           ))}
-          <DonateButton onClick={onDonate} />
         </div>
       )}
     </PageBody>
@@ -535,7 +551,6 @@ function WideSettings({
   who,
   whoseField,
   onQuery,
-  onDonate,
 }: SettingsProps & { active: Section }) {
   // With no marker sliding, the tabs keep the usual focus mark.
   const still = useReducedMotion();
@@ -598,7 +613,7 @@ function WideSettings({
                 data-name={group}
                 className="border border-white/10 bg-gray-950/70 p-2"
               >
-                <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[--muted]">
+                <p className="px-3 py-1 text-xs font-semibold text-[--muted]">
                   {groupLabel(group)}
                 </p>
                 {items.map((s) => (
@@ -613,7 +628,6 @@ function WideSettings({
                 ))}
               </Card>
             ))}
-            <DonateButton onClick={onDonate} />
           </TabsList>
         </div>
         <div className="min-w-0">
@@ -706,7 +720,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
         : all,
     [all, whose.target, layer]
   );
-  const donation = useDisclosure(false);
   const wide = useMediaQuery('(min-width: 1024px)');
   const [query, setQuery] = React.useState('');
   const typed = React.useMemo(() => searchWords(query), [query]);
@@ -720,7 +733,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
     words,
     who: target,
     onQuery: setQuery,
-    onDonate: donation.open,
     whoseField: (
       <WhoseField
         whose={whose}
@@ -745,7 +757,6 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
       ) : (
         <NarrowSettings {...shared} picked={picked} />
       )}
-      <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
     </SettingsLayer>
   );
 }

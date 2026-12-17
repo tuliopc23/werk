@@ -1,0 +1,50 @@
+/* Werk type: Akzidenz-Grotesk Pro for display, ABC Diatype for text and UI, Diatype Mono for numbers. */
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/akzidenz-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/akzidenz-800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/diatype-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/diatype-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/diatype-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/diatype-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./styles/werk/fonts-premium/diatype-mono-400.woff2') format('woff2');
+}

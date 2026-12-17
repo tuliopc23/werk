@@ -31,6 +31,7 @@ import {
   useArtBackground,
 } from '@/lib/artwork/background';
 import { GlideLayers } from '@/components/shell/glide-layers';
+import { lowPerf } from '@/lib/perf/tier';
 import {
   TrailerPreview,
   TrailerVeil,
@@ -46,7 +47,7 @@ const FOLLOW_DELAY_MS = 300;
 /** How long a title rests in the hero before its trailer starts. */
 const TRAILER_REST_MS = 2500;
 const HERO_BOX =
-  'relative -mt-[var(--top-bar,0px)] h-[max(26rem,75svh)] w-full overflow-hidden sm:h-[30rem] lg:-ms-[var(--side-bar,0px)] lg:h-[calc(var(--hero-height)+var(--top-bar,0px))] lg:w-[calc(100%+var(--side-bar,0px))]';
+  'relative -mt-[var(--top-bar,0px)] h-[max(24rem,62svh)] w-full overflow-hidden sm:h-[26rem] lg:-ms-[var(--side-bar,0px)] lg:h-[calc(var(--home-hero-height)+var(--top-bar,0px))] lg:w-[calc(100%+var(--side-bar,0px))]';
 const HERO_CONTENT =
   'absolute inset-x-0 bottom-0 space-y-4 px-4 pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-0 lg:pe-10 lg:pb-14';
 
@@ -139,7 +140,7 @@ interface Layer {
 
 let nextLayer = 0;
 /** Fading layers kept at once, as each holds a whole decoded backdrop. */
-const MAX_LAYERS = 4;
+const MAX_LAYERS = lowPerf() ? 2 : 4;
 /** How long the last backdrop waits on the next before fading, so it doesn't sit behind another item. */
 const WAIT_MS = 500;
 
@@ -153,9 +154,12 @@ const fadeAll = (all: Layer[]) =>
 function Backdrops({
   current,
   fade = true,
+  onReady,
 }: {
   current: string | undefined;
   fade?: boolean;
+  /** Called as a backdrop has loaded. */
+  onReady?: () => void;
 }) {
   const [loaded, setLoaded] = React.useState<ReadonlySet<string>>(new Set());
   const [layers, setLayers] = React.useState<Layer[]>([]);
@@ -190,7 +194,10 @@ function Backdrops({
             void e.currentTarget
               .decode()
               .catch(() => undefined)
-              .then(() => setLoaded((set) => new Set(set).add(loading)))
+              .then(() => {
+                setLoaded((set) => new Set(set).add(loading));
+                onReady?.();
+              })
           }
           className="absolute inset-0 h-full w-full opacity-0"
         />
@@ -662,6 +669,8 @@ export function Hero({
   const featured = items.filter((i) => backdropSrc(client, i));
   const [index, setIndex] = React.useState(0);
   useArtBackground(featured[index]);
+  // The slides to each side load once the one in view has.
+  const [ahead, setAhead] = React.useState(false);
   const [seconds] = useSetting(settings.interface.heroSeconds);
   const [paused, setPaused] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
@@ -819,8 +828,14 @@ export function Hero({
               data-slide={role}
               className={cn(slideClass(role), role && 'z-[1]')}
             >
-              <BackdropFrame className="max-w-[calc(26rem*2.6)] sm:max-w-[calc(30rem*2.6)] lg:max-w-[calc(var(--hero-height)*2.6)]">
-                <Backdrops current={backdropSrc(client, item)} fade={!role} />
+              <BackdropFrame className="max-w-[calc(24rem*2.6)] sm:max-w-[calc(26rem*2.6)] lg:max-w-[calc(var(--home-hero-height)*2.6)]">
+                <Backdrops
+                  current={
+                    role && !ahead ? undefined : backdropSrc(client, item)
+                  }
+                  fade={!role}
+                  onReady={role ? undefined : () => setAhead(true)}
+                />
               </BackdropFrame>
             </div>
           ))}
@@ -961,7 +976,7 @@ function FollowDetails({ item }: { item: BaseItemDto }) {
     <HeroDetails
       item={details.data ?? item}
       // Three lines kept, so the title does not jump as details arrive.
-      overviewClass="line-clamp-3 h-[3lh] sm:text-base"
+      overviewClass="line-clamp-3 h-[4.5em] supports-[height:1lh]:h-[3lh] sm:text-base"
       // On a TV it shows the card with focus, which Select already opens.
       actions={!currentHost().tv}
     />
@@ -1057,8 +1072,8 @@ export function FollowHero({
         className={cn(
           'relative z-[1] -mt-[var(--top-bar,0px)] flex h-dvh flex-col',
           corner
-            ? '[--hero-h:calc(45dvh+var(--top-bar,0px)*0.3)]'
-            : '[--hero-h:calc(55dvh+var(--top-bar,0px)*0.3)]'
+            ? '[--hero-h:calc(40dvh+var(--top-bar,0px)*0.3)]'
+            : '[--hero-h:calc(46dvh+var(--top-bar,0px)*0.3)]'
         )}
       >
         <FollowBackdrop item={item} corner={corner} trailer={trailer} />

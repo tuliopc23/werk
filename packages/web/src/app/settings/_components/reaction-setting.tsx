@@ -44,7 +44,18 @@ const GRID = [
   '💯',
 ];
 
-const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+// Older TV engines don't know these properties, and a literal would stop the app.
+function emojiPattern(): RegExp {
+  try {
+    return new RegExp(
+      '\\p{Extended_Pictographic}|\\p{Regional_Indicator}',
+      'u'
+    );
+  } catch {
+    return /[\u2600-\u27bf]|[\ud83c-\udbff][\udc00-\udfff]/;
+  }
+}
+const EMOJI = emojiPattern();
 
 function firstEmoji(text: string): string | null {
   const segments = new Intl.Segmenter(undefined, {

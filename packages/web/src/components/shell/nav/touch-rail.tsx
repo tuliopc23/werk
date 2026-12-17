@@ -8,13 +8,12 @@ import { YouIcon } from './account';
 /** The sidebar on a touch screen: each item big enough for a finger. */
 export function TouchRail({
   items,
-  footerItems,
   you,
   named,
   floating = false,
 }: {
   items: SidebarItem[];
-  footerItems: SidebarItem[];
+  /** The avatar, which opens settings. */
   you: SidebarItem;
   named: boolean;
   floating?: boolean;
@@ -41,7 +40,7 @@ export function TouchRail({
     <NavTab
       data-ui="rail-item"
       aria-label={you.name}
-      item={{ id: 'account', name: t`You` }}
+      item={{ id: 'account', name: t`You`, isCurrent: you.isCurrent }}
       icon={<YouIcon />}
       named={named}
       onClick={select(you)}
@@ -63,7 +62,6 @@ export function TouchRail({
         >
           {items.map(railItem)}
           <div className="mx-2 my-1 h-px flex-none bg-white/10" />
-          {footerItems.map(railItem)}
           {account}
         </GlassSurface>
       </nav>
@@ -76,10 +74,7 @@ export function TouchRail({
     >
       <Logo />
       {items.map(railItem)}
-      <div className="mt-auto flex w-full flex-col gap-1 pt-4">
-        {footerItems.map(railItem)}
-        {account}
-      </div>
+      <div className="mt-auto flex w-full flex-col gap-1 pt-4">{account}</div>
     </nav>
   );
 }

@@ -1,3 +1,4 @@
+import { applyWerkTheme, type WerkTheme } from '@/lib/werk-theme';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -33,12 +34,12 @@ import { DOCS_URL } from './_components/common';
 
 const KEEP_CSS_MS = 15_000;
 
-const CSS_DOCS_URL = `${DOCS_URL}/reference/web-app-css`;
+const CSS_DOCS_URL = `${DOCS_URL}/reference/web-app-css.mdx`;
 
 /** The presets' names, which the shared palette keeps in English. */
 const presetName = (name: string) =>
   ({
-    Default: t`Default`,
+    Default: t`Werk`,
     Midnight: t`Midnight`,
     'Deep purple': t`Deep purple`,
     Desert: t`Desert`,
@@ -48,6 +49,107 @@ const presetName = (name: string) =>
     Rainforest: t`Rainforest`,
     Ocean: t`Ocean`,
   })[name] ?? name;
+
+function StartSound() {
+  const [on, setOn] = React.useState(() => {
+    try {
+      return localStorage.getItem('werk-sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const set = (value: boolean) => {
+    setOn(value);
+    try {
+      localStorage.setItem('werk-sound', value ? 'on' : 'off');
+    } catch {
+      // Not saved; it still applies to this visit.
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">
+        <Trans>Start sound</Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>
+          Werk's signature sound with the logo at start. Some browsers play it
+          only after your first tap.
+        </Trans>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {([true, false] as const).map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            data-ui="theme-preset"
+            aria-pressed={on === value}
+            onClick={() => set(value)}
+            className={cn(
+              'rounded-full border px-4 py-1.5 text-sm transition-colors',
+              on === value
+                ? 'border-[--brand] ring-1 ring-[--brand]'
+                : 'border-white/10 hover:bg-white/5'
+            )}
+          >
+            {value ? t`On` : t`Off`}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AppearanceChoice() {
+  const [choice, setChoice] = React.useState<WerkTheme>(() => {
+    try {
+      const saved = localStorage.getItem('werk-theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+  const options: [WerkTheme, string][] = [
+    ['system', t`Match my device`],
+    ['light', t`Werk Light`],
+    ['dark', t`Werk Dark`],
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">
+        <Trans>Theme</Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>
+          Werk Light is warm paper with ink text. Werk Dark is carbon with light
+          text. Both keep the orange accent.
+        </Trans>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            data-ui="theme-preset"
+            aria-pressed={choice === value}
+            onClick={() => {
+              setChoice(value);
+              applyWerkTheme(value);
+            }}
+            className={cn(
+              'rounded-full border px-4 py-1.5 text-sm transition-colors',
+              choice === value
+                ? 'border-[--brand] ring-1 ring-[--brand]'
+                : 'border-white/10 hover:bg-white/5'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function ThemeSection() {
   const [colors, setColors] = useSetting(settings.theme.colors);
@@ -110,6 +212,8 @@ export function ThemeSection() {
   return (
     <>
       <SettingsCard name="colours" title={t`Colours`} holds="profile">
+        <AppearanceChoice />
+        <StartSound />
         <div className="space-y-2">
           <p className="text-sm font-semibold">
             <Trans>Presets</Trans>

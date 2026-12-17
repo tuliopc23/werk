@@ -1,4 +1,6 @@
 import React from 'react';
+import { Trans } from '@lingui/react/macro';
+import { BiChevronRight } from 'react-icons/bi';
 import { useRouter } from '@tanstack/react-router';
 import {
   Carousel,
@@ -12,41 +14,44 @@ import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { currentHost } from '@/lib/hosts';
+import { href } from '@/lib/paths';
+import { Anchor } from '@/components/anchor';
 import { scrolled, scrollToStart, startOf } from '@/lib/direction';
-import {
-  settings,
-  useSetting,
-  type PosterLine,
-  type PosterSize,
-} from '@/lib/settings';
+import { settings, useSetting, type PosterLine } from '@/lib/settings';
 import { onScreen, RowScroller, ScrollRoot, watch } from '@/hooks/use-in-view';
 import { keyboardFocus } from '@/lib/input';
 import { easeLayers, GLIDE_LAYERS } from '@/lib/input/glide';
 
 /**
- * Each shape's card width, narrowed where a box sets `--row-card-h` so its
- * artwork, caption and the slide's padding fit that height.
+ * Each shape's slide: the card system's width (components/media/card-system.css)
+ * plus the slide's 1rem start padding, narrowed where a box sets
+ * `--row-card-h` so the artwork, caption and padding fit that height.
  */
 const ITEM_WIDTH = {
   poster:
-    'basis-[9rem] sm:basis-[10.5rem] lg:basis-[11.5rem] 2xl:basis-[12.5rem] max-w-[calc((var(--row-card-h,100vh)-var(--poster-text))*2/3+1rem)]',
+    'basis-[calc(var(--card-w-poster)+1rem)] max-w-[calc((var(--row-card-h,100vh)-var(--poster-text))*2/3+1rem)]',
   square:
-    'basis-[10rem] sm:basis-[11.5rem] lg:basis-[12.5rem] max-w-[calc(var(--row-card-h,100vh)-var(--poster-text)+1rem)]',
-  wide: 'basis-[16rem] sm:basis-[18rem] lg:basis-[20rem] 2xl:basis-[22rem] max-w-[calc((var(--row-card-h,100vh)-3.25rem)*16/9+1rem)]',
+    'basis-[calc(var(--card-w-poster)+1rem)] max-w-[calc(var(--row-card-h,100vh)-var(--poster-text)+1rem)]',
+  wide: 'basis-[calc(var(--card-w-wide)+1rem)] max-w-[calc((var(--row-card-h,100vh)-var(--wide-text))*16/9+1rem)]',
 };
 
-const SKELETON_SHAPE = {
-  poster: 'aspect-[2/3]',
-  square: 'aspect-square',
-  wide: 'aspect-video',
-};
+const SKELETON_RATIO = {
+  poster: 'poster',
+  square: 'poster',
+  wide: 'wide',
+} as const;
 
 export type RowShape = keyof typeof ITEM_WIDTH;
 
-/** A poster caption's height, which a `--row-card-h` cap leaves room for. */
+/**
+ * A caption's most height, which a `--row-card-h` cap leaves room for: two
+ * title lines and one info line.
+ */
 const posterText = (lines: PosterLine[]) =>
   // eslint-disable-next-line lingui/no-unlocalized-strings -- CSS
-  `calc(${lines.length ? '0.5rem' : '0rem'}${lines.includes('title') ? ' + 1.25rem' : ''}${lines.includes('year') ? ' + 1rem' : ''})`;
+  `calc(${lines.length ? '0.5rem' : '0rem'}${lines.includes('title') ? ' + 2.5rem' : ''}${lines.includes('year') ? ' + 1.25rem' : ''})`;
+// eslint-disable-next-line lingui/no-unlocalized-strings -- CSS
+const WIDE_TEXT = '4.25rem';
 
 const reducedMotion =
   typeof matchMedia === 'function'
@@ -294,6 +299,8 @@ function NativeRow({
           ? e.target.closest('[data-ui=media-row-item]')
           : null;
       if (!(card instanceof HTMLElement) || card.parentElement !== row) return;
+      // Only keys and remotes glide a row, so only theirs keeps its layers.
+      if (anchored()) el.dataset.keys = '';
       // Layout's own offsets, which a glide under way leaves alone.
       const left = startOf(row, el) + startOf(card, row);
       const right = left + card.offsetWidth;
@@ -371,7 +378,7 @@ function NativeRow({
             ref={i === 0 ? layer : undefined}
             data-glide-layer
             // Kept as layers, since one made as a glide starts draws nothing for a frame.
-            className="will-change-transform"
+            className="[[data-keys]_&]:will-change-transform"
           >
             {inside}
           </div>
@@ -442,13 +449,7 @@ export function MediaRow({
   const skeletons = (count: number) =>
     Array.from({ length: count }, (_, i) => (
       <Slide key={`skeleton-${i}`} className={width}>
-        <Skeleton
-          className={cn(
-            'h-auto w-full rounded-xl',
-            SKELETON_SHAPE[shape],
-            waiting && 'animate-none'
-          )}
-        />
+        <CardSkeleton ratio={SKELETON_RATIO[shape]} still={waiting} />
       </Slide>
     ));
   const cards = [
@@ -498,7 +499,12 @@ export function MediaRow({
       data-nav-group
       data-nav-box
       data-nav-resume
-      style={{ '--poster-text': posterText(lines) } as React.CSSProperties}
+      style={
+        {
+          '--poster-text': posterText(lines),
+          '--wide-text': WIDE_TEXT,
+        } as React.CSSProperties
+      }
     >
       {native ? (
         <>
@@ -535,23 +541,22 @@ export function MediaRow({
   );
 }
 
-const GRID_COLUMNS: Record<PosterSize, { poster: string; wide: string }> = {
-  small: {
-    poster:
-      'grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 2xl:grid-cols-12',
-    wide: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6',
-  },
-  medium: {
-    poster:
-      'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-10',
-    wide: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5',
-  },
-  large: {
-    poster:
-      'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8',
-    wide: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
-  },
-};
+/**
+ * A row's way to everything it lists, at the end of its heading. A remote
+ * reaches it with Up from the row's cards, so it is a stop of its own.
+ */
+export function SeeAll({ link }: { link: string }) {
+  return (
+    <Anchor
+      href={href(link)}
+      data-ui="media-row-see-all"
+      className="inline-flex h-8 flex-none items-center gap-0.5 rounded-full pe-2.5 ps-3.5 text-sm font-semibold [[data-tv]_&]:h-10 [[data-tv]_&]:text-base"
+    >
+      <Trans>See all</Trans>
+      <BiChevronRight className="text-lg rtl:-scale-x-100" />
+    </Anchor>
+  );
+}
 
 export function CardGrid({
   shape = 'poster',
@@ -560,7 +565,6 @@ export function CardGrid({
   shape?: RowShape;
   children: React.ReactNode;
 }) {
-  const [size] = useSetting(settings.interface.posterSize);
   const grid = React.useRef<HTMLDivElement>(null);
   // Half a screen past each edge, so the next row down is still weighed.
   useMarkOutOfView(
@@ -575,15 +579,39 @@ export function CardGrid({
       ref={grid}
       data-ui="card-grid"
       data-shape={shape}
-      data-size={size}
       data-nav-group
       data-nav-wrap
-      className={cn(
-        'grid gap-4',
-        shape === 'wide' ? GRID_COLUMNS[size].wide : GRID_COLUMNS[size].poster
-      )}
     >
       {children}
+    </div>
+  );
+}
+
+/** A card's place while it loads: its picture's shape and its caption's lines. */
+export function CardSkeleton({
+  ratio,
+  still,
+}: {
+  ratio: 'poster' | 'wide';
+  /** Not fetching yet, so it holds still. */
+  still?: boolean;
+}) {
+  const [lines] = useSetting(settings.interface.posterLines);
+  const caption = ratio === 'wide' ? 2 : lines.length;
+  const bar = cn('rounded-full', still && 'animate-none');
+  return (
+    <div data-ui="card-skeleton" aria-hidden>
+      <Skeleton
+        data-card-frame
+        data-ratio={ratio}
+        className={cn('h-auto w-full', still && 'animate-none')}
+      />
+      {caption > 0 && (
+        <div data-card-caption className="space-y-1.5">
+          <Skeleton className={cn(bar, 'h-3.5 w-4/5')} />
+          {caption > 1 && <Skeleton className={cn(bar, 'h-3 w-1/2')} />}
+        </div>
+      )}
     </div>
   );
 }

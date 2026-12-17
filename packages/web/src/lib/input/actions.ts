@@ -255,6 +255,18 @@ export const ACTIONS = {
     group: 'live',
     keys: ['PageDown', 'ChannelDown'],
   },
+  'live.lastChannel': {
+    label: msg`Last channel`,
+    help: msg`Back to the channel you watched before this one, and again to return.`,
+    group: 'live',
+    keys: ['PreviousChannel', 'Shift+L'],
+  },
+  'live.now': {
+    label: msg`Jump to now`,
+    help: msg`In the guide, back to today and what is on now.`,
+    group: 'live',
+    keys: ['N'],
+  },
 
   'sync.heard': { label: msg`Heard the line`, group: 'sync', keys: ['H'] },
   'sync.saw': { label: msg`Saw its subtitle`, group: 'sync', keys: ['S'] },

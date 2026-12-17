@@ -1,9 +1,9 @@
 plugins {
-    id("aiostreams.android.library")
+    id("werk.android.library")
 }
 
 android {
-    namespace = "io.github.viren070.aiostreams.natives"
+    namespace = "club.werk.app.natives"
     defaultConfig {
         consumerProguardFiles("consumer-rules.pro")
     }
@@ -13,7 +13,7 @@ val native = layout.projectDirectory.dir("rust")
 val rust = tasks.register<CargoNdkBuild>("buildRust") {
     workspace = native
     sources.from(fileTree(native) { exclude("target/**", "**/*.md") })
-    crate = "aiostreams-native-android"
+    crate = "werk-native-android"
     abis = shippedAbis
     minSdk = checkNotNull(android.defaultConfig.minSdk)
     ndkVersion = android.ndkVersion

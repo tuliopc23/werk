@@ -11,8 +11,13 @@ export const to = {
   home: '/',
   history: '/history',
   downloads: '/downloads',
-  calendar: (month?: string) =>
-    month ? `/calendar?month=${month}` : '/calendar',
+  calendar: (month?: string, view?: string) => {
+    const params = new URLSearchParams();
+    if (month) params.set('month', month);
+    if (view) params.set('view', view);
+    const query = params.toString();
+    return `/calendar${query ? `?${query}` : ''}`;
+  },
   favourites: (kind?: string) =>
     kind ? `/favourites?kind=${kind}` : '/favourites',
   live: (opts: { group?: string; view?: string } = {}) => {
@@ -45,6 +50,13 @@ export const to = {
     const query = params.toString();
     return `/discover/${viewId}${query ? `?${query}` : ''}`;
   },
+  sports: (date?: string) => (date ? `/sports?date=${date}` : '/sports'),
+  /** `key` is `sport/league`. */
+  competition: (key: string, tab?: string) =>
+    `/sports/${key}${tab ? `?tab=${tab}` : ''}`,
+  team: (key: string, teamId: string) => `/sports/${key}/team/${teamId}`,
+  match: (key: string, eventId: string, start?: string) =>
+    `/sports/${key}/match/${eventId}${start ? `?date=${start.slice(0, 10)}` : ''}`,
   item: (itemId: string) => `/item/${itemId}`,
   person: (personId: string) => `/person/${personId}`,
   /** With `playlist`, it plays on through that playlist. */

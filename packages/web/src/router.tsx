@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import {
@@ -15,21 +14,27 @@ import { navigate, setNavigator, to } from './lib/paths';
 import { lastCatalog } from './lib/settings';
 import { openStartPage } from './lib/start-page';
 import { HomePage } from './app/home/page';
-import { DiscoverIndex, DiscoverPage } from './app/discover/page';
-import { FavouritesPage } from './app/favourites/page';
-import { CalendarPage } from './app/calendar/page';
-import { LiveTvPage } from './app/live-tv/page';
-import { SearchPage } from './app/search/page';
-import { ItemPage } from './app/item/page';
-import { PersonPage } from './app/person/page';
-import { HistoryPage } from './app/history/page';
-import { DownloadsPage } from './app/downloads/page';
+import {
+  CalendarPage,
+  CompetitionPage,
+  DiscoverIndex,
+  DiscoverPage,
+  DownloadsPage,
+  FavouritesPage,
+  HistoryPage,
+  ItemPage,
+  LiveTvPage,
+  MatchPage,
+  PersonPage,
+  SearchPage,
+  SettingsPage,
+  SportsPage,
+  TeamPage,
+  TrailerPage,
+} from './pages';
 import { openPlayback } from './lib/playback/session';
 import { endNowPlaying } from './lib/playback/now-playing';
-import { TrailerPage } from './app/trailer/page';
-import { Button } from '@aiostreams/ui/button';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
-import { SettingsPage } from './app/settings/page';
+import { EmptyState } from './components/empty-state';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -89,14 +94,81 @@ const liveRoute = createRoute({
   },
 });
 
+const text = (v: unknown) => (v == null ? undefined : String(v));
+
+const sportsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports',
+  validateSearch: (search: Record<string, unknown>) => ({
+    date: text(search.date),
+    tab: text(search.tab),
+  }),
+  staticData: {
+    page: ({ search }) => <SportsPage date={search.date} tab={search.tab} />,
+  },
+});
+
+const competitionRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league',
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: text(search.tab),
+    month: text(search.month),
+  }),
+  staticData: {
+    page: ({ params, search }) => (
+      <CompetitionPage
+        league={`${params.sport}/${params.league}`}
+        tab={search.tab}
+        month={search.month}
+      />
+    ),
+  },
+});
+
+const teamRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league/team/$teamId',
+  staticData: {
+    page: ({ params }) => (
+      <TeamPage
+        league={`${params.sport}/${params.league}`}
+        teamId={params.teamId}
+      />
+    ),
+  },
+});
+
+const matchRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport/$league/match/$eventId',
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: text(search.tab),
+    date: text(search.date),
+  }),
+  staticData: {
+    page: ({ params, search }) => (
+      <MatchPage
+        league={`${params.sport}/${params.league}`}
+        eventId={params.eventId}
+        date={search.date}
+        tab={search.tab}
+      />
+    ),
+  },
+});
+
 const calendarRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/calendar',
   validateSearch: (search: Record<string, unknown>) => ({
     month: search.month == null ? undefined : String(search.month),
+    view: search.view == null ? undefined : String(search.view),
   }),
   staticData: {
-    page: ({ search }) => <CalendarPage month={search.month} />,
+    page: ({ search }) => (
+      <CalendarPage month={search.month} view={search.view} />
+    ),
   },
 });
 
@@ -223,7 +295,13 @@ function TrailerRouteView(): React.ReactElement {
   // Here, not in the page, which each trailer remounts.
   React.useEffect(() => endNowPlaying, []);
   return (
-    <TrailerPage key={`${itemId}|${trailer}`} itemId={itemId} index={trailer} />
+    <React.Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
+      <TrailerPage
+        key={`${itemId}|${trailer}`}
+        itemId={itemId}
+        index={trailer}
+      />
+    </React.Suspense>
   );
 }
 
@@ -265,6 +343,10 @@ const routeTree = rootRoute.addChildren([
     downloadsRoute,
     favouritesRoute,
     liveRoute,
+    sportsRoute,
+    competitionRoute,
+    teamRoute,
+    matchRoute,
     calendarRoute,
     settingsRoute,
     searchRoute,
@@ -282,18 +364,15 @@ const routeTree = rootRoute.addChildren([
 function NotFoundPage(): React.ReactElement {
   return (
     <PageMessage>
-      <LuffyError title={t`There is nothing here`} className="mt-0">
-        <p className="text-sm text-[--muted]">
-          <Trans>The link may be old, or the page moved.</Trans>
-        </p>
-        <Button
-          intent="white"
-          className="mt-4 rounded-full"
-          onClick={() => navigate(to.home, { replace: true })}
-        >
-          <Trans>Go home</Trans>
-        </Button>
-      </LuffyError>
+      <EmptyState
+        title={<Trans>There is nothing here</Trans>}
+        action={{
+          label: <Trans>Go home</Trans>,
+          onClick: () => navigate(to.home, { replace: true }),
+        }}
+      >
+        <Trans>The link may be old, or the page moved.</Trans>
+      </EmptyState>
     </PageMessage>
   );
 }

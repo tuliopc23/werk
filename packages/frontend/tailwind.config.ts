@@ -16,7 +16,7 @@ const PAGE_WIDTHS = {
 
 const config: Config = {
   presets: [preset],
-  content: ['./src/**/*.{ts,tsx,mdx}', '../ui/src/**/*.{ts,tsx}'],
+  content: ['./src/**/*.{ts,tsx,mdx}', '../ui/src/**/*.{ts,tsx}', '../ui/theme.css'],
   plugins: [
     plugin(({ addUtilities, addVariant }) => {
       addUtilities({

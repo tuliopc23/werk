@@ -1,3 +1,4 @@
+import { DEFAULT_COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { HEADER_PRESETS } from '@aiostreams/core/src/utils/http/header-presets';
 import { storage } from '@/lib/storage';
 import { CACHE_CATEGORIES } from '@/lib/cache/store';
@@ -7,6 +8,7 @@ import {
   type QuickFilterSettings,
 } from '@/lib/versions';
 import { readBadgeSettings, type BadgeSettings } from '@/lib/badges';
+import { formatLayout, parseLayout, type HomeLayout } from '@/lib/home/layout';
 import {
   type Setting,
   device,
@@ -67,6 +69,21 @@ export type Gesture = (typeof GESTURES)[number];
 
 export const LIVE_TV_PLACES = ['home', 'nav', 'off'] as const;
 export type LiveTvPlace = (typeof LIVE_TV_PLACES)[number];
+
+export const SPORTS_QUALITIES = ['ANY', 'HD', 'FHD', '4K'] as const;
+export type SportsQuality = (typeof SPORTS_QUALITIES)[number];
+
+/** A list kept as comma-separated text; absent means the built-in one. */
+const listed = (key: string, fallback: readonly string[]) =>
+  synced<readonly string[]>(
+    key,
+    (raw) =>
+      raw === undefined ? fallback : raw === 'none' ? [] : raw.split(','),
+    (value) =>
+      value.join(',') === fallback.join(',')
+        ? undefined
+        : value.join(',') || 'none'
+  );
 
 /** Title pages, pages that list titles, and the rest. */
 export const ART_PAGES = ['item', 'browse', 'other'] as const;
@@ -484,12 +501,32 @@ export const settings = {
         return lines.length ? lines.join(',') : 'none';
       }
     ),
+    /** The home rows' order, and which are pinned or hidden. */
+    homeRows: synced<HomeLayout>('homeRows', parseLayout, formatLayout),
     mergeNextUp: syncedFlag('mergeNextUp', true),
     combineSearch: syncedFlag('combineSearch'),
-    blurSpoilers: syncedFlag('blurSpoilers'),
-    heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'rotate'),
+    /** The one spoiler switch. Its key is the old episode blur's, so that stays on. */
+    spoilers: syncedFlag('blurSpoilers'),
+    heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'follow'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
+    /** One channel listed by several sources shows once, the rest as backups. */
+    liveMerge: syncedFlag('liveMerge', true),
+    liveFavouritesFirst: syncedFlag('liveFavouritesFirst', true),
+    sports: syncedChoice<LiveTvPlace>('sports', LIVE_TV_PLACES, 'home'),
+    /** The old score switch, folded into `spoilers` once on load. */
+    sportsHideScores: syncedFlag('sportsHideScores'),
+    sportsLeagues: listed('sportsLeagues', DEFAULT_COMPETITIONS),
+    /** `sport/league/teamId`. */
+    sportsTeams: listed('sportsTeams', []),
+    sportsLanguages: listed('sportsLanguages', ['pt', 'en']),
+    sportsRegions: listed('sportsRegions', ['BR', 'UK', 'US']),
+    sportsBroadcasters: syncedFlag('sportsBroadcasters', true),
+    sportsQuality: syncedChoice<SportsQuality>(
+      'sportsQuality',
+      SPORTS_QUALITIES,
+      'ANY'
+    ),
     episodeLayout: device<EpisodeLayout>(
       'aiostreams-web-interface-episode-layout',
       'auto',
@@ -528,14 +565,14 @@ export const settings = {
     /** How a TV shows the navigation. */
     tvNavigation: device<TvNavigation>(
       'aiostreams-web-interface-tv-navigation',
-      'rail',
+      'top',
       TV_NAVIGATIONS,
       ['aiostreams-web-tv-navigation']
     ),
     /** Where a mouse-driven screen wide enough for the sidebar keeps the navigation. */
     desktopNavigation: device<DesktopNavigation>(
       'aiostreams-web-interface-desktop-navigation',
-      'sidebar',
+      'top',
       DESKTOP_NAVIGATIONS
     ),
     /**
@@ -551,7 +588,7 @@ export const settings = {
     /** `auto` names pages under each icon on a touch screen, and on a TV while the rail has focus. */
     railNames: device<RailNames>(
       'aiostreams-web-interface-rail-names',
-      'auto',
+      'never',
       RAIL_NAMES,
       ['aiostreams-web-rail-names']
     ),
@@ -564,7 +601,7 @@ export const settings = {
     ),
     tabNames: device<TabNames>(
       'aiostreams-web-interface-tab-names',
-      'shown',
+      'hidden',
       TAB_NAMES
     ),
   },

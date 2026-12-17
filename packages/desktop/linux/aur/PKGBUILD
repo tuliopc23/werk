@@ -1,11 +1,11 @@
-# Maintainer: Viren070 <viren070@protonmail.com>
+# Maintainer: Werk <noreply@github.com>
 # A template: each desktop release attaches it with its version and checksums filled in.
 pkgname=aiostreams-desktop-bin
 pkgver=@VERSION@
 pkgrel=1
-pkgdesc='AIOStreams in a native window, playing through mpv'
+pkgdesc='Werk in a native window, playing through mpv'
 arch=('x86_64' 'aarch64')
-url='https://github.com/Viren070/AIOStreams'
+url='https://github.com/tuliopc23/werk'
 license=('AGPL-3.0-only')
 depends=(
   'alsa-lib'

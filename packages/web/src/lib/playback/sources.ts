@@ -1,5 +1,7 @@
 import { storedMap } from '@/lib/storage';
 import type { PlaybackInfoResponse, SourceInfo } from '@/lib/jellyfin/types';
+import { audioDirect } from '@/lib/hosts/tizen/capabilities';
+import { defaultAudioCodec, directFirst } from './codecs';
 
 export interface LastVersion {
   id: string;
@@ -50,12 +52,18 @@ export function isNotice(source: SourceInfo): boolean {
   return source.Type === 'Placeholder';
 }
 
+/**
+ * The versions to offer, in the addons' order, except that those whose audio
+ * the device's own player takes come first: on a TV, a version it must convert
+ * plays only when nothing better is there.
+ */
 export function playableSources(
   info: PlaybackInfoResponse | undefined
 ): SourceInfo[] {
-  return ((info?.MediaSources ?? []) as SourceInfo[]).filter(
+  const versions = ((info?.MediaSources ?? []) as SourceInfo[]).filter(
     (s) => !isNotice(s)
   );
+  return directFirst(versions, (s) => audioDirect(defaultAudioCodec(s)));
 }
 
 /** Notices by the version each came after, `null` for those before them all. */

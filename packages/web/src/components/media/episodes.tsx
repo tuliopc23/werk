@@ -27,7 +27,14 @@ import {
   unavailableKind,
   unavailableLabel,
 } from '@/lib/format';
-import { Artwork, OpenedPulse, ProgressBar, WatchedMark } from './cards';
+import {
+  Artwork,
+  Caption,
+  CardSlot,
+  OpenedPulse,
+  ProgressBar,
+  WatchedMark,
+} from './cards';
 import { OverviewInfo } from './overview';
 import { ItemMenu } from './item-menu';
 import { useVersionPicker } from '@/features/versions/version-picker';
@@ -38,6 +45,7 @@ import { ScrollRoot } from '@/hooks/use-in-view';
 import { fadeIn } from './media-row';
 import { NearCell, scrollParent } from './near-cell';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { useSpoilers } from '@/lib/spoilers';
 
 function episodeNumber(episode: BaseItemDto): string | null {
   const from = episode.IndexNumber;
@@ -53,14 +61,18 @@ export function seasonEpisodeTitle(episode: BaseItemDto): string {
   return episode.Name ? `${number}. ${episode.Name}` : t`Episode ${number}`;
 }
 
-function lengthLabel(episode: BaseItemDto): string {
+function lengthLabel(episode: BaseItemDto, hideLength = false): string {
+  if (hideLength) return '';
   const left = progressOf(episode) ? duration(remainingMs(episode)) : '';
   return left ? t`${left} left` : duration(ticksToMs(episode.RunTimeTicks));
 }
 
-/** When an episode aired or will, and how long it runs. */
-export function episodeLine(episode: BaseItemDto): string {
-  return [airedLabel(episode), lengthLabel(episode)]
+/**
+ * When an episode aired or will, and how long it runs. With the spoiler
+ * switch on, a sports replay leaves its length out.
+ */
+export function episodeLine(episode: BaseItemDto, hideLength = false): string {
+  return [airedLabel(episode), lengthLabel(episode, hideLength)]
     .filter(Boolean)
     .join(' · ');
 }
@@ -139,14 +151,15 @@ export function EpisodeThumb({
     ...(status ? [status] : []),
     ...episodeMarks(episode).map(markLabel),
   ];
-  const progress = progressOf(episode);
+  const { hidesLength } = useSpoilers();
+  const progress = hidesLength(episode) ? null : progressOf(episode);
   return (
     <div
       data-ui="episode-image"
-      className={cn(
-        'relative aspect-video overflow-hidden bg-gray-900 ring-1 ring-white/5',
-        className
-      )}
+      data-focus-frame
+      data-card-frame
+      data-ratio="wide"
+      className={className}
     >
       <Artwork
         src={(width) => landscapeUrls(client, episode, { maxWidth: width })}
@@ -154,29 +167,34 @@ export function EpisodeThumb({
         own={ownImages(episode)}
         standIn={<EpisodeNumber episode={episode} className={numberClass} />}
         className={cn(
-          playable && '[@media(hover:hover)]:group-hover/episode:scale-[1.03]',
+          playable &&
+            '[@media(hover:hover)]:group-hover/episode:scale-[1.03] group-focus-visible/episode:scale-[1.03]',
           unavailable && 'opacity-40 grayscale'
         )}
       />
       {playable && (
         <div
           data-ui="episode-play"
-          className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors [@media(hover:hover)]:group-hover/episode:bg-black/30"
+          className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-focus-visible/episode:bg-black/30 [@media(hover:hover)]:group-hover/episode:bg-black/30"
         >
-          <BiPlay className="text-4xl text-white opacity-0 drop-shadow transition-opacity [@media(hover:hover)]:group-hover/episode:opacity-90" />
+          <span
+            data-ui="card-play-disc"
+            className="opacity-0 transition-opacity group-focus-visible/episode:opacity-100 [@media(hover:hover)]:group-hover/episode:opacity-100"
+          >
+            <BiPlay aria-hidden />
+          </span>
         </div>
       )}
       {labels.length > 0 && (
-        <div
-          data-ui="episode-status"
-          className="absolute start-1.5 top-1.5 flex gap-1"
-        >
-          {labels.map((label) => (
-            <Badge key={label} size="sm" intent="gray-solid">
-              {label}
-            </Badge>
-          ))}
-        </div>
+        <CardSlot at="start">
+          <div data-ui="episode-status" className="flex flex-wrap gap-1">
+            {labels.map((label) => (
+              <Badge key={label} size="sm" intent="gray-solid">
+                {label}
+              </Badge>
+            ))}
+          </div>
+        </CardSlot>
       )}
       {watched && <WatchedMark />}
       {progress != null && progress > 0 && <ProgressBar percent={progress} />}
@@ -186,11 +204,12 @@ export function EpisodeThumb({
 }
 
 function EpisodeMeta({ episode }: { episode: BaseItemDto }) {
+  const { hidesLength } = useSpoilers();
   const rating = episode.CommunityRating;
   const parts = (
     [
       ['aired', airedLabel(episode)],
-      ['length', lengthLabel(episode)],
+      ['length', lengthLabel(episode, hidesLength(episode))],
       [
         'rating',
         rating ? (
@@ -229,6 +248,7 @@ function EpisodeActions({
 }) {
   const { client } = useSession();
   const download = useDownloadOf(episode.Id);
+  const { hidesLength } = useSpoilers();
   const tv = !!currentHost().tv;
   if (tv && play) return null;
   return (
@@ -239,7 +259,7 @@ function EpisodeActions({
       {tv ? (
         <OverviewInfo
           title={seasonEpisodeTitle(episode)}
-          line={episodeLine(episode)}
+          line={episodeLine(episode, hidesLength(episode))}
           overview={episode.Overview}
           image={landscapeUrls(client, episode, { maxWidth: 480 })}
           trigger={
@@ -292,22 +312,15 @@ function Head({
   play,
   onHold,
   className,
-  oneLine,
-  thumbRing,
 }: {
   episode: BaseItemDto;
   play: (() => void) | undefined;
-  /** A mouse press held on the title; rows leave it out, since dragging them would set it off. */
+  /** A mouse press held on the title. */
   onHold?: () => void;
   className?: string;
-  /** Keeps a row's cards level. */
-  oneLine?: boolean;
-  /** Focus rings a card's thumbnail, as other cards do; a list's row marks it itself. */
-  thumbRing?: boolean;
 }) {
   const hold = useHold(onHold, { menu: true });
   const title = seasonEpisodeTitle(episode);
-  const clamp = oneLine ? 'line-clamp-1' : 'line-clamp-2';
   return (
     <div data-ui="episode-head" className={cn('min-w-0', className)}>
       <div className="flex items-start gap-2">
@@ -320,24 +333,14 @@ function Head({
             {...hold}
             data-focus="own"
             data-nav-card
-            className={cn(
-              "min-w-0 flex-1 text-start text-sm font-semibold after:absolute after:inset-0 after:rounded-xl after:content-[''] sm:text-base",
-              thumbRing &&
-                "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-[1] before:aspect-video before:rounded-xl before:content-[''] focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-[--ring] [[data-tv]_&]:focus-visible:before:ring-[3px]"
-            )}
+            className="min-w-0 flex-1 text-start text-sm font-semibold after:absolute after:inset-0 after:rounded-xl after:content-[''] sm:text-base"
           >
-            <span className={clamp} title={oneLine ? title : undefined}>
-              {title}
-            </span>
+            <span className="line-clamp-2">{title}</span>
           </button>
         ) : (
           <p
             data-ui="episode-title"
-            className={cn(
-              'min-w-0 flex-1 text-sm font-semibold sm:text-base',
-              clamp
-            )}
-            title={oneLine ? title : undefined}
+            className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold sm:text-base"
           >
             {title}
           </p>
@@ -379,6 +382,11 @@ export function episodeState(episode: BaseItemDto) {
   };
 }
 
+/**
+ * An episode in a row, drawn as every other card: its still, then its name and
+ * one line of when it aired and how long it runs. Select plays it; one that
+ * can't play yet opens its details. The rest is in its menu.
+ */
 export function EpisodeCard({
   episode,
   highlighted,
@@ -388,6 +396,12 @@ export function EpisodeCard({
 }) {
   const play = usePlay(episode);
   const details = useDetails(episode);
+  const { hidesLength } = useSpoilers();
+  const rating = episode.CommunityRating;
+  const state = {
+    ...episodeState(episode),
+    'data-highlighted': highlighted || undefined,
+  };
   return (
     <>
       <ItemMenu item={episode} onPage onDetails={details.show}>
@@ -395,26 +409,40 @@ export function EpisodeCard({
           ref={details.root}
           data-ui="episode-card"
           data-nav-box
-          {...episodeState(episode)}
-          data-highlighted={highlighted || undefined}
-          className="group/episode relative space-y-2"
+          {...state}
+          className="relative"
         >
-          <EpisodeThumb
-            episode={episode}
-            playable={!!play}
-            watched={!!episode.UserData?.Played}
-            highlighted={highlighted}
-            className="rounded-xl"
-            numberClass="text-5xl"
-          />
-          <Head
-            episode={episode}
-            play={play}
-            className="px-0.5 pt-2"
-            oneLine
-            thumbRing
-          />
-          <Synopsis episode={episode} className="line-clamp-3 px-0.5" />
+          <button
+            type="button"
+            data-card
+            data-focus="own"
+            data-nav-card
+            {...state}
+            onClick={() => (play ? play() : details.show())}
+            aria-haspopup={play ? undefined : 'dialog'}
+            className="group/episode block w-full text-start"
+          >
+            <EpisodeThumb
+              episode={episode}
+              playable={!!play}
+              watched={!!episode.UserData?.Played}
+              highlighted={highlighted}
+              numberClass="text-5xl"
+            />
+            <Caption
+              name="wide-card"
+              title={seasonEpisodeTitle(episode)}
+              info={episodeLine(episode, hidesLength(episode))}
+              aside={
+                rating ? (
+                  <>
+                    <BiSolidStar className="-mt-0.5 inline text-yellow-400" />{' '}
+                    {rating.toFixed(1)}
+                  </>
+                ) : undefined
+              }
+            />
+          </button>
         </div>
       </ItemMenu>
       {details.dialog}
@@ -431,7 +459,7 @@ function useDetails(episode: BaseItemDto) {
     // Once the dialog lets go of it, as the menu that opened it is gone.
     setTimeout(() =>
       root.current
-        ?.querySelector<HTMLElement>('[data-ui=episode-title]')
+        ?.querySelector<HTMLElement>('[data-card], [data-ui=episode-title]')
         ?.focus()
     );
   };
@@ -450,10 +478,11 @@ function EpisodeDetails({
   onClose: () => void;
 }) {
   const { client } = useSession();
+  const { hidesLength } = useSpoilers();
   return (
     <OverviewInfo
       title={seasonEpisodeTitle(episode)}
-      line={episodeLine(episode)}
+      line={episodeLine(episode, hidesLength(episode))}
       overview={episode.Overview}
       image={landscapeUrls(client, episode, { maxWidth: 480 })}
       open
@@ -487,7 +516,7 @@ function EpisodeListItem({
             episode={episode}
             playable={!!play}
             watched={!!episode.UserData?.Played}
-            className="rounded-lg sm:row-span-2"
+            className="sm:row-span-2"
             numberClass="text-3xl sm:text-4xl"
           />
           <Head
@@ -595,7 +624,7 @@ export function EpisodeListSkeleton({ columns }: { columns?: boolean }) {
           key={i}
           className="grid grid-cols-[40%_minmax(0,1fr)] gap-x-3 gap-y-2 p-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-4"
         >
-          <Skeleton className="aspect-video h-auto w-full rounded-lg sm:row-span-2" />
+          <Skeleton className="aspect-video h-auto w-full rounded-[--card-radius] sm:row-span-2" />
           <div className="space-y-2 self-center sm:self-start sm:pt-1">
             <Skeleton className="h-4 w-3/4 rounded" />
             <Skeleton className="h-3 w-1/3 rounded" />

@@ -7,7 +7,10 @@ import {
   type SubtitleLayer,
 } from './surface';
 
+// TV engines before Chrome 80 (`DecompressionStream` marks it) can't run its
+// worker, so there a styled track shows as text.
 export const canDrawAss = () =>
+  !(__LEGACY_TV__ && typeof DecompressionStream === 'undefined') &&
   typeof Worker === 'function' &&
   typeof WebAssembly === 'object' &&
   typeof HTMLCanvasElement.prototype.transferControlToOffscreen === 'function';

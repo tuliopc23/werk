@@ -6,20 +6,17 @@ import {
   useRouterState,
   type AnyRouter,
 } from '@tanstack/react-router';
+// Werk's navigation icons: Phosphor Bold, under the names the rest of the file uses.
 import {
-  BiCalendar,
-  BiTv,
-  BiGroup,
-  BiDownload,
-  BiCompass,
-  BiHeart,
-  BiHistory,
-  BiHomeAlt2,
-  BiListUl,
-  BiCog,
-  BiSearch,
-  BiTransferAlt,
-} from 'react-icons/bi';
+  PiBroadcastBold as BiLive,
+  PiBooksBold as BiLibrary,
+  PiCompassBold as BiCompass,
+  PiHouseLineBold as BiHomeAlt2,
+  PiSlidersHorizontalBold as BiCog,
+  PiMagnifyingGlassBold as BiSearch,
+  PiTrophyBold as BiTrophy,
+  PiArrowsLeftRightBold as BiTransferAlt,
+} from 'react-icons/pi';
 import {
   AppLayout,
   AppLayoutContent,
@@ -30,14 +27,13 @@ import { Sidebar, type SidebarItem } from '@aiostreams/ui/shared/sidebar';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { useSession } from '@/lib/jellyfin/session';
-import { useLiveTvShown } from '@/features/live-tv/live-tv';
 import { useCanSwitch } from '@/lib/profiles';
 import { navigate, to } from '@/lib/paths';
 import { currentHost } from '@/lib/hosts';
 import { shellHost } from '@/lib/hosts/shell';
 import { useDiscordBrowsing } from '@/lib/discord';
 import { useServerEvents } from '@/features/remote/server-events';
-import { downloadsHost, useDownloadRunner } from '@/lib/downloads';
+import { useDownloadRunner } from '@/lib/downloads';
 import { usePendingStops } from '@/lib/playback/reporter';
 import {
   closePlayback,
@@ -47,7 +43,6 @@ import {
   usePlayback,
 } from '@/lib/playback/session';
 import { playsWithWebGpu } from '@/lib/playback/player-choice';
-import { warmWebGpu } from '@/lib/playback/webgpu';
 import { settings, useSetting } from '@/lib/settings';
 import { useAction } from '@/lib/input';
 import { VersionPickerProvider } from '@/features/versions/version-picker';
@@ -57,16 +52,14 @@ import { WatchNextSync } from './watch-next';
 import { ReminderHost } from '@/features/live-tv/live-reminders';
 import { RandomPick } from '@/components/media/random-pick';
 import { ItemMenuHost } from '@/components/media/item-menu';
-import { PlayerPage } from '@/app/player/page';
-import { LinkPage } from '@/app/link/page';
+import { LinkPage, PlayerPage, preloadPages } from '@/pages';
 import { GlideLayers } from './glide-layers';
 import { UpdatePrompt } from './update-prompt';
 import { UsageStats } from './usage-stats';
 import { usageStatsOffered } from '@/lib/usage-stats';
-import { PartyHost } from '@/features/party/party-host';
-import { openPartySheet } from '@/features/party/sheet-state';
-import { openPlaylists, PlaylistsHost } from '@/features/playlists/playlists';
-import { useParty } from '@/lib/party/party';
+import { useSheet } from '@/features/playlists/sheet-state';
+import { noteSectionPage, sectionPage, sectionStart } from '@/lib/sections';
+import { sectionPaths, useSections } from './nav/sections';
 import { useTrailerCovers } from '@/features/trailers/preview';
 import { PageStack } from './page-stack';
 import { ArtWash } from './art-wash';
@@ -77,13 +70,35 @@ import {
 } from '@/lib/artwork/background';
 import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
-import { Logo, onBar } from './nav/common';
+import { Logo } from './nav/common';
 import { SidebarAccount } from './nav/account';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
 import { CornerMenu } from './nav/corner-menu';
 import { TOP_BAR_HEIGHT, TopTabs } from './nav/top-tabs';
+
+const PartyHost = React.lazy(() =>
+  import('@/features/party/party-host').then((m) => ({ default: m.PartyHost }))
+);
+const PlaylistsSheets = React.lazy(() =>
+  import('@/features/playlists/playlists').then((m) => ({
+    default: m.PlaylistsHost,
+  }))
+);
+
+/** Loaded when first opened, then kept so it can animate shut. */
+function PlaylistsHost() {
+  const { open, adding } = useSheet();
+  const [wanted, setWanted] = React.useState(false);
+  if ((open || adding) && !wanted) setWanted(true);
+  if (!wanted) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <PlaylistsSheets />
+    </React.Suspense>
+  );
+}
 
 /**
  * The backdrop as one element that never fades with the screens, so a
@@ -128,12 +143,33 @@ function useWebGpuWarmUp() {
     )
       return;
     const timer = setTimeout(
-      () => void warmWebGpu(() => !!playbackNow()),
+      () =>
+        void import('@/lib/playback/webgpu').then(
+          (m) => m.warmWebGpu(() => !!playbackNow()),
+          () => {}
+        ),
       WARM_UP_AFTER_MS
     );
     return () => clearTimeout(timer);
   }, []);
 }
+
+/** The other pages' code, once the first one has drawn. */
+function usePagesAhead() {
+  React.useEffect(() => {
+    let stopped = false;
+    const timer = setTimeout(
+      () => void preloadPages(() => stopped),
+      PRELOAD_AFTER_MS
+    );
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
+}
+
+const PRELOAD_AFTER_MS = 1500;
 
 /** After the app's first pages have loaded what they need. */
 const WARM_UP_AFTER_MS = 10_000;
@@ -152,22 +188,6 @@ export function WebLayout() {
   usePlayerLeaving();
   // Another user, or signing out, takes what played with the pages.
   React.useEffect(() => closePlayback, [user.Id]);
-  const activity: SidebarItem = {
-    id: 'activity',
-    name: t`Activity`,
-    iconType: BiHistory,
-    isCurrent: pathname.startsWith('/history'),
-    onClick: () => navigate(to.history),
-  };
-  const downloads: SidebarItem | null = downloadsHost()
-    ? {
-        id: 'downloads',
-        name: t`Downloads`,
-        iconType: BiDownload,
-        isCurrent: pathname.startsWith('/downloads'),
-        onClick: () => navigate(to.downloads),
-      }
-    : null;
   const touch = useMediaQuery('(pointer: coarse)');
   const [touchNavigation] = useSetting(settings.interface.touchNavigation);
   const [tvNavigation] = useSetting(settings.interface.tvNavigation);
@@ -190,35 +210,20 @@ export function WebLayout() {
   React.useEffect(() => {
     document.documentElement.dataset.nav = nav;
   }, [nav]);
-  const live: SidebarItem | null = useLiveTvShown()
-    ? {
-        id: 'live',
-        name: t`Live TV`,
-        iconType: BiTv,
-        isCurrent: pathname.startsWith('/live'),
-        onClick: () => navigate(to.live()),
-      }
-    : null;
-  const calendar: SidebarItem = {
-    id: 'calendar',
-    name: t`Calendar`,
-    iconType: BiCalendar,
-    isCurrent: pathname.startsWith('/calendar'),
-    onClick: () => navigate(to.calendar()),
-  };
-  const inParty = !!useParty();
-  const together: SidebarItem = {
-    id: 'party',
-    name: inParty ? t`Watch party` : t`Watch together`,
-    iconType: BiGroup,
-    onClick: () => openPartySheet(),
-  };
-  const playlists: SidebarItem = {
-    id: 'playlists',
-    name: t`Playlists`,
-    iconType: BiListUl,
-    onClick: () => openPlaylists(),
-  };
+  // The card system's size, read by every row, grid and placeholder.
+  const [cardSize] = useSetting(settings.interface.posterSize);
+  React.useEffect(() => {
+    document.documentElement.dataset.cardSize = cardSize;
+  }, [cardSize]);
+  // Live and Library each open the page of theirs seen last.
+  React.useEffect(() => noteSectionPage(pathname), [pathname]);
+  const section = sectionPage(pathname)?.section;
+  const sections = useSections();
+  const libraryPaths = sectionPaths(sections.library);
+  // Sports has its own tab as well as its place beside live TV.
+  const sportsShown = sections.live.some((entry) => entry.id === 'sports');
+  const onSports = sectionPage(pathname)?.root === to.sports();
+  const liveTvShown = sections.live.some((entry) => entry.id === 'live-tv');
   const items: SidebarItem[] = [
     {
       id: 'home',
@@ -227,12 +232,23 @@ export function WebLayout() {
       isCurrent: pathname === '/',
       onClick: () => navigate(to.home),
     },
+    ...(sportsShown
+      ? [
+          {
+            id: 'sports',
+            name: t`Sports`,
+            iconType: BiTrophy,
+            isCurrent: onSports,
+            onClick: () => navigate(to.sports()),
+          },
+        ]
+      : []),
     {
       id: 'discover',
       name: t`Discover`,
       iconType: BiCompass,
       isCurrent:
-        pathname.startsWith('/discover') || pathname.startsWith('/library'),
+        pathname.startsWith('/discover') || pathname.startsWith('/library/'),
       onClick: () => navigate(to.discover()),
     },
     {
@@ -242,21 +258,27 @@ export function WebLayout() {
       isCurrent: pathname.startsWith('/search'),
       onClick: () => navigate(to.search()),
     },
+    ...(liveTvShown
+      ? [
+          {
+            id: 'live',
+            name: t`Live`,
+            iconType: BiLive,
+            isCurrent: section === 'live' && !(sportsShown && onSports),
+            onClick: () => navigate(to.live()),
+          },
+        ]
+      : []),
     {
-      id: 'favourites',
-      name: t`Favourites`,
-      iconType: BiHeart,
-      isCurrent: pathname.startsWith('/favourites'),
-      onClick: () => navigate(to.favourites()),
+      id: 'library',
+      name: t`Library`,
+      iconType: BiLibrary,
+      isCurrent: section === 'library',
+      onClick: () => navigate(sectionStart('library', libraryPaths)!),
     },
-    ...(live ? [live] : []),
-    calendar,
-    activity,
-    playlists,
-    together,
-    ...(downloads ? [downloads] : []),
   ];
 
+  // Settings sit under the avatar, which every navigation ends with.
   const settingsItem: SidebarItem = {
     id: 'settings',
     name: t`Settings`,
@@ -264,20 +286,17 @@ export function WebLayout() {
     isCurrent: pathname.startsWith('/settings'),
     onClick: () => navigate(to.settings()),
   };
-
   const switchItem: SidebarItem = {
     id: 'switch-user',
     name: t`Switch profile`,
     iconType: BiTransferAlt,
     onClick: switchUser,
   };
-  const you: SidebarItem = several
-    ? switchItem
-    : {
-        id: 'account',
-        name: t`Account`,
-        onClick: () => navigate(to.settings('account')),
-      };
+  const userName = user.Name;
+  const you: SidebarItem = {
+    ...settingsItem,
+    name: userName ? t`${userName}, settings` : t`Settings`,
+  };
 
   const page = cn(
     'relative pb-[calc(var(--nav-bar)+var(--mini-bar,0px))] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] pt-[var(--top-bar,0px)]',
@@ -311,25 +330,14 @@ export function WebLayout() {
             {side && (
               <AppLayoutSidebar data-ui="sidebar">
                 {nav === 'rail' ? (
-                  <TouchRail
-                    items={items}
-                    footerItems={[settingsItem]}
-                    you={you}
-                    named={named}
-                  />
+                  <TouchRail items={items} you={you} named={named} />
                 ) : nav === 'tv-rail' ? (
-                  <TvRail
-                    items={items}
-                    footerItems={[settingsItem]}
-                    you={you}
-                    open={named}
-                  />
+                  <TvRail items={items} you={you} open={named} />
                 ) : (
                   <Sidebar
                     header={<Logo />}
                     items={items}
                     belowItems={<HistoryButtons />}
-                    footerItems={[settingsItem]}
                     footer={<SidebarAccount you={you} />}
                   />
                 )}
@@ -337,21 +345,9 @@ export function WebLayout() {
             )}
             {shape === 'floating' &&
               (nav === 'rail' ? (
-                <TouchRail
-                  items={items}
-                  footerItems={[settingsItem]}
-                  you={you}
-                  named={named}
-                  floating
-                />
+                <TouchRail items={items} you={you} named={named} floating />
               ) : (
-                <TvRail
-                  items={items}
-                  footerItems={[settingsItem]}
-                  you={you}
-                  open={named}
-                  floating
-                />
+                <TvRail items={items} you={you} open={named} floating />
               ))}
             <AppLayout>
               <AppLayoutContent
@@ -382,12 +378,7 @@ export function WebLayout() {
                 )}
               >
                 {shape === 'corner' && (
-                  <CornerMenu
-                    items={items}
-                    footerItems={[settingsItem]}
-                    you={you}
-                    tv={nav === 'tv-rail'}
-                  />
+                  <CornerMenu items={items} you={you} tv={nav === 'tv-rail'} />
                 )}
                 {top && (
                   <TopTabs
@@ -395,7 +386,6 @@ export function WebLayout() {
                     names={tabNames === 'shown'}
                     tv={nav === 'tv-top'}
                     items={items}
-                    settings={settingsItem}
                     you={you}
                   />
                 )}
@@ -417,15 +407,7 @@ export function WebLayout() {
           {!currentHost().tv && (
             <MobileNav
               items={items}
-              places={[
-                ...(live ? [live] : []),
-                ...(downloads ? [downloads] : []),
-                activity,
-                calendar,
-                playlists,
-                together,
-                ...items.filter(onBar),
-              ]}
+              places={items}
               menuItems={several ? [settingsItem, switchItem] : [settingsItem]}
               wide={nav === 'bar'}
               named={tabNames === 'shown'}
@@ -435,26 +417,32 @@ export function WebLayout() {
         </AppSidebarProvider>
       </div>
       {playing && <Outlet />}
-      {playback &&
-        ('link' in playback ? (
-          <LinkPage
-            key={playbackKey(playback)}
-            text={playback.link}
-            name={playback.name}
-            startMs={playback.startMs}
-            mini={playback.mini}
-          />
-        ) : (
-          <PlayerPage
-            key={playbackKey(playback)}
-            itemId={playback.itemId}
-            sourceId={playback.sourceId}
-            startMs={playback.startMs}
-            playlist={playback.playlist}
-            mini={playback.mini}
-          />
-        ))}
-      <PartyHost />
+      <React.Suspense
+        fallback={<div className="fixed inset-0 z-50 bg-black" />}
+      >
+        {playback &&
+          ('link' in playback ? (
+            <LinkPage
+              key={playbackKey(playback)}
+              text={playback.link}
+              name={playback.name}
+              startMs={playback.startMs}
+              mini={playback.mini}
+            />
+          ) : (
+            <PlayerPage
+              key={playbackKey(playback)}
+              itemId={playback.itemId}
+              sourceId={playback.sourceId}
+              startMs={playback.startMs}
+              playlist={playback.playlist}
+              mini={playback.mini}
+            />
+          ))}
+      </React.Suspense>
+      <React.Suspense fallback={null}>
+        <PartyHost />
+      </React.Suspense>
       <RemoteSheet />
     </>
   );
@@ -498,6 +486,7 @@ function PagesWork({
   useDiscordBrowsing(pathname);
   usePendingStops();
   useWebGpuWarmUp();
+  usePagesAhead();
   useAction('search', () => navigate(to.search()));
   useAction('home', () => navigate(to.home));
   return (

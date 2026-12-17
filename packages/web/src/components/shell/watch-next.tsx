@@ -10,6 +10,7 @@ import {
   useResume,
 } from '@/lib/jellyfin/queries';
 import { useSession } from '@/lib/jellyfin/session';
+import { useSpoilers } from '@/lib/spoilers';
 
 const MAX_ITEMS = 10;
 const REPORTED_MS = 2000;
@@ -19,6 +20,7 @@ export function WatchNextSync() {
   const { client } = useSession();
   const resume = useResume();
   const nextUp = useNextUp();
+  const { hidesLength } = useSpoilers();
   const items = React.useMemo(() => {
     if (!resume.data || !nextUp.data) return null;
     return mergeRows(resume.data.Items, nextUp.data.Items)
@@ -37,12 +39,15 @@ export function WatchNextSync() {
           description: item.Overview || undefined,
           image: landscapeUrl(client, item, { maxWidth: 400 }) ?? undefined,
           positionMs,
-          durationMs: ticksToMs(item.RunTimeTicks) || undefined,
+          // Without a length the system row draws no progress for a hidden replay.
+          durationMs: hidesLength(item)
+            ? undefined
+            : ticksToMs(item.RunTimeTicks) || undefined,
           playedAt: playedAt || undefined,
           link: playLink(client.base, item.Id!, positionMs),
         };
       });
-  }, [client, resume.data, nextUp.data]);
+  }, [client, resume.data, nextUp.data, hidesLength]);
   React.useEffect(() => {
     if (items) currentHost().watchNext?.(items);
   }, [items]);

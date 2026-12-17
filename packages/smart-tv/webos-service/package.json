@@ -1,6 +1,6 @@
 {
-  "name": "io.github.viren070.aiostreams.service",
-  "description": "Fetches byte ranges for the AIOStreams app",
+  "name": "club.werk.tv.service",
+  "description": "Fetches byte ranges for the Werk app",
   "version": "1.0.0",
   "main": "service.js",
   "private": true

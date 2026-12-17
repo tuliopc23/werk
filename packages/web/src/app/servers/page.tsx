@@ -52,15 +52,19 @@ import {
   TILE,
   useShake,
 } from '@/app/sign-in/page';
+import { PairScreen } from '@/features/pairing/pair-screen';
+import { canPair, type Received } from '@/lib/pairing/client';
 
 function AddServer({
   initial,
   onAdded,
   onBack,
+  onPair,
 }: {
   initial?: string | null;
   onAdded(server: SavedServer): void;
   onBack?: () => void;
+  onPair?: () => void;
 }) {
   const [address, setAddress] = React.useState(initial ?? '');
   const [busy, setBusy] = React.useState(false);
@@ -93,14 +97,14 @@ function AddServer({
         </h1>
         <p className="text-sm text-[--muted]">
           <Trans>
-            The address of the AIOStreams instance where you set up your addon.
-            Other Jellyfin servers work too.
+            The address of your media server. Any Jellyfin-compatible server
+            works.
           </Trans>
         </p>
       </div>
       <TextInput
         label={t`Server address`}
-        placeholder="https://aiostreams.example.com"
+        placeholder="https://media.example.com"
         value={address}
         onValueChange={setAddress}
         autoComplete="url"
@@ -117,7 +121,12 @@ function AddServer({
       >
         <Trans>Connect</Trans>
       </Button>
-      <LinkRow links={[!!onBack && { label: t`Back`, onClick: onBack }]} />
+      <LinkRow
+        links={[
+          !!onBack && { label: t`Back`, onClick: onBack },
+          !!onPair && { label: t`Set up with your phone`, onClick: onPair },
+        ]}
+      />
     </form>
   );
 }
@@ -341,12 +350,14 @@ function ServerList({
   onSignOut,
   onForget,
   onAdd,
+  onPair,
 }: {
   servers: SavedServer[];
   onChoose(server: SavedServer): void;
   onSignOut(server: SavedServer): void;
   onForget(server: SavedServer): void;
   onAdd(): void;
+  onPair?: () => void;
 }) {
   return (
     <div className="space-y-8">
@@ -386,23 +397,33 @@ function ServerList({
           </button>
         </motion.li>
       </motion.ul>
+      <LinkRow
+        links={[
+          !!onPair && { label: t`Set up with your phone`, onClick: onPair },
+        ]}
+      />
     </div>
   );
 }
 
 export function ServersPage({
   onChoose,
+  onPaired,
   address,
 }: {
   onChoose(server: SavedServer): void;
+  /** Where a phone's sign-in goes; without it the page offers none. */
+  onPaired?: (received: Received) => Promise<void>;
   /** Filled into the add form, as from a link. */
   address?: string | null;
 }) {
   const queryClient = useQueryClient();
   const [servers, setServers] = React.useState(savedServers);
   const [adding, setAdding] = React.useState(servers.length === 0 || !!address);
+  const [pairing, setPairing] = React.useState(false);
+  const onPair = onPaired && canPair() ? () => setPairing(true) : undefined;
   React.useEffect(() => {
-    document.title = 'AIOStreams';
+    document.title = 'Werk';
   }, []);
 
   const [target, setTarget] = React.useState<SavedServer | null>(null);
@@ -435,6 +456,9 @@ export function ServersPage({
     },
   });
 
+  if (pairing && onPaired)
+    return <PairScreen onPaired={onPaired} onBack={() => setPairing(false)} />;
+
   return (
     <Screen name="servers" className={adding ? undefined : 'max-w-5xl'}>
       <motion.div {...RISE}>
@@ -445,6 +469,7 @@ export function ServersPage({
                 initial={address}
                 onAdded={onChoose}
                 onBack={servers.length ? () => setAdding(false) : undefined}
+                onPair={onPair}
               />
             ) : (
               <ServerList
@@ -459,6 +484,7 @@ export function ServersPage({
                   confirmForget.open();
                 }}
                 onAdd={() => setAdding(true)}
+                onPair={onPair}
               />
             )}
           </motion.div>

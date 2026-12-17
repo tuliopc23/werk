@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "aiostreams-android"
+rootProject.name = "werk-android"
 
 include(":app")
 include(":bridge")

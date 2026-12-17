@@ -32,6 +32,13 @@ function readsFor(url: string) {
   return entry;
 }
 
+/** Reads a browser refused for lack of a CORS header, across every host. */
+export function blockedReadCount(): number {
+  let total = 0;
+  for (const entry of reads.values()) total += entry.blocked;
+  return total;
+}
+
 export function refused(url: string): boolean {
   const { blocked, read } = readsFor(url);
   return blocked >= 8 && read === 0;

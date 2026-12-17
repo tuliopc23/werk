@@ -1,0 +1,24 @@
+# Compute package for the Werk landing site (static files from ../dist).
+# The first `fastly compute publish` creates the service and writes service_id here.
+authors = ["werk"]
+description = "Werk landing site"
+language = "javascript"
+manifest_version = 3
+name = "werk-site"
+
+[local_server]
+
+  [local_server.kv_stores]
+
+    [local_server.kv_stores.werk-site-static]
+      file = "./static-publisher/kvstore.json"
+      format = "json"
+
+[scripts]
+  build = "npm run build"
+
+[setup]
+
+  [setup.kv_stores]
+
+    [setup.kv_stores.werk-site-static]

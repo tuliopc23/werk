@@ -4,6 +4,7 @@ import type { JellyfinClient } from '@/lib/jellyfin/client';
 import { useSession } from '@/lib/jellyfin/session';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { usePageShown } from '@/lib/page-shown';
+import { perfTier } from '@/lib/perf/tier';
 import { settings, useSetting, type ArtPage } from '@/lib/settings';
 import { imageAccept } from './reads';
 import { washArtwork } from './shrink';
@@ -94,12 +95,18 @@ async function washHere(src: string): Promise<WashFrame | null> {
 const recent: WashFrame[] = [];
 const RECENT = 3;
 
+/** Frees a frame's pixels: layers draw copies, so none shows it any more. */
+function release(image: WashFrame['image']) {
+  if (image instanceof ImageBitmap) image.close();
+  else {
+    image.width = 0;
+    image.height = 0;
+  }
+}
+
 function retire(was: WashFrame) {
   recent.push(was);
-  while (recent.length > RECENT) {
-    const old = recent.shift()!;
-    if (old.image instanceof ImageBitmap) old.image.close();
-  }
+  while (recent.length > RECENT) release(recent.shift()!.image);
 }
 
 async function frameOf(src: string): Promise<WashFrame | null> {
@@ -197,8 +204,16 @@ const wanted = () => held ?? newest(true) ?? selectedSrc ?? newest(false);
 
 function apply() {
   const src = wanted();
-  // A page without art keeps the last.
-  if (paused || !src || src === frame?.src || src === making) return;
+  // A page without art keeps the last. A TV measured slow shows none: the
+  // wash is a fetch and a pixel pass on its one thread.
+  if (
+    paused ||
+    !src ||
+    src === frame?.src ||
+    src === making ||
+    perfTier.get() === 'constrained'
+  )
+    return;
   making = src;
   void frameOf(src).then((next) => {
     if (making === src) making = undefined;
@@ -253,8 +268,7 @@ export function releaseArtSelection() {
 }
 
 export function clearArtBackground() {
-  for (const f of [frame, ...recent.splice(0)])
-    if (f?.image instanceof ImageBitmap) f.image.close();
+  for (const f of [frame, ...recent.splice(0)]) if (f) release(f.image);
   frame = null;
   markRoot();
   paintPanels(null);
@@ -323,3 +337,8 @@ export function useArtTarget(item: BaseItemDto) {
     onBlur: leave,
   };
 }
+
+// A TV measured slow mid-session drops the wash it is showing too.
+perfTier.subscribe(() => {
+  if (perfTier.get() === 'constrained') clearArtBackground();
+});

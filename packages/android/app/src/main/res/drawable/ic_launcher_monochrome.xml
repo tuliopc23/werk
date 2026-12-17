@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in one colour, for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="1080">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M293,360a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M473,360a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M653,360a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M293,540a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M473,540a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M653,540a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M293,720a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M473,720a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M653,720a67,67 0,1 0,134 0a67,67 0,1 0,-134 0Z" />
+</vector>

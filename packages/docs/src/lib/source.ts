@@ -1,6 +1,30 @@
-import { changelog, docs } from 'fumadocs-mdx:collections/server';
 import { type InferPageType, loader } from 'fumadocs-core/source';
-import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
+import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { defineCollections, defineDocs } from 'fumadocs-mdx/macro';
+import { z } from 'zod';
+
+const docs = defineDocs({
+  dir: 'content/docs',
+  docs: {
+    schema: pageSchema,
+    postprocess: {
+      includeProcessedMarkdown: true,
+    },
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
+
+const changelog = defineCollections({
+  type: 'doc',
+  dir: 'content/changelog',
+  schema: pageSchema.extend({
+    date: z.iso.date().or(z.date()),
+    version: z.string().optional(),
+    draft: z.boolean().optional(),
+  }),
+});
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
@@ -11,7 +35,7 @@ export const source = loader({
 
 export const changelogSource = loader({
   baseUrl: '/changelog',
-  source: toFumadocsSource(changelog, []),
+  source: changelog.toFumadocsSource(),
 });
 
 export type ChangelogEntry = InferPageType<typeof changelogSource>;

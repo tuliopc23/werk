@@ -1,0 +1,58 @@
+/* Werk cards: colour and type. Size, corners, badges and focus belong to the
+   card system (components/media/card-system.css). */
+
+/* The caption: a heavy name, a quiet line under it. */
+html [data-ui='poster-card-title'],
+html [data-ui='wide-card-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+html [data-ui='poster-card-subtitle'],
+html [data-ui='wide-card-subtitle'],
+html [data-ui='wide-card-meta'] {
+  font-size: 0.85rem;
+}
+
+/* ---------- Small screens and touch: lighter to scroll, easier to hit ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+html
+  :is(
+    button,
+    [role='button'],
+    a,
+    [data-ui='poster-card'],
+    [data-ui='wide-card']
+  ) {
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  html [data-ui='media-row-title'] {
+    font-size: 1.35rem;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+@media (hover: none), (max-width: 640px) {
+  /* Rows glide and settle on a card, and never drag the page sideways with them. */
+  html [data-ui='media-row'] [class*='overflow-x-auto'] {
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html [data-ui='media-row-item'] {
+    scroll-snap-align: start;
+  }
+  /* The floating bars are composited once, with a lighter blur. */
+  html [data-ui='top-tabs-pages'],
+  html [data-ui='top-tabs-end'],
+  html [data-ui='mobile-nav'] > * {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transform: translateZ(0);
+  }
+}

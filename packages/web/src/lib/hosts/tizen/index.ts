@@ -65,6 +65,7 @@ declare global {
 const REMOTE_KEYS = [
   'ChannelUp',
   'ChannelDown',
+  'PreviousChannel',
   ...'0123456789',
   'MediaPlayPause',
   'MediaPlay',

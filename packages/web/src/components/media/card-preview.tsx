@@ -9,6 +9,8 @@ import { useItem } from '@/lib/jellyfin/queries';
 import { currentHost } from '@/lib/hosts';
 import { appBridge } from '@/lib/hosts/shell/bridge';
 import { settings, useSetting } from '@/lib/settings';
+import { useLive } from '@/lib/live-value';
+import { perfTier } from '@/lib/perf/tier';
 import { pageRtl } from '@/lib/direction';
 import { easeLayers, GLIDE_MS } from '@/lib/input/glide';
 import {
@@ -32,6 +34,7 @@ import { Scores, scoresOf } from './scores';
 import { TrailerPreview, useTrailersOn } from '@/features/trailers/preview';
 import { useLatest } from '@/hooks/use-latest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { useSpoilers } from '@/lib/spoilers';
 
 const POINTER_REST_MS = 800;
 const FOCUS_REST_MS = 1200;
@@ -215,7 +218,9 @@ export function CardPreviewHost({ children }: { children: React.ReactNode }) {
   const pointer = useMediaQuery(
     '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
   );
-  const on = enabled && (pointer || !!currentHost().tv);
+  // A TV measured slow shows the focus ring only: the previews are the cost.
+  const constrained = useLive(perfTier) === 'constrained';
+  const on = enabled && !constrained && (pointer || !!currentHost().tv);
   const [shown, setShown] = React.useState<Shown | null>(null);
   const shownRef = React.useRef(shown);
   shownRef.current = shown;
@@ -551,7 +556,7 @@ function Preview({
       data-trailer={trailer.playing || undefined}
       style={{ left: at.left, top: at.top, width: at.width, height: at.height }}
       className={cn(
-        'fixed z-30 cursor-pointer overflow-hidden rounded-xl bg-gray-900 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.85)] ring-1 ring-white/10',
+        'fixed z-30 cursor-pointer overflow-hidden rounded-[--card-radius] bg-gray-900 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.85)] ring-1 ring-white/10',
         !at.past &&
           'duration-200 ease-out animate-in fade-in-0 zoom-in-90 motion-reduce:animate-none',
         target.byFocus &&
@@ -704,10 +709,13 @@ function PreviewBody({
   const episode = item.Type === 'Episode';
   // A show's progress and running time aren't one video's.
   const series = item.Type === 'Series';
-  const progress = progressOf(item);
+  const { hidesLength } = useSpoilers();
+  const hideLength = hidesLength(item);
+  const progress = hideLength ? null : progressOf(item);
   const leftMs = progress && !series ? remainingMs(item) : 0;
   const left = leftMs ? duration(leftMs) : '';
-  const runtime = series ? '' : duration(ticksToMs(item.RunTimeTicks));
+  const runtime =
+    series || hideLength ? '' : duration(ticksToMs(item.RunTimeTicks));
   const parts: [string, React.ReactNode][] = [
     ['year', !episode && item.ProductionYear],
     ['aired', episode && airedLabel(item)],

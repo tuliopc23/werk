@@ -1,10 +1,10 @@
 (() => {
-  if (window.top !== window || window.aiostreamsApp) return;
+  if (window.top !== window || window.werkApp) return;
   const listeners = new Set();
   let idle = true;
   const send = (message) => window.ipc.postMessage(JSON.stringify(message));
 
-  Object.defineProperty(window, '__aiostreamsAppReceive', {
+  Object.defineProperty(window, '__werkAppReceive', {
     value(message) {
       const own = message.type === 'player-state' && !message.external;
       if (own && 'idle' in message) idle = message.idle !== false;
@@ -18,7 +18,7 @@
     },
   });
 
-  window.aiostreamsApp = Object.freeze({
+  window.werkApp = Object.freeze({
     protocol: __PROTOCOL__,
     version: __VERSION__,
     platform: __PLATFORM__,

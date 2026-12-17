@@ -7,8 +7,30 @@ import { formatter } from '@lingui/format-po';
 import { defineConfig, loadEnv, type RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { LICENSES_FILE, pluginLicenses } from './licenses-plugin';
+import { boundRanges, PATCH_NAME, PATCHED_FILES } from './engine-ranges';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
+
+/** Werk's hosted addresses, kept in the repo so every build agrees; the environment overrides. */
+const werk: { pairRelay?: string | null; webUrl?: string | null } = (() => {
+  try {
+    return JSON.parse(
+      readFileSync(new URL('../../werk.json', import.meta.url), 'utf8')
+    );
+  } catch {
+    // Builds that copy only the packages, as the Docker image does.
+    return {};
+  }
+})();
+
+/** An https address without a trailing slash, or null. */
+function address(value: string | null | undefined): string | null {
+  const trimmed = (value ?? '').trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  if (!/^https:\/\/[^/\s]+/.test(trimmed))
+    throw new Error(`Not an https address: ${trimmed}`);
+  return trimmed;
+}
 
 /**
  * The commit this build comes from, e.g. `a1b2c3d4 (2026-09-25)`: from git, or
@@ -89,14 +111,27 @@ const BUNDLED_ICONS = [
   'favicon.ico',
   'icon0.svg',
   'apple-icon.png',
-].map((name) => ({ from: `../frontend/public/${name}`, to: name }));
+].map((name) => ({ from: `./werk-icons/${name}`, to: name }));
+
+/** Werk's start chime, in step with the splash motion in index.html. */
+const CHIME = { from: './werk-sound/werk-chime.mp3', to: 'werk-chime.mp3' };
+
+const STINGER = {
+  from: './werk-sound/werk-stinger.mp3',
+  to: 'werk-stinger.mp3',
+};
 
 /** What a browser installs the page from; a server serves its own manifest. */
 const WEB_APP_FILES = [
   { from: './manifest.json', to: 'manifest.json' },
-  ...['web-app-manifest-192x192.png', 'web-app-manifest-512x512.png'].map(
-    (name) => ({ from: `../frontend/public/${name}`, to: name })
-  ),
+  // Cloudflare's caching rules; other hosts ignore the file.
+  { from: './cloudflare/_headers', to: '_headers' },
+  ...[
+    'web-app-manifest-192x192.png',
+    'web-app-manifest-512x512.png',
+    'web-app-manifest-512x512-maskable.png',
+    'web-app-manifest-512x512-monochrome.png',
+  ].map((name) => ({ from: `./werk-icons/${name}`, to: name })),
 ];
 
 /** Under its version, as the server caches its static files for a year. */
@@ -107,13 +142,17 @@ function webGpuPlayer() {
   const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as {
     version: string;
   };
-  const libraries = `static/webgpu-player/${version}/libraries`;
+  const libraries = `static/webgpu-player/${version}-${PATCH_NAME}/libraries`;
   return {
     // Served as built: the engine's own build minified it.
     copy: {
       from: join(dirname(manifest), 'libraries'),
       to: libraries,
       info: { minimized: true },
+      transform: (content: Buffer, path: string) =>
+        PATCHED_FILES.test(path)
+          ? boundRanges(content.toString(), path)
+          : content,
     },
     module: `${libraries}/webgpu-player/EmbeddedPlayer.js`,
     root: dirname(manifest),
@@ -127,17 +166,28 @@ function usageStats(standalone: boolean) {
   return standalone && appKey && host ? { appKey, host } : null;
 }
 
+/** The text and heading faces the first screen is drawn in. */
+const FIRST_FONTS = {
+  preload: {
+    type: 'all-assets' as const,
+    include: [/diatype-400\.\w+\.woff2$/, /akzidenz-800\.\w+\.woff2$/],
+  },
+};
+
 /**
  * `--env-mode standalone` builds the app on its own, with a server list,
  * instead of the copy each server hosts at `/web`.
  */
 export default defineConfig(async ({ envMode }) => {
-  const standalone = envMode === 'standalone';
+  // `--env-mode legacy` is the standalone app for 2020 TVs (webOS 5, Tizen 5.5).
+  const legacy = envMode === 'legacy';
+  const standalone = envMode === 'standalone' || legacy;
   const engine = webGpuPlayer();
   const define = {
     // Read by @aiostreams/ui components.
     'process.env.NEXT_PUBLIC_PLATFORM': JSON.stringify(''),
     __STANDALONE__: JSON.stringify(standalone),
+    __LEGACY_TV__: JSON.stringify(legacy),
     __APP_COMMIT__: JSON.stringify(buildCommit()),
     __UNFINISHED_LOCALES__: JSON.stringify(await unfinishedLocales()),
     __LICENSES_FILE__: JSON.stringify(LICENSES_FILE),
@@ -145,6 +195,12 @@ export default defineConfig(async ({ envMode }) => {
     __USAGE_STATS__: JSON.stringify(usageStats(standalone)),
     // Set by the TV apps' build: they have no bridge to tell the page.
     __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || null),
+    // The pairing relay (wrangler.pair.jsonc) and the web app's own address,
+    // which the phone opens; without the relay, setting up by phone is hidden.
+    __PAIR_RELAY__: JSON.stringify(
+      address(process.env.PAIR_RELAY ?? werk.pairRelay)
+    ),
+    __WERK_URL__: JSON.stringify(address(process.env.WERK_URL ?? werk.webUrl)),
   };
   const pageIcons = process.env.PAGE_ICONS === 'true';
   const source = {
@@ -157,6 +213,8 @@ export default defineConfig(async ({ envMode }) => {
   const tools: RsbuildConfig['tools'] = {
     swc: { jsc: { experimental: { plugins: [['@lingui/swc-plugin', {}]] } } },
     rspack: {
+      // The core's modules import each other as `.js`, as NodeNext asks.
+      resolve: { extensionAlias: { '.js': ['.ts', '.js'] } },
       module: {
         rules: [
           {
@@ -181,20 +239,54 @@ export default defineConfig(async ({ envMode }) => {
   if (standalone) {
     return {
       plugins: [pluginReact(), pluginLicenses([engine.root])],
-      source,
-      tools,
+      // core-js must not be polyfilled with itself.
+      source: legacy ? { ...source, exclude: [/[\\/]core-js[\\/]/] } : source,
+      performance: FIRST_FONTS,
+      tools: legacy
+        ? {
+            ...tools,
+            postcss: (_config, { addPlugins }) => {
+              addPlugins(
+                createRequire(import.meta.url)('./compat/postcss-tv.cjs')
+              );
+            },
+          }
+        : tools,
       html: {
         template: './index.html',
-        templateParameters: { root: './', icons: pageIcons, splash: true },
+        templateParameters: {
+          root: './',
+          icons: pageIcons,
+          splash: true,
+          appVersion: process.env.APP_VERSION || '',
+        },
+        ...(legacy && {
+          tags: [
+            {
+              tag: 'script',
+              attrs: { src: './compat.js' },
+              head: true,
+              append: false,
+              publicPath: false,
+            },
+          ],
+        }),
       },
       output: {
-        distPath: { root: 'dist-standalone' },
+        distPath: { root: legacy ? 'dist-legacy' : 'dist-standalone' },
+        ...(legacy && {
+          overrideBrowserslist: ['chrome >= 68'],
+          polyfill: 'usage' as const,
+        }),
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',
         copy: [
           ...BUNDLED_ICONS,
+          CHIME,
+          STINGER,
           ...(pageIcons ? WEB_APP_FILES : []),
           engine.copy,
+          ...(legacy ? [{ from: './compat/compat.js', to: 'compat.js' }] : []),
         ],
       },
       server: { port: devServerPort + 1 },
@@ -204,9 +296,15 @@ export default defineConfig(async ({ envMode }) => {
     plugins: [pluginReact(), pluginLicenses([engine.root])],
     source,
     tools,
+    performance: FIRST_FONTS,
     html: {
       template: './index.html',
-      templateParameters: { root: '/', icons: true, splash: false },
+      templateParameters: {
+        root: '/',
+        icons: true,
+        splash: false,
+        appVersion: process.env.APP_VERSION || '',
+      },
     },
     output: { assetPrefix: ASSET_PREFIX, copy: [engine.copy] },
     dev: { assetPrefix: ASSET_PREFIX },

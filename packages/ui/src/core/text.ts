@@ -23,13 +23,10 @@ export const uiText = {
   cancel: 'Cancel',
   oops: 'Oops!',
   retry: 'Retry',
+  loading: 'Loading',
   dialog: 'Dialog',
   drawer: 'Drawer',
   openMenu: 'Open main menu',
-  donateTitle: 'Support AIOStreams',
-  donateHeading: 'Donate to Me',
-  donateBody:
-    'AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!',
 };
 
 export function setUiText(text: typeof uiText): void {

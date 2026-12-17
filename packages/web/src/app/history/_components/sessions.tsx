@@ -8,6 +8,7 @@ import { MediaRow } from '@/components/media/media-row';
 import { WideCard } from '@/components/media/cards';
 import { openRemote } from '@/features/remote/remote-sheet';
 import type { SessionInfoDto } from '@/lib/jellyfin/types';
+import { useSpoilers } from '@/lib/spoilers';
 
 /** What is playing right now; only the configuration's own user is sent any. */
 export function SessionsRow({ sessions }: { sessions: SessionInfoDto[] }) {
@@ -29,6 +30,8 @@ function SessionCard({ session }: { session: SessionInfoDto }) {
     session.DeviceId?.toLowerCase() !== client.deviceId.toLowerCase();
   const item = session.NowPlayingItem!;
   const position = ticksToMs(session.PlayState?.PositionTicks);
+  // A replay with spoilers hidden shows neither how far in nor how long.
+  const hideLength = useSpoilers().hidesLength(item);
   const runtime = ticksToMs(item.RunTimeTicks);
   const paused = session.PlayState?.IsPaused;
   return (
@@ -41,9 +44,13 @@ function SessionCard({ session }: { session: SessionInfoDto }) {
         .filter(Boolean)
         .join(' · ')}
       meta={
-        runtime ? `${clock(position)} / ${clock(runtime)}` : clock(position)
+        hideLength
+          ? undefined
+          : runtime
+            ? `${clock(position)} / ${clock(runtime)}`
+            : clock(position)
       }
-      progress={runtime ? (position / runtime) * 100 : null}
+      progress={!hideLength && runtime ? (position / runtime) * 100 : null}
       badge={
         <Badge intent={paused ? 'gray-solid' : 'primary-solid'} size="sm">
           {paused ? t`Paused` : t`Playing`}

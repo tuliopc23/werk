@@ -275,7 +275,7 @@ impl Held {
 define_class!(
     /// Draws mpv's frames when mpv says one is ready, on the main thread.
     #[unsafe(super(CAOpenGLLayer, CALayer, NSObject))]
-    #[name = "AIOStreamsVideoLayer"]
+    #[name = "WerkVideoLayer"]
     #[ivars = LayerIvars]
     pub struct VideoLayer;
 
@@ -333,7 +333,7 @@ define_class!(
 define_class!(
     /// mpv's swapchain over MoltenVK presents into this.
     #[unsafe(super(CAMetalLayer, CALayer, NSObject))]
-    #[name = "AIOStreamsMetalLayer"]
+    #[name = "WerkMetalLayer"]
     pub struct MetalLayer;
 
     impl MetalLayer {
@@ -438,7 +438,7 @@ define_class!(
     /// takes clicks and drags on it while it sits over the page.
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "AIOStreamsVideoView"]
+    #[name = "WerkVideoView"]
     #[ivars = ViewIvars]
     pub struct VideoView;
 
@@ -892,16 +892,16 @@ pub fn set_window_buttons(window: &Window, visible: bool) {
 pub fn install_menu(on_quit: impl Fn() + Send + Sync + 'static) -> Option<Menu> {
     let quit = MenuItem::with_id(
         QUIT,
-        "Quit AIOStreams",
+        "Quit Werk",
         true,
         "CmdOrCtrl+Q".parse::<Accelerator>().ok(),
     );
     let separator = PredefinedMenuItem::separator;
     let app = Submenu::with_items(
-        "AIOStreams",
+        "Werk",
         true,
         &[
-            &PredefinedMenuItem::about(Some("About AIOStreams"), None),
+            &PredefinedMenuItem::about(Some("About Werk"), None),
             &separator(),
             &PredefinedMenuItem::services(None),
             &separator(),
@@ -963,17 +963,22 @@ pub fn mpv_options(video: &VideoSurface) -> Vec<(&'static str, String)> {
             // Needs OpenGL 4.4, which macOS lacks, and each try waits on the main thread.
             ("vd-lavc-dr", "no".into()),
         ],
-        Drawn::Metal(layer) => vec![
-            ("vo", "gpu-next".into()),
-            ("gpu-api", "vulkan".into()),
-            ("gpu-context", "moltenvk".into()),
-            ("wid", wid(layer)),
-            ("hwdec", "auto-safe".into()),
-            // Only read when mpv starts.
-            ("target-colorspace-hint", "yes".into()),
-            ("sub-hdr-peak", video::REFERENCE_WHITE.to_string()),
-            ("image-subs-hdr-peak", video::REFERENCE_WHITE.to_string()),
-        ],
+        Drawn::Metal(layer) => {
+            let mut opts = vec![
+                ("vo", "gpu-next".into()),
+                ("gpu-api", "vulkan".into()),
+                ("gpu-context", "moltenvk".into()),
+                ("wid", wid(layer)),
+                ("hwdec", "auto-safe".into()),
+                ("hwdec-codecs", "all".into()),
+                // Only read when mpv starts.
+                ("target-colorspace-hint", "yes".into()),
+                ("sub-hdr-peak", video::REFERENCE_WHITE.to_string()),
+                ("image-subs-hdr-peak", video::REFERENCE_WHITE.to_string()),
+            ];
+            opts.extend(super::gpu_next_quality_options());
+            opts
+        }
         Drawn::SampleBuffer(display) => vec![
             ("vo", "avfoundation".into()),
             ("wid", wid(display)),
@@ -1067,9 +1072,9 @@ pub fn choose_folder(_window: &Window, title: &str) -> Option<PathBuf> {
 
 pub fn fatal(message: &str) -> ! {
     log::error!("{message}");
-    eprintln!("AIOStreams: {message}");
+    eprintln!("Werk: {message}");
     let script = format!(
-        "display alert \"AIOStreams could not start\" message {} as critical",
+        "display alert \"Werk could not start\" message {} as critical",
         applescript_string(message)
     );
     let _ = std::process::Command::new("osascript")

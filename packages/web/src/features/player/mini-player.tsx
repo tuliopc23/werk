@@ -7,6 +7,7 @@ import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { useSession } from '@/lib/jellyfin/session';
 import { landscapeUrl } from '@/lib/artwork/urls';
 import { itemSubtitle, itemTitle } from '@/lib/format';
+import { useSpoilers } from '@/lib/spoilers';
 import { appBridge } from '@/lib/hosts/shell/bridge';
 import type { PlayerController } from '@/lib/playback/controller';
 import type { VideoFrame } from '@/lib/playback/engine';
@@ -462,6 +463,8 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
   const elsewhere = !!player?.state.pictureInPicture || !!pageWindow;
   const backdrop = item ? landscapeUrl(client, item, { maxWidth: 640 }) : null;
   const title = item ? itemTitle(item) : '';
+  // A replay with spoilers hidden keeps how far in it is to itself.
+  const showProgress = !useSpoilers().hidesLength(item);
   const detail = error ? t`Playback failed` : item ? itemSubtitle(item) : '';
   const { box, video: room } = layout;
   const offset = drag ? `translate(${drag.dx}px, ${drag.dy}px)` : '';
@@ -548,7 +551,9 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
           mode === 'card' && 'h-14'
         )}
       >
-        {player && mode === 'card' && <Progress player={player} at="top" />}
+        {player && showProgress && mode === 'card' && (
+          <Progress player={player} at="top" />
+        )}
         <button
           type="button"
           data-ui="mini-player-title"
@@ -583,7 +588,9 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
           <LuX />
         </MiniButton>
       </div>
-      {player && mode === 'bar' && <Progress player={player} at="bottom" />}
+      {player && showProgress && mode === 'bar' && (
+        <Progress player={player} at="bottom" />
+      )}
     </div>
   );
 }

@@ -21,10 +21,11 @@ export default async function ChangelogEntryPage(
   if (!page) notFound();
 
   const MDX = page.data.body;
+  const { toc } = await page.data.load();
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       breadcrumb={{
         component: (
           <div className="flex items-center gap-1.5 text-sm text-fd-muted-foreground">

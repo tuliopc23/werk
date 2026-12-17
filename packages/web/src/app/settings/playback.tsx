@@ -1,4 +1,8 @@
+import React from 'react';
 import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+import { LuStethoscope } from 'react-icons/lu';
+import { Button } from '@aiostreams/ui/button';
 import { Select } from '@aiostreams/ui/select';
 import { Switch } from '@aiostreams/ui/switch';
 import { shellHost } from '@/lib/hosts/shell';
@@ -16,7 +20,8 @@ import {
   type SegmentType,
 } from '@/lib/settings';
 import { useFeature } from '@/lib/jellyfin/server-info';
-import { SettingsCard } from './_components/settings-card';
+import { PlaybackCheckDialog } from '@/features/playback-check/dialog';
+import { SettingsCard, SettingsRow } from './_components/settings-card';
 import { BadgesRow, QuickFiltersRow } from './_components/version-settings';
 import { seconds } from './_components/common';
 import { ReactionSetting } from './_components/reaction-setting';
@@ -67,6 +72,29 @@ function SegmentActionSelect({ type }: { type: SegmentType }) {
       value={action}
       onValueChange={(v) => setAction(v as SegmentAction)}
     />
+  );
+}
+
+function PlaybackCheckCard() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <SettingsCard name="playback-check" title={t`Troubleshooting`}>
+      <SettingsRow
+        label={t`Why won't it play?`}
+        help={t`Checks the server, what this device decodes, the connection and the last video that failed.`}
+      >
+        <Button
+          data-name="why-wont-it-play"
+          intent="gray-outline"
+          className="w-full rounded-full sm:w-auto"
+          leftIcon={<LuStethoscope />}
+          onClick={() => setOpen(true)}
+        >
+          <Trans>Check</Trans>
+        </Button>
+      </SettingsRow>
+      <PlaybackCheckDialog open={open} onClose={() => setOpen(false)} />
+    </SettingsCard>
   );
 }
 
@@ -267,6 +295,7 @@ export function PlaybackSection() {
           onValueChange={setPartySpeedSync}
         />
       </SettingsCard>
+      <PlaybackCheckCard />
     </>
   );
 }

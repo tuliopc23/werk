@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Werk
+Comment=Browse and play your libraries
+Exec=aiostreams-desktop %u
+Icon=club.werk.desktop
+Terminal=false
+Categories=AudioVideo;Video;Player;
+MimeType=x-scheme-handler/aiostreams;
+Keywords=streaming;movies;shows;jellyfin;
+StartupNotify=true
+StartupWMClass=club.werk.desktop

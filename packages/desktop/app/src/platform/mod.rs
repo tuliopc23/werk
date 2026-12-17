@@ -18,6 +18,31 @@ pub use macos::*;
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 compile_error!("the desktop shell only supports Windows, Linux and macOS");
 
+/// Shared `gpu-next` HDR/Dolby Vision, scaling, debanding, and dithering defaults
+/// tuned for both 4K HDR/DV movies and SDR/HDR animation.
+#[cfg(any(target_os = "macos", windows))]
+pub(super) fn gpu_next_quality_options() -> Vec<(&'static str, String)> {
+    vec![
+        ("tone-mapping", "spline".into()),
+        ("hdr-compute-peak", "yes".into()),
+        ("allow-delayed-peak-detect", "yes".into()),
+        ("gamut-mapping-mode", "perceptual".into()),
+        ("scale", "ewa_lanczossharp".into()),
+        ("cscale", "ewa_lanczossharp".into()),
+        ("dscale", "mitchell".into()),
+        ("correct-downscaling", "yes".into()),
+        ("linear-downscaling", "yes".into()),
+        ("sigmoid-upscaling", "yes".into()),
+        ("deband", "yes".into()),
+        ("deband-iterations", "1".into()),
+        ("deband-threshold", "32".into()),
+        ("deband-range", "16".into()),
+        ("deband-grain", "16".into()),
+        ("dither-depth", "auto".into()),
+        ("temporal-dither", "yes".into()),
+    ]
+}
+
 #[cfg(unix)]
 pub fn total_memory() -> Option<u64> {
     // SAFETY: sysconf only reads system values.

@@ -13,7 +13,7 @@ import { appLog } from '@/lib/hosts/shell/bridge';
 import { streamRows } from '@/lib/streams';
 import { useLatest } from '@/hooks/use-latest';
 import type { Chapter } from './chapters';
-import { useFailover } from './failover';
+import { useFailover, type FailoverActions } from './failover';
 import { useLiveRecovery } from './live-recovery';
 import {
   initialState,
@@ -280,8 +280,13 @@ export function usePlayer(
     if (laterSubtitles?.length) addLater.current();
   }, [laterSubtitles, addLater]);
 
-  const failover = useFailover(!liveSource, startMs, state, {
+  const failoverActions: FailoverActions = {
     positionMs: () => playhead.positionMs,
+    // Samsung's player and WebGPU report no ranges at all.
+    loadedMs: () =>
+      playhead.buffered.length
+        ? playhead.buffered.reduce((sum, r) => sum + r.endMs - r.startMs, 0)
+        : null,
     load: (at) => {
       restart();
       engine.load(latestFile.current(at));
@@ -301,7 +306,14 @@ export function usePlayer(
       setRetry(undefined);
     },
     next: (at) => latest.current.onFailover?.(at) ?? Promise.resolve(false),
-  });
+  };
+  const failover = useFailover(
+    !liveSource,
+    startMs,
+    state,
+    failoverActions,
+    !engine.external
+  );
 
   handle.current = (event) => {
     switch (event.type) {
@@ -350,7 +362,8 @@ export function usePlayer(
         return failover.failed(event.error, event.retry);
       }
       case 'unplayable': {
-        if (!chain[engineAt.current + 1]) return patch({ error: event.reason });
+        // A dead link reads as unreadable too, so another version gets its turn.
+        if (!chain[engineAt.current + 1]) return failover.failed(event.reason);
         appLog(
           'info',
           `player: the next engine plays this version: ${event.reason}`
@@ -587,6 +600,7 @@ export function usePlayer(
       playhead.set({ positionMs: ms });
     },
     setVolume: (volume) => setVolume(volume),
+    fadeVolume: (volume) => engine.setVolume(volume, live.current.muted),
     toggleMute: () => {
       const { volume, muted } = live.current;
       setVolume(muted && volume === 0 ? 0.5 : volume, !muted);

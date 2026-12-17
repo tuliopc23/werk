@@ -17,7 +17,12 @@ import {
 } from './lib/jellyfin/session';
 import { pickerServers, usePickerProfiles } from './lib/profiles';
 import { webRouter } from './router';
-import { SignInScreen, Unreachable, UserPicker } from './app/sign-in/page';
+import {
+  SignInScreen,
+  signInError,
+  Unreachable,
+  UserPicker,
+} from './app/sign-in/page';
 import { PageBackground } from './components/shell/layout';
 import { apiBase, JellyfinClient } from './lib/jellyfin/client';
 import { navigate, to } from './lib/paths';
@@ -53,6 +58,20 @@ import { WindowControls } from './components/shell/window-controls';
 import { InputSetup } from './components/shell/input-setup';
 import { CrashReportDialog } from './components/shell/crash-report';
 import { SplashEnd } from './lib/splash';
+import {
+  canPair,
+  isPairLink,
+  takeSignIn,
+  type Received,
+} from './lib/pairing/client';
+import { PairPhonePage } from './features/pairing/pair-phone';
+import { PairScreen } from './features/pairing/pair-screen';
+import { lowPerf } from './lib/perf/tier';
+import {
+  holdPaired,
+  resolvePaired,
+  signInPaired,
+} from './features/pairing/open';
 
 /** The web app served at the Jellyfin API's `/web`. */
 export default function JellyfinWebApp() {
@@ -72,7 +91,9 @@ export default function JellyfinWebApp() {
   return (
     <DirectionProvider dir={rtl ? 'rtl' : 'ltr'}>
       <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
-        <MotionConfig reducedMotion="user">
+        <MotionConfig
+          reducedMotion={lowPerf() ? 'always' : 'user'}
+        >
           <Toaster
             // It reads its props once.
             key={rtl ? 'rtl' : 'ltr'}
@@ -131,6 +152,19 @@ function Served() {
 
 /** Picks a server first; changing server comes back here without a reload. */
 function Standalone() {
+  // A phone that scanned a screen's code signs that screen in, and nothing more.
+  const [phone] = React.useState(() => isPairLink(window.location.hash));
+  if (phone)
+    return (
+      <ServerInfoProvider value={NO_SERVER_INFO}>
+        <PairPhonePage />
+        <SplashEnd />
+      </ServerInfoProvider>
+    );
+  return <Screens />;
+}
+
+function Screens() {
   const queryClient = useQueryClient();
   const [base, setBase] = React.useState(currentServer);
   // Who's watching, asked across the saved servers.
@@ -164,6 +198,22 @@ function Standalone() {
     [base, choose, leave]
   );
   const askAll = React.useCallback(() => setPicking(true), []);
+  /** Opens the server a phone signed this screen in to, on its account. */
+  const openPaired = React.useCallback(
+    (server: SavedServer) => {
+      leave();
+      choose(server);
+    },
+    [choose, leave]
+  );
+  const pairFromList = React.useCallback(
+    async (received: Received) => {
+      const server = await resolvePaired(received);
+      holdPaired(server, received);
+      choose(server);
+    },
+    [choose]
+  );
 
   const from = base ? serverAddress(base) : '';
   const adding = asking ? serverAddress(asking) : '';
@@ -241,10 +291,16 @@ function Standalone() {
               base={base}
               changeServer={leave}
               askAll={pickerServers(base).length > 0 ? askAll : undefined}
+              openPaired={openPaired}
             />
           ) : (
             <ServerInfoProvider value={NO_SERVER_INFO}>
-              <ServersPage key={linked} onChoose={choose} address={linked} />
+              <ServersPage
+                key={linked}
+                onChoose={choose}
+                onPaired={pairFromList}
+                address={linked}
+              />
               <SplashEnd />
             </ServerInfoProvider>
           )}
@@ -290,14 +346,47 @@ function Session({
   base,
   changeServer: leave,
   askAll,
+  openPaired,
 }: {
   base: string;
   changeServer?: () => void;
   askAll?: () => void;
+  /** Opens another server a phone signed this screen in to. */
+  openPaired?: (server: SavedServer) => void;
 }) {
   const { phase, signIn, signInWithQuickConnect, switchUser, signOut, retry } =
     useSessionPhase(base, askAll);
   const changeServer = leave ?? currentHost().selectServer;
+
+  // A phone's sign-in, brought here from the server list.
+  const [pairedSignIn, setPairedSignIn] = React.useState(false);
+  React.useEffect(() => {
+    if (phase.kind !== 'signed-out') return;
+    const held = takeSignIn(base);
+    if (!held) return;
+    setPairedSignIn(true);
+    signInPaired(signIn, held, signInError)
+      .catch((err: Error) => toast.error(err.message))
+      .finally(() => setPairedSignIn(false));
+  }, [phase.kind, base, signIn]);
+
+  const [pairing, setPairing] = React.useState(false);
+  const pairHere = React.useCallback(
+    async (received: Received) => {
+      const server = await resolvePaired(received);
+      if (!sameServer(server.base, base)) {
+        holdPaired(server, received);
+        return openPaired?.(server);
+      }
+      await signInPaired(
+        signIn,
+        { ...received.payload, report: received.report },
+        signInError
+      );
+      setPairing(false);
+    },
+    [base, openPaired, signIn]
+  );
 
   React.useEffect(() => currentHost().start?.({ base }), [base]);
 
@@ -316,7 +405,7 @@ function Session({
     [infoQuery.data, branding]
   );
   React.useEffect(() => {
-    document.title = info.name || 'AIOStreams';
+    document.title = info.name || 'Werk';
   }, [info.name]);
   React.useEffect(() => {
     if (ready) currentHost().signedIn?.(ready.client);
@@ -341,7 +430,15 @@ function Session({
       break;
     case 'signed-out':
       // The form asks for what this server takes, so it waits to know.
-      screen = infoQuery.isLoading ? (
+      screen = pairedSignIn ? (
+        <LoadingOverlay />
+      ) : pairing ? (
+        <PairScreen
+          server={base}
+          onPaired={pairHere}
+          onBack={() => setPairing(false)}
+        />
+      ) : infoQuery.isLoading ? (
         <LoadingOverlay />
       ) : infoQuery.isError ? (
         <Unreachable
@@ -360,6 +457,11 @@ function Session({
           onSignIn={signIn}
           onQuickConnect={signInWithQuickConnect}
           onChangeServer={changeServer}
+          onPair={
+            __STANDALONE__ && openPaired && canPair()
+              ? () => setPairing(true)
+              : undefined
+          }
         />
       );
       break;

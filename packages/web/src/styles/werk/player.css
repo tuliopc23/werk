@@ -1,0 +1,33 @@
+/* Werk transport. The video viewport stays transparent: native video renders beneath. */
+html [data-ui='player-title'] {
+  font-size: clamp(1.25rem, 2vw, 2rem);
+}
+
+/* The centre button is a knob: a dark disc, a hairline ring, a second ring floating off it. */
+html [data-ui='player-middle-button'] {
+  background-color: #141413;
+  border: 1px solid rgba(243, 242, 238, 0.4);
+  box-shadow:
+    0 0 0 6px rgba(20, 20, 19, 0.5),
+    0 0 0 7px rgba(243, 242, 238, 0.22);
+  color: #f3f2ee;
+}
+html [data-ui='player-middle-button']:hover,
+html [data-ui='player-middle-button']:focus-visible {
+  background-color: #e64415;
+  border-color: #e64415;
+}
+html [data-ui='player-menu-item'][aria-checked='true'],
+html [data-ui='player-menu-item'][data-active] {
+  box-shadow: inset 3px 0 0 #e64415;
+}
+html [data-ui='seek-bar-thumb'] {
+  background-color: #f3f2ee;
+  border: 2px solid #141413;
+}
+html [data-ui='player-live'] {
+  background-color: #e64415;
+}
+html [data-ui='player-error'] {
+  color: #c93b3b;
+}

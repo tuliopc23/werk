@@ -1,0 +1,25 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import Wordmark from './Wordmark.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const links = [
+  { href: routes.home.path[lang], label: t.nav.home },
+  { href: routes.features.path[lang], label: t.nav.features },
+  { href: routes.connect.path[lang], label: t.nav.connect },
+  { href: routes.terms.path[lang], label: t.nav.terms },
+  { href: routes.privacy.path[lang], label: t.nav.privacy },
+];
+---
+<footer class="footer">
+  <div class="wrap footer__in">
+    <a class="footer__logo" href={routes.home.path[lang]} aria-label="Werk"><Wordmark /></a>
+    <p class="label">{t.footer.line}</p>
+    <nav class="footer__nav" aria-label={t.nav.footer}>
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <p class="label footer__legal">© {new Date().getFullYear()} Werk. {t.footer.legal}</p>
+  </div>
+</footer>

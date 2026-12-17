@@ -1,0 +1,28 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import type { PageId } from '../i18n/routes';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+interface Props { lang: Lang; page: Extract<PageId, 'terms' | 'privacy'> }
+const { lang, page } = Astro.props;
+const l = dict[lang].legal;
+const doc = l[page];
+---
+<Base lang={lang} page={page} lights="on">
+  <Header slot="header" lang={lang} page={page} />
+  <article class="doc">
+    <div class="wrap doc__in">
+      <h1 class="h1" data-split>{doc.title}</h1>
+      <p class="lead">{doc.lead}</p>
+      <p class="draft" role="note">{l.draft}</p>
+      {doc.sections.map((s, i) => (
+        <section class="doc__sec">
+          <h2 class="h3"><span class="num">{String(i + 1).padStart(2, '0')}</span> {s}</h2>
+          <p>{l.todo}</p>
+        </section>
+      ))}
+    </div>
+  </article>
+  <Footer slot="footer" lang={lang} />
+</Base>

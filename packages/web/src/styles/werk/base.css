@@ -1,0 +1,58 @@
+/* Base: Söhne throughout, crisp focus, quiet scrollbars. */
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--werk-font-body);
+  font-feature-settings: 'ss01', 'kern';
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Numbers line up wherever they change: clocks, counts, runtimes. */
+[data-ui='player-time'],
+[data-ui='player-clock'],
+[data-ui='player-ends'],
+[data-ui='player-stats'],
+[data-ui='seek-bar-tooltip'],
+[data-ui='channel-number'],
+[data-ui='episode-number'],
+[data-ui='mini-player-title'] + *,
+time {
+  font-variant-numeric: tabular-nums;
+}
+[data-ui='player-time'],
+[data-ui='player-clock'],
+[data-ui='player-ends'],
+[data-ui='seek-bar-tooltip'] {
+  font-family: var(--werk-font-numeric);
+  letter-spacing: 0;
+}
+
+/* One focus style, following the element's own shape. */
+:focus-visible {
+  outline: 2px solid var(--werk-ink, #f3f2ee);
+  outline-offset: 3px;
+}
+html[data-werk-theme='light'] :focus-visible {
+  outline-color: #141413;
+}
+::selection {
+  background: #e64415;
+  color: #f3f2ee;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--subtle-highlight);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}

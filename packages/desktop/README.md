@@ -21,7 +21,7 @@ works, and AIOStreams servers get the extras. Switching servers happens in the p
 
 - **The page** is the web app's standalone build: React, the same code a server hosts at `/web`. The
   app serves its files itself through a custom scheme (`http://aiostreams.localhost/` on Windows,
-  `aiostreams://localhost/` elsewhere), so the page has an origin of its own and keeps sign-ins and
+  `werk://localhost/` elsewhere), so the page has an origin of its own and keeps sign-ins and
   settings like any site. It draws everything except the video, including the window's title bar and
   buttons (macOS keeps its own), and the player UI is the same one a browser tab gets.
 - **Rust** runs the rest: one process that opens the window, starts mpv, serves the page and carries
@@ -119,7 +119,7 @@ There are three downloads, each for x64 and arm64:
 - **.deb:** `scripts/make-deb.sh` packs a release build made on Ubuntu 24.04 with the libs and the
   page, and apt brings GTK, WebKitGTK and the rest. It installs an AppArmor profile that lets
   WebKit's sandbox run on Ubuntu 24.04 and later, which restrict the user namespaces it needs.
-- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/io.github.viren070.aiostreams.yml`
+- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/club.werk.desktop.yml`
   after the page: the GNOME 51 runtime, with libmpv and the libraries it needs built in. It needs
   `flatpak` 1.15.6 or newer, `flatpak-builder`, `python3-aiohttp`, `python3-tomlkit` and the
   Flathub remote. Ubuntu 24.04's Flatpak is older; `ppa:flatpak/stable` has a newer one. Under
@@ -151,25 +151,25 @@ assembles `AIOStreams.app` from a release build.
 
 ### Flags
 
-| Flag                          | Does                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------- |
+| Flag                          | Does                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------- |
 | `--web <url>`                 | Loads this page instead, e.g. `pnpm -F @aiostreams/web dev:standalone` |
-| `--web-dir <dir>`             | Serves the standalone build from this folder                                    |
-| `--devtools`                  | Allows DevTools in a release build                                              |
-| `--remote-debugging-port <n>` | Opens the web view's debugging port, for driving tests                          |
+| `--web-dir <dir>`             | Serves the standalone build from this folder                           |
+| `--devtools`                  | Allows DevTools in a release build                                     |
+| `--remote-debugging-port <n>` | Opens the web view's debugging port, for driving tests                 |
 
 `AIOSTREAMS_LIBMPV` and `AIOSTREAMS_WEB_DIR` point at libmpv and the standalone build too, and on
 macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides the chosen output.
 
 ### Links
 
-`aiostreams://` links open the app, or hand the link to the copy already running:
+`werk://` links open the app, or hand the link to the copy already running:
 
-| Link                                | Opens                                                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `aiostreams://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
-| `aiostreams://search?q=<term>`      | Search                                                                                                    |
-| `aiostreams://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
+| Link                          | Opens                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `werk://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
+| `werk://search?q=<term>`      | Search                                                                                                    |
+| `werk://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
 
 Encode each value once, with `encodeURIComponent`. The Windows installer registers the scheme (a
 portable copy does not), the macOS bundle through its `Info.plist`, and the .deb and the Flatpak
@@ -181,7 +181,7 @@ mpv reads `mpv.conf`, `input.conf`, scripts and shaders from:
 
 - Windows: `%APPDATA%\AIOStreams Desktop\mpv`, or `data\mpv` in a portable copy.
 - Linux: `~/.config/AIOStreams Desktop/mpv`, or
-  `~/.var/app/io.github.viren070.aiostreams/config/AIOStreams Desktop/mpv` in the Flatpak.
+  `~/.var/app/club.werk.desktop/config/AIOStreams Desktop/mpv` in the Flatpak.
 - macOS: `~/Library/Application Support/AIOStreams Desktop/mpv`.
 
 A commented `mpv.conf` is written on first run. Keys the page does not use are passed to mpv, so
@@ -195,7 +195,7 @@ Each day the app runs gets a log file, and the last seven are kept:
 
 - Windows: `%LOCALAPPDATA%\AIOStreams Desktop\logs`, or `data\logs` in a portable copy.
 - Linux: `~/.local/share/AIOStreams Desktop/logs`, or
-  `~/.var/app/io.github.viren070.aiostreams/data/AIOStreams Desktop/logs` in the Flatpak.
+  `~/.var/app/club.werk.desktop/data/AIOStreams Desktop/logs` in the Flatpak.
 - macOS: `~/Library/Application Support/AIOStreams Desktop/logs`.
 
 There is a line per event: startup versions and paths, each file loaded and how it played and ended,
@@ -260,7 +260,7 @@ target; to look at one locally:
 
 ## Bridge
 
-The page sees `window.aiostreamsApp` (`protocol`, `version`, `platform`, `send`, `subscribe`) on
+The page sees `window.werkApp` (`protocol`, `version`, `platform`, `send`, `subscribe`) on
 the app's own origin only. Messages from any other origin are dropped, navigation away from it opens
 the default browser, and every mpv command, property and `loadfile` option is checked against an
 allowlist in `core/src/bridge.rs`: pages can play http(s) URLs, not local files or scripts. A page

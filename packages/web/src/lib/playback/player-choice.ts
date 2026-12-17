@@ -11,7 +11,7 @@ export const LAUNCHED_PLAYERS = [{ id: 'mpv', name: 'mpv' }] as const;
 
 /** Extras the Android players read (a title, where to start in ms) and the return link the app answers with. */
 const ANDROID_EXTRAS =
-  'S.title={title};i.position={positionMs};S.aiostreams.return={returnUrl}';
+  'S.title={title};i.position={positionMs};S.werk.return={returnUrl}';
 
 const androidIntent = (target: string) =>
   `intent://{url}#Intent;${target};type=video/*;scheme={scheme};${ANDROID_EXTRAS};end`;
@@ -172,6 +172,7 @@ export interface PlaySupport {
 
 /** Each version is still checked as it opens. */
 export const canPlayWithWebGpu = () =>
+  !currentHost().tv &&
   isSecureContext &&
   'gpu' in navigator &&
   typeof VideoDecoder === 'function' &&

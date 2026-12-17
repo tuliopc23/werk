@@ -29,6 +29,7 @@ export function SeekBar({
   onSeek,
   onStep,
   onTogglePlay,
+  hideLength = false,
 }: {
   playhead: Playhead;
   durationMs: number;
@@ -43,8 +44,14 @@ export function SeekBar({
   onSeek(ms: number): void;
   onStep(direction: number, held: boolean): void;
   onTogglePlay(): void;
+  /**
+   * A replay with spoilers hidden: the bar keeps its arrows and Enter but
+   * shows nothing of how long it runs or how far in it is.
+   */
+  hideLength?: boolean;
 }) {
   // Held still while the controls hide.
+  const lengthMs = hideLength ? 0 : durationMs;
   const live = useControlsShown();
   const positionMs = usePlayhead(playhead, (h) => h.positionMs, live);
   const buffered = usePlayhead(playhead, (h) => h.buffered, live);
@@ -53,18 +60,22 @@ export function SeekBar({
   const [drag, setDrag] = React.useState<number | null>(null);
   const at = (clientX: number) => {
     const rect = bar.current?.getBoundingClientRect();
-    if (!rect || !durationMs) return 0;
+    if (!rect || !lengthMs) return 0;
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    return ratio * durationMs;
+    return ratio * lengthMs;
   };
   const percent = (ms: number) =>
-    durationMs ? `${Math.min(100, (ms / durationMs) * 100)}%` : '0%';
+    lengthMs ? `${Math.min(100, (ms / lengthMs) * 100)}%` : '0%';
   const shown = drag ?? previewMs ?? positionMs;
+  // Marks along a hidden bar would give its length away.
+  const drawn = hideLength
+    ? { buffered: [], segments: [], chapters: [] }
+    : { buffered, segments, chapters };
   const previewPeek = previewPicture ? previewMs : null;
   // A skip lands about when its picture does, so the picture outlasts it.
   const [held, setHeld] = React.useState<number | null>(null);
   if (previewPeek !== null && previewPeek !== held) setHeld(previewPeek);
-  const peekMs = durationMs > 0 ? (drag ?? hover ?? previewPeek ?? held) : null;
+  const peekMs = lengthMs > 0 ? (drag ?? hover ?? previewPeek ?? held) : null;
   React.useEffect(() => thumbnails?.want(peekMs), [thumbnails, peekMs]);
   React.useEffect(() => () => thumbnails?.want(null), [thumbnails]);
   const picture = React.useSyncExternalStore(
@@ -83,13 +94,14 @@ export function SeekBar({
       role="slider"
       aria-label={t`Seek`}
       aria-valuemin={0}
-      aria-valuemax={Math.round(durationMs / 1000)}
-      aria-valuenow={Math.round(shown / 1000)}
-      aria-valuetext={clock(shown)}
+      aria-valuemax={hideLength ? undefined : Math.round(durationMs / 1000)}
+      aria-valuenow={hideLength ? undefined : Math.round(shown / 1000)}
+      aria-valuetext={hideLength ? t`Length hidden` : clock(shown)}
       tabIndex={0}
       data-ui="seek-bar"
       // A timeline runs left to right in every language.
       dir="ltr"
+      data-length-hidden={hideLength || undefined}
       data-focus="own"
       // The space above it takes presses too, so a finger finds it.
       className="group/seek relative flex h-5 cursor-pointer touch-none items-center rounded-full outline-none before:absolute before:inset-x-0 before:-top-6 before:bottom-0 before:content-['']"
@@ -101,11 +113,12 @@ export function SeekBar({
         else onTogglePlay();
       }}
       onPointerDown={(e) => {
-        if (!durationMs) return;
+        if (!lengthMs) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         setDrag(at(e.clientX));
       }}
       onPointerMove={(e) => {
+        if (!lengthMs) return;
         const ms = at(e.clientX);
         setHover(ms);
         if (drag !== null) setDrag(ms);
@@ -120,7 +133,7 @@ export function SeekBar({
         data-ui="seek-bar-track"
         className="relative h-1 w-full overflow-hidden rounded-full bg-white/20 transition-[height] group-hover/seek:h-1.5 group-focus-visible/seek:h-1.5"
       >
-        {buffered.map((r) => (
+        {drawn.buffered.map((r) => (
           <div
             key={r.startMs}
             data-ui="seek-bar-buffered"
@@ -131,7 +144,7 @@ export function SeekBar({
             }}
           />
         ))}
-        {segments.map((s) => (
+        {drawn.segments.map((s) => (
           <div
             key={`${s.type}-${s.startMs}`}
             data-ui="seek-bar-segment"
@@ -146,9 +159,9 @@ export function SeekBar({
         <div
           data-ui="seek-bar-progress"
           className="absolute inset-y-0 left-0 bg-brand-400"
-          style={{ width: percent(shown) }}
+          style={{ width: hideLength ? 0 : percent(shown) }}
         />
-        {chapters.map(
+        {drawn.chapters.map(
           (c) =>
             c.startMs > 0 && (
               <div
@@ -164,9 +177,11 @@ export function SeekBar({
         data-ui="seek-bar-thumb"
         className={cn(
           'absolute size-3.5 -translate-x-1/2 rounded-full bg-white shadow transition-[opacity,box-shadow] group-hover/seek:opacity-100 group-focus-visible/seek:size-4 group-focus-visible/seek:opacity-100 group-focus-visible/seek:ring-4 group-focus-visible/seek:ring-white/40',
-          handle || drag !== null || previewMs !== null
-            ? 'opacity-100'
-            : 'opacity-0'
+          hideLength
+            ? 'hidden'
+            : handle || drag !== null || previewMs !== null
+              ? 'opacity-100'
+              : 'opacity-0'
         )}
         style={{ left: percent(shown) }}
       />

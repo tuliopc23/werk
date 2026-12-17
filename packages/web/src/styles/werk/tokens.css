@@ -1,0 +1,107 @@
+/* Werk tokens. Plain hex and rgb triplets only, for old TV WebViews. */
+
+:root {
+  /* Akzidenz-Grotesk Pro for display, Diatype for text and UI, Diatype Mono for numbers. */
+  --werk-font-display: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-heading: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-body: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-label: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-numeric: 'Diatype Mono', ui-monospace, monospace;
+  --werk-on-signal: #141413;
+  --werk-signal: #e64415;
+  --werk-ok: #2e9e62;
+  --werk-warn: #d99b26;
+  --werk-error: #c93b3b;
+  --radius: 0.875rem;
+  --radius-md: 1rem;
+}
+
+/* Dark: warm carbon. */
+:root,
+.dark,
+[data-mode='dark'] {
+  --werk-canvas: #141413;
+  --werk-surface: #1b1b19;
+  --werk-raised: #242422;
+  --werk-hairline: #34332f;
+  --werk-ink: #f3f2ee;
+  --werk-ink-2: #c8c4bb;
+  --werk-ink-3: #96938a;
+
+  --color-gray-50: 243 242 238;
+  --color-gray-100: 236 234 228;
+  --color-gray-200: 214 210 201;
+  --color-gray-300: 178 174 165;
+  --color-gray-400: 138 135 127;
+  --color-gray-500: 102 100 94;
+  --color-gray-600: 74 73 69;
+  --color-gray-700: 58 57 54;
+  --color-gray-800: 36 36 34;
+  --color-gray-900: 27 27 25;
+  --color-gray-950: 20 20 19;
+  --color-gray-default: 102 100 94;
+
+  --color-brand-50: 255 241 235;
+  --color-brand-100: 255 228 214;
+  --color-brand-200: 255 196 170;
+  --color-brand-300: 255 150 105;
+  --color-brand-400: 245 105 60;
+  --color-brand-500: 230 68 21;
+  --color-brand-600: 200 55 15;
+  --color-brand-700: 160 45 14;
+  --color-brand-800: 120 36 14;
+  --color-brand-900: 85 28 12;
+  --color-brand-950: 50 16 7;
+  --color-brand-default: 230 68 21;
+
+  --background: #141413;
+  --foreground: #f3f2ee;
+  --paper: #1b1b19;
+  --paper-highlighter: #1b1b19;
+  --brand: #f0562a;
+  --ring: #f3f2ee;
+  --border: rgba(243, 242, 238, 0.11);
+  --muted: rgba(243, 242, 238, 0.58);
+  --muted-highlight: rgba(243, 242, 238, 0.72);
+  --subtle: rgba(243, 242, 238, 0.06);
+  --subtle-highlight: rgba(243, 242, 238, 0.1);
+}
+
+/* Light: a warm paper, the same signal orange. Follows the system; data-werk-theme forces either. */
+html[data-werk-theme='light'],
+html[data-werk-theme='light'] .dark,
+html[data-werk-theme='light'] [data-mode='dark'] {
+  --werk-canvas: #f2f0ea;
+  --werk-surface: #fbfaf7;
+  --werk-raised: #ffffff;
+  --werk-hairline: #d9d5cb;
+  --werk-ink: #141413;
+  --werk-ink-2: #4a4944;
+  --werk-ink-3: #636058;
+
+  --color-gray-50: 20 20 19;
+  --color-gray-100: 36 36 34;
+  --color-gray-200: 58 57 54;
+  --color-gray-300: 88 86 80;
+  --color-gray-400: 98 96 90;
+  --color-gray-500: 119 116 108;
+  --color-gray-600: 185 181 172;
+  --color-gray-700: 217 213 203;
+  --color-gray-800: 232 229 221;
+  --color-gray-900: 244 242 236;
+  --color-gray-950: 251 250 247;
+  --color-gray-default: 150 147 138;
+
+  --background: #f2f0ea;
+  --foreground: #141413;
+  --paper: #fbfaf7;
+  --paper-highlighter: #fbfaf7;
+  --brand: #c8370f;
+  --ring: #141413;
+  --border: rgba(20, 20, 19, 0.2);
+  --muted: rgba(20, 20, 19, 0.68);
+  --muted-highlight: rgba(20, 20, 19, 0.86);
+  --subtle: rgba(20, 20, 19, 0.05);
+  --subtle-highlight: rgba(20, 20, 19, 0.09);
+  color-scheme: light;
+}

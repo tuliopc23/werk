@@ -1,5 +1,5 @@
 plugins {
-    id("aiostreams.android.application")
+    id("werk.android.application")
 }
 
 /** Copies the standalone web build under `web/`, beside the assets libraries bring. */
@@ -20,6 +20,12 @@ abstract class BundleWebApp : DefaultTask() {
         val target = output.get().asFile.resolve("web")
         output.get().asFile.deleteRecursively()
         source.get().asFile.copyRecursively(target)
+        // The app plays through mpv and ExoPlayer, so the browser's own players
+        // and subtitle renderer are left out.
+        listOf("static/webgpu-player", "static/wasm").forEach { target.resolve(it).deleteRecursively() }
+        listOf("static/assets" to "jassub-worker", "static/font" to "default.").forEach { (dir, prefix) ->
+            target.resolve(dir).listFiles { file -> file.name.startsWith(prefix) }?.forEach { it.delete() }
+        }
     }
 }
 
@@ -29,21 +35,21 @@ val bundleWebApp = tasks.register<BundleWebApp>("bundleWebApp") {
 }
 
 android {
-    namespace = "io.github.viren070.aiostreams"
+    namespace = "club.werk.app"
 
     defaultConfig {
-        applicationId = "io.github.viren070.aiostreams"
+        applicationId = "club.werk.app"
         // CI names nightlies and counts builds; release-please keeps version.txt.
-        versionName = providers.gradleProperty("aiostreams.version")
+        versionName = providers.gradleProperty("werk.version")
             .orElse(providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText.map(String::trim))
             .get()
-        versionCode = providers.gradleProperty("aiostreams.versionCode").map(String::toInt).getOrElse(1)
+        versionCode = providers.gradleProperty("werk.versionCode").map(String::toInt).getOrElse(1)
         buildConfigField("String", "WEB_URL", "\"\"")
-        val feed = providers.gradleProperty("aiostreams.updateFeed")
-            .getOrElse("https://github.com/Viren070/AIOStreams/releases/download")
+        val feed = providers.gradleProperty("werk.updateFeed")
+            .getOrElse("https://github.com/tuliopc23/werk/releases/download")
         buildConfigField("String", "UPDATE_FEED", "\"$feed\"")
-        resValue("string", "app_name", "AIOStreams")
-        val inspectable = providers.gradleProperty("aiostreams.inspectable").getOrElse("false")
+        resValue("string", "app_name", "Werk")
+        val inspectable = providers.gradleProperty("werk.inspectable").getOrElse("false")
         buildConfigField("boolean", "INSPECTABLE", inspectable)
     }
 
@@ -72,8 +78,8 @@ android {
         debug {
             // Beside a released copy, which a differently signed build can't replace.
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "AIOStreams Debug")
-            val webUrl = providers.gradleProperty("aiostreams.webUrl").getOrElse("")
+            resValue("string", "app_name", "Werk Debug")
+            val webUrl = providers.gradleProperty("werk.webUrl").getOrElse("")
             buildConfigField("String", "WEB_URL", "\"$webUrl\"")
         }
         release {

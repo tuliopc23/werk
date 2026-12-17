@@ -30,6 +30,7 @@ import { useSession } from '@/lib/jellyfin/session';
 import { storage } from '@/lib/storage';
 import type { BaseItemDto, SessionInfoDto } from '@/lib/jellyfin/types';
 import { createLive, useLive } from '@/lib/live-value';
+import { useSpoilers } from '@/lib/spoilers';
 
 interface Opening {
   /** What picking a device plays there. */
@@ -231,6 +232,8 @@ function Remote({
   const item = session.NowPlayingItem;
   const id = session.Id!;
   const durationMs = ticksToMs(item?.RunTimeTicks);
+  // A replay with spoilers hidden gets no position bar or times.
+  const hideLength = useSpoilers().hidesLength(item);
   const position = usePosition(session, durationMs);
   const [seeking, setSeeking] = React.useState<number | null>(null);
   const paused = !!session.PlayState?.IsPaused;
@@ -300,7 +303,7 @@ function Remote({
       </button>
       {session.SupportsMediaControl && (
         <>
-          {durationMs > 0 && (
+          {durationMs > 0 && !hideLength && (
             <div className="space-y-1">
               <Slider
                 aria-label={t`Position`}

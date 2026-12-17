@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { JellyfinClient, Purpose } from './client';
+import { ConnectionError, type JellyfinClient, type Purpose } from './client';
 import { useSession } from './session';
 import { playerSupport, type PlaySupport } from '@/lib/playback/player-choice';
 import { deviceProfile } from '@/lib/playback/device-profile';
@@ -20,6 +20,9 @@ import type {
 } from './types';
 import { useKey } from './queries';
 import { useServerInfo } from './server-info';
+
+/** A search across every addon can be slow, but a hung server must not hold the player. */
+const ANSWER_MS = 90_000;
 
 /** The quality cap, where the user may have the server convert. */
 export function useMaxBitrate(): number | undefined {
@@ -73,28 +76,41 @@ export async function requestPlaybackInfo(
       ? { MediaSourceFields: LISTED_FIELDS.join(',') }
       : {};
   const addonSubtitles = opts.addonSubtitles ?? opts.purpose === 'download';
-  const ask = (extra?: object) =>
-    client.post<PlaybackInfoResponse>(
-      `/Items/${itemId}/PlaybackInfo`,
-      {
-        ...extra,
-        UserId: userId,
-        DeviceProfile: opts.profile ?? deviceProfile(opts.maxBitrate),
-        ...(opts.maxBitrate && { MaxStreamingBitrate: opts.maxBitrate }),
-        ...(opts.sourceId
-          ? { MediaSourceId: opts.sourceId }
-          : !opts.kept && { Fresh: true }),
-        ...(!addonSubtitles && { SkipSubtitles: true }),
-        ...(opts.refresh && { Refresh: true }),
-        AllVersions: true,
-        ...(support.headers && { EnableRequiredHttpHeaders: true }),
-        ...(support.youtube && { EnableYouTube: true }),
-        ...(support.torrent && { EnableTorrents: true }),
-        ...(support.usenet && { EnableUsenet: true }),
-      },
-      { userId, ...listed },
-      opts.purpose
-    );
+  const ask = async (extra?: object) => {
+    // Not `AbortSignal.timeout`, which the browsers this builds for may lack.
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ANSWER_MS);
+    const body = {
+      ...extra,
+      UserId: userId,
+      DeviceProfile: opts.profile ?? deviceProfile(opts.maxBitrate),
+      ...(opts.maxBitrate && { MaxStreamingBitrate: opts.maxBitrate }),
+      ...(opts.sourceId
+        ? { MediaSourceId: opts.sourceId }
+        : !opts.kept && { Fresh: true }),
+      ...(!addonSubtitles && { SkipSubtitles: true }),
+      ...(opts.refresh && { Refresh: true }),
+      AllVersions: true,
+      ...(support.headers && { EnableRequiredHttpHeaders: true }),
+      ...(support.youtube && { EnableYouTube: true }),
+      ...(support.torrent && { EnableTorrents: true }),
+      ...(support.usenet && { EnableUsenet: true }),
+    };
+    try {
+      return await client.request<PlaybackInfoResponse>(
+        'POST',
+        `/Items/${itemId}/PlaybackInfo`,
+        {
+          body,
+          query: { userId, ...listed },
+          purpose: opts.purpose,
+          signal: abort.signal,
+        }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  };
   let info = await ask();
   // A server that converts weighs a file by the sound named, else it can skip
   // the check; subtitles are the player's own to draw.
@@ -160,6 +176,10 @@ export function usePlaybackInfoOptions() {
         ],
         queryFn: () => request(itemId, { sourceId, ...opts }),
         staleTime: 10 * 60_000,
+        // A dropped connection is worth another try; a refusal isn't.
+        retry: (failures, error) =>
+          failures < 2 && error instanceof ConnectionError,
+        retryDelay: 1500,
       }),
     [key, request, maxBitrate, p2p, usenet]
   );

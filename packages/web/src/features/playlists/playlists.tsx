@@ -1,3 +1,4 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -59,30 +60,13 @@ import {
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { Artwork, ProgressBar, WatchedMark } from '@/components/media/cards';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { createLive, useLive } from '@/lib/live-value';
+import { openPlaylists, setSheet, useSheet } from './sheet-state';
+import { useSpoilers } from '@/lib/spoilers';
+import { EmptyState } from '@/components/empty-state';
 
 const NAME_LENGTH = 200;
 /** Suggestions offered under a playlist. */
 const SUGGESTED = 8;
-
-interface Sheet {
-  open: boolean;
-  playlist?: string;
-  adding: BaseItemDto[] | null;
-}
-
-const sheet = createLive<Sheet>({ open: false, adding: null });
-
-const setSheet = (next: Partial<Sheet>) =>
-  sheet.set({ ...sheet.get(), ...next });
-
-export const openPlaylists = (playlist?: string) =>
-  setSheet({ open: true, playlist });
-
-export const openAddToPlaylist = (items: BaseItemDto[]) =>
-  setSheet({ adding: items });
-
-const useSheet = () => useLive(sheet);
 
 const resumeMs = (item: BaseItemDto) =>
   item.UserData?.Played ? 0 : ticksToMs(item.UserData?.PlaybackPositionTicks);
@@ -397,7 +381,8 @@ function PlaylistIndex({
 
 function EntryThumb({ item }: { item: BaseItemDto }) {
   const { client } = useSession();
-  const progress = progressOf(item);
+  const { hidesLength } = useSpoilers();
+  const progress = hidesLength(item) ? null : progressOf(item);
   return (
     <div
       data-ui="playlist-entry-image"
@@ -416,14 +401,14 @@ function EntryThumb({ item }: { item: BaseItemDto }) {
 }
 
 /** A movie's year and length, or an episode's code and name. */
-function entryLine(item: BaseItemDto): string {
+function entryLine(item: BaseItemDto, hideLength: boolean): string {
   if (item.Type === 'Episode') return itemSubtitle(item);
-  return [item.ProductionYear, duration(ticksToMs(item.RunTimeTicks))]
-    .filter(Boolean)
-    .join(' · ');
+  const length = hideLength ? '' : duration(ticksToMs(item.RunTimeTicks));
+  return [item.ProductionYear, length].filter(Boolean).join(' · ');
 }
 
 function EntryText({ item, note }: { item: BaseItemDto; note?: string }) {
+  const { hidesLength } = useSpoilers();
   return (
     <span className="min-w-0 flex-1 py-0.5">
       <span className="line-clamp-2 text-sm font-semibold">
@@ -433,7 +418,7 @@ function EntryText({ item, note }: { item: BaseItemDto; note?: string }) {
         {note ? (
           <span className="font-medium text-white">{note}</span>
         ) : (
-          entryLine(item)
+          entryLine(item, hidesLength(item))
         )}
       </span>
     </span>
@@ -460,9 +445,11 @@ function PlaylistView({
   const [renaming, setRenaming] = React.useState(false);
   const name = playlists.data?.find((p) => p.Id === id)?.Name ?? '';
   const list = entries.data ?? [];
-  const runtime = duration(
-    list.reduce((ms, e) => ms + ticksToMs(e.RunTimeTicks), 0)
-  );
+  const { hidesLength } = useSpoilers();
+  // A total that takes in a hidden replay would give its length away.
+  const runtime = list.some(hidesLength)
+    ? ''
+    : duration(list.reduce((ms, e) => ms + ticksToMs(e.RunTimeTicks), 0));
   const ordered = inPlayOrder(list, order.seed);
   const first =
     ordered.find((e) => playsOn(e) && !e.UserData?.Played) ??
@@ -613,17 +600,22 @@ function PlaylistView({
           className="relative min-h-0 flex-1 overflow-y-auto border-t border-white/5 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         >
           {entries.isError && !list.length && (
-            <p className="py-6 text-center text-sm text-[--muted]">
-              <Trans>Could not load this playlist.</Trans>
-            </p>
+            <EmptyState
+              className="py-4"
+              title={<Trans>This playlist didn’t load</Trans>}
+              retry={() => void entries.refetch()}
+            />
           )}
           {entries.isSuccess && !list.length && (
-            <p className="px-2 py-6 text-center text-sm text-[--muted]">
-              <Trans>
-                Nothing here yet. Add titles from their menu, or from the
-                suggestions below.
-              </Trans>
-            </p>
+            <div data-ui="empty-state" className="py-4">
+              <WerkMark className="size-10" />
+              <p className="px-2 text-center text-sm text-[--muted]">
+                <Trans>
+                  Nothing here yet. Add titles from their menu, or from the
+                  suggestions below.
+                </Trans>
+              </p>
+            </div>
           )}
           <div data-nav-group className="space-y-1">
             {list.map((entry, i) => (

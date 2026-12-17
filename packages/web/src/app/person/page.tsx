@@ -1,7 +1,8 @@
+import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
+import { EmptyState } from '@/components/empty-state';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItem, usePersonItems } from '@/lib/jellyfin/queries';
 import { posterUrl } from '@/lib/artwork/urls';
@@ -97,7 +98,7 @@ function Header({ person }: { person: BaseItemDto }) {
           title={person.Name ?? ''}
           overview={person.Overview}
           image={[]}
-          clampClass="max-h-[5lh]"
+          clampClass="max-h-[7.5em] supports-[height:1lh]:max-h-[5lh]"
           className="text-sm leading-relaxed text-gray-300 sm:text-base"
         />
       </div>
@@ -109,7 +110,11 @@ function Filmography({ personId }: { personId: string }) {
   const { client } = useSession();
   const [types, setTypes] = useKindParam();
   const pages = usePersonItems(personId, types);
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  // The same list until a page changes it, for the grid to skip other renders.
+  const items = React.useMemo(
+    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
+    [pages.data]
+  );
   const total = pages.data?.pages[0]?.TotalRecordCount;
   // Keyed on pages, not items: a page can hold nothing this setup can open.
   const sentinel = useInView<HTMLDivElement>(
@@ -134,14 +139,17 @@ function Filmography({ personId }: { personId: string }) {
         <KindTabs types={types} onChange={setTypes} />
       </div>
       {pages.isError ? (
-        <LuffyError title={t`Could not load their work`} />
+        <EmptyState
+          title={<Trans>Their work didn’t load</Trans>}
+          retry={() => void pages.refetch()}
+        />
       ) : (
         <>
           <MixedGrid items={items} client={client} loading={pages.isLoading} />
           {!pages.isLoading && !items.length && (
-            <p className="text-[--muted]">
-              <Trans>Nothing found.</Trans>
-            </p>
+            <EmptyState title={<Trans>Nothing of theirs here yet</Trans>}>
+              <Trans>Your catalogs list nothing they appear in.</Trans>
+            </EmptyState>
           )}
         </>
       )}
@@ -159,7 +167,10 @@ export function PersonPage({ personId }: { personId: string }) {
   if (person.isError) {
     return (
       <PageMessage>
-        <LuffyError title={t`Could not load this person`} className="mt-0" />
+        <EmptyState
+          title={<Trans>This person didn’t load</Trans>}
+          retry={() => void person.refetch()}
+        />
       </PageMessage>
     );
   }

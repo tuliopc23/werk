@@ -19,7 +19,8 @@ import { formatBytes, formatSpeed } from '@aiostreams/ui/core/format';
 import { useSession } from '@/lib/jellyfin/session';
 import { duration, fullTitle, itemSubtitle, itemTitle } from '@/lib/format';
 import { landscapeUrl, posterUrl } from '@/lib/artwork/urls';
-import { itemPath, navigate } from '@/lib/paths';
+import { itemPath, navigate, to } from '@/lib/paths';
+import { EmptyState } from '@/components/empty-state';
 import {
   downloadsHost,
   pauseDownload,
@@ -32,6 +33,7 @@ import {
   type Download,
 } from '@/lib/downloads';
 import { PageBody } from '@/components/shell/page';
+import { SectionSwitch } from '@/components/shell/nav/sections';
 import { CachedImage } from '@/components/cached-image';
 import { ProgressRing, percentOf } from '@/features/downloads/download-button';
 import { useVersionPicker } from '@/features/versions/version-picker';
@@ -386,6 +388,7 @@ export function DownloadsPage() {
 
   return (
     <PageBody>
+      <SectionSwitch />
       <div className="space-y-8">
         <div className="space-y-2">
           <h1 data-ui="page-title" className="text-3xl font-bold">
@@ -451,12 +454,18 @@ export function DownloadsPage() {
         </div>
 
         {!mine.length && (
-          <p className="text-[--muted]">
+          <EmptyState
+            title={<Trans>Nothing downloaded yet</Trans>}
+            action={{
+              label: <Trans>Browse Discover</Trans>,
+              onClick: () => navigate(to.discover()),
+            }}
+          >
             <Trans>
-              Nothing downloaded yet. Download a movie or episode from its page,
-              or a whole season from the show's.
+              Download a movie or episode from its page, or a whole season from
+              the show’s.
             </Trans>
-          </p>
+          </EmptyState>
         )}
 
         {running.length > 0 && (

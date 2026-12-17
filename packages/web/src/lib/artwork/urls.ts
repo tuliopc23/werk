@@ -1,6 +1,7 @@
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import { currentHost } from '@/lib/hosts';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { perfTier } from '@/lib/perf/tier';
 
 /** `maxWidth` is the widest the image is drawn at, in CSS pixels. */
 type Size = { maxWidth?: number };
@@ -22,8 +23,20 @@ function deviceWidth(css: number): number {
 }
 
 const RESOLUTIONS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4];
-/** As decoding bigger artwork stutters a TV. */
-const TV_MAX_RATIO = 2;
+/**
+ * Decoding bigger artwork stutters a TV, so each tier asks for less: 2 when
+ * it is not measured, 1.5 for every TV, 1 once it is measured slow. A 4K set
+ * at 1 is visibly softer; this is the number to raise if that matters more.
+ */
+const TV_MAX_RATIO: Record<'full' | 'lite' | 'constrained', number> = {
+  full: 2,
+  lite: 1.5,
+  constrained: 1,
+};
+/** Backdrops are drawn wide, but never decoded past this on a TV. */
+const TV_BACKDROP_MAX_PX = 1280;
+/** A TV's JPEG quality: visually the same at its size, and a smaller file to decode. */
+const TV_QUALITY = 75;
 
 /** Amazon's WebView reports twice its ratio, which CSS resolution gets right. */
 function resolution(reported: number): number {
@@ -41,6 +54,8 @@ function resolution(reported: number): number {
 let measured: { reported: number; ratio: number; screenPx: number } | null =
   null;
 addEventListener('resize', () => (measured = null));
+// A TV measured slow mid-session asks for smaller artwork from now on.
+perfTier.subscribe(() => (measured = null));
 
 function drawn() {
   const reported = window.devicePixelRatio || 1;
@@ -50,7 +65,10 @@ function drawn() {
       reported,
       // A TV lays the page out 1280 wide and fits it to its screen, up or down.
       ratio: currentHost().tv
-        ? Math.min(TV_MAX_RATIO, (screen.width * dppx) / innerWidth || dppx)
+        ? Math.min(
+            TV_MAX_RATIO[perfTier.get()],
+            (screen.width * dppx) / innerWidth || dppx
+          )
         : dppx,
       screenPx: Math.max(screen.width, screen.height) * dppx || Infinity,
     };
@@ -73,10 +91,14 @@ function image(
     type === 'Backdrop'
       ? `/Items/${itemId}/Images/Backdrop/0`
       : `/Items/${itemId}/Images/${type}`;
+  const tv = currentHost().tv;
+  let maxWidth = size.maxWidth && deviceWidth(size.maxWidth);
+  if (tv && maxWidth && type === 'Backdrop')
+    maxWidth = Math.min(maxWidth, TV_BACKDROP_MAX_PX);
   return client.url(path, {
     tag,
-    maxWidth: size.maxWidth && deviceWidth(size.maxWidth),
-    quality: 90,
+    maxWidth,
+    quality: tv ? TV_QUALITY : 90,
   });
 }
 
@@ -114,7 +136,7 @@ export function posterUrl(
 export function cardImages(
   client: JellyfinClient,
   item: BaseItemDto,
-  shape: 'poster' | 'landscape' | 'square',
+  shape: 'poster' | 'landscape',
   size?: Size
 ): string[] {
   return [
@@ -213,12 +235,9 @@ export function animatedPosterOf(item: BaseItemDto): string | undefined {
 }
 
 /** The shape a collection's own art was made for; everything else is a poster. */
-export function cardShape(
-  item: BaseItemDto
-): 'poster' | 'landscape' | 'square' {
+export function cardShape(item: BaseItemDto): 'poster' | 'landscape' {
   const ratio = item.PrimaryImageAspectRatio ?? 0.6666;
-  if (ratio > 1.2) return 'landscape';
-  return ratio > 0.85 ? 'square' : 'poster';
+  return ratio > 1.2 ? 'landscape' : 'poster';
 }
 
 export function personImageUrl(

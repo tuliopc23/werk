@@ -23,6 +23,7 @@ import { useSession } from '@/lib/jellyfin/session';
 import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { createLive, useLive } from '@/lib/live-value';
+import { useSpoilers } from '@/lib/spoilers';
 
 export type RandomSource =
   | { kind: 'episode'; series: BaseItemDto }
@@ -258,6 +259,7 @@ function Picker({
   }, [landed]);
 
   const target = landed ? shown : null;
+  const { hidesLength } = useSpoilers();
   const resumeMs = ticksToMs(target?.UserData?.PlaybackPositionTicks);
   const image = target ? imageOf(target) : frameSrc;
   const empty = !!draw && !draw.items.length;
@@ -352,7 +354,9 @@ function Picker({
           >
             {target.Name}
           </p>
-          <p className="text-sm text-[--muted]">{detailLine(target)}</p>
+          <p className="text-sm text-[--muted]">
+            {detailLine(target, hidesLength(target))}
+          </p>
           {target.Overview && (
             <p className="line-clamp-3 pt-1 text-start text-sm text-gray-300">
               {target.Overview}
@@ -412,8 +416,8 @@ function Picker({
   );
 }
 
-function detailLine(item: BaseItemDto): string {
-  const runtime = duration(ticksToMs(item.RunTimeTicks));
+function detailLine(item: BaseItemDto, hideLength: boolean): string {
+  const runtime = hideLength ? '' : duration(ticksToMs(item.RunTimeTicks));
   const first =
     item.Type === 'Episode'
       ? episodeCode(item.ParentIndexNumber, item.IndexNumber)

@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>aiostreams-desktop</string>
+	<string>werk</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.viren070.aiostreams</string>
+	<string>club.werk.desktop</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>AIOStreams</string>
+	<string>Werk</string>
 	<key>CFBundleDisplayName</key>
-	<string>AIOStreams</string>
+	<string>Werk</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -39,15 +39,15 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>AIOStreams connects to media servers on your local network.</string>
+	<string>Werk connects to media servers on your local network.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>io.github.viren070.aiostreams</string>
+			<string>club.werk.desktop</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>aiostreams</string>
+				<string>werk</string>
 			</array>
 		</dict>
 	</array>

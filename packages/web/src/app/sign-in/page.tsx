@@ -31,7 +31,7 @@ import type {
 const PIN_REQUIRED = 'PIN required';
 
 /** Why signing in failed: the app's words where the status says, else the server's. */
-function signInError(err: unknown): string {
+export function signInError(err: unknown): string {
   if (err instanceof JellyfinError && err.status === 401)
     return t`That did not match. Try again.`;
   if (err instanceof JellyfinError && err.status === 429)
@@ -109,7 +109,7 @@ export function Screen({
     <div
       data-page="sign-in"
       data-name={name}
-      className="relative flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_60%)] px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]"
+      className="relative flex min-h-screen items-center justify-center px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]"
     >
       <div className={cn('w-full max-w-3xl space-y-8', className)}>
         <motion.div
@@ -117,7 +117,10 @@ export function Screen({
           animate={{ opacity: 1, scale: 1 }}
           transition={SPRING}
         >
-          <BrandLogo className="mx-auto max-h-16 max-w-[16rem] object-contain" />
+          <BrandLogo
+            wordmark
+            className="mx-auto max-h-16 max-w-[16rem] object-contain"
+          />
         </motion.div>
         {children}
       </div>
@@ -500,6 +503,7 @@ export function SignInScreen({
   onSignIn,
   onQuickConnect,
   onChangeServer,
+  onPair,
 }: {
   /** Signed out, on the server being signed in to. */
   client: JellyfinClient;
@@ -507,6 +511,8 @@ export function SignInScreen({
   onSignIn: (username: string, password: string) => Promise<void>;
   onQuickConnect: (secret: string) => Promise<void>;
   onChangeServer?: () => void;
+  /** Signing in on a phone instead, where this screen can show a code for one. */
+  onPair?: () => void;
 }) {
   const info = useServerInfo();
   const listed = useQuery({
@@ -538,9 +544,12 @@ export function SignInScreen({
   const user = typing
     ? null
     : (chosen ?? (personal && users.length === 1 ? users[0] : null));
-  const quickConnectLinks: SignInLink[] = quickConnectEnabled.data
-    ? [{ label: t`Quick Connect`, onClick: () => setQuickConnect(true) }]
-    : [];
+  const quickConnectLinks: SignInLink[] = [
+    ...(onPair ? [{ label: t`Set up with your phone`, onClick: onPair }] : []),
+    ...(quickConnectEnabled.data
+      ? [{ label: t`Quick Connect`, onClick: () => setQuickConnect(true) }]
+      : []),
+  ];
 
   if (users.length && !user && !typing) {
     return (

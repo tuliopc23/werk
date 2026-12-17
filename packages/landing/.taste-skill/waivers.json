@@ -1,0 +1,27 @@
+[
+  {
+    "check": "tilt",
+    "target": "img.bg.bg--wall",
+    "reason": "The poster wall is a decorative background tilted on purpose; the 3D tilt applies on desktop only and the page text never tilts."
+  },
+  {
+    "check": "edge-right",
+    "target": "footer.footer a.footer__logo",
+    "reason": "The footer logo is a left-aligned item in a 12 column footer grid, it is not meant to end on the right line."
+  },
+  {
+    "check": "pinned",
+    "target": "section.story > div.pin-spacer > div.story__pin",
+    "reason": "The pinned scrolltelling story with Flip layouts is the core of the brief (scrolltelling and Flip are mandatory); it is desktop and motion-enabled only and falls back to stacked chapters."
+  },
+  {
+    "check": "hero-fold",
+    "target": "section.story section.story",
+    "reason": "The hero is the pinned story: its first screen fills the fold alone and the remaining chapters play in the same pin; the section height is the pin length, by design."
+  },
+  {
+    "check": "hero-screen",
+    "target": "main#main > section.story",
+    "reason": "The story's first state is exactly one screen; the pin spacer adds the scroll length for the chapters that follow."
+  }
+]

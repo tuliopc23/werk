@@ -201,6 +201,7 @@ jobs:
           Copy-Item packages/desktop/vendor/${{ matrix.mpv }}/vulkan "$stage/vulkan" -Recurse
           Copy-Item packages/desktop/THIRD-PARTY.md $stage
           Copy-Item packages/web/dist-standalone "$stage/web" -Recurse
+          bash packages/desktop/scripts/prune-web.sh stage/web
           Copy-Item packages/desktop/licences/${{ matrix.target }}.html "$stage/third-party-licenses.html"
           Copy-Item packages/desktop/licences/${{ matrix.target }}.json "$stage/third-party-licenses.json"
 
@@ -212,8 +213,8 @@ jobs:
           vpk download http --url $feed --channel $env:CHANNEL -o releases
           if ($LASTEXITCODE -ne 0) { Write-Host 'No earlier release to build a delta from' }
           vpk pack --packId aiostreams-desktop --packVersion ${{ inputs.version }} `
-            --packDir stage --mainExe aiostreams-desktop.exe --packTitle AIOStreams `
-            --packAuthors AIOStreams --icon packages/desktop/app/icons/aiostreams.ico `
+            --packDir stage --mainExe aiostreams-desktop.exe --packTitle Werk `
+            --packAuthors Werk --icon packages/desktop/app/icons/werk.ico `
             --channel $env:CHANNEL --runtime win-${{ matrix.arch }} --outputDir releases
           if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
           $name = "aiostreams-desktop-$env:CHANNEL"
@@ -301,10 +302,10 @@ jobs:
       # and reads its log. A rejected mpv option means the output's libmpv lacks it.
       - name: Smoke test
         run: |
-          logs="$HOME/Library/Application Support/AIOStreams Desktop/logs"
+          logs="$HOME/Library/Application Support/Werk/logs"
           for output in mpv system compatibility; do
             rm -rf "$logs"
-            AIOSTREAMS_VIDEO_OUTPUT=$output stage/AIOStreams.app/Contents/MacOS/aiostreams-desktop &
+            AIOSTREAMS_VIDEO_OUTPUT=$output stage/Werk.app/Contents/MacOS/werk &
             pid=$!
             sleep 20
             kill "$pid" 2>/dev/null || true
@@ -330,8 +331,8 @@ jobs:
           vpk download http --url "$feed" --channel "$CHANNEL" -o releases \
             || echo 'No earlier release to build a delta from'
           vpk pack --packId aiostreams-desktop --packVersion "$VERSION" \
-            --packDir stage/AIOStreams.app --mainExe aiostreams-desktop --packTitle AIOStreams \
-            --packAuthors AIOStreams --channel "$CHANNEL" --runtime osx-${{ matrix.arch }} \
+            --packDir stage/Werk.app --mainExe werk --packTitle Werk \
+            --packAuthors Werk --channel "$CHANNEL" --runtime osx-${{ matrix.arch }} \
             --outputDir releases
           ls -l releases
           name="aiostreams-desktop-$CHANNEL"
@@ -413,7 +414,7 @@ jobs:
       - name: Install the runtimes
         run: |
           mkdir -p "$FLATPAK_WORK"
-          flatpak-builder --user --install-deps-from=flathub --install-deps-only "$FLATPAK_WORK/build" packages/desktop/linux/io.github.viren070.aiostreams.yml
+          flatpak-builder --user --install-deps-from=flathub --install-deps-only "$FLATPAK_WORK/build" packages/desktop/linux/club.werk.desktop.yml
           flatpak list --user --runtime --columns=application,branch,active |
             grep -E '^(org\.gnome\.(Sdk|Platform)|org\.freedesktop\.Sdk\.Extension\.rust-stable)\s' > "$FLATPAK_WORK/runtimes.txt"
 
@@ -421,7 +422,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: flatpak-work/.flatpak-builder
-          key: flatpak-${{ matrix.arch }}-${{ hashFiles('packages/desktop/linux/io.github.viren070.aiostreams.yml', 'packages/desktop/Cargo.lock', 'flatpak-work/runtimes.txt') }}
+          key: flatpak-${{ matrix.arch }}-${{ hashFiles('packages/desktop/linux/club.werk.desktop.yml', 'packages/desktop/Cargo.lock', 'flatpak-work/runtimes.txt') }}
           restore-keys: flatpak-${{ matrix.arch }}-
 
       # Crates built on other runtimes are never reused, so they would only grow the cache.
@@ -437,7 +438,7 @@ jobs:
           grep -q "^version = \"$VERSION\"" packages/desktop/Cargo.toml
           sh packages/desktop/scripts/make-flatpak.sh
           mkdir -p releases
-          mv "$FLATPAK_WORK/io.github.viren070.aiostreams.flatpak" "releases/aiostreams-desktop-$CHANNEL.flatpak"
+          mv "$FLATPAK_WORK/club.werk.desktop.flatpak" "releases/aiostreams-desktop-$CHANNEL.flatpak"
 
       - name: Publish to the feed
         run: gh release upload "$FEED" "releases/aiostreams-desktop-$CHANNEL.flatpak" --clobber
@@ -493,7 +494,7 @@ jobs:
           perl -0pi -e 's/^version = "[^"]*"/version = "$ENV{VERSION}"/m' packages/desktop/Cargo.toml
           grep -q "^version = \"$VERSION\"" packages/desktop/Cargo.toml
           docker run --rm -v "$PWD:/src" ghcr.io/pkgforge-dev/archlinux:latest \
-            /src/packages/desktop/scripts/make-appdir.sh /src/stage/AIOStreams.AppDir
+            /src/packages/desktop/scripts/make-appdir.sh /src/stage/Werk.AppDir
 
       - name: Pack
         run: |
@@ -504,8 +505,8 @@ jobs:
           vpk download http --url "$feed" --channel "$CHANNEL" -o releases \
             || echo 'No earlier release to build a delta from'
           vpk pack --packId aiostreams-desktop --packVersion "$VERSION" \
-            --packDir stage/AIOStreams.AppDir --mainExe aiostreams-desktop --packTitle AIOStreams \
-            --packAuthors AIOStreams --channel "$CHANNEL" --runtime linux-${{ matrix.arch }} \
+            --packDir stage/Werk.AppDir --mainExe aiostreams-desktop --packTitle Werk \
+            --packAuthors Werk --channel "$CHANNEL" --runtime linux-${{ matrix.arch }} \
             --outputDir releases
           ls -l releases
 

@@ -45,7 +45,7 @@ import {
 } from '@/lib/playback/sources';
 import { usePlay } from '@/features/player/use-play';
 import { currentHost } from '@/lib/hosts';
-import { focusOn, keyboardFocus, tab, tabList } from '@/lib/input';
+import { focusOn, keyboardFocus, tab } from '@/lib/input';
 import { clock } from '@/lib/format';
 import { cn } from '@aiostreams/ui/core/styling';
 import { backdropUrl, landscapeUrl } from '@/lib/artwork/urls';
@@ -54,7 +54,10 @@ import { settings, useSetting } from '@/lib/settings';
 import type { BaseItemDto, SourceInfo } from '@/lib/jellyfin/types';
 import { compileQuery, versionText } from '@/lib/versions';
 import { matchBadges } from '@/lib/badges';
+import { audioDirect } from '@/lib/hosts/tizen/capabilities';
+import { defaultAudioCodec } from '@/lib/playback/codecs';
 import { CachedImage } from '@/components/cached-image';
+import { PillRow } from '@/components/pill-row';
 import { BadgeChip, useBadges } from './version-badges';
 import { useQuickFilters } from './quick-filters';
 
@@ -290,18 +293,17 @@ export function Versions({
     </p>
   );
   const quickRow = !!quick.length && !!sources.length && (
-    <div
+    <PillRow
       data-ui="versions-quick"
       data-nav-group
-      {...tabList}
       aria-label={t`Quick filters`}
-      className="-m-1 flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]"
+      selected={chosen ? quick.indexOf(chosen) + 1 : 0}
     >
       <Button
         data-ui="versions-quick-filter"
         size="sm"
         intent={chosen ? 'gray-subtle' : 'white'}
-        className="flex-none rounded-full"
+        className="rounded-full"
         {...tab(!chosen, () => setQuickName(null), 0)}
         onClick={() => setQuickName(null)}
       >
@@ -313,7 +315,7 @@ export function Versions({
           data-ui="versions-quick-filter"
           size="sm"
           intent={chosen === q ? 'white' : 'gray-subtle'}
-          className="flex-none rounded-full"
+          className="rounded-full"
           {...tab(chosen === q, () => setQuickName(q.name), 0)}
           data-count={q.count}
           data-empty={!q.count || undefined}
@@ -324,7 +326,7 @@ export function Versions({
           <span className="ms-1.5 opacity-60">{q.count}</span>
         </Button>
       ))}
-    </div>
+    </PillRow>
   );
   const resumeAt = clock(request.startMs);
   // A version switched to while playing carries on where it was.
@@ -605,6 +607,7 @@ export function Versions({
                       ))}
                     </span>
                   )}
+                  <TvAudioNote source={source} />
                 </span>
               </button>
               {!!actions.length && (
@@ -683,6 +686,17 @@ const NOTICE_ICONS: Record<string, React.ReactNode> = {
   statistic: <BiBarChartAlt2 />,
   external: <BiLink />,
 };
+
+/** Says when this TV's own player can't decode a version's audio, which is picked last. */
+function TvAudioNote({ source }: { source: SourceInfo }) {
+  const codec = defaultAudioCodec(source);
+  if (!codec || audioDirect(codec)) return null;
+  return (
+    <span data-ui="version-tv-audio" className="block text-xs text-gray-300">
+      {t`This TV can't play its ${codec} audio`}
+    </span>
+  );
+}
 
 /** An addon message, pipeline error or statistic: text, and a link at most. */
 function Notice({ notice }: { notice: SourceInfo }) {

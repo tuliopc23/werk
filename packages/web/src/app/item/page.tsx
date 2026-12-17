@@ -1,6 +1,6 @@
 import React from 'react';
-import { t } from '@lingui/core/macro';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
+import { Trans } from '@lingui/react/macro';
+import { EmptyState } from '@/components/empty-state';
 import { useSession } from '@/lib/jellyfin/session';
 import { useItem, useShowAhead } from '@/lib/jellyfin/queries';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -79,7 +79,10 @@ export function ItemPage({
   if (item.isError) {
     return (
       <PageMessage>
-        <LuffyError title={t`Could not load this title`} className="mt-0" />
+        <EmptyState
+          title={<Trans>This title didn’t load</Trans>}
+          retry={() => void item.refetch()}
+        />
       </PageMessage>
     );
   }

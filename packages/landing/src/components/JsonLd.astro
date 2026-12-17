@@ -1,0 +1,46 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes, urlFor, ogFor, hreflang, type PageId } from '../i18n/routes';
+
+interface Props { lang: Lang; page: PageId }
+const { lang, page } = Astro.props;
+const t = dict[lang];
+const site = Astro.site;
+const origin = urlFor(site, 'home', 'pt').replace(/\/$/, '');
+const url = (p: PageId) => urlFor(site, p, lang);
+const graph: Record<string, unknown>[] = [];
+
+if (page === 'home') {
+  graph.push(
+    { '@type': 'Organization', '@id': `${origin}/#org`, name: 'Werk', url: origin + '/', logo: `${origin}/favicon.svg` },
+    { '@type': 'WebSite', '@id': `${origin}/#site`, url: origin + '/', name: 'Werk', inLanguage: [hreflang.pt, hreflang.en], publisher: { '@id': `${origin}/#org` } },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Werk',
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Web, Windows, macOS, Linux, Android, LG webOS, Samsung Tizen',
+      description: t.meta.home[1],
+      url: url('home'),
+      inLanguage: hreflang[lang],
+      image: ogFor(site, 'home', lang),
+      publisher: { '@id': `${origin}/#org` },
+    },
+    {
+      '@type': 'FAQPage',
+      inLanguage: hreflang[lang],
+      mainEntity: t.faq.items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+    },
+  );
+}
+if (routes[page].crumb) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.nav.home, item: url('home') },
+      { '@type': 'ListItem', position: 2, name: ({ features: t.nav.features, connect: t.nav.connect, terms: t.nav.terms, privacy: t.nav.privacy } as Partial<Record<PageId, string>>)[page] ?? t.nav.home, item: url(page) },
+    ],
+  });
+}
+const json = graph.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) : '';
+---
+{json && <script type="application/ld+json" set:html={json} />}

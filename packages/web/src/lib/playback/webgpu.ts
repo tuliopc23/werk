@@ -204,6 +204,9 @@ export function webGpuEngine(
     let shownText = '';
     let textFrame = 0;
     let shownAt: number | null = null;
+    /** The stretch around `shownAt` in which the same lines show. */
+    let sameFrom = 0;
+    let sameUntil = 0;
     const moved = new Set<() => void>();
     let detach: (() => void)[] = [];
     let lastClock: { clockMs: number; at: number } | null = null;
@@ -307,13 +310,23 @@ export function webGpuEngine(
 
     const showText = () => {
       const at = (player?.presentedMs() ?? position) - delayMs;
-      if (at === shownAt) return;
+      // `shownAt` is cleared when the cues change.
+      if (shownAt !== null && at >= sameFrom && at < sameUntil) return;
       shownAt = at;
-      const text = cues
-        .filter((c) => c.startMs <= at && at < c.endMs)
-        .map((c) => plainCueText(c.text))
-        .filter(Boolean)
-        .join('\n');
+      sameFrom = -Infinity;
+      sameUntil = Infinity;
+      const lines: string[] = [];
+      // Once per change of lines, not per frame: a film holds thousands.
+      for (const c of cues) {
+        if (c.startMs <= at) sameFrom = Math.max(sameFrom, c.startMs);
+        else sameUntil = Math.min(sameUntil, c.startMs);
+        if (c.endMs <= at) sameFrom = Math.max(sameFrom, c.endMs);
+        else sameUntil = Math.min(sameUntil, c.endMs);
+        if (c.startMs > at || at >= c.endMs) continue;
+        const line = plainCueText(c.text);
+        if (line) lines.push(line);
+      }
+      const text = lines.join('\n');
       if (text === shownText) return;
       shownText = text;
       emit({ type: 'subtitle-text', text });
@@ -516,9 +529,10 @@ export function webGpuEngine(
         return unplayable('engine-unavailable');
       if (navigator.userActivation?.hasBeenActive === false) {
         paused = true;
-        set({ paused: true, waiting: false });
+        set({ paused: true, waiting: false, blocked: true });
         await activated();
         if (load !== opening) return;
+        set({ blocked: false });
       }
       const opened = (player = module.createEmbeddedPlayer(
         { container, video: el },
@@ -606,7 +620,8 @@ export function webGpuEngine(
           const reading = embeddedSubtitles(
             next.url,
             next.headers,
-            currentHost().fetchFile
+            currentHost().fetchFile,
+            next.prefs.SubtitleMode === 'None'
           );
           embedded = reading;
           void reading.subtitles.then((found) => {

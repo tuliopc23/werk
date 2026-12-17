@@ -4,7 +4,6 @@ import React from 'react';
 import { Button } from '@aiostreams/ui/button';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Skeleton } from '@aiostreams/ui/skeleton';
-import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   defaultGenre,
@@ -32,6 +31,8 @@ import { fitsAsPills, PillTabs } from '@/components/pill-tabs';
 import { MixedGrid } from '@/components/media/mixed-grid';
 import { NoCatalogs } from '@/components/media/no-catalogs';
 import { PageBody, PageHeader, PageMessage } from '@/components/shell/page';
+import { FilterBar } from '@/components/filter-bar';
+import { EmptyState } from '@/components/empty-state';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 const FILTERS: { value: ItemFilter | undefined; label: string }[] = [
@@ -278,7 +279,11 @@ export function DiscoverPage({
     enabled: !!view && !genres.isLoading,
     ...(stock && { sortBy: SORTS[sort.key], descending: sort.descending }),
   });
-  const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  // The same list until a page changes it, for the grid to skip other renders.
+  const items = React.useMemo(
+    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
+    [pages.data]
+  );
   // A catalog's total is a guess until it has been read to the end.
   const total =
     stock || !pages.hasNextPage
@@ -389,7 +394,11 @@ export function DiscoverPage({
               )}
             </>
           }
-          actions={
+        />
+
+        <FilterBar
+          name="discover"
+          end={
             <>
               <CatalogPicker
                 views={siblings}
@@ -408,9 +417,7 @@ export function DiscoverPage({
               )}
             </>
           }
-        />
-
-        <div data-ui="discover-filters" className="flex flex-col gap-3">
+        >
           {offered.length > 1 && (
             <PillTabs
               name="kind"
@@ -419,17 +426,25 @@ export function DiscoverPage({
               onChange={switchKind}
             />
           )}
-          {genrePills && genreFilter}
           <PillTabs
             name="filter"
             options={filters}
             value={filter}
             onChange={setFilterParam}
           />
-        </div>
+          {genrePills && genreFilter}
+        </FilterBar>
 
         {pages.isError ? (
-          <LuffyError title={t`Could not load this catalog`} />
+          <EmptyState
+            title={<Trans>This catalog could not be read</Trans>}
+            retry={() => void pages.refetch()}
+          >
+            <Trans>
+              The server or the addon behind it did not answer. Try again, or
+              pick another catalog.
+            </Trans>
+          </EmptyState>
         ) : (
           <>
             <div data-nav-start>
@@ -440,9 +455,29 @@ export function DiscoverPage({
               />
             </div>
             {!pages.isLoading && !items.length && (
-              <p className="text-[--muted]">
-                <Trans>Nothing here.</Trans>
-              </p>
+              <EmptyState
+                action={
+                  filter || genre
+                    ? {
+                        label: <Trans>Clear filters</Trans>,
+                        onClick: () =>
+                          navigate(
+                            to.discover(viewId, {
+                              kind:
+                                kindOf(view) === current ? undefined : current,
+                              sort: sortParam,
+                            })
+                          ),
+                      }
+                    : undefined
+                }
+              >
+                {filter || genre ? (
+                  <Trans>Nothing in this catalog matches these filters.</Trans>
+                ) : (
+                  <Trans>This catalog is empty.</Trans>
+                )}
+              </EmptyState>
             )}
           </>
         )}
@@ -468,7 +503,14 @@ export function DiscoverIndex({ lastViewId }: { lastViewId: string | null }) {
   if (views.isError) {
     return (
       <PageMessage>
-        <LuffyError title={t`Could not load your catalogs`} className="mt-0" />
+        <EmptyState
+          title={<Trans>Your catalogs could not be read</Trans>}
+          retry={() => void views.refetch()}
+        >
+          <Trans>
+            The server did not answer. Check the connection and try again.
+          </Trans>
+        </EmptyState>
       </PageMessage>
     );
   }

@@ -2,6 +2,10 @@ import { t } from '@lingui/core/macro';
 import { Select } from '@aiostreams/ui/select';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Switch } from '@aiostreams/ui/switch';
+import { Button } from '@aiostreams/ui/button';
+import { Trans } from '@lingui/react/macro';
+import { BiSliderAlt } from 'react-icons/bi';
+import { ArrangeHome } from '@/features/home/arrange-home';
 import { useLiveTvView, useViews } from '@/lib/jellyfin/queries';
 import { libraryLabel } from '@/lib/format';
 import { currentHost } from '@/lib/hosts';
@@ -16,7 +20,9 @@ import {
   type LiveTvPlace,
   type PosterLine,
   type PosterSize,
+  type SportsQuality,
 } from '@/lib/settings';
+import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { SettingsCard } from './_components/settings-card';
 import { seconds, deviceOnly, DeviceOnly } from './_components/common';
 
@@ -74,6 +80,28 @@ function HomeCard() {
 
   return (
     <SettingsCard name="home" title={t`Home`} holds="profile">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">
+            <Trans>Rows</Trans>
+          </p>
+          <p className="text-sm text-[--muted]">
+            <Trans>Reorder, pin or hide the rows on home.</Trans>
+          </p>
+        </div>
+        <ArrangeHome
+          trigger={
+            <Button
+              size="sm"
+              intent="gray-outline"
+              className="rounded-full"
+              leftIcon={<BiSliderAlt />}
+            >
+              <Trans>Arrange</Trans>
+            </Button>
+          }
+        />
+      </div>
       <Combobox
         multiple
         label={t`Featured on home`}
@@ -121,8 +149,8 @@ function HomeCard() {
           label={t`Live TV`}
           help={t`Hidden, channels also leave search and favourites.`}
           options={[
-            { value: 'home', label: t`On home and in the navigation` },
-            { value: 'nav', label: t`In the navigation only` },
+            { value: 'home', label: t`In Live and on home` },
+            { value: 'nav', label: t`In Live only` },
             { value: 'off', label: t`Hidden` },
           ]}
           value={liveTv}
@@ -133,6 +161,146 @@ function HomeCard() {
   );
 }
 
+const SPORTS_LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+const SPORTS_REGIONS = ['BR', 'UK', 'US', 'MENA', 'EU'];
+
+function LiveTvCard() {
+  const hasLiveTv = !!useLiveTvView().data;
+  const [merge, setMerge] = useSetting(settings.interface.liveMerge);
+  const [favouritesFirst, setFavouritesFirst] = useSetting(
+    settings.interface.liveFavouritesFirst
+  );
+  if (!hasLiveTv) return null;
+  return (
+    <SettingsCard name="live-tv" title={t`Live TV`} holds="profile">
+      <Switch
+        side="right"
+        label={t`One entry for each channel`}
+        help={t`A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over.`}
+        value={merge}
+        onValueChange={setMerge}
+      />
+      <Switch
+        side="right"
+        label={t`Favourites first`}
+        help={t`Your favourite channels lead every group.`}
+        value={favouritesFirst}
+        onValueChange={setFavouritesFirst}
+      />
+    </SettingsCard>
+  );
+}
+
+function SpoilersCard() {
+  const [hidden, setHidden] = useSetting(settings.interface.spoilers);
+  return (
+    <SettingsCard name="spoilers" title={t`Spoilers`} holds="profile">
+      <Switch
+        side="right"
+        label={t`Hide spoilers`}
+        help={t`Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are.`}
+        value={hidden}
+        onValueChange={setHidden}
+      />
+    </SettingsCard>
+  );
+}
+
+function SportsCard() {
+  const [place, setPlace] = useSetting(settings.interface.sports);
+  const [leagues, setLeagues] = useSetting(settings.interface.sportsLeagues);
+  const [languages, setLanguages] = useSetting(
+    settings.interface.sportsLanguages
+  );
+  const [regions, setRegions] = useSetting(settings.interface.sportsRegions);
+  const [broadcasters, setBroadcasters] = useSetting(
+    settings.interface.sportsBroadcasters
+  );
+  const [quality, setQuality] = useSetting(settings.interface.sportsQuality);
+  return (
+    <SettingsCard name="sports" title={t`Sports`} holds="profile">
+      <Select
+        label={t`Sports`}
+        options={[
+          { value: 'home', label: t`As a tab and on home` },
+          { value: 'nav', label: t`As a tab only` },
+          { value: 'off', label: t`Hidden` },
+        ]}
+        value={place}
+        onValueChange={(value) => setPlace(value as LiveTvPlace)}
+      />
+      <Combobox
+        multiple
+        label={t`Leagues`}
+        placeholder={t`Nothing`}
+        emptyMessage={t`Nothing matches.`}
+        options={COMPETITIONS.map((c) => option(c.key, c.name))}
+        value={[...leagues]}
+        onValueChange={setLeagues}
+      />
+      <Combobox
+        multiple
+        label={t`Preferred channel languages`}
+        placeholder={t`Any`}
+        emptyMessage={t`Nothing matches.`}
+        options={SPORTS_LANGUAGES.map((code) =>
+          option(code, code.toUpperCase())
+        )}
+        value={[...languages]}
+        onValueChange={setLanguages}
+      />
+      <Switch
+        side="right"
+        label={t`Match by official broadcaster`}
+        help={t`Also lists channels that hold the rights, where your guide doesn't name the match.`}
+        value={broadcasters}
+        onValueChange={setBroadcasters}
+      />
+      {broadcasters && (
+        <>
+          <Combobox
+            multiple
+            label={t`Broadcaster regions`}
+            placeholder={t`Any`}
+            emptyMessage={t`Nothing matches.`}
+            options={SPORTS_REGIONS.map((r) => option(r, r))}
+            value={[...regions]}
+            onValueChange={setRegions}
+          />
+          <Select
+            label={t`Least quality for broadcaster channels`}
+            options={[
+              { value: 'ANY', label: t`Any` },
+              { value: 'HD', label: 'HD' },
+              { value: 'FHD', label: 'Full HD' },
+              { value: '4K', label: '4K' },
+            ]}
+            value={quality}
+            onValueChange={(value) => setQuality(value as SportsQuality)}
+          />
+        </>
+      )}
+    </SettingsCard>
+  );
+}
+
+/** What home shows and in what order. */
+export function HomeSection() {
+  return <HomeCard />;
+}
+
+/** Channels, matches and what stays hidden until you look. */
+export function LiveSportsSection() {
+  return (
+    <>
+      <LiveTvCard />
+      <SportsCard />
+      <SpoilersCard />
+    </>
+  );
+}
+
+/** How titles look wherever you browse them. */
 export function BrowsingSection() {
   const [combineSearch, setCombineSearch] = useSetting(
     settings.interface.combineSearch
@@ -151,15 +319,11 @@ export function BrowsingSection() {
   const [trailerSound, setTrailerSound] = useSetting(
     settings.interface.trailerSound
   );
-  const [blurSpoilers, setBlurSpoilers] = useSetting(
-    settings.interface.blurSpoilers
-  );
   const [markUnaired, setMarkUnaired] = useSetting(settings.next.markUnaired);
   const touch = !currentHost().tv && matchMedia('(pointer: coarse)').matches;
 
   return (
     <>
-      <HomeCard />
       <SettingsCard
         name="posters-and-grids"
         title={t`Posters and grids`}
@@ -252,13 +416,6 @@ export function BrowsingSection() {
             onValueChange={(value) => setEpisodeLayout(value as EpisodeLayout)}
           />
         </DeviceOnly>
-        <Switch
-          side="right"
-          label={t`Blur episodes you haven't started`}
-          help={t`Blurs their pictures, titles and descriptions until the pointer, keyboard or remote is on one.`}
-          value={blurSpoilers}
-          onValueChange={setBlurSpoilers}
-        />
         <Switch
           side="right"
           label={t`Mark unaired episodes`}

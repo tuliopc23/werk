@@ -1,20 +1,20 @@
 import React from 'react';
-import { Skeleton } from '@aiostreams/ui/skeleton';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
 import { href, itemPath } from '@/lib/paths';
+import { useSpoilers } from '@/lib/spoilers';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { PosterCard } from './cards';
 import { ItemMenu } from './item-menu';
 import { CardPreviewHost } from './card-preview';
-import { CardGrid, fadeIn } from './media-row';
+import { CardGrid, CardSkeleton, fadeIn } from './media-row';
 import { NearCell } from './near-cell';
 
 const FIRST_DRAWN = 30;
 
 /** Cards in the shape their art was made for; collections may be landscape. */
-export function MixedGrid({
+export const MixedGrid = React.memo(function MixedGrid({
   items,
   client,
   loading,
@@ -24,6 +24,7 @@ export function MixedGrid({
   loading?: boolean;
 }) {
   const height = React.useRef(0);
+  const { hidesLength } = useSpoilers();
   const landscape =
     items.length > 0 &&
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
@@ -32,10 +33,7 @@ export function MixedGrid({
       <CardGrid shape={landscape ? 'wide' : 'poster'}>
         {loading &&
           Array.from({ length: 12 }, (_, i) => (
-            <Skeleton
-              key={i}
-              className="aspect-[2/3] h-auto w-full rounded-lg"
-            />
+            <CardSkeleton key={i} ratio={landscape ? 'wide' : 'poster'} />
           ))}
         {items.map((child, i) => (
           <NearCell
@@ -48,12 +46,12 @@ export function MixedGrid({
             <ItemMenu item={child}>
               <PosterCard
                 href={href(itemPath(child))}
-                shape={landscape ? 'landscape' : cardShape(child)}
+                shape={landscape ? 'landscape' : 'poster'}
                 image={(width) =>
                   cardImages(
                     client,
                     child,
-                    landscape ? 'landscape' : cardShape(child),
+                    landscape ? 'landscape' : 'poster',
                     { maxWidth: width }
                   )
                 }
@@ -64,7 +62,7 @@ export function MixedGrid({
                 watched={child.UserData?.Played}
                 favourite={child.UserData?.IsFavorite}
                 unwatched={child.UserData?.UnplayedItemCount ?? undefined}
-                progress={progressOf(child)}
+                progress={hidesLength(child) ? null : progressOf(child)}
               />
             </ItemMenu>
           </NearCell>
@@ -72,4 +70,4 @@ export function MixedGrid({
       </CardGrid>
     </CardPreviewHost>
   );
-}
+});

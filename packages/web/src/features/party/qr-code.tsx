@@ -1,12 +1,16 @@
 import React from 'react';
 import { encode } from 'uqr';
+import { t } from '@lingui/core/macro';
 
 /** A QR code of `text`, dark on light so phones read it at a distance. */
 export function QrCode({
   text,
+  label,
   className,
 }: {
   text: string;
+  /** What a screen reader says it is. */
+  label?: string;
   className?: string;
 }) {
   const path = React.useMemo(() => {
@@ -27,7 +31,7 @@ export function QrCode({
       shapeRendering="crispEdges"
       className={className}
       role="img"
-      aria-label="QR code of the invite"
+      aria-label={label ?? t`QR code of the invite`}
     >
       <rect width={path.size} height={path.size} fill="white" />
       <path d={path.d} fill="black" />

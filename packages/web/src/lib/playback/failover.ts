@@ -5,9 +5,12 @@ import { settings } from '@/lib/settings';
 import { appLog } from '@/lib/hosts/shell/bridge';
 import { useLatest } from '@/hooks/use-latest';
 import type { PlayerState } from './controller';
+import { STALL_MS, START_MS, stallWatch } from './stall-watch';
 
-/** Buffering this long while playing counts as the version failing. */
-const STALL_MS = 15_000;
+const STALL_CHECK_MS = 1000;
+
+/** Playing this long after a reopen, the next stall may reopen again. */
+const HEALTHY_MS = 60_000;
 
 /** Versions that failed for this title, until one plays. */
 const failed = new Map<string, Set<string>>();
@@ -40,8 +43,13 @@ interface Retry {
   run(): void;
 }
 
-interface Actions {
+export interface FailoverActions {
   positionMs(): number;
+  /**
+   * How much the player holds, which grows while a slow link still delivers;
+   * null for a player that doesn't say.
+   */
+  loadedMs(): number | null;
   /** Opens the version again from `positionMs`. */
   load(positionMs: number): void;
   /** Shows `error`, offering `retry`. */
@@ -56,6 +64,30 @@ export interface Failover {
   failed(error: string, retry?: Retry): void;
 }
 
+/** Counts the wait while the page is in front, and reports one that fails. */
+function useWatch(
+  active: boolean,
+  quietLimitMs: number,
+  loadedMs: () => number | null,
+  failed: () => void
+) {
+  const latest = useLatest({ loadedMs, failed });
+  React.useEffect(() => {
+    if (!active) return;
+    let over = stallWatch(quietLimitMs, latest.current.loadedMs());
+    const timer = setInterval(() => {
+      // A browser holds back loading in a hidden tab, which is no fault of the link.
+      if (document.hidden) return;
+      // A big file can take longer than the limit to fill up again; opening
+      // it anew would throw away what has arrived and start over.
+      if (!over(latest.current.loadedMs(), STALL_CHECK_MS)) return;
+      clearInterval(timer);
+      latest.current.failed();
+    }, STALL_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [active, quietLimitMs, latest]);
+}
+
 /**
  * Keeps a version playing: one that fails or stalls once it has played is
  * opened again from where it stopped, and the next version plays when that
@@ -65,8 +97,13 @@ export interface Failover {
 export function useFailover(
   enabled: boolean,
   startMs: number,
-  state: Pick<PlayerState, 'started' | 'waiting' | 'paused' | 'error'>,
-  actions: Actions
+  state: Pick<
+    PlayerState,
+    'started' | 'waiting' | 'paused' | 'error' | 'blocked'
+  >,
+  actions: FailoverActions,
+  /** False for a player in its own window, which is watched there. */
+  watchStart = true
 ): Failover {
   const latest = useLatest({ enabled, state, actions });
   const [failover] = React.useState(() => {
@@ -101,6 +138,17 @@ export function useFailover(
           })
         );
       },
+      neverStarted() {
+        failed(
+          t({
+            comment: 'Follows "Playback failed:"',
+            message: 'the stream did not start',
+          })
+        );
+      },
+      healthy() {
+        reopened = false;
+      },
       moving() {
         if (!stalled) return;
         stalled = false;
@@ -109,13 +157,26 @@ export function useFailover(
     };
   });
 
-  const { started, waiting, paused, error } = state;
-  const stuck = enabled && started && waiting && !paused && !error;
+  const { started, waiting, paused, error, blocked } = state;
+  const loadedMs = () => latest.current.actions.loadedMs();
+  useWatch(
+    enabled && started && waiting && !paused && !error,
+    STALL_MS,
+    loadedMs,
+    failover.stall
+  );
+  useWatch(
+    enabled && watchStart && !started && !paused && !error && !blocked,
+    START_MS,
+    loadedMs,
+    failover.neverStarted
+  );
+  const healthy = enabled && started && !waiting && !paused && !error;
   React.useEffect(() => {
-    if (!stuck) return;
-    const timer = setTimeout(() => failover.stall(), STALL_MS);
+    if (!healthy) return;
+    const timer = setTimeout(failover.healthy, HEALTHY_MS);
     return () => clearTimeout(timer);
-  }, [failover, stuck]);
+  }, [failover, healthy]);
   React.useEffect(() => {
     if (!waiting) failover.moving();
   }, [failover, waiting]);

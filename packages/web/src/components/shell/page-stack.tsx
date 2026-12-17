@@ -10,6 +10,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { currentWash } from '@/lib/artwork/background';
 import { pageOpening } from '@/lib/page-open';
 import { PageSearch, PageShown } from '@/lib/page-shown';
+import { lowPerf } from '@/lib/perf/tier';
 import { PageScroll } from './page-scroll';
 
 export type PageView = (match: {
@@ -17,8 +18,11 @@ export type PageView = (match: {
   search: Record<string, string | undefined>;
 }) => React.ReactElement;
 
-/** Pages kept behind the open one, besides the last Home. */
-const KEPT = 4;
+/**
+ * Pages kept behind the open one, besides the last Home; one on a TV's weaker
+ * engine, where each costs memory and style work.
+ */
+const KEPT = lowPerf() ? 1 : 4;
 
 const PAGE_FADE = {
   initial: { opacity: 0, top: 6 },
@@ -119,12 +123,15 @@ const StackPage = React.memo(function StackPage({
           'invisible absolute inset-x-0 top-0 [content-visibility:hidden]'
       )}
     >
-      <PageShown.Provider value={open && shown}>
-        <PageSearch.Provider value={entry.searchStr}>
-          {entry.view}
-        </PageSearch.Provider>
-      </PageShown.Provider>
-      {open && shown && <PageScroll />}
+      {/* Scroll is restored once the page's code has loaded and it has drawn. */}
+      <React.Suspense fallback={null}>
+        <PageShown.Provider value={open && shown}>
+          <PageSearch.Provider value={entry.searchStr}>
+            {entry.view}
+          </PageSearch.Provider>
+        </PageShown.Provider>
+        {open && shown && <PageScroll />}
+      </React.Suspense>
     </motion.div>
   );
 });

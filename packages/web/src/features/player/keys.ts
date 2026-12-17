@@ -67,7 +67,12 @@ interface PlayerKeys {
   skipSegment?: () => void;
   speedUp(): (() => void) | false;
   /** A channel's: digits pick one by its number, and `step` moves along the list. */
-  zap?: { step?: (sign: number) => void; type(digit: string): void };
+  zap?: {
+    step?: (sign: number) => void;
+    type(digit: string): void;
+    /** Back to the channel played before, where there is one. */
+    last?: () => void;
+  };
 }
 
 /** The player's shortcuts, each of which also shows the controls. */
@@ -242,6 +247,12 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       'player.volumeDown': () => upDown(-1),
       'live.channelUp': () => zapStep(1),
       'live.channelDown': () => zapStep(-1),
+      'live.lastChannel': () => {
+        const last = k().zap?.last;
+        if (!last) return false;
+        last();
+        return 'quiet';
+      },
       'player.mute': () => player().toggleMute(),
       'player.audio': () => {
         const { audioTracks, state, setAudio } = player();

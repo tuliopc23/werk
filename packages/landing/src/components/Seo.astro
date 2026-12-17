@@ -1,0 +1,43 @@
+---
+import { SEO } from 'astro-seo';
+import { dict, type Lang } from '../i18n/index';
+import { routes, hreflang, urlFor, ogFor, type PageId } from '../i18n/routes';
+
+interface Props { lang: Lang; page: PageId }
+const { lang, page } = Astro.props;
+const [title, description] = dict[lang].meta[page];
+const route = routes[page];
+const site = Astro.site;
+const canonical = urlFor(site, page, lang);
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const image = ogFor(site, page, lang);
+const alternates = route.indexable
+  ? [
+      { href: urlFor(site, page, 'pt'), hrefLang: hreflang.pt },
+      { href: urlFor(site, page, 'en'), hrefLang: hreflang.en },
+      { href: urlFor(site, page, 'pt'), hrefLang: 'x-default' },
+    ]
+  : undefined;
+---
+<SEO
+  title={title}
+  description={description}
+  canonical={canonical}
+  noindex={!route.indexable}
+  nofollow={false}
+  languageAlternates={alternates}
+  openGraph={{
+    basic: { title, type: 'website', image, url: canonical },
+    optional: { description, siteName: 'Werk', locale: lang === 'pt' ? 'pt_BR' : 'en_US', localeAlternate: [other === 'pt' ? 'pt_BR' : 'en_US'] },
+    image: { url: image, width: 1200, height: 630, type: 'image/jpeg', alt: title },
+  }}
+  twitter={{ card: 'summary_large_image', title, description, image, imageAlt: title }}
+  extend={{
+    link: [
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/site.webmanifest' },
+    ],
+    meta: [{ name: 'theme-color', content: '#141413' }, { name: 'format-detection', content: 'telephone=no' }],
+  }}
+/>

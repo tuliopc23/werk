@@ -14,6 +14,7 @@ import {
   LuSkipBack,
   LuSkipForward,
 } from 'react-icons/lu';
+import { Button } from '@aiostreams/ui/button';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
 import { clock, clockTime, itemSubtitle, itemTitle } from '@/lib/format';
@@ -68,6 +69,7 @@ import { SyncByEar, SyncToLine } from './subtitle-sync';
 import { Volume } from './volume';
 import { usePlayhead, type Playhead } from '@/lib/playback/playhead';
 import { createLive, useLive, type LiveWriter } from '@/lib/live-value';
+import { useSpoilers } from '@/lib/spoilers';
 
 const IDLE_MS = 5000;
 const BRIEF_IDLE_MS = 1500;
@@ -374,7 +376,11 @@ export function PlayerControls({
     onNext,
     skipSegment: skipping?.skip,
     speedUp: speed.start,
-    zap: channel && { step: channel.step, type: numbers.type },
+    zap: channel && {
+      step: channel.step,
+      type: numbers.type,
+      last: channel.previous,
+    },
   });
 
   const fade =
@@ -473,6 +479,9 @@ export function PlayerControls({
   // A remote's scrub shows its pictures in a row rather than over the bar.
   const strip = scrub?.resume !== undefined && player.thumbnails;
   const timeProps = { playhead: player.playhead, atMs: shownAt };
+  // A replay with spoilers hidden keeps its length, end and progress back.
+  const hideLength = useSpoilers().hidesLength(item);
+  const lengthMs = hideLength ? 0 : state.durationMs;
 
   if (!ready)
     return (
@@ -488,6 +497,23 @@ export function PlayerControls({
             <ControlButton name="exit" label={t`Back`} onClick={onBack}>
               <LuArrowLeft className="rtl:-scale-x-100" />
             </ControlButton>
+          </div>
+        )}
+        {state.blocked && (
+          // Below the cover's logo and loading bar, which hold the middle.
+          <div
+            data-ui="player-blocked"
+            className="absolute inset-x-0 bottom-[calc(14vh+env(safe-area-inset-bottom))] flex justify-center"
+          >
+            <Button
+              intent="white"
+              className="rounded-full"
+              leftIcon={<LuPlay />}
+              autoFocus
+              onClick={() => player.setPaused(false)}
+            >
+              <Trans>Tap to play</Trans>
+            </Button>
           </div>
         )}
       </div>
@@ -605,7 +631,7 @@ export function PlayerControls({
         <ScrubReadout
           fromMs={scrub.fromMs}
           toMs={scrub.toMs}
-          durationMs={state.durationMs}
+          durationMs={lengthMs}
         />
       )}
       {speed.held && <SpeedPill rate={speed.held} />}
@@ -694,12 +720,8 @@ export function PlayerControls({
               data-ui="player-info"
               className="flex items-center justify-between gap-3 px-0.5 pb-1"
             >
-              <PlayerTime {...timeProps} durationMs={state.durationMs} />
-              <EndsAt
-                {...timeProps}
-                durationMs={state.durationMs}
-                rate={state.rate}
-              />
+              <PlayerTime {...timeProps} durationMs={lengthMs} />
+              <EndsAt {...timeProps} durationMs={lengthMs} rate={state.rate} />
             </div>
             <SeekBar
               playhead={player.playhead}
@@ -717,6 +739,7 @@ export function PlayerControls({
                   : seekBy(direction * seekStep * 1000, false)
               }
               onTogglePlay={() => endScrub(true) || togglePlay()}
+              hideLength={hideLength}
             />
           </>
         )}
@@ -753,6 +776,13 @@ export function PlayerControls({
             onParty={onParty}
             quality={quality}
             notice={showNotice}
+            sleepEndLabel={
+              channel
+                ? undefined
+                : item.Type === 'Episode'
+                  ? t`End of this episode`
+                  : t`End of this title`
+            }
           />
         </div>
       </div>
@@ -851,6 +881,7 @@ function ControlsLayer({
   React.useLayoutEffect(() => shown.set(visible), [shown, visible]);
   useWindowButtons(visible);
   useFocusInside(root, visible, rest.wake);
+  useWindowLeave(rest.leave);
   useLiftSubtitles(player, bottomBar, visible);
   // A touch on hidden controls leaves them hidden, focus included.
   const quietTouch = React.useRef(false);
@@ -943,6 +974,17 @@ function useWindowButtons(visible: boolean) {
   );
 }
 
+/** Hides the controls when the mouse leaves the window. */
+function useWindowLeave(leave: () => void) {
+  React.useEffect(() => {
+    const onOut = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.relatedTarget === null) leave();
+    };
+    document.addEventListener('pointerout', onOut);
+    return () => document.removeEventListener('pointerout', onOut);
+  }, [leave]);
+}
+
 /** Hidden controls let go of focus, so the arrow keys seek again. */
 function useFocusInside(
   root: React.RefObject<HTMLElement | null>,
@@ -1024,6 +1066,17 @@ export function PlayerTime({
   const at = usePlayedMs(props);
   const [left, setLeft] = useSetting(settings.controls.timeLeft);
   const showLeft = left && durationMs > 0;
+  // With no length known or shown, there's no time left to switch to.
+  if (durationMs <= 0)
+    return (
+      <span
+        data-ui="player-time"
+        dir="ltr"
+        className={cn(TIME, 'text-gray-200')}
+      >
+        {clock(at)}
+      </span>
+    );
   return (
     <button
       type="button"

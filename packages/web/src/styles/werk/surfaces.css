@@ -1,0 +1,964 @@
+/* Secondary surfaces: live TV, calendar, history, downloads, playlists, search, party, remote, dialogs, chrome.
+   One recipe: rounded paper panels, hairline borders, pills for controls, Akzidenz for titles, Diatype for text,
+   Diatype Mono for times and codes, signal orange only for now / today / live / active. */
+
+/* ---------- Shared: page frame ---------- */
+html [data-ui='page-header'] {
+  gap: 1rem;
+  align-items: flex-end;
+}
+html [data-ui='page-header'] h1,
+html [data-ui='page-header'] h2 {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 0.95;
+}
+html [data-ui='page-body'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='page-actions'] {
+  gap: 0.5rem;
+}
+html [data-ui='page-actions'] :is(button, a) {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='page-message'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  color: var(--muted-highlight);
+  border: 1px dashed var(--border);
+  border-radius: 1.25rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+html [data-ui='page-background'] {
+  opacity: 0.55;
+}
+html[data-werk-theme='light'] [data-ui='page-background'] {
+  opacity: 0.25;
+}
+
+/* ---------- Live TV and guide ---------- */
+html [data-ui='live-tv'],
+html [data-ui='live-side'],
+html [data-ui='live-top'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='live-preview'] {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+html
+  [data-ui='filter-bar'][data-name='live']
+  [data-ui='filter-bar-end']
+  :is(button, a),
+html [data-ui='live-watch'],
+html [data-ui='live-remind'],
+html [data-ui='live-from-start'],
+html [data-ui='live-favourite'],
+html [data-ui='live-day-picker'],
+html [data-ui='live-group-picker'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='live-watch'] {
+  background-color: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+html [data-ui='live-watch']:hover {
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+}
+html [data-ui='live-favourite'][aria-pressed='true'] svg,
+html [data-ui='live-favourite'][data-active] svg {
+  color: var(--werk-signal);
+}
+/* The live pill: an orange dot on a rounded chip; greyed when behind live. */
+html [data-ui='live-pill'] {
+  border-radius: 9999px;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  background-color: var(--subtle-highlight);
+  color: var(--foreground);
+}
+html [data-ui='live-pill']:not([data-behind]) {
+  background-color: var(--werk-signal);
+}
+html [data-ui='live-pill'] > span:first-child {
+  background-color: currentColor;
+}
+
+/* Guide: a rounded panel, a quiet ruler, an orange now line. */
+html [data-ui='guide'] {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  overflow: hidden;
+}
+html [data-ui='guide-ruler'] {
+  font-family: var(--werk-font-numeric);
+  font-size: 0.75rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+html [data-ui='guide-row'] {
+  border-bottom: 1px solid var(--border);
+}
+html [data-ui='guide-row'][data-playing] {
+  background-color: var(--subtle);
+}
+html [data-ui='guide-channel'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  border-inline-end: 1px solid var(--border);
+}
+html [data-ui='guide-channel'] > span:first-child,
+html [data-ui='channel-number'] {
+  font-family: var(--werk-font-numeric);
+  letter-spacing: 0;
+}
+html [data-ui='guide-cell'] {
+  border-radius: 0.75rem;
+  background-color: var(--subtle);
+  border: 1px solid var(--border);
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+html [data-ui='guide-cell']:hover,
+html [data-ui='guide-cell'][data-active] {
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='guide-cell'][data-airing] {
+  border-color: var(--werk-signal);
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='guide-cell'][data-reminder]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0.45rem;
+  top: 0.45rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--werk-signal);
+}
+html [data-ui='guide-placeholder'] {
+  border-radius: 0.75rem;
+  background-color: var(--subtle);
+}
+html [data-ui='guide-now'] {
+  width: 2px;
+  background-color: var(--werk-signal) !important;
+  box-shadow: 0 0 0 3px rgba(230, 68, 21, 0.15);
+}
+
+/* Channel list and programme panels. */
+html [data-ui='channel-list'] {
+  border-radius: 1.25rem;
+}
+html [data-ui='channel-row'] > * {
+  border-radius: 1rem;
+}
+html [data-ui='channel-row'][data-active] > *,
+html [data-ui='channel-row']:hover > * {
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='channel-row'][data-playing] [data-ui='channel-number'] {
+  color: var(--brand);
+}
+html [data-ui='channel-details'],
+html [data-ui='programme-details'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+}
+html [data-ui='channel-details'] h2,
+html [data-ui='programme-details'] h2,
+html [data-ui='programme-details'] h3 {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1;
+}
+html [data-ui='channel-later'],
+html [data-ui='previous-channel'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  color: var(--muted-highlight);
+}
+
+/* ---------- Calendar ---------- */
+html [data-ui='calendar-nav'] {
+  gap: 0.5rem;
+}
+html [data-ui='calendar-nav'] :is(button, a),
+html [data-ui='calendar-today'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='calendar-month'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.028em;
+  line-height: 1;
+}
+html [data-ui='calendar-grid'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  box-shadow: none;
+}
+html [data-ui='calendar-grid'] [class*='uppercase'] {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  color: var(--muted);
+}
+html [data-ui='calendar-day'] {
+  border-radius: 1rem;
+  background-color: var(--subtle);
+  border: 1px solid transparent;
+  font-family: var(--werk-font-label);
+}
+html [data-ui='calendar-day'][role='button']:hover {
+  background-color: var(--subtle-highlight);
+  border-color: var(--border);
+}
+html [data-ui='calendar-day'][data-today] {
+  border-color: var(--werk-signal);
+  box-shadow: inset 0 0 0 1px var(--werk-signal);
+}
+html [data-ui='calendar-day'][data-today] [data-ui='calendar-day-number'] {
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+  font-weight: 700;
+}
+/* Days of the neighbouring months: quieter, still readable. */
+html [data-ui='calendar-day'].opacity-30 {
+  opacity: 0.72;
+}
+html [data-ui='calendar-day'] time,
+html [data-ui='calendar-day'] > :is(span, div):first-of-type {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+html [data-ui='calendar-entry'] {
+  border-radius: 0.75rem;
+  font-weight: 500;
+}
+html [data-ui='calendar-entry-subtitle'] {
+  font-weight: 400;
+  color: var(--muted-highlight);
+}
+html [data-ui='calendar-today-line'] > span {
+  background-color: var(--werk-signal);
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+}
+html [data-ui='calendar-today-line'] > span {
+  color: var(--werk-on-signal);
+}
+html [data-ui='calendar-agenda'] {
+  border-radius: 1.25rem;
+}
+/* In the filter bar the month sits beside its arrows, not above the page. */
+html [data-ui='filter-bar'] [data-ui='calendar-month'] {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+/* The agenda is the TV's calendar, read from across the room. */
+html[data-tv] [data-ui='calendar-agenda'] h2 {
+  font-size: 1.15rem;
+}
+html[data-tv] [data-ui='calendar-entry'] {
+  padding: 0.5rem;
+  gap: 1.25rem;
+}
+html[data-tv] [data-ui='calendar-entry'] > div:first-child {
+  width: 13rem;
+}
+html[data-tv] [data-ui='calendar-entry'] p {
+  font-size: 1.2rem;
+}
+html[data-tv] [data-ui='calendar-entry'] p + p {
+  font-size: 1rem;
+}
+html [data-ui='calendar-loading'] {
+  border-radius: 1.5rem;
+  background-color: var(--subtle);
+}
+
+/* ---------- History, downloads, playlists ---------- */
+html [data-ui='history-view'] {
+  font-family: var(--werk-font-label);
+}
+html [data-ui='history-day'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.028em;
+}
+html [data-ui='history-table'] {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+  overflow: hidden;
+}
+html [data-ui='history-entry'] {
+  border-radius: 1rem;
+  transition: background-color 0.15s;
+}
+html [data-ui='history-entry']:hover {
+  background-color: var(--subtle);
+}
+html [data-ui='history-entry'] :is(time, [class*='tabular']) {
+  font-family: var(--werk-font-numeric);
+  letter-spacing: 0;
+}
+html [data-ui='history-tile'] {
+  border-radius: 1rem;
+  overflow: hidden;
+}
+html [data-ui='history-tiles'] {
+  gap: 1rem;
+}
+
+html [data-ui='downloads-section'],
+html [data-ui='downloads-summary'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+}
+html [data-ui='download'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+html [data-ui='download-image'] {
+  border-radius: 0.875rem;
+}
+html [data-ui='download-title'] {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html [data-ui='download-version'],
+html [data-ui='download-status'] {
+  font-family: var(--werk-font-label);
+  color: var(--muted);
+}
+html [data-ui='download-ring'] {
+  color: var(--werk-signal);
+}
+html
+  :is(
+    [data-ui='download-button'],
+    [data-ui='download-action'],
+    [data-ui='downloads-action'],
+    [data-ui='downloads-show']
+  ) {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='download-menu'] {
+  border-radius: 1rem;
+}
+
+html [data-ui='playlists-header'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+}
+html
+  :is(
+    [data-ui='playlists-list'],
+    [data-ui='playlist-entries'],
+    [data-ui='playlist-suggestions']
+  ) {
+  gap: 0.5rem;
+}
+html
+  :is(
+    [data-ui='playlists-entry'],
+    [data-ui='playlist-entry'],
+    [data-ui='playlist-suggestion'],
+    [data-ui='add-to-playlist-entry']
+  ) {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+html
+  :is(
+    [data-ui='playlists-entry'],
+    [data-ui='playlist-entry'],
+    [data-ui='playlist-suggestion'],
+    [data-ui='add-to-playlist-entry']
+  ):hover {
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='playlist-entry-image'] {
+  border-radius: 0.75rem;
+}
+html [data-ui='playlist-name'],
+html [data-ui='playlist-name-form'] input {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+}
+html
+  :is(
+    [data-ui='playlist-action'],
+    [data-ui='playlist-actions'] > *,
+    [data-ui='playlist-entry-play'],
+    [data-ui='playlists-back'],
+    [data-ui='add-to-playlist-action'],
+    [data-ui='add-to-playlist-done']
+  ) {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='playlist-entry-play'] {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+html [data-ui='playlist-entry-play']:hover {
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+}
+
+/* ---------- Search, random, discover ---------- */
+html [data-ui='search-input'] {
+  border-radius: 9999px;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  font-family: var(--werk-font-body);
+  font-size: 1.1rem;
+  padding-inline-end: 1.25rem;
+}
+html [data-ui='search-input']:focus-within,
+html [data-ui='search-input']:focus {
+  border-color: var(--foreground);
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+html [data-ui='search-voice'],
+html [data-ui='search-link'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='search-voice'][aria-pressed='true'],
+html [data-ui='search-voice'][data-listening] {
+  color: var(--brand);
+}
+html [data-ui='search-suggestions'],
+html [data-ui='search-history'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  padding: 0.375rem;
+}
+html :is([data-ui='search-suggestion'], [data-ui='search-history-item']) {
+  border-radius: 0.875rem;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html :is([data-ui='search-suggestion'], [data-ui='search-history-item']):hover {
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='search-results'] {
+  gap: 1rem;
+}
+
+html
+  :is(
+    [data-ui='quick-filter'],
+    [data-ui='quick-filter-import'],
+    [data-ui='sort-picker'],
+    [data-ui='genre-picker'],
+    [data-ui='catalog-picker']
+  ) {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='quick-filter'][aria-pressed='true'],
+html [data-ui='quick-filter'][data-active] {
+  background-color: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+html [data-ui='genre-pills'] {
+  gap: 0.5rem;
+}
+html [data-ui='discover-filters'] {
+  gap: 0.75rem;
+}
+html [data-ui='discover-label'] {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+html [data-ui='discover-count'] {
+  font-family: var(--werk-font-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+html [data-ui='random'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='random-card'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+html [data-ui='random-title'],
+html [data-ui='random-reel-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 0.95;
+}
+html [data-ui='random-title'] {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+html [data-ui='random-details'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  color: var(--muted-highlight);
+}
+html [data-ui='random-actions'] > *,
+html [data-ui='random-pick'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+}
+
+/* ---------- Watch together and remote ---------- */
+html [data-ui='party-section'],
+html [data-ui='party-listing'],
+html [data-ui='party-watch-along'],
+html [data-ui='party-preview'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+html [data-ui='party-tabs'] {
+  border-radius: 9999px;
+  background-color: var(--subtle);
+  padding: 0.25rem;
+}
+html [data-ui='party-tabs'] > * {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='party-tabs'] > [data-state='active'],
+html [data-ui='party-tabs'] > [aria-selected='true'] {
+  background-color: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+html [data-ui='party-unread'] {
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+  border-radius: 9999px;
+  font-family: var(--werk-font-numeric);
+}
+html [data-ui='party-chat'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='party-message'] > p {
+  border-radius: 1.25rem;
+  background-color: var(--subtle-highlight);
+}
+html [data-ui='party-message'][data-you] > p {
+  background-color: var(--foreground);
+  color: var(--background);
+  border-end-end-radius: 0.375rem;
+}
+html [data-ui='party-message']:not([data-you]) > p {
+  border-end-start-radius: 0.375rem;
+}
+html [data-ui='party-bubble'] {
+  border-radius: 1.25rem;
+  background-color: rgba(20, 20, 19, 0.82);
+  color: #f3f2ee;
+  font-family: var(--werk-font-body);
+  backdrop-filter: blur(12px);
+}
+html
+  :is(
+    [data-ui='party-member'],
+    [data-ui='party-connection'],
+    [data-ui='party-status'],
+    [data-ui='party-relay']
+  ) {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='party-status'][data-live],
+html [data-ui='party-connection'][data-connected] {
+  color: var(--werk-ok);
+}
+html [data-ui='party-code'] {
+  font-family: var(--werk-font-numeric);
+  font-size: 1.75rem;
+  letter-spacing: 0.12em;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--subtle);
+  padding: 0.5rem 1rem;
+}
+html [data-ui='party-qr'] {
+  border-radius: 1.25rem;
+  background-color: #f2f0ea;
+  padding: 0.75rem;
+}
+html [data-ui='party-action'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html
+  :is(
+    [data-ui='party-reactions'],
+    [data-ui='party-reaction'],
+    [data-ui='party-reaction-sent']
+  ) {
+  border-radius: 9999px;
+}
+html [data-ui='party-reaction'] {
+  background-color: var(--subtle);
+  border: 1px solid var(--border);
+}
+html [data-ui='party-reaction']:hover {
+  background-color: var(--subtle-highlight);
+}
+
+html [data-ui='reaction-grid'] {
+  gap: 0.5rem;
+}
+html [data-ui='reaction-slot'] {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--subtle);
+}
+html [data-ui='reaction-slot'][aria-pressed='true'],
+html [data-ui='reaction-slot'][data-active] {
+  border-color: var(--werk-signal);
+}
+
+html [data-ui='remote'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='remote-title'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+}
+html [data-ui='remote-device'] {
+  border-radius: 1.25rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+html [data-ui='remote-pill'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+
+/* ---------- Servers, sign-in extras, reports ---------- */
+html [data-ui='servers'] {
+  gap: 1rem;
+}
+html [data-ui='server'] > * {
+  border-radius: 1.25rem;
+}
+html [data-ui='server'] {
+  font-family: var(--werk-font-label);
+}
+html [data-ui='server-status'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='server-css'] {
+  font-family: var(--werk-font-numeric);
+  border-radius: 1rem;
+}
+html [data-ui='user-picker'] {
+  font-family: var(--werk-font-label);
+}
+html :is([data-ui='user-picker-user'], [data-ui='user-picker-server-tile']) {
+  border-radius: 1.25rem;
+  font-weight: 500;
+}
+html [data-ui='user-picker-server'] {
+  border-radius: 9999px;
+  font-weight: 500;
+}
+html [data-ui='quick-connect-code'],
+html [data-ui='report-code'] {
+  font-family: var(--werk-font-numeric);
+  letter-spacing: 0.16em;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--subtle);
+}
+html [data-ui='sign-in-links'] {
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  color: var(--muted-highlight);
+}
+html [data-ui='sign-in-links'] a:hover {
+  color: var(--brand);
+}
+html [data-ui='report-sent'] {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  color: var(--werk-ok);
+}
+
+/* ---------- Dialogs and toasts ---------- */
+html [data-ui='dialog'] {
+  border-radius: 1.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  padding: 1.75rem;
+}
+html [data-ui='dialog'] .UI-Modal__title {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  letter-spacing: -0.028em;
+  line-height: 1;
+}
+html [data-ui='dialog'] .UI-Modal__description {
+  font-family: var(--werk-font-body);
+  font-size: 1rem;
+  color: var(--muted-highlight);
+}
+html [data-ui='dialog'] :is(button, [role='button']):not([role='tab']) {
+  border-radius: 9999px;
+}
+
+html :is([data-ui='update-toast'], [data-ui='usage-stats-toast']) {
+  font-family: var(--werk-font-body);
+  line-height: 1.4;
+}
+html [data-ui='update-toast'] p:first-child,
+html [data-ui='usage-stats-toast'] p:first-child {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html :is([data-ui='update-toast'], [data-ui='usage-stats-toast']) button {
+  border-radius: 9999px;
+}
+html .UI-Toaster__root [data-sonner-toast],
+html [data-sonner-toast] {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+}
+
+/* Key caps: physical keys, a rounded face with a bottom shadow. */
+html [data-ui='key-caps'] kbd,
+html [data-ui='shortcut-keys'] kbd {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background-color: var(--paper);
+  color: var(--foreground);
+  font-family: var(--werk-font-numeric);
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: 0 2px 0 var(--border);
+}
+html [data-ui='shortcuts-help'] {
+  font-family: var(--werk-font-label);
+}
+html [data-ui='shortcuts-help'] h2,
+html [data-ui='shortcuts-help'] h3 {
+  font-family: var(--werk-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html
+  :is([data-ui='license-entry'], [data-ui='css-item'], [data-ui='custom-css']) {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+}
+html [data-ui='license-text'],
+html [data-ui='custom-css-editor'] {
+  font-family: var(--werk-font-numeric);
+  font-size: 0.8rem;
+  border-radius: 1rem;
+  background-color: var(--subtle);
+}
+html [data-ui='external-links'] {
+  gap: 0.5rem;
+}
+html [data-ui='external-link'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+html [data-ui='external-link']:hover {
+  background-color: var(--subtle-highlight);
+}
+html
+  :is(
+    [data-ui='connection-note'],
+    [data-ui='connection-note-downloads'],
+    [data-ui='no-details'],
+    [data-ui='no-details-tip']
+  ) {
+  border-radius: 1.25rem;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='connection-note'],
+html [data-ui='connection-note-downloads'] {
+  background-color: var(--paper);
+  border: 1px solid var(--border);
+}
+html [data-ui='connection-note-dismiss'] {
+  border-radius: 9999px;
+}
+
+/* ---------- Navigation chrome ---------- */
+html [data-ui='sidebar'] {
+  border-inline-end: 1px solid var(--border);
+}
+html [data-ui='sidebar-logo'] {
+  padding-inline: 0.5rem;
+}
+html :is([data-ui='touch-rail'], [data-ui='tv-rail']) {
+  border-radius: 9999px;
+}
+html :is([data-ui='corner-menu'], [data-ui='account-menu']) {
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+html [data-ui='account-menu-page'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 500;
+}
+html [data-ui='top-menu'] {
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+}
+html [data-ui='top-menu-profile'] {
+  border-radius: 9999px;
+}
+html [data-ui='top-menu-page'][aria-current='page'],
+html [data-ui='top-menu-page'][data-current='true'] {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+html [data-ui='top-window-buttons'] button,
+html [data-ui='window-controls'] button {
+  border-radius: 9999px;
+}
+
+/* ---------- Channel cards: the channel's logo on the programme's picture ---------- */
+html [data-ui='channel-card-mark'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  max-width: 5.5rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.6rem;
+  background-color: rgba(20, 20, 19, 0.72);
+  backdrop-filter: blur(6px);
+}
+html [data-ui='channel-card-mark'] img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+html[data-perf] [data-ui='channel-card-mark'] {
+  backdrop-filter: none;
+  background-color: rgba(20, 20, 19, 0.88);
+}
+html[data-tv] [data-ui='channel-card-mark'] {
+  height: 2.6rem;
+  max-width: 7rem;
+}
+
+/* ---------- Small badges and ratings ---------- */
+html
+  :is(
+    [data-ui='unwatched-count'],
+    [data-ui='watched-badge'],
+    [data-ui='wide-card-badge']
+  ) {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html [data-ui='unwatched-count'] {
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+  border-radius: 9999px;
+  font-family: var(--werk-font-numeric);
+}
+html [data-ui='watched-badge'] {
+  border-radius: 9999px;
+}
+html [data-ui='inline-rating'] {
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+}
+html [data-ui='inline-rating'] svg {
+  color: var(--werk-signal);
+}
+html [data-ui='rating-picker'] {
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+}

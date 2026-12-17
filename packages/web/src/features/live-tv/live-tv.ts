@@ -6,6 +6,7 @@ import {
   useQueries,
   useQuery,
 } from '@tanstack/react-query';
+import { usePageShown } from '@/lib/page-shown';
 import { useSession } from '@/lib/jellyfin/session';
 import { useGenres, useKey, useLiveTvView } from '@/lib/jellyfin/queries';
 import { storage, storedMap } from '@/lib/storage';
@@ -13,6 +14,7 @@ import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import { createLive, useLive } from '@/lib/live-value';
 import { settings, useSetting } from '@/lib/settings';
 import { lacksDetails } from '@/lib/format';
+import { arrangeLineup } from './lineup';
 
 /** Groups of the app's own, before the server's. */
 export const FAVOURITES = 'favourites';
@@ -62,6 +64,8 @@ export interface Reminder {
   start: number;
   channelId: string;
   channelName: string;
+  /** A match's page, which asks about its channels, in place of one channel. */
+  path?: string;
 }
 
 /** Reminders on this device, by user. */
@@ -171,13 +175,27 @@ export function useChannelGroups(): {
 
 export function useChannelPages(
   group: string,
-  opts: { pageSize?: number; enabled?: boolean } = {}
+  opts: {
+    pageSize?: number;
+    enabled?: boolean;
+    /** Only the group's favourites. */
+    favourites?: boolean;
+  } = {}
 ) {
   const { client, user } = useSession();
   const pageSize = opts.pageSize ?? CHANNEL_PAGE;
   const recent = group === RECENT ? recentChannels(user.Id!) : null;
+  const favouritesOnly = group === FAVOURITES || !!opts.favourites;
   return useInfiniteQuery({
-    queryKey: [...useKey(), 'live-channels', group, pageSize, recent?.join()],
+    queryKey: [
+      ...useKey(),
+      'live-channels',
+      group,
+      pageSize,
+      recent?.join(),
+      favouritesOnly,
+    ],
+    meta: { cache: 'home' },
     initialPageParam: 0,
     queryFn: async ({ pageParam, signal }) => {
       if (recent) {
@@ -202,9 +220,11 @@ export function useChannelPages(
           userId: user.Id,
           StartIndex: pageParam,
           Limit: pageSize,
-          IsFavorite: group === FAVOURITES || undefined,
+          IsFavorite: favouritesOnly || undefined,
           GenreIds: group === FAVOURITES || group === ALL ? undefined : group,
-          AddCurrentProgram: true,
+          // The server reads every channel's guide before answering, so the
+          // list comes first and `useSchedules` fills the programmes in.
+          AddCurrentProgram: false,
           EnableTotalRecordCount: true,
         },
         signal
@@ -219,6 +239,72 @@ export function useChannelPages(
     enabled: opts.enabled ?? true,
     staleTime: 5 * 60_000,
   });
+}
+
+const FAVOURITES_PAGE = 200;
+
+/**
+ * A group's channels as the live page lists them: favourites first and one
+ * channel's feeds shown once, as the user's settings say. `arrange` lists
+ * pages loaded since the same way.
+ */
+export function useLiveLineup(group: string, opts: { enabled?: boolean } = {}) {
+  const enabled = opts.enabled ?? true;
+  const [merge] = useSetting(settings.interface.liveMerge);
+  const [favouritesFirst] = useSetting(settings.interface.liveFavouritesFirst);
+  const ownOrder = group === FAVOURITES || group === RECENT;
+  const withFavourites = favouritesFirst && !ownOrder;
+  const pages = useChannelPages(group, { enabled });
+  const favouritePages = useChannelPages(group, {
+    enabled: enabled && withFavourites,
+    favourites: true,
+    pageSize: FAVOURITES_PAGE,
+  });
+  // Favourites are few, so all of them are read before the list shows.
+  // A page that failed stops the reading: the list shows with the favourites
+  // read so far rather than asking again and again.
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = favouritePages;
+  const readMore = hasNextPage && !isFetchNextPageError;
+  React.useEffect(() => {
+    if (withFavourites && readMore && !isFetchingNextPage) void fetchNextPage();
+  }, [withFavourites, readMore, isFetchingNextPage, fetchNextPage]);
+  const favourites = React.useMemo(
+    () =>
+      withFavourites
+        ? (favouritePages.data?.pages.flatMap((p) => p.Items ?? []) ?? [])
+        : undefined,
+    [withFavourites, favouritePages.data]
+  );
+  const arrange = React.useCallback(
+    (data: typeof pages.data) =>
+      arrangeLineup(data?.pages.flatMap((p) => p.Items ?? []) ?? [], {
+        favourites,
+        merge,
+      }),
+    [favourites, merge]
+  );
+  const lineup = React.useMemo(
+    () => arrange(pages.data),
+    [arrange, pages.data]
+  );
+  const total = pages.data?.pages.at(-1)?.TotalRecordCount ?? 0;
+  return {
+    pages,
+    lineup,
+    arrange,
+    /** What the list will hold once read to its end, as far as known. */
+    total: pages.hasNextPage
+      ? Math.max(total - lineup.merged, lineup.channels.length)
+      : lineup.channels.length,
+    isLoading:
+      pages.isLoading ||
+      (withFavourites && (favouritePages.isLoading || readMore)),
+  };
 }
 
 /** Finds a channel by its number in the whole lineup, which a group shows only part of. */
@@ -327,8 +413,10 @@ function mergeSchedules(
 
 export function useNow(stepMs = 30_000, enabled = true): number {
   const [now, setNow] = React.useState(Date.now);
+  // Stands still on a page kept hidden.
+  const ticking = usePageShown() && enabled;
   React.useEffect(() => {
-    if (!enabled) return;
+    if (!ticking) return;
     setNow(Date.now());
     let timer = 0;
     const tick = () => {
@@ -337,6 +425,6 @@ export function useNow(stepMs = 30_000, enabled = true): number {
     };
     timer = window.setTimeout(tick, stepMs - (Date.now() % stepMs));
     return () => window.clearTimeout(timer);
-  }, [stepMs, enabled]);
+  }, [stepMs, ticking]);
   return now;
 }

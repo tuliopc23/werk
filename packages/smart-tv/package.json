@@ -1,14 +1,16 @@
 {
   "name": "@aiostreams/smart-tv",
-  "version": "0.16.0",
+  "version": "0.22.2",
   "private": true,
   "type": "module",
   "scripts": {
     "build:webos": "pnpm -F @aiostreams/web build:standalone && node scripts/build.mjs webos",
-    "build:tizen": "pnpm -F @aiostreams/web build:standalone && node scripts/build.mjs tizen"
+    "build:tizen": "pnpm -F @aiostreams/web build:standalone && node scripts/build.mjs tizen",
+    "build:webos:legacy": "pnpm -F @aiostreams/web build:legacy && node scripts/build.mjs webos --legacy",
+    "build:tizen:legacy": "pnpm -F @aiostreams/web build:legacy && node scripts/build.mjs tizen --legacy"
   },
   "devDependencies": {
     "@webos-tools/cli": "^3.2.6",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }

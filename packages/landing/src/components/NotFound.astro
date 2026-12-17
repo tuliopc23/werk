@@ -1,0 +1,27 @@
+---
+import { dict, bgFor, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Bg from './Bg.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = dict[lang].notfound;
+---
+<Base lang={lang} page="notfound" lights="off">
+  <Header slot="header" lang={lang} page="notfound" />
+  <section class="manual dark">
+    <div class="manual__bg" aria-hidden="true"><div class="bg-wall" data-bgitem><Bg id={bgFor.home} eager /></div><div class="story__shade"></div></div>
+    <div class="wrap manual__head">
+      <p class="num lead">404</p>
+      <h1 class="display" data-hero-title><span class="ln">{n.title}</span></h1>
+      <p class="lead">{n.lead}</p>
+      <div class="final__row">
+        <a class="btn" href={routes.home.path[lang]}>{n.home}<span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn--glass" href={routes.features.path[lang]}>{n.features}</a>
+      </div>
+    </div>
+  </section>
+  <Footer slot="footer" lang={lang} />
+</Base>

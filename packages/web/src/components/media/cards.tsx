@@ -1,4 +1,6 @@
+import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
+import { t } from '@lingui/core/macro';
 import { motion, useReducedMotion } from 'motion/react';
 import { BiCheck, BiPlay } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -46,34 +48,47 @@ function useBox() {
   const [box, setBox] = React.useState<Box>();
   const observer = React.useRef<ResizeObserver | null>(null);
   React.useEffect(() => () => observer.current?.disconnect(), []);
-  const measure = React.useCallback((el: Element | null) => {
-    observer.current?.disconnect();
-    observer.current = null;
-    if (!el) return;
-    const next = new ResizeObserver(([entry]) => {
-      const width = entry.contentRect.width;
-      const device = deviceSize(entry);
-      if (!width || !device.width || !device.height) return;
-      setBox((prev) => {
-        if (!prev) return { width, device };
-        // Small changes are left to CSS scaling rather than redrawn.
-        const same =
-          near(prev.device.width, device.width) &&
-          near(prev.device.height, device.height);
-        if (width <= prev.width && same) return prev;
-        return {
-          width: Math.max(width, prev.width),
-          device: same ? prev.device : device,
-        };
-      });
+  const take = React.useCallback((width: number, device: Box['device']) => {
+    if (!width || !device.width || !device.height) return;
+    setBox((prev) => {
+      if (!prev) return { width, device };
+      // Small changes are left to CSS scaling rather than redrawn.
+      const same =
+        near(prev.device.width, device.width) &&
+        near(prev.device.height, device.height);
+      if (width <= prev.width && same) return prev;
+      return {
+        width: Math.max(width, prev.width),
+        device: same ? prev.device : device,
+      };
     });
-    try {
-      next.observe(el, { box: 'device-pixel-content-box' });
-    } catch {
-      next.observe(el);
-    }
-    observer.current = next;
   }, []);
+  const measure = React.useCallback(
+    (el: Element | null) => {
+      observer.current?.disconnect();
+      observer.current = null;
+      if (!el) return;
+      // Read now as well: an older engine's observer can be slow to report a
+      // box that was laid out hidden, and the artwork waits on its size.
+      if (el instanceof HTMLElement && el.offsetWidth) {
+        const ratio = drawnRatio();
+        take(el.offsetWidth, {
+          width: Math.round(el.offsetWidth * ratio),
+          height: Math.round(el.offsetHeight * ratio),
+        });
+      }
+      const next = new ResizeObserver(([entry]) =>
+        take(entry.contentRect.width, deviceSize(entry))
+      );
+      try {
+        next.observe(el, { box: 'device-pixel-content-box' });
+      } catch {
+        next.observe(el);
+      }
+      observer.current = next;
+    },
+    [take]
+  );
   return [box, measure] as const;
 }
 
@@ -149,14 +164,11 @@ export function Artwork({
   if (resolved !== undefined && !current) {
     if (borrowed) return borrowed;
     return (
-      <div
-        data-ui="artwork-fallback"
-        className={cn(
-          'absolute inset-0 flex items-end bg-gray-900 p-3 text-sm text-[--muted]',
-          className
-        )}
-      >
-        <span className="line-clamp-3">{alt}</span>
+      <div data-ui="artwork-fallback" className={className}>
+        <span data-name="mark">
+          <WerkMark className="size-full" />
+        </span>
+        <span data-name="title">{alt}</span>
       </div>
     );
   }
@@ -319,16 +331,29 @@ function ShrunkImage({
 
 export function ProgressBar({ percent }: { percent: number }) {
   return (
-    <div
-      data-ui="progress-bar"
-      className="absolute inset-x-0 bottom-0 h-1 bg-black/60"
-    >
+    <div data-ui="progress-bar">
       <div
         data-ui="progress-bar-fill"
-        className="h-full bg-brand-500"
+        className="bg-brand-500"
         style={{ width: `${Math.min(100, Math.max(2, percent))}%` }}
       />
     </div>
+  );
+}
+
+/** A ranked row's place, set large at the picture's bottom start. */
+function Rank({ place, raised }: { place: number; raised: boolean }) {
+  const label = t`Number ${place}`;
+  return (
+    <span
+      data-ui="card-rank"
+      data-wide={place >= 10 || undefined}
+      // Clear of the inset progress bar.
+      data-raised={raised || undefined}
+    >
+      <span className="sr-only">{label}</span>
+      <span aria-hidden>{place}</span>
+    </span>
   );
 }
 
@@ -346,24 +371,50 @@ export function OpenedPulse() {
   );
 }
 
+/**
+ * A card's fixed badge places: `start` (top start) holds what the item is
+ * (live, unaired, a mark), `end` (top end) what the viewer has done with it.
+ */
+export function CardSlot({
+  at,
+  children,
+}: {
+  at: 'start' | 'end';
+  children: React.ReactNode;
+}) {
+  return <div data-card-slot={at}>{children}</div>;
+}
+
+/** Watched, in a card's end slot. */
 export function WatchedMark() {
   return (
-    <span
-      data-ui="watched-badge"
-      className="absolute end-2 top-2 z-[2] flex size-6 items-center justify-center rounded-full bg-brand-500 text-white shadow"
-    >
-      <BiCheck className="text-lg" />
-    </span>
+    <CardSlot at="end">
+      <span
+        data-ui="watched-badge"
+        className="flex size-6 items-center justify-center rounded-full bg-brand-500 text-white shadow"
+      >
+        <BiCheck className="text-lg" />
+      </span>
+    </CardSlot>
   );
 }
 
-export type CardShape = 'poster' | 'landscape' | 'square';
+/** Episodes left to watch, in a card's end slot. */
+function UnwatchedCount({ count }: { count: number }) {
+  return (
+    <CardSlot at="end">
+      <span
+        data-ui="unwatched-count"
+        className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white shadow"
+      >
+        {count}
+      </span>
+    </CardSlot>
+  );
+}
 
-const SHAPE_CLASS: Record<CardShape, string> = {
-  poster: 'aspect-[2/3]',
-  landscape: 'aspect-video',
-  square: 'aspect-square',
-};
+/** Titles are 2:3; a row or grid of mostly landscape art shows it 16:9. */
+export type CardShape = 'poster' | 'landscape';
 
 export interface PosterCardProps {
   href: string;
@@ -380,6 +431,8 @@ export interface PosterCardProps {
   className?: string;
   /** Played over the poster while the card is hovered or focused. */
   animated?: string;
+  /** Its place on a ranked row (a chart, a top list), drawn as a numeral. */
+  rank?: number;
 }
 
 function AnimatedPoster({ src }: { src: string }) {
@@ -400,9 +453,47 @@ function AnimatedPoster({ src }: { src: string }) {
   );
 }
 
+/** A card's caption: a title of up to two lines, then one info line. */
+/** A card's words under its picture: a title of up to two lines, then one info line. */
+export function Caption({
+  name,
+  title,
+  info,
+  aside,
+}: {
+  name: 'poster-card' | 'wide-card';
+  title?: string;
+  info?: string;
+  aside?: React.ReactNode;
+}) {
+  if (!title && !info && !aside) return null;
+  return (
+    <div data-ui={`${name}-text`} data-card-caption>
+      {title && (
+        <p
+          data-ui={`${name}-title`}
+          data-card-title
+          className="text-sm font-semibold leading-snug"
+          title={title}
+        >
+          {title}
+        </p>
+      )}
+      {(info || aside) && (
+        <div data-card-info className="text-xs text-[--muted]">
+          <span data-ui={`${name}-subtitle`} title={info}>
+            {info}
+          </span>
+          {aside && <span data-ui={`${name}-meta`}>{aside}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PosterCard(props: PosterCardProps) {
   const { href, image, title, subtitle, itemType, watched } = props;
-  const { favourite, unwatched, progress } = props;
+  const { favourite, unwatched, progress, rank } = props;
   const shape = props.shape ?? 'poster';
   // Mounted only while active, so a row of them decodes nothing at rest.
   const [active, setActive] = React.useState(false);
@@ -414,6 +505,7 @@ export function PosterCard(props: PosterCardProps) {
   return (
     <Anchor
       data-ui="poster-card"
+      data-card
       data-shape={shape}
       data-type={itemType}
       data-watched={watched || undefined}
@@ -422,7 +514,7 @@ export function PosterCard(props: PosterCardProps) {
       href={href}
       title={showTitle ? undefined : title}
       data-focus="own"
-      className={cn('group/poster block space-y-2', props.className)}
+      className={cn('group/poster block', props.className)}
       {...(animated && {
         onPointerEnter: () => setActive(true),
         onPointerLeave: () => setActive(false),
@@ -434,10 +526,8 @@ export function PosterCard(props: PosterCardProps) {
       <div
         data-ui="poster-card-image"
         data-focus-frame
-        className={cn(
-          'relative w-full overflow-hidden rounded-lg bg-gray-900 ring-1 ring-white/5',
-          SHAPE_CLASS[shape]
-        )}
+        data-card-frame
+        data-ratio={shape === 'landscape' ? 'wide' : 'poster'}
       >
         <Artwork
           src={image}
@@ -449,38 +539,21 @@ export function PosterCard(props: PosterCardProps) {
           data-ui="poster-card-shade"
           className="absolute inset-0 bg-black/20 opacity-0 transition-opacity [transition-duration:250ms] group-hover/poster:opacity-100 group-focus-visible/poster:opacity-100"
         />
-        {watched && <WatchedMark />}
-        {!watched && !!unwatched && (
-          <span
-            data-ui="unwatched-count"
-            className="absolute end-2 top-2 z-[2] rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white shadow"
-          >
-            {unwatched}
-          </span>
+        {watched ? (
+          <WatchedMark />
+        ) : unwatched ? (
+          <UnwatchedCount count={unwatched} />
+        ) : null}
+        {rank != null && (
+          <Rank place={rank} raised={progress != null && progress > 0} />
         )}
         {progress != null && progress > 0 && <ProgressBar percent={progress} />}
       </div>
-      {(showTitle || showSubtitle) && (
-        <div data-ui="poster-card-text" className="min-w-0 px-0.5">
-          {showTitle && (
-            <p
-              data-ui="poster-card-title"
-              className="truncate text-sm font-medium"
-              title={title}
-            >
-              {title}
-            </p>
-          )}
-          {showSubtitle && (
-            <p
-              data-ui="poster-card-subtitle"
-              className="truncate text-xs text-[--muted]"
-            >
-              {subtitle}
-            </p>
-          )}
-        </div>
-      )}
+      <Caption
+        name="poster-card"
+        title={showTitle ? title : undefined}
+        info={showSubtitle ? subtitle : undefined}
+      />
     </Anchor>
   );
 }
@@ -491,6 +564,7 @@ export interface WideCardProps {
   image: ArtworkSource;
   title: string;
   subtitle?: string;
+  /** Closes the info line, after the subtitle: a time, a channel number. */
   meta?: React.ReactNode;
   watched?: boolean;
   progress?: number | null;
@@ -500,14 +574,14 @@ export interface WideCardProps {
   unavailable?: boolean;
   /** Greyed out, to set it apart from playable neighbours. */
   dimmed?: boolean;
-  /** Shown over the image's top left corner. */
+  /** Shown in the start slot, over the image's top start corner. */
   badge?: React.ReactNode;
   /** Drawn when there is no image, in place of the title. */
   standIn?: React.ReactNode;
   className?: string;
 }
 
-/** A landscape card for an episode, a resume point or a live playback. */
+/** A 16:9 card for something to play: an episode, a resume point, a live playback. */
 export function WideCard(props: WideCardProps) {
   const {
     href,
@@ -524,15 +598,20 @@ export function WideCard(props: WideCardProps) {
     badge,
     standIn,
   } = props;
+  const state = {
+    'data-watched': watched || undefined,
+    'data-in-progress': (!!progress && progress > 0) || undefined,
+    'data-highlighted': highlighted || undefined,
+    'data-dimmed': dimmed || undefined,
+    'data-unavailable': unavailable || undefined,
+  };
   const body = (
     <>
       <div
         data-ui="wide-card-image"
         data-focus-frame
-        className={cn(
-          'relative aspect-video w-full overflow-hidden rounded-xl bg-gray-900 ring-1 ring-white/5',
-          highlighted && 'ring-2 ring-brand-400'
-        )}
+        data-card-frame
+        data-ratio="wide"
       >
         <Artwork
           src={image}
@@ -548,68 +627,35 @@ export function WideCard(props: WideCardProps) {
             data-ui="wide-card-play"
             className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity [transition-duration:250ms] group-hover/wide:opacity-100 group-focus-visible/wide-link:opacity-100"
           >
-            <BiPlay className="text-5xl text-white opacity-90 drop-shadow" />
+            <span data-ui="card-play-disc">
+              <BiPlay aria-hidden />
+            </span>
           </div>
         )}
         {badge && (
-          <div
-            data-ui="wide-card-badge"
-            className="absolute start-2 top-2 z-[2]"
-          >
-            {badge}
-          </div>
+          <CardSlot at="start">
+            <div data-ui="wide-card-badge">{badge}</div>
+          </CardSlot>
         )}
         {watched && <WatchedMark />}
         {progress != null && progress > 0 && <ProgressBar percent={progress} />}
       </div>
-      <div
-        data-ui="wide-card-text"
-        className="flex min-w-0 items-start justify-between gap-2 px-0.5"
-      >
-        <div className="min-w-0">
-          <p
-            data-ui="wide-card-title"
-            className="truncate font-semibold"
-            title={title}
-          >
-            {title}
-          </p>
-          {subtitle && (
-            <p
-              data-ui="wide-card-subtitle"
-              className="truncate text-sm text-[--muted]"
-              title={subtitle}
-            >
-              {subtitle}
-            </p>
-          )}
-        </div>
-        {meta && (
-          <div
-            data-ui="wide-card-meta"
-            className="flex-none pt-0.5 text-xs text-[--muted]"
-          >
-            {meta}
-          </div>
-        )}
-      </div>
+      <Caption name="wide-card" title={title} info={subtitle} aside={meta} />
     </>
   );
   return (
     <div
       data-ui="wide-card"
-      data-watched={watched || undefined}
-      data-in-progress={(!!progress && progress > 0) || undefined}
-      data-highlighted={highlighted || undefined}
-      data-dimmed={dimmed || undefined}
-      data-unavailable={unavailable || undefined}
-      className={cn('group/wide relative space-y-2', props.className)}
+      {...state}
+      className={cn('group/wide relative', props.className)}
     >
       {href ? (
         <Anchor
           href={href}
+          data-card
+          {...state}
           data-focus="own"
-          className="group/wide-link block space-y-2"
+          className="group/wide-link block"
         >
           {body}
         </Anchor>
@@ -617,13 +663,17 @@ export function WideCard(props: WideCardProps) {
         <button
           type="button"
           onClick={onClick}
+          data-card
+          {...state}
           data-focus="own"
-          className="group/wide-link block w-full space-y-2 text-start"
+          className="group/wide-link block w-full text-start"
         >
           {body}
         </button>
       ) : (
-        <div className="space-y-2">{body}</div>
+        <div data-card {...state}>
+          {body}
+        </div>
       )}
     </div>
   );

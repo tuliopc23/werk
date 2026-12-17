@@ -2,6 +2,7 @@ import { Button } from '../button';
 import { cn } from '../core/styling';
 import React from 'react';
 import { uiText } from '../core/text';
+import { WerkMark } from './werk-mark';
 
 interface LuffyErrorProps {
   children?: React.ReactNode;
@@ -30,19 +31,7 @@ export const LuffyError: React.FC<LuffyErrorProps> = (props) => {
           className
         )}
       >
-        {
-          <div
-            data-luffy-error-image-container
-            className="size-[8rem] mx-auto flex-none rounded-[--radius-md] object-cover object-center relative overflow-hidden"
-          >
-            <img
-              data-luffy-error-image
-              src="/logo.png"
-              alt={''}
-              className="absolute inset-0 w-full h-full object-contain object-top"
-            />
-          </div>
-        }
+        <WerkMark className="size-20 text-[--muted]" />
         <div data-luffy-error-content className="text-center space-y-4">
           {!!title && <h3 data-luffy-error-title>{title}</h3>}
           <div data-luffy-error-content-children>{children}</div>

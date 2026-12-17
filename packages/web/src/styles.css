@@ -2,20 +2,22 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 @import '@aiostreams/ui/theme.css';
+/* Werk skin: after the theme, so its rules follow Tailwind's utilities. */
+@import './styles/werk/index.css';
+/* The card system: sizes, corners, badge slots and focus for every card. */
+@import './components/media/card-system.css';
 
 /* The room the floating nav bar takes, which pages keep free. */
 :root {
   --nav-bar: calc(5rem + env(safe-area-inset-bottom));
-  /* Home's hero on large screens. */
+  /* A title's backdrop on large screens. */
   --hero-height: max(36rem, 53vh);
+  /* Home's hero on large screens: lower, so the first row shows under it. */
+  --home-hero-height: max(30rem, 46vh);
 }
 @media (min-width: 1024px) {
   :root:not([data-nav='bar']) {
     --nav-bar: 0px;
-  }
-  /* Home's row buttons open pages the bar keeps in a menu but other navs list. */
-  :root:not([data-nav='bar']) [data-page='home'] [data-ui='media-row-action'] {
-    display: none;
   }
 }
 
@@ -139,7 +141,8 @@
   }
 }
 
-[data-ui='item-quick-action']:not([data-shown], [data-name='more']) {
+[data-ui='item-quick-action']:not([data-shown], [data-name='more']),
+[data-ui='item-more-action'][data-shown] {
   display: none;
 }
 [data-ui='mobile-nav-item']:not([data-shown], [data-name='account']),
@@ -342,7 +345,7 @@ body::-webkit-scrollbar {
    rings. Fields keep their own, and anything else drawing one sets
    data-focus="own". Chained :not()s, since older TV browsers take no list. */
 html.dark {
-  --ring: rgb(var(--color-brand-400));
+  --ring: #f3f2ee;
 }
 :focus-visible:not([data-focus='own']):not(input):not(textarea) {
   --tw-ring-color: transparent;
@@ -544,7 +547,7 @@ html[data-blur-spoilers]
     [data-menu-open] > *
   )
   [data-ui='artwork'] {
-  filter: blur(12px);
+  filter: var(--spoiler-art, blur(12px));
 }
 /* The text inside a title: a filter on the title itself would trap the overlay
    that makes the whole episode its button. */
@@ -572,7 +575,63 @@ html[data-blur-spoilers]
     [data-ui='wide-card-subtitle'],
     [data-ui='calendar-entry-subtitle']
   ) {
-  filter: blur(5px);
+  filter: var(--spoiler-text, blur(5px));
+}
+/* A TV's focus is always somewhere, so it reveals nothing there. */
+html[data-tv][data-blur-spoilers]
+  :is(
+    [data-ui='episode-card'],
+    [data-ui='episode-list-item'],
+    [data-ui='player-episode'],
+    [data-row='next-up'] [data-ui='wide-card'],
+    [data-row='upcoming'] [data-ui='wide-card'],
+    [data-row='resume'] [data-ui='wide-card'],
+    [data-ui='calendar-entry'][data-episode],
+    [data-ui='calendar-day']:not(:hover)
+      [data-ui='calendar-day-art'][data-episode]
+  ):focus-within:not(
+    [data-watched],
+    [data-in-progress],
+    [data-current],
+    :hover,
+    [data-menu-open] > *
+  )
+  [data-ui='artwork'],
+html[data-tv][data-blur-spoilers]
+  [data-ui='calendar-day']:focus-within:not(:hover)
+  [data-ui='calendar-day-art'][data-episode]
+  [data-ui='artwork'] {
+  filter: var(--spoiler-art, blur(12px));
+}
+html[data-tv][data-blur-spoilers]
+  :is(
+    [data-ui='episode-card'],
+    [data-ui='episode-list-item'],
+    [data-ui='player-episode'],
+    [data-row='next-up'] [data-ui='wide-card'],
+    [data-row='upcoming'] [data-ui='wide-card'],
+    [data-row='resume'] [data-ui='wide-card'],
+    [data-ui='calendar-entry'][data-episode]
+  ):focus-within:not(
+    [data-watched],
+    [data-in-progress],
+    [data-current],
+    :hover,
+    [data-menu-open] > *
+  )
+  :is(
+    [data-ui='episode-title'] > span,
+    p[data-ui='episode-title'],
+    [data-ui='episode-synopsis'],
+    [data-ui='wide-card-subtitle'],
+    [data-ui='calendar-entry-subtitle']
+  ) {
+  filter: var(--spoiler-text, blur(5px));
+}
+/* TVs cover what's hidden, as a heavy blur is slow on them. */
+html[data-perf] {
+  --spoiler-art: brightness(0);
+  --spoiler-text: opacity(0);
 }
 html[data-blur-spoilers]:not([data-tv])
   :is(

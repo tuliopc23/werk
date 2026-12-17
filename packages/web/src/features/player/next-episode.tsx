@@ -17,6 +17,7 @@ import {
   ticksToMs,
 } from '@/lib/format';
 import { versionsPath } from '@/lib/paths';
+import { useItemOptions } from '@/lib/jellyfin/queries';
 import {
   listVersionsFromPlayer,
   playOn as moveOn,
@@ -45,6 +46,11 @@ import type {
 import { CachedImage } from '@/components/cached-image';
 import { PlayerAction } from './buttons';
 import { usePlayhead } from '@/lib/playback/playhead';
+import { useLive } from '@/lib/live-value';
+import { sleepTimer } from '@/lib/playback/sleep-timer';
+
+/** How long a stream opened ahead stays open once nothing asks for it. */
+const WARM_HOLD_MS = 15_000;
 
 /** One notice, which a later press takes over. */
 const NOTICE = 'episode-versions';
@@ -180,6 +186,7 @@ export function useUpNextPrompt({
   const { client } = useSession();
   const queryClient = useQueryClient();
   const infoOptions = usePlaybackInfoOptions();
+  const itemOptions = useItemOptions();
   const downloaded = useFindDownloaded();
   const own = useUpNext(item, playlist);
   const upNext = group ? partyUpNext(item, group.queued) : own;
@@ -192,7 +199,9 @@ export function useUpNextPrompt({
   const [fallbackFirst] = useSetting(settings.next.fallbackFirst);
   const [stillWatching] = useSetting(settings.next.stillWatching);
   const { prefs } = usePlaybackPrefs();
-  const autoplay = prefs.EnableNextEpisodeAutoPlay !== false;
+  // A sleep timer set to stop at the end holds the next title back.
+  const sleepsAtEnd = useLive(sleepTimer).kind === 'end';
+  const autoplay = prefs.EnableNextEpisodeAutoPlay !== false && !sleepsAtEnd;
   const { durationMs, paused } = player.state;
 
   const outro = segments?.find((s) => String(s.Type) === 'Outro');
@@ -348,10 +357,15 @@ export function useUpNextPrompt({
     (at !== null || autoplay) &&
     pastList;
   const openDue = listDue && autoplay && !asksFirst(stillWatching) && pastOpen;
+  const warmItem = useLatest((id: string) => {
+    void queryClient.prefetchQuery(itemOptions(id));
+  });
   React.useEffect(() => {
-    if (listDue && next && !downloaded(next))
-      void queryClient.prefetchQuery(infoOptions(next.Id!));
-  }, [listDue, next, queryClient, infoOptions, downloaded]);
+    if (!listDue || !next || downloaded(next)) return;
+    // The next player waits for both before it opens anything.
+    warmItem.current(next.Id!);
+    void queryClient.prefetchQuery(infoOptions(next.Id!));
+  }, [listDue, next, queryClient, infoOptions, downloaded, warmItem]);
   React.useEffect(() => {
     if (!openDue || !next || downloaded(next)) return;
     let current = true;
@@ -368,7 +382,9 @@ export function useUpNextPrompt({
       .catch(() => {});
     return () => {
       current = false;
-      opened?.close();
+      // Closed late, so the next player's own open finds the torrent still warm.
+      const held = opened;
+      setTimeout(() => held?.close(), WARM_HOLD_MS);
     };
   }, [
     openDue,
@@ -435,6 +451,7 @@ export function useUpNextPrompt({
     upNext.playlist,
   ]);
 
+  // In whole seconds, as each step draws the whole player again.
   const [leftMs, setLeftMs] = React.useState(countdown * 1000);
   const counting = shown && autoplay && !paused;
   const seconds = Math.max(1, Math.ceil(leftMs / 1000));
@@ -445,8 +462,8 @@ export function useUpNextPrompt({
     if (!counting) return;
     // Stopping at zero, so that reaching it plays on once.
     const timer = setInterval(
-      () => setLeftMs((ms) => Math.max(0, ms - 250)),
-      250
+      () => setLeftMs((ms) => Math.max(0, ms - 1000)),
+      1000
     );
     return () => clearInterval(timer);
   }, [counting]);
@@ -552,9 +569,9 @@ export function useUpNextPrompt({
         {autoplay && (
           <div data-ui="next-episode-countdown" className="h-1 bg-white/10">
             <div
-              className="h-full bg-white transition-[width] duration-200 ease-linear"
+              className="h-full origin-left bg-white transition-transform duration-1000 ease-linear rtl:origin-right"
               style={{
-                width: `${Math.max(0, Math.min(100, (leftMs / (countdown * 1000)) * 100))}%`,
+                transform: `scaleX(${Math.max(0, Math.min(1, (leftMs - (counting ? 1000 : 0)) / (countdown * 1000)))})`,
               }}
             />
           </div>

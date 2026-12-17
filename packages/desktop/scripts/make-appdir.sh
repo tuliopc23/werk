@@ -3,14 +3,14 @@
 # library they load, into an AppImage folder for vpk to pack. Needs the libs and the
 # standalone web app beforehand:
 #   docker run --rm -v "$PWD:/src" ghcr.io/pkgforge-dev/archlinux:latest \
-#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/AIOStreams.AppDir
+#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/Werk.AppDir
 set -euo pipefail
 
 # quick-sharun, and the slimmed Arch packages of Mesa and GTK it bundles.
 anylinux=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/cd66fadf079bb9084538f8fd82b5b544c25bc897/useful-tools
 desktop=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$1")
-id=io.github.viren070.aiostreams
+id=club.werk.desktop
 libs=$desktop/vendor/linux-$(uname -m)
 web=$(realpath "$desktop/../web/dist-standalone")
 [ -f "$libs/libmpv.so.2" ] || { echo "Fetch the libs first: scripts/fetch-libs-linux.sh" >&2 && exit 1; }
@@ -28,7 +28,7 @@ install -Dm755 "$desktop/target/release/aiostreams-desktop" /usr/bin/aiostreams-
 rm -rf /usr/lib/aiostreams-desktop
 install -Dm755 "$libs"/*.so.* -t /usr/lib/aiostreams-desktop
 install -Dm644 "$desktop/linux/$id.desktop" -t /usr/share/applications
-install -Dm644 "$desktop/app/icons/aiostreams.png" "/usr/share/icons/hicolor/512x512/apps/$id.png"
+install -Dm644 "$desktop/app/icons/werk.png" "/usr/share/icons/hicolor/512x512/apps/$id.png"
 
 rm -rf "$out"
 # Under usr, so the app runs from usr/bin, where Velopack finds itself.
@@ -42,6 +42,7 @@ export AIOSTREAMS_WEB_DIR=$web AIOSTREAMS_LIBMPV=/usr/lib/aiostreams-desktop/lib
 
 mkdir -p "$APPDIR/share/aiostreams-desktop"
 cp -r "$web" "$APPDIR/share/aiostreams-desktop/web"
+"$desktop/scripts/prune-web.sh" "$APPDIR/share/aiostreams-desktop/web"
 cp -r "$libs/licenses" "$APPDIR/lib/aiostreams-desktop/licenses"
 crates=$desktop/licences/$(uname -m)-unknown-linux-gnu.json
 [ -f "$crates" ] && install -Dm644 "$crates" "$APPDIR/lib/aiostreams-desktop/third-party-licenses.json"

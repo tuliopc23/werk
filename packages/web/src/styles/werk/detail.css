@@ -1,0 +1,218 @@
+/* Werk detail pages: title, cast, episodes, versions, details. */
+
+/* No capitals anywhere: a few components set them in Tailwind. */
+html .uppercase,
+html [class*='uppercase'] {
+  text-transform: none !important;
+}
+html .tracking-wide,
+html .tracking-wider,
+html .tracking-widest {
+  letter-spacing: 0 !important;
+}
+
+html [data-ui='item-header'] [data-ui='overview'],
+html [data-ui='item-header'] p {
+  font-family: var(--werk-font-body);
+}
+/* Play: the time left on its own quiet line, the bar inset like a card's. */
+html [data-ui='item-action'][data-name='play'] [data-name='label'] {
+  font-family: var(--werk-font-heading);
+  letter-spacing: -0.01em;
+}
+html [data-ui='item-action'][data-name='play'] [data-name='left'] {
+  font-family: var(--werk-font-label);
+}
+html [data-ui='item-play-progress-fill'] {
+  background-color: var(--werk-signal, #e64415);
+}
+html [data-ui='item-next-airing'] {
+  font-weight: 600;
+}
+
+/* Section titles on detail pages sit plain: the numbers belong to the home rows. */
+html [data-ui='item-page'] [data-ui='media-row-title'],
+html [data-ui='item-body'] [data-ui='section-title'] {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+}
+
+/* Cast and crew: portrait tiles, not circles. */
+html [data-ui='person-card-image'] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px var(--border);
+}
+html [data-ui='person-card'] {
+  text-align: start;
+}
+html [data-ui='person-card-name'] {
+  font-family: var(--werk-font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-top: 0.6rem;
+  letter-spacing: -0.01em;
+}
+html [data-ui='person-card-role'] {
+  font-size: 0.85rem;
+}
+html [data-ui='person-card']:hover [data-ui='person-card-image'] {
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+
+/* Person page. */
+html [data-ui='person-header'] h1,
+html [data-ui='person-header'] [data-ui='page-title'] {
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+}
+html [data-ui='person-photo'] {
+  border-radius: 1.75rem;
+  box-shadow: 0 0 0 1px var(--border);
+}
+html [data-ui='person-dates'] {
+  font-family: var(--werk-font-label);
+  color: var(--muted-highlight);
+}
+
+/* Seasons: pills, ink on paper when chosen. */
+html [data-ui='season-pills'] button {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+  font-weight: 600;
+}
+html [data-ui='season-pills'] button[aria-selected='true'],
+html [data-ui='season-pills'] button[data-selected='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* Episodes: a rounded still, a heavy name, a muted line. */
+html [data-ui='episode-list-item'] {
+  border-radius: 1.5rem;
+  padding: 0.75rem;
+}
+html [data-ui='episode-image'] {
+  box-shadow: 0 0 0 1px var(--border);
+}
+html [data-ui='episode-head'] {
+  font-family: var(--werk-font-display);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+html [data-ui='episode-synopsis'] {
+  font-family: var(--werk-font-body);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--muted-highlight);
+}
+html [data-ui='episode-action'] {
+  border-radius: 9999px;
+}
+/* The play veil covers the whole still, so it takes the still's corners. */
+html [data-ui='episode-play'] {
+  border-radius: inherit;
+}
+/* One round play mark on every playable card, signal on any artwork, either theme. */
+html [data-ui='card-play-disc'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  background-color: var(--werk-signal);
+  color: var(--werk-on-signal);
+  font-size: 1.9rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+html [data-ui='card-play-disc'] svg {
+  margin-inline-start: 0.15rem;
+}
+html[data-tv] [data-ui='card-play-disc'] {
+  width: 4rem;
+  height: 4rem;
+  font-size: 2.3rem;
+}
+html [data-ui='episode-status'] {
+  font-family: var(--werk-font-label);
+}
+
+/* Versions: calm rounded rows, the play knob in ink, the chosen one orange. */
+html [data-ui='versions-list'] {
+  gap: 0.6rem;
+}
+html [data-ui='version'] {
+  border-radius: 1.4rem;
+  border-color: var(--border);
+  background-color: var(--subtle);
+}
+html [data-ui='version']:hover {
+  background-color: var(--subtle-highlight);
+  border-color: var(--muted);
+}
+html [data-ui='version-name'] {
+  font-family: var(--werk-font-display);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+html [data-ui='version-description'],
+html [data-ui='version-notice'] {
+  font-family: var(--werk-font-body);
+}
+html [data-ui='version-play'] {
+  border-radius: 9999px;
+}
+html [data-ui='version-playing'] {
+  color: #e64415;
+}
+html [data-ui='version-badges'] > * {
+  border-radius: 9999px;
+}
+html [data-ui='versions-header'] {
+  font-family: var(--werk-font-display);
+  font-weight: 800;
+}
+
+/* Details: a quiet two-column key sheet, labels in sentence case. */
+html [data-ui='item-details'] {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  gap: 1.5rem 3rem;
+}
+html [data-ui='item-detail'] dt {
+  font-family: var(--werk-font-label);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+html [data-ui='item-detail'] dd {
+  font-family: var(--werk-font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.008em;
+  margin-top: 0.15rem;
+}
+
+/* Links out: pills. */
+html [data-ui='external-links'] a,
+html [data-ui='external-link'] {
+  border-radius: 9999px;
+  font-family: var(--werk-font-label);
+}
+
+/* Trailers and the overview popover. */
+html [data-ui='trailer'],
+html [data-ui='trailer-preview-video'],
+html [data-ui='trailer-embed'] {
+  border-radius: 1.4rem;
+  overflow: hidden;
+}
+html [data-ui='overview-popover'] {
+  border-radius: 1.5rem;
+  font-family: var(--werk-font-body);
+}
+html [data-ui='overview-more'] {
+  color: #e64415;
+  font-weight: 600;
+}

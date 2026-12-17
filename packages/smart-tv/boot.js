@@ -3,8 +3,7 @@
 (function () {
   var agent = navigator.userAgent;
   var chrome = /Chrome\/(\d+)/.exec(agent);
-  var tizen = /Tizen (\d+)/.exec(agent);
-  var old = chrome ? +chrome[1] < 94 : tizen ? +tizen[1] < 7 : false;
+  var tizen = /Tizen (\d+(?:\.\d+)?)/.exec(agent);
   var BACK = [8, 27, 461, 10009];
   var overlay = null;
   var failure = null;
@@ -133,11 +132,20 @@
     true
   );
 
-  if (old)
-    document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    // The legacy package loads `compat.js` and reaches back to 2020 TVs.
+    var legacy = !!document.querySelector('script[src$="compat.js"]');
+    var old = chrome
+      ? +chrome[1] < (legacy ? 68 : 94)
+      : tizen
+        ? +tizen[1] < (legacy ? 5.5 : 7)
+        : false;
+    if (old)
       show(
         'This TV is too old for this app',
-        'The app needs a TV from 2023 or newer. It may still work here, with problems.',
+        legacy
+          ? 'This package needs a TV from 2020 or newer. It may still work here, with problems.'
+          : 'This package needs a TV from 2023 or newer. For a 2020 to 2022 TV, install the legacy package.',
         [
           [
             'Try anyway',
@@ -149,5 +157,5 @@
           ['Exit', exit],
         ]
       );
-    });
+  });
 })();

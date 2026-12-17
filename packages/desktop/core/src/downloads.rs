@@ -205,7 +205,7 @@ fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_global(Some(REQUEST_LIMIT))
         .timeout_connect(Some(Duration::from_secs(20)))
-        .user_agent(concat!("AIOStreams Desktop/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Werk Desktop/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }

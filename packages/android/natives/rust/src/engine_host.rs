@@ -10,7 +10,7 @@ static HOST: OnceLock<Host> = OnceLock::new();
 
 /// Backs `EngineHost.version`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_version(
+pub extern "system" fn Java_club_werk_app_natives_EngineHost_version(
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -21,7 +21,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_ver
 
 /// Backs `EngineHost.start`: the host lives as long as the process, telling `listener`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_start(
+pub extern "system" fn Java_club_werk_app_natives_EngineHost_start(
     mut env: JNIEnv,
     _class: JClass,
     dir: JString,
@@ -70,7 +70,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_sta
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_send(
+pub extern "system" fn Java_club_werk_app_natives_EngineHost_send(
     mut env: JNIEnv,
     _class: JClass,
     json: JString,
@@ -83,7 +83,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_sen
 
 /// Backs `EngineHost.hold`: blocks until the file can be read, or throws an `IOException`.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_hold(
+pub extern "system" fn Java_club_werk_app_natives_EngineHost_hold(
     mut env: JNIEnv,
     _class: JClass,
     key: JString,
@@ -109,7 +109,7 @@ pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_hol
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_viren070_aiostreams_natives_EngineHost_release(
+pub extern "system" fn Java_club_werk_app_natives_EngineHost_release(
     mut env: JNIEnv,
     _class: JClass,
     key: JString,

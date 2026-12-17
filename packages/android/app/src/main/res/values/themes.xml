@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AIOStreams" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+    <style name="Theme.Werk" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/werk_carbon</item>
     </style>
 
-    <style name="Theme.AIOStreams.Starting">
+    <style name="Theme.Werk.Starting">
         <item name="android:windowBackground">@drawable/splash</item>
     </style>
 </resources>

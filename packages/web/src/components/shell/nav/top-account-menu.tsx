@@ -69,7 +69,6 @@ export function TopAccountMenu({
   onCover,
   places,
   inBar,
-  settings,
   you,
 }: {
   /** Holds the bar's account button, in its end group. */
@@ -82,7 +81,6 @@ export function TopAccountMenu({
   onCover(covered: boolean): void;
   places: SidebarItem[];
   inBar(item: SidebarItem): boolean;
-  settings: SidebarItem;
   /** What the account's own entry does. */
   you: SidebarItem;
 }) {
@@ -253,14 +251,6 @@ export function TopAccountMenu({
               // As the end pill lays it out, so all of it stays in place.
               <div className="flex items-center gap-1">
                 {who}
-                <NavEntry
-                  aria-label={settings.name}
-                  item={settings}
-                  icon={settings.iconType && <settings.iconType />}
-                  labelClassName="hidden"
-                  onClick={choose(settings)}
-                  className={hover}
-                />
                 <NavEntry
                   data-ui="top-menu-profile"
                   aria-label={you.name}

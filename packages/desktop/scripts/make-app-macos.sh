@@ -1,5 +1,5 @@
 #!/bin/bash
-# Assembles AIOStreams.app from a release build, on a Mac:
+# Assembles Werk.app from a release build, on a Mac:
 #   ./scripts/make-app-macos.sh <version> <output dir>
 # The web app is expected in web/dist-standalone.
 set -euo pipefail
@@ -7,12 +7,13 @@ set -euo pipefail
 version=$1
 out=$2
 desktop=$(cd "$(dirname "$0")/.." && pwd)
-app="$out/AIOStreams.app"
+app="$out/Werk.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
-cp "$desktop/target/release/aiostreams-desktop" "$app/Contents/MacOS/"
+cp "$desktop/target/release/aiostreams-desktop" "$app/Contents/MacOS/werk"
 cp -R "$desktop/../web/dist-standalone" "$app/Contents/Resources/web"
+"$desktop/scripts/prune-web.sh" "$app/Contents/Resources/web"
 cp "$desktop/THIRD-PARTY.md" "$app/Contents/Resources/"
 # From `cargo about`, when the caller generated it.
 if [ -f "$desktop/target/third-party-licenses.html" ]; then
@@ -27,7 +28,7 @@ fi
 cp "$desktop/vendor/macos-$arch/"*.dylib "$app/Contents/Frameworks/"
 cp -R "$desktop/vendor/macos-$arch/licenses" "$app/Contents/Resources/"
 rpaths() { otool -l "$1" | awk '$2 == "LC_RPATH" { getline; getline; print $2 }'; }
-if ! rpaths "$app/Contents/MacOS/aiostreams-desktop" | grep -qxF '@executable_path/../Frameworks'; then
+if ! rpaths "$app/Contents/MacOS/werk" | grep -qxF '@executable_path/../Frameworks'; then
   echo "the app has no run path to its Frameworks" >&2
   exit 1
 fi
@@ -58,7 +59,7 @@ min_macos=$(
 )
 echo "minimum macOS: $min_macos"
 
-cp "$desktop/app/icons/aiostreams.icns" "$app/Contents/Resources/AppIcon.icns"
+cp "$desktop/app/icons/werk.icns" "$app/Contents/Resources/AppIcon.icns"
 
 sed -e "s/@VERSION@/$version/" -e "s/@SHORT_VERSION@/${version%%-*}/" -e "s/@MIN_MACOS@/$min_macos/" \
   "$desktop/macos/Info.plist" >"$app/Contents/Info.plist"

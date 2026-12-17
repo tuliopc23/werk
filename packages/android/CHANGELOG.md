@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.22.1](https://github.com/Viren070/AIOStreams/compare/android-v0.22.0...android-v0.22.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **android:** add CrashGuard to skip upscaler shaders that crashed the app ([bb473b4](https://github.com/Viren070/AIOStreams/commit/bb473b4e47e32e6151516da0d26fe047ba1a6c9f))
+* **android:** show WebVTT's automatic lines as one block, each text once ([20bf45d](https://github.com/Viren070/AIOStreams/commit/20bf45daf53d8d7544c276645b4585ade7ad4e39))
+* **web:** read only gamepads in the standard mapping ([7acc9f4](https://github.com/Viren070/AIOStreams/commit/7acc9f48743674f163de1d93c618d018c9bb06aa))
+* **web:** turn off the player buttons' tooltips on TVs ([7acc9f4](https://github.com/Viren070/AIOStreams/commit/7acc9f48743674f163de1d93c618d018c9bb06aa))
+* **web:** unload the page's video when its player closes with the page ([7acc9f4](https://github.com/Viren070/AIOStreams/commit/7acc9f48743674f163de1d93c618d018c9bb06aa))
+* **web:** wait a second before searching for what is typed ([7acc9f4](https://github.com/Viren070/AIOStreams/commit/7acc9f48743674f163de1d93c618d018c9bb06aa))
+* **web:** wait only for the title's own refetch after an edit ([7acc9f4](https://github.com/Viren070/AIOStreams/commit/7acc9f48743674f163de1d93c618d018c9bb06aa))
+
+## [0.22.0](https://github.com/Viren070/AIOStreams/compare/android-v0.21.0...android-v0.22.0) (2026-12-12)
+
+
+### Bug Fixes
+
+* **android:** keep the swiped brightness until the playback closes ([4082862](https://github.com/Viren070/AIOStreams/commit/4082862c1d96e1c4cc250f6970741dd4b6c660c8))
+* **web:** report the stop at the end when moving on past the prompt ([4082862](https://github.com/Viren070/AIOStreams/commit/4082862c1d96e1c4cc250f6970741dd4b6c660c8))
+* **web:** use the season pills' carousel for the quick filter row ([4082862](https://github.com/Viren070/AIOStreams/commit/4082862c1d96e1c4cc250f6970741dd4b6c660c8))
+
+
+### Performance Improvements
+
+* update aiostreams-engine to v1.2.9 ([3c17e08](https://github.com/Viren070/AIOStreams/commit/3c17e08fb8c8d28d17bb68ec544897b9c072c5e7))
+
+
+### Miscellaneous Chores
+
+* **l10n:** update Vietnamese translation ([4082862](https://github.com/Viren070/AIOStreams/commit/4082862c1d96e1c4cc250f6970741dd4b6c660c8))
+
 ## [0.21.0](https://github.com/Viren070/AIOStreams/compare/android-v0.20.1...android-v0.21.0) (2026-12-10)
 
 
