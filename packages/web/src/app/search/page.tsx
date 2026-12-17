@@ -54,7 +54,7 @@ import { FilterBar } from '@/components/filter-bar';
 import { EmptyState } from '@/components/empty-state';
 
 const SUGGESTIONS = 5;
-const SEARCH_AFTER_MS = 1000;
+const SEARCH_AFTER_MS = 350;
 
 function nameWords(text: string): string[] {
   return (

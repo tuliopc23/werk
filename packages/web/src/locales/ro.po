@@ -729,6 +729,10 @@ msgstr "Toate episoadele"
 msgid "All fields"
 msgstr "Toate câmpurile"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr ""

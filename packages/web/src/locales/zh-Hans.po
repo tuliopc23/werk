@@ -732,6 +732,10 @@ msgstr "全部剧集"
 msgid "All fields"
 msgstr "所有字段"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr ""

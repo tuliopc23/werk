@@ -122,7 +122,16 @@ function Today({
   const liveCount = hub.data?.live ?? 0;
   const all = hub.data?.groups.flatMap((g) => g.fixtures) ?? [];
   const lead = leadMatch(all, followsMatch(teams.has));
+  const [leagueFilter, setLeagueFilter] = React.useState<string | null>(null);
+  const availableLeagues = React.useMemo(
+    () => (hub.data?.groups ?? []).map((g) => g.competition),
+    [hub.data?.groups]
+  );
+  const activeLeague = availableLeagues.some((c) => c.key === leagueFilter)
+    ? leagueFilter
+    : null;
   const groups = (hub.data?.groups ?? [])
+    .filter((g) => !activeLeague || g.competition.key === activeLeague)
     .map((g) => ({
       ...g,
       fixtures: liveOnly ? g.fixtures.filter(isLive) : g.fixtures,
@@ -158,17 +167,46 @@ function Today({
 
       {lead && !liveOnly && <LeadMatch fixture={lead} />}
 
-      {(!!liveCount || liveOnly) && (
-        <div className="flex">
-          <button
-            type="button"
-            data-ui="sports-pill"
-            aria-pressed={liveOnly}
-            onClick={() => setLiveOnly(!liveOnly)}
-          >
-            <i data-ui="live-dot" />
-            <Trans>Live now ({liveCount})</Trans>
-          </button>
+      {(!!liveCount || liveOnly || availableLeagues.length > 1) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {(!!liveCount || liveOnly) && (
+            <button
+              type="button"
+              data-ui="sports-pill"
+              aria-pressed={liveOnly}
+              onClick={() => setLiveOnly(!liveOnly)}
+            >
+              <i data-ui="live-dot" />
+              <Trans>Live now ({liveCount})</Trans>
+            </button>
+          )}
+          {availableLeagues.length > 1 && (
+            <>
+              <button
+                type="button"
+                data-ui="sports-pill"
+                aria-pressed={activeLeague === null}
+                onClick={() => setLeagueFilter(null)}
+              >
+                <Trans>All leagues</Trans>
+              </button>
+              {availableLeagues.map((comp) => (
+                <button
+                  key={comp.key}
+                  type="button"
+                  data-ui="sports-pill"
+                  aria-pressed={activeLeague === comp.key}
+                  onClick={() =>
+                    setLeagueFilter(
+                      activeLeague === comp.key ? null : comp.key
+                    )
+                  }
+                >
+                  {comp.name}
+                </button>
+              ))}
+            </>
+          )}
         </div>
       )}
 

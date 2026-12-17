@@ -61,7 +61,11 @@ function toText(values: string[]): Text {
 const list = (value: string | string[] | undefined | null) =>
   Array.isArray(value) ? value : value ? [value] : [];
 
+const versionTextCache = new WeakMap<SourceInfo, VersionText>();
+
 export function versionText(source: SourceInfo): VersionText {
+  const cached = versionTextCache.get(source);
+  if (cached) return cached;
   const a = source.aiostreams;
   const fields: VersionText['fields'] = {
     name: list(a?.name || source.Name),
@@ -87,11 +91,13 @@ export function versionText(source: SourceInfo): VersionText {
     // eslint-disable-next-line lingui/no-unlocalized-strings -- matched text, not shown
     seadex: a?.seadex ? [a.seadex === 'best' ? 'SeaDex Best' : 'SeaDex'] : [],
   };
-  return {
+  const built: VersionText = {
     ...toText(VERSION_FIELDS.flatMap((field) => fields[field] ?? [])),
     fields,
     only: new Map(),
   };
+  versionTextCache.set(source, built);
+  return built;
 }
 
 function textOf(text: VersionText, fields?: readonly VersionField[]): Text {

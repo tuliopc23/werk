@@ -728,6 +728,10 @@ msgstr "All episodes"
 msgid "All fields"
 msgstr "All fields"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "All on"

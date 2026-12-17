@@ -719,6 +719,10 @@ msgstr "Alla avsnitt"
 msgid "All fields"
 msgstr "Alla fält"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "Allt på"

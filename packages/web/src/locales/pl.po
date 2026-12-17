@@ -720,6 +720,10 @@ msgstr "Wszystkie odcinki"
 msgid "All fields"
 msgstr "Wszystkie pola"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "Wszystko włączone"

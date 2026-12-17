@@ -752,6 +752,10 @@ msgstr "Tất cả tập phim"
 msgid "All fields"
 msgstr "Tất cả các miền"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr ""

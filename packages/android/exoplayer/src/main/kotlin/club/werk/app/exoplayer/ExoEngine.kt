@@ -91,8 +91,16 @@ import kotlinx.serialization.json.put
 class ExoEngine(private val context: Context) : Engine {
     private val main = Handler(Looper.getMainLooper())
     private val loader = Executors.newSingleThreadExecutor { Thread(it, "exo-loader") }
-    private val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
-    private val link = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setReadTimeoutMs(0)
+    private val http = DefaultHttpDataSource.Factory()
+        .setAllowCrossProtocolRedirects(true)
+        .setKeepPostFor302Redirects(true)
+        .setConnectTimeoutMs(10_000)
+        .setReadTimeoutMs(15_000)
+    private val link = DefaultHttpDataSource.Factory()
+        .setAllowCrossProtocolRedirects(true)
+        .setKeepPostFor302Redirects(true)
+        .setConnectTimeoutMs(10_000)
+        .setReadTimeoutMs(0)
     private val cache = StreamCache(context, http, link)
     private val data = DefaultDataSource.Factory(context, cache.factory)
     private val frames = VideoFrames()

@@ -78,7 +78,7 @@ interface PickerValue {
 const PickerContext = React.createContext<PickerValue | null>(null);
 
 /** How long Play waits on a list that should come at once before showing it to wait in. */
-const LIST_WAIT_MS = 350;
+const LIST_WAIT_MS = 250;
 
 const onlyVersion = (info: PlaybackInfoResponse | undefined) => {
   const sources = playableSources(info);

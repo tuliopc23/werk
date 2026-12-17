@@ -730,6 +730,10 @@ msgstr "Semua episode"
 msgid "All fields"
 msgstr "Semua kolom"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr ""

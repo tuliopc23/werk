@@ -719,6 +719,10 @@ msgstr "Tots els episodis"
 msgid "All fields"
 msgstr "Tots els camps"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "Tot activat"

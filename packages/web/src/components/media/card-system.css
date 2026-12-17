@@ -170,6 +170,7 @@ html[data-perf] [data-card-frame] {
 [data-ui='progress-bar-fill'] {
   height: 100%;
   border-radius: inherit;
+  background-color: var(--werk-signal, #e64415);
 }
 [data-tv] [data-ui='progress-bar'] {
   height: 0.35rem;
@@ -187,6 +188,7 @@ html[data-perf] [data-card-frame] {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 [data-card-info] {
   display: flex;

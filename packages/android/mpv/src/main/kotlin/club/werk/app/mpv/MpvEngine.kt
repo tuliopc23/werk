@@ -139,6 +139,17 @@ class MpvEngine(private val context: Context) : Engine {
             "osc" to "no",
             "osd-bar" to "no",
             "ytdl" to "no",
+            // Smooth seeking, RAM-only readahead, and resilient HTTP reconnects matching desktop.
+            "cache" to "yes",
+            "cache-on-disk" to "no",
+            "demuxer-readahead-secs" to "30",
+            "network-timeout" to "15",
+            "hr-seek" to "yes",
+            "hr-seek-framedrop" to "no",
+            "audio-stream-silence" to "yes",
+            "gapless-audio" to "yes",
+            "audio-pitch-correction" to "yes",
+            "stream-lavf-o" to "reconnect=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15",
             // mpv's default caps picture subtitles over HDR video at 1000 nits, far above its white.
             "image-subs-hdr-peak" to "sdr",
         )

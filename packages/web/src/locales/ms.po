@@ -719,6 +719,10 @@ msgstr "Semua episod"
 msgid "All fields"
 msgstr "Semua medan"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "Semua dihidupkan"

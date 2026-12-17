@@ -139,6 +139,33 @@ function hints(device: string, purpose?: Purpose): Record<string, string> {
 }
 
 const GATEWAY_DOWN = new Set([502, 504, 520, 521, 522, 523, 524, 530]);
+const DEFAULT_TIMEOUT_MS = 25_000;
+
+/** Combines an optional caller signal with a request timeout, compatible with legacy TV engines. */
+function requestSignal(
+  caller?: AbortSignal,
+  timeoutMs = DEFAULT_TIMEOUT_MS
+): { signal: AbortSignal; timedOut: () => boolean; cleanup: () => void } {
+  const controller = new AbortController();
+  let expired = false;
+  const onAbort = () => controller.abort();
+  if (caller) {
+    if (caller.aborted) controller.abort();
+    else caller.addEventListener('abort', onAbort, { once: true });
+  }
+  const timer = setTimeout(() => {
+    expired = true;
+    controller.abort();
+  }, timeoutMs);
+  return {
+    signal: controller.signal,
+    timedOut: () => expired && !caller?.aborted,
+    cleanup: () => {
+      clearTimeout(timer);
+      caller?.removeEventListener('abort', onAbort);
+    },
+  };
+}
 
 /** A minimal client for the Jellyfin API this server speaks. */
 export class JellyfinClient {
@@ -192,6 +219,7 @@ export class JellyfinClient {
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     if (hinted.has(this.base))
       Object.assign(headers, hints(this.deviceName, init.purpose));
+    const req = requestSignal(init.signal);
     let res: Response;
     try {
       res = await fetch(this.url(path, init.query), {
@@ -199,14 +227,16 @@ export class JellyfinClient {
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
         keepalive: init.keepalive,
-        signal: init.signal,
+        signal: req.signal,
       });
     } catch (error) {
+      req.cleanup();
       // Dropped by the app, which says nothing about the server.
-      if (init.signal?.aborted) throw error;
+      if (init.signal?.aborted && !req.timedOut()) throw error;
       unreachable();
       throw new ConnectionError();
     }
+    req.cleanup();
     if (GATEWAY_DOWN.has(res.status)) {
       unreachable();
       throw new ConnectionError();

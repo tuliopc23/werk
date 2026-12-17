@@ -719,6 +719,10 @@ msgstr "Tutti gli episodi"
 msgid "All fields"
 msgstr "Tutti i campi"
 
+#: src/app/sports/page.tsx
+msgid "All leagues"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "All on"
 msgstr "Tutto attivo"
