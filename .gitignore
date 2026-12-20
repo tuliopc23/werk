@@ -12,3 +12,6 @@ data/
 testing/
 build/
 packages/web/dist-legacy
+
+# SwiftPM build output, never source
+.build/
