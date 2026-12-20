@@ -6,6 +6,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { usePageShown } from '@/lib/page-shown';
 import { perfTier } from '@/lib/perf/tier';
 import { settings, useSetting, type ArtPage } from '@/lib/settings';
+import { inPieces } from './pieces';
 import { imageAccept } from './reads';
 import { washArtwork } from './shrink';
 import { backdropUrls, posterUrl } from './urls';
@@ -78,7 +79,9 @@ async function washHere(src: string): Promise<WashFrame | null> {
       GRID_H
     );
     bitmap.close();
-    wash = makeWash(ctx.getImageData(0, 0, GRID_W, GRID_H).data);
+    wash = await inPieces(
+      makeWash(ctx.getImageData(0, 0, GRID_W, GRID_H).data)
+    );
     madeHere.set(src, wash);
   }
   const image = document.createElement('canvas');
@@ -86,7 +89,7 @@ async function washHere(src: string): Promise<WashFrame | null> {
   image.height = WASH_H;
   const ctx = image.getContext('2d')!;
   const pixels = ctx.createImageData(WASH_W, WASH_H);
-  drawWash(wash, pixels.data);
+  await inPieces(drawWash(wash, pixels.data));
   ctx.putImageData(pixels, 0, 0);
   return { src, image, tint: wash.tint, panel: wash.panel };
 }

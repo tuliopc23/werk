@@ -15,6 +15,27 @@ html [data-ui='item-header'] [data-ui='overview'],
 html [data-ui='item-header'] p {
   font-family: var(--werk-font-body);
 }
+/* Secondary hero and item quick actions keep a crisp legible pill/disc over artwork. */
+html [data-ui='hero-action']:not(:first-child),
+html [data-ui='item-quick-action'] button {
+  background-color: rgba(20, 20, 19, 0.56);
+  border: 1px solid rgba(243, 242, 238, 0.24);
+  color: #f3f2ee;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html [data-ui='hero-action']:not(:first-child):is(:hover, :focus-visible),
+html [data-ui='item-quick-action'] button:is(:hover, :focus-visible) {
+  background-color: rgba(20, 20, 19, 0.78);
+  border-color: rgba(243, 242, 238, 0.48);
+}
+html [data-ui='item-quick-action'] span {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+html[data-werk-theme='light'] [data-ui='item-quick-action'] span {
+  color: #141413;
+  text-shadow: 0 1px 6px rgba(251, 250, 247, 0.75);
+}
 /* Play: the time left on its own quiet line, the bar inset like a card's. */
 html [data-ui='item-action'][data-name='play'] [data-name='label'] {
   font-family: var(--werk-font-heading);

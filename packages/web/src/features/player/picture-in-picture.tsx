@@ -194,7 +194,6 @@ export function PictureInPicture({
               <PlayerTime
                 durationMs={hideLength ? 0 : durationMs}
                 playhead={player.playhead}
-                atMs={null}
               />
               <SeekBar
                 hideLength={hideLength}
@@ -202,7 +201,6 @@ export function PictureInPicture({
                 durationMs={durationMs}
                 segments={skipping?.segments ?? NO_SEGMENTS}
                 chapters={player.chapters ?? []}
-                previewMs={null}
                 previewPicture={false}
                 handle={false}
                 thumbnails={player.thumbnails}

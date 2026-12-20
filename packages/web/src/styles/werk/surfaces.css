@@ -99,28 +99,49 @@ html [data-ui='live-pill'] > span:first-child {
   background-color: currentColor;
 }
 
-/* Guide: a rounded panel, a quiet ruler, an orange now line. */
-html [data-ui='guide'] {
-  border-radius: 1.25rem;
+/* Guide: UHF-grade color-coded EPG grid + Zaply-style always-visible preview strip. */
+html [data-ui='guide-preview-strip'] {
+  background-color: var(--paper);
   border: 1px solid var(--border);
-  background-color: var(--background);
-  overflow: hidden;
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.35);
+}
+html [data-ui='guide-frame'] {
+  border: 1px solid var(--border);
+  background-color: var(--paper);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.35);
+}
+html [data-ui='guide'] {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  overflow: auto;
 }
 html [data-ui='guide-ruler'] {
   font-family: var(--werk-font-numeric);
   font-size: 0.75rem;
   color: var(--muted);
+  background-color: var(--paper);
   border-bottom: 1px solid var(--border);
+}
+html [data-ui='guide-corner'] {
+  background-color: var(--paper);
+  border-inline-end: 1px solid var(--border);
+}
+html [data-ui='guide-now-pill'] {
+  background-color: #e64415;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(230, 68, 21, 0.45);
 }
 html [data-ui='guide-row'] {
   border-bottom: 1px solid var(--border);
 }
 html [data-ui='guide-row'][data-playing] {
-  background-color: var(--subtle);
+  background-color: rgba(230, 68, 21, 0.06);
 }
 html [data-ui='guide-channel'] {
   font-family: var(--werk-font-label);
   font-weight: 500;
+  background-color: var(--paper);
   border-inline-end: 1px solid var(--border);
 }
 html [data-ui='guide-channel'] > span:first-child,
@@ -128,40 +149,221 @@ html [data-ui='channel-number'] {
   font-family: var(--werk-font-numeric);
   letter-spacing: 0;
 }
-html [data-ui='guide-cell'] {
-  border-radius: 0.75rem;
+html [data-ui='guide-logo-tile'] {
+  border: 1px solid var(--border);
+  background-color: var(--subtle-highlight);
+  color: var(--werk-ink);
+}
+html [data-ui='guide-logo-tile'][data-has-logo] {
+  background-color: #f4f2ec;
+  border-color: rgba(20, 20, 19, 0.14);
+}
+html [data-ui='guide-quality-chip'] {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background-color: var(--subtle-highlight);
+  padding: 0 0.35rem;
+  font-family: var(--werk-font-label);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--muted-highlight);
+}
+html [data-ui='live-up-next-row'] {
   background-color: var(--subtle);
   border: 1px solid var(--border);
+}
+html [data-ui='live-up-next-bell'] {
+  color: var(--muted-highlight);
+  background-color: transparent;
+}
+html [data-ui='live-up-next-bell']:hover {
+  background-color: var(--subtle-highlight);
+  color: var(--werk-ink);
+}
+html [data-ui='live-up-next-bell'][data-active] {
+  color: #fff;
+  background-color: #e64415;
+}
+
+/* 10-tone EPG palette — Dark mode (jewel-tinted translucent cards, high-contrast ink). */
+html [data-ui='guide-cell'] {
+  --epg-bg: rgba(42, 42, 48, 0.85);
+  --epg-border: rgba(255, 255, 255, 0.12);
+  --epg-fg: #f3f2ee;
+  --epg-accent: #e64415;
+  border-radius: 0.75rem;
+  background-color: var(--epg-bg);
+  border: 1px solid var(--epg-border);
+  color: var(--epg-fg);
   font-family: var(--werk-font-label);
   font-weight: 500;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    box-shadow 0.14s;
 }
-html [data-ui='guide-cell']:hover,
-html [data-ui='guide-cell'][data-active] {
-  background-color: var(--subtle-highlight);
+html [data-tone='0'] {
+  --epg-bg: rgba(22, 86, 62, 0.72);
+  --epg-border: rgba(74, 222, 160, 0.28);
+  --epg-accent: #34d399;
+}
+html [data-tone='1'] {
+  --epg-bg: rgba(34, 68, 108, 0.72);
+  --epg-border: rgba(96, 165, 250, 0.28);
+  --epg-accent: #60a5fa;
+}
+html [data-tone='2'] {
+  --epg-bg: rgba(112, 46, 38, 0.72);
+  --epg-border: rgba(251, 146, 120, 0.28);
+  --epg-accent: #fb7185;
+}
+html [data-tone='3'] {
+  --epg-bg: rgba(66, 54, 118, 0.72);
+  --epg-border: rgba(167, 139, 250, 0.28);
+  --epg-accent: #a78bfa;
+}
+html [data-tone='4'] {
+  --epg-bg: rgba(110, 78, 22, 0.72);
+  --epg-border: rgba(251, 191, 36, 0.28);
+  --epg-accent: #fbbf24;
+}
+html [data-tone='5'] {
+  --epg-bg: rgba(24, 82, 92, 0.72);
+  --epg-border: rgba(45, 212, 191, 0.28);
+  --epg-accent: #2dd4bf;
+}
+html [data-tone='6'] {
+  --epg-bg: rgba(112, 38, 76, 0.72);
+  --epg-border: rgba(244, 114, 182, 0.28);
+  --epg-accent: #f472b6;
+}
+html [data-tone='7'] {
+  --epg-bg: rgba(92, 62, 38, 0.72);
+  --epg-border: rgba(251, 146, 60, 0.28);
+  --epg-accent: #fb923c;
+}
+html [data-tone='8'] {
+  --epg-bg: rgba(120, 44, 18, 0.78);
+  --epg-border: rgba(240, 86, 42, 0.42);
+  --epg-accent: #f0562a;
+}
+html [data-tone='9'] {
+  --epg-bg: rgba(58, 66, 86, 0.72);
+  --epg-border: rgba(148, 163, 184, 0.28);
+  --epg-accent: #94a3b8;
+}
+
+/* 10-tone EPG palette — Light mode (crisp UHF-inspired pastel tiles, high-contrast dark ink). */
+html[data-werk-theme='light'] [data-ui='guide-cell'] {
+  --epg-fg: #141413;
+}
+html[data-werk-theme='light'] [data-tone='0'] {
+  --epg-bg: #d9f3e7;
+  --epg-border: rgba(16, 122, 82, 0.22);
+  --epg-accent: #0f7a52;
+}
+html[data-werk-theme='light'] [data-tone='1'] {
+  --epg-bg: #dcebff;
+  --epg-border: rgba(30, 88, 170, 0.22);
+  --epg-accent: #1d58aa;
+}
+html[data-werk-theme='light'] [data-tone='2'] {
+  --epg-bg: #fde2df;
+  --epg-border: rgba(185, 56, 44, 0.22);
+  --epg-accent: #b9382c;
+}
+html[data-werk-theme='light'] [data-tone='3'] {
+  --epg-bg: #e8e1fb;
+  --epg-border: rgba(92, 62, 180, 0.22);
+  --epg-accent: #5b3eb4;
+}
+html[data-werk-theme='light'] [data-tone='4'] {
+  --epg-bg: #fbf0cf;
+  --epg-border: rgba(168, 114, 14, 0.22);
+  --epg-accent: #a8720e;
+}
+html[data-werk-theme='light'] [data-tone='5'] {
+  --epg-bg: #d7f0f2;
+  --epg-border: rgba(15, 118, 128, 0.22);
+  --epg-accent: #0f7680;
+}
+html[data-werk-theme='light'] [data-tone='6'] {
+  --epg-bg: #fce0ee;
+  --epg-border: rgba(176, 44, 108, 0.22);
+  --epg-accent: #b02c6c;
+}
+html[data-werk-theme='light'] [data-tone='7'] {
+  --epg-bg: #fae6d5;
+  --epg-border: rgba(176, 86, 22, 0.22);
+  --epg-accent: #b05616;
+}
+html[data-werk-theme='light'] [data-tone='8'] {
+  --epg-bg: #fde4d9;
+  --epg-border: rgba(200, 55, 15, 0.34);
+  --epg-accent: #c8370f;
+}
+html[data-werk-theme='light'] [data-tone='9'] {
+  --epg-bg: #e6e9ef;
+  --epg-border: rgba(71, 85, 105, 0.22);
+  --epg-accent: #475569;
+}
+
+/* Fallback monogram tile coloring. */
+html [data-ui='guide-logo-tile'][data-tone],
+html [data-ui='live-preview'][data-tone] {
+  background-color: var(--epg-bg);
+  border-color: var(--epg-border);
+  color: var(--epg-fg, #f3f2ee);
+}
+html[data-werk-theme='light'] [data-ui='guide-logo-tile'][data-tone],
+html[data-werk-theme='light'] [data-ui='live-preview'][data-tone] {
+  color: #141413;
+}
+
+html [data-ui='guide-cell'][data-empty='true'] {
+  background-color: var(--subtle);
+  border-color: var(--border);
+  color: var(--muted);
+}
+html [data-ui='guide-cell'][data-past] {
+  opacity: 0.62;
+}
+html [data-ui='guide-cell']:hover {
+  border-color: var(--epg-accent);
+  box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.45);
 }
 html [data-ui='guide-cell'][data-airing] {
-  border-color: var(--werk-signal);
-  background-color: var(--subtle-highlight);
+  border-color: #e64415;
+  box-shadow: inset 0 0 0 1px rgba(230, 68, 21, 0.28);
 }
-html [data-ui='guide-cell'][data-reminder]::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: 0.45rem;
-  top: 0.45rem;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 9999px;
-  background: var(--werk-signal);
+html [data-ui='guide-cell'][data-active] {
+  border-color: #e64415;
+  box-shadow:
+    0 0 0 2px #e64415,
+    0 6px 20px -8px rgba(230, 68, 21, 0.45);
+  z-index: 1;
+}
+html [data-ui='guide-live-dot'] {
+  background-color: #e64415;
+}
+html [data-ui='guide-cell-progress'] {
+  background-color: rgba(0, 0, 0, 0.16);
+}
+html [data-ui='guide-cell-progress-fill'] {
+  background-color: #e64415;
 }
 html [data-ui='guide-placeholder'] {
-  border-radius: 0.75rem;
-  background-color: var(--subtle);
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--paper);
 }
 html [data-ui='guide-now'] {
   width: 2px;
-  background-color: var(--werk-signal) !important;
-  box-shadow: 0 0 0 3px rgba(230, 68, 21, 0.15);
+  background-color: #e64415 !important;
+  box-shadow: 0 0 0 3px rgba(230, 68, 21, 0.16);
 }
 
 /* Channel list and programme panels. */

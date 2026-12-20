@@ -47,13 +47,20 @@
       var cancel = animation.cancel;
       var done = false;
       animation.finished = new Promise(function (resolve, reject) {
+        function remove() {
+          var list = el.__werkAnimations;
+          if (!list) return;
+          var idx = list.indexOf(animation);
+          if (idx >= 0) list.splice(idx, 1);
+        }
         animation.onfinish = function () {
           done = true;
+          remove();
           resolve(animation);
         };
         animation.cancel = function () {
           cancel.call(animation);
-          el.__werkAnimations.splice(el.__werkAnimations.indexOf(animation), 1);
+          remove();
           if (!done) reject(new DOMException('Cancelled', 'AbortError'));
         };
       });

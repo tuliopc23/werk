@@ -1,32 +1,39 @@
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { BiBell } from 'react-icons/bi';
+import { BiBell, BiReset } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
-import { useSession } from '@/lib/jellyfin/session';
-import { posterUrl } from '@/lib/artwork/urls';
 import { airTime, clockTime } from '@/lib/format';
 import { move, runAction } from '@/lib/input';
-import { caughtUp, endOf, startOf } from '@/features/live-tv/live-tv';
+import {
+  airedShare,
+  caughtUp,
+  endOf,
+  startOf,
+} from '@/features/live-tv/live-tv';
+import {
+  epgToneOf,
+  splitChannelMeta,
+} from '@/features/live-tv/epg-theme';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { CachedImage } from '@/components/cached-image';
 import { OVERSCAN, useKeyFocus } from '@/features/live-tv/channel-list';
 import { useOpenItemMenu } from '@/components/media/item-menu';
+import { ChannelTile } from './channel-details';
 
-const ROW = 64;
-const RULER = 32;
-const CHANNEL_COLUMN = 264;
-const PX_PER_MINUTE = 5;
+const ROW = 68;
+const RULER = 36;
+const CHANNEL_COLUMN = 268;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const HALF_HOUR = 30 * MINUTE;
 /** Programmes are drawn a chunk at a time, so a scroll redraws rows only now and then. */
-const CHUNK_PX = 600;
+const CHUNK_PX = 640;
 /** Room kept between the active programme and the edges as keys move it. */
-const EDGE_PX = 80;
+const EDGE_PX = 88;
 const EDGE_ROWS = 2;
+const DRAG_THRESHOLD_PX = 6;
 
-const xOf = (at: number, dayStart: number) =>
-  ((at - dayStart) / MINUTE) * PX_PER_MINUTE;
+const xOf = (at: number, dayStart: number, pxPerMinute: number) =>
+  ((at - dayStart) / MINUTE) * pxPerMinute;
 
 /** Where the keys are: a row, and a time its programme is found at. */
 export interface GuideFocus {
@@ -42,8 +49,14 @@ const PLACEHOLDER_ROWS = [
   [2, 2, 1, 2, 3],
 ];
 
-export function GuidePlaceholder({ className }: { className?: string }) {
-  const halfHour = 30 * PX_PER_MINUTE;
+export function GuidePlaceholder({
+  pxPerMinute = 5,
+  className,
+}: {
+  pxPerMinute?: number;
+  className?: string;
+}) {
+  const halfHour = 30 * pxPerMinute;
   return (
     <div
       aria-hidden
@@ -51,23 +64,22 @@ export function GuidePlaceholder({ className }: { className?: string }) {
       className={cn('animate-pulse overflow-hidden', className)}
     >
       <div style={{ height: RULER }} />
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 10 }, (_, i) => (
         <div key={i} className="flex" style={{ height: ROW }}>
           <div
-            className="flex flex-none items-center gap-2 pe-2"
+            className="flex flex-none items-center gap-2.5 px-3"
             style={{ width: CHANNEL_COLUMN }}
           >
-            <span className="w-8 flex-none" />
-            <div className="h-10 w-16 flex-none rounded-md bg-white/5" />
-            <div className="h-3 flex-1 rounded-full bg-white/5" />
+            <div className="h-10 w-14 flex-none rounded-lg bg-[--subtle]" />
+            <div className="h-3.5 flex-1 rounded-full bg-[--subtle]" />
           </div>
           {PLACEHOLDER_ROWS[i % PLACEHOLDER_ROWS.length].map((length, j) => (
             <div
               key={j}
-              className="my-1 flex-none px-0.5"
+              className="my-1.5 flex-none px-1"
               style={{ width: length * halfHour }}
             >
-              <div className="h-full rounded-lg bg-white/[0.04]" />
+              <div className="h-full rounded-xl bg-[--subtle]" />
             </div>
           ))}
         </div>
@@ -85,8 +97,8 @@ export function programmeAt(
 }
 
 /**
- * A day of programmes, channels down and time across. The grid keeps focus
- * itself and moves over its data with the keys, so a press reads no boxes.
+ * UHF-inspired color-coded EPG grid paired with Werk's live preview header.
+ * Supports mouse drag-to-scroll, wheel/Shift+wheel panning, zoom, and TV remote navigation.
  */
 export function Guide({
   channels,
@@ -96,6 +108,8 @@ export function Guide({
   now,
   placed,
   playingId,
+  pxPerMinute = 5,
+  onZoom,
   onFocus,
   onPlay,
   onRange,
@@ -110,6 +124,8 @@ export function Guide({
   now: number;
   placed: GuideFocus;
   playingId?: string;
+  pxPerMinute?: number;
+  onZoom?(direction: 1 | -1): void;
   onFocus(focus: GuideFocus): void;
   onPlay(channel: BaseItemDto, programme?: BaseItemDto): void;
   onRange(first: number, last: number): void;
@@ -119,6 +135,24 @@ export function Guide({
   className?: string;
 }) {
   const scroller = React.useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = React.useState(false);
+  const dragState = React.useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+  }>({
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
+  });
+  const suppressClick = React.useRef(false);
+
   const [view, setView] = React.useState({
     top: 0,
     left: 0,
@@ -127,9 +161,12 @@ export function Guide({
   });
   const openMenu = useOpenItemMenu();
   const dayEnd = dayStart + DAY;
-  const width = CHANNEL_COLUMN + xOf(dayEnd, dayStart);
+  const width = CHANNEL_COLUMN + xOf(dayEnd, dayStart, pxPerMinute);
   const [keys, setFocus] = useKeyFocus(placed, onFocus);
-  const focus = { row: Math.min(keys.row, channels.length - 1), at: keys.at };
+  const focus = {
+    row: Math.max(0, Math.min(keys.row, channels.length - 1)),
+    at: keys.at,
+  };
 
   React.useLayoutEffect(() => {
     const el = scroller.current;
@@ -161,6 +198,73 @@ export function Guide({
     };
   }, []);
 
+  // Re-anchor timeline center when zoom scale changes.
+  const prevScale = React.useRef(pxPerMinute);
+  React.useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el || prevScale.current === pxPerMinute) return;
+    const visibleW = Math.max(0, el.clientWidth - CHANNEL_COLUMN);
+    const centerMinutes = (el.scrollLeft + visibleW / 2) / prevScale.current;
+    prevScale.current = pxPerMinute;
+    el.scrollLeft = Math.max(0, centerMinutes * pxPerMinute - visibleW / 2);
+  }, [pxPerMinute]);
+
+  // Support Ctrl/Cmd+wheel zoom and Shift+wheel horizontal scroll.
+  const onWheel = (e: React.WheelEvent) => {
+    const el = scroller.current;
+    if (!el) return;
+    if ((e.ctrlKey || e.metaKey) && onZoom) {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) > 4) onZoom(e.deltaY < 0 ? 1 : -1);
+      return;
+    }
+    if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  };
+
+  // Drag-to-scroll for effortless mouse navigation across time and channels.
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = scroller.current;
+    if (!el) return;
+    dragState.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop,
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const drag = dragState.current;
+    const el = scroller.current;
+    if (!drag.active || !el) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      setDragging(true);
+    }
+    if (drag.moved) {
+      el.scrollLeft = drag.scrollLeft - dx;
+      el.scrollTop = drag.scrollTop - dy;
+    }
+  };
+  const endDrag = () => {
+    if (dragState.current.moved) {
+      suppressClick.current = true;
+      setTimeout(() => {
+        suppressClick.current = false;
+      }, 60);
+    }
+    dragState.current.active = false;
+    dragState.current.moved = false;
+    setDragging(false);
+  };
+
   const first = Math.max(0, Math.floor(view.top / ROW) - OVERSCAN);
   const last = Math.min(
     total - 1,
@@ -175,7 +279,11 @@ export function Guide({
   // A day opens on the time the focus is at, which is now for today.
   React.useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = Math.max(0, xOf(focus.at - HALF_HOUR, dayStart));
+    if (el)
+      el.scrollLeft = Math.max(
+        0,
+        xOf(focus.at - HALF_HOUR, dayStart, pxPerMinute)
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dayStart]);
 
@@ -200,12 +308,12 @@ export function Guide({
     else if (top + ROW + margin > el.scrollTop + visible)
       el.scrollTop = top + ROW + margin - visible;
     // Only a programme out of sight moves the time, so up and down keep it.
-    const from = xOf(focusSpan.current.start, dayStart);
-    const to = xOf(focusSpan.current.end, dayStart);
+    const from = xOf(focusSpan.current.start, dayStart, pxPerMinute);
+    const to = xOf(focusSpan.current.end, dayStart, pxPerMinute);
     const shown = el.clientWidth - CHANNEL_COLUMN;
     if (to < el.scrollLeft + EDGE_PX || from > el.scrollLeft + shown - EDGE_PX)
       el.scrollLeft = Math.max(0, from - EDGE_PX);
-  }, [focus.row, focus.at, dayStart]);
+  }, [focus.row, focus.at, dayStart, pxPerMinute]);
 
   const go = (row: number, at = focus.at) =>
     setFocus({ row: Math.max(0, Math.min(total - 1, row)), at });
@@ -281,6 +389,7 @@ export function Guide({
         channel={channel}
         programmes={channel && schedules.get(channel.Id!)}
         dayStart={dayStart}
+        pxPerMinute={pxPerMinute}
         left={left}
         right={right}
         now={now}
@@ -291,54 +400,80 @@ export function Guide({
     );
   }
 
-  const nowX = now >= dayStart && now < dayEnd ? xOf(now, dayStart) : null;
+  const nowX =
+    now >= dayStart && now < dayEnd ? xOf(now, dayStart, pxPerMinute) : null;
   return (
     <div
-      ref={scroller}
-      data-ui="guide"
-      // Time runs left to right, as cells are placed from the left.
-      dir="ltr"
-      role="grid"
-      tabIndex={0}
-      data-focus="own"
-      aria-label={t`Guide`}
-      aria-rowcount={total}
-      // One surface with the sticky channels and times that hide what scrolls under them.
+      data-ui="guide-frame"
       className={cn(
-        'relative overflow-auto overscroll-contain rounded-xl bg-[--background] [scrollbar-width:thin]',
+        'relative flex min-h-0 flex-1 overflow-hidden rounded-2xl',
         className
       )}
-      onKeyDown={onKeyDown}
-      onClick={(e) => {
-        const at = pointed(e.target);
-        const channel = at && channels[at.row];
-        if (!at || !channel) return;
-        go(at.row, at.at);
-        onPlay(channel, programmeAt(schedules.get(channel.Id!), at.at));
-      }}
-      onContextMenu={(e) => {
-        const at = pointed(e.target);
-        const channel = channels[at?.row ?? focus.row];
-        if (!channel || !openMenu) return;
-        e.preventDefault();
-        openMenu({ item: channel }, e);
-      }}
     >
-      <div className="relative" style={{ width, height: RULER + total * ROW }}>
-        <Ruler dayStart={dayStart} left={left} right={right} />
-        {rows}
-        {nowX !== null && (
-          <div
-            data-ui="guide-now"
-            aria-hidden
-            className="pointer-events-none absolute z-[1] w-0.5 bg-red-500"
-            style={{
-              left: CHANNEL_COLUMN + nowX,
-              top: RULER,
-              height: total * ROW,
-            }}
-          />
+      <div
+        ref={scroller}
+        data-ui="guide"
+        data-dragging={dragging || undefined}
+        // Time runs left to right, as cells are placed from the left.
+        dir="ltr"
+        role="grid"
+        tabIndex={0}
+        data-focus="own"
+        aria-label={t`Guide`}
+        aria-rowcount={total}
+        className={cn(
+          'relative min-h-0 w-full flex-1 overflow-auto overscroll-contain [scrollbar-width:thin]',
+          dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
         )}
+        onWheel={onWheel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerLeave={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={onKeyDown}
+        onClick={(e) => {
+          if (suppressClick.current) return;
+          const at = pointed(e.target);
+          const channel = at && channels[at.row];
+          if (!at || !channel) return;
+          go(at.row, at.at);
+          onPlay(channel, programmeAt(schedules.get(channel.Id!), at.at));
+        }}
+        onContextMenu={(e) => {
+          const at = pointed(e.target);
+          const channel = channels[at?.row ?? focus.row];
+          if (!channel || !openMenu) return;
+          e.preventDefault();
+          openMenu({ item: channel }, e);
+        }}
+      >
+        <div
+          className="relative"
+          style={{ width, height: RULER + total * ROW }}
+        >
+          <Ruler
+            dayStart={dayStart}
+            pxPerMinute={pxPerMinute}
+            left={left}
+            right={right}
+            now={now}
+            nowX={nowX}
+          />
+          {rows}
+          {nowX !== null && (
+            <div
+              data-ui="guide-now"
+              aria-hidden
+              className="pointer-events-none absolute z-[1]"
+              style={{
+                left: CHANNEL_COLUMN + nowX,
+                top: RULER,
+                height: total * ROW,
+              }}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
@@ -346,21 +481,35 @@ export function Guide({
 
 const Ruler = React.memo(function Ruler({
   dayStart,
+  pxPerMinute,
   left,
   right,
+  now,
+  nowX,
 }: {
   dayStart: number;
+  pxPerMinute: number;
   left: number;
   right: number;
+  now: number;
+  nowX: number | null;
 }) {
+  const halfWidth = xOf(dayStart + HALF_HOUR, dayStart, pxPerMinute);
   const marks: React.ReactNode[] = [];
   for (let at = dayStart; at < dayStart + DAY; at += HALF_HOUR) {
-    const x = xOf(at, dayStart);
-    if (x + xOf(dayStart + HALF_HOUR, dayStart) < left || x > right) continue;
+    const x = xOf(at, dayStart, pxPerMinute);
+    if (x + halfWidth < left || x > right) continue;
+    const isHour = new Date(at).getMinutes() === 0;
     marks.push(
       <span
         key={at}
-        className="absolute top-0 flex h-full items-center border-s border-white/10 ps-2 text-xs tabular-nums text-[--muted]"
+        data-hour={isHour || undefined}
+        className={cn(
+          'absolute top-0 flex h-full items-center border-s ps-2 text-xs tabular-nums',
+          isHour
+            ? 'border-[--border] font-semibold text-[--werk-ink]'
+            : 'border-[--subtle-highlight] text-[--muted]'
+        )}
         style={{ left: CHANNEL_COLUMN + x }}
       >
         {clockTime(at)}
@@ -370,14 +519,26 @@ const Ruler = React.memo(function Ruler({
   return (
     <div
       data-ui="guide-ruler"
-      className="sticky top-0 z-[3] bg-[--background]"
+      className="sticky top-0 z-[3]"
       style={{ height: RULER }}
     >
       {marks}
+      {nowX !== null && (
+        <span
+          data-ui="guide-now-pill"
+          className="pointer-events-none absolute top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums"
+          style={{ left: CHANNEL_COLUMN + nowX }}
+        >
+          {clockTime(now)}
+        </span>
+      )}
       <div
-        className="sticky start-0 z-[1] h-full bg-[--background]"
+        data-ui="guide-corner"
+        className="sticky start-0 z-[2] flex h-full items-center px-3 text-xs font-semibold text-[--muted-highlight]"
         style={{ width: CHANNEL_COLUMN }}
-      />
+      >
+        {t`Channel`}
+      </div>
     </div>
   );
 });
@@ -387,6 +548,7 @@ const GuideRow = React.memo(function GuideRow({
   channel,
   programmes,
   dayStart,
+  pxPerMinute,
   left,
   right,
   now,
@@ -398,6 +560,7 @@ const GuideRow = React.memo(function GuideRow({
   channel: BaseItemDto | undefined;
   programmes: BaseItemDto[] | undefined;
   dayStart: number;
+  pxPerMinute: number;
   left: number;
   right: number;
   now: number;
@@ -406,69 +569,93 @@ const GuideRow = React.memo(function GuideRow({
   playing: boolean;
   reminded: ReadonlySet<string>;
 }) {
-  const { client } = useSession();
   const dayEnd = dayStart + DAY;
-  const logo = channel && posterUrl(client, channel, { maxWidth: 96 });
+  const meta = channel ? splitChannelMeta(channel.Name) : undefined;
   const cells: React.ReactNode[] = [];
   for (const p of programmes ?? []) {
     const start = Math.max(startOf(p), dayStart);
     const end = Math.min(endOf(p), dayEnd);
     if (end <= start) continue;
-    const x = xOf(start, dayStart);
-    const w = xOf(end, dayStart) - x;
+    const x = xOf(start, dayStart, pxPerMinute);
+    const w = xOf(end, dayStart, pxPerMinute) - x;
     if (x + w < left || x > right) continue;
     const airing = startOf(p) <= now && now < endOf(p);
-    const gone = endOf(p) <= now && !caughtUp(p);
+    const hasCatchup = caughtUp(p);
+    const gone = endOf(p) <= now && !hasCatchup;
     const focused = focusAt === start;
+    const isReminded = reminded.has(p.Id!);
+    const tone = epgToneOf(p, channel);
+    const showOverview = w >= 280 && !!p.Overview;
     cells.push(
       <div
         key={p.Id}
         role="gridcell"
         aria-selected={focused}
         data-ui="guide-cell"
+        data-tone={tone}
         data-row={index}
         data-at={start}
         data-airing={airing || undefined}
-        data-catchup={caughtUp(p) || undefined}
-        data-reminder={reminded.has(p.Id!) || undefined}
+        data-catchup={hasCatchup || undefined}
+        data-reminder={isReminded || undefined}
         data-active={focused || undefined}
         data-focus-frame={focused || undefined}
-        className={cn(
-          'absolute inset-y-1 overflow-hidden rounded-lg py-1.5 text-start',
-          focused
-            ? 'bg-white text-black'
-            : airing
-              ? 'bg-white/15 hover:bg-white/20'
-              : 'bg-white/[0.07] hover:bg-white/15',
-          gone && !focused && 'text-[--muted] opacity-60'
-        )}
+        data-past={gone || undefined}
+        className="absolute inset-y-1.5 overflow-hidden rounded-xl px-2.5 py-1.5 text-start"
         style={
           {
-            left: CHANNEL_COLUMN + x + 2,
-            width: Math.max(0, w - 4),
+            left: CHANNEL_COLUMN + x + 3,
+            width: Math.max(0, w - 6),
             '--x': `${x}px`,
             '--w': `${w}px`,
           } as React.CSSProperties
         }
       >
-        <div data-name="text" className="pe-2">
-          <p className="truncate text-sm font-semibold">{p.Name}</p>
-          <p
-            className={cn(
-              'truncate text-xs tabular-nums',
-              focused ? 'text-black/70' : 'text-[--muted]'
+        <div
+          data-name="text"
+          className="relative z-[1] flex h-full flex-col justify-center"
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-medium leading-none opacity-80">
+            <span className="tabular-nums">
+              {p.StartDate && airTime(p.StartDate)}
+            </span>
+            {airing && (
+              <span data-ui="guide-live-dot" className="size-1.5 rounded-full" />
             )}
-          >
-            {reminded.has(p.Id!) && (
-              <BiBell aria-label={t`Reminder`} className="me-1 inline" />
+            {hasCatchup && (
+              <BiReset aria-label={t`From the start`} className="size-3.5" />
             )}
-            {p.StartDate && airTime(p.StartDate)}
+            {isReminded && (
+              <BiBell aria-label={t`Reminder`} className="size-3" />
+            )}
+          </div>
+          <p className="mt-0.5 truncate text-[13px] font-semibold leading-snug">
+            {p.Name}
           </p>
+          {showOverview && (
+            <p className="truncate text-[11px] leading-tight opacity-75">
+              {p.Overview}
+            </p>
+          )}
         </div>
+        {airing && (
+          <div
+            data-ui="guide-cell-progress"
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"
+          >
+            <div
+              data-ui="guide-cell-progress-fill"
+              className="h-full"
+              style={{ width: `${airedShare(p, now) * 100}%` }}
+            />
+          </div>
+        )}
       </div>
     );
   }
   const empty = channel && !programmes?.length;
+  const rowWidth = xOf(dayEnd, dayStart, pxPerMinute);
   return (
     <div
       role="row"
@@ -480,32 +667,35 @@ const GuideRow = React.memo(function GuideRow({
       <div
         data-ui="guide-channel"
         data-row={index}
-        className="sticky start-0 z-[2] flex h-full items-center gap-2 bg-[--background] pe-2"
+        className="sticky start-0 z-[2] flex h-full items-center gap-2.5 px-2.5"
         style={{ width: CHANNEL_COLUMN }}
       >
         {channel ? (
           <>
-            <span className="w-8 flex-none text-end text-xs tabular-nums text-[--muted]">
+            <span className="w-7 flex-none text-end text-[11px] tabular-nums text-[--muted]">
               {channel.ChannelNumber}
             </span>
-            <div className="relative flex h-10 w-16 flex-none items-center justify-center overflow-hidden rounded-md bg-white/5">
-              {logo && (
-                <CachedImage
-                  src={logo}
-                  alt=""
-                  className="h-full w-full object-contain p-1"
-                />
-              )}
-              {playing && (
-                <span className="absolute end-1 top-1 size-2 rounded-full bg-brand-500" />
+            <ChannelTile channel={channel} size="md" playing={playing} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold leading-tight">
+                {meta?.name}
+              </p>
+              {(meta?.region || !!meta?.badges.length) && (
+                <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                  {meta?.region && (
+                    <span data-ui="guide-quality-chip">{meta.region}</span>
+                  )}
+                  {meta?.badges.slice(0, 2).map((badge) => (
+                    <span key={badge} data-ui="guide-quality-chip">
+                      {badge}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
-            <span className="line-clamp-2 min-w-0 text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
-              {channel.Name}
-            </span>
           </>
         ) : (
-          <div className="h-10 w-full animate-pulse rounded-md bg-white/5" />
+          <div className="h-10 w-full animate-pulse rounded-xl bg-[--subtle]" />
         )}
       </div>
       {cells}
@@ -513,26 +703,23 @@ const GuideRow = React.memo(function GuideRow({
         <div
           role="gridcell"
           data-ui="guide-cell"
+          data-tone={0}
+          data-empty="true"
           data-row={index}
           data-active={focusAt !== undefined || undefined}
           data-focus-frame={focusAt !== undefined || undefined}
-          className={cn(
-            'absolute inset-y-1 flex items-center overflow-hidden rounded-lg text-sm',
-            focusAt !== undefined
-              ? 'bg-white text-black'
-              : 'bg-white/[0.04] text-[--muted]'
-          )}
+          className="absolute inset-y-1.5 flex items-center overflow-hidden rounded-xl px-3 text-sm"
           style={
             {
-              left: CHANNEL_COLUMN + 2,
-              width: xOf(dayEnd, dayStart) - 4,
+              left: CHANNEL_COLUMN + 3,
+              width: Math.max(0, rowWidth - 6),
               '--x': '0px',
-              '--w': `${xOf(dayEnd, dayStart)}px`,
+              '--w': `${rowWidth}px`,
             } as React.CSSProperties
           }
         >
-          <span data-name="text" className="truncate">
-            {channel?.Name}
+          <span data-name="text" className="truncate opacity-70">
+            {meta?.name ?? channel?.Name}
           </span>
         </div>
       )}

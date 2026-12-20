@@ -6,13 +6,8 @@ import { t } from '@lingui/core/macro';
 export function QrCode({
   text,
   label,
-  className,
-}: {
-  text: string;
-  /** What a screen reader says it is. */
-  label?: string;
-  className?: string;
-}) {
+  ...props
+}: { text: string; label?: string } & React.ComponentProps<'svg'>) {
   const path = React.useMemo(() => {
     const { data } = encode(text, { ecc: 'M', border: 2 });
     let d = '';
@@ -26,10 +21,9 @@ export function QrCode({
   }, [text]);
   return (
     <svg
-      data-ui="party-qr"
+      {...props}
       viewBox={`0 0 ${path.size} ${path.size}`}
       shapeRendering="crispEdges"
-      className={className}
       role="img"
       aria-label={label ?? t`QR code of the invite`}
     >

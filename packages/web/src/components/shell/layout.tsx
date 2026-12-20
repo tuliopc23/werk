@@ -54,6 +54,7 @@ import { RandomPick } from '@/components/media/random-pick';
 import { ItemMenuHost } from '@/components/media/item-menu';
 import { LinkPage, PlayerPage, preloadPages } from '@/pages';
 import { GlideLayers } from './glide-layers';
+import { NewAppNotice, packagedTv } from './new-app-notice';
 import { UpdatePrompt } from './update-prompt';
 import { UsageStats } from './usage-stats';
 import { usageStatsOffered } from '@/lib/usage-stats';
@@ -174,6 +175,12 @@ const PRELOAD_AFTER_MS = 1500;
 /** After the app's first pages have loaded what they need. */
 const WARM_UP_AFTER_MS = 10_000;
 
+// A page takes the keys only from nothing focused, and a field's keyboard would stay up.
+const go = (path: string) => () => {
+  (document.activeElement as HTMLElement | null)?.blur();
+  navigate(path);
+};
+
 export function WebLayout() {
   const { switchUser, user } = useSession();
   const several = useCanSwitch();
@@ -230,7 +237,7 @@ export function WebLayout() {
       name: t`Home`,
       iconType: BiHomeAlt2,
       isCurrent: pathname === '/',
-      onClick: () => navigate(to.home),
+      onClick: go(to.home),
     },
     ...(sportsShown
       ? [
@@ -249,14 +256,14 @@ export function WebLayout() {
       iconType: BiCompass,
       isCurrent:
         pathname.startsWith('/discover') || pathname.startsWith('/library/'),
-      onClick: () => navigate(to.discover()),
+      onClick: go(to.discover()),
     },
     {
       id: 'search',
       name: t`Search`,
       iconType: BiSearch,
       isCurrent: pathname.startsWith('/search'),
-      onClick: () => navigate(to.search()),
+      onClick: go(to.search()),
     },
     ...(liveTvShown
       ? [
@@ -274,7 +281,7 @@ export function WebLayout() {
       name: t`Library`,
       iconType: BiLibrary,
       isCurrent: section === 'library',
-      onClick: () => navigate(sectionStart('library', libraryPaths)!),
+      onClick: go(sectionStart('library', libraryPaths)!),
     },
   ];
 
@@ -284,7 +291,7 @@ export function WebLayout() {
     name: t`Settings`,
     iconType: BiCog,
     isCurrent: pathname.startsWith('/settings'),
-    onClick: () => navigate(to.settings()),
+    onClick: go(to.settings()),
   };
   const switchItem: SidebarItem = {
     id: 'switch-user',
@@ -494,6 +501,7 @@ function PagesWork({
       <DownloadRunner paused={playing} />
       {shellHost() && <UpdatePrompt />}
       {usageStatsOffered() && <UsageStats />}
+      {packagedTv() && <NewAppNotice />}
     </>
   );
 }

@@ -49,7 +49,7 @@ const TRAILER_REST_MS = 2500;
 const HERO_BOX =
   'relative -mt-[var(--top-bar,0px)] h-[max(24rem,62svh)] w-full overflow-hidden sm:h-[26rem] lg:-ms-[var(--side-bar,0px)] lg:h-[calc(var(--home-hero-height)+var(--top-bar,0px))] lg:w-[calc(100%+var(--side-bar,0px))]';
 const HERO_CONTENT =
-  'absolute inset-x-0 bottom-0 space-y-4 px-4 pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-0 lg:pe-10 lg:pb-14';
+  'absolute inset-x-0 bottom-0 space-y-3 px-4 pt-[calc(var(--top-bar,0px)+1.25rem)] pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-0 lg:pe-10 lg:pb-12';
 
 function Shade() {
   return (

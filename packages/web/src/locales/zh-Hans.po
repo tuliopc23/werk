@@ -483,9 +483,21 @@ msgstr "代码会在上方选择的中继服务器中查询。"
 msgid "A day"
 msgstr "一天"
 
+#: src/components/shell/new-app-notice.tsx
+msgid "A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it."
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "A month"
 msgstr "一个月"
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for LG TVs"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for Samsung TVs"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "A new major version can change how it looks a lot."
@@ -837,6 +849,10 @@ msgstr "应用语言"
 #: src/app/settings/apps.tsx
 msgid "App settings"
 msgstr "应用设置"
+
+#: src/app/settings/apps.tsx
+msgid "App's own renderer"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Applied in this order, under your own CSS. Updates wait until you apply them."
@@ -1258,6 +1274,7 @@ msgstr "加速播放以追赶进度"
 msgid "Change these on a phone, a computer or in a browser."
 msgstr "可在手机、电脑或浏览器中更改这些设置。"
 
+#: src/app/live-tv/_components/guide.tsx
 #: src/app/settings/apps.tsx
 msgid "Channel"
 msgstr "频道"
@@ -1376,6 +1393,7 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -2057,6 +2075,10 @@ msgstr ""
 msgid "Drawer"
 msgstr "抽屉菜单"
 
+#: src/app/settings/apps.tsx
+msgid "Draws the app with its own renderer instead of the system's web view, which makes it faster throughout. The app restarts when you change this."
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 #, fuzzy
 msgid "Drop"
@@ -2435,6 +2457,7 @@ msgstr "从头开始"
 
 #: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/live-tv/_components/guide.tsx
 #: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
@@ -2726,6 +2749,10 @@ msgstr "特大"
 msgid "Ice hockey"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "If this app doesn't update by itself, the page this code opens has the new one."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Image"
 msgstr "图像"
@@ -3004,7 +3031,7 @@ msgstr ""
 msgid "Last slow measure"
 msgstr ""
 
-#: src/app/live-tv/_components/channel-details.tsx
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
 msgstr "稍后"
@@ -3077,6 +3104,10 @@ msgstr "让电视的解码器自行同步画面和声音，在部分电视上可
 #: src/app/settings/player.tsx
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "让电视的解码器自行同步画面和声音，在部分电视上可更流畅地播放 4K 和 HDR。如果画面卡顿或黑屏，请关闭此选项。"
+
+#: src/app/settings/about.tsx
+msgid "LG TV app"
+msgstr ""
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3163,6 +3194,7 @@ msgstr "直播电视"
 msgid "Live TV could not be read"
 msgstr "无法读取直播电视"
 
+#: src/components/media/media-row/loading.tsx
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
 msgid "Loading"
@@ -3977,6 +4009,7 @@ msgstr ""
 msgid "og"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr ""
@@ -4795,7 +4828,7 @@ msgstr "预设"
 msgid "Press a key"
 msgstr "按下一个按键"
 
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/shell/leave.ts
 msgid "Press Back again to leave"
 msgstr "再次按返回键退出"
 
@@ -4888,8 +4921,13 @@ msgstr "将所有按键恢复为原始设置。"
 msgid "QR code"
 msgstr "二维码"
 
-#: src/features/party/qr-code.tsx
+#: src/components/qr-code.tsx
+#: src/features/party/in-party.tsx
 msgid "QR code of the invite"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "QR code of the page with the new app"
 msgstr ""
 
 #: src/features/pairing/pair-screen.tsx
@@ -5324,6 +5362,10 @@ msgstr ""
 msgid "S{s}E{e}"
 msgstr "第 {s} 季第 {e} 集"
 
+#: src/app/settings/about.tsx
+msgid "Samsung TV app"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Sans serif"
 msgstr "无衬线体"
@@ -5447,6 +5489,10 @@ msgstr "再次搜索"
 msgid "Search by voice"
 msgstr "语音搜索"
 
+#: src/app/live-tv/page.tsx
+msgid "Search channels or shows"
+msgstr ""
+
 #: src/app/search/page.tsx
 msgid "Search didn’t answer"
 msgstr ""
@@ -5477,7 +5523,7 @@ msgstr "正在搜索"
 msgid "Season {season}"
 msgstr "为整季评分"
 
-#: src/components/media/media-row.tsx
+#: src/components/media/media-row/index.tsx
 msgid "See all"
 msgstr ""
 
@@ -5813,6 +5859,10 @@ msgstr ""
 
 #: src/features/pairing/pair-phone.tsx
 msgid "Sign in on my screen"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "Sign in there, then you can delete this app."
 msgstr ""
 
 #: src/app/servers/page.tsx
@@ -6629,6 +6679,10 @@ msgstr ""
 msgid "The movie or show whose page is open."
 msgstr "当前打开页面的电影或剧集。"
 
+#: src/components/shell/new-app-notice.tsx
+msgid "The next update replaces this app with a faster one. It keeps nothing this app saved on the TV, so you'll add your server and sign in again. Your profile's settings come back once you do."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
 msgstr "mpv 的旧式渲染方式，适用于其他方式无法正常工作的 Mac。部分杜比视界视频可能会显示错误的颜色。"
@@ -7373,6 +7427,7 @@ msgstr "本季未观看的内容"
 msgid "Up"
 msgstr "向上"
 
+#: src/app/live-tv/_components/channel-details.tsx
 #: src/features/player/next-episode.tsx
 msgid "Up next"
 msgstr "接下来播放"
@@ -8105,10 +8160,22 @@ msgstr ""
 msgid "Your screen is signing in…"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "Your server: <0>{server}</0>"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."
 msgstr "你的观看历史和统计数据。"
 
 #: src/lib/playback/links.ts
 msgid "YouTube video"
+msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom out"
 msgstr ""

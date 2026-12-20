@@ -35,6 +35,17 @@ function run(command, args, options = {}) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
+// The TVs' players still take their subtitles from the page's libass.
+if (process.argv.includes('--web'))
+  run(
+    'pnpm',
+    ['-F', '@aiostreams/web', legacy ? 'build:legacy' : 'build:standalone'],
+    {
+      env: { ...process.env, LEAVE_OUT: 'webgpu-player' },
+      shell: process.platform === 'win32',
+    }
+  );
+
 // `tags` are script elements to put in the head, before the page's own.
 function stageApp(manifest, withVersion, tags = []) {
   const stage = join(out, platform);

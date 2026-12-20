@@ -483,9 +483,21 @@ msgstr "Os códigos são procurados no retransmissor escolhido acima."
 msgid "A day"
 msgstr "Um dia"
 
+#: src/components/shell/new-app-notice.tsx
+msgid "A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it."
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "A month"
 msgstr "Um mês"
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for LG TVs"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for Samsung TVs"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "A new major version can change how it looks a lot."
@@ -839,6 +851,10 @@ msgstr "Idioma da app"
 #: src/app/settings/apps.tsx
 msgid "App settings"
 msgstr "Definições da app"
+
+#: src/app/settings/apps.tsx
+msgid "App's own renderer"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Applied in this order, under your own CSS. Updates wait until you apply them."
@@ -1258,6 +1274,7 @@ msgstr "Alterar a velocidade para recuperar o atraso"
 msgid "Change these on a phone, a computer or in a browser."
 msgstr "Altere isto num telemóvel, num computador ou num browser."
 
+#: src/app/live-tv/_components/guide.tsx
 #: src/app/settings/apps.tsx
 msgid "Channel"
 msgstr "Canal"
@@ -1376,6 +1393,7 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -2053,6 +2071,10 @@ msgstr "Processar legendas na placa gráfica"
 msgid "Drawer"
 msgstr "Gaveta"
 
+#: src/app/settings/apps.tsx
+msgid "Draws the app with its own renderer instead of the system's web view, which makes it faster throughout. The app restarts when you change this."
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 msgid "Drop"
 msgstr "Abandonar"
@@ -2428,6 +2450,7 @@ msgstr "Desde o início"
 
 #: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/live-tv/_components/guide.tsx
 #: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
@@ -2723,6 +2746,10 @@ msgstr "Enorme"
 msgid "Ice hockey"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "If this app doesn't update by itself, the page this code opens has the new one."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Image"
 msgstr "Imagem"
@@ -3002,7 +3029,7 @@ msgstr ""
 msgid "Last slow measure"
 msgstr ""
 
-#: src/app/live-tv/_components/channel-details.tsx
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
 msgstr "Mais tarde"
@@ -3075,6 +3102,10 @@ msgstr "Deixa o descodificador da TV manter a imagem e o som sincronizados, o qu
 #: src/app/settings/player.tsx
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "Deixa o descodificador da TV manter a imagem e o som sincronizados, o que reproduz 4K e HDR de forma mais fluida em algumas TVs. Desative se o vídeo engasgar ou ficar preto."
+
+#: src/app/settings/about.tsx
+msgid "LG TV app"
+msgstr ""
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3161,6 +3192,7 @@ msgstr "Televisão em direto"
 msgid "Live TV could not be read"
 msgstr "Não foi possível ler a televisão em direto"
 
+#: src/components/media/media-row/loading.tsx
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
 msgid "Loading"
@@ -3975,6 +4007,7 @@ msgstr ""
 msgid "og"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr ""
@@ -4787,7 +4820,7 @@ msgstr "Predefinições"
 msgid "Press a key"
 msgstr "Prima uma tecla"
 
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/shell/leave.ts
 msgid "Press Back again to leave"
 msgstr "Prima Voltar novamente para sair"
 
@@ -4879,8 +4912,13 @@ msgstr "Repõe todas as teclas como vieram de origem."
 msgid "QR code"
 msgstr "Código QR"
 
-#: src/features/party/qr-code.tsx
+#: src/components/qr-code.tsx
+#: src/features/party/in-party.tsx
 msgid "QR code of the invite"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "QR code of the page with the new app"
 msgstr ""
 
 #: src/features/pairing/pair-screen.tsx
@@ -5312,6 +5350,10 @@ msgstr ""
 msgid "S{s}E{e}"
 msgstr "T{s}E{e}"
 
+#: src/app/settings/about.tsx
+msgid "Samsung TV app"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Sans serif"
 msgstr "Sem serifa"
@@ -5435,6 +5477,10 @@ msgstr "Pesquisar novamente"
 msgid "Search by voice"
 msgstr "Pesquisar por voz"
 
+#: src/app/live-tv/page.tsx
+msgid "Search channels or shows"
+msgstr "Procurar canais ou programas"
+
 #: src/app/search/page.tsx
 msgid "Search didn’t answer"
 msgstr ""
@@ -5464,9 +5510,9 @@ msgstr "A pesquisar"
 msgid "Season {season}"
 msgstr "Temporada {season}"
 
-#: src/components/media/media-row.tsx
+#: src/components/media/media-row/index.tsx
 msgid "See all"
-msgstr ""
+msgstr "Ver tudo"
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5799,6 +5845,10 @@ msgstr ""
 
 #: src/features/pairing/pair-phone.tsx
 msgid "Sign in on my screen"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "Sign in there, then you can delete this app."
 msgstr ""
 
 #: src/app/servers/page.tsx
@@ -6613,6 +6663,10 @@ msgstr ""
 msgid "The movie or show whose page is open."
 msgstr "O filme ou a série cuja página está aberta."
 
+#: src/components/shell/new-app-notice.tsx
+msgid "The next update replaces this app with a faster one. It keeps nothing this app saved on the TV, so you'll add your server and sign in again. Your profile's settings come back once you do."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
 msgstr "A forma mais antiga de o mpv desenhar, para os Mac em que as outras falham. Alguns vídeos Dolby Vision mostram cores erradas."
@@ -7357,6 +7411,7 @@ msgstr "Não vistos nesta temporada"
 msgid "Up"
 msgstr "Para cima"
 
+#: src/app/live-tv/_components/channel-details.tsx
 #: src/features/player/next-episode.tsx
 msgid "Up next"
 msgstr "A seguir"
@@ -8087,6 +8142,10 @@ msgstr ""
 msgid "Your screen is signing in…"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "Your server: <0>{server}</0>"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."
 msgstr "O seu histórico e totais."
@@ -8094,3 +8153,11 @@ msgstr "O seu histórico e totais."
 #: src/lib/playback/links.ts
 msgid "YouTube video"
 msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom in"
+msgstr "Aproximar"
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom out"
+msgstr "Afastar"

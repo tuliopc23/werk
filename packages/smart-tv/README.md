@@ -21,7 +21,8 @@ polyfills, and fills flex `gap`, `aspect-ratio` and `:has()` at run time. What d
 - The WebGPU player is never used.
 
 On a TV older than its package, `boot.js` says so and offers to try. It also shows what stopped
-the app starting, as a TV has no console.
+the app starting, as a TV has no console. Upstream also offers `packages/tizen` and `packages/webos`
+using AIOStreams/renderer for native TV rendering.
 
 ## Build
 

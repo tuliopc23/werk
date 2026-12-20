@@ -10,6 +10,9 @@ abstract class BundleWebApp : DefaultTask() {
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
+    @get:Inject
+    abstract val files: FileSystemOperations
+
     init {
         // The web build replaces the folder, which Gradle's file-system watching can miss.
         outputs.upToDateWhen { false }
@@ -34,6 +37,8 @@ val bundleWebApp = tasks.register<BundleWebApp>("bundleWebApp") {
     output.set(layout.buildDirectory.dir("generated/webApp"))
 }
 
+val inspectable = providers.gradleProperty("werk.inspectable").map(String::toBoolean).getOrElse(false)
+
 android {
     namespace = "club.werk.app"
 
@@ -49,8 +54,7 @@ android {
             .getOrElse("https://github.com/tuliopc23/werk/releases/download")
         buildConfigField("String", "UPDATE_FEED", "\"$feed\"")
         resValue("string", "app_name", "Werk")
-        val inspectable = providers.gradleProperty("werk.inspectable").getOrElse("false")
-        buildConfigField("boolean", "INSPECTABLE", inspectable)
+        buildConfigField("boolean", "INSPECTABLE", "$inspectable")
     }
 
     // One APK per processor: libmpv for all of them would quadruple the download.
@@ -61,6 +65,12 @@ android {
             include(*shippedAbis.toTypedArray())
             isUniversalApk = false
         }
+    }
+
+    packaging {
+        // Android unpacks compressed ones beside the APK, so they take more room once installed.
+        jniLibs.useLegacyPackaging =
+            providers.gradleProperty("werk.compressLibs").map(String::toBoolean).getOrElse(false)
     }
 
     signingConfigs {
@@ -87,6 +97,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+            isProfileable = inspectable
         }
     }
 
@@ -110,6 +121,7 @@ dependencies {
     implementation(project(":exoplayer"))
     implementation(project(":downloads"))
     implementation(project(":natives"))
+    implementation(project(":renderer"))
     implementation(libs.androidx.activity)
     implementation(libs.androidx.core)
     implementation(libs.androidx.media3.datasource)
@@ -117,4 +129,5 @@ dependencies {
     implementation(libs.androidx.tvprovider)
     implementation(libs.androidx.webkit)
     implementation(libs.okhttp)
+    implementation(libs.xz)
 }

@@ -36,8 +36,14 @@ import {
   type Lineup,
 } from '@/features/live-tv/lineup';
 import { setFeedGroups } from '@/features/live-tv/failover';
-import { Button } from '@aiostreams/ui/button';
-import { BiTime } from 'react-icons/bi';
+import { Button, IconButton } from '@aiostreams/ui/button';
+import {
+  BiMinus,
+  BiPlus,
+  BiSearch,
+  BiTime,
+  BiX,
+} from 'react-icons/bi';
 import { currentHost } from '@/lib/hosts';
 import { airTime, dayLabel } from '@/lib/format';
 import { toast } from 'sonner';
@@ -61,7 +67,12 @@ import {
 } from '@/lib/input';
 import { NumberEntry, useNumberEntry } from '@/features/live-tv/channel-number';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
+import {
+  FIT_WINDOW,
+  PAGE_TOP,
+  PageHeader,
+  PageMessage,
+} from '@/components/shell/page';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { fitsAsPills, PillTabs } from '@/components/pill-tabs';
 import { FilterBar } from '@/components/filter-bar';
@@ -76,6 +87,7 @@ import {
 } from '@/features/live-tv/channel-list';
 import {
   ChannelDetails,
+  LiveActionRail,
   Preview,
   ProgrammeDetails,
 } from './_components/channel-details';
@@ -91,13 +103,10 @@ const GUIDE_DAYS = 7;
 /** Moving through the list waits this long before the details follow. */
 const DETAILS_DELAY_MS = 150;
 
-/** The window less the bars around the page, so only the list scrolls. */
-const PAGE_HEIGHT =
-  'h-[calc(100dvh-var(--nav-bar)-var(--mini-bar,0px)-var(--top-bar,0px))]';
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 px-4 lg:ps-0 lg:pe-10',
   PAGE_TOP,
-  PAGE_HEIGHT
+  FIT_WINDOW
 );
 
 const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
@@ -206,6 +215,17 @@ export function LiveTvPage({
     [reminders.list]
   );
   const [dayOffset, setDayOffset] = React.useState(0);
+  const [query, setQuery] = React.useState('');
+  const ZOOM_LEVELS = [3, 5, 8] as const;
+  const [zoomIndex, setZoomIndex] = React.useState(1);
+  const pxPerMinute = ZOOM_LEVELS[zoomIndex];
+  const stepZoom = React.useCallback(
+    (direction: 1 | -1) =>
+      setZoomIndex((i) =>
+        Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i + direction))
+      ),
+    []
+  );
   const today = midnight(now);
   const dayStart = new Date(today).setDate(
     new Date(today).getDate() + dayOffset
@@ -304,6 +324,20 @@ export function LiveTvPage({
 
   const shown = channels[active] as BaseItemDto | undefined;
   const shownProgrammes = shown ? schedules.get(shown.Id!) : undefined;
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const visibleChannels = React.useMemo(() => {
+    if (!trimmedQuery) return channels;
+    return channels.filter((c) => {
+      if ((c.Name ?? '').toLowerCase().includes(trimmedQuery)) return true;
+      if ((c.ChannelNumber ?? '').toLowerCase().includes(trimmedQuery))
+        return true;
+      const progs = schedules.get(c.Id!);
+      return !!progs?.some((p) =>
+        (p.Name ?? '').toLowerCase().includes(trimmedQuery)
+      );
+    });
+  }, [channels, schedules, trimmedQuery]);
 
   const play = (channel: BaseItemDto) => {
     if (canPreview())
@@ -491,38 +525,73 @@ export function LiveTvPage({
     <NumberEntry typed={numbers.typed} className="fixed z-50" />
   );
   const header = (
-    <header className="flex flex-none flex-col gap-6">
-      <SectionSwitch />
-      <PageHeader title={<Trans>Live TV</Trans>} />
+    <header
+      data-ui="guide-toolbar"
+      className={cn(
+        'flex flex-none flex-col',
+        guide ? 'gap-2 pb-1' : 'gap-4'
+      )}
+    >
+      {!guide && (
+        <>
+          <SectionSwitch />
+          <PageHeader title={<Trans>Live TV</Trans>} />
+        </>
+      )}
       <FilterBar
         name="live"
         end={
-          (picked || guide) && (
-            <>
-              {picked && (
-                <Combobox
-                  data-ui="live-group-picker"
-                  aria-label={t`Group`}
-                  placeholder={t`Groups`}
-                  emptyMessage={t`Nothing matches.`}
-                  keepOpenOnSelect={false}
-                  className="rounded-full"
-                  fieldClass="sm:w-64"
-                  options={addonGroups.map((g) => ({
-                    value: g.id,
-                    label: g.name,
-                    textValue: g.name,
-                  }))}
-                  value={addonGroups.some((g) => g.id === group) ? [group] : []}
-                  onValueChange={(next) => next[0] && chooseGroup(next[0])}
-                  {...pickOnFocus(
-                    addonGroup && addonGroup !== group
-                      ? () => chooseGroup(addonGroup)
-                      : undefined
-                  )}
-                />
+          <>
+            <div className="relative flex items-center">
+              <BiSearch
+                aria-hidden
+                className="pointer-events-none absolute start-2.5 text-sm text-[--muted]"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t`Search channels or shows`}
+                aria-label={t`Search channels or shows`}
+                data-ui="guide-search"
+                className="h-8 w-44 rounded-full border border-[--border] bg-[--subtle] pe-7 ps-8 text-xs text-[--foreground] placeholder:text-[--muted] focus:border-[--ring] focus:outline-none sm:w-52"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label={t`Clear`}
+                  onClick={() => setQuery('')}
+                  className="absolute end-2 text-[--muted] hover:text-[--foreground]"
+                >
+                  <BiX className="text-sm" />
+                </button>
               )}
-              {guide && (
+            </div>
+            {picked && (
+              <Combobox
+                data-ui="live-group-picker"
+                aria-label={t`Group`}
+                placeholder={t`Groups`}
+                emptyMessage={t`Nothing matches.`}
+                keepOpenOnSelect={false}
+                className="rounded-full"
+                fieldClass="sm:w-52"
+                options={addonGroups.map((g) => ({
+                  value: g.id,
+                  label: g.name,
+                  textValue: g.name,
+                }))}
+                value={addonGroups.some((g) => g.id === group) ? [group] : []}
+                onValueChange={(next) => next[0] && chooseGroup(next[0])}
+                {...pickOnFocus(
+                  addonGroup && addonGroup !== group
+                    ? () => chooseGroup(addonGroup)
+                    : undefined
+                )}
+              />
+            )}
+            {guide && (
+              <>
                 <Button
                   data-ui="live-now"
                   size="sm"
@@ -533,8 +602,29 @@ export function LiveTvPage({
                 >
                   <Trans>Now</Trans>
                 </Button>
-              )}
-              {guide && (
+                <div
+                  data-ui="guide-zoom"
+                  className="flex items-center rounded-full border border-[--border] bg-[--subtle] p-0.5"
+                >
+                  <IconButton
+                    size="xs"
+                    intent="gray-basic"
+                    className="rounded-full"
+                    icon={<BiMinus />}
+                    aria-label={t`Zoom out`}
+                    disabled={zoomIndex === 0}
+                    onClick={() => stepZoom(-1)}
+                  />
+                  <IconButton
+                    size="xs"
+                    intent="gray-basic"
+                    className="rounded-full"
+                    icon={<BiPlus />}
+                    aria-label={t`Zoom in`}
+                    disabled={zoomIndex === ZOOM_LEVELS.length - 1}
+                    onClick={() => stepZoom(1)}
+                  />
+                </div>
                 <DayPicker
                   days={days}
                   value={dayOffset}
@@ -547,9 +637,9 @@ export function LiveTvPage({
                     );
                   }}
                 />
-              )}
-            </>
-          )
+              </>
+            )}
+          </>
         }
       >
         <PillTabs
@@ -582,59 +672,84 @@ export function LiveTvPage({
   );
 
   if (guide) {
-    const programme = programmeAt(shownProgrammes, at);
+    const guideChannels = visibleChannels;
+    const guideActive = Math.min(active, Math.max(0, guideChannels.length - 1));
+    const guideShown = guideChannels[guideActive] ?? shown;
+    const guideShownProgs = guideShown ? schedules.get(guideShown.Id!) : undefined;
+    const programme = programmeAt(guideShownProgs, at);
     return (
       <div
         ref={root}
         data-ui="live-tv"
         data-view="guide"
-        className={PAGE}
+        className={cn(PAGE, 'gap-2.5')}
         onKeyDown={onDigit}
       >
         {numberShown}
         {header}
+        {/* Always-visible compact Zaply preview strip — keeps live video preview without crushing the EPG grid. */}
         <div
-          data-ui="live-top"
-          className="flex h-[min(34%,20rem)] flex-none gap-6"
+          data-ui="guide-preview-strip"
+          className="flex h-[8.5rem] flex-none items-center gap-4 rounded-2xl p-2.5 sm:h-[9.5rem]"
         >
-          {shown ? (
+          <Preview
+            channel={guideShown}
+            programme={programme}
+            playing={docked}
+            onPress={() =>
+              docked ? expandPlayback() : guideShown && watch(guideShown)
+            }
+            className="h-full w-auto flex-none rounded-xl"
+          />
+          {guideShown ? (
             <ProgrammeDetails
-              className="flex-1"
-              channel={shown}
+              className="flex-1 pe-1"
+              channel={guideShown}
               programme={programme}
               now={now}
-              playing={docked && playingId === shown.Id}
-              onWatch={() => watch(shown)}
+              playing={docked && playingId === guideShown.Id}
+              onWatch={() => watch(guideShown)}
               onFromStart={() => programme && fromStart(programme)}
               reminded={reminders.has(programme?.Id)}
               onRemind={() => programme && remind(programme)}
-              backups={lineup.backups.get(shown.Id!)?.length}
+              backups={lineup.backups.get(guideShown.Id!)?.length}
             />
           ) : (
             <div className="flex-1" />
           )}
-          <Preview
-            channel={shown}
-            programme={programme}
-            playing={docked}
-            onPress={() => (docked ? expandPlayback() : shown && watch(shown))}
-            className="h-full w-auto flex-none"
-          />
         </div>
         {loading ? (
-          <GuidePlaceholder className="min-h-0 flex-1" />
+          <GuidePlaceholder
+            pxPerMinute={pxPerMinute}
+            className="min-h-0 flex-1"
+          />
+        ) : trimmedQuery && !guideChannels.length ? (
+          <EmptyState
+            action={{
+              label: <Trans>Clear</Trans>,
+              onClick: () => setQuery(''),
+            }}
+          >
+            <Trans>Nothing matches.</Trans>
+          </EmptyState>
         ) : (
           empty || (
-            <div data-nav-start className="flex min-h-0 flex-1 flex-col pb-4">
+            <div data-nav-start className="flex min-h-0 flex-1 flex-col pb-3">
               <Guide
                 className="min-h-0 flex-1"
-                channels={channels}
-                total={Math.max(total, channels.length)}
+                channels={guideChannels}
+                total={
+                  trimmedQuery
+                    ? guideChannels.length
+                    : Math.max(total, guideChannels.length)
+                }
                 schedules={schedules}
                 dayStart={dayStart}
                 now={now}
                 placed={focusFrom}
                 playingId={playingId}
+                pxPerMinute={pxPerMinute}
+                onZoom={stepZoom}
                 onFocus={(next) => follow(next.row, next.at)}
                 onPlay={playFromGuide}
                 onRange={onRange}
@@ -648,18 +763,32 @@ export function LiveTvPage({
     );
   }
 
+  const listChannels = visibleChannels;
   const list = loading ? (
     <div className="space-y-2 p-1">
       {Array.from({ length: 8 }, (_, i) => (
         <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
       ))}
     </div>
+  ) : trimmedQuery && !listChannels.length ? (
+    <EmptyState
+      action={{
+        label: <Trans>Clear</Trans>,
+        onClick: () => setQuery(''),
+      }}
+    >
+      <Trans>Nothing matches.</Trans>
+    </EmptyState>
   ) : (
     empty || (
       <ChannelList
         className="min-h-0 flex-1"
-        channels={channels}
-        total={Math.max(total, channels.length)}
+        channels={listChannels}
+        total={
+          trimmedQuery
+            ? listChannels.length
+            : Math.max(total, listChannels.length)
+        }
         schedules={schedules}
         now={now}
         placed={focusFrom}
@@ -672,6 +801,9 @@ export function LiveTvPage({
     )
   );
 
+  const listShown = listChannels[Math.min(active, Math.max(0, listChannels.length - 1))] ?? shown;
+  const listShownProgs = listShown ? schedules.get(listShown.Id!) : undefined;
+  const listCurrent = listShownProgs ? airingAt(listShownProgs, now) : undefined;
   return (
     <div
       ref={root}
@@ -685,38 +817,50 @@ export function LiveTvPage({
       {!wide && docked && (
         <Preview playing onPress={expandPlayback} className="flex-none" />
       )}
-      <div className="flex min-h-0 flex-1 gap-8">
+      <div className="flex min-h-0 flex-1 gap-6">
         <div
           data-nav-start
-          className="flex min-h-0 min-w-0 flex-1 flex-col lg:max-w-md xl:max-w-xl"
+          className="flex min-h-0 min-w-0 flex-1 flex-col lg:max-w-md xl:max-w-lg"
         >
           {list}
         </div>
         {wide && (
           <aside
             data-ui="live-side"
-            className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 pb-6"
+            className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 pb-4"
           >
-            <Preview
-              channel={shown}
-              programme={
-                shownProgrammes ? airingAt(shownProgrammes, now) : undefined
-              }
-              playing={docked}
-              onPress={() =>
-                docked ? expandPlayback() : shown && watch(shown)
-              }
-              // A short window keeps room for the programme under it.
-              className="w-[min(100%,64dvh)] flex-none"
-            />
-            {shown && (
+            {/* Zaply layout: Preview paired side-by-side with stacked action rail. */}
+            <div className="flex flex-none gap-3">
+              <Preview
+                channel={listShown}
+                programme={listCurrent}
+                playing={docked}
+                onPress={() =>
+                  docked ? expandPlayback() : listShown && watch(listShown)
+                }
+                className="min-w-0 flex-1 max-w-[min(100%,56dvh)]"
+              />
+              {listShown && (
+                <LiveActionRail
+                  channel={listShown}
+                  playing={docked && playingId === listShown.Id}
+                  onWatch={() => watch(listShown)}
+                  catchupAvailable={caughtUp(listCurrent)}
+                  onCatchup={() => listCurrent && fromStart(listCurrent)}
+                  className="w-28 flex-none"
+                />
+              )}
+            </div>
+            {listShown && (
               <ChannelDetails
-                channel={shown}
-                programmes={shownProgrammes}
+                channel={listShown}
+                programmes={listShownProgs}
                 now={now}
-                playing={docked && playingId === shown.Id}
-                onWatch={() => watch(shown)}
-                backups={lineup.backups.get(shown.Id!)?.length}
+                playing={docked && playingId === listShown.Id}
+                onWatch={() => watch(listShown)}
+                reminded={reminded}
+                onRemind={remind}
+                backups={lineup.backups.get(listShown.Id!)?.length}
               />
             )}
           </aside>

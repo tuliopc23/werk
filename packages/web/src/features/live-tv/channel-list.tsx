@@ -7,6 +7,11 @@ import { posterUrl } from '@/lib/artwork/urls';
 import { airTime } from '@/lib/format';
 import { move, runAction } from '@/lib/input';
 import { airedShare, airingAt, startOf, useSchedules } from './live-tv';
+import {
+  channelMonogram,
+  channelToneOf,
+  splitChannelMeta,
+} from './epg-theme';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
 import { useOpenItemMenu } from '@/components/media/item-menu';
@@ -301,12 +306,17 @@ const ChannelRow = React.memo(function ChannelRow({
   playing: boolean;
 }) {
   const { client } = useSession();
-  const logo = posterUrl(client, channel, { maxWidth: 96 });
+  const logo = posterUrl(client, channel, { maxWidth: 128 });
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [logo]);
   const current =
     (programmes && airingAt(programmes, now)) ??
     (channel.CurrentProgram && airingAt([channel.CurrentProgram], now));
   const next = programmes?.find((p) => startOf(p) > now);
   const nextAt = next?.StartDate ? airTime(next.StartDate) : null;
+  const meta = splitChannelMeta(channel.Name);
+  const tone = channelToneOf(channel);
+  const monogram = channelMonogram(channel.Name);
   return (
     <div
       id={`channel-${channel.Id}`}
@@ -322,61 +332,74 @@ const ChannelRow = React.memo(function ChannelRow({
       <div
         data-focus-frame={active || undefined}
         className={cn(
-          'flex h-full items-center gap-3 rounded-xl px-2',
-          active ? 'bg-white/10' : 'hover:bg-white/5'
+          'flex h-full items-center gap-3 rounded-xl px-2.5 transition-colors',
+          active
+            ? 'bg-[--subtle-highlight] ring-1 ring-[--border]'
+            : 'hover:bg-[--subtle]'
         )}
       >
         <span
           data-name="number"
-          className="w-8 flex-none text-end text-xs tabular-nums text-[--muted]"
+          className="w-7 flex-none text-end text-xs tabular-nums text-[--muted]"
         >
           {channel.ChannelNumber}
         </span>
-        <div className="relative flex h-11 w-[4.5rem] flex-none items-center justify-center overflow-hidden rounded-lg bg-white/5">
-          {logo ? (
+        <div
+          data-ui="guide-logo-tile"
+          data-tone={logo && !failed ? undefined : tone}
+          data-has-logo={logo && !failed ? true : undefined}
+          className="relative flex h-11 w-[4.25rem] flex-none items-center justify-center overflow-hidden rounded-xl text-xs font-bold"
+        >
+          {logo && !failed ? (
             <CachedImage
               src={logo}
               alt=""
+              onError={() => setFailed(true)}
               className="h-full w-full object-contain p-1"
             />
           ) : (
-            <span className="text-xs font-semibold text-[--muted]">
-              {(channel.Name ?? '').slice(0, 3)}
-            </span>
+            <span aria-hidden>{monogram}</span>
           )}
           {playing && (
             <span
               data-name="playing"
-              className="absolute end-1 top-1 size-2 rounded-full bg-brand-500"
+              className="absolute end-1 top-1 size-2 rounded-full bg-[#e64415] ring-2 ring-black/40"
             />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          {/* Programme first: what is on leads, the channel follows. */}
-          <p
-            data-name={current ? 'now' : 'channel'}
-            className="truncate text-sm font-semibold"
-          >
-            {current ? current.Name : channel.Name}
-          </p>
-          {(current || channel.UserData?.IsFavorite) && (
+          <div className="flex items-center gap-1.5">
+            {meta.region && (
+              <span data-ui="guide-quality-chip">{meta.region}</span>
+            )}
             <p
               data-name="channel-name"
-              className="flex items-center gap-1.5 truncate text-xs text-[--muted]"
+              className="truncate text-[11px] font-semibold text-[--muted-highlight]"
             >
-              {current && <span className="truncate">{channel.Name}</span>}
-              {channel.UserData?.IsFavorite && (
-                <BiSolidHeart
-                  aria-label={t`Favourite`}
-                  className="flex-none text-xs text-[--muted]"
-                />
-              )}
+              {meta.name}
             </p>
-          )}
+            {meta.badges.slice(0, 1).map((badge) => (
+              <span key={badge} data-ui="guide-quality-chip">
+                {badge}
+              </span>
+            ))}
+            {channel.UserData?.IsFavorite && (
+              <BiSolidHeart
+                aria-label={t`Favourite`}
+                className="flex-none text-xs text-[#e64415]"
+              />
+            )}
+          </div>
+          <p
+            data-name={current ? 'now' : 'channel'}
+            className="truncate text-sm font-semibold leading-snug"
+          >
+            {current ? current.Name : meta.name}
+          </p>
           {current && (
-            <div className="mt-1 h-0.5 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-1 h-[3px] overflow-hidden rounded-full bg-[--subtle-highlight]">
               <div
-                className="h-full bg-white/60"
+                className="h-full rounded-full bg-[#e64415]"
                 style={{ width: `${airedShare(current, now) * 100}%` }}
               />
             </div>
@@ -384,9 +407,9 @@ const ChannelRow = React.memo(function ChannelRow({
           {next && (
             <p
               data-name="next"
-              className="mt-0.5 truncate text-xs text-[--muted]"
+              className="mt-0.5 truncate text-[11px] text-[--muted]"
             >
-              {nextAt && <span className="tabular-nums">{nextAt} </span>}
+              {nextAt && <span className="tabular-nums">{nextAt} → </span>}
               {next.Name}
             </p>
           )}

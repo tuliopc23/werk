@@ -4,12 +4,14 @@ import { t } from '@lingui/core/macro';
 import { motion, useReducedMotion } from 'motion/react';
 import { BiCheck, BiPlay } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
-import { onScreen, useNear } from '@/hooks/use-in-view';
+import { onScreenSoon, useNear } from '@/hooks/use-in-view';
 import {
   artworkKey,
   drawnArtwork,
   holdArtwork,
+  markShown,
   onDrawn,
+  wasShown,
 } from '@/lib/artwork/drawn';
 import { canShrink, shrinkArtwork } from '@/lib/artwork/shrink';
 import { currentHost } from '@/lib/hosts';
@@ -125,10 +127,12 @@ export function Artwork({
       ? [resolved]
       : [];
   const key = sources.join('|');
+  const [first] = React.useState(() =>
+    firstOf(typeof src === 'function' ? src(1) : src)
+  );
   // What an earlier card drew of the image, shown before this one is measured,
   // so a page built again shows its artwork at once.
   const [early] = React.useState(() => {
-    const first = firstOf(typeof src === 'function' ? src(1) : src);
     const kept = first ? drawnArtwork(first) : undefined;
     return kept && first ? { key: artworkKey(first), src: kept.src } : null;
   });
@@ -136,7 +140,9 @@ export function Artwork({
   // cached image can finish loading before.
   const [failed, setFailed] = React.useState({ key: '', count: 0 });
   const attempt = failed.key === key ? failed.count : 0;
-  const [loadedKey, setLoadedKey] = React.useState(early?.key ?? null);
+  const [loadedKey, setLoadedKey] = React.useState(
+    () => early?.key ?? (first && wasShown(first) ? artworkKey(first) : null)
+  );
   // Loaded out of sight, it shows at once: a fade nobody sees still costs frames.
   const [unseen, setUnseen] = React.useState(false);
   const [plain, setPlain] = React.useState<string | null>(null);
@@ -144,9 +150,14 @@ export function Artwork({
   const currentKey = current && artworkKey(current);
   const loaded = currentKey ? loadedKey === currentKey : !!early;
   const onLoad = (el: Element | null) => {
-    if (!currentKey) return;
-    setUnseen(!!el && !onScreen(el));
-    setLoadedKey(currentKey);
+    if (!current || !currentKey) return;
+    markShown(current);
+    const show = (seen: boolean) => {
+      setUnseen(!seen);
+      setLoadedKey(currentKey);
+    };
+    if (el) onScreenSoon(el, show);
+    else show(true);
   };
   const imageClass = cn(
     // A focus's scale keeps up with focus; a loaded image fades in slower.

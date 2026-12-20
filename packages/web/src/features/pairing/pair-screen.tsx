@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
-import { QrCode } from '@/features/party/qr-code';
+import { QrCode } from '@/components/qr-code';
 import {
   AUTH_CARD,
   ErrorLine,

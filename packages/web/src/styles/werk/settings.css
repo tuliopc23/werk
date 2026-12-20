@@ -65,7 +65,7 @@ html [data-ui='settings-card-title'] {
 }
 html [data-ui='settings-card-description'] {
   font-size: 0.95rem;
-  color: var(--muted);
+  color: var(--werk-ink-2);
   max-width: 62ch;
 }
 html [data-ui='settings-card-body'] {
@@ -88,4 +88,12 @@ html [data-ui='settings-card-item'] [class*='font-medium'] {
 html [data-ui='settings-card-item'] p,
 html [data-ui='settings-card-item'] [class*='text-sm'][class*='muted'] {
   line-height: 1.5;
+  color: var(--werk-ink-2);
+}
+html [data-ui='settings-tab']:not([aria-selected='true']):not([data-state='active']) {
+  color: var(--werk-ink-2);
+}
+html [data-ui='settings-tab']:not([aria-selected='true']):not([data-state='active']):hover {
+  color: var(--werk-ink);
+  background-color: var(--subtle-highlight);
 }

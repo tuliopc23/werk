@@ -483,9 +483,21 @@ msgstr "Yukarıda seçilen ara sunucudan bir kod aranır."
 msgid "A day"
 msgstr "Bir gün"
 
+#: src/components/shell/new-app-notice.tsx
+msgid "A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it."
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "A month"
 msgstr "Bir ay"
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for LG TVs"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "A new app for Samsung TVs"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "A new major version can change how it looks a lot."
@@ -837,6 +849,10 @@ msgstr "Uygulama dili"
 #: src/app/settings/apps.tsx
 msgid "App settings"
 msgstr "Uygulama ayarları"
+
+#: src/app/settings/apps.tsx
+msgid "App's own renderer"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Applied in this order, under your own CSS. Updates wait until you apply them."
@@ -1258,6 +1274,7 @@ msgstr "Yetişmek için hızı değiştir"
 msgid "Change these on a phone, a computer or in a browser."
 msgstr "Bunları bir telefonda, bilgisayarda veya tarayıcıda değiştir."
 
+#: src/app/live-tv/_components/guide.tsx
 #: src/app/settings/apps.tsx
 msgid "Channel"
 msgstr "Kanal"
@@ -1376,6 +1393,7 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -2057,6 +2075,10 @@ msgstr ""
 msgid "Drawer"
 msgstr "Çekmece"
 
+#: src/app/settings/apps.tsx
+msgid "Draws the app with its own renderer instead of the system's web view, which makes it faster throughout. The app restarts when you change this."
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 #, fuzzy
 msgid "Drop"
@@ -2434,6 +2456,7 @@ msgstr "Baştan"
 
 #: src/app/item/_components/header.tsx
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/live-tv/_components/guide.tsx
 #: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
@@ -2725,6 +2748,10 @@ msgstr "Kocaman"
 msgid "Ice hockey"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "If this app doesn't update by itself, the page this code opens has the new one."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Image"
 msgstr "Resim"
@@ -3003,7 +3030,7 @@ msgstr ""
 msgid "Last slow measure"
 msgstr ""
 
-#: src/app/live-tv/_components/channel-details.tsx
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/update-prompt.tsx
 msgid "Later"
 msgstr "Sonra"
@@ -3076,6 +3103,10 @@ msgstr "TV çözücüsünün görüntü ve sesi eşitlemesini sağlar. Bazı TV'
 #: src/app/settings/player.tsx
 msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
 msgstr "TV çözücüsünün görüntü ve sesi eşitlemesini sağlar. Bazı TV'lerde 4K ve HDR daha akıcı oynatılır. Video takılıyorsa veya ekran siyah kalıyorsa kapat."
+
+#: src/app/settings/about.tsx
+msgid "LG TV app"
+msgstr ""
 
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
@@ -3162,6 +3193,7 @@ msgstr "Canlı TV"
 msgid "Live TV could not be read"
 msgstr "Canlı TV okunamadı"
 
+#: src/components/media/media-row/loading.tsx
 #: src/features/party/in-party.tsx
 #: src/lib/i18n.ts
 msgid "Loading"
@@ -3976,6 +4008,7 @@ msgstr ""
 msgid "og"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr ""
@@ -4794,7 +4827,7 @@ msgstr "Hazır ayarlar"
 msgid "Press a key"
 msgstr "Bir tuşa bas"
 
-#: src/lib/hosts/shell/android.ts
+#: src/lib/hosts/shell/leave.ts
 msgid "Press Back again to leave"
 msgstr "Çıkmak için Geri tuşuna tekrar bas"
 
@@ -4886,8 +4919,13 @@ msgstr "Tüm tuşları varsayılan hâline döndürür."
 msgid "QR code"
 msgstr "QR kodu"
 
-#: src/features/party/qr-code.tsx
+#: src/components/qr-code.tsx
+#: src/features/party/in-party.tsx
 msgid "QR code of the invite"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "QR code of the page with the new app"
 msgstr ""
 
 #: src/features/pairing/pair-screen.tsx
@@ -5321,6 +5359,10 @@ msgstr ""
 msgid "S{s}E{e}"
 msgstr "S{s}B{e}"
 
+#: src/app/settings/about.tsx
+msgid "Samsung TV app"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Sans serif"
 msgstr "Serifsiz"
@@ -5444,6 +5486,10 @@ msgstr "Yeniden ara"
 msgid "Search by voice"
 msgstr "Sesle ara"
 
+#: src/app/live-tv/page.tsx
+msgid "Search channels or shows"
+msgstr ""
+
 #: src/app/search/page.tsx
 msgid "Search didn’t answer"
 msgstr ""
@@ -5473,7 +5519,7 @@ msgstr "Aranıyor"
 msgid "Season {season}"
 msgstr "{season}. sezon"
 
-#: src/components/media/media-row.tsx
+#: src/components/media/media-row/index.tsx
 msgid "See all"
 msgstr ""
 
@@ -5808,6 +5854,10 @@ msgstr ""
 
 #: src/features/pairing/pair-phone.tsx
 msgid "Sign in on my screen"
+msgstr ""
+
+#: src/components/shell/new-app-notice.tsx
+msgid "Sign in there, then you can delete this app."
 msgstr ""
 
 #: src/app/servers/page.tsx
@@ -6622,6 +6672,10 @@ msgstr ""
 msgid "The movie or show whose page is open."
 msgstr "Sayfası açık olan film veya dizi."
 
+#: src/components/shell/new-app-notice.tsx
+msgid "The next update replaces this app with a faster one. It keeps nothing this app saved on the TV, so you'll add your server and sign in again. Your profile's settings come back once you do."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
 msgstr "Diğer yöntemlerin çalışmadığı Mac'ler için mpv'nin eski çizim yöntemi. Bazı Dolby Vision videolarında renkler yanlış görünür."
@@ -7366,6 +7420,7 @@ msgstr "Bu sezondaki izlenmemişler"
 msgid "Up"
 msgstr "Yukarı"
 
+#: src/app/live-tv/_components/channel-details.tsx
 #: src/features/player/next-episode.tsx
 msgid "Up next"
 msgstr "Sıradaki"
@@ -8096,10 +8151,22 @@ msgstr ""
 msgid "Your screen is signing in…"
 msgstr ""
 
+#: src/components/shell/new-app-notice.tsx
+msgid "Your server: <0>{server}</0>"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Your watch history and totals."
 msgstr "İzleme geçmişin ve toplamların."
 
 #: src/lib/playback/links.ts
 msgid "YouTube video"
+msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom in"
+msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "Zoom out"
 msgstr ""

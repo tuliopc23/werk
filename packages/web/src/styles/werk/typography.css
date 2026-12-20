@@ -10,16 +10,34 @@ html [data-ui='item-title'] {
   letter-spacing: -0.028em;
   text-wrap: balance;
 }
+html [data-ui='hero-logo'] {
+  max-height: clamp(3.25rem, 11svh, 6.75rem);
+}
 html [data-ui='hero-overview'],
 html [data-ui='overview-text'] {
-  font-size: clamp(1rem, 1.25vw, 1.25rem);
-  line-height: 1.5;
-  max-width: 46ch;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.52;
+  font-weight: 450;
+  max-width: 48ch;
+  color: var(--werk-ink-2);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+html[data-werk-theme='light'] [data-ui='hero-overview'],
+html[data-werk-theme='light'] [data-ui='overview-text'] {
+  color: #242422;
+  text-shadow: 0 1px 8px rgba(251, 250, 247, 0.72);
 }
 html [data-ui='hero-meta'],
 html [data-ui='item-meta'] {
   font-size: 1rem;
   font-weight: 500;
+  color: var(--werk-ink);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+html[data-werk-theme='light'] [data-ui='hero-meta'],
+html[data-werk-theme='light'] [data-ui='item-meta'] {
+  color: #141413;
+  text-shadow: 0 1px 6px rgba(251, 250, 247, 0.72);
 }
 
 /* Rows: a bold headline, not a caption. */

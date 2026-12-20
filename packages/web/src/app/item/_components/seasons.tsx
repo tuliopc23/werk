@@ -23,7 +23,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { navWait } from '@/lib/input';
 import { Section } from './section';
 
-export function Seasons({
+export const Seasons = React.memo(function Seasons({
   series,
   initialSeasonId,
   focusEpisodeId,
@@ -152,7 +152,7 @@ export function Seasons({
       )}
     </Section>
   );
-}
+});
 
 function AllEpisodes({
   title,

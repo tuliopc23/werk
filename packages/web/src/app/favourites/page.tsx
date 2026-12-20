@@ -22,7 +22,7 @@ import { navigate, to } from '@/lib/paths';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { PillTabs } from '@/components/pill-tabs';
 import { MixedGrid } from '@/components/media/mixed-grid';
-import { CardGrid } from '@/components/media/media-row';
+import { CardGrid } from '@/components/media/card-grid';
 import { ChannelCard } from '@/features/live-tv/channel-card';
 import { BATCH } from '@/features/live-tv/channel-list';
 import { openRandom } from '@/components/media/random-pick';
