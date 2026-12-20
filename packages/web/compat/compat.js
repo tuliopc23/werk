@@ -34,6 +34,28 @@
       return on;
     };
 
+  // No `:focus-visible` before Chrome 86, and its selector throws there. A TV's
+  // focus only comes from the remote, so `:focus` means the same here.
+  var focusVisible = true;
+  try {
+    document.querySelector(':focus-visible');
+  } catch (e) {
+    focusVisible = false;
+  }
+  if (!focusVisible)
+    ['matches', 'webkitMatchesSelector', 'closest'].forEach(function (name) {
+      var native = Element.prototype[name];
+      if (!native) return;
+      Element.prototype[name] = function (selector) {
+        return native.call(
+          this,
+          typeof selector === 'string'
+            ? selector.split(':focus-visible').join(':focus')
+            : selector
+        );
+      };
+    });
+
   // Animations: `finished` and `getAnimations` are Chrome 84.
   if (Element.prototype.animate && !Element.prototype.getAnimations) {
     var animate = Element.prototype.animate;
