@@ -35,13 +35,18 @@ function run(command, args, options = {}) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
-// The TVs' players still take their subtitles from the page's libass.
+// The TVs' players still take their subtitles from the page's libass, except
+// the legacy build: Chromium 69 cannot run its wasm, so it is left out and
+// styled subtitles fall back to plain text there.
 if (process.argv.includes('--web'))
   run(
     'pnpm',
     ['-F', '@aiostreams/web', legacy ? 'build:legacy' : 'build:standalone'],
     {
-      env: { ...process.env, LEAVE_OUT: 'webgpu-player' },
+      env: {
+        ...process.env,
+        LEAVE_OUT: legacy ? 'webgpu-player,wasm' : 'webgpu-player',
+      },
       shell: process.platform === 'win32',
     }
   );
@@ -53,8 +58,10 @@ function stageApp(manifest, withVersion, tags = []) {
   cpSync(join(root, web), stage, {
     recursive: true,
     // TVs never play through WebGPU. Both draw ASS subtitles with libass, so
-    // that stays.
-    filter: (path) => !path.endsWith('webgpu-player'),
+    // that stays, except on legacy where Chromium 69 cannot run it.
+    filter: (path) =>
+      !path.endsWith('webgpu-player') &&
+      !(legacy && path.split(sep).includes('wasm')),
   });
   cpSync(join(root, platform), stage, { recursive: true });
   cpSync(join(root, 'boot.js'), join(stage, 'boot.js'));

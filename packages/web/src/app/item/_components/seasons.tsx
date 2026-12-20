@@ -87,7 +87,10 @@ export const Seasons = React.memo(function Seasons({
   const focused = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (episodes.data && focusEpisodeId) {
-      focused.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      focused.current?.scrollIntoView({
+        behavior: __LEGACY_TV__ ? 'auto' : 'smooth',
+        block: 'center',
+      });
     }
   }, [episodes.data, focusEpisodeId]);
 

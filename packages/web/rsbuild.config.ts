@@ -275,6 +275,16 @@ export default defineConfig(async ({ envMode }) => {
       // core-js must not be polyfilled with itself.
       source: legacy ? { ...source, exclude: [/[\\/]core-js[\\/]/] } : source,
       performance: FIRST_FONTS,
+      // No motion library on a 2020 TV: plain elements instead.
+      ...(legacy && {
+        resolve: {
+          alias: {
+            'motion/react$': fileURLToPath(
+              new URL('./src/lib/legacy-motion.tsx', import.meta.url)
+            ),
+          },
+        },
+      }),
       tools: legacy
         ? {
             ...tools,
@@ -291,6 +301,7 @@ export default defineConfig(async ({ envMode }) => {
           root: './',
           icons: pageIcons,
           splash: true,
+          legacy,
           appVersion: process.env.APP_VERSION || '',
         },
         ...(legacy && {
@@ -336,6 +347,7 @@ export default defineConfig(async ({ envMode }) => {
         root: '/',
         icons: true,
         splash: false,
+        legacy: false,
         appVersion: process.env.APP_VERSION || '',
       },
     },
