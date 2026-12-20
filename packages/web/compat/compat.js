@@ -264,27 +264,37 @@
   }
 
   // The guide's sticky titles use `max()` of a live scroll, Chrome 79.
-  if (!(window.CSS && CSS.supports('width', 'max(1px, 2px)')))
+  // One pass per frame, however many scroll events arrive.
+  if (!(window.CSS && CSS.supports('width', 'max(1px, 2px)'))) {
+    var guidePending = null;
     document.addEventListener(
       'scroll',
       function (e) {
-        var root = e.target;
-        if (!root.style || !root.style.getPropertyValue('--guide-scroll'))
-          return;
-        var scroll =
-          parseFloat(root.style.getPropertyValue('--guide-scroll')) || 0;
-        var cells = root.querySelectorAll('[data-ui=guide-cell]');
-        for (var i = 0; i < cells.length; i++) {
-          var text = cells[i].querySelector('[data-name=text]');
-          if (!text) continue;
-          var x = parseFloat(cells[i].style.getPropertyValue('--x')) || 0;
-          var w = parseFloat(cells[i].style.getPropertyValue('--w')) || 0;
-          text.style.paddingLeft =
-            Math.max(8, Math.min(scroll - x + 8, w - 48)) + 'px';
-        }
+        guidePending = e.target;
+        if (guidePending.__werkGuideQueued) return;
+        guidePending.__werkGuideQueued = true;
+        requestAnimationFrame(function () {
+          var root = guidePending;
+          guidePending = null;
+          if (!root || !root.style) return;
+          root.__werkGuideQueued = false;
+          if (!root.style.getPropertyValue('--guide-scroll')) return;
+          var scroll =
+            parseFloat(root.style.getPropertyValue('--guide-scroll')) || 0;
+          var cells = root.querySelectorAll('[data-ui=guide-cell]');
+          for (var i = 0; i < cells.length; i++) {
+            var text = cells[i].querySelector('[data-name=text]');
+            if (!text) continue;
+            var x = parseFloat(cells[i].style.getPropertyValue('--x')) || 0;
+            var w = parseFloat(cells[i].style.getPropertyValue('--w')) || 0;
+            text.style.paddingLeft =
+              Math.max(8, Math.min(scroll - x + 8, w - 48)) + 'px';
+          }
+        });
       },
       true
     );
+  }
 
   function flexGapWorks() {
     var box = document.createElement('div');
@@ -332,6 +342,8 @@
     }
 
     function gap(el, style, writes) {
+      // postcss-tv already turned this container's gap into sibling margins.
+      if (style.getPropertyValue('--werk-gap').trim()) return;
       if (style.display !== 'flex' && style.display !== 'inline-flex') return;
       var x = parseFloat(style.columnGap) || 0;
       var y = parseFloat(style.rowGap) || 0;

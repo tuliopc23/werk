@@ -132,6 +132,12 @@ export interface EngineStats {
 export interface Thumbnail {
   positionMs: number;
   src: string;
+  /**
+   * The picture is one tile of the sheet at `src`, at this offset and size
+   * in the sheet's pixels: the seek bar shows it by positioning the sheet
+   * scaled, never by cropping a copy. Legacy only.
+   */
+  box?: { x: number; y: number; w: number; h: number; sheetW: number; sheetH: number };
 }
 
 /** Where the video shows in the mini player, in the page's pixels. */

@@ -78,3 +78,26 @@ const dropped = postcss([tv()])
   .css.replace(/\s+/g, '');
 assert.ok(!dropped.includes('.win') && dropped.includes('.keep{color:red}'), dropped);
 console.log('focus, min and clip ok');
+
+// Flex gap with a known direction class becomes sibling margins at build
+// time, marked so compat.js does not space the same container twice. The
+// gap declaration stays for grid containers.
+const gapped = postcss([tv()])
+  .process(
+    '.flex-row{display:flex}.flex-col{display:flex;flex-direction:column}' +
+      '.gap-4{gap:1rem}.gap-x-2{column-gap:.5rem}.grid{display:grid}',
+    { from: undefined }
+  )
+  .css.replace(/\s+/g, '');
+assert.ok(
+  gapped.includes('.gap-4{gap:1rem}') &&
+    gapped.includes('.gap-4.flex-row{--werk-gap:1}') &&
+    gapped.includes('.gap-4.flex-row:not(.flex-wrap)>*+*{margin-left:1rem}') &&
+    gapped.includes('[dir="rtl"].gap-4.flex-row:not(.flex-wrap)>*+*{margin-left:0;margin-right:1rem}') &&
+    gapped.includes('.gap-4.flex-col:not(.flex-wrap)>*+*{margin-top:1rem}') &&
+    gapped.includes('.gap-4.flex-row.flex-wrap>*{margin-right:1rem;margin-bottom:1rem}') &&
+    gapped.includes('.gap-x-2.flex-col{--werk-gap:1}') &&
+    !gapped.includes('.gap-x-2.flex-col:not(.flex-wrap)'),
+  gapped
+);
+console.log('flex gap ok');

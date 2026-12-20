@@ -572,6 +572,25 @@ export const avPlayEngine: EngineFactory = (emit) => {
           });
           place();
           av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
+          // Legacy: AVPlay's defaults (10 s of buffer, 20 s timeout) are a
+          // long wait on this TV's network stack. Samsung's floor is a 4 s
+          // buffer and its recommended timeout range is 3-10 s, so start
+          // and resume at 4 s and give up buffering at 8 s, playing what
+          // arrived. Refused in some states; the defaults then stand.
+          if (__LEGACY_TV__)
+            try {
+              av.setBufferingParam(
+                'PLAYER_BUFFER_FOR_PLAY',
+                'PLAYER_BUFFER_SIZE_IN_SECOND',
+                4
+              );
+              av.setBufferingParam(
+                'PLAYER_BUFFER_FOR_RESUME',
+                'PLAYER_BUFFER_SIZE_IN_SECOND',
+                4
+              );
+              av.setTimeoutForBuffering(8);
+            } catch {}
           if (next.source.IsInfiniteStream)
             av.setStreamingProperty('USER_AGENT', liveUserAgent(next.headers));
           // AVPlay starts a trailer's playlist on its smallest size and stays there.

@@ -98,6 +98,12 @@ export function thumbnailFeed(
   };
   // The app's server copy may be gone by the time a list shows it.
   const hold = async (ms: number, thumbnail: Thumbnail) => {
+    // A sheet tile's address is the server's own; there is no copy to keep.
+    if (thumbnail.box) {
+      kept = new Map(kept).set(ms, thumbnail);
+      notify();
+      return;
+    }
     try {
       const res = await fetch(thumbnail.src);
       if (!res.ok) throw new Error(String(res.status));

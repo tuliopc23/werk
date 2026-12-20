@@ -390,6 +390,114 @@ module.exports = () => ({
         })
       );
     });
+    // Flex `gap` is Chrome 84. Where the direction is a class of its own
+    // (Tailwind), the spacing is known at build time: sibling margins from
+    // compound selectors, and a `--werk-gap` marker so compat.js leaves
+    // those containers to CSS. The `gap` declaration stays for grids,
+    // which this engine lays out itself, and for containers whose
+    // direction class no rule here names.
+    // [direction class, axis, LTR margin, RTL margin]. Physical on purpose:
+    // logical properties would be lowered downstream into `:is(:lang())`
+    // selectors this engine cannot parse.
+    const DIRECTIONS = [
+      ['flex-row', 'inline', 'margin-left', 'margin-right'],
+      ['flex-row-reverse', 'inline', 'margin-right', 'margin-left'],
+      ['flex-col', 'block', 'margin-top', null],
+      ['flex-col-reverse', 'block', 'margin-bottom', null],
+    ];
+    const present = new Set();
+    root.walkRules((rule) => {
+      for (const selector of rule.selectors || [])
+        if (/^\.[\w-]+$/.test(selector)) present.add(selector.slice(1));
+    });
+    const gapRules = [];
+    root.walkRules((rule) => {
+      if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))
+        return;
+      const selectors = (rule.selectors || []).filter(
+        (s) =>
+          /^\.[\w\\:\[\]\/.%-]+$/.test(s) &&
+          /(gap|gap-x|gap-y)-/.test(s)
+      );
+      if (!selectors.length) return;
+      let row = null;
+      let col = null;
+      let bad = false;
+      rule.walkDecls((decl) => {
+        if (decl.important) bad = true;
+        if (decl.prop === 'gap') {
+          const parts = postcssSpace(decl.value);
+          row = parts[0] ?? null;
+          col = parts[1] ?? parts[0] ?? null;
+        } else if (decl.prop === 'row-gap') row = decl.value.trim();
+        else if (decl.prop === 'column-gap') col = decl.value.trim();
+      });
+      if (bad || (!row && !col)) return;
+      if (row === 'normal') row = null;
+      if (col === 'normal') col = null;
+      if (!row && !col) return;
+      gapRules.push({ rule, selectors, row, col });
+    });
+    for (const { rule, selectors, row, col } of gapRules) {
+      const made = [];
+      const add = (selector, decls) => {
+        if (!decls.length) return;
+        made.push(
+          postcss.rule({
+            selector,
+            nodes: decls.map(([prop, value]) =>
+              postcss.decl({ prop, value })
+            ),
+          })
+        );
+      };
+      for (const selector of selectors) {
+        for (const [cls, axis, prop, rtlProp] of DIRECTIONS) {
+          if (!present.has(cls)) continue;
+          const along = axis === 'inline' ? col : row;
+          add(`${selector}.${cls}`, [['--werk-gap', '1']]);
+          if (along) {
+            add(`${selector}.${cls}:not(.flex-wrap)>*+*`, [[prop, along]]);
+            if (rtlProp)
+              add(`[dir="rtl"] ${selector}.${cls}:not(.flex-wrap)>*+*`, [
+                [prop, '0'],
+                [rtlProp, along],
+              ]);
+          }
+          // Wrapped rows take a margin on every item and a negative one on
+          // the container, as compat.js did at runtime. The trailing side
+          // is the axis end in the writing direction.
+          const trail = axis === 'inline' ? rtlProp : 'margin-right';
+          const trailRtl = axis === 'inline' ? prop : 'margin-left';
+          const block = 'margin-bottom';
+          add(
+            `${selector}.${cls}.flex-wrap>*`,
+            [
+              [trail, col],
+              [block, row],
+            ].filter(([, v]) => v)
+          );
+          if (trailRtl && col)
+            add(`[dir="rtl"] ${selector}.${cls}.flex-wrap>*`, [
+              [trailRtl, col],
+              [trail, '0'],
+            ]);
+          add(
+            `${selector}.${cls}.flex-wrap`,
+            [
+              [trail, col && `calc(${col} * -1)`],
+              [block, row && `calc(${row} * -1)`],
+            ].filter(([, v]) => v)
+          );
+          if (trailRtl && col)
+            add(`[dir="rtl"] ${selector}.${cls}.flex-wrap`, [
+              [trailRtl, `calc(${col} * -1)`],
+              [trail, '0'],
+            ]);
+        }
+      }
+      for (const node of made.reverse()) rule.after(node);
+    }
     if (!root.first) return;
     // Not inherited: every element starts from nothing.
     root.prepend(

@@ -174,9 +174,13 @@ export function Guide({
     const measure = () => {
       // eslint-disable-next-line lingui/no-unlocalized-strings -- a CSS variable
       el.style.setProperty('--guide-scroll', `${el.scrollLeft}px`);
+      // Rows and cells are drawn a chunk at a time, so only a chunk change
+      // needs a render; a scroll pixel must not re-render the guide, which
+      // on a 2020 TV is the difference between smooth and frozen.
       setView((last) =>
-        last.top === el.scrollTop &&
-        last.left === el.scrollLeft &&
+        Math.floor(last.top / ROW) === Math.floor(el.scrollTop / ROW) &&
+        Math.floor(last.left / CHUNK_PX) ===
+          Math.floor(el.scrollLeft / CHUNK_PX) &&
         last.width === el.clientWidth &&
         last.height === el.clientHeight
           ? last

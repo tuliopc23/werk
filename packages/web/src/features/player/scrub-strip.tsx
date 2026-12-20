@@ -3,6 +3,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { clock } from '@/lib/format';
 import { useLive, type Live } from '@/lib/live-value';
 import type { ThumbnailFeed } from '@/lib/playback/thumbnails';
+import { ThumbImage } from './seek-bar';
 
 /**
  * Odd, so the picked picture sits in the middle. More than fit, so a slide
@@ -91,12 +92,11 @@ export function ScrubStrip({
                 )}
               >
                 {picture && (
-                  <img
-                    data-ui="scrub-strip-picture"
-                    src={picture.src}
-                    alt=""
-                    decoding="async"
-                    className="h-full w-full object-cover"
+                  <ThumbImage
+                    picture={picture}
+                    className={
+                      picture.box ? 'w-full' : 'h-full w-full object-cover'
+                    }
                   />
                 )}
               </div>

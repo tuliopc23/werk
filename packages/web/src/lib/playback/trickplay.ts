@@ -77,6 +77,29 @@ export function trickplayFeed(
       }
       return loading;
     };
+    /**
+     * Legacy shows the sheet tile itself, positioned by the seek bar: no
+     * fetch-decode-crop-re-encode per thumbnail, which is seconds of work
+     * on a 2020 TV for every scrub step.
+     */
+    const sprite = (index: number) => {
+      const at = index % perSheet;
+      const page = Math.floor(index / perSheet);
+      return {
+        src: client.url(`/Videos/${item.Id}/Trickplay/${width}/${page}.jpg`, {
+          MediaSourceId: source.Id,
+          ApiKey: client.token,
+        }),
+        box: {
+          x: (at % across) * width,
+          y: Math.floor(at / across) * height,
+          w: width,
+          h: height,
+          sheetW: width * across,
+          sheetH: height * down,
+        },
+      };
+    };
     const picture = async (index: number): Promise<string> => {
       const made = pictures.get(index);
       if (made) return made;
@@ -115,6 +138,14 @@ export function trickplayFeed(
         const positionMs = index * interval;
         wanted = index;
         if (positionMs === showingMs) return;
+        if (__LEGACY_TV__) {
+          const thumb = sprite(index);
+          void Promise.resolve().then(() => {
+            if (!stopped && wanted === index)
+              onThumbnail({ positionMs, src: thumb.src, box: thumb.box });
+          });
+          return;
+        }
         picture(index).then(
           (src) => {
             if (!stopped && wanted === index) onThumbnail({ positionMs, src });
@@ -125,7 +156,8 @@ export function trickplayFeed(
         );
       },
       prepare() {
-        void image(0).catch(() => {});
+        // Legacy loads the sheet when a thumbnail shows, not ahead of it.
+        if (!__LEGACY_TV__) void image(0).catch(() => {});
       },
       stop() {
         stopped = true;

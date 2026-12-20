@@ -272,8 +272,17 @@ export default defineConfig(async ({ envMode }) => {
         pluginLicenses(hasEngine ? [engine.root] : []),
         pluginLeaveOut(),
       ],
-      // core-js must not be polyfilled with itself.
-      source: legacy ? { ...source, exclude: [/[\\/]core-js[\\/]/] } : source,
+      // core-js must not be polyfilled with itself. The legacy entry runs the
+      // measured polyfill set (lib/legacy-polyfills.ts) ahead of the app.
+      source: legacy
+        ? {
+            ...source,
+            exclude: [/[\\/]core-js[\\/]/],
+            entry: {
+              index: ['./src/lib/legacy-polyfills.ts', './src/main.tsx'],
+            },
+          }
+        : source,
       performance: FIRST_FONTS,
       // No motion library on a 2020 TV: plain elements instead.
       ...(legacy && {
@@ -320,7 +329,9 @@ export default defineConfig(async ({ envMode }) => {
         distPath: { root: legacy ? 'dist-legacy' : 'dist-standalone' },
         ...(legacy && {
           overrideBrowserslist: ['chrome >= 68'],
-          polyfill: 'usage' as const,
+          // The entry's explicit set replaces usage injection, which added
+          // proposal modules for names dependencies never call.
+          polyfill: 'off' as const,
         }),
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',

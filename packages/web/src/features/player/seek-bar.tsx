@@ -7,6 +7,52 @@ import { useLive, type Live } from '@/lib/live-value';
 import { chapterAt, type Chapter } from '@/lib/playback/chapters';
 import { usePlayhead, type Playhead } from '@/lib/playback/playhead';
 import type { ThumbnailFeed } from '@/lib/playback/thumbnails';
+import type { Thumbnail } from '@/lib/playback/engine';
+
+/**
+ * A thumbnail as an <img>, or as its sheet tile positioned over the sheet
+ * (legacy): the sheet scales to the tile width and shifts by the tile's
+ * place in it, so no cropped copy is ever made.
+ */
+export function ThumbImage({
+  picture,
+  className,
+}: {
+  picture: Thumbnail;
+  className?: string;
+}) {
+  const box = picture.box;
+  if (!box)
+    return (
+      <img
+        data-ui="seek-bar-thumbnail"
+        src={picture.src}
+        alt=""
+        decoding="async"
+        className={className}
+      />
+    );
+  return (
+    <div
+      data-ui="seek-bar-thumbnail"
+      className={cn('relative overflow-hidden', className)}
+      style={{ aspectRatio: `${box.w}/${box.h}` }}
+    >
+      <img
+        src={picture.src}
+        alt=""
+        decoding="async"
+        style={{
+          position: 'absolute',
+          width: `${(box.sheetW / box.w) * 100}%`,
+          maxWidth: 'none',
+          left: `${-(box.x / box.w) * 100}%`,
+          top: `${-(box.y / box.h) * 100}%`,
+        }}
+      />
+    </div>
+  );
+}
 import type { Segment } from './segments';
 import { useControlsShown } from './buttons';
 
@@ -201,11 +247,8 @@ export function SeekBar({
           }}
         >
           {picture && (
-            <img
-              data-ui="seek-bar-thumbnail"
-              src={picture.src}
-              alt=""
-              decoding="async"
+            <ThumbImage
+              picture={picture}
               className="w-full rounded-md bg-black shadow-lg ring-1 ring-white/15"
             />
           )}
