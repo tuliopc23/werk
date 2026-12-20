@@ -4,6 +4,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { BackdropFrame } from '@/components/media/hero';
 import { useTrailersOn } from '@/features/trailers/preview';
 import { CachedImage } from '@/components/cached-image';
+import { whenDecoded } from '@/lib/artwork/decoded';
 
 /** Art that arrives within this was never seen missing, so it just appears. */
 const UNSEEN_MS = 250;
@@ -62,16 +63,13 @@ export function Backdrop({
       alt=""
       // Decoded first, as a large image would otherwise appear a moment after it's shown.
       onLoad={(e) =>
-        void e.currentTarget
-          .decode()
-          .catch(() => undefined)
-          .then(() =>
-            setArrived((was) =>
-              was?.src === src
-                ? was
-                : { src, late: performance.now() - opened > UNSEEN_MS }
-            )
+        whenDecoded(e.currentTarget, () =>
+          setArrived((was) =>
+            was?.src === src
+              ? was
+              : { src, late: performance.now() - opened > UNSEEN_MS }
           )
+        )
       }
       onError={() =>
         setFailed((f) => ({
@@ -82,7 +80,8 @@ export function Backdrop({
       className={cn(
         'absolute inset-0 h-full w-full object-cover',
         loaded && arrived.late && 'transition-opacity duration-700',
-        wash ? 'scale-125 blur-3xl saturate-150' : 'object-top',
+        // The blur wash is paint the legacy engine cannot spare.
+        wash && !__LEGACY_TV__ ? 'scale-125 blur-3xl saturate-150' : 'object-top',
         !loaded ? 'opacity-0' : wash ? 'opacity-50' : 'opacity-100'
       )}
     />
@@ -115,7 +114,9 @@ export function Backdrop({
       data-band={band || undefined}
       // Fades out at its edge, where some GPUs draw the art's last row past the shade.
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-[calc(var(--top-bar,0px)*-1)] h-[calc(55vh+var(--top-bar,0px))] overflow-hidden transition-opacity duration-500 [mask-image:linear-gradient(to_top,transparent,black_2px)]',
+        'pointer-events-none absolute inset-x-0 top-[calc(var(--top-bar,0px)*-1)] h-[calc(55vh+var(--top-bar,0px))] overflow-hidden transition-opacity duration-500',
+        !__LEGACY_TV__ &&
+          '[mask-image:linear-gradient(to_top,transparent,black_2px)]',
         band
           ? 'landscape:h-[calc(min(85vh,var(--hero-height))+var(--top-bar,0px))] lg:h-[calc(min(85vh,var(--hero-height))+var(--top-bar,0px))]'
           : 'landscape:h-[calc(85vh+var(--top-bar,0px))] lg:h-[calc(85vh+var(--top-bar,0px))]',
@@ -148,7 +149,11 @@ export function Backdrop({
       <div
         data-ui="item-backdrop-shade"
         data-name="bottom"
-        className="absolute inset-x-0 bottom-0 h-3/4 bg-[--background] [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.7),transparent)] max-sm:h-1/2"
+        className={
+          __LEGACY_TV__
+            ? 'absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[--background] to-transparent max-sm:h-1/2'
+            : 'absolute inset-x-0 bottom-0 h-3/4 bg-[--background] [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.7),transparent)] max-sm:h-1/2'
+        }
       />
     </div>
   );

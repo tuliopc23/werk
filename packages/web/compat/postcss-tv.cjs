@@ -97,7 +97,15 @@ const resolveMaths = (value) => {
         (a, i) => a === null && parts[i].includes('var(')
       );
       const fixed = args.findIndex((a) => a !== null);
-      if (match[1] === 'clamp' || vars < 0) continue;
+      if (match[1] === 'clamp') continue;
+      if (vars < 0) {
+        // `min(100%, 24rem)`: the percentage can't be resolved here, so the fixed
+        // bound stands in for it (a max-width ceiling on the TV).
+        if (match[1] !== 'min' || fixed < 0) continue;
+        out = `${out.slice(0, match.index)}${args[fixed]}px${out.slice(end + 1)}`;
+        re.lastIndex = match.index;
+        continue;
+      }
       const pick =
         match[1] === 'min' ? parts[vars] : parts[fixed >= 0 ? fixed : 0];
       const value =
@@ -291,12 +299,24 @@ module.exports = () => ({
   postcssPlugin: 'werk-tv',
   OnceExit(root, { postcss }) {
     const has = new Map();
+    // `overflow: clip` is Chrome 90; `hidden` clips the same on a TV.
+    root.walkDecls(/^overflow(-[xy])?$/, (decl) => {
+      if (decl.value.trim() === 'clip') decl.value = 'hidden';
+    });
     root.walkRules((rule) => {
       if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))
         return;
-      let selectors = rule.selectors.flatMap((s) =>
-        expandIs(flattenNot(s.replace(/:focus-visible/g, ':focus')))
-      );
+      // `:has()` nested in `:not()` (desktop window buttons) can't be emulated
+      // by the attribute scheme and has no TV use, so the rule is dropped.
+      let selectors = rule.selectors
+        .filter((s) => !/:not\(\s*:has\(/.test(s))
+        .flatMap((s) =>
+          expandIs(flattenNot(s.replace(/(?<!\\):focus-visible/g, ':focus')))
+        );
+      if (selectors.length === 0) {
+        rule.remove();
+        return;
+      }
       // `A:has(B) C` → `A[data-werk-has~="hN"] C`; compat.js sets the attribute.
       selectors = selectors.map((selector) => {
         let at;

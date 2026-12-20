@@ -34,27 +34,68 @@
       return on;
     };
 
-  // No `:focus-visible` before Chrome 86, and its selector throws there. A TV's
-  // focus only comes from the remote, so `:focus` means the same here.
+  // Selectors this engine cannot parse throw: `:focus-visible` (Chrome 86), `:has()`
+  // (105), `:is()` (88). Errors are kept for Settings > Diagnostics. Where the
+  // selector is the only problem, it is answered as "no match" instead of throwing.
+  window.__werkCompatErrors = window.__werkCompatErrors || [];
+  function noteSelectorError(where, selector, e) {
+    if (window.__werkCompatErrors.length < 50)
+      window.__werkCompatErrors.push(
+        where + ' ' + String(selector) + ': ' + (e && e.message)
+      );
+  }
   var focusVisible = true;
   try {
     document.querySelector(':focus-visible');
   } catch (e) {
     focusVisible = false;
   }
-  if (!focusVisible)
-    ['matches', 'webkitMatchesSelector', 'closest'].forEach(function (name) {
-      var native = Element.prototype[name];
-      if (!native) return;
-      Element.prototype[name] = function (selector) {
-        return native.call(
-          this,
-          typeof selector === 'string'
-            ? selector.split(':focus-visible').join(':focus')
-            : selector
-        );
-      };
-    });
+  // A TV's focus only comes from the remote, so `:focus` means the same here.
+  function asFocus(selector) {
+    return typeof selector === 'string' && selector.indexOf(':focus-visible') >= 0
+      ? selector.split(':focus-visible').join(':focus')
+      : selector;
+  }
+  function guardSelector(proto, name, empty) {
+    var native = proto && proto[name];
+    if (!native) return;
+    proto[name] = function (selector) {
+      if (!focusVisible) selector = asFocus(selector);
+      try {
+        return native.call(this, selector);
+      } catch (e) {
+        var retry = asFocus(selector);
+        if (retry !== selector)
+          try {
+            return native.call(this, retry);
+          } catch (e2) {
+            e = e2;
+          }
+        noteSelectorError(name, selector, e);
+        return empty();
+      }
+    };
+  }
+  var NONE = function () {
+    return false;
+  };
+  var NOTHING = function () {
+    return null;
+  };
+  var EMPTY = function () {
+    return [];
+  };
+  if (typeof Element !== 'undefined') {
+    guardSelector(Element.prototype, 'matches', NONE);
+    guardSelector(Element.prototype, 'webkitMatchesSelector', NONE);
+    guardSelector(Element.prototype, 'closest', NOTHING);
+    guardSelector(Element.prototype, 'querySelector', NOTHING);
+    guardSelector(Element.prototype, 'querySelectorAll', EMPTY);
+  }
+  if (typeof Document !== 'undefined') {
+    guardSelector(Document.prototype, 'querySelector', NOTHING);
+    guardSelector(Document.prototype, 'querySelectorAll', EMPTY);
+  }
 
   // Animations: `finished` and `getAnimations` are Chrome 84.
   if (Element.prototype.animate && !Element.prototype.getAnimations) {
@@ -172,6 +213,55 @@
         return parts;
       };
     };
+
+  // `Intl.RelativeTimeFormat` is Chrome 71. English wording for the units the app
+  // uses ("5 min. ago", "in 3 days", "yesterday"); other languages get English.
+  if (window.Intl && !Intl.RelativeTimeFormat) {
+    var RTF_SHORT = {
+      second: 'sec.',
+      minute: 'min.',
+      hour: 'hr.',
+      day: 'day',
+      week: 'wk.',
+      month: 'mo.',
+      quarter: 'qtr.',
+      year: 'yr.',
+    };
+    var RTF_LONG = {
+      second: 'second',
+      minute: 'minute',
+      hour: 'hour',
+      day: 'day',
+      week: 'week',
+      month: 'month',
+      quarter: 'quarter',
+      year: 'year',
+    };
+    Intl.RelativeTimeFormat = function (locales, options) {
+      var numeric = (options && options.numeric) || 'always';
+      var short = !options || options.style !== 'long';
+      this.format = function (value, unit) {
+        var n = Number(value);
+        var name = String(unit).replace(/s$/, '');
+        if (!RTF_SHORT[name]) throw new RangeError('Invalid unit: ' + unit);
+        if (numeric === 'auto' && (n === -1 || n === 0 || n === 1)) {
+          if (name === 'day')
+            return n === -1 ? 'yesterday' : n === 0 ? 'today' : 'tomorrow';
+          if (name === 'second' && n === 0) return 'now';
+          var side = n === -1 ? 'last ' : n === 0 ? 'this ' : 'next ';
+          return side + (short ? RTF_SHORT[name] : RTF_LONG[name]).replace('.', '');
+        }
+        var abs = Math.abs(n);
+        var word = short ? RTF_SHORT[name] : RTF_LONG[name];
+        if (!(short && name !== 'day' && word.indexOf('.') >= 0) && abs !== 1)
+          word += 's';
+        var amount = String(abs);
+        return n < 0 || (n === 0 && 1 / n < 0)
+          ? amount + ' ' + word + ' ago'
+          : 'in ' + amount + ' ' + word;
+      };
+    };
+  }
 
   // The guide's sticky titles use `max()` of a live scroll, Chrome 79.
   if (!(window.CSS && CSS.supports('width', 'max(1px, 2px)')))
@@ -355,9 +445,15 @@
 
     var dirty = new Set();
     var queued = false;
+    // `:has()` marks can only change when nodes or classes change; a
+    // `data-state` flip on a menu must not pay for twenty selector scans.
+    var hasDirty = true;
     function flush() {
       queued = false;
-      if (needHas) has();
+      if (needHas && hasDirty) {
+        hasDirty = false;
+        has();
+      }
       var list = Array.from(dirty).filter(function (el) {
         return el.nodeType === 1 && el.isConnected;
       });
@@ -393,15 +489,17 @@
     new MutationObserver(function (records) {
       records.forEach(function (r) {
         if (r.type === 'childList') {
+          hasDirty = true;
           queue(r.target, false);
           r.addedNodes.forEach(function (n) {
             queue(n, true);
           });
-        } else
-          queue(
-            r.target,
-            r.attributeName !== 'class' || r.target === document.documentElement
-          );
+        } else {
+          // Only the changed element (and its parent, for gap) needs work;
+          // sweeping its subtree per attribute flip is the old cost.
+          if (r.attributeName === 'class') hasDirty = true;
+          queue(r.target, false);
+        }
       });
     }).observe(document.documentElement, {
       subtree: true,
@@ -410,12 +508,14 @@
       attributeFilter: ['class', 'hidden', 'data-state', 'dir'],
     });
     function all() {
+      hasDirty = true;
       queue(document.body, true);
     }
     window.addEventListener('resize', all);
     window.addEventListener('load', all);
-    // Styles and artwork settle after the first paint.
-    [0, 500, 1500, 4000].forEach(function (ms) {
+    // Styles and artwork settle after the first paint: one pass once they
+    // have, instead of a full-body sweep every half second at boot.
+    [0, 1500].forEach(function (ms) {
       setTimeout(all, ms);
     });
   }

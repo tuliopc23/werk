@@ -64,6 +64,16 @@ function loadingOnScreen(): boolean {
 }
 
 function endWhenFilled(rendered: () => boolean): void {
+  // Legacy TVs: out on the first rendered route, with no layout reads polling.
+  if (__LEGACY_TV__) {
+    const checkLegacy = () => {
+      if (rendered()) endSplash();
+      else setTimeout(checkLegacy, CHECK_MS);
+    };
+    checkLegacy();
+    setTimeout(endSplash, FILL_LIMIT_MS);
+    return;
+  }
   const limit = performance.now() + FILL_LIMIT_MS;
   setTimeout(endSplash, FILL_LIMIT_MS);
   const check = () => {

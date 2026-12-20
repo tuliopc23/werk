@@ -16,7 +16,27 @@ export function dateFormat(
   const key = `${locale} ${JSON.stringify(options)}`;
   let format = dateFormats.get(key);
   if (!format) {
-    format = new Intl.DateTimeFormat(locale, options);
+    // `dateStyle`/`timeStyle` are Chrome 73+: on the legacy engine they are
+    // ignored at best, so say the same thing in the old options.
+    const legacy =
+      __LEGACY_TV__ && (options?.dateStyle || options?.timeStyle)
+        ? {
+            ...options,
+            dateStyle: undefined,
+            timeStyle: undefined,
+            ...(options.dateStyle === 'medium' && {
+              day: 'numeric' as const,
+              month: 'short' as const,
+              year: 'numeric' as const,
+            }),
+            ...(options.timeStyle === 'medium' && {
+              hour: 'numeric' as const,
+              minute: '2-digit' as const,
+              second: '2-digit' as const,
+            }),
+          }
+        : options;
+    format = new Intl.DateTimeFormat(locale, legacy);
     dateFormats.set(key, format);
   }
   return format;

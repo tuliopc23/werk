@@ -155,6 +155,8 @@ const HOLD_MS = 500;
 
 export function holdable(input: string): boolean {
   if (recorder) return true;
+  // Legacy remotes drop or re-time key-ups, so OK acts on key-down.
+  if (__LEGACY_TV__ && input === 'Enter') return false;
   const ids = actionsFor(`Hold+${input}`);
   return [...entries].some((e) => ids.includes(e.id));
 }
@@ -289,11 +291,67 @@ export const movesFocus = (input: string) =>
  * roam with the arrows, or open on them, would keep focus from leaving. Other
  * keys wait, so a widget that handles one itself goes first.
  */
+interface DebugKey {
+  input: string;
+  code: number;
+  early: boolean;
+  prevented: boolean;
+  active: string;
+  pointerFocus: boolean;
+  hasFocus: boolean;
+}
+
+declare global {
+  interface Window {
+    __werkDebugKeys?: DebugKey[];
+  }
+}
+
+/**
+ * On the legacy build with `werk.debug` set, the last keys and what focus
+ * they met, for the on-screen overlay and Settings > Diagnostics: the TV's
+ * console cannot be read, so the screen has to tell it.
+ */
+function noteDebugKey(e: KeyboardEvent, early: boolean, input: string): void {
+  if (!__LEGACY_TV__) return;
+  let debug = false;
+  try {
+    debug = localStorage.getItem('werk.debug') === '1';
+  } catch {}
+  if (!debug) return;
+  const active = document.activeElement;
+  const entry: DebugKey = {
+    input,
+    code: e.keyCode,
+    early,
+    prevented: e.defaultPrevented,
+    active: active
+      ? `${active.tagName.toLowerCase()}${active.getAttribute('data-ui') ? `[${active.getAttribute('data-ui')}]` : ''}`
+      : 'none',
+    pointerFocus: document.documentElement.hasAttribute('data-pointer-focus'),
+    hasFocus: document.hasFocus(),
+  };
+  const ring = (window.__werkDebugKeys ??= []);
+  ring.push(entry);
+  if (ring.length > 8) ring.splice(0, ring.length - 8);
+  const overlay = document.getElementById('werk-debug-overlay');
+  if (overlay)
+    overlay.textContent = ring
+      .map(
+        (k) =>
+          `${k.input}(${k.code}) ${k.early ? 'early' : 'late'}${k.prevented ? ' prevented' : ''} on ${k.active}${k.pointerFocus ? ' pointer' : ''}${k.hasFocus ? '' : ' NOFOCUS'}`
+      )
+      .join('\n');
+}
+
 function onKey(e: KeyboardEvent, early: boolean): void {
   if (isQuiet(e)) return;
   const input = keyInput(e);
   if (!input) return;
   keys = true;
+  if (__LEGACY_TV__) markPointerFocus(false);
+  if (__LEGACY_TV__)
+    setTimeout(() => noteDebugKey(e, early, input), 0);
   if (early) {
     inputs++;
     notePace();

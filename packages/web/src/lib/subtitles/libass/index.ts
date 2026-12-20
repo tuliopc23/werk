@@ -26,7 +26,9 @@ export interface AssLayer extends SubtitleLayer {
   addFonts(fonts: Uint8Array[]): void;
 }
 
-export const canDrawAss = () => hasNativeLibass() || canRunJassub();
+// The legacy engine cannot run the wasm libass, so styled tracks show as text.
+export const canDrawAss = () =>
+  !__LEGACY_TV__ && (hasNativeLibass() || canRunJassub());
 
 /** With the app's own libass where it has one. */
 export function assLayer(

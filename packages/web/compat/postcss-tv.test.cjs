@@ -44,3 +44,37 @@ assert.ok(
   sized
 );
 console.log('logical ok');
+
+// Escaped class names keep their `:focus-visible` text; the pseudo-class still
+// becomes `:focus`, so the player's focus fills are not lost.
+const escaped = postcss([tv()])
+  .process(
+    '.\\[a\\:focus-visible\\]\\:x:focus-visible{color:red}.y:focus-visible{color:blue}',
+    { from: undefined }
+  )
+  .css.replace(/\s+/g, '');
+assert.ok(
+  escaped.includes('.\\[a\\:focus-visible\\]\\:x:focus{color:red}') &&
+    escaped.includes('.y:focus{color:blue}'),
+  escaped
+);
+
+// `min(100%, 24rem)` keeps its fixed bound; `overflow: clip` becomes hidden.
+const bounded = postcss([tv()])
+  .process('.a{max-width:min(100%,24rem);overflow:clip;overflow-x:clip}', {
+    from: undefined,
+  })
+  .css.replace(/\s+/g, '');
+assert.ok(
+  bounded.includes('.a{max-width:384px;overflow:hidden;overflow-x:hidden}'),
+  bounded
+);
+
+// A `:has()` nested in `:not()` has no TV use, so its rule is dropped.
+const dropped = postcss([tv()])
+  .process('html:not(:has(.x)) .win{display:none}.keep{color:red}', {
+    from: undefined,
+  })
+  .css.replace(/\s+/g, '');
+assert.ok(!dropped.includes('.win') && dropped.includes('.keep{color:red}'), dropped);
+console.log('focus, min and clip ok');

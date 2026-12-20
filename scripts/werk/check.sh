@@ -16,4 +16,5 @@ for dir in packages/web/dist-standalone packages/web/dist-legacy; do
     exit 1
   fi
 done
+node scripts/werk/guard-legacy.mjs
 echo "All checks passed."

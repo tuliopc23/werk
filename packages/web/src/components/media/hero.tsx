@@ -32,6 +32,7 @@ import {
 } from '@/lib/artwork/background';
 import { GlideLayers } from '@/components/shell/glide-layers';
 import { lowPerf } from '@/lib/perf/tier';
+import { whenDecoded } from '@/lib/artwork/decoded';
 import {
   TrailerPreview,
   TrailerVeil,
@@ -52,17 +53,28 @@ const HERO_CONTENT =
   'absolute inset-x-0 bottom-0 space-y-3 px-4 pt-[calc(var(--top-bar,0px)+1.25rem)] pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-0 lg:pe-10 lg:pb-12';
 
 function Shade() {
+  // Legacy engines cannot parse `mask-image`; there the shade is the flat
+  // gradient itself, which needs no mask to show through.
+  const side = __LEGACY_TV__
+    ? 'bg-gradient-to-r rtl:bg-gradient-to-l from-[--background] via-[--background]/70 to-transparent max-sm:hidden'
+    : '[mask-image:linear-gradient(to_right,black,rgb(0_0_0/0.7)_35%,transparent)] max-sm:hidden rtl:[mask-image:linear-gradient(to_left,black,rgb(0_0_0/0.7)_35%,transparent)]';
+  const bottom = __LEGACY_TV__
+    ? 'bg-gradient-to-t from-[--background] to-transparent'
+    : '[mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.6),transparent)]';
   return (
     <>
       <div
         data-ui="hero-shade"
         data-name="side"
-        className="absolute inset-0 bg-[--background] [mask-image:linear-gradient(to_right,black,rgb(0_0_0/0.7)_35%,transparent)] max-sm:hidden rtl:[mask-image:linear-gradient(to_left,black,rgb(0_0_0/0.7)_35%,transparent)]"
+        className={cn('absolute inset-0 bg-[--background]', side)}
       />
       <div
         data-ui="hero-shade"
         data-name="bottom"
-        className="absolute inset-x-0 bottom-0 h-2/3 bg-[--background] [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.6),transparent)] max-sm:h-1/2"
+        className={cn(
+          'absolute inset-x-0 bottom-0 h-2/3 bg-[--background] max-sm:h-1/2',
+          bottom
+        )}
       />
     </>
   );
@@ -80,8 +92,10 @@ export function BackdropFrame({
     <div
       data-ui="backdrop-frame"
       className={cn(
-        'absolute inset-y-0 end-0 isolate w-full landscape:[mask-image:linear-gradient(to_right,transparent,black_12rem)] lg:[mask-image:linear-gradient(to_right,transparent,black_12rem)]',
-        'rtl:landscape:[mask-image:linear-gradient(to_left,transparent,black_12rem)] rtl:lg:[mask-image:linear-gradient(to_left,transparent,black_12rem)]',
+        'absolute inset-y-0 end-0 isolate w-full',
+        // Legacy engines cannot parse the mask; the shades do its work there.
+        !__LEGACY_TV__ &&
+          'landscape:[mask-image:linear-gradient(to_right,transparent,black_12rem)] lg:[mask-image:linear-gradient(to_right,transparent,black_12rem)] rtl:landscape:[mask-image:linear-gradient(to_left,transparent,black_12rem)] rtl:lg:[mask-image:linear-gradient(to_left,transparent,black_12rem)]',
         className
       )}
     >
@@ -191,13 +205,10 @@ function Backdrops({
           alt=""
           // Decoded before its layer fades in, which would otherwise start with nothing drawn.
           onLoad={(e) =>
-            void e.currentTarget
-              .decode()
-              .catch(() => undefined)
-              .then(() => {
-                setLoaded((set) => new Set(set).add(loading));
-                onReady?.();
-              })
+            whenDecoded(e.currentTarget, () => {
+              setLoaded((set) => new Set(set).add(loading));
+              onReady?.();
+            })
           }
           className="absolute inset-0 h-full w-full opacity-0"
         />
@@ -633,9 +644,27 @@ function HeroTrailer({
       <div className="absolute -inset-px">
         {fades && (
           <>
-            <div className="absolute inset-y-0 start-0 w-2/5 bg-[--background] [mask-image:linear-gradient(to_right,black,rgb(0_0_0/0.6)_30%,transparent)] rtl:[mask-image:linear-gradient(to_left,black,rgb(0_0_0/0.6)_30%,transparent)]" />
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-[--background] [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.6)_30%,transparent)]" />
-            <div className="absolute inset-x-0 top-0 h-[12%] bg-[--background] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent)]" />
+            <div
+              className={
+                __LEGACY_TV__
+                  ? 'absolute inset-y-0 start-0 w-2/5 bg-gradient-to-r rtl:bg-gradient-to-l from-[--background] to-transparent'
+                  : 'absolute inset-y-0 start-0 w-2/5 bg-[--background] [mask-image:linear-gradient(to_right,black,rgb(0_0_0/0.6)_30%,transparent)] rtl:[mask-image:linear-gradient(to_left,black,rgb(0_0_0/0.6)_30%,transparent)]'
+              }
+            />
+            <div
+              className={
+                __LEGACY_TV__
+                  ? 'absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[--background] to-transparent'
+                  : 'absolute inset-x-0 bottom-0 h-2/5 bg-[--background] [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.6)_30%,transparent)]'
+              }
+            />
+            <div
+              className={
+                __LEGACY_TV__
+                  ? 'absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-[--background]/70 to-transparent'
+                  : 'absolute inset-x-0 top-0 h-[12%] bg-[--background] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent)]'
+              }
+            />
           </>
         )}
         <TrailerVeil shown={shown} />

@@ -14,7 +14,24 @@ export function setupTv(): void {
   startFramePace();
   recordErrors();
   // Versions rank by what the TV plays, which depends on its audio service.
-  if (currentHost().name === 'tizen') void ensureAudioService();
+  // Legacy TVs start it only when a conversion actually needs it (the player
+  // and Diagnostics do), so boot does not pay for a service most files skip.
+  if (currentHost().name === 'tizen' && !__LEGACY_TV__)
+    void ensureAudioService();
+  // The legacy debug overlay: last keys on screen, set `werk.debug` to see it.
+  if (__LEGACY_TV__) {
+    let debug = false;
+    try {
+      debug = localStorage.getItem('werk.debug') === '1';
+    } catch {}
+    if (debug && !document.getElementById('werk-debug-overlay')) {
+      const overlay = document.createElement('div');
+      overlay.id = 'werk-debug-overlay';
+      overlay.style.cssText =
+        'position:fixed;left:8px;bottom:8px;z-index:9999;max-width:70vw;background:rgba(0,0,0,.85);color:#fff;font:11px monospace;padding:6px 8px;white-space:pre-line;pointer-events:none';
+      document.body.appendChild(overlay);
+    }
+  }
   document
     .querySelector('meta[name="viewport"]')
     ?.setAttribute('content', 'width=1280, viewport-fit=cover');

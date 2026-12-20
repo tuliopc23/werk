@@ -110,6 +110,39 @@ export function DiagnosticsSection() {
               : t`None`}
           </span>
         </SettingsRow>
+        {__LEGACY_TV__ && (
+          <SettingsRow
+            label={t`Legacy selector errors`}
+            help={t`Selectors the old TV engine could not parse, kept instead of crashing.`}
+          >
+            <span className="break-all text-sm text-[--muted]">
+              {(
+                (window as unknown as { __werkCompatErrors?: string[] })
+                  .__werkCompatErrors ?? []
+              ).slice(-4).join(' · ') || t`None`}
+            </span>
+          </SettingsRow>
+        )}
+        {__LEGACY_TV__ && (
+          <SettingsRow
+            label={t`Last keys (debug)`}
+            help={t`The last remote keys and the focus they met. Set werk.debug in storage to keep them.`}
+          >
+            <span className="break-all text-sm text-[--muted]">
+              {(window.__werkDebugKeys ?? [])
+                .map((k) => `${k.input} on ${k.active}`)
+                .join(' · ') || t`None`}
+            </span>
+          </SettingsRow>
+        )}
+        {__LEGACY_TV__ && (
+          <SettingsRow label={t`Last file's tracks`}>
+            <span className="break-all text-sm text-[--muted]">
+              {(window as unknown as { __werkLastTracks?: string })
+                .__werkLastTracks || t`None yet`}
+            </span>
+          </SettingsRow>
+        )}
         <SettingsRow label={t`Refresh`} help={t`Reads the counts again.`}>
           <Button
             intent="gray-outline"

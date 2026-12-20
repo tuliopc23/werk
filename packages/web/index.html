@@ -2,10 +2,15 @@
 <html lang="en" class="dark" style="background-color: #141413">
   <head>
     <meta charset="UTF-8" />
+    <% if (legacy) { %>
+    <!-- Legacy TVs lay out at 1280 wide; saying so up front saves a relayout when the app sets it again. -->
+    <meta name="viewport" content="width=1280, viewport-fit=cover" />
+    <% } else { %>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <% } %>
     <title>Werk</title>
     <meta name="apple-mobile-web-app-title" content="Werk" />
     <meta
@@ -120,7 +125,8 @@
         animation: splash-out 0.5s ease-out forwards;
       }
       .splash-logo {
-        width: min(46vw, 560px);
+        width: 560px;
+        max-width: 46vw;
         min-width: 220px;
       }
       .splash-logo svg {

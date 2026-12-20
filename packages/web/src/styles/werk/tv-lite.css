@@ -27,6 +27,13 @@ html[data-tv][data-perf] :focus-visible:not([data-focus='own']) {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
+/* The player's own buttons on engines without `:focus-visible` (legacy CSS
+   rewrites it to `:focus`): the same fill their markup asks for. */
+html[data-perf] [data-ui='player-button']:focus,
+html[data-perf] [data-ui='player-middle-button']:focus {
+  box-shadow: inset 0 0 0 var(--control) white;
+  color: black;
+}
 /* Drop persistent will-change layers on lite and constrained TVs. */
 html[data-perf] * {
   will-change: auto !important;
