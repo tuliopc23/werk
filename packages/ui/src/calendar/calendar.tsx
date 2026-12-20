@@ -45,14 +45,12 @@ export const CalendarAnatomy = defineStyleAnatomy({
     'text-[--muted] rounded-[--radius] w-9 font-normal text-[0.8rem]',
   ]),
   week: cva(['UI-Calendar__week', 'flex w-full mt-2']),
+  // The cell's selected/range/outside framing is applied by the custom Day
+  // below from its modifiers, not by `:has()` on the button inside it:
+  // engines before Chrome 105 throw on `:has()` in a selector.
   day: cva([
     'UI-Calendar__day',
     'h-9 w-9 text-center text-sm p-0 relative',
-    '[&:has([aria-selected].range_end)]:rounded-e-[--radius]',
-    '[&:has([aria-selected].outside)]:bg-white/[0.03]',
-    '[&:has([aria-selected])]:bg-[--subtle]',
-    'first:[&:has([aria-selected])]:rounded-s-[--radius]',
-    'last:[&:has([aria-selected])]:rounded-e-[--radius]',
     'focus-within:relative focus-within:z-20',
   ]),
   dayButton: cva([
@@ -145,6 +143,20 @@ export function Calendar(props: CalendarProps) {
         ...classNames,
       }}
       components={{
+        Day: ({ modifiers, className, ...props }) => (
+          <td
+            {...props}
+            className={cn(
+              className,
+              modifiers.selected && [
+                'bg-[--subtle]',
+                'first:rounded-s-[--radius] last:rounded-e-[--radius]',
+              ],
+              modifiers.range_end && 'rounded-e-[--radius]',
+              modifiers.outside && 'bg-white/[0.03]'
+            )}
+          />
+        ),
         Chevron: ({
           orientation,
           className,

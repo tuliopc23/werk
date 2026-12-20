@@ -2,7 +2,7 @@
 // the builds. A 2020 TV cannot be in CI, so anything it cannot parse must
 // fail here instead: selectors left in the CSS, and post-Chrome-69 APIs used
 // in source with no shim or polyfill behind them.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
@@ -66,6 +66,14 @@ for (const file of files(srcDir, '.ts').concat(files(srcDir, '.tsx'))) {
     if (text.includes(api))
       failures.push(`${file}: ${api} has no legacy shim or polyfill`);
 }
+
+// compat.js is served untransformed, so its syntax must stay ES2017:
+// no optional chaining, nullish coalescing, logical assignment, dynamic
+// import or modules.
+const compat = read(join(root, 'packages/web/compat/compat.js'));
+for (const token of ['?.', '??', '||=', '&&=', '??=', 'import(', 'export '])
+  if (compat.includes(token))
+    failures.push(`compat.js: ${token} is past ES2017 and ships untransformed`);
 
 for (const warning of warnings) console.warn(`guard-legacy: ${warning}`);
 if (failures.length) {

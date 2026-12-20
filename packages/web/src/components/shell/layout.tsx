@@ -501,7 +501,9 @@ function PagesWork({
       <DownloadRunner paused={playing} />
       {shellHost() && <UpdatePrompt />}
       {usageStatsOffered() && <UsageStats />}
-      {packagedTv() && <NewAppNotice />}
+      {/* Legacy TVs run this packaged app as their up-to-date build: there
+          is no newer app to migrate to, and the modal traps input there. */}
+      {packagedTv() && !__LEGACY_TV__ && <NewAppNotice />}
     </>
   );
 }

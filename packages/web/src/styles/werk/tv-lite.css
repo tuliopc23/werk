@@ -34,6 +34,16 @@ html[data-perf] [data-ui='player-middle-button']:focus {
   box-shadow: inset 0 0 0 var(--control) white;
   color: black;
 }
+/* The player's shadows and blurs are paint a lite TV spends every frame
+   the controls show; the seek thumb keeps its ring. */
+html[data-perf] [data-ui='player-controls'] *,
+html[data-perf] [data-ui='scrub-strip'] * {
+  box-shadow: none !important;
+  filter: none !important;
+}
+html[data-perf] [data-ui='seek-bar-thumbnail'] {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) !important;
+}
 /* Drop persistent will-change layers on lite and constrained TVs. */
 html[data-perf] * {
   will-change: auto !important;

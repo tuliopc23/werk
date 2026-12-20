@@ -298,6 +298,22 @@ function postcssSpace(value) {
 module.exports = () => ({
   postcssPlugin: 'werk-tv',
   OnceExit(root, { postcss }) {
+    // Legacy TVs lay out at 1280 wide, so a media query that only matches
+    // below that (phones, the score-row rules among them) can never apply
+    // here. Dropping it also drops its `:has()` rules from compat.js's work.
+    const phoneOnly = [];
+    root.walkAtRules('media', (at) => {
+      const parts = split(at.params);
+      if (
+        parts.length &&
+        parts.every((part) => {
+          const max = /max-width:\s*(\d+(?:\.\d+)?)px/.exec(part);
+          return max && parseFloat(max[1]) < 1280;
+        })
+      )
+        phoneOnly.push(at);
+    });
+    phoneOnly.forEach((at) => at.remove());
     const has = new Map();
     // `overflow: clip` is Chrome 90; `hidden` clips the same on a TV.
     root.walkDecls(/^overflow(-[xy])?$/, (decl) => {

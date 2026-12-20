@@ -101,3 +101,20 @@ assert.ok(
   gapped
 );
 console.log('flex gap ok');
+
+// Phone-only media rules can never match at the TV's 1280 layout width.
+const phoned = postcss([tv()])
+  .process(
+    '@media (max-width: 639px){.phone{color:red}}' +
+      '@media (min-width: 1024px){.wide{color:blue}}' +
+      '@media (max-width: 639px), (min-width: 1400px){.either{color:green}}',
+    { from: undefined }
+  )
+  .css.replace(/\s+/g, '');
+assert.ok(
+  !phoned.includes('.phone') &&
+    phoned.includes('.wide{color:blue}') &&
+    phoned.includes('.either{color:green}'),
+  phoned
+);
+console.log('phone media ok');
