@@ -208,6 +208,9 @@ export function usePlayerKeys(keys: PlayerKeys): void {
           )
         )
           return call(k().skipSegment);
+        // Legacy TVs: OK on the video plays or pauses at once, whether or not
+        // the controls show; Up/Down still enter them.
+        if (__LEGACY_TV__) return playKey(() => k().togglePlay());
         // Play then takes the next press.
         if (k().visible() || (k().live && !player().state.paused))
           return focusControls();

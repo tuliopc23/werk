@@ -5,6 +5,7 @@ import {
   defaultAudioCodec,
   defaultAudioOrdinal,
   directFirst,
+  preferredAudio,
   TV_AUDIO,
 } from './codecs.js';
 import type { SourceInfo } from '@/lib/jellyfin/types';
@@ -81,6 +82,37 @@ describe('TV_AUDIO', () => {
 describe('CONVERTED_AUDIO', () => {
   it('lists the codecs the service converts to AC-3', () => {
     assert.deepEqual([...CONVERTED_AUDIO], ['dts', 'truehd']);
+  });
+});
+
+describe('preferredAudio', () => {
+  const dubDefault = version(
+    'a',
+    [
+      { Type: 'Audio', Index: 1, Codec: 'truehd', Language: 'en' },
+      { Type: 'Audio', Index: 2, Codec: 'aac', Language: 'pt-BR' },
+    ],
+    2
+  );
+  it('picks the wanted language, not the default dub', () => {
+    assert.deepEqual(preferredAudio(dubDefault, ['en']), {
+      ordinal: 0,
+      codec: 'truehd',
+    });
+  });
+  it('matches a region by its language', () => {
+    assert.equal(preferredAudio(dubDefault, ['por'])?.ordinal, 1);
+  });
+  it('ignores tracks that name no language', () => {
+    const unnamed = version(
+      'a',
+      [{ Type: 'Audio', Index: 1, Codec: 'dts', Language: 'und' }],
+      1
+    );
+    assert.equal(preferredAudio(unnamed, ['en', 'und']), null);
+  });
+  it('is nothing when no language matches', () => {
+    assert.equal(preferredAudio(dubDefault, ['fr']), null);
   });
 });
 

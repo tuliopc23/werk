@@ -208,7 +208,9 @@ export function usePlayer(
 
   const setAudio = (id: string) => {
     engine.setAudio(id);
-    patch({ audio: id });
+    // Legacy AVPlay refuses some switches; there the engine reads back what
+    // plays and reports it, so the menu must not claim the ask already.
+    if (!__LEGACY_TV__) patch({ audio: id });
   };
   const setSubtitle = (id: string | null) => {
     engine.setSubtitle(

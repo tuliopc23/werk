@@ -1,4 +1,6 @@
 import type { SourceInfo } from '@/lib/jellyfin/types';
+import { iso6392ToIso6391 } from '@aiostreams/core/src/utils/languages';
+import { firstInLanguages, languageCode } from '@/lib/languages';
 
 /**
  * Audio a Samsung TV's own player decodes, as Nuvio's Tizen profile lists it.
@@ -37,6 +39,47 @@ export function defaultAudioOrdinal(source: SourceInfo): number | null {
   const picked = defaultAudio(source);
   const at = picked ? audio.indexOf(picked) : -1;
   return at >= 0 ? at : null;
+}
+
+/** Languages that say nothing about a track. */
+const NO_LANGUAGE = new Set(['', 'und', 'unk', 'zxx']);
+
+/**
+ * The audio track the user's languages pick, wherever the server's default
+ * sits: its place among the audio tracks and its codec. A dub the server
+ * marked default must not be converted (or picked) over the track the user
+ * asked for. Null when no named language matches any track.
+ */
+export function preferredAudio(
+  source: SourceInfo,
+  codes: readonly string[]
+): { ordinal: number; codec: string | undefined } | null {
+  const audio = (source.MediaStreams ?? []).filter((s) => s.Type === 'Audio');
+  const named = audio.filter(
+    (s) => !NO_LANGUAGE.has((s.Language ?? '').toLowerCase())
+  );
+  // Jellyfin's codes (`por`) and a tag (`pt-BR`) name the same language
+  // without either helper alone seeing it, so match on the code too.
+  const primary = (tag: string) => {
+    const base = tag.toLowerCase().split(/[-_]/)[0];
+    return iso6392ToIso6391(base) ?? base;
+  };
+  const picked =
+    firstInLanguages([...codes], named, (s) => s.Language) ??
+    codes
+      .map((code) =>
+        named.find(
+          (s) =>
+            languageCode(code) === languageCode(s.Language!) ||
+            primary(code) === primary(s.Language!)
+        )
+      )
+      .find(Boolean);
+  if (!picked) return null;
+  return {
+    ordinal: audio.indexOf(picked),
+    codec: picked.Codec?.toLowerCase() ?? undefined,
+  };
 }
 
 /**

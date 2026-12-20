@@ -642,9 +642,12 @@ export const settings = {
     artBackground: synced<ArtPage[]>(
       'artBackground',
       (raw = '1') =>
-        raw === '1'
-          ? [...ART_PAGES]
-          : ART_PAGES.filter((page) => raw.split(',').includes(page)),
+        // The legacy TV build runs no art wash: it costs frames it cannot spare.
+        __LEGACY_TV__
+          ? []
+          : raw === '1'
+            ? [...ART_PAGES]
+            : ART_PAGES.filter((page) => raw.split(',').includes(page)),
       (value) => {
         const pages = ART_PAGES.filter((page) => value.includes(page));
         if (pages.length === ART_PAGES.length) return undefined;

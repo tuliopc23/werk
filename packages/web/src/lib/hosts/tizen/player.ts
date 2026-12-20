@@ -13,7 +13,10 @@ import {
   CONVERTED_AUDIO,
   defaultAudioCodec,
   defaultAudioOrdinal,
+  preferredAudio,
 } from '@/lib/playback/codecs';
+import { firstInLanguages } from '@/lib/languages';
+import { audioCodes } from '@/lib/playback/track-picks';
 import {
   drawSubtitle,
   EMBEDDED as OWN,
@@ -48,19 +51,46 @@ interface AvTrack {
 
 const AVPLAY = 'embedded:';
 const TICK_MS = 250;
+// A seek is given this long to call back before the queue moves on.
+const SEEK_WATCHDOG_MS = 6000;
 /** Samsung's TVs since 2018 can't decode it. */
 const DTS = /dts/i;
+
+/**
+ * AVPlay's `extra_info` is JSON on most TVs and loose `key:"value"` text on
+ * others; a language read neither way is filled from the server's streams.
+ */
+function parseExtraInfo(raw: string | undefined): Record<string, string> {
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) ?? {};
+  } catch {}
+  const info: Record<string, string> = {};
+  for (const pair of raw.split(/[;,|]/)) {
+    const at = pair.indexOf(':');
+    if (at < 0) continue;
+    const key = pair.slice(0, at).trim().replace(/^"|"$/g, '');
+    const value = pair
+      .slice(at + 1)
+      .trim()
+      .replace(/^"|"$/g, '');
+    if (key && value) info[key] = value;
+  }
+  return info;
+}
+
+/** Tags that name no language, so a pick must not match on them. */
+const NO_LANGUAGE = new Set(['', 'und', 'unk', 'zxx']);
 
 function tracksOf(av: AvPlay, type: 'AUDIO' | 'TEXT'): AvTrack[] {
   return av
     .getTotalTrackInfo()
     .filter((t) => t.type === type)
     .map((t, i) => {
-      let info: Record<string, string> = {};
-      try {
-        info = JSON.parse(t.extra_info) ?? {};
-      } catch {}
-      const language = info.language ?? info.track_lang;
+      const info = parseExtraInfo(t.extra_info);
+      const named = info.language ?? info.track_lang;
+      const language =
+        named && !NO_LANGUAGE.has(named.toLowerCase()) ? named : undefined;
       const codec = info.fourCC;
       return {
         index: t.index,
@@ -144,6 +174,7 @@ export const avPlayEngine: EngineFactory = (emit) => {
   let subtitle: string | null = null;
   // No other call may reach AVPlay until a seek reports back.
   let seeking = false;
+  let seekingSince = 0;
   let nextSeek: number | null = null;
   let queued: (() => void)[] = [];
   let teardown = () => {};
@@ -211,6 +242,12 @@ export const avPlayEngine: EngineFactory = (emit) => {
 
   const showText = () => {
     const at = position - delayMs;
+    // A long film's cues pile up behind the reader; drop those well past.
+    if (ownCues.length > 256) {
+      let drop = 0;
+      while (drop < ownCues.length && ownCues[drop].endMs < at - 10_000) drop++;
+      if (drop) ownCues.splice(0, drop);
+    }
     const cues = [...externalCues, ...ownCues, embeddedCue].filter(
       (c): c is SubtitleCue => !!c && c.startMs <= at && at < c.endMs
     );
@@ -223,6 +260,28 @@ export const avPlayEngine: EngineFactory = (emit) => {
   const conversionFailed = () =>
     emit({ type: 'failed', error: t`the TV could not convert this audio` });
 
+  /** AVPlay refuses an audio change while paused, so it plays for the switch. */
+  const selectAudio = (index: number) => {
+    const wasPaused = !playing;
+    try {
+      if (wasPaused) av.play();
+      av.setSelectTrack('AUDIO', index);
+      if (wasPaused) av.pause();
+    } catch {
+      // Refused in this state; the poll shows which track plays.
+    }
+    // Read back what actually plays, so the menu shows the truth, not the ask.
+    setTimeout(() => {
+      if (!file) return;
+      try {
+        const heard = av
+          .getCurrentStreamInfo()
+          .find((t) => t.type === 'AUDIO')?.index;
+        if (heard !== undefined) report({ audio: String(heard) });
+      } catch {}
+    }, 1000);
+  };
+
   const seekTo = (ms: number) => {
     position = ms;
     positionAt = performance.now();
@@ -232,7 +291,13 @@ export const avPlayEngine: EngineFactory = (emit) => {
       return;
     }
     seeking = true;
+    seekingSince = performance.now();
+    let settled = false;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
     const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(watchdog);
       seeking = false;
       const next = nextSeek;
       nextSeek = null;
@@ -241,6 +306,8 @@ export const avPlayEngine: EngineFactory = (emit) => {
       queued = [];
       fns.forEach((fn) => fn());
     };
+    // Some TVs never call a seek back, which would hold every later call.
+    watchdog = setTimeout(done, SEEK_WATCHDOG_MS);
     const seek = () => {
       try {
         av.seekTo(ms, done, done);
@@ -405,17 +472,58 @@ export const avPlayEngine: EngineFactory = (emit) => {
         moved.forEach((onMoved) => onMoved());
         audioTracks = tracksOf(av, 'AUDIO');
         textTracks = tracksOf(av, 'TEXT');
+        // AVPlay often names no language; the server's streams line up with
+        // its rows by their order among their own kind, so borrow theirs.
+        const serverAudio = (next.source.MediaStreams ?? [])
+          .filter((s) => s.Type === 'Audio')
+          .slice()
+          .sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0));
+        const serverText = (next.source.MediaStreams ?? [])
+          .filter((s) => s.Type === 'Subtitle')
+          .slice()
+          .sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0));
+        audioTracks.forEach((t, i) => {
+          const lang = serverAudio[i]?.Language;
+          if (!t.language && lang && !NO_LANGUAGE.has(lang.toLowerCase()))
+            t.language = lang;
+        });
+        textTracks.forEach((t, i) => {
+          const lang = serverText[i]?.Language;
+          if (!t.language && lang && !NO_LANGUAGE.has(lang.toLowerCase()))
+            t.language = lang;
+        });
+        if (__LEGACY_TV__)
+          (window as unknown as Record<string, unknown>).__werkLastTracks =
+            [
+              ...audioTracks.map((t) => `A${t.index} ${t.codec ?? '?'} ${t.language ?? '?'}`),
+              ...textTracks.map((t) => `T${t.index} ${t.language ?? '?'}`),
+            ].join(' · ') || 'none';
         prepared = true;
         const duration = av.getDuration();
         if (duration) report({ durationMs: duration });
-        const current = av
+        let current = av
           .getCurrentStreamInfo()
           .find((t) => t.type === 'AUDIO')?.index;
+        // Pick the user's audio before the first frame, not after the file's
+        // own subtitle list settles seconds later.
+        const wanted = firstInLanguages(
+          audioCodes(next.prefs, next.source),
+          audioTracks,
+          (t) => t.language
+        );
+        if (wanted && wanted.index !== current) {
+          try {
+            av.setSelectTrack('AUDIO', wanted.index);
+            current = wanted.index;
+          } catch {}
+        }
         report({ audio: current === undefined ? null : String(current) });
+        // Loaded now: audio picks must not wait on the subtitle listing.
+        listTracks();
+        emit({ type: 'loaded' });
         void (embedded?.listed() ?? Promise.resolve()).then(() => {
           if (file !== next) return;
           listTracks();
-          emit({ type: 'loaded' });
         });
         // Already there where the seek before preparing took.
         if (
@@ -502,14 +610,21 @@ export const avPlayEngine: EngineFactory = (emit) => {
         }
       };
 
-      // A DTS or TrueHD default track is converted on the TV when the packaged
-      // service answers. Otherwise, or when that fails before playback starts,
-      // the original opens as before, and AVPlay reports the track unplayable.
+      // The user's preferred track is converted when it needs it, not only
+      // the server's default: converting a dub the user will switch away
+      // from leaves them nothing to switch to. Otherwise, or when that fails
+      // before playback starts, the original opens as before.
+      const preferred = preferredAudio(
+        next.source,
+        audioCodes(next.prefs, next.source)
+      );
       const codec = defaultAudioCodec(next.source);
       const ordinal =
-        codec && CONVERTED_AUDIO.includes(codec)
-          ? defaultAudioOrdinal(next.source)
-          : null;
+        preferred && preferred.codec && CONVERTED_AUDIO.includes(preferred.codec)
+          ? preferred.ordinal
+          : codec && CONVERTED_AUDIO.includes(codec)
+            ? defaultAudioOrdinal(next.source)
+            : null;
       if (ordinal === null) open(next.url, false);
       else
         void ensureAudioService()
@@ -534,8 +649,11 @@ export const avPlayEngine: EngineFactory = (emit) => {
             }
           );
 
+      let rereadTracks = false;
       const tick = setInterval(() => {
-        if (seeking) return;
+        // A seek that never calls back must not starve the poll for long:
+        // after 3 s the poll runs anyway (the watchdog frees the queue).
+        if (seeking && performance.now() - seekingSince < 3000) return;
         const state = av.getState();
         if (state !== 'PLAYING' && state !== 'PAUSED') return;
         position = av.getCurrentTime();
@@ -545,6 +663,16 @@ export const avPlayEngine: EngineFactory = (emit) => {
         embedded?.setPosition(position, null);
         emit({ type: 'position', positionMs: position });
         report({ started: true, paused: !playing });
+        // Track rows read at prepare can be guesses; read them once playing.
+        if (playing && !rereadTracks) {
+          rereadTracks = true;
+          const heard = tracksOf(av, 'AUDIO');
+          if (heard.length !== audioTracks.length) {
+            audioTracks = heard;
+            textTracks = tracksOf(av, 'TEXT');
+            listTracks();
+          }
+        }
         showText();
       }, TICK_MS);
 
@@ -593,8 +721,12 @@ export const avPlayEngine: EngineFactory = (emit) => {
     },
     setPaused: (paused) =>
       run(() => {
-        if (paused) av.pause();
-        else av.play();
+        try {
+          if (paused) av.pause();
+          else av.play();
+        } catch {
+          // AVPlay refuses a call in some states; the next poll reports the truth.
+        }
         position = av.getCurrentTime();
         positionAt = performance.now();
         playing = !paused;
@@ -605,7 +737,7 @@ export const avPlayEngine: EngineFactory = (emit) => {
       audioControl?.setVolume(Math.round(volume * 100));
       audioControl?.setMute(muted);
     },
-    setAudio: (id) => run(() => av.setSelectTrack('AUDIO', Number(id))),
+    setAudio: (id) => run(() => selectAudio(Number(id))),
     setSubtitle,
     setSubtitles(next) {
       subtitles = next;
@@ -633,5 +765,7 @@ export const avPlayEngine: EngineFactory = (emit) => {
     },
     ...ownLines(() => embedded),
     ownVolume: true,
+    // Audio is picked from the settings as AVPlay prepares (see onPrepared).
+    picksTracks: true,
   };
 };
