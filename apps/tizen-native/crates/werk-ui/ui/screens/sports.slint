@@ -1,0 +1,250 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { WerkBadge } from "../components/werk_badge.slint";
+
+export struct SportsFixtureModel {
+    id: string,
+    competition: string,
+    home-abbr: string,
+    home-name: string,
+    home-score: string,
+    away-abbr: string,
+    away-name: string,
+    away-score: string,
+    status-text: string,
+    is-live: bool,
+    matched-channel: string,
+    confidence: int,
+}
+
+export struct StandingRowModel {
+    rank: int,
+    team: string,
+    played: int,
+    diff: string,
+    points: int,
+}
+
+component FixtureCard inherits FocusScope {
+    in property <SportsFixtureModel> match-item;
+    in property <bool> spoiler-mode: false;
+    callback watch-match(string);
+    callback focus-moved();
+
+    height: 128px;
+
+    changed has-focus => {
+        if self.has-focus {
+            root.focus-moved();
+        }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.Return || event.text == " " {
+            root.watch-match(match-item.id);
+            return accept;
+        }
+        return reject;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: WerkTokens.radius-card;
+        background: root.has-focus ? WerkTokens.raised : WerkTokens.surface;
+        border-width: root.has-focus ? WerkTokens.focus-ring-width : 1px;
+        border-color: root.has-focus ? WerkTokens.ring : WerkTokens.hairline;
+
+        HorizontalLayout {
+            padding: WerkTokens.space-lg;
+            spacing: WerkTokens.space-lg;
+            alignment: space-between;
+
+            VerticalLayout {
+                spacing: 6px;
+                horizontal-stretch: 1;
+
+                HorizontalLayout {
+                    spacing: WerkTokens.space-sm;
+                    WerkBadge {
+                        label: match-item.status-text;
+                        tone: match-item.is-live ? "live" : "neutral";
+                    }
+                    Text {
+                        text: match-item.competition;
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-caption;
+                        color: WerkTokens.ink-3;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: WerkTokens.space-lg;
+                    Text {
+                        text: match-item.home-name;
+                        font-family: WerkTokens.font-display;
+                        font-size: WerkTokens.text-section-title;
+                        font-weight: 700;
+                        color: WerkTokens.ink;
+                    }
+                    Text {
+                        text: spoiler-mode
+                            ? "— : —"
+                            : match-item.home-score + " : " + match-item.away-score;
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-row-title;
+                        font-weight: 800;
+                        color: match-item.is-live ? WerkTokens.brand : WerkTokens.ink;
+                    }
+                    Text {
+                        text: match-item.away-name;
+                        font-family: WerkTokens.font-display;
+                        font-size: WerkTokens.text-section-title;
+                        font-weight: 700;
+                        color: WerkTokens.ink;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                if match-item.matched-channel != "": WerkBadge {
+                    label: match-item.matched-channel + " · " + match-item.confidence + "%";
+                    tone: "ok";
+                }
+                Text {
+                    text: match-item.matched-channel != "" ? "Press OK to Watch" : "Match Details";
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                    horizontal-alignment: right;
+                }
+            }
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.focus();
+            root.watch-match(match-item.id);
+        }
+    }
+}
+
+export component SportsScreen inherits Flickable {
+    in property <string> active-league: "All";
+    in property <bool> spoiler-mode: false;
+    in property <bool> show-standings: false;
+    in property <[SportsFixtureModel]> fixtures: [];
+    in property <[StandingRowModel]> standings: [];
+
+    callback select-league(string);
+    callback toggle-spoiler-mode();
+    callback toggle-standings();
+    callback watch-match(string);
+    callback focus-moved();
+
+    interactive: true;
+    content-height: 1200px;
+
+    VerticalLayout {
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-lg;
+
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: "Sports Hub";
+                    font-family: WerkTokens.font-display;
+                    font-size: WerkTokens.text-page-title;
+                    font-weight: 800;
+                    color: WerkTokens.ink;
+                }
+                Text {
+                    text: "30 Competitions · 4-Signal IPTV Auto-Matcher";
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: WerkTokens.space-sm;
+                WerkButton {
+                    label: spoiler-mode ? "Spoilers: Hidden" : "Spoilers: Visible";
+                    compact: true;
+                    selected: spoiler-mode;
+                    clicked => { root.toggle-spoiler-mode(); }
+                    focus-moved => { root.focus-moved(); }
+                }
+                WerkButton {
+                    label: show-standings ? "Fixtures" : "Standings";
+                    compact: true;
+                    selected: show-standings;
+                    clicked => { root.toggle-standings(); }
+                    focus-moved => { root.focus-moved(); }
+                }
+            }
+        }
+
+        // League filter bar
+        HorizontalLayout {
+            spacing: WerkTokens.space-sm;
+            for lg in ["All", "Premier League", "Champions League", "Brasileirão", "NBA", "Formula 1", "UFC"]: WerkButton {
+                label: lg;
+                compact: true;
+                selected: active-league == lg;
+                clicked => { root.select-league(lg); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if !show-standings: VerticalLayout {
+            spacing: WerkTokens.space-md;
+            for fx in fixtures: FixtureCard {
+                match-item: fx;
+                spoiler-mode: root.spoiler-mode;
+                watch-match(id) => { root.watch-match(id); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if show-standings: Rectangle {
+            border-radius: WerkTokens.radius-panel;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+
+            VerticalLayout {
+                padding: WerkTokens.space-lg;
+                spacing: WerkTokens.space-sm;
+
+                HorizontalLayout {
+                    Text { text: "#"; width: 48px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                    Text { text: "CLUB"; horizontal-stretch: 1; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                    Text { text: "P"; width: 72px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                    Text { text: "GD"; width: 84px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                    Text { text: "PTS"; width: 72px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.brand; }
+                }
+
+                Rectangle { height: 1px; background: WerkTokens.hairline; }
+
+                for row in standings: HorizontalLayout {
+                    height: 44px;
+                    Text { text: row.rank; width: 48px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-body; color: WerkTokens.ink-3; vertical-alignment: center; }
+                    Text { text: row.team; horizontal-stretch: 1; font-family: WerkTokens.font-body; font-size: WerkTokens.text-body; font-weight: 700; color: WerkTokens.ink; vertical-alignment: center; }
+                    Text { text: row.played; width: 72px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-body; color: WerkTokens.ink-2; vertical-alignment: center; }
+                    Text { text: row.diff; width: 84px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-body; color: WerkTokens.ink-2; vertical-alignment: center; }
+                    Text { text: row.points; width: 72px; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-body; font-weight: 800; color: WerkTokens.ink; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+}

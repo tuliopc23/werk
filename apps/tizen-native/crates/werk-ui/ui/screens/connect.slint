@@ -1,0 +1,168 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { WerkBadge } from "../components/werk_badge.slint";
+
+export component ConnectScreen inherits Rectangle {
+    in property <string> pair-code: "23456-789AB";
+    in property <string> pair-status: "Waiting for phone…";
+    in property <string> pair-url: "werk.club/#/pair";
+    in property <image> pair-qr-image;
+    in-out property <string> manual-server-url: "";
+
+    callback regenerate-code();
+    callback connect-manual(string);
+    callback focus-moved();
+
+    VerticalLayout {
+        alignment: start;
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-xl;
+
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: "QR Code Connect";
+                font-family: WerkTokens.font-display;
+                font-size: WerkTokens.text-page-title;
+                font-weight: 800;
+                color: WerkTokens.ink;
+            }
+            Text {
+                text: "End-to-End Encrypted Pairing · PBKDF2-SHA256 (600k) + AES-256-GCM";
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                color: WerkTokens.ink-3;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: WerkTokens.space-xl;
+
+            // Left: QR & Crockford Code card
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 500px;
+                border-radius: WerkTokens.radius-panel;
+                background: WerkTokens.surface;
+                border-width: 1px;
+                border-color: WerkTokens.hairline;
+
+                VerticalLayout {
+                    padding: WerkTokens.space-xl;
+                    spacing: WerkTokens.space-md;
+                    alignment: center;
+
+                    HorizontalLayout {
+                        spacing: WerkTokens.space-lg;
+                        alignment: start;
+
+                        Rectangle {
+                            width: 184px;
+                            height: 184px;
+                            border-radius: WerkTokens.radius-card;
+                            background: WerkTokens.raised;
+                            border-width: 1px;
+                            border-color: WerkTokens.hairline;
+                            clip: true;
+
+                            Image {
+                                width: 100%;
+                                height: 100%;
+                                source: root.pair-qr-image;
+                                image-fit: contain;
+                                image-rendering: pixelated;
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: WerkTokens.space-sm;
+                            alignment: center;
+
+                            WerkBadge {
+                                label: root.pair-status;
+                                tone: "signal";
+                            }
+
+                            Text {
+                                text: root.pair-code;
+                                font-family: WerkTokens.font-mono;
+                                font-size: WerkTokens.text-page-title;
+                                font-weight: 800;
+                                letter-spacing: 5px;
+                                color: WerkTokens.ink;
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Open " + pair-url + " on your phone and enter this 10-character code, or scan the QR code from Werk on mobile.";
+                        font-family: WerkTokens.font-body;
+                        font-size: WerkTokens.text-body;
+                        color: WerkTokens.ink-2;
+                        wrap: word-wrap;
+                    }
+
+                    WerkButton {
+                        label: "Generate New Code";
+                        variant: "secondary";
+                        clicked => { root.regenerate-code(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+            }
+
+            // Right: Manual server URL fallback
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 460px;
+                border-radius: WerkTokens.radius-panel;
+                background: WerkTokens.surface;
+                border-width: 1px;
+                border-color: WerkTokens.hairline;
+
+                VerticalLayout {
+                    padding: WerkTokens.space-xl;
+                    spacing: WerkTokens.space-lg;
+                    alignment: center;
+
+                    Text {
+                        text: "Manual Server Sign-In";
+                        font-family: WerkTokens.font-display;
+                        font-size: WerkTokens.text-row-title;
+                        font-weight: 700;
+                        color: WerkTokens.ink;
+                    }
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: WerkTokens.radius-card;
+                        background: WerkTokens.raised;
+                        border-width: 1px;
+                        border-color: WerkTokens.hairline;
+                        HorizontalLayout {
+                            padding-left: WerkTokens.space-md;
+                            padding-right: WerkTokens.space-md;
+                            TextInput {
+                                text <=> root.manual-server-url;
+                                font-family: WerkTokens.font-mono;
+                                font-size: WerkTokens.text-label;
+                                color: WerkTokens.ink;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    WerkButton {
+                        label: "Connect to Server";
+                        variant: "primary";
+                        clicked => { root.connect-manual(root.manual-server-url); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+            }
+        }
+    }
+}

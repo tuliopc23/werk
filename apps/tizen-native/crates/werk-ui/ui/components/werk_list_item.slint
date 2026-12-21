@@ -1,0 +1,80 @@
+import { WerkTokens } from "../tokens.slint";
+
+export component WerkListItem inherits FocusScope {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in property <string> value: "";
+    in property <bool> accent-value: false;
+    callback clicked();
+    callback focus-moved();
+
+    height: subtitle == "" ? 64px : 80px;
+
+    changed has-focus => {
+        if self.has-focus {
+            root.focus-moved();
+        }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.Return || event.text == " " {
+            root.clicked();
+            return accept;
+        }
+        return reject;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: WerkTokens.radius-card;
+        background: root.has-focus ? WerkTokens.raised : WerkTokens.surface;
+        border-width: root.has-focus ? WerkTokens.focus-ring-width : 1px;
+        border-color: root.has-focus ? WerkTokens.ring : WerkTokens.hairline;
+
+        HorizontalLayout {
+            padding-left: WerkTokens.space-lg;
+            padding-right: WerkTokens.space-lg;
+            spacing: WerkTokens.space-lg;
+            alignment: space-between;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                horizontal-stretch: 1;
+
+                Text {
+                    text: root.title;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-body;
+                    font-weight: 700;
+                    color: WerkTokens.ink;
+                    overflow: elide;
+                }
+                if subtitle != "": Text {
+                    text: root.subtitle;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                    overflow: elide;
+                }
+            }
+
+            if value != "": Text {
+                text: root.value;
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-label;
+                font-weight: 700;
+                color: accent-value ? WerkTokens.brand : WerkTokens.ink-2;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.focus();
+            root.clicked();
+        }
+    }
+}

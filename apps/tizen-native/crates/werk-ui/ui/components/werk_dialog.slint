@@ -1,0 +1,64 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "werk_button.slint";
+
+export component WerkSheet inherits Rectangle {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    callback close-requested();
+
+    width: 100%;
+    height: 100%;
+    background: WerkTokens.subtle-highlight;
+
+    Rectangle {
+        width: 720px;
+        height: 640px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: WerkTokens.radius-panel;
+        background: WerkTokens.surface;
+        border-width: 1px;
+        border-color: WerkTokens.hairline;
+
+        VerticalLayout {
+            padding: WerkTokens.space-xl;
+            spacing: WerkTokens.space-lg;
+
+            HorizontalLayout {
+                alignment: space-between;
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: root.title;
+                        font-family: WerkTokens.font-display;
+                        font-size: WerkTokens.text-row-title;
+                        font-weight: 800;
+                        color: WerkTokens.ink;
+                    }
+                    if subtitle != "": Text {
+                        text: root.subtitle;
+                        font-family: WerkTokens.font-body;
+                        font-size: WerkTokens.text-caption;
+                        color: WerkTokens.ink-3;
+                    }
+                }
+
+                WerkButton {
+                    label: "Close";
+                    compact: true;
+                    clicked => { root.close-requested(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: WerkTokens.hairline;
+            }
+
+            VerticalLayout {
+                vertical-stretch: 1;
+                @children
+            }
+        }
+    }
+}

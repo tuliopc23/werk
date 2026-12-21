@@ -1,0 +1,4 @@
+target/
+tizen-host/lib/
+tizen-host/bin/
+tizen-host/obj/

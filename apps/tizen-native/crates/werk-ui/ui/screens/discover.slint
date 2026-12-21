@@ -1,0 +1,88 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { MediaCardModel, WerkPosterCard } from "../components/werk_card.slint";
+
+export component DiscoverScreen inherits Flickable {
+    in property <string> active-library: "Movies";
+    in property <string> active-sort: "Newest";
+    in property <[MediaCardModel]> items: [];
+
+    callback select-library(string);
+    callback cycle-sort();
+    callback open-item(string);
+    callback focus-moved();
+
+    interactive: true;
+    content-height: 1120px;
+
+    VerticalLayout {
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-lg;
+
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: "Discover";
+                    font-family: WerkTokens.font-display;
+                    font-size: WerkTokens.text-page-title;
+                    font-weight: 800;
+                    color: WerkTokens.ink;
+                }
+                Text {
+                    text: active-library + " · Sorted by " + active-sort;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: WerkTokens.space-sm;
+                WerkButton {
+                    label: "Movies";
+                    compact: true;
+                    selected: active-library == "Movies";
+                    clicked => { root.select-library("Movies"); }
+                    focus-moved => { root.focus-moved(); }
+                }
+                WerkButton {
+                    label: "Series";
+                    compact: true;
+                    selected: active-library == "Series";
+                    clicked => { root.select-library("Series"); }
+                    focus-moved => { root.focus-moved(); }
+                }
+                WerkButton {
+                    label: "Collections";
+                    compact: true;
+                    selected: active-library == "Collections";
+                    clicked => { root.select-library("Collections"); }
+                    focus-moved => { root.focus-moved(); }
+                }
+                WerkButton {
+                    label: "Sort: " + active-sort;
+                    compact: true;
+                    clicked => { root.cycle-sort(); }
+                    focus-moved => { root.focus-moved(); }
+                }
+            }
+        }
+
+        // Row 1
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+            for card[idx] in items: WerkPosterCard {
+                visible: idx < 6;
+                item: card;
+                activated(id) => { root.open-item(id); }
+                focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+    }
+}

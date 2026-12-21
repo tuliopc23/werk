@@ -1,0 +1,18 @@
+[package]
+name = "werk-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+slint = { workspace = true, features = ["compat-1-2", "std"] }
+tokio.workspace = true
+tracing.workspace = true
+werk-core.workspace = true
+werk-storage.workspace = true
+
+[dev-dependencies]
+i-slint-backend-testing = "1.19.1"
+
+[build-dependencies]
+slint-build.workspace = true

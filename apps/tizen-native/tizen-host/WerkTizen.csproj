@@ -1,0 +1,15 @@
+<Project Sdk="Tizen.NET.Sdk/1.2.1">
+  <!-- API 4.0 so Samsung Q60T (Tizen 5.5) and 2018-2020 TVs run natively -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>tizen40</TargetFramework>
+    <TizenNetPackageVersion>4.0.0</TizenNetPackageVersion>
+    <AssemblyName>WerkTizen</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Inspectable)' == 'true'">
+    <DefineConstants>$(DefineConstants);INSPECTABLE</DefineConstants>
+  </PropertyGroup>
+</Project>

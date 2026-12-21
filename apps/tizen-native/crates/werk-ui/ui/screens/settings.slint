@@ -1,0 +1,199 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { WerkListItem } from "../components/werk_list_item.slint";
+
+export component SettingsScreen inherits Flickable {
+    in property <string> active-category: "Appearance";
+    in property <string> visual-effects-label: "Auto";
+    in property <bool> ui-sfx-enabled: true;
+    in property <bool> startup-chime-enabled: true;
+    in property <bool> prefer-hevc: true;
+    in property <bool> auto-play-next: true;
+    in property <bool> skip-intro: true;
+    in property <bool> sports-spoiler-mode: false;
+    in property <string> cache-usage-text: "0.0 MB / 50 MB";
+    in property <string> diagnostics-summary: "Samsung Q60T · Tizen 5.5 · GLES2 · glibc 2.24";
+
+    callback select-category(string);
+    callback toggle-theme();
+    callback cycle-visual-effects();
+    callback toggle-ui-sfx();
+    callback toggle-startup-chime();
+    callback toggle-prefer-hevc();
+    callback toggle-auto-play-next();
+    callback toggle-skip-intro();
+    callback toggle-spoiler-mode();
+    callback clear-cache();
+    callback run-diagnostics();
+    callback focus-moved();
+
+    content-height: 1120px;
+
+    VerticalLayout {
+        alignment: start;
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-lg;
+
+        Text {
+            text: "Settings";
+            font-family: WerkTokens.font-display;
+            font-size: WerkTokens.text-page-title;
+            font-weight: 800;
+            color: WerkTokens.ink;
+        }
+
+        // Category filter bar (100% parity with Werk settings domains)
+        HorizontalLayout {
+            spacing: WerkTokens.space-sm;
+            for cat in ["Appearance", "Playback", "Subtitles", "Sports", "Accounts", "Storage", "Diagnostics"]: WerkButton {
+                label: cat;
+                compact: true;
+                selected: active-category == cat;
+                clicked => { root.select-category(cat); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Appearance": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "Theme";
+                subtitle: "Warm Carbon Dark or Warm Paper Light (Braun / HfG Ulm palette)";
+                value: WerkTokens.light-mode ? "WARM PAPER LIGHT" : "WARM CARBON DARK";
+                accent-value: true;
+                clicked => { root.toggle-theme(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Visual Effects Tier";
+                subtitle: "Auto calibrates frame budget during the branded startup motion";
+                value: root.visual-effects-label;
+                clicked => { root.cycle-visual-effects(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Native UI Sound Effects";
+                subtitle: "Subtle Tizen WavPlayer clicks on focus, confirm, and back";
+                value: ui-sfx-enabled ? "ON" : "OFF";
+                accent-value: ui-sfx-enabled;
+                clicked => { root.toggle-ui-sfx(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Startup Motion Chime";
+                subtitle: "Play Werk audio stinger once per day on branded launch";
+                value: startup-chime-enabled ? "ON" : "OFF";
+                accent-value: startup-chime-enabled;
+                clicked => { root.toggle-startup-chime(); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Playback": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "Prefer 4K HEVC Main10 Direct Play";
+                subtitle: "Prioritizes Q60T hardware-decoded HEVC + HDR10 over AV1/DoVi5";
+                value: prefer-hevc ? "ON" : "OFF";
+                accent-value: prefer-hevc;
+                clicked => { root.toggle-prefer-hevc(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Auto-Play Next Episode";
+                subtitle: "Automatically queue and start the next episode after credits";
+                value: auto-play-next ? "ON" : "OFF";
+                accent-value: auto-play-next;
+                clicked => { root.toggle-auto-play-next(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Skip Intro & Credits";
+                subtitle: "Show Braun quick-skip pill when chapter markers are present";
+                value: skip-intro ? "ON" : "OFF";
+                accent-value: skip-intro;
+                clicked => { root.toggle-skip-intro(); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Subtitles": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "Subtitle Renderer";
+                subtitle: "Custom Slint vector overlay over AVPlay blank.srt (SRT / VTT / ASS)";
+                value: "SLINT NATIVE";
+                accent-value: true;
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Font Size & Background Opacity";
+                subtitle: "100% scale · 70% Warm Carbon pill · 0ms sync offset";
+                value: "DEFAULT";
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Sports": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "Spoiler Mode";
+                subtitle: "Hide live and final scores across all 30 competitions";
+                value: sports-spoiler-mode ? "HIDDEN" : "VISIBLE";
+                accent-value: sports-spoiler-mode;
+                clicked => { root.toggle-spoiler-mode(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Regional Broadcaster Priority";
+                subtitle: "BR · UK · US · 4-Signal EPG + Event + Broadcaster Matcher";
+                value: "ENABLED";
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Accounts": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "3-Tier Profile Sync";
+                subtitle: "Synced via /DisplayPreferences/aiostreams-web with everyone defaults";
+                value: "ACTIVE";
+                accent-value: true;
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Storage": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "SQLite L2 zstd Cache Usage";
+                subtitle: "6 categories · 50 MiB LRU budget · 7-day stale cap";
+                value: root.cache-usage-text;
+                focus-moved => { root.focus-moved(); }
+            }
+            WerkListItem {
+                title: "Clear Offline Cache & Textures";
+                subtitle: "Evicts moka L1 VRAM cache and purges SQLite L2 blobs";
+                value: "CLEAR NOW";
+                accent-value: true;
+                clicked => { root.clear-cache(); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if active-category == "Diagnostics": VerticalLayout {
+            spacing: WerkTokens.space-md;
+            WerkListItem {
+                title: "Runtime & ABI Verification";
+                subtitle: root.diagnostics-summary;
+                value: "RE-RUN PROBES";
+                accent-value: true;
+                clicked => { root.run-diagnostics(); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+    }
+}

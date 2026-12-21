@@ -1,0 +1,74 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/werk-core",
+    "crates/werk-storage",
+    "crates/werk-ui",
+    "crates/werk-desktop-preview",
+    "crates/werk-tizen-ffi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+# UI (Slint 1.19.1)
+slint = { version = "1.19.1", default-features = false }
+slint-build = "1.19.1"
+
+# Async & Networking (Linux 4.1.10 / epoll / rustls+ring+webpki-roots — zero io_uring, zero aws-lc-sys)
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider", "http2", "gzip", "zstd", "json", "stream"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+reqwest-middleware = "0.4"
+reqwest-retry = "0.7"
+governor = "0.10"
+
+# Storage, Caching & Search (bundled SQLite + FTS5 + WAL + moka L1 + zstd L2)
+rusqlite = { version = "0.37", features = ["bundled-full", "serde_json", "functions"] }
+rusqlite_migration = "2"
+r2d2 = "0.8"
+r2d2_sqlite = "0.31"
+moka = { version = "0.12", features = ["future", "sync"] }
+zstd = "0.13"
+
+# Image & Asset Pipeline (strict downscale before GLES2 upload)
+zune-jpeg = "0.5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+fast_image_resize = { version = "5", features = ["image"] }
+resvg = "0.45"
+
+# Domain, Matching, Time, Subtitles & Crypto
+nucleo-matcher = "0.3"
+jiff = { version = "0.2", features = ["serde", "tzdb-bundle-always"] }
+rsubs-lib = "0.3"
+qrcode = { version = "0.14", default-features = false }
+ring = "0.17"
+base64 = "0.22"
+
+# Serialization, Errors & Telemetry
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = "2"
+
+# Dev / Build
+cbindgen = "0.29"
+wiremock = "0.6"
+
+# Internal workspace crates
+werk-core = { path = "crates/werk-core" }
+werk-storage = { path = "crates/werk-storage" }
+werk-ui = { path = "crates/werk-ui" }
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

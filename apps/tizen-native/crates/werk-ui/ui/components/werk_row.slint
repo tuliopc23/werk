@@ -1,0 +1,65 @@
+import { WerkTokens } from "../tokens.slint";
+import { MediaCardModel, WerkPosterCard, WerkWideCard } from "werk_card.slint";
+
+export component WerkShelfRow inherits VerticalLayout {
+    in property <string> title: "";
+    in property <string> meta: "";
+    in property <bool> wide: false;
+    in property <[MediaCardModel]> items: [];
+    callback item-activated(string);
+    callback item-focused(string);
+
+    spacing: WerkTokens.space-md;
+
+    HorizontalLayout {
+        alignment: space-between;
+        HorizontalLayout {
+            spacing: WerkTokens.space-md;
+            Text {
+                text: root.title;
+                font-family: WerkTokens.font-display;
+                font-size: WerkTokens.text-row-title;
+                font-weight: 700;
+                color: WerkTokens.ink;
+            }
+            if meta != "": Text {
+                text: root.meta;
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                color: WerkTokens.ink-3;
+                vertical-alignment: bottom;
+            }
+        }
+    }
+
+    Flickable {
+        height: wide ? 276px : 402px;
+        interactive: true;
+        content-width: wide
+            ? (items.length * 384px)
+            : (items.length * 244px);
+
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+
+            if !wide: HorizontalLayout {
+                spacing: 20px;
+                for card in items: WerkPosterCard {
+                    item: card;
+                    activated(id) => { root.item-activated(id); }
+                    focus-moved(id) => { root.item-focused(id); }
+                }
+            }
+
+            if wide: HorizontalLayout {
+                spacing: 20px;
+                for card in items: WerkWideCard {
+                    item: card;
+                    activated(id) => { root.item-activated(id); }
+                    focus-moved(id) => { root.item-focused(id); }
+                }
+            }
+        }
+    }
+}

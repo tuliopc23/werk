@@ -1,0 +1,165 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { WerkBadge } from "../components/werk_badge.slint";
+import { WerkListItem } from "../components/werk_list_item.slint";
+
+export struct StreamOptionModel {
+    id: string,
+    title: string,
+    meta: string,
+    compatible: bool,
+    score: int,
+}
+
+export struct EpisodeRowModel {
+    id: string,
+    code: string,
+    title: string,
+    runtime: string,
+    watched: bool,
+}
+
+export component TitleDetailScreen inherits Flickable {
+    in property <string> title: "";
+    in property <string> meta: "";
+    in property <string> overview: "";
+    in property <bool> is-favorite: false;
+    in property <bool> is-played: false;
+    in property <bool> is-series: false;
+    in property <[EpisodeRowModel]> episodes: [];
+    in property <[StreamOptionModel]> streams: [];
+
+    callback play-best();
+    callback toggle-favorite();
+    callback toggle-played();
+    callback select-stream(string);
+    callback select-episode(string);
+    callback go-back();
+    callback focus-moved();
+
+    content-height: 1240px;
+
+    VerticalLayout {
+        alignment: start;
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-lg;
+
+        HorizontalLayout {
+            alignment: space-between;
+            WerkButton {
+                label: "Back";
+                compact: true;
+                clicked => { root.go-back(); }
+                focus-moved => { root.focus-moved(); }
+            }
+            HorizontalLayout {
+                spacing: WerkTokens.space-sm;
+                WerkBadge { label: "Q60T DIRECT PLAY READY"; tone: "ok"; }
+            }
+        }
+
+        // Hero Detail Panel
+        Rectangle {
+            border-radius: WerkTokens.radius-panel;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+
+            VerticalLayout {
+                padding: WerkTokens.space-xl;
+                spacing: WerkTokens.space-md;
+
+                Text {
+                    text: root.title;
+                    font-family: WerkTokens.font-display;
+                    font-size: WerkTokens.text-page-title;
+                    font-weight: 800;
+                    color: WerkTokens.ink;
+                }
+
+                Text {
+                    text: root.meta;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.brand;
+                }
+
+                Text {
+                    text: root.overview;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-body;
+                    color: WerkTokens.ink-2;
+                    wrap: word-wrap;
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: WerkTokens.space-md;
+                    padding-top: WerkTokens.space-sm;
+
+                    WerkButton {
+                        label: "Play Best Stream";
+                        variant: "primary";
+                        clicked => { root.play-best(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                    WerkButton {
+                        label: is-favorite ? "In Watchlist" : "Add to Watchlist";
+                        selected: is-favorite;
+                        clicked => { root.toggle-favorite(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                    WerkButton {
+                        label: is-played ? "Marked Watched" : "Mark Watched";
+                        selected: is-played;
+                        clicked => { root.toggle-played(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+            }
+        }
+
+        // Ranked Stream Selector
+        if streams.length > 0: VerticalLayout {
+            spacing: WerkTokens.space-sm;
+            Text {
+                text: "Streams (Ranked for Samsung Q60T AVPlay)";
+                font-family: WerkTokens.font-display;
+                font-size: WerkTokens.text-row-title;
+                font-weight: 700;
+                color: WerkTokens.ink;
+            }
+            for st in streams: WerkListItem {
+                title: st.title;
+                subtitle: st.meta;
+                value: st.compatible ? "SCORE " + st.score : "TRANSCODE";
+                accent-value: st.compatible;
+                clicked => { root.select-stream(st.id); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        // Episode Picker (for Series)
+        if is-series && episodes.length > 0: VerticalLayout {
+            spacing: WerkTokens.space-sm;
+            Text {
+                text: "Episodes";
+                font-family: WerkTokens.font-display;
+                font-size: WerkTokens.text-row-title;
+                font-weight: 700;
+                color: WerkTokens.ink;
+            }
+            for ep in episodes: WerkListItem {
+                title: ep.code + " · " + ep.title;
+                subtitle: ep.runtime;
+                value: ep.watched ? "WATCHED" : "PLAY";
+                accent-value: !ep.watched;
+                clicked => { root.select-episode(ep.id); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+    }
+}

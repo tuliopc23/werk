@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest package="club.werk.tizen" version="0.1.0" api-version="4.0" xmlns="http://tizen.org/ns/packages">
+  <profile name="tv" />
+  <ui-application appid="club.werk.tizen" exec="WerkTizen.dll" type="dotnet" multiple="false" taskmanage="true" launch_mode="single">
+    <label>Werk</label>
+    <icon>icon.png</icon>
+  </ui-application>
+  <privileges>
+    <privilege>http://tizen.org/privilege/internet</privilege>
+  </privileges>
+</manifest>

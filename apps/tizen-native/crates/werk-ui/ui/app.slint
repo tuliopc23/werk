@@ -1,0 +1,334 @@
+import { WerkTokens } from "tokens.slint";
+import { MediaCardModel } from "components/werk_card.slint";
+import { WerkNavRail } from "components/werk_rail.slint";
+import { WerkPlayerOverlay } from "components/werk_video_hole.slint";
+import { SplashScreen } from "screens/splash.slint";
+import { HomeScreen } from "screens/home.slint";
+import { DiscoverScreen } from "screens/discover.slint";
+import { SportsFixtureModel, SportsScreen, StandingRowModel } from "screens/sports.slint";
+import { ChannelRowModel, LiveTvScreen } from "screens/live_tv.slint";
+import { SearchScreen } from "screens/search.slint";
+import { EpisodeRowModel, StreamOptionModel, TitleDetailScreen } from "screens/title_detail.slint";
+import { ConnectScreen } from "screens/connect.slint";
+import { SettingsScreen } from "screens/settings.slint";
+
+export { WerkTokens, MediaCardModel, SportsFixtureModel, StandingRowModel, ChannelRowModel, EpisodeRowModel, StreamOptionModel }
+
+export component AppWindow inherits Window {
+    title: "Werk";
+    width: 1920px;
+    height: 1080px;
+    background: video-hole-active ? transparent : WerkTokens.canvas;
+
+    // Boot gate state: splash remains mounted until surface_valid && hydration_ready && splash_done
+    in-out property <bool> boot-ready: false;
+    in-out property <float> splash-progress: 0.0;
+    in-out property <string> splash-status: "Warming up GLES2 & SQLite…";
+    in-out property <bool> splash-compact: false;
+
+    // Hardware & Diagnostics telemetry (retained from Gate 1 + surfaced in Settings > Diagnostics)
+    in-out property <bool> video-hole-active: false;
+    in-out property <string> last-key: "None";
+    in-out property <string> https-status: "Pending…";
+    in-out property <string> storage-status: "Pending…";
+    in-out property <string> gpu-tier-status: "Probing…";
+    in-out property <string> platform-info: "Werk Native · Rust + Slint 1.19.1";
+
+    // Navigation & Session header
+    in-out property <string> active-route: "home"; // home | discover | sports | live-tv | search | watchlist | connect | settings | detail
+    in-out property <string> previous-route: "home";
+    in-out property <string> server-label: "Werk Home";
+    in-out property <string> user-label: "Tulio";
+    in-out property <int> live-sports-count: 2;
+
+    // Home & Catalog models
+    in-out property <string> hero-title: "Severance";
+    in-out property <string> hero-meta: "2025 · Sci-Fi Thriller · 4K HDR10 · S2 E04";
+    in-out property <string> hero-overview: "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives.";
+    in-out property <[MediaCardModel]> continue-watching: [];
+    in-out property <[MediaCardModel]> trending-movies: [];
+    in-out property <[MediaCardModel]> trending-series: [];
+    in-out property <string> discover-library: "Movies";
+    in-out property <string> discover-sort: "Newest";
+    in-out property <[MediaCardModel]> discover-items: [];
+    in-out property <[MediaCardModel]> watchlist-items: [];
+
+    // Sports Hub state
+    in-out property <string> sports-league: "All";
+    in-out property <bool> sports-spoiler-mode: false;
+    in-out property <bool> sports-show-standings: false;
+    in-out property <[SportsFixtureModel]> sports-fixtures: [];
+    in-out property <[StandingRowModel]> sports-standings: [];
+
+    // Live TV & EPG state
+    in-out property <string> live-tv-group: "All";
+    in-out property <[ChannelRowModel]> live-tv-channels: [];
+
+    // Search state
+    in-out property <string> search-query: "";
+    in-out property <[string]> recent-searches: [];
+    in-out property <[MediaCardModel]> search-results: [];
+
+    // Title Detail state
+    in-out property <string> detail-title: "";
+    in-out property <string> detail-meta: "";
+    in-out property <string> detail-overview: "";
+    in-out property <bool> detail-favorite: false;
+    in-out property <bool> detail-played: false;
+    in-out property <bool> detail-is-series: false;
+    in-out property <[EpisodeRowModel]> detail-episodes: [];
+    in-out property <[StreamOptionModel]> detail-streams: [];
+
+    // QR Connect state
+    in-out property <string> pair-code: "23456-789AB";
+    in-out property <string> pair-status: "Waiting for phone…";
+    in-out property <image> pair-qr-image;
+    in-out property <string> manual-server-url: "";
+
+    // Settings state
+    in-out property <string> settings-category: "Appearance";
+    in-out property <string> visual-effects-label: "Auto";
+    in-out property <bool> ui-sfx-enabled: true;
+    in-out property <bool> startup-chime-enabled: true;
+    in-out property <bool> prefer-hevc: true;
+    in-out property <bool> auto-play-next: true;
+    in-out property <bool> skip-intro: true;
+    in-out property <string> cache-usage-text: "0.0 MB / 50 MB";
+
+    // Player / VideoHole OSD state
+    in-out property <string> player-title: "";
+    in-out property <string> player-subtitle: "";
+    in-out property <string> player-stream-badge: "4K HEVC · Direct Play";
+    in-out property <bool> player-is-playing: true;
+    in-out property <bool> player-osd-visible: true;
+    in-out property <bool> player-stats-visible: false;
+    in-out property <float> player-progress: 0.24;
+    in-out property <string> player-elapsed: "14:20";
+    in-out property <string> player-duration: "58:10";
+    in-out property <string> player-active-subtitle: "";
+    in-out property <string> player-failover-banner: "";
+
+    // Callbacks wired by WerkController (shared across desktop preview & Tizen FFI)
+    callback navigate(string);
+    callback focus-sfx();
+    callback open-item(string);
+    callback play-item(string);
+    callback toggle-theme();
+    callback toggle-video-hole();
+    callback run-probes();
+    callback play-sfx-test();
+    callback select-discover-library(string);
+    callback cycle-discover-sort();
+    callback select-sports-league(string);
+    callback toggle-spoiler-mode();
+    callback toggle-standings();
+    callback watch-match(string);
+    callback select-live-tv-group(string);
+    callback tune-channel(string);
+    callback submit-search(string);
+    callback clear-search();
+    callback detail-toggle-favorite();
+    callback detail-toggle-played();
+    callback detail-select-stream(string);
+    callback detail-back();
+    callback regenerate-pair-code();
+    callback connect-manual-server(string);
+    callback select-settings-category(string);
+    callback cycle-visual-effects();
+    callback toggle-ui-sfx();
+    callback toggle-startup-chime();
+    callback toggle-prefer-hevc();
+    callback toggle-auto-play-next();
+    callback toggle-skip-intro();
+    callback clear-cache();
+    callback player-toggle-play();
+    callback player-seek-relative(int);
+    callback player-toggle-stats();
+    callback player-exit();
+
+    // 1. Branded Loading Screen (First-Paint Boot Gate)
+    if !boot-ready: SplashScreen {
+        progress: splash-progress;
+        status-text: splash-status;
+        compact-mode: splash-compact;
+    }
+
+    // 2. Active Hardware Video Player Overlay (Transparent VideoHole)
+    if boot-ready && video-hole-active: WerkPlayerOverlay {
+        title: root.player-title;
+        subtitle: root.player-subtitle;
+        stream-badge: root.player-stream-badge;
+        is-playing: root.player-is-playing;
+        osd-visible: root.player-osd-visible;
+        stats-visible: root.player-stats-visible;
+        progress: root.player-progress;
+        elapsed-text: root.player-elapsed;
+        duration-text: root.player-duration;
+        active-subtitle: root.player-active-subtitle;
+        stats-summary: root.gpu-tier-status + " · " + root.https-status;
+        failover-banner: root.player-failover-banner;
+        toggle-play-pause => { root.player-toggle-play(); }
+        seek-relative(sec) => { root.player-seek-relative(sec); }
+        open-tracks => { root.player-osd-visible = true; }
+        open-streams => { root.video-hole-active = false; root.active-route = "detail"; }
+        toggle-stats => { root.player-toggle-stats(); }
+        exit-player => { root.player-exit(); }
+    }
+
+    // 3. Full 1080p Braun/Rams App Shell
+    if boot-ready && !video-hole-active: HorizontalLayout {
+        width: 100%;
+        height: 100%;
+
+        WerkNavRail {
+            active-route: root.active-route == "detail" ? root.previous-route : root.active-route;
+            server-label: root.server-label;
+            user-label: root.user-label;
+            live-sports-count: root.live-sports-count;
+            navigate(route) => { root.navigate(route); }
+            focus-moved => { root.focus-sfx(); }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: WerkTokens.canvas;
+            clip: true;
+
+            if active-route == "home": HomeScreen {
+                width: 100%;
+                height: 100%;
+                hero-title: root.hero-title;
+                hero-meta: root.hero-meta;
+                hero-overview: root.hero-overview;
+                continue-watching: root.continue-watching;
+                trending-movies: root.trending-movies;
+                trending-series: root.trending-series;
+                play-hero => { root.play-item("hero"); }
+                open-hero-details => { root.open-item("hero"); }
+                open-item(id) => { root.open-item(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "discover": DiscoverScreen {
+                width: 100%;
+                height: 100%;
+                active-library: root.discover-library;
+                active-sort: root.discover-sort;
+                items: root.discover-items;
+                select-library(lib) => { root.select-discover-library(lib); }
+                cycle-sort => { root.cycle-discover-sort(); }
+                open-item(id) => { root.open-item(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "watchlist": DiscoverScreen {
+                width: 100%;
+                height: 100%;
+                active-library: "Watchlist";
+                active-sort: "Recently Added";
+                items: root.watchlist-items;
+                select-library(lib) => { root.select-discover-library(lib); }
+                cycle-sort => { root.cycle-discover-sort(); }
+                open-item(id) => { root.open-item(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "sports": SportsScreen {
+                width: 100%;
+                height: 100%;
+                active-league: root.sports-league;
+                spoiler-mode: root.sports-spoiler-mode;
+                show-standings: root.sports-show-standings;
+                fixtures: root.sports-fixtures;
+                standings: root.sports-standings;
+                select-league(lg) => { root.select-sports-league(lg); }
+                toggle-spoiler-mode => { root.toggle-spoiler-mode(); }
+                toggle-standings => { root.toggle-standings(); }
+                watch-match(id) => { root.watch-match(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "live-tv": LiveTvScreen {
+                width: 100%;
+                height: 100%;
+                active-group: root.live-tv-group;
+                channels: root.live-tv-channels;
+                select-group(g) => { root.select-live-tv-group(g); }
+                tune-channel(id) => { root.tune-channel(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "search": SearchScreen {
+                width: 100%;
+                height: 100%;
+                query <=> root.search-query;
+                recent-queries: root.recent-searches;
+                results: root.search-results;
+                submit-query(q) => { root.submit-search(q); }
+                select-recent(q) => { root.search-query = q; root.submit-search(q); }
+                clear-query => { root.clear-search(); }
+                open-item(id) => { root.open-item(id); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "detail": TitleDetailScreen {
+                width: 100%;
+                height: 100%;
+                title: root.detail-title;
+                meta: root.detail-meta;
+                overview: root.detail-overview;
+                is-favorite: root.detail-favorite;
+                is-played: root.detail-played;
+                is-series: root.detail-is-series;
+                episodes: root.detail-episodes;
+                streams: root.detail-streams;
+                play-best => { root.play-item("detail"); }
+                toggle-favorite => { root.detail-toggle-favorite(); }
+                toggle-played => { root.detail-toggle-played(); }
+                select-stream(id) => { root.detail-select-stream(id); }
+                select-episode(id) => { root.play-item(id); }
+                go-back => { root.detail-back(); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "connect": ConnectScreen {
+                width: 100%;
+                height: 100%;
+                pair-code: root.pair-code;
+                pair-status: root.pair-status;
+                pair-qr-image: root.pair-qr-image;
+                manual-server-url <=> root.manual-server-url;
+                regenerate-code => { root.regenerate-pair-code(); }
+                connect-manual(url) => { root.connect-manual-server(url); }
+                focus-moved => { root.focus-sfx(); }
+            }
+
+            if active-route == "settings": SettingsScreen {
+                width: 100%;
+                height: 100%;
+                active-category: root.settings-category;
+                visual-effects-label: root.visual-effects-label;
+                ui-sfx-enabled: root.ui-sfx-enabled;
+                startup-chime-enabled: root.startup-chime-enabled;
+                prefer-hevc: root.prefer-hevc;
+                auto-play-next: root.auto-play-next;
+                skip-intro: root.skip-intro;
+                sports-spoiler-mode: root.sports-spoiler-mode;
+                cache-usage-text: root.cache-usage-text;
+                diagnostics-summary: root.platform-info + " · " + root.storage-status + " · " + root.https-status + " · " + root.gpu-tier-status;
+                select-category(cat) => { root.select-settings-category(cat); }
+                toggle-theme => { root.toggle-theme(); }
+                cycle-visual-effects => { root.cycle-visual-effects(); }
+                toggle-ui-sfx => { root.toggle-ui-sfx(); }
+                toggle-startup-chime => { root.toggle-startup-chime(); }
+                toggle-prefer-hevc => { root.toggle-prefer-hevc(); }
+                toggle-auto-play-next => { root.toggle-auto-play-next(); }
+                toggle-skip-intro => { root.toggle-skip-intro(); }
+                toggle-spoiler-mode => { root.toggle-spoiler-mode(); }
+                clear-cache => { root.clear-cache(); }
+                run-diagnostics => { root.run-probes(); }
+                focus-moved => { root.focus-sfx(); }
+            }
+        }
+    }
+}

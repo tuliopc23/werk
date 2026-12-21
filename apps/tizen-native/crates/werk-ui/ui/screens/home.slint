@@ -1,0 +1,123 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { WerkBadge } from "../components/werk_badge.slint";
+import { MediaCardModel } from "../components/werk_card.slint";
+import { WerkShelfRow } from "../components/werk_row.slint";
+
+export component HomeScreen inherits Flickable {
+    in property <string> hero-title: "Severance";
+    in property <string> hero-meta: "2025 · Sci-Fi Thriller · 4K HDR10 · S2 E04";
+    in property <string> hero-overview: "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives.";
+    in property <[MediaCardModel]> continue-watching: [];
+    in property <[MediaCardModel]> trending-movies: [];
+    in property <[MediaCardModel]> trending-series: [];
+
+    callback play-hero();
+    callback open-hero-details();
+    callback open-item(string);
+    callback focus-moved();
+
+    content-height: 1460px;
+
+    VerticalLayout {
+        alignment: start;
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-xl;
+
+        // Featured Hero Banner (Braun architectural card)
+        Rectangle {
+            height: 360px;
+            border-radius: WerkTokens.radius-panel;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+
+            VerticalLayout {
+                padding: WerkTokens.space-xl;
+                spacing: WerkTokens.space-md;
+                alignment: end;
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: WerkTokens.space-sm;
+                    WerkBadge { label: "FEATURED"; tone: "signal"; }
+                    WerkBadge { label: "4K HEVC"; tone: "neutral"; }
+                    WerkBadge { label: "HDR10"; tone: "neutral"; }
+                }
+
+                Text {
+                    text: root.hero-title;
+                    font-family: WerkTokens.font-display;
+                    font-size: WerkTokens.text-page-title;
+                    font-weight: 800;
+                    color: WerkTokens.ink;
+                }
+
+                Text {
+                    text: root.hero-meta;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.brand;
+                }
+
+                Text {
+                    text: root.hero-overview;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-body;
+                    color: WerkTokens.ink-2;
+                    wrap: word-wrap;
+                    max-width: 920px;
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: WerkTokens.space-md;
+                    padding-top: WerkTokens.space-sm;
+
+                    WerkButton {
+                        label: "Resume Playback";
+                        variant: "primary";
+                        clicked => { root.play-hero(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                    WerkButton {
+                        label: "Details & Streams";
+                        variant: "secondary";
+                        clicked => { root.open-hero-details(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+            }
+        }
+
+        if continue-watching.length > 0: WerkShelfRow {
+            title: "Continue Watching";
+            meta: "RESUME & UP NEXT";
+            wide: true;
+            items: root.continue-watching;
+            item-activated(id) => { root.open-item(id); }
+            item-focused(_id) => { root.focus-moved(); }
+        }
+
+        if trending-movies.length > 0: WerkShelfRow {
+            title: "Movies";
+            meta: "CATALOG";
+            wide: false;
+            items: root.trending-movies;
+            item-activated(id) => { root.open-item(id); }
+            item-focused(_id) => { root.focus-moved(); }
+        }
+
+        if trending-series.length > 0: WerkShelfRow {
+            title: "Series";
+            meta: "CATALOG";
+            wide: false;
+            items: root.trending-series;
+            item-activated(id) => { root.open-item(id); }
+            item-focused(_id) => { root.focus-moved(); }
+        }
+    }
+}

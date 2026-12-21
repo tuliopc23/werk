@@ -1,0 +1,230 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "werk_button.slint";
+import { WerkBadge } from "werk_badge.slint";
+
+export component WerkPlayerOverlay inherits Rectangle {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in property <string> stream-badge: "4K HEVC · Direct Play";
+    in property <bool> is-playing: true;
+    in property <bool> osd-visible: true;
+    in property <bool> stats-visible: false;
+    in property <float> progress: 0.0;
+    in property <string> elapsed-text: "00:00";
+    in property <string> duration-text: "00:00";
+    in property <string> active-subtitle: "";
+    in property <string> stats-summary: "";
+    in property <string> failover-banner: "";
+
+    callback toggle-play-pause();
+    callback seek-relative(int); // seconds
+    callback open-tracks();
+    callback open-streams();
+    callback toggle-stats();
+    callback exit-player();
+
+    width: 100%;
+    height: 100%;
+    // Strictly transparent so the lowered ElmSharp/AVPlay hardware video plane shows through!
+    background: transparent;
+
+    // Top-right Stats HUD when toggled
+    if stats-visible: Rectangle {
+        x: parent.width - 480px;
+        y: WerkTokens.safe-y;
+        width: 416px;
+        height: 176px;
+        border-radius: WerkTokens.radius-card;
+        background: WerkTokens.surface;
+        border-width: 1px;
+        border-color: WerkTokens.hairline;
+
+        VerticalLayout {
+            padding: WerkTokens.space-md;
+            spacing: WerkTokens.space-xs;
+            Text {
+                text: "PLAYBACK STATS · AVPLAY HW";
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                font-weight: 700;
+                color: WerkTokens.brand;
+            }
+            Text {
+                text: stats-summary != "" ? stats-summary : "Direct Play · 3840x2160 · HEVC Main10 · EAC3 5.1";
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                color: WerkTokens.ink;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    // Failover status toast
+    if failover-banner != "": Rectangle {
+        x: (parent.width - 540px) / 2;
+        y: WerkTokens.safe-y;
+        width: 540px;
+        height: 48px;
+        border-radius: WerkTokens.radius-pill;
+        background: WerkTokens.surface;
+        border-width: 1px;
+        border-color: WerkTokens.signal;
+
+        Text {
+            text: failover-banner;
+            font-family: WerkTokens.font-body;
+            font-size: WerkTokens.text-label;
+            font-weight: 700;
+            color: WerkTokens.ink;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // Custom Slint Subtitle Overlay (renders above AVPlay blank.srt)
+    if active-subtitle != "": Rectangle {
+        x: (parent.width - 1280px) / 2;
+        y: osd-visible ? parent.height - 320px : parent.height - 150px;
+        width: 1280px;
+        height: 88px;
+        border-radius: WerkTokens.radius-card;
+        background: WerkTokens.canvas;
+
+        Text {
+            text: active-subtitle;
+            font-family: WerkTokens.font-body;
+            font-size: WerkTokens.text-row-title;
+            font-weight: 700;
+            color: WerkTokens.ink;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+
+    // Bottom Braun Instrument OSD
+    if osd-visible: Rectangle {
+        x: WerkTokens.safe-x;
+        y: parent.height - 230px;
+        width: parent.width - (WerkTokens.safe-x * 2);
+        height: 186px;
+        border-radius: WerkTokens.radius-panel;
+        background: WerkTokens.surface;
+        border-width: 1px;
+        border-color: WerkTokens.hairline;
+
+        VerticalLayout {
+            padding: WerkTokens.space-lg;
+            spacing: WerkTokens.space-md;
+
+            HorizontalLayout {
+                alignment: space-between;
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: root.title;
+                        font-family: WerkTokens.font-display;
+                        font-size: WerkTokens.text-row-title;
+                        font-weight: 800;
+                        color: WerkTokens.ink;
+                    }
+                    if subtitle != "": Text {
+                        text: root.subtitle;
+                        font-family: WerkTokens.font-body;
+                        font-size: WerkTokens.text-caption;
+                        color: WerkTokens.ink-3;
+                    }
+                }
+                WerkBadge {
+                    label: root.stream-badge;
+                    tone: "neutral";
+                }
+            }
+
+            // Timeline scrub bar
+            HorizontalLayout {
+                spacing: WerkTokens.space-md;
+                Text {
+                    text: elapsed-text;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 8px;
+                    y: 6px;
+                    border-radius: WerkTokens.radius-pill;
+                    background: WerkTokens.subtle-highlight;
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        width: parent.width * clamp(root.progress, 0.0, 1.0);
+                        height: 8px;
+                        border-radius: WerkTokens.radius-pill;
+                        background: WerkTokens.signal;
+                    }
+                }
+                Text {
+                    text: duration-text;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                    vertical-alignment: center;
+                }
+            }
+
+            // Transport & Track Controls
+            HorizontalLayout {
+                spacing: WerkTokens.space-md;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: WerkTokens.space-sm;
+                    WerkButton {
+                        label: is-playing ? "Pause" : "Play";
+                        variant: "primary";
+                        compact: true;
+                        clicked => { root.toggle-play-pause(); }
+                    }
+                    WerkButton {
+                        label: "-15s";
+                        compact: true;
+                        clicked => { root.seek-relative(-15); }
+                    }
+                    WerkButton {
+                        label: "+30s";
+                        compact: true;
+                        clicked => { root.seek-relative(30); }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: WerkTokens.space-sm;
+                    WerkButton {
+                        label: "Audio & Subs";
+                        compact: true;
+                        clicked => { root.open-tracks(); }
+                    }
+                    WerkButton {
+                        label: "Streams";
+                        compact: true;
+                        clicked => { root.open-streams(); }
+                    }
+                    WerkButton {
+                        label: "Stats";
+                        compact: true;
+                        selected: stats-visible;
+                        clicked => { root.toggle-stats(); }
+                    }
+                    WerkButton {
+                        label: "Exit";
+                        compact: true;
+                        clicked => { root.exit-player(); }
+                    }
+                }
+            }
+        }
+    }
+}

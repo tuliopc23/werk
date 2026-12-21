@@ -1,0 +1,20 @@
+[package]
+name = "werk-desktop-preview"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+mcp = ["slint/mcp"]
+live-preview = ["slint/live-preview"]
+
+[dependencies]
+anyhow.workspace = true
+slint = { workspace = true, features = ["compat-1-2", "std", "backend-winit", "renderer-winit-femtovg"] }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+werk-core.workspace = true
+werk-storage.workspace = true
+werk-ui.workspace = true

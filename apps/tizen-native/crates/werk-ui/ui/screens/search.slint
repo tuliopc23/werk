@@ -1,0 +1,101 @@
+import { WerkTokens } from "../tokens.slint";
+import { WerkButton } from "../components/werk_button.slint";
+import { MediaCardModel, WerkPosterCard } from "../components/werk_card.slint";
+
+export component SearchScreen inherits Flickable {
+    in-out property <string> query: "";
+    in property <[string]> recent-queries: [];
+    in property <[MediaCardModel]> results: [];
+
+    callback submit-query(string);
+    callback select-recent(string);
+    callback clear-query();
+    callback open-item(string);
+    callback focus-moved();
+
+    interactive: true;
+    content-height: 1080px;
+
+    VerticalLayout {
+        padding-left: WerkTokens.space-xl;
+        padding-right: WerkTokens.safe-x;
+        padding-top: WerkTokens.safe-y;
+        padding-bottom: WerkTokens.safe-y;
+        spacing: WerkTokens.space-lg;
+
+        Text {
+            text: "Search";
+            font-family: WerkTokens.font-display;
+            font-size: WerkTokens.text-page-title;
+            font-weight: 800;
+            color: WerkTokens.ink;
+        }
+
+        // Search input bar
+        HorizontalLayout {
+            spacing: WerkTokens.space-md;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 60px;
+                border-radius: WerkTokens.radius-card;
+                background: WerkTokens.surface;
+                border-width: 1px;
+                border-color: WerkTokens.hairline;
+
+                HorizontalLayout {
+                    padding-left: WerkTokens.space-lg;
+                    padding-right: WerkTokens.space-lg;
+                    TextInput {
+                        text <=> root.query;
+                        font-family: WerkTokens.font-body;
+                        font-size: WerkTokens.text-section-title;
+                        color: WerkTokens.ink;
+                        vertical-alignment: center;
+                        accepted => { root.submit-query(root.query); }
+                    }
+                }
+            }
+
+            WerkButton {
+                label: "Search";
+                variant: "primary";
+                clicked => { root.submit-query(root.query); }
+                focus-moved => { root.focus-moved(); }
+            }
+
+            WerkButton {
+                label: "Clear";
+                clicked => { root.clear-query(); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if recent-queries.length > 0: HorizontalLayout {
+            spacing: WerkTokens.space-sm;
+            Text {
+                text: "RECENT:";
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                color: WerkTokens.ink-3;
+                vertical-alignment: center;
+            }
+            for term in recent-queries: WerkButton {
+                label: term;
+                compact: true;
+                clicked => { root.select-recent(term); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+            for card in results: WerkPosterCard {
+                item: card;
+                activated(id) => { root.open-item(id); }
+                focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+    }
+}
