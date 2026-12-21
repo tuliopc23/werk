@@ -43,6 +43,10 @@ namespace WerkTizen
         private delegate void SimpleFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void SoundFn(int id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void KeyboardFn(IntPtr text);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void TextFn(IntPtr text);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct Host
@@ -50,6 +54,7 @@ namespace WerkTizen
             public IntPtr Player;
             public IntPtr Exit;
             public IntPtr Sound;
+            public IntPtr Keyboard;
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -61,10 +66,12 @@ namespace WerkTizen
         private readonly SimpleFn _pause;
         private readonly SimpleFn _resume;
         private readonly PlayerEventFn _playerEvent;
+        private readonly TextFn _textEntered;
         // Held so the collector keeps what the library calls.
         private PlayerFn _player;
         private SimpleFn _exit;
         private SoundFn _sound;
+        private KeyboardFn _keyboard;
 
         public string LoadedBy { get; }
 
@@ -94,6 +101,7 @@ namespace WerkTizen
             _pause = Find<SimpleFn>(library, "werk_pause");
             _resume = Find<SimpleFn>(library, "werk_resume");
             _playerEvent = Find<PlayerEventFn>(library, "werk_player_event");
+            _textEntered = Find<TextFn>(library, "werk_text_entered");
         }
 
         private static T Find<T>(IntPtr library, string name) where T : Delegate
@@ -105,8 +113,13 @@ namespace WerkTizen
 
         public bool Start(
             string dataDir, string resDir, string deviceId, string model, int width, int height, bool inspectable, int tizen,
-            Action<int, long, string> player, Action exit, Action<byte> sound)
+            Action<int, long, string> player, Action exit, Action<byte> sound, Action<string, string> keyboard)
         {
+            _keyboard = text =>
+            {
+                string[] asked = Utf8(text).Split(new[] { '\n' }, 2);
+                keyboard(asked.Length > 1 ? asked[1] : "", asked[0]);
+            };
             _player = (kind, number, text) => player(kind, number, Utf8(text));
             _exit = () => exit();
             _sound = id => sound((byte)id);
@@ -126,6 +139,7 @@ namespace WerkTizen
                 Player = Marshal.GetFunctionPointerForDelegate(_player),
                 Exit = Marshal.GetFunctionPointerForDelegate(_exit),
                 Sound = Marshal.GetFunctionPointerForDelegate(_sound),
+                Keyboard = Marshal.GetFunctionPointerForDelegate(_keyboard),
             };
             try
             {
@@ -149,6 +163,19 @@ namespace WerkTizen
             IntPtr detail = Marshal.StringToHGlobalAnsi(text);
             try { _playerEvent(kind, a, b, detail); }
             finally { Marshal.FreeHGlobal(detail); }
+        }
+
+        /// Text goes to the library as UTF-8, which may hold any language.
+        public void TextEntered(string text)
+        {
+            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(text + "\0");
+            IntPtr held = Marshal.AllocHGlobal(bytes.Length);
+            try
+            {
+                Marshal.Copy(bytes, 0, held, bytes.Length);
+                _textEntered(held);
+            }
+            finally { Marshal.FreeHGlobal(held); }
         }
 
         private static string Utf8(IntPtr text)

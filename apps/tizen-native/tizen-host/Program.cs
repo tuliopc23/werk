@@ -12,6 +12,7 @@ namespace WerkTizen
         private Window _video;
         private TvPlayer _player;
         private Native _native;
+        private Keyboard _keyboard;
 
         protected override void OnCreate()
         {
@@ -32,6 +33,7 @@ namespace WerkTizen
                 HostLog.Write("library loaded by " + _native.LoadedBy);
                 var sounds = new SfxBridge(() => _player.IsActive);
                 var screen = _video.ScreenSize;
+                _keyboard = new Keyboard(text => _native.TextEntered(text), () => { });
                 bool started = _native.Start(
                     DirectoryInfo.Data,
                     DirectoryInfo.Resource,
@@ -47,7 +49,8 @@ namespace WerkTizen
                     TizenMajor(),
                     _player.Command,
                     () => EcoreMainloop.PostAndWakeUp(Exit),
-                    sounds.Play);
+                    sounds.Play,
+                    (text, kind) => EcoreMainloop.PostAndWakeUp(() => _keyboard.Show(text, kind)));
                 if (!started) ShowError("The app could not start. See native.log.");
             }
             catch (Exception e)
@@ -65,6 +68,7 @@ namespace WerkTizen
 
         protected override void OnPause()
         {
+            _keyboard?.Close();
             _player?.Suspend();
             _native?.Pause();
             base.OnPause();

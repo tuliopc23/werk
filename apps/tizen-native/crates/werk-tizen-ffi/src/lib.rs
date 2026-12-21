@@ -48,6 +48,8 @@ pub struct WerkHost {
     exit: extern "C" fn(),
     /// 0 is the start's chime.
     sound: extern "C" fn(id: c_int),
+    /// Opens the TV's keyboard on "kind\nvalue"; `werk_text_entered` answers.
+    keyboard: extern "C" fn(text: *const c_char),
 }
 
 /// The account a build for one's own TV carries, until the sign-in screens
@@ -254,6 +256,7 @@ fn open_home(client: Client, store: Arc<WerkStorage>, ratio: f32, since: Instant
     let Some(shell) = shell else {
         return;
     };
+    shell.set_host_keyboard(true);
     shell.on_action(move |action| {
         let Some(host) = HOST.get() else {
             return;
@@ -262,6 +265,11 @@ fn open_home(client: Client, store: Arc<WerkStorage>, ratio: f32, since: Instant
             Action::Exit => (host.exit)(),
             Action::Sound(sound) => (host.sound)(*sound as c_int),
             Action::Player(wanted) => command(wanted),
+            Action::EditText { value, kind, .. } => {
+                let text = format!("{}\n{value}", kind.name());
+                let text = std::ffi::CString::new(text).unwrap_or_default();
+                (host.keyboard)(text.as_ptr());
+            }
             other => log::line(&format!("not built yet: {other:?}")),
         }
     });
@@ -315,6 +323,18 @@ fn listen_to_the_remote() -> Result<(), String> {
 }
 
 /// The app left the screen: keys let go elsewhere are never seen.
+#[unsafe(no_mangle)]
+/// What was typed on the TV's keyboard.
+///
+/// # Safety
+/// `text` is a string that ends in a nought, or null.
+pub unsafe extern "C" fn werk_text_entered(text_in: *const c_char) {
+    if let Some(shell) = shell() {
+        shell.text_entered(text(text_in));
+    }
+    runloop::wake();
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn werk_pause() {
     log::line("paused");
