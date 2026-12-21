@@ -7,11 +7,11 @@ component Glass inherits Rectangle {
         border-radius: self.height / 2;
         background: Theme.canvas.with-alpha(0.72);
         border-width: 1px;
-        border-color: #ffffff1f;
+        border-color: Theme.glass-edge;
         backdrop-blur: 24px;
         drop-shadow-blur: 24px;
         drop-shadow-offset-y: 12px;
-        drop-shadow-color: #00000080;
+        drop-shadow-color: Theme.shadow-mid;
     }
 }
 
@@ -52,7 +52,7 @@ export component TopBar inherits Rectangle {
             width: 52px;
             height: 48px;
             border-radius: 24px;
-            background: Nav.focused == i ? #ffffff33 : Nav.current == i ? Theme.subtle-highlight : transparent;
+            background: Nav.focused == i ? Theme.glass-focus : Nav.current == i ? Theme.subtle-highlight : transparent;
             Image {
                 x: 14px;
                 y: 12px;
@@ -75,7 +75,7 @@ export component TopBar inherits Rectangle {
             width: 50px;
             height: 50px;
             border-radius: 25px;
-            background: #ffffff33;
+            background: Theme.glass-focus;
         }
         Rectangle {
             x: 11px;
@@ -87,7 +87,7 @@ export component TopBar inherits Rectangle {
             Text {
                 text: Nav.initial;
                 color: white;
-                font-size: 16px;
+                font-size: Theme.text-body;
                 font-weight: 700;
                 horizontal-alignment: center;
                 vertical-alignment: center;

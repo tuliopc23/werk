@@ -9,12 +9,13 @@ sync-tokens:
 
 fmt:
     cargo fmt --all
-    taplo fmt
+    @if command -v taplo >/dev/null 2>&1; then taplo fmt; fi
     @if command -v slint-lsp >/dev/null 2>&1; then find crates/werk-ui/ui -name '*.slint' -exec slint-lsp format -i {} +; fi
 
 lint:
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
+    node scripts/lint-slint-tokens.mjs
 
 test:
     @if command -v cargo-nextest >/dev/null 2>&1; then cargo nextest run --workspace; else cargo test --workspace; fi

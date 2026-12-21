@@ -186,7 +186,7 @@ mod tests {
 
     fn client() -> Client {
         Client::new(
-            reqwest::Client::new(),
+            crate::build_http_client("test").expect("client"),
             "http://host/jellyfin/",
             Device {
                 name: "Samsung TV".into(),

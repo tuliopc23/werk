@@ -139,16 +139,12 @@ impl Screen {
             .map(|band| band.into_iter().filter(|z| z.len > 0).collect::<Vec<_>>())
             .filter(|band| !band.is_empty())
             .collect();
-        self.at = match self.at {
-            Some(p) => match self.zone(p.zone) {
-                Some(z) => Some(Position {
-                    zone: p.zone,
-                    index: p.index.min(z.len - 1),
-                }),
-                None => None,
-            },
-            None => None,
-        };
+        self.at = self.at.and_then(|p| {
+            self.zone(p.zone).map(|z| Position {
+                zone: p.zone,
+                index: p.index.min(z.len - 1),
+            })
+        });
     }
 
     pub fn position(&self) -> Option<Position> {

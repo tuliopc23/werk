@@ -63,6 +63,9 @@ pub fn key_from_text(text: &str) -> Option<Key> {
     Some(key)
 }
 
+/// What the host does with the actions the app can't carry out itself.
+type HostFn = Rc<dyn Fn(&Action)>;
+
 struct Models {
     rows: Rc<VecModel<RowData>>,
     /// One card model per row, kept while the row is.
@@ -92,7 +95,7 @@ struct State {
     /// Set when the server can't be reached, so the intro doesn't wait on it.
     offline: bool,
     /// What the host does with what the app can't: leaving, playing.
-    host: Option<Rc<dyn Fn(&Action)>>,
+    host: Option<HostFn>,
 }
 
 #[derive(Clone)]

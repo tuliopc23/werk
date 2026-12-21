@@ -36,14 +36,14 @@ export component Backdrop inherits Rectangle {
 component Separator inherits Text {
     text: "•";
     color: Theme.ink-3.darker(0.4);
-    font-size: 16px;
+    font-size: Theme.text-body;
     vertical-alignment: center;
 }
 
 component Fact inherits Text {
     color: Theme.ink;
     font-family: "ABC Diatype Trial Medium";
-    font-size: 16px;
+    font-size: Theme.text-body;
     font-weight: 500;
     vertical-alignment: center;
 }
@@ -67,7 +67,7 @@ export component HeroText inherits Rectangle {
         text: Home.hero.title;
         color: Theme.ink;
         font-family: "Akzidenz-Grotesk Pro Bold";
-        font-size: 48px;
+        font-size: Theme.text-hero-title;
         font-weight: 700;
         wrap: word-wrap;
         overflow: elide;
@@ -108,7 +108,7 @@ export component HeroText inherits Rectangle {
         text: Home.hero.overview;
         color: Theme.ink-2;
         font-family: "ABC Diatype Trial Medium";
-        font-size: 16px;
+        font-size: Theme.text-body;
         font-weight: 500;
         line-height-factor: 1.216;
         wrap: word-wrap;

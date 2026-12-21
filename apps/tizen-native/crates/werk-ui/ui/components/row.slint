@@ -27,7 +27,7 @@ component SeeAll inherits Rectangle {
         width: self.preferred-width;
         text: @tr("See all");
         color: Theme.ink-2;
-        font-size: 16px;
+        font-size: Theme.text-body;
         font-weight: 700;
         vertical-alignment: center;
     }
@@ -59,7 +59,7 @@ export component Row inherits Rectangle {
             text: root.data.title;
             color: Theme.ink;
             font-family: "Akzidenz-Grotesk Pro Bold";
-            font-size: 28.16px;
+            font-size: Theme.text-row-title;
             font-weight: 700;
             letter-spacing: -0.507px;
             vertical-alignment: center;
@@ -70,7 +70,7 @@ export component Row inherits Rectangle {
                 text: root.data.label;
                 color: Theme.muted;
                 font-family: "Akzidenz-Grotesk Pro Bold";
-                font-size: 14px;
+                font-size: Theme.text-small;
                 font-weight: 700;
                 letter-spacing: -0.25px;
             }

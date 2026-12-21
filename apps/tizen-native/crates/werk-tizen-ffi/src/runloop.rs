@@ -138,10 +138,8 @@ unsafe extern "C" fn frame(_: Ptr) -> u8 {
     let began = Instant::now();
     let moving = window.window().has_active_animations();
     let draw = window.dirty.take() || moving;
-    if draw {
-        if let Err(error) = window.renderer.render() {
-            log::line(&format!("draw: {error}"));
-        }
+    if draw && let Err(error) = window.renderer.render() {
+        log::line(&format!("draw: {error}"));
     }
     let again = window.window().has_active_animations() || window.dirty.get();
 

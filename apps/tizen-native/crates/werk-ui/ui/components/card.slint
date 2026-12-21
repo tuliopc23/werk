@@ -30,7 +30,7 @@ export component Card inherits Rectangle {
             background: Theme.ring;
             drop-shadow-blur: 30px;
             drop-shadow-offset-y: 18px;
-            drop-shadow-color: #000000b0;
+            drop-shadow-color: Theme.shadow;
         }
         Rectangle {
             x: root.focused ? -3px : -1px;
@@ -50,7 +50,7 @@ export component Card inherits Rectangle {
                 width: parent.width - 16px;
                 text: root.card.title;
                 color: Theme.muted;
-                font-size: 14px;
+                font-size: Theme.text-small;
                 wrap: word-wrap;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -66,7 +66,7 @@ export component Card inherits Rectangle {
             }
             Rectangle {
                 border-radius: root.radius;
-                background: #00000033;
+                background: Theme.scrim;
                 opacity: root.focused ? 1 : 0;
                 animate opacity { duration: 250ms; }
             }
@@ -82,7 +82,7 @@ export component Card inherits Rectangle {
             count := Text {
                 text: root.card.watched ? "✓" : root.card.unwatched;
                 color: white;
-                font-size: 13px;
+                font-size: Theme.text-label;
                 font-weight: 700;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -93,14 +93,14 @@ export component Card inherits Rectangle {
             x: 8px;
             y: parent.height - (root.card.progress > 0 ? 82px : 72px);
             height: 72px;
-            for shadow in [{ dy: 2px, colour: #00000066 }, { dy: 0px, colour: Theme.signal }]: Text {
+            for shadow in [{ dy: 2px, colour: Theme.shadow-soft }, { dy: 0px, colour: Theme.signal }]: Text {
                 x: 0;
                 y: shadow.dy;
                 height: 72px;
                 text: root.card.rank;
                 color: shadow.colour;
                 font-family: "Akzidenz-Grotesk Pro Super";
-                font-size: root.card.rank >= 10 ? 46.4px : 56px;
+                font-size: root.card.rank >= 10 ? Theme.text-rank-compact : Theme.text-rank;
                 font-weight: 900;
                 letter-spacing: -2.24px;
                 vertical-alignment: bottom;
@@ -113,7 +113,7 @@ export component Card inherits Rectangle {
             width: parent.width - 16px;
             height: 5.6px;
             border-radius: 2.8px;
-            background: #0000008c;
+            background: Theme.scrim-strong;
             Rectangle {
                 x: 0;
                 width: parent.width * clamp(root.card.progress / 100, 0, 1);
@@ -133,7 +133,7 @@ export component Card inherits Rectangle {
             text: root.card.title;
             color: Theme.ink;
             font-family: "Akzidenz-Grotesk Pro Bold";
-            font-size: 16.32px;
+            font-size: Theme.text-card-title;
             font-weight: 700;
             letter-spacing: -0.196px;
             wrap: word-wrap;
@@ -144,14 +144,14 @@ export component Card inherits Rectangle {
             text: root.card.info;
             color: Theme.muted;
             font-family: "ABC Diatype Trial Medium";
-            font-size: 13.6px;
+            font-size: Theme.text-card-info;
             font-weight: 500;
             overflow: elide;
         }
         if root.card.meta != "": Text {
             text: root.card.meta;
             color: Theme.muted;
-            font-size: 12px;
+            font-size: Theme.text-caption;
             overflow: elide;
         }
     }
