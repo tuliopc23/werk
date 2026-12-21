@@ -55,6 +55,7 @@ package-unsigned: package-tpk
     out="out/Werk-$version-WerkTpk40.tpk"; \
     cp "tizen-host/bin/Release/tizen40/club.werk.tizen-$version.tpk" "$out"; \
     zip -q -d "$out" signature1.xml author-signature.xml; \
+    if unzip -l "$out" | grep -q dev.json; then zip -q -d "$out" res/dev.json; fi; \
     echo "$out"
 
 install-tv ip: package-tpk

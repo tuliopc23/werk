@@ -23,7 +23,7 @@ use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
 use werk_media::{Command, Event};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
-use werk_ui::{Action, App, Shell, Start};
+use werk_ui::{Action, App, Shell, Start, session};
 
 #[repr(C)]
 pub struct WerkConfig {
@@ -52,8 +52,7 @@ pub struct WerkHost {
     keyboard: extern "C" fn(text: *const c_char),
 }
 
-/// The account a build for one's own TV carries, until the sign-in screens
-/// are built.
+/// An account a build for one's own TV may carry, to skip signing in.
 #[derive(Deserialize)]
 struct Account {
     server: String,
@@ -153,9 +152,9 @@ pub unsafe extern "C" fn werk_start(config: *const WerkConfig, host: *const Werk
 
 fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
     let data = PathBuf::from(text(config.data_dir));
-    let account: Account = serde_json::from_slice(&std::fs::read(
-        PathBuf::from(text(config.res_dir)).join("dev.json"),
-    )?)?;
+    let account = std::fs::read(PathBuf::from(text(config.res_dir)).join("dev.json"))
+        .ok()
+        .and_then(|read| serde_json::from_slice::<Account>(&read).ok());
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(3)
         .enable_all()
@@ -199,38 +198,30 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
     };
     let client = Client::new(
         werk_core::build_http_client("Werk-Tizen")?,
-        account.server.clone(),
+        String::new(),
         device,
     );
-    runtime.spawn(async move {
-        // A kept session shows the home screen without waiting for the server.
-        let key = format!("{} {}", client.base, account.user);
-        let kept = store
-            .get_setting("session", &key)
-            .ok()
-            .flatten()
-            .and_then(|s| serde_json::from_str::<(String, String)>(&s).ok());
-        let client = match kept {
-            Some((token, user)) => client.signed_in(token, user),
-            None => match client.sign_in(&account.user, &account.password).await {
-                Ok(client) => {
-                    let session = (&client.token, &client.user_id);
-                    if let Ok(session) = serde_json::to_string(&session) {
-                        let now = jiff::Timestamp::now().as_second();
-                        let _ = store.set_setting("session", &key, &session, now);
-                    }
-                    client
-                }
-                Err(error) => {
-                    log::line(&format!("sign-in: {error}"));
-                    return;
-                }
-            },
-        };
-        let _ = slint::invoke_from_event_loop(move || {
-            open_home(client, store, ratio, since, brief);
+    // A kept session shows the home screen without waiting for the server;
+    // with none, the shell starts at the sign-in screens.
+    if let Some(kept) = session::current(&store) {
+        let client = client.at(kept.base).signed_in(kept.token, kept.user_id);
+        open_home(client, store, ratio, since, brief);
+    } else if let Some(account) = account {
+        let client = client.at(account.server.clone());
+        runtime.spawn(async move {
+            let signed_out = client.clone();
+            let client = client
+                .sign_in(&account.user, &account.password)
+                .await
+                .inspect_err(|error| log::line(&format!("sign-in: {error}")))
+                .unwrap_or(signed_out);
+            let _ = slint::invoke_from_event_loop(move || {
+                open_home(client, store, ratio, since, brief);
+            });
         });
-    });
+    } else {
+        open_home(client, store, ratio, since, brief);
+    }
     Ok(())
 }
 

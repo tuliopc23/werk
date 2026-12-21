@@ -25,6 +25,7 @@ namespace WerkTizen
                 // Shown first, as a window shown later goes above it.
                 _video = new Window("video") { Alpha = true };
                 _video.Show();
+                _video.Lower();
                 _player = new TvPlayer(_video);
                 _player.Event += (kind, a, b, text) => _native?.PlayerEvent(kind, a, b, text);
 

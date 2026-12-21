@@ -3,7 +3,7 @@
 use werk_app::keys::Key;
 
 /// Keys the app takes from the system, so they arrive while it is in front.
-pub const GRABBED: [&std::ffi::CStr; 14] = [
+pub const GRABBED: [&std::ffi::CStr; 30] = [
     c"XF86Back",
     c"XF86AudioPlay",
     c"XF86AudioPause",
@@ -18,6 +18,22 @@ pub const GRABBED: [&std::ffi::CStr; 14] = [
     c"XF86Info",
     c"XF86Red",
     c"XF86Green",
+    c"XF86Yellow",
+    c"XF86Blue",
+    c"XF86AudioPlayPause",
+    c"XF86PreviousChannel",
+    c"XF86ChannelGuide",
+    c"XF86ChannelList",
+    c"0",
+    c"1",
+    c"2",
+    c"3",
+    c"4",
+    c"5",
+    c"6",
+    c"7",
+    c"8",
+    c"9",
 ];
 
 pub fn from_name(name: &str) -> Option<Key> {
@@ -30,7 +46,7 @@ pub fn from_name(name: &str) -> Option<Key> {
         "XF86Back" | "Escape" => Key::Back,
         "XF86AudioPlay" => Key::Play,
         "XF86AudioPause" => Key::Pause,
-        "XF86PlayBack" => Key::PlayPause,
+        "XF86PlayBack" | "XF86AudioPlayPause" => Key::PlayPause,
         "XF86AudioStop" => Key::Stop,
         "XF86AudioRewind" => Key::Rewind,
         "XF86AudioForward" => Key::FastForward,
@@ -40,7 +56,7 @@ pub fn from_name(name: &str) -> Option<Key> {
         "XF86LowerChannel" => Key::ChannelDown,
         "XF86PreviousChannel" => Key::PreviousChannel,
         "XF86Info" => Key::Info,
-        "XF86ChannelGuide" => Key::Guide,
+        "XF86ChannelGuide" | "XF86ChannelList" => Key::Guide,
         "XF86Red" => Key::Red,
         "XF86Green" => Key::Green,
         "XF86Yellow" => Key::Yellow,

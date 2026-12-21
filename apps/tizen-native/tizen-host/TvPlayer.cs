@@ -139,6 +139,10 @@ namespace WerkTizen
                 if (startMs > 0) Raise(Position, startMs, duration);
                 Raise(Buffering, 0);
                 Raise(Paused, _paused ? 1 : 0);
+                // Some containers and playlists list their tracks only once
+                // playback has begun: read them once more.
+                await Task.Delay(2000);
+                if (session == _session) Raise(Tracks, text: Names(next));
             }
             catch (Exception e)
             {
