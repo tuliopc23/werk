@@ -382,7 +382,22 @@ function onKey(e: KeyboardEvent, early: boolean): void {
       ? ids.includes('back') && runAction('back', input)
       : !!dispatch(input, repeats.has(e))
   );
-  if (!handled) return;
+  if (!handled) {
+    // Legacy Enter acts on key-down (no hold), so the hold-release replay
+    // that clicks the focused element never runs. TV cards are href-less
+    // anchors with no native Enter activation, so synthesize the click
+    // here or OK does nothing on them. Fields keep their own Enter.
+    if (
+      __LEGACY_TV__ &&
+      !typing &&
+      !e.repeat &&
+      (input === 'Enter' || input === 'Space')
+    ) {
+      e.preventDefault();
+      activate(input);
+    }
+    return;
+  }
   if (input.split('+').pop()!.startsWith('Media'))
     mediaKeyAt = performance.now();
   e.preventDefault();

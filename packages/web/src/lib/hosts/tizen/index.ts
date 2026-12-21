@@ -27,8 +27,6 @@ export interface AvPlay {
   setDisplayRect(x: number, y: number, width: number, height: number): void;
   setDisplayMethod(method: string): void;
   setStreamingProperty(type: string, value: string): void;
-  setBufferingParam(option: string, unit: string, amount: number): void;
-  setTimeoutForBuffering(seconds: number): void;
   getTotalTrackInfo(): AvPlayTrack[];
   getCurrentStreamInfo(): AvPlayTrack[];
   setSelectTrack(type: 'AUDIO' | 'TEXT', index: number): void;
