@@ -116,6 +116,9 @@ export global Nav {
         @image-url("icons/search.svg"),
         @image-url("icons/library.svg"),
     ];
+    // Tabs name their page beside the icon when `named`.
+    in property <[string]> names: ["Home", "Sports", "Discover", "Search", "Library"];
+    in property <bool> named;
     in property <int> current;
     in property <int> focused: -1;
     in property <bool> account-focused;

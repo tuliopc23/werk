@@ -234,6 +234,8 @@ impl State {
             theme.set_accent(colour(*accent));
             theme.set_base(colour(*base));
         }
+        app.global::<crate::Nav>()
+            .set_named(get("aiostreams-web-interface-tab-names") == "shown");
         app.global::<crate::Surface>()
             .set_style(glass(&get("aiostreams-web-theme-glass-surface")));
         werk_app::chrome::hide_sports(get("sports") == "off");

@@ -29,16 +29,18 @@ export component TopBar inherits Rectangle {
 
     Glass {
         floating: true;
-        private property <length> inner: Nav.icons.length * 56px - 4px;
+        private property <length> tab: Nav.named ? 138px : 52px;
+        private property <length> inner: Nav.icons.length * (self.tab + 4px) - 4px;
         x: (parent.width - self.width) / 2;
         y: 25px;
         width: self.inner + 14px;
         height: 62px;
 
         for icon[i] in Nav.icons: Rectangle {
-            x: 7px + i * 56px;
+            private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
+            x: 7px + i * (parent.tab + 4px);
             y: 7px;
-            width: 52px;
+            width: parent.tab;
             height: 48px;
             border-radius: 24px;
             background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
@@ -48,7 +50,17 @@ export component TopBar inherits Rectangle {
                 width: 24px;
                 height: 24px;
                 source: icon;
-                colorize: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
+                colorize: parent.fg;
+            }
+            if Nav.named: Text {
+                x: 44px;
+                width: parent.width - 52px;
+                height: parent.height;
+                text: Nav.names[i];
+                color: parent.fg;
+                font-size: Theme.text-body;
+                vertical-alignment: center;
+                overflow: elide;
             }
         }
     }

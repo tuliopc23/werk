@@ -633,3 +633,24 @@ fn a_home_row_is_hidden_from_its_menu() {
     let saved = crate::settings::get(state.loader.store(), "u", "homeRows");
     assert!(saved.contains('-'), "{saved:?}");
 }
+
+#[test]
+fn tab_names_follow_the_setting() {
+    let mut tv = Tv::new(true);
+    assert!(!tv.app.global::<crate::Nav>().get_named());
+    tv.open(Route::Settings {
+        section: Some("interface".into()),
+    });
+    {
+        let state = tv.shell.state.borrow();
+        crate::settings::set(
+            state.loader.store(),
+            "u",
+            "aiostreams-web-interface-tab-names",
+            "shown",
+        );
+    }
+    // The app takes it up as the settings page redraws.
+    tv.keys(&[Key::Down]);
+    assert!(tv.app.global::<crate::Nav>().get_named());
+}

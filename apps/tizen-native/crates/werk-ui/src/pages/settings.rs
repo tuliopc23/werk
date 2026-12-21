@@ -585,6 +585,12 @@ impl SettingsPage {
                         ("favourites", "Favourites"),
                     ]),
                 ),
+                Choice(
+                    Key("aiostreams-web-interface-tab-names"),
+                    "Tab names",
+                    "Whether the tabs name each page beside its icon.",
+                    options(&[("shown", "Shown"), ("hidden", "Hidden")]),
+                ),
                 Heading("Time"),
                 Choice(
                     Key("timeFormat"),
