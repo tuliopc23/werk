@@ -34,6 +34,9 @@ enum Step {
     Key(Key),
     Shot(PathBuf),
     Quit,
+    /// Select held down, and let go.
+    Press,
+    Release,
 }
 
 fn script(text: &str) -> Vec<Step> {
@@ -58,6 +61,8 @@ fn script(text: &str) -> Vec<Step> {
                     "Info" => Step::Key(Key::Info),
                     "Stop" => Step::Key(Key::Stop),
                     "quit" => Step::Quit,
+                    "Press" => Step::Press,
+                    "Release" => Step::Release,
                     _ => return None,
                 },
             })
@@ -74,6 +79,8 @@ fn play(shell: Shell, app: slint::Weak<App>, mut steps: std::vec::IntoIter<Step>
     match step {
         Step::Wait(ms) => wait = Duration::from_millis(ms),
         Step::Type(text) => shell.text_entered(text),
+        Step::Press => shell.key_down(Key::Select),
+        Step::Release => shell.key_up(Key::Select),
         Step::Key(key) => {
             shell.key_down(key);
             shell.key_up(key);

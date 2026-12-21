@@ -1,15 +1,17 @@
 //! The home page: the hero, and the rows under it. Its state is
 //! `werk_app::home::Home`; this keeps the Slint models in step with it.
 
+use std::any::Any;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use serde_json::Value;
 use slint::{ComponentHandle, ModelRc, VecModel};
 use werk_app::action::Action;
 use werk_app::home::{Focused, Home, Row};
 use werk_app::keys::{Input, Key};
-use werk_app::load::Msg;
+use werk_app::load::{Loader, Msg};
 use werk_app::metrics::*;
 use werk_app::route::Route;
 use werk_core::format;
@@ -18,7 +20,10 @@ use werk_core::jellyfin::{Artwork, Item};
 use werk_storage::images::Fit;
 
 use crate::page::{Chrome, Ctx, TextEvent, View, update};
-use crate::{CardData, HeroData, Home as HomeUi, RowData};
+use crate::pages::menu::{Chosen, Menu};
+use crate::{Blocks, CardData, HeroData, Home as HomeUi, RowData};
+
+type Apply = Box<dyn FnOnce(&Loader) + Send>;
 
 /// Cards' corner radius, in logical pixels.
 const RADIUS: f32 = 20.0;
@@ -44,6 +49,9 @@ pub struct HomePage {
     /// Set when the server can't be reached, so the start motion doesn't wait
     /// on it.
     offline: bool,
+    menu: Option<Menu>,
+    /// The page's number, for asking the loader.
+    token: u64,
 }
 
 impl HomePage {
@@ -61,7 +69,28 @@ impl HomePage {
             backdrop: None,
             over: false,
             offline: false,
+            menu: None,
+            token: 0,
         }
+    }
+
+    /// Marks a title on the server, then reads the rows again.
+    fn mark(&self, loader: &Loader, path: String, on: bool) {
+        let client = loader.client().clone();
+        let again = self.prefs.clone();
+        loader.spawn(self.token, async move {
+            let done = if on {
+                client.post::<Value>(&path, &Value::Null).await.map(|_| ())
+            } else {
+                client.delete(&path, &[]).await
+            };
+            let apply: Apply = Box::new(move |loader| {
+                if done.is_ok() {
+                    loader.home(again);
+                }
+            });
+            apply
+        });
     }
 
     fn card_fit(cx: &Ctx, wide: bool) -> Fit {
@@ -298,6 +327,7 @@ impl View for HomePage {
         let seconds = get("heroSeconds").parse().unwrap_or(9);
         self.home
             .set_rotate((get("heroMode") == "rotate").then(|| Duration::from_secs(seconds)));
+        self.token = cx.token;
         cx.loader.home(self.prefs.clone());
     }
 
@@ -307,7 +337,26 @@ impl View for HomePage {
         cx.app
             .global::<HomeUi>()
             .set_glide(if quick { 120 } else { 250 });
-        self.home.input(input, now)
+        if let Some(menu) = &mut self.menu {
+            if let Input::Press { key, .. } = input {
+                match menu.key(key) {
+                    Chosen::Nothing => {}
+                    Chosen::Close => self.menu = None,
+                    Chosen::Toggle(path, on) => {
+                        self.menu = None;
+                        self.mark(cx.loader, path, on);
+                    }
+                }
+            }
+            return None;
+        }
+        match self.home.input(input, now) {
+            Some(Action::ItemMenu(item)) => {
+                self.menu = Some(Menu::new(&item));
+                None
+            }
+            other => other,
+        }
     }
 
     fn holdable(&self, key: Key) -> bool {
@@ -320,6 +369,12 @@ impl View for HomePage {
 
     fn deadline(&self) -> Option<Instant> {
         self.home.deadline()
+    }
+
+    fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        if let Ok(apply) = data.downcast::<Apply>() {
+            apply(cx.loader);
+        }
     }
 
     fn message(&mut self, _cx: &mut Ctx, msg: Msg) -> Option<Msg> {
@@ -346,6 +401,10 @@ impl View for HomePage {
         let ui = app.global::<HomeUi>();
         self.sync_rows(cx, &ui);
         self.sync_hero(cx, &ui);
+        let held = self.menu.as_ref().map(Menu::cells).unwrap_or_default();
+        cx.app
+            .global::<Blocks>()
+            .set_overlay(ModelRc::new(VecModel::from(held)));
     }
 
     fn focus_mark(&self) -> u64 {

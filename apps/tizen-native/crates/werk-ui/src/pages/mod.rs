@@ -7,6 +7,7 @@ pub mod common;
 pub mod entry;
 pub mod home;
 pub mod live;
+pub mod menu;
 pub mod placeholder;
 pub mod play;
 pub mod settings;
