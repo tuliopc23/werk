@@ -69,6 +69,41 @@ fn signed_in(base: &str, answer: &Value) -> Result<Action, String> {
     }
 }
 
+/// A profile to sign in as, and what it asks for.
+#[derive(Debug, Clone, PartialEq)]
+struct Profile {
+    name: String,
+    needs: Needs,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Needs {
+    Nothing,
+    Pin,
+    /// A password, with `/PIN` after it when the profile also has one.
+    Password,
+}
+
+/// The server's picker says what each profile needs; a server without one
+/// only lists names.
+fn profiles(users: &[Value]) -> Vec<Profile> {
+    users
+        .iter()
+        .filter_map(|u| {
+            let needs = match u.get("needs").map(Value::as_str) {
+                Some(None) => Needs::Nothing,
+                Some(Some("pin")) => Needs::Pin,
+                _ => Needs::Password,
+            };
+            let name = u["user"]["Name"].as_str().or(u["Name"].as_str())?;
+            Some(Profile {
+                name: name.to_owned(),
+                needs,
+            })
+        })
+        .collect()
+}
+
 async fn authenticate(
     client: Client,
     base: String,
@@ -202,7 +237,7 @@ pub struct SignInPage {
     server: Server,
     user: String,
     password: String,
-    profiles: Vec<(String, String)>,
+    profiles: Vec<Profile>,
     /// Quick Connect's code and the secret that asks after it.
     quick: Option<(String, String)>,
     busy: bool,
@@ -253,19 +288,13 @@ impl Page for SignInPage {
         self.server = session::pending(cx.loader.store()).unwrap_or_default();
         let client = cx.client().at(self.server.base.clone());
         cx.load(
-            async move { client.get::<Vec<Value>>("/Users/Public", &[]).await },
-            |p, _, users| {
-                p.profiles = users
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|u| {
-                        Some((
-                            u["Name"].as_str()?.to_owned(),
-                            u["Id"].as_str().unwrap_or_default().to_owned(),
-                        ))
-                    })
-                    .collect();
+            async move {
+                match client.get::<Vec<Value>>("/AIOStreams/Users", &[]).await {
+                    Ok(users) => Ok(users),
+                    Err(_) => client.get::<Vec<Value>>("/Users/Public", &[]).await,
+                }
             },
+            |p, _, users| p.profiles = profiles(&users.unwrap_or_default()),
         );
     }
 
@@ -290,7 +319,8 @@ impl Page for SignInPage {
                 blocks.push(Block::Buttons(
                     self.profiles
                         .iter()
-                        .map(|(name, _)| {
+                        .map(|profile| {
+                            let name = &profile.name;
                             Button::new(format!("profile:{name}"), name)
                                 .selected(*name == self.user)
                         })
@@ -336,7 +366,17 @@ impl Page for SignInPage {
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         if let Some(name) = id.strip_prefix("profile:") {
             self.user = name.to_owned();
-            cx.edit("secret", self.password.clone(), TextKind::Password);
+            self.password.clear();
+            match self
+                .profiles
+                .iter()
+                .find(|p| p.name == name)
+                .map(|p| p.needs)
+            {
+                Some(Needs::Nothing) => self.submit(cx),
+                Some(Needs::Pin) => cx.edit("secret", "", TextKind::Number),
+                _ => cx.edit("secret", "", TextKind::Password),
+            }
             return None;
         }
         match id {
@@ -609,6 +649,31 @@ impl Page for PairPage {
                     };
                 }
             },
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_profile_says_what_it_asks_for() {
+        let list = profiles(&[
+            json!({"user": {"Name": "Kid"}, "needs": null}),
+            json!({"user": {"Name": "Ann"}, "needs": "pin"}),
+            json!({"user": {"Name": "Bo"}, "needs": "password-pin"}),
+            json!({"Name": "Old"}),
+        ]);
+        let needs: Vec<_> = list.iter().map(|p| (p.name.as_str(), p.needs)).collect();
+        assert_eq!(
+            needs,
+            [
+                ("Kid", Needs::Nothing),
+                ("Ann", Needs::Pin),
+                ("Bo", Needs::Password),
+                ("Old", Needs::Password),
+            ]
         );
     }
 }

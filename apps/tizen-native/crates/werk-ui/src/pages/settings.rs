@@ -5,6 +5,7 @@
 use serde_json::Value;
 use werk_app::action::{Action, TextKind};
 use werk_app::load::Loader;
+use werk_app::route::Route;
 use werk_app::screen::{Block, Line, Screen, Tail};
 use werk_core::home::layout::{self, Change};
 use werk_core::home::{Prefs, RowSource, RowSpec, ServerInfo, rows as home_rows};
@@ -13,6 +14,7 @@ use werk_storage::CacheCategory;
 
 use crate::languages::LANGUAGES;
 use crate::pages::block::{Cx, Page};
+use crate::session;
 use crate::settings;
 
 /// Where a row's value is kept.
@@ -631,6 +633,11 @@ impl SettingsPage {
                     "Quick Connect",
                     "Sign another device in with the code it shows.".into(),
                 ),
+                Do(
+                    "switch-profile",
+                    "Switch profile",
+                    "Sign in as someone else on this server.".into(),
+                ),
                 Do("sign-out", "Sign out", loader.client().base.clone()),
             ],
             "cache" => {
@@ -954,6 +961,15 @@ impl Page for SettingsPage {
             return None;
         }
         match id {
+            "switch-profile" => {
+                let base = cx.client().base.clone();
+                let server = session::Server {
+                    name: base.clone(),
+                    base,
+                };
+                session::set_pending(cx.loader.store(), &server);
+                return Some(Action::Open(Route::SignIn));
+            }
             "sign-out" => return Some(Action::SignOut),
             "quick-connect" => {
                 cx.edit("quick-connect", "", TextKind::Number);
