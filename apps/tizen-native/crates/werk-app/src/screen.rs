@@ -43,6 +43,8 @@ pub struct Card {
     pub info: String,
     pub meta: String,
     pub image: Option<String>,
+    /// A match's second crest, the first being `image`.
+    pub image2: Option<String>,
     /// 0 to 100; 0 draws no bar.
     pub progress: f32,
     pub watched: bool,
@@ -251,6 +253,7 @@ pub struct Cell {
     pub value: String,
     pub icon: &'static str,
     pub image: Option<String>,
+    pub image2: Option<String>,
     pub tail: Tail,
     pub progress: f32,
     pub watched: bool,
@@ -352,6 +355,7 @@ impl Layout {
                 card.badge.clone()
             },
             image: card.image.clone(),
+            image2: card.image2.clone(),
             progress: card.progress,
             watched: card.watched,
             unwatched: card.unwatched,

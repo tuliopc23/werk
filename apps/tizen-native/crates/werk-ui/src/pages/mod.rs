@@ -88,3 +88,26 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::PlayLink => Page::PlayLink,
     }
 }
+
+/// What the pages' tests stand on.
+#[cfg(test)]
+pub(crate) mod testing {
+    use std::sync::Arc;
+
+    use werk_app::load::Loader;
+    use werk_core::jellyfin::{Client, Device};
+    use werk_storage::WerkStorage;
+
+    pub(crate) fn loader(runtime: &tokio::runtime::Runtime) -> Loader {
+        let device = Device {
+            name: "test".into(),
+            id: "test".into(),
+            version: "0".into(),
+        };
+        // Nothing listens here: what is saved stays on the device.
+        let http = werk_core::build_http_client("test").expect("client");
+        let client = Client::new(http, "http://127.0.0.1:9", device).signed_in("t", "u");
+        let store = Arc::new(WerkStorage::open_in_memory(1 << 20).expect("store"));
+        Loader::new(runtime.handle().clone(), client, store, Arc::new(|_| {}))
+    }
+}

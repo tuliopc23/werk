@@ -911,26 +911,9 @@ impl Page for SettingsPage {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use werk_core::jellyfin::{Client, Device};
-    use werk_storage::WerkStorage;
-
     use super::*;
     use crate::pages::block::drive;
-
-    fn loader(runtime: &tokio::runtime::Runtime) -> Loader {
-        let device = Device {
-            name: "test".into(),
-            id: "test".into(),
-            version: "0".into(),
-        };
-        // Nothing listens here: what is saved stays on the device.
-        let http = werk_core::build_http_client("test").expect("client");
-        let client = Client::new(http, "http://127.0.0.1:9", device).signed_in("t", "u");
-        let store = Arc::new(WerkStorage::open_in_memory(1 << 20).expect("store"));
-        Loader::new(runtime.handle().clone(), client, store, Arc::new(|_| {}))
-    }
+    use crate::pages::testing::loader;
 
     fn line(screen: &Screen, title: &str) -> Line {
         screen

@@ -8,7 +8,7 @@ use werk_app::action::Action;
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
-use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow};
+use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow, Team};
 
 use super::block::{Cx, Page};
 use crate::settings;
@@ -61,6 +61,8 @@ fn card(f: &Fixture, hide: bool) -> Card {
         title,
         info,
         meta: state(f),
+        image: f.home.as_ref().and_then(|t| t.logo.clone()),
+        image2: f.away.as_ref().and_then(|t| t.logo.clone()),
         ..Default::default()
     }
 }
@@ -99,12 +101,21 @@ fn failed(title: &str, error: &str) -> Vec<Block> {
     ]
 }
 
+const HUB_TABS: [&str; 3] = ["Today", "Following", "Competitions"];
+
 #[derive(Default)]
 pub struct HubPage {
     hub: Option<Hub>,
+    tab: usize,
     /// Days from today.
     day: i32,
     reveal: bool,
+    live_only: bool,
+    /// The one league Today is narrowed to.
+    league: Option<String>,
+    /// Followed teams (`sport/league/id`) and what the server says of each.
+    followed: Vec<(String, Value)>,
+    catalog: Vec<Value>,
     error: String,
 }
 
@@ -119,7 +130,7 @@ impl HubPage {
 
     fn fetch(&mut self, cx: &mut Cx<Self>) {
         let user = cx.client().user();
-        let leagues = settings::get(cx.loader.store(), &user, "sportsLeagues");
+        let leagues = settings::list(cx.loader.store(), &user, "sportsLeagues").join(",");
         let date = self.date();
         let tz = jiff::Zoned::now().offset().seconds() / 60;
         let asked = date.clone();
@@ -144,89 +155,256 @@ impl HubPage {
             },
         );
     }
-}
 
-impl Page for HubPage {
-    fn open(&mut self, cx: &mut Cx<Self>) {
-        self.fetch(cx);
+    fn teams(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        for pin in settings::list(cx.loader.store(), &user, "sportsTeams") {
+            cx.get(
+                format!("/Werk/Sports/Teams/{pin}"),
+                Vec::new(),
+                move |p, _, answer| {
+                    let value = answer.unwrap_or_default();
+                    match p.followed.iter_mut().find(|f| f.0 == pin) {
+                        Some(f) => f.1 = value,
+                        None => p.followed.push((pin.clone(), value)),
+                    }
+                },
+            );
+        }
     }
 
-    fn screen(&self, loader: &Loader) -> Screen {
+    fn today(&self, loader: &Loader, blocks: &mut Vec<Block>) {
         let hide = hide_scores(loader) && !self.reveal;
+        let user = loader.client().user();
         let label = match self.day {
             0 => "Today".to_owned(),
             -1 => "Yesterday".into(),
             1 => "Tomorrow".into(),
             _ => kickoff(&format!("{}T12:00:00Z", self.date()), "%a %-d %b"),
         };
+        let mut buttons = vec![
+            Button::new("earlier", "").icon("arrow-left"),
+            Button::new("today", label),
+            Button::new("later", "").icon("arrow-right"),
+        ];
+        let live_count = self.hub.as_ref().map_or(0, |h| h.live);
+        if live_count > 0 || self.live_only {
+            buttons.push(
+                Button::new("live", format!("Live now ({live_count})")).selected(self.live_only),
+            );
+        }
+        let playing: Vec<_> = self
+            .hub
+            .iter()
+            .flat_map(|h| &h.groups)
+            .filter(|g| !g.fixtures.is_empty())
+            .map(|g| &g.competition)
+            .collect();
+        if playing.len() > 1 || self.league.is_some() {
+            let name = playing
+                .iter()
+                .find(|c| Some(&c.key) == self.league.as_ref())
+                .map_or("All leagues", |c| c.name.as_str());
+            buttons.push(Button::new("league", name));
+        }
+        buttons.push(
+            Button::new(
+                "spoilers",
+                if hide {
+                    "Scores hidden"
+                } else {
+                    "Scores shown"
+                },
+            )
+            .icon("eye"),
+        );
+        blocks.push(Block::Buttons(buttons));
+        if settings::list(loader.store(), &user, "sportsLeagues").is_empty() {
+            blocks.push(Block::Empty {
+                title: "Pick your leagues".into(),
+                body: "Today shows the matches of the leagues you choose.".into(),
+            });
+            blocks.push(Block::Buttons(vec![Button::new(
+                "leagues",
+                "Choose leagues",
+            )]));
+            return;
+        }
+        let Some(hub) = &self.hub else {
+            if self.error.is_empty() {
+                blocks.push(Block::Loading(Shape::Match));
+            } else {
+                blocks.extend(failed("Sports could not be read", &self.error));
+            }
+            return;
+        };
+        let shown = |f: &&Fixture| {
+            (!self.live_only || live(f.status))
+                && self.league.as_ref().is_none_or(|l| *l == f.competition)
+        };
+        // Followed teams lead the day.
+        let pins = settings::list(loader.store(), &user, "sportsTeams");
+        let mine: Vec<Card> = hub
+            .groups
+            .iter()
+            .flat_map(|g| &g.fixtures)
+            .filter(shown)
+            .filter(|f| {
+                [&f.home, &f.away]
+                    .into_iter()
+                    .flatten()
+                    .any(|t| pins.contains(&format!("{}/{}", f.competition, t.id)))
+            })
+            .map(|f| card(f, hide))
+            .collect();
+        blocks.push(Block::Rail {
+            key: "mine".into(),
+            title: "Your teams".into(),
+            shape: Shape::Match,
+            cards: mine,
+        });
+        let mut any = false;
+        for group in &hub.groups {
+            let cards: Vec<Card> = group
+                .fixtures
+                .iter()
+                .filter(shown)
+                .map(|f| card(f, hide))
+                .collect();
+            any |= !cards.is_empty();
+            blocks.push(Block::Rail {
+                key: group.competition.key.clone(),
+                title: group.competition.name.clone(),
+                shape: Shape::Match,
+                cards,
+            });
+        }
+        if !any {
+            blocks.push(Block::Empty {
+                title: if self.live_only {
+                    "Nothing is live right now."
+                } else {
+                    "No matches"
+                }
+                .into(),
+                body: "No matches in your leagues on this day.".into(),
+            });
+        }
+        if hub.partial {
+            blocks.push(Block::Buttons(vec![
+                Button::new("retry", "Some leagues could not be read. Retry").icon("retry"),
+            ]));
+        }
+        if !self.live_only {
+            blocks.push(Block::Rail {
+                key: "latest".into(),
+                title: "Latest results".into(),
+                shape: Shape::Match,
+                cards: hub.latest.iter().map(|f| card(f, hide)).collect(),
+            });
+        }
+    }
+
+    fn following(&self, loader: &Loader, blocks: &mut Vec<Block>) {
+        let hide = hide_scores(loader);
+        let user = loader.client().user();
+        let pins = settings::list(loader.store(), &user, "sportsTeams");
+        if pins.is_empty() {
+            blocks.push(Block::Empty {
+                title: "No teams followed yet".into(),
+                body: "Open a team from its competition and choose Follow.".into(),
+            });
+            return;
+        }
+        for pin in pins {
+            let Some((_, value)) = self.followed.iter().find(|f| f.0 == pin) else {
+                blocks.push(Block::Loading(Shape::Match));
+                continue;
+            };
+            let next: Vec<Fixture> = listed(value, "upcoming");
+            let last: Vec<Fixture> = listed(value, "results");
+            let cards: Vec<Card> = next
+                .first()
+                .into_iter()
+                .chain(last.first())
+                .map(|f| card(f, hide))
+                .collect();
+            let name = value["team"]["name"].as_str().unwrap_or("Team");
+            blocks.push(Block::Heading(name.into()));
+            blocks.push(Block::Buttons(vec![Button::new(
+                format!("team:{pin}"),
+                "Team page",
+            )]));
+            if cards.is_empty() {
+                blocks.push(Block::Text("No matches to show for this team.".into()));
+            } else {
+                blocks.push(Block::Grid {
+                    shape: Shape::Match,
+                    cards,
+                });
+            }
+        }
+    }
+
+    fn competitions(&self, loader: &Loader, blocks: &mut Vec<Block>) {
+        let user = loader.client().user();
+        let mine = settings::list(loader.store(), &user, "sportsLeagues");
+        let row = |c: &Value| {
+            let key = c["key"].as_str()?;
+            let mut line =
+                Line::new(format!("competition:{key}"), c["name"].as_str()?).tail(Tail::Chevron);
+            line.image = c["logoDark"]
+                .as_str()
+                .or_else(|| c["logo"].as_str())
+                .map(str::to_owned);
+            Some(line)
+        };
+        let (chosen, rest): (Vec<_>, Vec<_>) = self
+            .catalog
+            .iter()
+            .partition(|c| mine.iter().any(|k| c["key"] == k.as_str()));
+        blocks.push(Block::Buttons(vec![Button::new(
+            "leagues",
+            "Choose leagues",
+        )]));
+        if self.catalog.is_empty() {
+            blocks.push(Block::Loading(Shape::Match));
+        }
+        for (title, list) in [("Your leagues", chosen), ("More competitions", rest)] {
+            if !list.is_empty() {
+                blocks.push(Block::Heading(title.into()));
+                blocks.push(Block::Lines(list.into_iter().filter_map(row).collect()));
+            }
+        }
+    }
+}
+
+impl Page for HubPage {
+    fn open(&mut self, cx: &mut Cx<Self>) {
+        self.fetch(cx);
+        self.teams(cx);
+        cx.get("/Werk/Sports/Catalog", Vec::new(), |p, _, answer| {
+            if let Ok(value) = answer {
+                p.catalog = listed(&value, "competitions");
+            }
+        });
+    }
+
+    fn screen(&self, loader: &Loader) -> Screen {
         let mut blocks = vec![
             Block::Title("Sports".into()),
-            Block::Buttons(vec![
-                Button::new("earlier", "").icon("arrow-left"),
-                Button::new("today", label),
-                Button::new("later", "").icon("arrow-right"),
-                Button::new("leagues", "Leagues"),
-                Button::new(
-                    "spoilers",
-                    if hide {
-                        "Scores hidden"
-                    } else {
-                        "Scores shown"
-                    },
-                )
-                .icon("eye"),
-            ]),
-        ];
-        match &self.hub {
-            None if self.error.is_empty() => blocks.push(Block::Loading(Shape::Match)),
-            None => blocks.extend(failed("Sports data is unavailable", &self.error)),
-            Some(hub) => {
-                let now: Vec<Card> = hub
-                    .groups
+            Block::Buttons(
+                HUB_TABS
                     .iter()
-                    .flat_map(|g| &g.fixtures)
-                    .filter(|f| live(f.status))
-                    .map(|f| card(f, hide))
-                    .collect();
-                blocks.push(Block::Rail {
-                    key: "live".into(),
-                    title: "Live now".into(),
-                    shape: Shape::Match,
-                    cards: now,
-                });
-                for group in &hub.groups {
-                    blocks.push(Block::Rail {
-                        key: group.competition.key.clone(),
-                        title: group.competition.name.clone(),
-                        shape: Shape::Match,
-                        cards: group.fixtures.iter().map(|f| card(f, hide)).collect(),
-                    });
-                }
-                if hub.groups.iter().all(|g| g.fixtures.is_empty()) {
-                    blocks.push(Block::Empty {
-                        title: "No matches".into(),
-                        body: "Your leagues have nothing on this day.".into(),
-                    });
-                }
-                blocks.push(Block::Rail {
-                    key: "latest".into(),
-                    title: "Latest results".into(),
-                    shape: Shape::Match,
-                    cards: hub.latest.iter().map(|f| card(f, hide)).collect(),
-                });
-                blocks.push(Block::Heading("Competitions".into()));
-                blocks.push(Block::Buttons(
-                    hub.groups
-                        .iter()
-                        .map(|g| {
-                            Button::new(
-                                format!("competition:{}", g.competition.key),
-                                &g.competition.name,
-                            )
-                        })
-                        .collect(),
-                ));
-            }
+                    .enumerate()
+                    .map(|(i, name)| Button::new(format!("tab:{i}"), *name).selected(i == self.tab))
+                    .collect(),
+            ),
+        ];
+        match self.tab {
+            1 => self.following(loader, &mut blocks),
+            2 => self.competitions(loader, &mut blocks),
+            _ => self.today(loader, &mut blocks),
         }
         Screen {
             blocks,
@@ -237,6 +415,13 @@ impl Page for HubPage {
     }
 
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if let Some(tab) = id.strip_prefix("tab:") {
+            self.tab = tab.parse().unwrap_or(0);
+            if self.tab == 1 {
+                self.teams(cx);
+            }
+            return None;
+        }
         match id {
             "earlier" | "later" | "today" => {
                 self.day = match id {
@@ -245,12 +430,32 @@ impl Page for HubPage {
                     _ => 0,
                 };
                 self.hub = None;
+                self.league = None;
                 self.fetch(cx);
             }
             "spoilers" => self.reveal = !self.reveal,
+            "live" => self.live_only = !self.live_only,
+            "league" => {
+                let keys: Vec<&String> = self
+                    .hub
+                    .iter()
+                    .flat_map(|h| &h.groups)
+                    .filter(|g| !g.fixtures.is_empty())
+                    .map(|g| &g.competition.key)
+                    .collect();
+                // Each in turn, then all of them again.
+                let next = match &self.league {
+                    None => 0,
+                    Some(l) => keys
+                        .iter()
+                        .position(|k| *k == l)
+                        .map_or(keys.len(), |i| i + 1),
+                };
+                self.league = keys.get(next).map(|k| (*k).clone());
+            }
             "leagues" => {
                 return Some(Action::Open(Route::Settings {
-                    section: Some("sports".into()),
+                    section: Some("live".into()),
                 }));
             }
             "retry" => self.fetch(cx),
@@ -276,6 +481,7 @@ pub struct MatchPage {
     detail: Option<MatchDetail>,
     channels: Option<Vec<Value>>,
     reveal: bool,
+    tab: &'static str,
     error: String,
 }
 
@@ -287,6 +493,7 @@ impl MatchPage {
             detail: None,
             channels: None,
             reveal: false,
+            tab: "watch",
             error: String::new(),
         }
     }
@@ -350,12 +557,20 @@ impl Page for MatchPage {
             };
         };
         let f = &detail.fixture;
+        // Two long names don't fit the heading: their letters do.
+        let called = |t: &Team, other: &Team| {
+            if t.short_name.len() + other.short_name.len() > 20 && !t.abbr.is_empty() {
+                t.abbr.clone()
+            } else {
+                t.short_name.clone()
+            }
+        };
         let name = match (&f.home, &f.away) {
             (Some(h), Some(a)) => match (&f.home_score, &f.away_score) {
                 (Some(x), Some(y)) if !hide => {
-                    format!("{}  {x} – {y}  {}", h.short_name, a.short_name)
+                    format!("{}  {x} – {y}  {}", called(h, a), called(a, h))
                 }
-                _ => format!("{}  v  {}", h.short_name, a.short_name),
+                _ => format!("{}  v  {}", called(h, a), called(a, h)),
             },
             _ => f.title.clone(),
         };
@@ -400,9 +615,36 @@ impl Page for MatchPage {
                 overview: goals,
                 buttons,
             },
-            Block::Heading("Watch".into()),
         ];
+        let mut tabs = vec![("watch", "Watch")];
+        if !detail.events.is_empty() {
+            tabs.push(("actions", "Actions"));
+        }
+        if !detail.stats.is_empty() {
+            tabs.push(("stats", "Stats"));
+        }
+        if !detail.lineups.is_empty() {
+            tabs.push(("lineups", "Line-ups"));
+        }
+        if !detail.bouts.is_empty() {
+            tabs.push(("card", "Fight card"));
+        }
+        if tabs.len() > 1 {
+            blocks.push(Block::Buttons(
+                tabs.iter()
+                    .map(|(id, name)| {
+                        Button::new(format!("tab:{id}"), *name).selected(*id == self.tab)
+                    })
+                    .collect(),
+            ));
+        }
+        if hide && matches!(self.tab, "actions" | "stats") {
+            blocks.push(Block::Text(
+                "Hidden while scores are hidden. Reveal the score to see it.".into(),
+            ));
+        }
         match &self.channels {
+            _ if self.tab != "watch" => {}
             None => blocks.push(Block::Text("Finding channels…".into())),
             Some(list) if list.is_empty() => {
                 let listed = f.broadcasts.join(", ");
@@ -435,8 +677,7 @@ impl Page for MatchPage {
             )),
         }
         if !hide {
-            if !detail.events.is_empty() {
-                blocks.push(Block::Heading("Events".into()));
+            if self.tab == "actions" {
                 blocks.push(Block::Lines(
                     detail
                         .events
@@ -459,8 +700,7 @@ impl Page for MatchPage {
                         .collect(),
                 ));
             }
-            if !detail.stats.is_empty() {
-                blocks.push(Block::Heading("Statistics".into()));
+            if self.tab == "stats" {
                 blocks.push(Block::Lines(
                     detail
                         .stats
@@ -474,7 +714,7 @@ impl Page for MatchPage {
                 ));
             }
         }
-        for lineup in &detail.lineups {
+        for lineup in detail.lineups.iter().filter(|_| self.tab == "lineups") {
             blocks.push(Block::Heading(format!(
                 "{} line-up {}",
                 if lineup.side == "home" {
@@ -499,7 +739,12 @@ impl Page for MatchPage {
                     .collect(),
             ));
         }
-        for (i, bout) in detail.bouts.iter().enumerate() {
+        for (i, bout) in detail
+            .bouts
+            .iter()
+            .enumerate()
+            .filter(|_| self.tab == "card")
+        {
             blocks.push(Block::Lines(vec![
                 Line::new(
                     format!("bout:{i}"),
@@ -525,6 +770,12 @@ impl Page for MatchPage {
                 start_ms: None,
                 version: None,
             }));
+        }
+        if let Some(tab) = id.strip_prefix("tab:") {
+            self.tab = ["watch", "actions", "stats", "lineups", "card"]
+                .into_iter()
+                .find(|t| *t == tab)?;
+            return None;
         }
         match id {
             "reveal" => {
@@ -773,5 +1024,128 @@ impl Page for TeamPage {
         );
         cx.load(save, |_, _, _| {});
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::pages::block::drive;
+    use crate::pages::testing::loader;
+
+    fn hub() -> Hub {
+        let fixture = |competition: &str, id: &str, status: &str| {
+            json!({
+                "id": id, "eventId": id, "competition": competition,
+                "start": "2026-12-21T20:00:00Z", "status": status,
+                "statusText": "", "title": "A v B",
+                "home": {"id": "1", "name": "Alpha", "shortName": "Alpha", "abbr": "ALP"},
+                "away": {"id": "2", "name": "Beta", "shortName": "Beta", "abbr": "BET"},
+                "homeScore": "1", "awayScore": "0",
+            })
+        };
+        let group = |key: &str, name: &str, f: Value| {
+            json!({
+                "competition": {"key": key, "sport": "soccer", "league": "x", "name": name},
+                "fixtures": [f],
+            })
+        };
+        serde_json::from_value(json!({
+            "date": "2026-12-21",
+            "live": 1,
+            "groups": [
+                group("soccer/eng.1", "Premier League", fixture("soccer/eng.1", "10", "live")),
+                group("soccer/esp.1", "La Liga", fixture("soccer/esp.1", "11", "scheduled")),
+            ],
+            "latest": [],
+            "partial": false,
+        }))
+        .expect("hub")
+    }
+
+    fn rails(screen: &Screen) -> Vec<(String, usize)> {
+        screen
+            .blocks
+            .iter()
+            .filter_map(|b| match b {
+                Block::Rail { key, cards, .. } if !cards.is_empty() => {
+                    Some((key.clone(), cards.len()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn today_narrows_to_live_and_to_a_league() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = HubPage {
+            hub: Some(hub()),
+            ..Default::default()
+        };
+        assert_eq!(rails(&page.screen(&loader)).len(), 2);
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "live"));
+        assert_eq!(
+            rails(&page.screen(&loader)),
+            [("soccer/eng.1".to_owned(), 1)]
+        );
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "live"));
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
+        assert_eq!(
+            rails(&page.screen(&loader)),
+            [("soccer/esp.1".to_owned(), 1)]
+        );
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
+        assert_eq!(rails(&page.screen(&loader)).len(), 2);
+    }
+
+    #[test]
+    fn followed_teams_lead_the_day() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        settings::set(loader.store(), "u", "sportsTeams", "soccer/esp.1/2");
+        let page = HubPage {
+            hub: Some(hub()),
+            ..Default::default()
+        };
+        assert_eq!(rails(&page.screen(&loader))[0], ("mine".to_owned(), 1));
+    }
+
+    #[test]
+    fn with_no_leagues_it_asks_for_them() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        settings::set(loader.store(), "u", "sportsLeagues", "");
+        let mut page = HubPage::default();
+        let screen = page.screen(&loader);
+        assert!(
+            screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Empty { title, .. } if title == "Pick your leagues"))
+        );
+        assert_eq!(
+            drive(&loader, &mut page, |p, cx| p.activate(cx, "leagues")),
+            Some(Action::Open(Route::Settings {
+                section: Some("live".into())
+            }))
+        );
+    }
+
+    #[test]
+    fn a_card_carries_both_crests_and_hides_scores() {
+        let mut hub = hub();
+        let fixture = &mut hub.groups[0].fixtures[0];
+        fixture.home.as_mut().expect("home").logo = Some("h.png".into());
+        fixture.away.as_mut().expect("away").logo = Some("a.png".into());
+        let shown = card(fixture, false);
+        assert_eq!(shown.image.as_deref(), Some("h.png"));
+        assert_eq!(shown.image2.as_deref(), Some("a.png"));
+        assert_eq!(shown.title, "1   Alpha");
+        assert_eq!(card(fixture, true).title, "Alpha");
     }
 }

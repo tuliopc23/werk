@@ -16,6 +16,7 @@ export struct BlockCell {
     value: string,
     icon: string,
     image: image,
+    image2: image,
     // 0 none, 1 chevron, 2 on, 3 off, 4 check.
     tail: int,
     progress: float,
@@ -378,10 +379,26 @@ component CellView inherits Rectangle {
             color: c.selected ? Theme.signal : Theme.muted;
             font-size: Theme.text-small;
         }
-        Label {
+        Image {
             x: 18px;
+            y: 45px;
+            width: 28px;
+            height: 28px;
+            source: c.image;
+            image-fit: contain;
+        }
+        Image {
+            x: 18px;
+            y: 81px;
+            width: 28px;
+            height: 28px;
+            source: c.image2;
+            image-fit: contain;
+        }
+        Label {
+            x: c.image.width > 0 ? 56px : 18px;
             y: 44px;
-            width: parent.width - 36px;
+            width: parent.width - self.x - 18px;
             height: 30px;
             text: c.title;
             font-family: "Akzidenz-Grotesk Pro Bold";
@@ -389,9 +406,9 @@ component CellView inherits Rectangle {
             font-weight: 700;
         }
         Label {
-            x: 18px;
+            x: c.image2.width > 0 ? 56px : 18px;
             y: 80px;
-            width: parent.width - 36px;
+            width: parent.width - self.x - 18px;
             height: 30px;
             text: c.detail;
             font-family: "Akzidenz-Grotesk Pro Bold";

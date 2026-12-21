@@ -303,7 +303,12 @@ impl<P: Page> BlockView<P> {
                     Kind::Line => 10.0,
                     _ => 20.0,
                 };
-                let fit = if cell.kind == Kind::Logo {
+                let fit = if cell.kind == Kind::Match {
+                    Fit::Within {
+                        width: cx.px(28.0),
+                        height: cx.px(28.0),
+                    }
+                } else if cell.kind == Kind::Logo {
                     Fit::Within {
                         width: cx.px(cell.w),
                         height: cx.px(cell.h),
@@ -336,6 +341,19 @@ impl<P: Page> BlockView<P> {
             _ if cell.kind == Kind::Qr => qr(&cell.title),
             _ => Default::default(),
         };
+        let image2 = match &cell.image2 {
+            Some(url) if near => {
+                let side = cx.px(28.0);
+                let fit = Fit::Within {
+                    width: side,
+                    height: side,
+                };
+                let loader = cx.loader;
+                cx.pictures
+                    .get(Some(url.clone()), fit, |url, fit| loader.picture(url, fit))
+            }
+            _ => Default::default(),
+        };
         let tail = match cell.tail {
             Tail::None => 0,
             Tail::Chevron => 1,
@@ -355,6 +373,7 @@ impl<P: Page> BlockView<P> {
             value: cell.value.as_str().into(),
             icon: SharedString::from(cell.icon),
             image,
+            image2,
             tail,
             progress: cell.progress,
             watched: cell.watched,

@@ -37,6 +37,7 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
         _ => art.poster(item, 165.7),
     };
     Card {
+        image2: None,
         id: format!("item:{}", item.id),
         title: format::title(item),
         info: format::subtitle(item),
