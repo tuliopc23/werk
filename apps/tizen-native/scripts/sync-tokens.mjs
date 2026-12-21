@@ -92,6 +92,13 @@ export global Theme {
     in property <bool> light;
     // A code is read dark on light in either theme.
     out property <color> qr-paper: #f3f3f3;
+    // Over the video, whatever the theme.
+    out property <color> over-video: #f3f2ee;
+    out property <color> over-video-dim: #f3f2ee99;
+    out property <color> video-ink: #141413;
+    out property <color> video-panel: #1b1b19e6;
+    out property <color> video-scrim: #00000099;
+    out property <color> video-track: #ffffff40;
 
 ${fixed.map(([name, key]) => `    out property <color> ${name}: ${need(base, key)};`).join('\n')}
 

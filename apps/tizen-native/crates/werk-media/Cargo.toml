@@ -1,0 +1,11 @@
+[package]
+name = "werk-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Playback without a player: versions, reports, stalls, failover and skips,
+# ported from the web app's lib/playback. The TV and the preview carry out its
+# commands.
+[dependencies]
+serde_json.workspace = true

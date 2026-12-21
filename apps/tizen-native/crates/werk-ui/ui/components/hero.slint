@@ -15,13 +15,13 @@ export component Backdrop inherits Rectangle {
         width: 100%;
         height: 100%;
         source: Home.backdrop-under;
-        shown: !Home.video;
+        shown: true;
     }
     Art {
         width: 100%;
         height: 100%;
         source: Home.backdrop-over;
-        shown: Home.show-over && !Home.video;
+        shown: Home.show-over;
     }
     Rectangle {
         background: @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 35%, Theme.canvas.with-alpha(0) 100%);

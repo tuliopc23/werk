@@ -21,8 +21,9 @@ use werk_app::keys::Key;
 use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
+use werk_media::{Command, Event};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
-use werk_ui::{Action, App, Home, Shell, Start};
+use werk_ui::{Action, App, Shell, Start};
 
 #[repr(C)]
 pub struct WerkConfig {
@@ -34,14 +35,16 @@ pub struct WerkConfig {
     height: c_int,
     /// Not zero in a build that sends its log over the network.
     inspectable: c_int,
+    /// The platform's major version, such as 5 for Tizen 5.5.
+    tizen: c_int,
 }
 
 /// What the host is asked to do. Called on the main thread.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WerkHost {
-    play: extern "C" fn(url: *const c_char, start_ms: c_int),
-    stop: extern "C" fn(),
+    /// For the player. `kind` is one of `command`'s numbers.
+    player: extern "C" fn(kind: c_int, number: i64, text: *const c_char),
     exit: extern "C" fn(),
     /// 0 is the start's chime.
     sound: extern "C" fn(id: c_int),
@@ -54,16 +57,12 @@ struct Account {
     server: String,
     user: String,
     password: String,
-    /// A video to play under the interface.
-    #[serde(default)]
-    video: String,
 }
 
 thread_local! {
     static APP: RefCell<Option<App>> = const { RefCell::new(None) };
     static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
     static HOST: Cell<Option<WerkHost>> = const { Cell::new(None) };
-    static PLAYING: Cell<bool> = const { Cell::new(false) };
 }
 
 static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
@@ -96,17 +95,36 @@ pub(crate) fn drawing_idle() {
     }
 }
 
-fn show_video(shown: bool) {
-    PLAYING.set(shown);
-    // The TV's own player takes frames of its own; those aren't ours to judge.
-    if let Some(shell) = shell() {
-        shell.set_pace_suspended(shown);
-    }
-    APP.with_borrow(|app| {
-        if let Some(app) = app {
-            app.global::<Home>().set_video(shown);
+/// Puts a command as the host takes it: a number for what to do, one for
+/// how much, and the address with its headers, a line each, for a load.
+fn command(command: &Command) {
+    let Some(host) = HOST.get() else {
+        return;
+    };
+    let (kind, number, text) = match command {
+        Command::Load {
+            url,
+            headers,
+            start_ms,
+        } => {
+            let mut text = url.clone();
+            for (name, value) in headers {
+                text.push('\n');
+                text.push_str(&format!("{name}: {value}"));
+            }
+            (0, *start_ms, text)
         }
-    });
+        Command::Pause(paused) => (1, i64::from(*paused), String::new()),
+        Command::Seek(ms) => (2, *ms, String::new()),
+        Command::Speed(speed) => (3, (speed * 100.0) as i64, String::new()),
+        Command::Fit(fit) => (4, *fit as i64, String::new()),
+        Command::Audio(nth) => (5, *nth as i64, String::new()),
+        Command::Volume(volume) => (6, (volume * 100.0) as i64, String::new()),
+        Command::Stop => (7, 0, String::new()),
+        Command::Subtitle(nth) => (8, nth.map_or(-1, |n| n as i64), String::new()),
+    };
+    let text = std::ffi::CString::new(text).unwrap_or_default();
+    (host.player)(kind, number, text.as_ptr());
 }
 
 /// Builds the window and the app. Returns zero, or -1 with the reason logged.
@@ -160,6 +178,8 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
     });
     app.window()
         .dispatch_event(WindowEvent::WindowActiveChanged(true));
+    // What the TV's player takes follows from its Tizen.
+    werk_ui::set_device(werk_media::Device::Tizen(config.tizen.clamp(0, 255) as u8));
     let brief = intro_seen(&store);
     app.global::<Start>().set_brief(brief);
     app.show()?;
@@ -180,7 +200,6 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
         account.server.clone(),
         device,
     );
-    let video = account.video.clone();
     runtime.spawn(async move {
         // A kept session shows the home screen without waiting for the server.
         let key = format!("{} {}", client.base, account.user);
@@ -207,20 +226,13 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
             },
         };
         let _ = slint::invoke_from_event_loop(move || {
-            open_home(client, store, ratio, video, since, brief);
+            open_home(client, store, ratio, since, brief);
         });
     });
     Ok(())
 }
 
-fn open_home(
-    client: Client,
-    store: Arc<WerkStorage>,
-    ratio: f32,
-    video: String,
-    since: Instant,
-    brief: bool,
-) {
+fn open_home(client: Client, store: Arc<WerkStorage>, ratio: f32, since: Instant, brief: bool) {
     let Some(runtime) = RUNTIME.get() else {
         return;
     };
@@ -242,7 +254,6 @@ fn open_home(
     let Some(shell) = shell else {
         return;
     };
-    let video = std::ffi::CString::new(video).unwrap_or_default();
     shell.on_action(move |action| {
         let Some(host) = HOST.get() else {
             return;
@@ -250,10 +261,7 @@ fn open_home(
         match action {
             Action::Exit => (host.exit)(),
             Action::Sound(sound) => (host.sound)(*sound as c_int),
-            Action::Play { .. } if !video.is_empty() => {
-                show_video(true);
-                (host.play)(video.as_ptr(), 0);
-            }
+            Action::Player(wanted) => command(wanted),
             other => log::line(&format!("not built yet: {other:?}")),
         }
     });
@@ -266,13 +274,6 @@ unsafe extern "C" fn key_down(_: sys::Ptr, _: c_int, event: sys::Ptr) -> u8 {
     let Some(key) = (unsafe { pressed(event) }) else {
         return sys::PASS_ON;
     };
-    if PLAYING.get() && matches!(key, Key::Back | Key::Stop) {
-        if let Some(host) = HOST.get() {
-            (host.stop)();
-        }
-        show_video(false);
-        return sys::PASS_ON;
-    }
     if let Some(shell) = shell() {
         shell.key_down(key);
     }
@@ -328,16 +329,51 @@ pub extern "C" fn werk_resume() {
     runloop::wake();
 }
 
-/// The video ended or failed; `error` is empty when it just ended.
+/// What the player saw: 0 loaded (`a` the length), 1 position (`a` of `b`),
+/// 2 buffering, 3 paused, 4 ended, 5 failed (`text` says why), 6 tracks
+/// (`text` is the audio names then the subtitle names, a line each, tabs
+/// between), 7 a subtitle line that stays `a` milliseconds.
 ///
 /// # Safety
-/// `error` is null or a NUL-terminated string.
+/// `text` is null or a NUL-terminated string.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_video_ended(error: *const c_char) {
-    let error = text(error);
-    if !error.is_empty() {
-        log::line(&format!("video: {error}"));
+pub unsafe extern "C" fn werk_player_event(kind: c_int, a: i64, b: i64, detail: *const c_char) {
+    let event = match kind {
+        0 => Event::Loaded { duration_ms: a },
+        1 => Event::Position {
+            ms: a,
+            duration_ms: b,
+        },
+        2 => Event::Buffering(a != 0),
+        3 => Event::Paused(a != 0),
+        4 => Event::Ended,
+        5 => {
+            let error = text(detail);
+            log::line(&format!("video: {error}"));
+            Event::Error(error)
+        }
+        6 => {
+            let detail = text(detail);
+            let (audio, subtitles) = detail.split_once('\n').unwrap_or((&detail, ""));
+            let names = |line: &str| {
+                line.split('\t')
+                    .filter(|n| !n.is_empty())
+                    .map(str::to_owned)
+                    .collect()
+            };
+            Event::Tracks {
+                audio: names(audio),
+                subtitles: names(subtitles),
+            }
+        }
+        7 => Event::Cue {
+            text: text(detail),
+            ms: a,
+        },
+        _ => return,
+    };
+    if let Some(shell) = shell() {
+        shell.player_event(event);
     }
-    show_video(false);
     runloop::wake();
 }

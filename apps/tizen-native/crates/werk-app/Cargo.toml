@@ -11,4 +11,5 @@ jiff.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 werk-core.workspace = true
+werk-media.workspace = true
 werk-storage.workspace = true

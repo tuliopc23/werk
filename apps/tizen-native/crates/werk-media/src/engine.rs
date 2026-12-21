@@ -1,0 +1,659 @@
+//! One watching of one title: the version playing, where it is, the reports
+//! the server is owed, stalls, failover and skips.
+
+use std::collections::{HashMap, HashSet};
+
+use serde_json::{Value, json};
+
+use crate::{Command, Event, STALL_MS, START_MS, Segment, StallWatch, Version};
+
+const PROGRESS_EVERY_MS: u64 = 10_000;
+/// A version that has played this long may be reopened again.
+const HEALTHY_MS: u64 = 60_000;
+/// A skip button shows while this much of its segment is left.
+const SKIP_MARGIN_MS: i64 = 1_000;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Out {
+    Do(Command),
+    /// A body to post to a `/Sessions/Playing` path.
+    Report {
+        path: &'static str,
+        body: Value,
+    },
+    /// Every version has failed.
+    Failed(String),
+    /// Played to the end.
+    Finished,
+}
+
+pub struct Playback {
+    pub item_id: String,
+    base: String,
+    token: String,
+    pub versions: Vec<Version>,
+    pub current: usize,
+    session: Option<String>,
+    live: bool,
+    failed: HashSet<usize>,
+    pub position_ms: i64,
+    pub duration_ms: i64,
+    pub paused: bool,
+    pub buffering: bool,
+    pub started: bool,
+    reopened: bool,
+    pub audio: Option<i64>,
+    pub subtitle: Option<i64>,
+    /// The subtitle track inside the file being shown, and its line.
+    pub embedded: Option<usize>,
+    pub cue: String,
+    cue_left: i64,
+    player_audio: Vec<String>,
+    player_subtitles: Vec<String>,
+    audio_nth: usize,
+    pub segments: Vec<Segment>,
+    /// `ask`, `skip` or `none` for each segment kind.
+    pub actions: HashMap<String, String>,
+    skipped: HashSet<i64>,
+    watch: StallWatch,
+    since_report: u64,
+    healthy: u64,
+    over: bool,
+}
+
+impl Playback {
+    pub fn new(
+        item_id: impl Into<String>,
+        base: impl Into<String>,
+        token: impl Into<String>,
+        versions: Vec<Version>,
+        current: usize,
+        session: Option<String>,
+        live: bool,
+    ) -> Self {
+        let mut playback = Playback {
+            item_id: item_id.into(),
+            base: base.into(),
+            token: token.into(),
+            versions,
+            current,
+            session,
+            live,
+            failed: HashSet::new(),
+            position_ms: 0,
+            duration_ms: 0,
+            paused: false,
+            buffering: true,
+            started: false,
+            reopened: false,
+            audio: None,
+            subtitle: None,
+            embedded: None,
+            cue: String::new(),
+            cue_left: 0,
+            player_audio: Vec::new(),
+            player_subtitles: Vec::new(),
+            audio_nth: 0,
+            segments: Vec::new(),
+            actions: HashMap::new(),
+            skipped: HashSet::new(),
+            watch: StallWatch::new(START_MS, None),
+            since_report: 0,
+            healthy: 0,
+            over: false,
+        };
+        playback.take_tracks();
+        playback
+    }
+
+    pub fn version(&self) -> Option<&Version> {
+        self.versions.get(self.current)
+    }
+
+    pub fn live(&self) -> bool {
+        self.live
+    }
+
+    fn take_tracks(&mut self) {
+        if let Some(v) = self.versions.get(self.current) {
+            self.audio = v
+                .default_audio
+                .or_else(|| v.audio.iter().find(|t| t.default).map(|t| t.index))
+                .or_else(|| v.audio.first().map(|t| t.index));
+            self.subtitle = v
+                .default_subtitle
+                .filter(|i| v.subtitles.iter().any(|t| t.index == *i && t.url.is_some()));
+            self.audio_nth = v
+                .audio
+                .iter()
+                .position(|t| Some(t.index) == self.audio)
+                .unwrap_or(0);
+            self.embedded = None;
+            self.cue.clear();
+            self.player_audio.clear();
+            self.player_subtitles.clear();
+            self.duration_ms = v.runtime_ms;
+        }
+    }
+
+    /// Opens the current version at `start_ms`.
+    pub fn open(&mut self, start_ms: i64) -> Vec<Out> {
+        let Some(version) = self.versions.get(self.current) else {
+            return vec![Out::Failed("No version of this plays here.".into())];
+        };
+        self.position_ms = start_ms;
+        self.started = false;
+        self.buffering = true;
+        self.over = false;
+        self.watch = StallWatch::new(START_MS, None);
+        vec![Out::Do(Command::Load {
+            url: version.url(&self.base, &self.token, &self.item_id),
+            headers: version.headers.clone(),
+            start_ms,
+        })]
+    }
+
+    pub fn choose_version(&mut self, index: usize) -> Vec<Out> {
+        let at = self.position_ms;
+        let mut out = self.stop();
+        self.current = index;
+        self.failed.remove(&index);
+        self.take_tracks();
+        out.extend(self.open(at));
+        out
+    }
+
+    /// The audio tracks to offer, and which is on. The server's names, unless
+    /// the player found more in the file than the server knows of.
+    pub fn audio_tracks(&self) -> (Vec<(String, String)>, usize) {
+        let server = self.version().map_or(&[][..], |v| &v.audio);
+        let list = if self.player_audio.len() > server.len() {
+            self.player_audio
+                .iter()
+                .map(|name| (name.clone(), String::new()))
+                .collect()
+        } else {
+            server
+                .iter()
+                .map(|t| (t.label.clone(), t.codec.to_uppercase()))
+                .collect()
+        };
+        (list, self.audio_nth)
+    }
+
+    pub fn choose_audio(&mut self, nth: usize) -> Vec<Out> {
+        if nth >= self.audio_tracks().0.len() {
+            return Vec::new();
+        }
+        self.audio_nth = nth;
+        self.audio = self
+            .version()
+            .and_then(|v| v.audio.get(nth))
+            .map(|t| t.index);
+        let mut out = vec![Out::Do(Command::Audio(nth))];
+        out.extend(self.progress("AudioTrackChange"));
+        out
+    }
+
+    /// The subtitles to offer under "Off", and which row is on, counting
+    /// "Off" as the first: the server's files, then those inside the video.
+    pub fn subtitle_tracks(&self) -> (Vec<(String, String)>, usize) {
+        let files: Vec<_> = self
+            .version()
+            .into_iter()
+            .flat_map(|v| &v.subtitles)
+            .filter(|t| t.url.is_some())
+            .collect();
+        let on = match (self.subtitle, self.embedded) {
+            (Some(index), _) => files
+                .iter()
+                .position(|t| t.index == index)
+                .map_or(0, |i| i + 1),
+            (None, Some(nth)) => files.len() + 1 + nth,
+            (None, None) => 0,
+        };
+        let list = files
+            .iter()
+            .map(|t| (t.label.clone(), t.codec.to_uppercase()))
+            .chain(
+                self.player_subtitles
+                    .iter()
+                    .map(|name| (name.clone(), "In the video".to_owned())),
+            )
+            .collect();
+        (list, on)
+    }
+
+    /// Takes a row of `subtitle_tracks`, nought for off.
+    pub fn choose_subtitle(&mut self, row: usize) -> Vec<Out> {
+        let files: Vec<i64> = self
+            .version()
+            .into_iter()
+            .flat_map(|v| &v.subtitles)
+            .filter(|t| t.url.is_some())
+            .map(|t| t.index)
+            .collect();
+        self.subtitle = row.checked_sub(1).and_then(|i| files.get(i).copied());
+        self.embedded = row
+            .checked_sub(files.len() + 1)
+            .filter(|n| *n < self.player_subtitles.len());
+        self.cue.clear();
+        let mut out = vec![Out::Do(Command::Subtitle(self.embedded))];
+        out.extend(self.progress("SubtitleTrackChange"));
+        out
+    }
+
+    pub fn toggle(&mut self) -> Vec<Out> {
+        self.set_paused(!self.paused)
+    }
+
+    pub fn set_paused(&mut self, paused: bool) -> Vec<Out> {
+        self.paused = paused;
+        let mut out = vec![Out::Do(Command::Pause(paused))];
+        out.extend(self.progress(if paused { "Pause" } else { "Unpause" }));
+        out
+    }
+
+    pub fn seek(&mut self, ms: i64) -> Vec<Out> {
+        let end = if self.duration_ms > 0 {
+            self.duration_ms - 500
+        } else {
+            i64::MAX
+        };
+        self.position_ms = ms.clamp(0, end.max(0));
+        let mut out = vec![Out::Do(Command::Seek(self.position_ms))];
+        out.extend(self.progress("TimeUpdate"));
+        out
+    }
+
+    /// The segment to offer a skip of, if the settings ask.
+    pub fn offered(&self) -> Option<&Segment> {
+        self.segments.iter().find(|s| {
+            let action = self.action(&s.kind);
+            self.position_ms >= s.start_ms
+                && self.position_ms < s.end_ms - SKIP_MARGIN_MS
+                && (action == "ask" || (action == "skip" && self.skipped.contains(&s.start_ms)))
+        })
+    }
+
+    fn action(&self, kind: &str) -> &str {
+        self.actions.get(kind).map_or("ask", String::as_str)
+    }
+
+    pub fn event(&mut self, event: Event) -> Vec<Out> {
+        if self.over {
+            return Vec::new();
+        }
+        match event {
+            Event::Loaded { duration_ms } => {
+                if duration_ms > 0 {
+                    self.duration_ms = duration_ms;
+                }
+                self.buffering = false;
+                if self.started {
+                    return Vec::new();
+                }
+                self.started = true;
+                self.since_report = 0;
+                let mut out = vec![Out::Report {
+                    path: "/Sessions/Playing",
+                    body: self.body(None),
+                }];
+                if let Some(nth) = self.version().and_then(|v| {
+                    v.audio
+                        .iter()
+                        .position(|t| Some(t.index) == self.audio)
+                        .filter(|n| *n > 0)
+                }) {
+                    out.push(Out::Do(Command::Audio(nth)));
+                }
+                out
+            }
+            Event::Position { ms, duration_ms } => {
+                if duration_ms > 0 {
+                    self.duration_ms = duration_ms;
+                }
+                if !self.started {
+                    return Vec::new();
+                }
+                self.position_ms = ms;
+                let auto = self.segments.iter().find(|s| {
+                    ms >= s.start_ms
+                        && ms < s.end_ms - SKIP_MARGIN_MS
+                        && self.action(&s.kind) == "skip"
+                        && !self.skipped.contains(&s.start_ms)
+                });
+                match auto.map(|s| (s.start_ms, s.end_ms)) {
+                    Some((start, end)) => {
+                        self.skipped.insert(start);
+                        self.seek(end)
+                    }
+                    None => Vec::new(),
+                }
+            }
+            Event::Buffering(buffering) => {
+                if buffering && !self.buffering {
+                    self.watch = StallWatch::new(STALL_MS, None);
+                }
+                self.buffering = buffering;
+                Vec::new()
+            }
+            Event::Paused(paused) => {
+                if paused == self.paused {
+                    Vec::new()
+                } else {
+                    self.paused = paused;
+                    self.progress(if paused { "Pause" } else { "Unpause" })
+                        .into_iter()
+                        .collect()
+                }
+            }
+            Event::Ended => {
+                if !self.live && self.duration_ms > 0 {
+                    self.position_ms = self.duration_ms;
+                }
+                let mut out = self.stop();
+                out.push(Out::Finished);
+                out
+            }
+            Event::Error(error) => self.fail(error),
+            Event::Tracks { audio, subtitles } => {
+                self.player_audio = audio;
+                self.player_subtitles = subtitles;
+                Vec::new()
+            }
+            Event::Cue { text, ms } => {
+                if self.embedded.is_some() {
+                    self.cue = text;
+                    self.cue_left = ms;
+                }
+                Vec::new()
+            }
+        }
+    }
+
+    /// Time passing: progress reports and the stall watch.
+    pub fn tick(&mut self, step_ms: u64) -> Vec<Out> {
+        if self.over {
+            return Vec::new();
+        }
+        if self.cue_left > 0 && !self.paused {
+            self.cue_left -= step_ms as i64;
+            if self.cue_left <= 0 {
+                self.cue.clear();
+            }
+        }
+        if self.buffering && !self.paused {
+            self.healthy = 0;
+            if self.watch.over(None, step_ms) {
+                let why = if self.started {
+                    "the stream stalled"
+                } else {
+                    "the stream did not start"
+                };
+                return self.fail(why.into());
+            }
+            return Vec::new();
+        }
+        if self.started && !self.paused {
+            self.healthy += step_ms;
+            if self.healthy >= HEALTHY_MS {
+                self.reopened = false;
+            }
+        }
+        self.since_report += step_ms;
+        if self.started && self.since_report >= PROGRESS_EVERY_MS {
+            return self.progress("TimeUpdate").into_iter().collect();
+        }
+        Vec::new()
+    }
+
+    /// The version playing has failed: opens it once more if it had started,
+    /// else the next one not yet tried.
+    fn fail(&mut self, error: String) -> Vec<Out> {
+        let at = self.position_ms;
+        if self.started && !self.reopened {
+            self.reopened = true;
+            return self.open(at);
+        }
+        self.failed.insert(self.current);
+        let next = (self.current + 1..self.versions.len()).find(|i| !self.failed.contains(i));
+        let mut out = self.stop();
+        match next {
+            Some(next) => {
+                self.current = next;
+                self.reopened = false;
+                self.take_tracks();
+                out.extend(self.open(at));
+            }
+            None => out.push(Out::Failed(error)),
+        }
+        out
+    }
+
+    /// Ends the watching: the player stops and the server hears where.
+    pub fn stop(&mut self) -> Vec<Out> {
+        if self.over {
+            return Vec::new();
+        }
+        self.over = true;
+        let mut out = vec![Out::Do(Command::Stop)];
+        if self.started {
+            out.push(Out::Report {
+                path: "/Sessions/Playing/Stopped",
+                body: self.body(None),
+            });
+        }
+        self.started = false;
+        out
+    }
+
+    fn progress(&mut self, event: &str) -> Option<Out> {
+        if !self.started {
+            return None;
+        }
+        self.since_report = 0;
+        Some(Out::Report {
+            path: "/Sessions/Playing/Progress",
+            body: self.body(Some(event)),
+        })
+    }
+
+    fn body(&self, event: Option<&str>) -> Value {
+        let version = self.version();
+        let transcoding = version.is_some_and(|v| !v.direct);
+        let mut body = json!({
+            "ItemId": self.item_id,
+            "MediaSourceId": version.map(|v| v.id.as_str()),
+            "PlaySessionId": self.session,
+            "PositionTicks": self.position_ms * 10_000,
+            "IsPaused": self.paused,
+            "AudioStreamIndex": self.audio,
+            "SubtitleStreamIndex": self.subtitle.unwrap_or(-1),
+            "CanSeek": true,
+            "PlayMethod": if transcoding { "Transcode" } else { "DirectPlay" },
+        });
+        if !self.live && self.duration_ms > 0 {
+            body["RunTimeTicks"] = (self.duration_ms * 10_000).into();
+        }
+        if let Some(event) = event {
+            body["EventName"] = event.into();
+        }
+        body
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Track;
+
+    fn playback() -> Playback {
+        let version = |id: &str| Version {
+            id: id.into(),
+            path: format!("http://cdn/{id}"),
+            direct: true,
+            ..Default::default()
+        };
+        Playback::new(
+            "i",
+            "http://s",
+            "t",
+            vec![version("a"), version("b")],
+            0,
+            None,
+            false,
+        )
+    }
+
+    fn loaded(p: &mut Playback) {
+        p.event(Event::Loaded {
+            duration_ms: 100_000,
+        });
+    }
+
+    fn url(out: &[Out]) -> Option<&str> {
+        out.iter().find_map(|o| match o {
+            Out::Do(Command::Load { url, .. }) => Some(url.as_str()),
+            _ => None,
+        })
+    }
+
+    fn tracks() -> Playback {
+        let track = |index, label: &str, url: Option<&str>| Track {
+            index,
+            label: label.into(),
+            url: url.map(str::to_owned),
+            ..Default::default()
+        };
+        let version = Version {
+            id: "a".into(),
+            path: "http://cdn/a".into(),
+            direct: true,
+            audio: vec![track(1, "English", None)],
+            subtitles: vec![track(3, "Inside", None), track(4, "File", Some("/s.vtt"))],
+            default_subtitle: Some(3),
+            ..Default::default()
+        };
+        let mut p = Playback::new("i", "http://s", "t", vec![version], 0, None, false);
+        p.open(0);
+        loaded(&mut p);
+        p
+    }
+
+    #[test]
+    fn the_players_own_tracks_are_offered_after_the_servers_files() {
+        let mut p = tracks();
+        // A track the server gives no file for cannot be drawn from a file.
+        assert_eq!(p.subtitle, None);
+        p.event(Event::Tracks {
+            audio: vec!["eng".into(), "por".into()],
+            subtitles: vec!["eng".into()],
+        });
+        assert_eq!(p.audio_tracks().0.len(), 2);
+        assert!(p.choose_audio(1).contains(&Out::Do(Command::Audio(1))));
+        assert_eq!(p.audio_tracks().1, 1);
+
+        let (rows, on) = p.subtitle_tracks();
+        assert_eq!((rows.len(), on), (2, 0));
+        assert!(
+            p.choose_subtitle(1)
+                .contains(&Out::Do(Command::Subtitle(None)))
+        );
+        assert_eq!(p.subtitle, Some(4));
+        assert!(
+            p.choose_subtitle(2)
+                .contains(&Out::Do(Command::Subtitle(Some(0))))
+        );
+        assert_eq!((p.subtitle, p.embedded), (None, Some(0)));
+    }
+
+    #[test]
+    fn a_line_from_inside_the_video_leaves_when_its_time_is_up() {
+        let mut p = tracks();
+        p.event(Event::Buffering(false));
+        p.event(Event::Tracks {
+            audio: Vec::new(),
+            subtitles: vec!["eng".into()],
+        });
+        let line = || Event::Cue {
+            text: "Hello".into(),
+            ms: 1_000,
+        };
+        p.event(line());
+        assert_eq!(p.cue, "");
+        p.choose_subtitle(2);
+        p.event(line());
+        p.tick(900);
+        assert_eq!(p.cue, "Hello");
+        p.tick(200);
+        assert_eq!(p.cue, "");
+    }
+
+    #[test]
+    fn a_failure_reopens_once_then_moves_on_then_gives_up() {
+        let mut p = playback();
+        p.open(0);
+        loaded(&mut p);
+        p.event(Event::Position {
+            ms: 5_000,
+            duration_ms: 100_000,
+        });
+        let again = p.event(Event::Error("x".into()));
+        assert_eq!(url(&again), Some("http://cdn/a"));
+        let next = p.event(Event::Error("x".into()));
+        assert_eq!(url(&next), Some("http://cdn/b"));
+        let out = p.event(Event::Error("x".into()));
+        assert_eq!(out.last(), Some(&Out::Failed("x".into())));
+    }
+
+    #[test]
+    fn progress_is_reported_and_a_stop_says_where() {
+        let mut p = playback();
+        p.open(0);
+        loaded(&mut p);
+        assert!(p.tick(9_000).is_empty());
+        assert_eq!(p.tick(1_000).len(), 1);
+        p.seek(40_000);
+        let out = p.stop();
+        let Some(Out::Report { body, .. }) = out.get(1) else {
+            panic!("no report");
+        };
+        assert_eq!(body["PositionTicks"], 400_000_000_i64);
+        assert!(p.stop().is_empty());
+    }
+
+    #[test]
+    fn a_start_that_never_comes_fails() {
+        let mut p = playback();
+        p.open(0);
+        let mut out = Vec::new();
+        for _ in 0..45 {
+            out = p.tick(1_000);
+        }
+        assert_eq!(url(&out), Some("http://cdn/b"));
+    }
+
+    #[test]
+    fn segments_are_offered_or_skipped_as_set() {
+        let mut p = playback();
+        p.segments = vec![Segment {
+            kind: "Intro".into(),
+            start_ms: 10_000,
+            end_ms: 30_000,
+        }];
+        p.open(0);
+        loaded(&mut p);
+        let at = |p: &mut Playback, ms| {
+            p.event(Event::Position {
+                ms,
+                duration_ms: 100_000,
+            })
+        };
+        at(&mut p, 12_000);
+        assert!(p.offered().is_some());
+        p.actions.insert("Intro".into(), "skip".into());
+        let out = at(&mut p, 12_000);
+        assert_eq!(out.first(), Some(&Out::Do(Command::Seek(30_000))));
+    }
+}

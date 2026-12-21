@@ -4,6 +4,7 @@ members = [
     "crates/werk-app",
     "crates/werk-core",
     "crates/werk-desktop-preview",
+    "crates/werk-media",
     "crates/werk-storage",
     "crates/werk-tizen-ffi",
     "crates/werk-ui",
@@ -64,6 +65,7 @@ wiremock = "0.6"
 # Internal workspace crates
 werk-app = { path = "crates/werk-app" }
 werk-core = { path = "crates/werk-core" }
+werk-media = { path = "crates/werk-media" }
 werk-storage = { path = "crates/werk-storage" }
 werk-ui = { path = "crates/werk-ui" }
 

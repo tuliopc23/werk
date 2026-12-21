@@ -36,7 +36,7 @@ export global Blocks {
     in property <bool> scrolled;
 }
 
-global Icons {
+export global Icons {
     pure public function named(name: string) -> image {
         if name == "play" { return @image-url("../icons/play.svg"); }
         if name == "pause" { return @image-url("../icons/pause.svg"); }
@@ -58,6 +58,14 @@ global Icons {
         if name == "arrow-right" { return @image-url("../icons/arrow-right.svg"); }
         if name == "warning" { return @image-url("../icons/warning.svg"); }
         if name == "close" { return @image-url("../icons/close.svg"); }
+        if name == "layers" { return @image-url("../icons/layers.svg"); }
+        if name == "captions" { return @image-url("../icons/captions.svg"); }
+        if name == "speaker" { return @image-url("../icons/speaker.svg"); }
+        if name == "speed" { return @image-url("../icons/speed.svg"); }
+        if name == "fit" { return @image-url("../icons/fit.svg"); }
+        if name == "moon" { return @image-url("../icons/moon.svg"); }
+        if name == "skip-back" { return @image-url("../icons/skip-back.svg"); }
+        if name == "skip-forward" { return @image-url("../icons/skip-forward.svg"); }
         return @image-url("../icons/info.svg");
     }
 }

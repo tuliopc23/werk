@@ -41,6 +41,10 @@ pub enum Sound {
 pub enum Action {
     Exit,
     Open(Route),
+    /// For the host's player.
+    Player(werk_media::Command),
+    /// Puts this page in the place of the one on top.
+    Replace(Route),
     /// Leave the page, or close what is open over it.
     Back,
     Play {

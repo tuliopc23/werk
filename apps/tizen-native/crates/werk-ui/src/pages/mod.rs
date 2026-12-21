@@ -8,6 +8,7 @@ pub mod entry;
 pub mod home;
 pub mod live;
 pub mod placeholder;
+pub mod play;
 pub mod sports;
 pub mod title;
 
@@ -53,6 +54,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
             league,
             event_id,
         } => view(route, sports::MatchPage::new(sport, league, event_id)),
+        Route::Play { .. } | Route::Trailer { .. } => Box::new(play::PlayPage::new(route.clone())),
         other => Box::new(placeholder::Placeholder::new(other.clone())),
     }
 }

@@ -34,10 +34,11 @@ namespace WerkTizen
             public int Width;
             public int Height;
             public int Inspectable;
+            public int Tizen;
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void PlayFn(IntPtr url, int startMs);
+        private delegate void PlayerFn(int kind, long number, IntPtr text);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void SimpleFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -46,8 +47,7 @@ namespace WerkTizen
         [StructLayout(LayoutKind.Sequential)]
         private struct Host
         {
-            public IntPtr Play;
-            public IntPtr Stop;
+            public IntPtr Player;
             public IntPtr Exit;
             public IntPtr Sound;
         }
@@ -55,15 +55,14 @@ namespace WerkTizen
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int StartFn(ref Config config, ref Host host);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void VideoEndedFn(IntPtr error);
+        private delegate void PlayerEventFn(int kind, long a, long b, IntPtr text);
 
         private readonly StartFn _start;
         private readonly SimpleFn _pause;
         private readonly SimpleFn _resume;
-        private readonly VideoEndedFn _videoEnded;
+        private readonly PlayerEventFn _playerEvent;
         // Held so the collector keeps what the library calls.
-        private PlayFn _play;
-        private SimpleFn _stop;
+        private PlayerFn _player;
         private SimpleFn _exit;
         private SoundFn _sound;
 
@@ -94,7 +93,7 @@ namespace WerkTizen
             _start = Find<StartFn>(library, "werk_start");
             _pause = Find<SimpleFn>(library, "werk_pause");
             _resume = Find<SimpleFn>(library, "werk_resume");
-            _videoEnded = Find<VideoEndedFn>(library, "werk_video_ended");
+            _playerEvent = Find<PlayerEventFn>(library, "werk_player_event");
         }
 
         private static T Find<T>(IntPtr library, string name) where T : Delegate
@@ -105,11 +104,10 @@ namespace WerkTizen
         }
 
         public bool Start(
-            string dataDir, string resDir, string deviceId, string model, int width, int height, bool inspectable,
-            Action<string, int> play, Action stop, Action exit, Action<byte> sound)
+            string dataDir, string resDir, string deviceId, string model, int width, int height, bool inspectable, int tizen,
+            Action<int, long, string> player, Action exit, Action<byte> sound)
         {
-            _play = (url, startMs) => play(Marshal.PtrToStringAnsi(url), startMs);
-            _stop = () => stop();
+            _player = (kind, number, text) => player(kind, number, Utf8(text));
             _exit = () => exit();
             _sound = id => sound((byte)id);
             var config = new Config
@@ -121,11 +119,11 @@ namespace WerkTizen
                 Width = width,
                 Height = height,
                 Inspectable = inspectable ? 1 : 0,
+                Tizen = tizen,
             };
             var host = new Host
             {
-                Play = Marshal.GetFunctionPointerForDelegate(_play),
-                Stop = Marshal.GetFunctionPointerForDelegate(_stop),
+                Player = Marshal.GetFunctionPointerForDelegate(_player),
                 Exit = Marshal.GetFunctionPointerForDelegate(_exit),
                 Sound = Marshal.GetFunctionPointerForDelegate(_sound),
             };
@@ -146,11 +144,20 @@ namespace WerkTizen
 
         public void Resume() => _resume();
 
-        public void VideoEnded(string error)
+        public void PlayerEvent(int kind, long a = 0, long b = 0, string text = "")
         {
-            IntPtr text = Marshal.StringToHGlobalAnsi(error ?? "");
-            try { _videoEnded(text); }
-            finally { Marshal.FreeHGlobal(text); }
+            IntPtr detail = Marshal.StringToHGlobalAnsi(text);
+            try { _playerEvent(kind, a, b, detail); }
+            finally { Marshal.FreeHGlobal(detail); }
+        }
+
+        private static string Utf8(IntPtr text)
+        {
+            int length = 0;
+            while (Marshal.ReadByte(text, length) != 0) length++;
+            var bytes = new byte[length];
+            Marshal.Copy(text, bytes, 0, length);
+            return System.Text.Encoding.UTF8.GetString(bytes);
         }
     }
 }

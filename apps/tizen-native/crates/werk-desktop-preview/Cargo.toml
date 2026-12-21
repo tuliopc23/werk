@@ -10,9 +10,11 @@ mcp = ["slint/mcp"]
 
 [dependencies]
 image.workspace = true
+libmpv2 = "7.0.1"
 slint = { workspace = true, features = ["compat-1-2", "std", "backend-winit", "renderer-winit-femtovg"] }
 tokio.workspace = true
 werk-app.workspace = true
 werk-core.workspace = true
+werk-media.workspace = true
 werk-storage.workspace = true
 werk-ui.workspace = true

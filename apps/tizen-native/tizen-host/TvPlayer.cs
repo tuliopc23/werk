@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
 using ElmSharp;
 using Tizen.Applications;
@@ -7,195 +6,276 @@ using Tizen.Multimedia;
 
 namespace WerkTizen
 {
-    /// Hardware video playback via Tizen.Multimedia.Player on a lowered ElmSharp.Window("video").
-    /// Preserves battle-tested Tizen 4.0-5.5 workarounds:
-    /// - User-Agent / Cookie-only headers
-    /// - blank.srt binding when custom Slint subtitles are active (prevents ASS stall)
-    /// - Coalesced single-flight SetPlayPositionAsync seek loop
-    /// - Audio track selection, Playback speed, LetterBox/CroppedFull/FullScreen display fit, and error failover reporting
+    /// The TV's own player on the video window below the interface.
+    ///
+    /// What Tizen 4 and 5 sets need, learnt there the hard way (the Nuvio
+    /// legacy build does the same):
+    /// - only User-Agent and Cookie headers can be given;
+    /// - reading the position and letting a player go can take seconds, so
+    ///   neither is done on the main thread, and no player is made until the
+    ///   last one is gone;
+    /// - Dispose alone tears a player down: Stop and Unprepare can hang;
+    /// - "completed" counts only once the player says it is back at Ready;
+    /// - one seek at a time, the newest target winning;
+    /// - audio tracks may be listed only after playback has begun.
+    ///
+    /// Commands and events are numbers shared with the native library.
     internal sealed class TvPlayer : IDisposable
     {
-        private readonly Window _videoWindow;
+        private const int Loaded = 0, Position = 1, Buffering = 2, Paused = 3, Ended = 4, Failed = 5, Tracks = 6, Cue = 7;
+        private const int SeekTimeoutMs = 15000;
+
+        private readonly Window _window;
         private Player _player;
-        private int _loads;
+        private Task _released = Task.CompletedTask;
+        private int _session;
+        private bool _ready;
         private bool _paused;
+        private bool _polling;
         private bool _seeking;
-        private bool _loaded;
-        private int? _nextSeek;
+        private long? _nextSeek;
+        private int? _audio;
         private float _speed = 1f;
-        private PlayerDisplayMode _fitMode = PlayerDisplayMode.LetterBox;
-        private Tizen.Multimedia.Rectangle? _roi;
+        private float _volume = 1f;
+        private PlayerDisplayMode _fit = PlayerDisplayMode.LetterBox;
 
-        public event Action<string> PlaybackError;
-        public event Action Finished;
+        /// Kind, two numbers and a text, always raised on the main thread.
+        public event Action<int, long, long, string> Event;
 
-        public bool IsActive => _player != null &&
-            (_player.State == PlayerState.Playing || _player.State == PlayerState.Preparing);
+        public bool IsActive => _player != null;
 
-        public (int PositionMs, int DurationMs) GetProgress()
+        public TvPlayer(Window window)
         {
-            if (_player == null || !_loaded) return (0, 0);
-            try
+            _window = window;
+            EcoreMainloop.AddTimer(0.5, () => { Poll(); return true; });
+        }
+
+        public void Command(int kind, long number, string text)
+        {
+            switch (kind)
             {
-                if (_player.State == PlayerState.Playing || _player.State == PlayerState.Paused)
-                {
-                    int pos = _player.GetPlayPosition();
-                    int dur = _player.StreamInfo.GetDuration();
-                    return (pos, dur);
-                }
+                case 0: _ = LoadAsync(text, number); break;
+                case 1: SetPaused(number != 0); break;
+                case 2: _ = SeekAsync(number); break;
+                case 3: _speed = Math.Clamp(number / 100f, 0.5f, 2f); Apply("speed", p => p.SetPlaybackRate(_speed)); break;
+                case 4:
+                    _fit = number == 1 ? PlayerDisplayMode.CroppedFull
+                        : number == 2 ? PlayerDisplayMode.FullScreen
+                        : PlayerDisplayMode.LetterBox;
+                    Try("fit", () => { if (_player != null) _player.DisplaySettings.Mode = _fit; });
+                    break;
+                case 5:
+                    _audio = (int)number;
+                    Apply("audio track", p => p.AudioTrackInfo.Selected = (int)number);
+                    break;
+                case 6:
+                    _volume = Math.Clamp(number / 100f, 0f, 1f);
+                    Apply("volume", p => p.Volume = _volume);
+                    break;
+                case 7: Close(); break;
+                case 8:
+                    if (number >= 0) Apply("subtitle track", p => p.SubtitleTrackInfo.Selected = (int)number);
+                    break;
             }
-            catch { }
-            return (0, 0);
         }
 
-        public TvPlayer(Window videoWindow)
+        /// The app went off the screen: the picture stops with it.
+        public void Suspend()
         {
-            _videoWindow = videoWindow;
+            if (_player == null) return;
+            SetPaused(true);
+            Raise(Paused, 1);
         }
 
-        public async Task LoadAsync(string rawUrl, string userAgent, string cookie, int startMs, bool useBlankSrt)
+        private async Task LoadAsync(string text, long startMs)
         {
             Close();
-            int load = ++_loads;
-            string url = Loopback.Playable(rawUrl);
-            var next = new Player();
-            _player = next;
-            next.ErrorOccurred += (_, e) =>
-            {
-                if (load != _loads) return;
-                HostLog.Write("player: error event: " + e.Error);
-                PlaybackError?.Invoke(e.Error.ToString());
-            };
-            next.PlaybackCompleted += (_, e) =>
-            {
-                if (load == _loads) Finished?.Invoke();
-            };
+            int session = _session;
+            _paused = false;
+            _audio = null;
+            _volume = 1f;
+            var lines = text.Split('\n');
             try
             {
-                next.Display = new Display(_videoWindow);
-                ApplyDisplayMode(next);
-                if (!string.IsNullOrEmpty(userAgent)) next.UserAgent = userAgent;
-                if (!string.IsNullOrEmpty(cookie)) next.Cookie = cookie;
-
-                next.SetSource(new MediaUriSource(url));
-                if (useBlankSrt)
+                if (await Task.WhenAny(_released, Task.Delay(5000)) != _released)
                 {
-                    string blank = Path.Combine(Application.Current.DirectoryInfo.Resource, "blank.srt");
-                    if (File.Exists(blank))
-                    {
-                        try { next.SetSubtitle(blank); }
-                        catch (Exception ex) { HostLog.Write("player: blank.srt: " + ex.Message); }
-                    }
+                    Raise(Failed, text: "The last video has not let go of the player.");
+                    return;
                 }
+                if (session != _session) return;
+                var next = new Player();
+                _player = next;
+                Listen(next, session);
+                for (int i = 1; i < lines.Length; i++)
+                {
+                    int colon = lines[i].IndexOf(':');
+                    if (colon <= 0) continue;
+                    string name = lines[i].Substring(0, colon).Trim(), value = lines[i].Substring(colon + 1).Trim();
+                    if (name.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)) next.UserAgent = value;
+                    else if (name.Equals("Cookie", StringComparison.OrdinalIgnoreCase)) next.Cookie = value;
+                    else HostLog.Write("player: header the TV's player cannot send: " + name);
+                }
+                next.SetSource(new MediaUriSource(Loopback.Playable(lines[0])));
+                next.Display = new Display(_window);
+                next.DisplaySettings.Mode = _fit;
 
                 await next.PrepareAsync();
-                if (load != _loads) return;
-                if (startMs > 0) await next.SetPlayPositionAsync(startMs, false);
-                if (load != _loads) return;
-                if (Math.Abs(_speed - 1f) > 0.01f) next.SetPlaybackRate(_speed);
+                if (session != _session) return;
+                if (startMs > 0)
+                {
+                    try { await next.SetPlayPositionAsync((int)startMs, false); }
+                    catch (Exception e) { HostLog.Write("player: resume: " + e.Message); }
+                    if (session != _session) return;
+                }
+                int duration = 0;
+                Try("duration", () => duration = next.StreamInfo.GetDuration());
                 if (!_paused) next.Start();
-                _loaded = true;
+                _ready = true;
+                if (_audio is int track) Try("audio track", () => next.AudioTrackInfo.Selected = track);
+                if (Math.Abs(_speed - 1f) > 0.01f) Try("speed", () => next.SetPlaybackRate(_speed));
+                Try("volume", () => next.Volume = _volume);
+                Raise(Tracks, text: Names(next));
+                Raise(Loaded, duration);
+                if (startMs > 0) Raise(Position, startMs, duration);
+                Raise(Buffering, 0);
+                Raise(Paused, _paused ? 1 : 0);
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                HostLog.Write("player: load failed: " + ex.Message);
-                if (load == _loads) PlaybackError?.Invoke(ex.Message);
+                HostLog.Write("player: load: " + e);
+                if (session == _session) Raise(Failed, text: e.Message);
             }
         }
 
-        public void SetPaused(bool paused)
+        /// The audio and then the subtitle tracks in the file, by language.
+        private static string Names(Player player)
+        {
+            string List(Func<int> count, Func<int, string> language)
+            {
+                var names = new System.Collections.Generic.List<string>();
+                Try("tracks", () =>
+                {
+                    for (int i = 0, n = count(); i < n; i++)
+                    {
+                        string name = "";
+                        Try("track language", () => name = language(i));
+                        names.Add(string.IsNullOrEmpty(name) || name == "und" ? "Track " + (i + 1) : name);
+                    }
+                });
+                return string.Join("\t", names);
+            }
+            return List(() => player.AudioTrackInfo.GetCount(), i => player.AudioTrackInfo.GetLanguageCode(i))
+                + "\n"
+                + List(() => player.SubtitleTrackInfo.GetCount(), i => player.SubtitleTrackInfo.GetLanguageCode(i));
+        }
+
+        private void Listen(Player player, int session)
+        {
+            void OnMain(Action action) => EcoreMainloop.PostAndWakeUp(() => { if (session == _session) action(); });
+            player.ErrorOccurred += (_, e) => OnMain(() =>
+            {
+                HostLog.Write("player: error: " + e.Error);
+                Raise(Failed, text: e.Error.ToString());
+            });
+            player.PlaybackCompleted += (_, e) => OnMain(() =>
+                Try("completed", () => { if (player.State == PlayerState.Ready) Raise(Ended); }));
+            player.BufferingProgressChanged += (_, e) => OnMain(() => Raise(Buffering, e.Percent < 100 ? 1 : 0));
+            player.SubtitleUpdated += (_, e) => OnMain(() => Raise(Cue, e.Duration, text: e.Text ?? ""));
+            player.PlaybackInterrupted += (_, e) => OnMain(() =>
+            {
+                HostLog.Write("player: interrupted: " + e.Reason);
+                Raise(Paused, 1);
+            });
+        }
+
+        private void Poll()
+        {
+            var player = _player;
+            if (player == null || !_ready || _polling || _seeking) return;
+            int session = _session;
+            _polling = true;
+            Task.Run(() =>
+            {
+                int position = -1, duration = 0;
+                try
+                {
+                    if (player.State == PlayerState.Playing)
+                    {
+                        position = player.GetPlayPosition();
+                        duration = player.StreamInfo.GetDuration();
+                    }
+                }
+                catch (Exception e) { HostLog.Write("player: position: " + e.Message); }
+                EcoreMainloop.PostAndWakeUp(() =>
+                {
+                    _polling = false;
+                    if (session == _session && !_seeking && position >= 0) Raise(Position, position, duration);
+                });
+            });
+        }
+
+        private void SetPaused(bool paused)
         {
             _paused = paused;
-            if (_player == null || !_loaded) return;
-            try
+            Apply("pause", p =>
             {
-                if (paused && _player.State == PlayerState.Playing) _player.Pause();
-                else if (!paused && (_player.State == PlayerState.Paused || _player.State == PlayerState.Ready)) _player.Start();
-            }
-            catch (Exception ex) { HostLog.Write("player: pause: " + ex.Message); }
+                if (paused && p.State == PlayerState.Playing) p.Pause();
+                else if (!paused && (p.State == PlayerState.Paused || p.State == PlayerState.Ready)) p.Start();
+            });
         }
 
-        public async Task SeekAsync(int positionMs)
+        private async Task SeekAsync(long positionMs)
         {
-            if (_player == null || _player.State == PlayerState.Idle) return;
             _nextSeek = positionMs;
-            if (_seeking) return;
-            int load = _loads;
+            var player = _player;
+            if (player == null || !_ready || _seeking) return;
+            int session = _session;
             _seeking = true;
-            while (_nextSeek is int target && load == _loads)
+            while (_nextSeek is long target && session == _session)
             {
                 _nextSeek = null;
-                try { await _player.SetPlayPositionAsync(target, false); }
-                catch (Exception ex) { HostLog.Write("player: seek: " + ex.Message); }
-            }
-            if (load == _loads) _seeking = false;
-        }
-
-        public void SetAudioTrack(int trackIndex)
-        {
-            if (_player == null || !_loaded) return;
-            try { _player.AudioTrackInfo.Selected = trackIndex; }
-            catch (Exception ex) { HostLog.Write("player: audio track: " + ex.Message); }
-        }
-
-        public void SetDisplayFitMode(byte mode)
-        {
-            _fitMode = mode switch
-            {
-                1 => PlayerDisplayMode.CroppedFull,
-                2 => PlayerDisplayMode.FullScreen,
-                _ => PlayerDisplayMode.LetterBox
-            };
-            if (_player != null) ApplyDisplayMode(_player);
-        }
-
-        public void SetSpeed(float rate)
-        {
-            _speed = Math.Clamp(rate, 0.5f, 2.0f);
-            if (_player == null || !_loaded) return;
-            try { _player.SetPlaybackRate(_speed); }
-            catch (Exception ex) { HostLog.Write("player: speed: " + ex.Message); }
-        }
-
-        public void SetRoi(Tizen.Multimedia.Rectangle? roi)
-        {
-            _roi = roi;
-            if (_player != null) ApplyDisplayMode(_player);
-        }
-
-        private void ApplyDisplayMode(Player on)
-        {
-            try
-            {
-                if (_roi is Tizen.Multimedia.Rectangle box)
+                try
                 {
-                    on.DisplaySettings.Mode = PlayerDisplayMode.Roi;
-                    on.DisplaySettings.SetRoi(box);
+                    var seek = player.SetPlayPositionAsync((int)target, false);
+                    if (await Task.WhenAny(seek, Task.Delay(SeekTimeoutMs)) != seek)
+                    {
+                        if (session == _session) Raise(Failed, text: "The TV's player did not answer a seek.");
+                        return;
+                    }
+                    await seek;
+                    if (session == _session) Raise(Position, target);
                 }
-                else
-                {
-                    on.DisplaySettings.Mode = _fitMode;
-                }
+                catch (Exception e) { HostLog.Write("player: seek: " + e.Message); }
             }
-            catch (Exception ex) { HostLog.Write("player: display mode: " + ex.Message); }
+            if (session == _session) _seeking = false;
         }
 
-        public void Close()
+        private void Apply(string what, Action<Player> change)
         {
-            _loads++;
-            _seeking = false;
+            var player = _player;
+            if (player != null && _ready) Try(what, () => change(player));
+        }
+
+        private static void Try(string what, Action action)
+        {
+            try { action(); }
+            catch (Exception e) { HostLog.Write("player: " + what + ": " + e.Message); }
+        }
+
+        private void Raise(int kind, long a = 0, long b = 0, string text = "") => Event?.Invoke(kind, a, b, text);
+
+        private void Close()
+        {
+            _session++;
+            _ready = _seeking = false;
             _nextSeek = null;
-            _loaded = false;
-            if (_player == null) return;
             var last = _player;
             _player = null;
-            try
-            {
-                if (last.State == PlayerState.Playing || last.State == PlayerState.Paused) last.Stop();
-                if (last.State == PlayerState.Ready || last.State == PlayerState.Paused) last.Unprepare();
-            }
-            catch (Exception ex) { HostLog.Write("player: close: " + ex.Message); }
-            last.Dispose();
+            if (last == null) return;
+            // Quiet and off the screen at once; the teardown may take a while.
+            Try("mute", () => last.Muted = true);
+            Try("display", () => last.Display = null);
+            _released = Task.Run(() => Try("dispose", last.Dispose));
         }
 
         public void Dispose() => Close();

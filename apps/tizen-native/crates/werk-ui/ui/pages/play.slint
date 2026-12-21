@@ -1,0 +1,329 @@
+import { Theme } from "../theme.slint";
+import { Icons } from "blocks.slint";
+
+export struct PlayerButton {
+    icon: string,
+    label: string,
+    focused: bool,
+}
+
+export struct PlayerRow {
+    title: string,
+    detail: string,
+    checked: bool,
+    focused: bool,
+}
+
+export global Player {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> overview;
+    in property <string> clock;
+    in property <string> ends;
+    in property <string> elapsed;
+    in property <string> remaining;
+    in property <float> progress;
+    in property <bool> live;
+    in property <bool> buffering;
+    // Nothing of the picture has shown yet.
+    in property <bool> covering;
+    in property <bool> paused;
+    in property <bool> osd;
+    in property <bool> seek-focused;
+    in property <[PlayerButton]> buttons;
+    in property <string> skip;
+    in property <string> next;
+    in property <int> countdown;
+    in property <string> cue;
+    in property <string> sheet;
+    in property <[PlayerRow]> rows;
+    // Rows with two lines under the title.
+    in property <bool> tall;
+}
+
+// Text over the picture reads the same in either theme.
+component Over inherits Text {
+    color: Theme.over-video;
+    font-size: Theme.text-body;
+    overflow: elide;
+}
+
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> solid;
+    width: label.preferred-width + 48px;
+    height: 48px;
+    border-radius: 24px;
+    background: solid ? Theme.over-video : Theme.video-panel;
+    label := Text {
+        text: root.text;
+        color: root.solid ? Theme.video-ink : Theme.over-video;
+        font-size: Theme.text-body;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component PlayScreen inherits Rectangle {
+    if Player.covering: Rectangle {
+        background: Theme.video-ink;
+    }
+
+    if Player.cue != "": Text {
+        x: 120px;
+        width: parent.width - 240px;
+        y: parent.height - self.height - (Player.osd ? 210px : 56px);
+        text: Player.cue;
+        color: Theme.over-video;
+        stroke: Theme.video-ink;
+        stroke-width: 2px;
+        font-size: Theme.text-row-title;
+        font-weight: 500;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+    }
+
+    if Player.paused: Rectangle {
+        background: Theme.video-scrim;
+        Over {
+            x: 64px;
+            y: 420px;
+            text: "Paused";
+            color: Theme.signal;
+            font-weight: 700;
+        }
+        Over {
+            x: 64px;
+            y: 452px;
+            width: 760px;
+            text: Player.title;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-hero-title;
+            font-weight: 800;
+        }
+        Over {
+            x: 64px;
+            y: 524px;
+            width: 760px;
+            text: Player.subtitle;
+        }
+        Over {
+            x: 64px;
+            y: 560px;
+            width: 640px;
+            height: 80px;
+            text: Player.overview;
+            wrap: word-wrap;
+        }
+    }
+
+    if Player.buffering && Player.sheet == "": Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 160px;
+        height: 48px;
+        border-radius: 24px;
+        background: Theme.video-panel;
+        Over {
+            text: "Loading…";
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+    }
+
+    if Player.osd: Rectangle {
+        Rectangle {
+            height: 180px;
+            y: 0;
+            background: @linear-gradient(180deg, Theme.video-scrim 0%, transparent 100%);
+        }
+        Rectangle {
+            y: parent.height - self.height;
+            height: 260px;
+            background: @linear-gradient(0deg, Theme.video-panel 0%, transparent 100%);
+        }
+        Over {
+            x: 48px;
+            y: 36px;
+            width: 900px;
+            text: Player.title;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-row-title;
+            font-weight: 800;
+        }
+        Over {
+            x: 48px;
+            y: 76px;
+            width: 900px;
+            text: Player.subtitle;
+        }
+        Over {
+            x: parent.width - 248px;
+            y: 40px;
+            width: 200px;
+            horizontal-alignment: right;
+            text: Player.clock;
+        }
+        Over {
+            x: parent.width - 248px;
+            y: 68px;
+            width: 200px;
+            horizontal-alignment: right;
+            text: Player.ends;
+            font-size: Theme.text-small;
+        }
+
+        track := Rectangle {
+            x: 48px;
+            y: parent.height - 140px;
+            width: parent.width - 96px;
+            height: Player.seek-focused ? 10px : 6px;
+            border-radius: self.height / 2;
+            background: Theme.video-track;
+            if !Player.live: Rectangle {
+                x: 0;
+                width: parent.width * Player.progress;
+                border-radius: parent.border-radius;
+                background: Theme.signal;
+            }
+            if !Player.live && Player.seek-focused: Rectangle {
+                x: parent.width * Player.progress - 12px;
+                y: (parent.height - self.height) / 2;
+                width: 24px;
+                height: 24px;
+                border-radius: 12px;
+                background: Theme.over-video;
+            }
+        }
+        Over {
+            x: 48px;
+            y: parent.height - 122px;
+            text: Player.live ? "● Live" : Player.elapsed;
+            font-size: Theme.text-small;
+        }
+        if !Player.live: Over {
+            x: parent.width - 248px;
+            y: parent.height - 122px;
+            width: 200px;
+            horizontal-alignment: right;
+            text: Player.remaining;
+            font-size: Theme.text-small;
+        }
+        for b[i] in Player.buttons: Rectangle {
+            x: (parent.width - Player.buttons.length * 68px + 12px) / 2 + i * 68px;
+            y: parent.height - 88px;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: b.focused ? Theme.over-video : Theme.video-panel;
+            Image {
+                x: 16px;
+                y: 16px;
+                width: 24px;
+                height: 24px;
+                source: Icons.named(b.icon);
+                colorize: b.focused ? Theme.video-ink : Theme.over-video;
+            }
+            if b.focused: Over {
+                x: -72px;
+                y: -30px;
+                width: 200px;
+                horizontal-alignment: center;
+                text: b.label;
+                font-size: Theme.text-small;
+            }
+        }
+    }
+
+    if Player.skip != "" && Player.sheet == "": Pill {
+        x: parent.width - self.width - 48px;
+        y: parent.height - (Player.osd ? 220px : 100px);
+        text: Player.skip;
+        solid: !Player.osd;
+    }
+
+    if Player.next != "" && Player.sheet == "": Rectangle {
+        x: parent.width - 408px;
+        y: parent.height - (Player.osd ? 290px : 170px);
+        width: 360px;
+        height: 110px;
+        border-radius: 20px;
+        background: Theme.video-panel;
+        Over {
+            x: 20px;
+            y: 16px;
+            text: "Next in \{Player.countdown}";
+            color: Theme.signal;
+            font-weight: 700;
+        }
+        Over {
+            x: 20px;
+            y: 44px;
+            width: 320px;
+            text: Player.next;
+        }
+        Over {
+            x: 20px;
+            y: 76px;
+            text: "Select to play now";
+            font-size: Theme.text-small;
+        }
+    }
+
+    if Player.sheet != "": Rectangle {
+        x: parent.width - 488px;
+        y: 24px;
+        width: 464px;
+        height: parent.height - 48px;
+        border-radius: 24px;
+        background: Theme.video-panel;
+        border-width: 1px;
+        border-color: Theme.glass-edge;
+        Over {
+            x: 28px;
+            y: 24px;
+            text: Player.sheet;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-row-title;
+            font-weight: 800;
+        }
+        for r[i] in Player.rows: Rectangle {
+            x: 16px;
+            y: 80px + i * (Player.tall ? 98px : 64px);
+            width: parent.width - 32px;
+            height: Player.tall ? 92px : 60px;
+            border-radius: 14px;
+            background: r.focused ? Theme.over-video : transparent;
+            Text {
+                x: 14px;
+                y: r.detail == "" ? 20px : 9px;
+                width: parent.width - 64px;
+                text: r.title;
+                color: r.focused ? Theme.video-ink : Theme.over-video;
+                font-size: Theme.text-body;
+                font-weight: 500;
+                overflow: elide;
+            }
+            if r.detail != "": Text {
+                x: 14px;
+                y: 33px;
+                width: parent.width - 64px;
+                text: r.detail;
+                color: r.focused ? Theme.video-ink : Theme.over-video-dim;
+                font-size: Theme.text-label;
+                overflow: elide;
+            }
+            if r.checked: Image {
+                x: parent.width - 36px;
+                y: 20px;
+                width: 20px;
+                height: 20px;
+                source: Icons.named("check");
+                colorize: r.focused ? Theme.video-ink : Theme.signal;
+            }
+        }
+    }
+}

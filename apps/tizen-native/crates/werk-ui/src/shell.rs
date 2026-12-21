@@ -156,7 +156,7 @@ impl State {
             .take_while(|(entry, route)| entry.view.route() == *route)
             .count();
         let changed = keep != self.stack.len() || keep != wanted.len();
-        self.stack.truncate(keep);
+        self.drop_entries(keep);
         for route in &wanted[keep..] {
             self.next_token += 1;
             let entry = Entry {
@@ -174,6 +174,28 @@ impl State {
         if changed && let Some(app) = self.app.upgrade() {
             self.show_page(&app);
         }
+    }
+
+    /// Takes the pages above `keep` off, letting each say its last word.
+    fn drop_entries(&mut self, keep: usize) {
+        for index in (keep..self.stack.len()).rev() {
+            let last = self.with_entry(index, |view, cx| view.close(cx));
+            for command in last.into_iter().flatten() {
+                self.command(command);
+            }
+            self.stack.truncate(index);
+        }
+    }
+
+    /// For the host's player. While it plays, the frames are its own and not
+    /// ours to judge.
+    fn command(&mut self, command: werk_media::Command) {
+        match command {
+            werk_media::Command::Load { .. } => self.pace.set_suspended(true),
+            werk_media::Command::Stop => self.pace.set_suspended(false),
+            _ => {}
+        }
+        self.act(Action::Player(command));
     }
 
     /// Shows the page on top, fading in unless the tier is light.
@@ -197,8 +219,11 @@ impl State {
     }
 
     fn sync(&mut self) {
-        let top = self.top();
-        if let Some(action) = self.stack.get_mut(top).and_then(|e| e.view.take_action()) {
+        loop {
+            let top = self.top();
+            let Some(action) = self.stack.get_mut(top).and_then(|e| e.view.take_action()) else {
+                break;
+            };
             self.perform(action);
         }
         let Some(app) = self.app.upgrade() else {
@@ -330,6 +355,13 @@ impl State {
                 self.nav.go(route);
                 self.reconcile();
             }
+            Action::Replace(route) => {
+                self.nav.back();
+                self.nav.go(route);
+                // The same route again still starts over.
+                self.drop_entries(self.stack.len().saturating_sub(1));
+                self.reconcile();
+            }
             Action::SignedIn {
                 base,
                 token,
@@ -372,7 +404,17 @@ impl State {
                     self.text_event(TextEvent::Changed(value));
                 }
             }
-            Action::Play { .. } | Action::ItemMenu(_) => {
+            Action::Player(command) => self.command(command),
+            Action::Play { item, resume } => {
+                self.sound(Sound::Confirm);
+                self.nav.go(Route::Play {
+                    item_id: item.id.clone(),
+                    start_ms: (!resume).then_some(0),
+                    version: None,
+                });
+                self.reconcile();
+            }
+            Action::ItemMenu(_) => {
                 self.sound(Sound::Confirm);
                 self.act(action);
             }
@@ -550,6 +592,17 @@ impl Shell {
             state: Rc::new(RefCell::new(state)),
             timer: Rc::new(Timer::default()),
         }
+    }
+
+    /// What the host's player saw, for the page on top.
+    pub fn player_event(&self, event: werk_media::Event) {
+        {
+            let mut state = self.state.borrow_mut();
+            let top = state.top();
+            state.with_entry(top, |view, cx| view.player(cx, event));
+            state.sync();
+        }
+        self.arm();
     }
 
     /// `host` is called while the shell is busy: it mustn't call back into it.

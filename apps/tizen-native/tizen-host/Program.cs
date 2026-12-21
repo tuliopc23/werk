@@ -25,8 +25,7 @@ namespace WerkTizen
                 _video = new Window("video") { Alpha = true };
                 _video.Show();
                 _player = new TvPlayer(_video);
-                _player.Finished += () => EcoreMainloop.PostAndWakeUp(() => EndVideo(""));
-                _player.PlaybackError += error => EcoreMainloop.PostAndWakeUp(() => EndVideo(error));
+                _player.Event += (kind, a, b, text) => _native?.PlayerEvent(kind, a, b, text);
 
                 string root = Path.GetDirectoryName(DirectoryInfo.Resource.TrimEnd('/'));
                 _native = new Native(Path.Combine(root, "lib", "libwerk_tizen.so"));
@@ -45,8 +44,8 @@ namespace WerkTizen
 #else
                     false,
 #endif
-                    (url, startMs) => _ = _player.LoadAsync(url, null, null, startMs, false),
-                    () => _player.Close(),
+                    TizenMajor(),
+                    _player.Command,
                     () => EcoreMainloop.PostAndWakeUp(Exit),
                     sounds.Play);
                 if (!started) ShowError("The app could not start. See native.log.");
@@ -58,12 +57,6 @@ namespace WerkTizen
             }
         }
 
-        private void EndVideo(string error)
-        {
-            _player.Close();
-            _native.VideoEnded(error);
-        }
-
         protected override void OnResume()
         {
             base.OnResume();
@@ -72,7 +65,7 @@ namespace WerkTizen
 
         protected override void OnPause()
         {
-            _player?.SetPaused(true);
+            _player?.Suspend();
             _native?.Pause();
             base.OnPause();
         }
@@ -81,6 +74,12 @@ namespace WerkTizen
         {
             _player?.Dispose();
             base.OnTerminate();
+        }
+
+        private static int TizenMajor()
+        {
+            string version = Info("http://tizen.org/feature/platform.version");
+            return int.TryParse(version.Split('.')[0], out int major) ? major : 0;
         }
 
         private static string Info(string key) =>

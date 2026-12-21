@@ -12,14 +12,15 @@ import { Placeholder } from "pages/placeholder.slint";
 import { BlockPage, BlockOverlay, Blocks, BlockCell } from "pages/blocks.slint";
 import { TopBar } from "components/top-bar.slint";
 import { Start, Splash } from "components/splash.slint";
+import { PlayScreen, Player, PlayerButton, PlayerRow } from "pages/play.slint";
 
-export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Blocks, BlockCell }
+export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Blocks, BlockCell, Player, PlayerButton, PlayerRow }
 
 export component App inherits Window {
     width: 1280px;
     height: 720px;
     title: "Werk";
-    background: Home.video ? transparent : Theme.canvas;
+    background: Router.page == Page.play || Router.page == Page.trailer ? transparent : Theme.canvas;
     default-font-family: "ABC Diatype Trial";
 
     // Keys from a keyboard; a TV's remote reaches the app without the window.
@@ -52,7 +53,11 @@ export component App inherits Window {
                 width: 100%;
                 height: 100%;
             }
-            if !Router.block && Router.page != Page.home: Placeholder {
+            if Router.page == Page.play || Router.page == Page.trailer: PlayScreen {
+                width: 100%;
+                height: 100%;
+            }
+            if !Router.block && Router.page != Page.home && Router.page != Page.play && Router.page != Page.trailer: Placeholder {
                 width: 100%;
                 height: 100%;
             }

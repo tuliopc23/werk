@@ -4,12 +4,14 @@
 //! Escape are the remote. `--script` plays keys and saves screenshots, such as
 //! `--script "wait:4000 Down Down shot:home.png quit"`.
 
+mod mpv;
+
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use slint::{ComponentHandle, Timer};
+use slint::{ComponentHandle, Timer, TimerMode};
 use werk_app::keys::Key;
 use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
@@ -48,6 +50,13 @@ fn script(text: &str) -> Vec<Step> {
                     "Right" => Step::Key(Key::Right),
                     "Select" => Step::Key(Key::Select),
                     "Back" => Step::Key(Key::Back),
+                    "PlayPause" => Step::Key(Key::PlayPause),
+                    "Next" => Step::Key(Key::Next),
+                    "Previous" => Step::Key(Key::Previous),
+                    "FastForward" => Step::Key(Key::FastForward),
+                    "Rewind" => Step::Key(Key::Rewind),
+                    "Info" => Step::Key(Key::Info),
+                    "Stop" => Step::Key(Key::Stop),
                     "quit" => Step::Quit,
                     _ => return None,
                 },
@@ -140,10 +149,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let loader = Loader::new(runtime.handle().clone(), client, store, post);
     let ratio = app.window().scale_factor();
     let shell = Shell::new(&app, loader, Prefs::default(), ratio, Instant::now(), brief);
-    shell.on_action(|action| match action {
+    let player = mpv::Player::new(&app)?;
+    let asked = player.clone();
+    shell.on_action(move |action| match action {
         Action::Exit => {
             let _ = slint::quit_event_loop();
         }
+        Action::Player(command) => asked.command(command),
+        Action::Sound(_) => {}
         other => println!("not built yet: {other:?}"),
     });
     SHELL.with_borrow_mut(|slot| *slot = Some(shell.clone()));
@@ -152,6 +165,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     app.on_key(move |text, down| keys.raw_key(&text, down));
 
     shell.start();
+    // What the TV's player would raise, and a frame for each of the video's.
+    let watch = Timer::default();
+    let (heard, listener, window) = (player.clone(), shell.clone(), app.as_weak());
+    watch.start(TimerMode::Repeated, Duration::from_millis(16), move || {
+        for event in heard.events() {
+            listener.player_event(event);
+        }
+        if heard.playing()
+            && let Some(app) = window.upgrade()
+        {
+            app.window().request_redraw();
+        }
+    });
     let mut args = std::env::args().skip(1);
     if args.next().as_deref() == Some("--script") {
         let steps = script(&args.next().unwrap_or_default()).into_iter();

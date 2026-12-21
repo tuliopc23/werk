@@ -1,0 +1,1260 @@
+//! The player: the picture is the host's, under a window left clear; this
+//! draws the controls, sheets, subtitles and prompts over it and drives the
+//! `Playback` engine.
+
+use std::any::Any;
+use std::collections::VecDeque;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+use slint::{ComponentHandle, ModelRc, VecModel};
+use werk_app::action::Action;
+use werk_app::keys::{Input, Key};
+use werk_app::load::Loader;
+use werk_app::route::Route;
+use werk_core::jellyfin::Item;
+use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
+use werk_media::{Command, Event, Fit, Out, Playback, parse_segments, profile, versions};
+
+use crate::page::{Chrome, Ctx, View, update};
+use crate::settings;
+use crate::{Player, PlayerButton, PlayerRow};
+
+/// The controls leave after this long untouched.
+const OSD: Duration = Duration::from_secs(4);
+/// A held seek is sent this long after its last step.
+const SEEK_SETTLE: Duration = Duration::from_millis(400);
+const FRAME: Duration = Duration::from_millis(100);
+/// Sheet rows on screen at once.
+const ROWS: usize = 9;
+const SPEEDS: [f32; 6] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
+
+type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Sheet {
+    Versions,
+    Audio,
+    Subtitles,
+    Speed,
+    Fit,
+    Sleep,
+    Stats,
+    Failed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Button {
+    Previous,
+    Toggle,
+    Next,
+    Versions,
+    Audio,
+    Subtitles,
+    Speed,
+    Fit,
+    Sleep,
+    Stats,
+}
+
+impl Button {
+    fn icon(self, paused: bool) -> &'static str {
+        match self {
+            Button::Previous => "skip-back",
+            Button::Toggle if paused => "play",
+            Button::Toggle => "pause",
+            Button::Next => "skip-forward",
+            Button::Versions => "layers",
+            Button::Audio => "speaker",
+            Button::Subtitles => "captions",
+            Button::Speed => "speed",
+            Button::Fit => "fit",
+            Button::Sleep => "moon",
+            Button::Stats => "info",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Button::Previous => "Previous",
+            Button::Toggle => "Play or pause",
+            Button::Next => "Next",
+            Button::Versions => "Versions",
+            Button::Audio => "Audio",
+            Button::Subtitles => "Subtitles",
+            Button::Speed => "Speed",
+            Button::Fit => "Picture",
+            Button::Sleep => "Sleep timer",
+            Button::Stats => "Statistics",
+        }
+    }
+}
+
+struct Row {
+    title: String,
+    detail: String,
+    checked: bool,
+}
+
+pub struct PlayPage {
+    route: Route,
+    item_id: String,
+    start_ms: Option<i64>,
+    version: Option<String>,
+    token: u64,
+    item: Option<Item>,
+    playback: Option<Playback>,
+    info: Option<Value>,
+    segments: Option<Value>,
+    /// The episodes or channels either side of this one.
+    previous: Option<String>,
+    next: Option<String>,
+    next_title: String,
+    live: bool,
+    out: VecDeque<Action>,
+    osd_until: Option<Instant>,
+    /// The focused button, or the seek bar.
+    button: Option<usize>,
+    sheet: Option<Sheet>,
+    row: usize,
+    /// Where a held seek has got to, and when it is sent.
+    seeking: Option<(i64, Instant)>,
+    cues: Option<SubtitleTrack>,
+    cue_index: Option<i64>,
+    /// When the player last said where it is, for subtitles between reports.
+    heard: Instant,
+    ticked: Instant,
+    speed: f32,
+    fit: Fit,
+    sleep: Option<Instant>,
+    sleep_at_end: bool,
+    /// Seconds until the next episode plays, once it is offered.
+    countdown: Option<(Instant, bool)>,
+    error: String,
+    loaded: bool,
+}
+
+fn one_line(text: &str) -> String {
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    lines.join(" · ")
+}
+
+/// A version's description, packed into the two lines a row has.
+fn two_lines(text: &str) -> String {
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let half = lines.len().div_ceil(2).max(1);
+    let joined: Vec<String> = lines.chunks(half).map(|c| c.join(" · ")).collect();
+    joined.join("\n")
+}
+
+/// The name of a language a track gives only the code of.
+fn language(name: &str) -> String {
+    let known = match name.to_ascii_lowercase().as_str() {
+        "en" | "eng" => "English",
+        "pt" | "por" => "Portuguese",
+        "es" | "spa" => "Spanish",
+        "fr" | "fre" | "fra" => "French",
+        "de" | "ger" | "deu" => "German",
+        "it" | "ita" => "Italian",
+        "nl" | "dut" | "nld" => "Dutch",
+        "ru" | "rus" => "Russian",
+        "ja" | "jpn" => "Japanese",
+        "ko" | "kor" => "Korean",
+        "zh" | "chi" | "zho" => "Chinese",
+        "ar" | "ara" => "Arabic",
+        "hi" | "hin" => "Hindi",
+        "tr" | "tur" => "Turkish",
+        "pl" | "pol" => "Polish",
+        "sv" | "swe" => "Swedish",
+        "da" | "dan" => "Danish",
+        "no" | "nor" => "Norwegian",
+        "fi" | "fin" => "Finnish",
+        "he" | "heb" => "Hebrew",
+        "el" | "gre" | "ell" => "Greek",
+        "cs" | "cze" | "ces" => "Czech",
+        "hu" | "hun" => "Hungarian",
+        "ro" | "rum" | "ron" => "Romanian",
+        "uk" | "ukr" => "Ukrainian",
+        "th" | "tha" => "Thai",
+        "vi" | "vie" => "Vietnamese",
+        "id" | "ind" => "Indonesian",
+        _ => return name.to_owned(),
+    };
+    known.to_owned()
+}
+
+fn clock(ms: i64) -> String {
+    let s = ms.max(0) / 1000;
+    if s >= 3600 {
+        format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+    } else {
+        format!("{}:{:02}", s / 60, s % 60)
+    }
+}
+
+impl PlayPage {
+    pub fn new(route: Route) -> Self {
+        let (item_id, start_ms, version) = match &route {
+            Route::Play {
+                item_id,
+                start_ms,
+                version,
+            } => (item_id.clone(), *start_ms, version.clone()),
+            Route::Trailer { item_id } => (item_id.clone(), Some(0), None),
+            _ => (String::new(), None, None),
+        };
+        let now = Instant::now();
+        PlayPage {
+            route,
+            item_id,
+            start_ms,
+            version,
+            token: 0,
+            item: None,
+            playback: None,
+            info: None,
+            segments: None,
+            previous: None,
+            next: None,
+            next_title: String::new(),
+            live: false,
+            out: VecDeque::new(),
+            osd_until: None,
+            button: None,
+            sheet: None,
+            row: 0,
+            seeking: None,
+            cues: None,
+            cue_index: None,
+            heard: now,
+            ticked: now,
+            speed: 1.0,
+            fit: Fit::Fit,
+            sleep: None,
+            sleep_at_end: false,
+            countdown: None,
+            error: String::new(),
+            loaded: false,
+        }
+    }
+
+    fn spawn<T: Send + 'static>(
+        &self,
+        loader: &Loader,
+        work: impl Future<Output = T> + Send + 'static,
+        apply: impl FnOnce(&mut PlayPage, &Loader, T) + Send + 'static,
+    ) {
+        loader.spawn(self.token, async move {
+            let value = work.await;
+            let apply: Apply = Box::new(move |page, loader| apply(page, loader, value));
+            apply
+        });
+    }
+
+    /// Carries out what the engine asked.
+    fn perform(&mut self, loader: &Loader, outs: Vec<Out>) {
+        for out in outs {
+            match out {
+                Out::Do(command) => {
+                    let load = matches!(command, Command::Load { .. });
+                    self.out.push_back(Action::Player(command));
+                    if load {
+                        self.out.push_back(Action::Player(Command::Fit(self.fit)));
+                        self.out
+                            .push_back(Action::Player(Command::Speed(self.speed)));
+                        self.remember(loader);
+                    }
+                }
+                Out::Report { path, body } => {
+                    let client = loader.client().clone();
+                    self.spawn(
+                        loader,
+                        async move {
+                            let _ = client.post::<Value>(path, &body).await;
+                        },
+                        |_, _, ()| {},
+                    );
+                }
+                Out::Failed(error) => {
+                    self.error = error;
+                    self.sheet = Some(Sheet::Failed);
+                    self.row = 0;
+                }
+                Out::Finished => self.finished(),
+            }
+        }
+    }
+
+    fn engine(&mut self, loader: &Loader, f: impl FnOnce(&mut Playback) -> Vec<Out>) {
+        let Some(playback) = &mut self.playback else {
+            return;
+        };
+        let outs = f(playback);
+        self.perform(loader, outs);
+    }
+
+    fn remember(&self, loader: &Loader) {
+        if let Some(version) = self.playback.as_ref().and_then(Playback::version) {
+            let user = loader.client().user();
+            let key = format!("last-version:{user}:{}", self.item_id);
+            let _ = loader.store().set_setting(
+                "device",
+                &key,
+                &version.id,
+                jiff::Timestamp::now().as_second(),
+            );
+        }
+    }
+
+    fn fetch(&mut self, loader: &Loader) {
+        let client = loader.client().clone();
+        let user = client.user();
+        let id = self.item_id.clone();
+        let device = crate::device();
+        let quality: Option<u64> =
+            settings::get(loader.store(), &user, "aiostreams-web-player-quality")
+                .parse()
+                .ok()
+                .filter(|n| *n > 0);
+        {
+            let (client, id) = (client.clone(), id.clone());
+            let user = user.clone();
+            self.spawn(
+                loader,
+                async move {
+                    let path = format!("/Items/{id}");
+                    client.get::<Item>(&path, &[("userId", user)]).await
+                },
+                |p, loader, item| {
+                    if let Ok(item) = item {
+                        if item.is("Series") {
+                            p.next_up(loader);
+                            return;
+                        }
+                        p.live = item.is("TvChannel") || item.is("LiveTvChannel");
+                        p.item = Some(item);
+                        p.neighbours(loader);
+                        p.start(loader);
+                    }
+                },
+            );
+        }
+        {
+            let (client, id) = (client.clone(), id.clone());
+            let user = user.clone();
+            self.spawn(
+                loader,
+                async move {
+                    let mut body = json!({
+                        "UserId": user,
+                        "DeviceProfile": profile(device, quality),
+                        "SkipSubtitles": true,
+                        "AllVersions": true,
+                        "Fresh": true,
+                        "EnableRequiredHttpHeaders": true,
+                    });
+                    if let Some(bitrate) = quality {
+                        body["MaxStreamingBitrate"] = bitrate.into();
+                    }
+                    client
+                        .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
+                        .await
+                        .map_err(|e| e.to_string())
+                },
+                |p, loader, info| match info {
+                    Ok(info) => {
+                        p.info = Some(info);
+                        p.start(loader);
+                    }
+                    Err(error) => {
+                        p.error = error;
+                        p.sheet = Some(Sheet::Failed);
+                    }
+                },
+            );
+        }
+        self.spawn(
+            loader,
+            async move {
+                client
+                    .get::<Value>(&format!("/MediaSegments/{id}"), &[])
+                    .await
+                    .unwrap_or_default()
+            },
+            |p, _, segments| {
+                if let Some(playback) = &mut p.playback {
+                    playback.segments = parse_segments(&segments);
+                }
+                p.segments = Some(segments);
+            },
+        );
+    }
+
+    /// A series has no video of its own: plays the episode that is next.
+    fn next_up(&mut self, loader: &Loader) {
+        let client = loader.client().clone();
+        let user = client.user();
+        let series = self.item_id.clone();
+        self.spawn(
+            loader,
+            async move {
+                let mut found = client
+                    .get::<Value>(
+                        "/Shows/NextUp",
+                        &[("userId", user.clone()), ("seriesId", series.clone())],
+                    )
+                    .await
+                    .unwrap_or_default();
+                if found["Items"][0].is_null() {
+                    found = client
+                        .get::<Value>(&format!("/Shows/{series}/Episodes"), &[("userId", user)])
+                        .await
+                        .unwrap_or_default();
+                }
+                found["Items"][0]["Id"].as_str().map(str::to_owned)
+            },
+            |p, _, id| match id {
+                Some(id) => p.go(id),
+                None => p.leave(),
+            },
+        );
+    }
+
+    /// Starts playing once the title and its versions have both arrived.
+    fn start(&mut self, loader: &Loader) {
+        if self.playback.is_some() {
+            return;
+        }
+        let (Some(item), Some(info)) = (&self.item, &self.info) else {
+            return;
+        };
+        let device = crate::device();
+        let list = versions(info, device != werk_media::Device::Any);
+        let user = loader.client().user();
+        let wanted = self.version.clone().or_else(|| {
+            loader
+                .store()
+                .get_setting("device", &format!("last-version:{user}:{}", self.item_id))
+                .ok()
+                .flatten()
+        });
+        let current = wanted
+            .and_then(|id| list.iter().position(|v| v.id == id))
+            .unwrap_or(0);
+        let resume = item
+            .user_data
+            .as_ref()
+            .and_then(|d| d.playback_position_ticks)
+            .unwrap_or(0)
+            / 10_000;
+        let start = self.start_ms.unwrap_or(if self.live { 0 } else { resume });
+        let client = loader.client();
+        let mut playback = Playback::new(
+            self.item_id.clone(),
+            client.base.clone(),
+            client.token.clone().unwrap_or_default(),
+            list,
+            current,
+            info["PlaySessionId"].as_str().map(str::to_owned),
+            self.live,
+        );
+        if let Some(segments) = &self.segments {
+            playback.segments = parse_segments(segments);
+        }
+        for (kind, key) in [
+            ("Intro", "segmentIntro"),
+            ("Recap", "segmentRecap"),
+            ("Outro", "segmentOutro"),
+            ("Preview", "segmentPreview"),
+            ("Commercial", "segmentCommercial"),
+        ] {
+            playback
+                .actions
+                .insert(kind.into(), settings::get(loader.store(), &user, key));
+        }
+        self.fit = Fit::parse(&settings::get(
+            loader.store(),
+            &user,
+            "aiostreams-web-video-fit",
+        ));
+        let outs = playback.open(start);
+        self.playback = Some(playback);
+        self.perform(loader, outs);
+        self.show_osd();
+    }
+
+    /// Finds what is either side: the series' episodes, or the channel list.
+    fn neighbours(&mut self, loader: &Loader) {
+        let Some(item) = &self.item else {
+            return;
+        };
+        let user = loader.client().user();
+        let (path, query) = if self.live {
+            ("/LiveTv/Channels".to_owned(), vec![("userId", user)])
+        } else if let Some(series) = &item.series_id {
+            (format!("/Shows/{series}/Episodes"), vec![("userId", user)])
+        } else {
+            return;
+        };
+        let client = loader.client().clone();
+        let id = self.item_id.clone();
+        let wrap = self.live;
+        self.spawn(
+            loader,
+            async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
+            move |p, _, list| {
+                let items: Vec<&Value> = list["Items"].as_array().into_iter().flatten().collect();
+                let Some(at) = items.iter().position(|v| v["Id"] == id.as_str()) else {
+                    return;
+                };
+                let n = items.len();
+                let pick = |i: usize| items[i]["Id"].as_str().map(str::to_owned);
+                p.previous = match at {
+                    0 if wrap => pick(n - 1),
+                    0 => None,
+                    _ => pick(at - 1),
+                };
+                p.next = if at + 1 < n {
+                    pick(at + 1)
+                } else if wrap {
+                    pick(0)
+                } else {
+                    None
+                };
+                if let Some(next) = items.get((at + 1) % n) {
+                    p.next_title = match (next["IndexNumber"].as_i64(), next["Name"].as_str()) {
+                        (Some(n), Some(name)) => format!("{n}. {name}"),
+                        (_, name) => name.unwrap_or_default().to_owned(),
+                    };
+                }
+            },
+        );
+    }
+
+    fn show_osd(&mut self) {
+        self.osd_until = Some(Instant::now() + OSD);
+    }
+
+    fn osd(&self) -> bool {
+        self.sheet.is_none() && self.osd_until.is_some()
+    }
+
+    fn buttons(&self) -> Vec<Button> {
+        let mut all = Vec::new();
+        if self.previous.is_some() {
+            all.push(Button::Previous);
+        }
+        all.push(Button::Toggle);
+        if self.next.is_some() {
+            all.push(Button::Next);
+        }
+        if self.playback.as_ref().is_some_and(|p| p.versions.len() > 1) {
+            all.push(Button::Versions);
+        }
+        if self
+            .playback
+            .as_ref()
+            .is_some_and(|p| p.audio_tracks().0.len() > 1)
+        {
+            all.push(Button::Audio);
+        }
+        if self
+            .playback
+            .as_ref()
+            .is_some_and(|p| !p.subtitle_tracks().0.is_empty())
+        {
+            all.push(Button::Subtitles);
+        }
+        if !self.live {
+            all.push(Button::Speed);
+        }
+        all.extend([Button::Fit, Button::Sleep, Button::Stats]);
+        all
+    }
+
+    /// Plays another title in this one's place.
+    fn go(&mut self, id: String) {
+        self.out.push_back(Action::Replace(Route::Play {
+            item_id: id,
+            start_ms: None,
+            version: None,
+        }));
+    }
+
+    fn leave(&mut self) {
+        self.out.push_back(Action::Back);
+    }
+
+    fn finished(&mut self) {
+        if let (Some(next), false) = (&self.next, self.sleep_at_end) {
+            let next = next.clone();
+            self.out.push_back(Action::Replace(Route::Play {
+                item_id: next,
+                start_ms: Some(0),
+                version: None,
+            }));
+        } else {
+            self.out.push_back(Action::Back);
+        }
+    }
+
+    fn seek_by(&mut self, ms: i64) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        if self.live {
+            return;
+        }
+        let from = self.seeking.map_or(playback.position_ms, |s| s.0);
+        let end = (playback.duration_ms - 500).max(0);
+        self.seeking = Some(((from + ms).clamp(0, end), Instant::now() + SEEK_SETTLE));
+        self.show_osd();
+    }
+
+    fn commit_seek(&mut self, loader: &Loader) {
+        if let Some((at, _)) = self.seeking.take() {
+            self.engine(loader, |p| p.seek(at));
+        }
+    }
+
+    fn open_sheet(&mut self, sheet: Sheet) {
+        self.sheet = Some(sheet);
+        let rows = self.rows(sheet);
+        self.row = rows.iter().position(|r| r.checked).unwrap_or(0);
+    }
+
+    fn rows(&self, sheet: Sheet) -> Vec<Row> {
+        let row = |title: &str, detail: &str, checked: bool| Row {
+            title: title.to_owned(),
+            detail: detail.to_owned(),
+            checked,
+        };
+        let Some(playback) = &self.playback else {
+            return if sheet == Sheet::Failed {
+                vec![row("Try again", "", false), row("Back", "", false)]
+            } else {
+                Vec::new()
+            };
+        };
+        let version = playback.version();
+        match sheet {
+            Sheet::Versions => playback
+                .versions
+                .iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    row(
+                        &one_line(&v.name),
+                        &two_lines(&v.detail),
+                        i == playback.current,
+                    )
+                })
+                .collect(),
+            Sheet::Audio => {
+                let (tracks, on) = playback.audio_tracks();
+                tracks
+                    .iter()
+                    .enumerate()
+                    .map(|(i, (name, detail))| row(&language(name), detail, i == on))
+                    .collect()
+            }
+            Sheet::Subtitles => {
+                let (tracks, on) = playback.subtitle_tracks();
+                std::iter::once(("Off".to_owned(), String::new()))
+                    .chain(tracks)
+                    .enumerate()
+                    .map(|(i, (name, detail))| row(&language(&name), &detail, i == on))
+                    .collect()
+            }
+            Sheet::Speed => SPEEDS
+                .iter()
+                .map(|s| row(&format!("{s}×"), "", *s == self.speed))
+                .collect(),
+            Sheet::Fit => [
+                ("Fit", Fit::Fit),
+                ("Crop", Fit::Crop),
+                ("Stretch", Fit::Stretch),
+            ]
+            .iter()
+            .map(|(name, f)| row(name, "", *f == self.fit))
+            .collect(),
+            Sheet::Sleep => {
+                std::iter::once(row("Off", "", self.sleep.is_none() && !self.sleep_at_end))
+                    .chain(
+                        SLEEPS
+                            .iter()
+                            .map(|m| row(&format!("{m} minutes"), "", false)),
+                    )
+                    .chain(std::iter::once(row(
+                        "At the end of this",
+                        "",
+                        self.sleep_at_end,
+                    )))
+                    .collect()
+            }
+            Sheet::Stats => {
+                let Some(v) = version else {
+                    return Vec::new();
+                };
+                let (tracks, on) = playback.audio_tracks();
+                let audio = tracks.get(on).map_or("Unknown", |t| &t.0);
+                vec![
+                    row("Version", &one_line(&v.name), false),
+                    row(
+                        "Playing",
+                        if v.direct {
+                            "Directly"
+                        } else {
+                            "Converted by the server"
+                        },
+                        false,
+                    ),
+                    row(
+                        "Bitrate",
+                        &v.bitrate
+                            .map_or("Unknown".into(), |b| format!("{:.1} Mbps", b as f64 / 1e6)),
+                        false,
+                    ),
+                    row("Audio", &language(audio), false),
+                    row(
+                        "Position",
+                        &format!(
+                            "{} of {}",
+                            clock(playback.position_ms),
+                            clock(playback.duration_ms)
+                        ),
+                        false,
+                    ),
+                ]
+            }
+            Sheet::Failed => std::iter::once(row("Try again", &self.error, false))
+                .chain(
+                    playback
+                        .versions
+                        .iter()
+                        .map(|v| row(&one_line(&v.name), &two_lines(&v.detail), false)),
+                )
+                .chain(std::iter::once(row("Back", "", false)))
+                .collect(),
+        }
+    }
+
+    fn choose(&mut self, loader: &Loader, sheet: Sheet, row: usize) {
+        self.sheet = None;
+        match sheet {
+            Sheet::Versions => self.engine(loader, |p| p.choose_version(row)),
+            Sheet::Audio => self.engine(loader, |p| p.choose_audio(row)),
+            Sheet::Subtitles => self.engine(loader, |p| p.choose_subtitle(row)),
+            Sheet::Speed => {
+                self.speed = SPEEDS.get(row).copied().unwrap_or(1.0);
+                self.out
+                    .push_back(Action::Player(Command::Speed(self.speed)));
+            }
+            Sheet::Fit => {
+                self.fit = [Fit::Fit, Fit::Crop, Fit::Stretch][row.min(2)];
+                self.out.push_back(Action::Player(Command::Fit(self.fit)));
+            }
+            Sheet::Sleep => {
+                self.sleep_at_end = row == SLEEPS.len() + 1;
+                self.sleep = row
+                    .checked_sub(1)
+                    .and_then(|i| SLEEPS.get(i))
+                    .map(|m| Instant::now() + Duration::from_secs(m * 60));
+            }
+            Sheet::Stats => {}
+            Sheet::Failed => {
+                let count = self.playback.as_ref().map_or(0, |p| p.versions.len());
+                if row == 0 {
+                    if self.playback.is_some() {
+                        self.engine(loader, |p| p.choose_version(p.current));
+                    } else {
+                        self.fetch(loader);
+                    }
+                } else if row <= count {
+                    self.engine(loader, |p| p.choose_version(row - 1));
+                } else {
+                    self.leave();
+                }
+            }
+        }
+        self.show_osd();
+    }
+
+    /// Fetches the chosen subtitles when the choice changes.
+    fn subtitles(&mut self, loader: &Loader) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        if playback.subtitle == self.cue_index {
+            return;
+        }
+        self.cue_index = playback.subtitle;
+        self.cues = None;
+        let Some(track) = playback.version().and_then(|v| {
+            v.subtitles
+                .iter()
+                .find(|t| Some(t.index) == playback.subtitle)
+        }) else {
+            return;
+        };
+        let Some(url) = &track.url else {
+            return;
+        };
+        let client = loader.client().clone();
+        let url = if url.starts_with("http") {
+            url.clone()
+        } else {
+            format!("{}{url}", client.base.clone())
+        };
+        let format = if url.contains(".ass") || url.contains(".ssa") {
+            SubtitleFormat::Ass
+        } else if url.contains(".srt") {
+            SubtitleFormat::Srt
+        } else {
+            SubtitleFormat::Vtt
+        };
+        let index = self.cue_index;
+        self.spawn(
+            loader,
+            async move {
+                let text = client
+                    .http()
+                    .get(url)
+                    .send()
+                    .await
+                    .ok()?
+                    .text()
+                    .await
+                    .ok()?;
+                SubtitleTrack::parse(&text, format).ok()
+            },
+            move |p, _, cues| {
+                if p.cue_index == index {
+                    p.cues = cues;
+                }
+            },
+        );
+    }
+
+    fn key(&mut self, loader: &Loader, key: Key, repeat: bool) {
+        let step = 1000
+            * settings::get(
+                loader.store(),
+                &loader.client().user(),
+                "aiostreams-web-controls-seek-step",
+            )
+            .parse::<i64>()
+            .unwrap_or(10)
+            * if repeat { 3 } else { 1 };
+        if let Some(sheet) = self.sheet {
+            let count = self.rows(sheet).len();
+            match key {
+                Key::Up => self.row = self.row.saturating_sub(1),
+                Key::Down => self.row = (self.row + 1).min(count.saturating_sub(1)),
+                Key::Select if !repeat => self.choose(loader, sheet, self.row),
+                Key::Back | Key::Left if sheet != Sheet::Failed => {
+                    self.sheet = None;
+                    self.show_osd();
+                }
+                Key::Back | Key::Stop => self.leave(),
+                _ => {}
+            }
+            return;
+        }
+        match key {
+            Key::Play => self.engine(loader, |p| p.set_paused(false)),
+            Key::Pause => self.engine(loader, |p| p.set_paused(true)),
+            Key::PlayPause => {
+                self.engine(loader, Playback::toggle);
+                self.show_osd();
+            }
+            Key::Stop => self.leave(),
+            Key::FastForward => self.seek_by(step.max(30_000)),
+            Key::Rewind => self.seek_by(-step.max(30_000)),
+            Key::Next | Key::ChannelUp => {
+                if let Some(next) = self.next.clone() {
+                    self.go(next);
+                }
+            }
+            Key::Previous | Key::ChannelDown => {
+                if let Some(previous) = self.previous.clone() {
+                    self.go(previous);
+                }
+            }
+            Key::Info => self.open_sheet(Sheet::Stats),
+            Key::Back => {
+                if self.countdown.is_some_and(|c| !c.1) {
+                    self.countdown = self.countdown.map(|c| (c.0, true));
+                } else if self.osd() {
+                    self.osd_until = None;
+                    self.button = None;
+                } else {
+                    self.leave();
+                }
+            }
+            Key::Left if self.button.is_none() || !self.osd() => {
+                self.button = None;
+                self.seek_by(-step);
+            }
+            Key::Right if self.button.is_none() || !self.osd() => {
+                self.button = None;
+                self.seek_by(step);
+            }
+            Key::Left => {
+                self.button = self.button.map(|b| b.saturating_sub(1));
+                self.show_osd();
+            }
+            Key::Right => {
+                let last = self.buttons().len() - 1;
+                self.button = self.button.map(|b| (b + 1).min(last));
+                self.show_osd();
+            }
+            Key::Down => {
+                if self.osd() && self.button.is_none() {
+                    let buttons = self.buttons();
+                    self.button = buttons.iter().position(|b| *b == Button::Toggle);
+                }
+                self.show_osd();
+            }
+            Key::Up => {
+                self.button = None;
+                self.show_osd();
+            }
+            Key::Select if !repeat => self.select(loader),
+            _ => {}
+        }
+    }
+
+    fn select(&mut self, loader: &Loader) {
+        let osd = self.osd();
+        if !osd {
+            if self.countdown.is_some_and(|c| !c.1)
+                && let Some(next) = self.next.clone()
+            {
+                return self.go(next);
+            }
+            let skip = self
+                .playback
+                .as_ref()
+                .and_then(|p| p.offered().map(|s| s.end_ms));
+            if let Some(end) = skip {
+                return self.engine(loader, |p| p.seek(end));
+            }
+        }
+        match self.button.filter(|_| osd) {
+            None => {
+                if self.seeking.is_some() {
+                    self.commit_seek(loader);
+                } else {
+                    self.engine(loader, Playback::toggle);
+                }
+            }
+            Some(i) => match self.buttons().get(i) {
+                Some(Button::Toggle) => self.engine(loader, Playback::toggle),
+                Some(Button::Next) => {
+                    if let Some(next) = self.next.clone() {
+                        self.go(next);
+                    }
+                }
+                Some(Button::Previous) => {
+                    if let Some(previous) = self.previous.clone() {
+                        self.go(previous);
+                    }
+                }
+                Some(Button::Versions) => self.open_sheet(Sheet::Versions),
+                Some(Button::Audio) => self.open_sheet(Sheet::Audio),
+                Some(Button::Subtitles) => self.open_sheet(Sheet::Subtitles),
+                Some(Button::Speed) => self.open_sheet(Sheet::Speed),
+                Some(Button::Fit) => self.open_sheet(Sheet::Fit),
+                Some(Button::Sleep) => self.open_sheet(Sheet::Sleep),
+                Some(Button::Stats) => self.open_sheet(Sheet::Stats),
+                None => {}
+            },
+        }
+        self.show_osd();
+    }
+
+    /// Offers the next episode near the end, and plays it when the count ends.
+    fn offer_next(&mut self, loader: &Loader, now: Instant) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        if self.live || self.next.is_none() || self.sleep_at_end || !playback.started {
+            return;
+        }
+        let user = loader.client().user();
+        let number = |key: &str| {
+            settings::get(loader.store(), &user, key)
+                .parse::<i64>()
+                .unwrap_or(30)
+        };
+        let prompt = settings::get(loader.store(), &user, "nextPrompt");
+        let credits = playback
+            .segments
+            .iter()
+            .find(|s| s.kind == "Outro")
+            .map(|s| s.start_ms)
+            .filter(|_| prompt == "credits");
+        let at = credits.unwrap_or(playback.duration_ms - number("nextLead") * 1000);
+        let due = prompt != "off" && playback.duration_ms > 0 && playback.position_ms >= at;
+        match (due, self.countdown) {
+            (true, None) => {
+                let wait = Duration::from_secs(number("nextCountdown") as u64);
+                self.countdown = Some((now + wait, false));
+            }
+            (false, Some(_)) => self.countdown = None,
+            (true, Some((until, false))) if now >= until => {
+                if let Some(next) = self.next.clone() {
+                    self.go(next);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn position(&self, now: Instant) -> i64 {
+        let Some(playback) = &self.playback else {
+            return 0;
+        };
+        if playback.paused || playback.buffering {
+            return playback.position_ms;
+        }
+        let since = now.saturating_duration_since(self.heard).as_millis() as i64;
+        playback.position_ms + since.min(1000)
+    }
+}
+
+impl View for PlayPage {
+    fn route(&self) -> &Route {
+        &self.route
+    }
+
+    fn open(&mut self, cx: &mut Ctx) {
+        self.token = cx.token;
+        self.fetch(cx.loader);
+    }
+
+    fn input(&mut self, cx: &mut Ctx, input: Input, _now: Instant) -> Option<Action> {
+        if let Input::Press { key, repeat } = input {
+            self.key(cx.loader, key, repeat);
+        }
+        None
+    }
+
+    fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        if let Ok(apply) = data.downcast::<Apply>() {
+            apply(self, cx.loader);
+        }
+    }
+
+    fn close(&mut self, cx: &mut Ctx) -> Vec<Command> {
+        self.engine(cx.loader, Playback::stop);
+        self.out
+            .drain(..)
+            .filter_map(|action| match action {
+                Action::Player(command) => Some(command),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn player(&mut self, cx: &mut Ctx, event: Event) {
+        if matches!(event, Event::Position { .. } | Event::Loaded { .. }) {
+            self.heard = Instant::now();
+        }
+        if matches!(event, Event::Loaded { .. }) {
+            self.loaded = true;
+        }
+        self.engine(cx.loader, |p| p.event(event));
+    }
+
+    fn take_action(&mut self) -> Option<Action> {
+        self.out.pop_front()
+    }
+
+    fn deadline(&self) -> Option<Instant> {
+        Some(self.ticked + FRAME)
+    }
+
+    fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        if now < self.ticked + FRAME {
+            return;
+        }
+        let step = now.duration_since(self.ticked).as_millis() as u64;
+        self.ticked = now;
+        self.engine(cx.loader, |p| p.tick(step));
+        if self.seeking.is_some_and(|s| now >= s.1) {
+            self.commit_seek(cx.loader);
+        }
+        let paused = self.playback.as_ref().is_some_and(|p| p.paused);
+        if self.osd_until.is_some_and(|t| now >= t) && !paused {
+            self.osd_until = None;
+            self.button = None;
+        }
+        if let Some(until) = self.sleep {
+            let left = until.saturating_duration_since(now);
+            if left.is_zero() {
+                self.sleep = None;
+                self.leave();
+            } else if left < Duration::from_secs(10) {
+                let volume = left.as_secs_f32() / 10.0;
+                self.out.push_back(Action::Player(Command::Volume(volume)));
+            }
+        }
+        self.offer_next(cx.loader, now);
+    }
+
+    fn sync(&mut self, cx: &mut Ctx) {
+        self.subtitles(cx.loader);
+        let ui = cx.app.global::<Player>();
+        let now = Instant::now();
+        let item = self.item.as_ref();
+        let series = item.and_then(|i| i.series_name.clone());
+        let name = item.and_then(|i| i.name.clone()).unwrap_or_default();
+        let (title, subtitle) = match (series, item) {
+            (Some(series), Some(i)) => {
+                let code = werk_core::format::episode_code(i.parent_index_number, i.index_number)
+                    .unwrap_or_default();
+                (series, format!("{code}  {name}"))
+            }
+            _ => (
+                name,
+                item.and_then(|i| i.production_year)
+                    .map(|y| y.to_string())
+                    .unwrap_or_default(),
+            ),
+        };
+        ui.set_title(title.into());
+        ui.set_subtitle(subtitle.trim().into());
+        ui.set_overview(
+            item.and_then(|i| i.overview.clone())
+                .unwrap_or_default()
+                .into(),
+        );
+        let p = self.playback.as_ref();
+        let duration = p.map_or(0, |p| p.duration_ms);
+        let position = self.seeking.map_or_else(|| self.position(now), |s| s.0);
+        ui.set_live(self.live);
+        ui.set_elapsed(clock(position).into());
+        ui.set_remaining(if duration > 0 {
+            format!("-{}", clock(duration - position)).into()
+        } else {
+            Default::default()
+        });
+        ui.set_progress(if duration > 0 {
+            (position as f32 / duration as f32).clamp(0.0, 1.0)
+        } else {
+            0.0
+        });
+        let ends = jiff::Zoned::now()
+            .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
+            .map(|t| t.strftime("%H:%M").to_string())
+            .unwrap_or_default();
+        ui.set_clock(jiff::Zoned::now().strftime("%H:%M").to_string().into());
+        ui.set_ends(if duration > 0 && !self.live {
+            format!("Ends at {ends}").into()
+        } else {
+            Default::default()
+        });
+        let paused = p.is_some_and(|p| p.paused);
+        ui.set_buffering(self.sheet != Some(Sheet::Failed) && p.is_none_or(|p| p.buffering));
+        ui.set_covering(!self.loaded);
+        let osd = self.osd();
+        ui.set_osd(osd);
+        ui.set_paused(paused && !osd && self.sheet.is_none() && self.loaded);
+        let buttons: Vec<PlayerButton> = self
+            .buttons()
+            .into_iter()
+            .enumerate()
+            .map(|(i, b)| PlayerButton {
+                icon: b.icon(paused).into(),
+                label: b.label().into(),
+                focused: self.button == Some(i),
+            })
+            .collect();
+        model(&ui.get_buttons(), |m| ui.set_buttons(m), buttons);
+        ui.set_seek_focused(self.button.is_none());
+        let offered = p.and_then(|p| p.offered());
+        ui.set_skip(offered.map_or("", |s| s.label()).into());
+        let next = self.countdown.filter(|c| !c.1);
+        ui.set_next(if next.is_some() {
+            self.next_title.as_str().into()
+        } else {
+            Default::default()
+        });
+        ui.set_countdown(next.map_or(0, |c| {
+            c.0.saturating_duration_since(now).as_secs() as i32 + 1
+        }));
+        let cue = self
+            .cues
+            .as_ref()
+            .and_then(|c| c.active_text(self.position(now), 0))
+            .or_else(|| p.map(|p| p.cue.clone()))
+            .unwrap_or_default();
+        ui.set_cue(cue.into());
+        let heading = match self.sheet {
+            None => "",
+            Some(Sheet::Versions) => "Versions",
+            Some(Sheet::Audio) => "Audio",
+            Some(Sheet::Subtitles) => "Subtitles",
+            Some(Sheet::Speed) => "Speed",
+            Some(Sheet::Fit) => "Picture",
+            Some(Sheet::Sleep) => "Sleep timer",
+            Some(Sheet::Stats) => "Statistics",
+            Some(Sheet::Failed) => "Playback failed",
+        };
+        ui.set_sheet(heading.into());
+        let rows = self.sheet.map(|s| self.rows(s)).unwrap_or_default();
+        // Versions say more about themselves, so fewer fit.
+        let tall = matches!(self.sheet, Some(Sheet::Versions | Sheet::Failed));
+        let fit = if tall { ROWS * 2 / 3 } else { ROWS };
+        ui.set_tall(tall);
+        let first = self
+            .row
+            .saturating_sub(fit / 2)
+            .min(rows.len().saturating_sub(fit));
+        let shown: Vec<PlayerRow> = rows
+            .into_iter()
+            .enumerate()
+            .skip(first)
+            .take(fit)
+            .map(|(i, r)| PlayerRow {
+                title: r.title.into(),
+                detail: r.detail.into(),
+                checked: r.checked,
+                focused: i == self.row,
+            })
+            .collect();
+        model(&ui.get_rows(), |m| ui.set_rows(m), shown);
+    }
+
+    fn chrome(&self) -> Chrome {
+        Chrome {
+            shown: false,
+            ..Default::default()
+        }
+    }
+}
+
+/// Keeps the model Slint has, telling it only what changed.
+fn model<T: Clone + PartialEq + 'static>(
+    held: &ModelRc<T>,
+    set: impl FnOnce(ModelRc<T>),
+    next: Vec<T>,
+) {
+    use slint::Model;
+    match held.as_any().downcast_ref::<VecModel<T>>() {
+        Some(model) => update(model, next),
+        None => set(ModelRc::from(Rc::new(VecModel::from(next)))),
+    }
+}

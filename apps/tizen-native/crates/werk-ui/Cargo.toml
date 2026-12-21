@@ -16,6 +16,7 @@ slint = { workspace = true, features = ["compat-1-2", "std"] }
 tokio.workspace = true
 werk-app.workspace = true
 werk-core.workspace = true
+werk-media.workspace = true
 werk-storage.workspace = true
 
 [build-dependencies]

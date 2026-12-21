@@ -7,6 +7,17 @@ mod pages;
 mod pictures;
 pub mod session;
 pub mod settings;
+
+static DEVICE: std::sync::OnceLock<werk_media::Device> = std::sync::OnceLock::new();
+
+/// Which player the host has, told once at the start.
+pub fn set_device(device: werk_media::Device) {
+    let _ = DEVICE.set(device);
+}
+
+pub(crate) fn device() -> werk_media::Device {
+    DEVICE.get().copied().unwrap_or(werk_media::Device::Any)
+}
 mod shell;
 
 slint::include_modules!();

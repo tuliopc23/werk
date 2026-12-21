@@ -99,6 +99,14 @@ pub trait View {
     /// What happened to a field the page asked the keyboard to fill.
     fn text(&mut self, _cx: &mut Ctx, _field: FieldId, _event: TextEvent) {}
 
+    /// The page is leaving; anything it still has for the host's player.
+    fn close(&mut self, _cx: &mut Ctx) -> Vec<werk_media::Command> {
+        Vec::new()
+    }
+
+    /// What the host's player saw.
+    fn player(&mut self, _cx: &mut Ctx, _event: werk_media::Event) {}
+
     /// An action the page's own work arrived at, to be carried out.
     fn take_action(&mut self) -> Option<Action> {
         None
