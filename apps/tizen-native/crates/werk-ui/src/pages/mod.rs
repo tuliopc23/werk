@@ -6,7 +6,9 @@ pub mod browse;
 pub mod common;
 pub mod entry;
 pub mod home;
+pub mod live;
 pub mod placeholder;
+pub mod sports;
 pub mod title;
 
 use werk_app::route::Route;
@@ -36,6 +38,21 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::Favourites => view(route, browse::FavouritesPage::default()),
         Route::History => view(route, browse::HistoryPage::default()),
         Route::Calendar => view(route, browse::CalendarPage::default()),
+        Route::Live => view(route, live::LivePage::default()),
+        Route::Sports => view(route, sports::HubPage::default()),
+        Route::Competition { sport, league } => {
+            view(route, sports::CompetitionPage::new(sport, league))
+        }
+        Route::Team {
+            sport,
+            league,
+            team_id,
+        } => view(route, sports::TeamPage::new(sport, league, team_id)),
+        Route::Match {
+            sport,
+            league,
+            event_id,
+        } => view(route, sports::MatchPage::new(sport, league, event_id)),
         other => Box::new(placeholder::Placeholder::new(other.clone())),
     }
 }

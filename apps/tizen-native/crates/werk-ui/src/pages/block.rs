@@ -127,6 +127,11 @@ pub trait Page: Sized + 'static {
 
     fn tick(&mut self, _cx: &mut Cx<Self>) {}
 
+    /// A number key, when the page uses them.
+    fn digit(&mut self, _digit: u8) -> bool {
+        false
+    }
+
     /// An action the page's own work has arrived at, such as a sign-in.
     fn action(&mut self) -> Option<Action> {
         None
@@ -413,6 +418,12 @@ impl<P: Page> View for BlockView<P> {
                     return None;
                 }
                 match key {
+                    Key::Digit(digit) => {
+                        if self.page.digit(digit) {
+                            self.pending = self.settle(loader);
+                        }
+                        None
+                    }
                     Key::Select if !repeat => self.select(loader),
                     Key::Back | Key::Exit => {
                         if self.menu.is_some() {

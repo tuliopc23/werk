@@ -2,6 +2,8 @@
 
 export global Theme {
     in property <bool> light;
+    // A code is read dark on light in either theme.
+    out property <color> qr-paper: #f3f3f3;
 
     out property <color> signal: #e64415;
     out property <color> on-signal: #141413;

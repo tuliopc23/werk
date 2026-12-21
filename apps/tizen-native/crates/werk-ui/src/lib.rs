@@ -6,6 +6,7 @@ mod page;
 mod pages;
 mod pictures;
 pub mod session;
+pub mod settings;
 mod shell;
 
 slint::include_modules!();

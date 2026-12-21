@@ -524,7 +524,16 @@ impl Page for FavouritesPage {
                 self.views
                     .iter()
                     .map(|v| {
-                        Button::new(format!("view:{}", v.id), v.name.clone().unwrap_or_default())
+                        // Two libraries may share a name; say which is which.
+                        let mut name = v.name.clone().unwrap_or_default();
+                        if self.views.iter().filter(|o| o.name == v.name).count() > 1 {
+                            match v.collection_type.as_deref() {
+                                Some("movies") => name.push_str(" · Movies"),
+                                Some("tvshows") => name.push_str(" · Series"),
+                                _ => {}
+                            }
+                        }
+                        Button::new(format!("view:{}", v.id), name)
                     })
                     .collect(),
             ));

@@ -377,7 +377,7 @@ component CellView inherits Rectangle {
             height: 30px;
             text: c.title;
             font-family: "Akzidenz-Grotesk Pro Bold";
-            font-size: 20px;
+            font-size: Theme.text-card-title;
             font-weight: 700;
         }
         Label {
@@ -387,7 +387,7 @@ component CellView inherits Rectangle {
             height: 30px;
             text: c.detail;
             font-family: "Akzidenz-Grotesk Pro Bold";
-            font-size: 20px;
+            font-size: Theme.text-card-title;
             font-weight: 700;
         }
     }
@@ -403,7 +403,7 @@ component CellView inherits Rectangle {
     }
     if c.kind == 13: Rectangle {
         border-radius: 16px;
-        background: #f3f3f3;
+        background: Theme.qr-paper;
         Image {
             x: 8px;
             y: 8px;
