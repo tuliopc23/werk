@@ -616,3 +616,20 @@ fn a_pasted_address_plays_and_a_magnet_says_why_not() {
     tv.keys(&[Key::Back]);
     assert_eq!(tv.route(), Route::Search);
 }
+
+#[test]
+fn a_home_row_is_hidden_from_its_menu() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Settings {
+        section: Some("home".into()),
+    });
+    // Down to the last row, then OK; Hide is the menu's fourth line.
+    for _ in 0..16 {
+        tv.press(Key::Down);
+    }
+    tv.settle();
+    tv.keys(&[Key::Select, Key::Down, Key::Down, Key::Down, Key::Select]);
+    let state = tv.shell.state.borrow();
+    let saved = crate::settings::get(state.loader.store(), "u", "homeRows");
+    assert!(saved.contains('-'), "{saved:?}");
+}

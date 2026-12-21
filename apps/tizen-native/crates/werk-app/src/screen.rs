@@ -725,6 +725,8 @@ impl Focus {
             .filter(|c| !c.id.is_empty() && c.id != from.id)
             // Sideways stays within a rail.
             .filter(|c| vertical || from.group.is_empty() || c.group == from.group)
+            // Up and down stay in the side column, or out of it.
+            .filter(|c| !vertical || c.fixed == from.fixed)
             .filter_map(|c| {
                 let (x, y) = self.centre(c);
                 let (ahead, aside) = match direction {
@@ -855,5 +857,29 @@ mod tests {
         assert_eq!(focus.id, "s0");
         focus.step(&cells, Direction::Right);
         assert_eq!(focus.id, "r");
+    }
+
+    #[test]
+    fn down_from_the_last_row_stays_out_of_the_side_column() {
+        let cell = |id: &str, x: f32, y: f32, fixed: bool| Cell {
+            id: id.into(),
+            x,
+            y,
+            w: 100.0,
+            h: 40.0,
+            fixed,
+            ..Default::default()
+        };
+        let cells = [
+            cell("side", 0.0, 0.0, true),
+            cell("side-below", 0.0, 100.0, true),
+            cell("row", 200.0, 0.0, false),
+        ];
+        let mut focus = Focus::default();
+        focus.set(&cells, "row");
+        assert!(!focus.step(&cells, Direction::Down));
+        assert!(focus.step(&cells, Direction::Left));
+        assert!(focus.step(&cells, Direction::Down));
+        assert_eq!(focus.id, "side-below");
     }
 }

@@ -401,6 +401,65 @@ pub mod layout {
         layout
     }
 
+    /// A change to one row, as its menu offers them.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Change {
+        Up,
+        Down,
+        Show,
+        Hide,
+        Pin,
+        Unpin,
+    }
+
+    /// The setting's text after `change` to the row `id`, out of the rows
+    /// `offered`.
+    pub fn changed(offered: &[&str], layout: &Layout, id: &str, change: Change) -> String {
+        let mut next = layout.clone();
+        next.hidden.clear();
+        let mut order: Vec<String> = shown_rows(offered, &next)
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        next.hidden.clone_from(&layout.hidden);
+        let Some(at) = order.iter().position(|o| o == id) else {
+            return String::new();
+        };
+        let drop = |list: &mut Vec<String>| list.retain(|i| i != id);
+        match change {
+            Change::Up => order.swap(at, at.saturating_sub(1)),
+            Change::Down => {
+                let below = (at + 1).min(order.len() - 1);
+                order.swap(at, below);
+            }
+            Change::Show => drop(&mut next.hidden),
+            Change::Hide => {
+                drop(&mut next.hidden);
+                drop(&mut next.pinned);
+                next.hidden.push(id.to_owned());
+            }
+            Change::Pin => {
+                drop(&mut next.hidden);
+                drop(&mut next.pinned);
+                next.pinned.push(id.to_owned());
+            }
+            Change::Unpin => drop(&mut next.pinned),
+        }
+        order
+            .into_iter()
+            .map(|id| {
+                if next.hidden.contains(&id) {
+                    format!("-{id}")
+                } else if next.pinned.contains(&id) {
+                    format!("+{id}")
+                } else {
+                    id
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+
     /// The offered rows in the user's order, pinned first, hidden left out. A
     /// row the layout doesn't know takes its place after the row above it.
     pub fn shown_rows<'a>(offered: &[&'a str], layout: &Layout) -> Vec<&'a str> {
@@ -443,6 +502,29 @@ mod tests {
             view("b", "Popular", "tvshows"),
             view("c", "New", "movies"),
         ]
+    }
+
+    #[test]
+    fn a_rows_menu_rewrites_the_layout() {
+        use layout::{Change, changed, parse};
+        let offered = ["resume", "view:a", "view:b"];
+        let after = |raw: &str, id: &str, change| changed(&offered, &parse(raw), id, change);
+        assert_eq!(after("", "view:a", Change::Up), "view:a,resume,view:b");
+        assert_eq!(after("", "resume", Change::Up), "resume,view:a,view:b");
+        assert_eq!(after("", "view:b", Change::Down), "resume,view:a,view:b");
+        let hidden = after("", "view:a", Change::Hide);
+        assert_eq!(hidden, "resume,-view:a,view:b");
+        assert_eq!(
+            after(&hidden, "view:a", Change::Show),
+            "resume,view:a,view:b"
+        );
+        let pinned = after("", "view:b", Change::Pin);
+        assert_eq!(pinned, "resume,view:a,+view:b");
+        assert_eq!(
+            after(&pinned, "view:b", Change::Unpin),
+            "view:b,resume,view:a"
+        );
+        assert_eq!(after("", "nothing", Change::Up), "");
     }
 
     #[test]

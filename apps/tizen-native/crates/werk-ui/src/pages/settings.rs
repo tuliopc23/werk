@@ -6,6 +6,9 @@ use serde_json::Value;
 use werk_app::action::{Action, TextKind};
 use werk_app::load::Loader;
 use werk_app::screen::{Block, Line, Screen, Tail};
+use werk_core::home::layout::{self, Change};
+use werk_core::home::{Prefs, RowSource, RowSpec, ServerInfo, rows as home_rows};
+use werk_core::jellyfin::Item;
 use werk_storage::CacheCategory;
 
 use crate::languages::LANGUAGES;
@@ -29,6 +32,8 @@ enum Row {
     /// Any number of them, in the order chosen.
     Many(At, &'static str, &'static str, Options),
     Action(&'static str, &'static str, String),
+    /// A home row, by name and id, and whether it shows.
+    Arrange(String, String, &'static str),
     Info(&'static str, String),
 }
 
@@ -134,6 +139,8 @@ pub struct SettingsPage {
     converts: bool,
     /// Whether the server has live TV.
     live: bool,
+    /// The server's libraries, for arranging the home rows.
+    views: Vec<Item>,
     /// The row whose choices are listed in place of the section.
     picking: Option<usize>,
     out: Option<Action>,
@@ -149,6 +156,7 @@ impl SettingsPage {
             configuration: None,
             converts: true,
             live: true,
+            views: Vec::new(),
             picking: None,
             out: None,
         }
@@ -204,6 +212,32 @@ impl SettingsPage {
                 );
             }
         }
+    }
+
+    /// Every home row, the hidden ones too, in the user's order.
+    fn home(&self, loader: &Loader) -> (Vec<RowSpec>, layout::Layout) {
+        let user = loader.client().user();
+        let raw = settings::get(loader.store(), &user, "homeRows");
+        let server = loader
+            .client()
+            .cached::<Value>("/System/Info/Public", &[])
+            .map(|info| ServerInfo::from_public(&info))
+            .unwrap_or_default();
+        let prefs = Prefs {
+            merge_next_up: settings::on(loader.store(), &user, "mergeNextUp"),
+            // With no row marked hidden, all are offered.
+            layout: raw.replace(",-", ",").trim_start_matches('-').to_owned(),
+            featured: Vec::new(),
+        };
+        (home_rows(&self.views, &server, &prefs), layout::parse(&raw))
+    }
+
+    fn arrange(&mut self, cx: &mut Cx<Self>, id: &str, change: Change) {
+        let (rows, now) = self.home(cx.loader);
+        let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+        let text = layout::changed(&ids, &now, id, change);
+        let user = cx.client().user();
+        settings::set(cx.loader.store(), &user, "homeRows", &text);
     }
 
     fn rows(&self, loader: &Loader) -> Vec<Row> {
@@ -650,6 +684,20 @@ impl SettingsPage {
             ],
             _ => vec![Info("Werk", env!("CARGO_PKG_VERSION").into())],
         };
+        if self.section == "home" {
+            let (specs, now) = self.home(loader);
+            rows.push(Heading("Rows"));
+            rows.extend(specs.into_iter().map(|row| {
+                let state = if now.hidden.contains(&row.id) {
+                    "Hidden"
+                } else if now.pinned.contains(&row.id) {
+                    "Pinned"
+                } else {
+                    "Shown"
+                };
+                Row::Arrange(row_name(&row), row.id, state)
+            }));
+        }
         rows.retain(|row| self.applies(loader, row));
         // A heading with nothing left under it goes too.
         let headings: Vec<bool> = rows.iter().map(|r| matches!(r, Heading(_))).collect();
@@ -739,6 +787,9 @@ impl SettingsPage {
             Row::Action(action, label, help) => Line::new(*action, *label)
                 .detail(help.clone())
                 .tail(Tail::Chevron),
+            Row::Arrange(name, row, state) => Line::new(format!("home-row:{row}"), name.clone())
+                .value(*state)
+                .tail(Tail::Chevron),
             Row::Info(label, value) => Line::new(id, *label).value(value.clone()),
         })
     }
@@ -746,6 +797,12 @@ impl SettingsPage {
 
 impl Page for SettingsPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        cx.get("/UserViews", vec![("userId", user)], |p, _, answer| {
+            if let Ok(answer) = answer {
+                p.views = crate::pages::common::items(&answer);
+            }
+        });
         cx.get("/Users/Me", Vec::new(), |p, _, user| {
             if let Ok(user) = user {
                 p.configuration = Some(user["Configuration"].clone());
@@ -858,6 +915,44 @@ impl Page for SettingsPage {
             }
             return None;
         }
+        if let Some(row) = id.strip_prefix("home-row:") {
+            let (specs, now) = self.home(cx.loader);
+            let name = specs.iter().find(|r| r.id == row).map(row_name)?;
+            let line = |what: &str, title: &str| Line::new(format!("arrange:{what}:{row}"), title);
+            let hidden = now.hidden.iter().any(|h| h == row);
+            let pinned = now.pinned.iter().any(|p| p == row);
+            cx.menu(
+                name,
+                vec![
+                    line("up", "Move up"),
+                    line("down", "Move down"),
+                    if pinned {
+                        line("unpin", "Unpin")
+                    } else {
+                        line("pin", "Pin to the top")
+                    },
+                    if hidden {
+                        line("show", "Show")
+                    } else {
+                        line("hide", "Hide")
+                    },
+                ],
+            );
+            return None;
+        }
+        if let Some((what, row)) = id.strip_prefix("arrange:").and_then(|a| a.split_once(':')) {
+            let change = match what {
+                "up" => Change::Up,
+                "down" => Change::Down,
+                "pin" => Change::Pin,
+                "unpin" => Change::Unpin,
+                "show" => Change::Show,
+                _ => Change::Hide,
+            };
+            self.arrange(cx, row, change);
+            cx.focus(format!("home-row:{row}"));
+            return None;
+        }
         match id {
             "sign-out" => return Some(Action::SignOut),
             "quick-connect" => {
@@ -932,6 +1027,15 @@ impl Page for SettingsPage {
 
     fn action(&mut self) -> Option<Action> {
         self.out.take()
+    }
+}
+
+fn row_name(row: &RowSpec) -> String {
+    match row.source {
+        RowSource::Resume => "Continue watching".into(),
+        RowSource::NextUp => "Next up".into(),
+        RowSource::Upcoming => "Upcoming".into(),
+        RowSource::Library { .. } => row.name.clone(),
     }
 }
 

@@ -255,7 +255,7 @@ impl State {
                 .into_iter()
                 .filter(|s| s != "auto")
                 .collect(),
-            ..self.prefs.clone()
+            layout: get("homeRows"),
         };
         let hero = format!("{}:{}", get("heroMode"), get("heroSeconds"));
         if prefs != self.prefs || hero != self.hero {
