@@ -91,13 +91,19 @@ pub fn set(store: &WerkStorage, user: &str, key: &str, value: &str) {
     let _ = store.set_setting(&scope(key, user), key, value, now);
 }
 
-/// Writes a setting here and, for the account's, to the server.
-pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: String, value: String) {
-    let user = client.user();
-    set(&store, &user, &key, &value);
+/// Sends one of the account's settings, already `set` here, to the server.
+pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: String) {
+    // One at a time, each sending what is kept by then: a slow save can't put
+    // an older value over a newer one.
+    static ORDER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     if !synced(&key) {
         return;
     }
+    let _turn = ORDER.lock().await;
+    let user = client.user();
+    let Some(value) = store.get_setting(&scope(&key, &user), &key).ok().flatten() else {
+        return;
+    };
     let path = format!("/DisplayPreferences/{DOC}");
     let query = [("client", DOC.to_owned()), ("userId", user)];
     let kept: Value = client.get(&path, &query).await.unwrap_or_default();

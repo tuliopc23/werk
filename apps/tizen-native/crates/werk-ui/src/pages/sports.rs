@@ -1016,11 +1016,11 @@ impl Page for TeamPage {
         } else {
             teams.push(team);
         }
+        settings::set(cx.loader.store(), &user, "sportsTeams", &teams.join(","));
         let save = settings::save(
             cx.client().clone(),
             cx.loader.store().clone(),
             "sportsTeams".into(),
-            teams.join(","),
         );
         cx.load(save, |_, _, _| {});
         None

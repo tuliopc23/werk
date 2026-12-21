@@ -165,10 +165,7 @@ impl SettingsPage {
                 let client = cx.client().clone();
                 let store = cx.loader.store().clone();
                 settings::set(&store, &client.user(), key, &value);
-                cx.load(
-                    settings::save(client, store, key.to_owned(), value),
-                    |_, _, ()| {},
-                );
+                cx.load(settings::save(client, store, key.to_owned()), |_, _, ()| {});
             }
             At::Server(field) => {
                 let Some(configuration) = &mut self.configuration else {
