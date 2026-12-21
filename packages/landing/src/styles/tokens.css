@@ -1,0 +1,129 @@
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/akzidenz-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/akzidenz-800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/diatype-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/diatype-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/diatype-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/diatype-mono-400.woff2') format('woff2');
+}
+
+:root {
+  --font-display: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Diatype Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --signal: #e64415;
+  --signal-hover: #f25526;
+  --on-signal: #141413;
+
+  --r-pill: 9999px;
+  --r-sm: 0.75rem;
+  --r-card: 1.25rem;
+  --r-frame: 1.5rem;
+
+  --hdr-h: 82px;
+  --max-w: 1640px;
+  --margin: clamp(20px, 4vw, 64px);
+  --gutter: clamp(12px, 1.5vw, 24px);
+  --edge: max(var(--margin), calc((100vw - var(--max-w)) / 2 + var(--margin)));
+  --band-pad: clamp(80px, 9vw, 148px);
+
+  --t-hero: clamp(3rem, 7.6vw, 7.8rem);
+  --t-h1: clamp(2.4rem, 5.4vw, 5.4rem);
+  --t-h2: clamp(1.95rem, 3.8vw, 3.75rem);
+  --t-h3: clamp(1.3rem, 1.9vw, 1.75rem);
+  --t-lead: clamp(1.0625rem, 1.35vw, 1.3125rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #141413;
+  --surface: #1b1b19;
+  --raised: #242422;
+  --sunken: #0e0e0d;
+  --hairline: #34332f;
+  --hairline-strong: #4a4842;
+  --grid-line: rgba(243, 242, 238, 0.055);
+  --ink: #f3f2ee;
+  --ink-2: #c8c4bb;
+  --ink-3: #9e9a92;
+  --signal-text: #f0562a;
+  --ok: #2e9e62;
+  --warn: #d99b26;
+  --error: #d44d4d;
+  --scrim: rgba(16, 16, 15, 0.72);
+  --scrim-strong: rgba(12, 12, 11, 0.86);
+  --hdr-bg: rgba(20, 20, 19, 0.82);
+  --bezel: #0b0b0a;
+  --bezel-rim: rgba(243, 242, 238, 0.14);
+  --shadow-device: 0 40px 100px -36px rgba(0, 0, 0, 0.85), 0 12px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f2f0ea;
+  --surface: #fbfaf7;
+  --raised: #ffffff;
+  --sunken: #e7e4dc;
+  --hairline: #d5d1c6;
+  --hairline-strong: #b6b1a4;
+  --grid-line: rgba(20, 20, 19, 0.055);
+  --ink: #141413;
+  --ink-2: #4a4944;
+  --ink-3: #5f5c55;
+  --signal-text: #c8370f;
+  --ok: #1f7a49;
+  --warn: #9e6c12;
+  --error: #a62c2c;
+  --scrim: rgba(242, 240, 234, 0.74);
+  --scrim-strong: rgba(20, 20, 19, 0.78);
+  --hdr-bg: rgba(242, 240, 234, 0.84);
+  --bezel: #181817;
+  --bezel-rim: rgba(255, 255, 255, 0.22);
+  --shadow-device: 0 40px 90px -34px rgba(20, 20, 19, 0.34), 0 14px 28px -14px rgba(20, 20, 19, 0.22);
+}
+
+/* Cinema dark scope for full-bleed photographic bands regardless of page theme */
+.scope-dark {
+  --canvas: #141413;
+  --surface: #1b1b19;
+  --raised: #242422;
+  --hairline: #34332f;
+  --ink: #f3f2ee;
+  --ink-2: #d4d0c7;
+  --ink-3: #a8a49b;
+  --signal-text: #f0562a;
+  color: var(--ink);
+  background: var(--canvas);
+}

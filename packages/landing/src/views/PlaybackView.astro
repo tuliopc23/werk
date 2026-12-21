@@ -1,0 +1,55 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import SpecLedger from '../components/stage/SpecLedger.astro';
+import TelemetryHudDemo from '../components/demos/TelemetryHudDemo.astro';
+import FailoverDemo from '../components/demos/FailoverDemo.astro';
+import Icon from '../components/core/Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const p = t.playback;
+---
+<SiteLayout lang={lang} page="playback">
+  <section class="page-hero scope-dark">
+    <ArtBackdrop id="player" eager />
+    <div class="wrap page-hero__in">
+      <h1 class="t-hero" data-hero-title><span class="ln">{p.title}</span></h1>
+      <p class="t-lead" data-hero-item>{p.lead}</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap cards-2" data-stagger>
+      <article class="eco-card">
+        <span class="status-pill" style="width:fit-content;"><span class="dot"></span><span>{lang === 'pt' ? 'Filmes e séries' : 'VOD'}</span></span>
+        <h2 class="t-h2">{p.vodTitle}</h2>
+        <p class="t-lead">{p.vodLead}</p>
+        <SpecLedger rows={p.vodSpecs} />
+      </article>
+      <article class="eco-card">
+        <span class="status-pill" style="width:fit-content;"><span class="dot dot--ok"></span><span>{lang === 'pt' ? 'Ao vivo' : 'Live'}</span></span>
+        <h2 class="t-h2">{p.liveTitle}</h2>
+        <p class="t-lead">{p.liveLead}</p>
+        <SpecLedger rows={p.liveSpecs} />
+      </article>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap" style="display:grid;gap:24px;">
+      <FailoverDemo lang={lang} />
+      <TelemetryHudDemo lang={lang} />
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:12px;">
+        <a class="btn" href={routes.apps.path[lang]} data-magnetic>
+          <span>{t.hero.secondary}</span>
+          <Icon name="arrow-right" size={16} class="ico-arrow" />
+        </a>
+        <a class="btn btn--outline" href={routes.roadmap.path[lang]}>{t.roadmapPreview.cta}</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

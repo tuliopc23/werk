@@ -1,0 +1,61 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import DeviceFrame from '../components/stage/DeviceFrame.astro';
+import SpecLedger from '../components/stage/SpecLedger.astro';
+import MatchSheetDemo from '../components/demos/MatchSheetDemo.astro';
+import Icon from '../components/core/Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const f = t.features;
+---
+<SiteLayout lang={lang} page="features">
+  <section class="page-hero scope-dark">
+    <ArtBackdrop id="wall" eager />
+    <div class="wrap page-hero__in">
+      <h1 class="t-hero" data-hero-title><span class="ln">{f.title}</span></h1>
+      <p class="t-lead" data-hero-item>{f.lead}</p>
+    </div>
+  </section>
+
+  {f.sections.map((sec, idx) => (
+    <section class="band" id={sec.id}>
+      <div class:list={['wrap split-band', idx % 2 === 1 && 'split-band--reverse']}>
+        {idx % 2 === 1 && (
+          <DeviceFrame shots={[sec.shot]} variant="tv" alt={sec.title} swipeHint={t.nav.swipeHint} />
+        )}
+        <div class="split-band__copy">
+          <p class="t-mono" style="color:var(--signal-text);">0{idx + 1} / 0{f.sections.length}</p>
+          <h2 class="t-h1" data-split>{sec.title}</h2>
+          <p class="t-lead">{sec.lead}</p>
+          <SpecLedger rows={sec.specs} />
+        </div>
+        {idx % 2 === 0 && (
+          <DeviceFrame shots={[sec.shot]} variant="tv" alt={sec.title} swipeHint={t.nav.swipeHint} />
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="band">
+    <div class="wrap split-band">
+      <div class="split-band__copy">
+        <h2 class="t-h2" data-split>{lang === 'pt' ? 'Esportes sem spoiler' : 'Spoiler-free sports'}</h2>
+        <p class="t-lead">
+          {lang === 'pt'
+            ? 'Um único botão esconde placares na tela, nos widgets e nas notificações.'
+            : 'One toggle hides scores across the app, widgets and live alerts.'}
+        </p>
+        <a class="btn btn--outline" style="width:fit-content;" href={routes.playback.path[lang]}>
+          <span>{t.craft.cta}</span>
+          <Icon name="arrow-right" size={16} class="ico-arrow" />
+        </a>
+      </div>
+      <MatchSheetDemo lang={lang} />
+    </div>
+  </section>
+</SiteLayout>

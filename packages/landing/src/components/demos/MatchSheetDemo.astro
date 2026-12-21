@@ -1,0 +1,53 @@
+---
+import { dict, type Lang } from '../../i18n/index';
+import Icon from '../core/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = dict[lang].demos;
+---
+<div class="demo-card" data-spoiler-demo>
+  <div class="demo-card__head">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="dot dot--live" aria-hidden="true"></span>
+      <span class="t-meta" data-spoiler-status data-real={d.spoilerLive} data-hidden={d.spoilerMasked}>
+        {d.spoilerLive}
+      </span>
+    </div>
+    <button
+      class="toggle-btn"
+      type="button"
+      data-spoiler-toggle
+      aria-pressed="false"
+      data-on={d.spoilerOn}
+      data-off={d.spoilerOff}
+    >
+      <Icon name="eye-slash" size={16} />
+      <span data-spoiler-label>{d.spoilerOn}</span>
+    </button>
+  </div>
+
+  <div class="match-box">
+    <div class="match-box__teams">
+      <div class="match-team">
+        <span class="match-swatch" style="background:#e64415;"></span>
+        <strong class="t-h3">Arsenal</strong>
+        <span class="t-meta">Emirates Stadium</span>
+      </div>
+      <div class="match-score" data-spoiler-score data-masked="false" data-real="2 – 1" data-hidden="– : –">
+        2 – 1
+      </div>
+      <div class="match-team match-team--away">
+        <span class="match-swatch" style="background:#6fa8dc;"></span>
+        <strong class="t-h3">Man City</strong>
+        <span class="t-meta">Premier League</span>
+      </div>
+    </div>
+    <div class="t-meta" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--hairline);padding-top:12px;">
+      <span>{lang === 'pt' ? 'Sinal ativo: 4K 50fps · HDR10+' : 'Active feed: 4K 50fps · HDR10+'}</span>
+      <span>{lang === 'pt' ? '3 backups prontos' : '3 backups ready'}</span>
+    </div>
+  </div>
+</div>

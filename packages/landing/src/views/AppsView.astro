@@ -1,0 +1,86 @@
+---
+import { dict, CTA_HREF, type Lang } from '../i18n/index';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import BrandMark from '../components/core/BrandMark.astro';
+import Icon from '../components/core/Icon.astro';
+import DeviceFrame from '../components/stage/DeviceFrame.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const a = t.apps;
+---
+<SiteLayout lang={lang} page="apps">
+  <section class="page-hero scope-dark">
+    <ArtBackdrop id="tv" eager />
+    <div class="wrap page-hero__in">
+      <h1 class="t-hero" data-hero-title><span class="ln">{a.title}</span></h1>
+      <p class="t-lead" data-hero-item>{a.lead}</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap cards-2" data-stagger>
+      {a.groups.map((g) => (
+        <article class="eco-card" id={g.id}>
+          <div class="eco-card__head">
+            <div style="display:flex;align-items:center;gap:10px;">
+              {g.marks.map((m) => <BrandMark name={m} size={22} />)}
+            </div>
+            <span class="status-pill">
+              <span class:list={['dot', g.statusTone === 'ok' ? 'dot--ok' : 'dot--warn']}></span>
+              <span>{g.status}</span>
+            </span>
+          </div>
+          <h2 class="t-h2">{g.name}</h2>
+          <p class="t-body">{g.summary}</p>
+          <div class="eco-card__badges">
+            {g.badges.map((b) => (
+              <a class="store-badge" href={b.href}>
+                <BrandMark name={b.mark} size={22} />
+                <span class="store-badge__text">
+                  <span class="store-badge__sub">{b.sub}</span>
+                  <span class="store-badge__title">{b.title}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <ul class="eco-card__list">
+            {g.bullets.map((item) => (
+              <li>
+                <Icon name="check" size={16} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split-band">
+      <div class="split-band__copy">
+        <h2 class="t-h1" data-split>{a.pairTitle}</h2>
+        <p class="t-lead">{a.pairLead}</p>
+        <ol class="phase-card__items">
+          {a.pairSteps.map(([title, desc], i) => (
+            <li class="phase-item">
+              <span class="t-mono" style="color:var(--signal-text);">0{i + 1}</span>
+              <b>{title}</b>
+              <span>{desc}</span>
+            </li>
+          ))}
+        </ol>
+        <a class="btn" style="width:fit-content;" href={CTA_HREF} data-magnetic>
+          <span>{t.hero.primary}</span>
+          <Icon name="arrow-right" size={16} class="ico-arrow" />
+        </a>
+      </div>
+      <div style="max-width:300px;margin-inline:auto;width:100%;">
+        <DeviceFrame shots={['home']} variant="phone" alt={a.pairTitle} />
+      </div>
+    </div>
+  </section>
+</SiteLayout>

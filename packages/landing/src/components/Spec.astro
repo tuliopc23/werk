@@ -1,7 +1,0 @@
----
-interface Props { rows: [string, string][]; rowsAttr?: boolean }
-const { rows } = Astro.props;
----
-<dl class="spec" data-rows>
-  {rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-</dl>

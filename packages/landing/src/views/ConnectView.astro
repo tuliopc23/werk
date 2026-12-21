@@ -1,0 +1,89 @@
+---
+import { dict, CTA_HREF, type Lang } from '../i18n/index';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import BrandMark from '../components/core/BrandMark.astro';
+import Icon from '../components/core/Icon.astro';
+import SpecLedger from '../components/stage/SpecLedger.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const c = t.connect;
+---
+<SiteLayout lang={lang} page="connect">
+  <section class="page-hero scope-dark">
+    <ArtBackdrop id="tv" eager />
+    <div class="wrap page-hero__in">
+      <h1 class="t-hero" data-hero-title><span class="ln">{c.title}</span></h1>
+      <p class="t-lead" data-hero-item>{c.lead}</p>
+      <div data-hero-item>
+        <a class="btn" href={CTA_HREF} data-magnetic>
+          <span>{c.helpCta}</span>
+          <Icon name="arrow-right" size={18} class="ico-arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 class="t-h1" data-split>{c.stepsTitle}</h2>
+      </div>
+      <div class="cards-3" data-stagger>
+        {c.steps.map((s, i) => (
+          <article class="eco-card">
+            <span class="t-mono" style="color:var(--signal-text);">0{i + 1}</span>
+            <h3 class="t-h3">{s.t}</h3>
+            <p class="t-body">{s.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 class="t-h1" data-split>{c.optionsTitle}</h2>
+      </div>
+      <div class="cards-2" data-stagger>
+        {t.plans.items.map((p, idx) => (
+          <article class:list={['plan-card', idx === 1 && 'plan-card--invert']}>
+            <div class="plan-card__body">
+              <span class="t-meta">{p.tag}</span>
+              <h3 class="t-h2">{p.name}</h3>
+              <p class="t-body">{p.blurb}</p>
+              <SpecLedger rows={p.specs} />
+              <div style="padding-top:6px;">
+                <a class="btn" href={CTA_HREF} data-magnetic>
+                  <span>{p.cta}</span>
+                  <Icon name="arrow-right" size={16} class="ico-arrow" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="t-meta" style="margin-top:16px;">{t.plans.note}</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="t-h2" style="margin-bottom:24px;">{c.devicesTitle}</h2>
+      <div class="eco-bar__logos">
+        <span class="eco-chip"><BrandMark name="apple" size={20} /> Apple</span>
+        <span class="eco-chip"><BrandMark name="android" size={20} /> Android</span>
+        <span class="eco-chip"><BrandMark name="tvos" size={20} /> Apple TV</span>
+        <span class="eco-chip"><BrandMark name="android-tv" size={20} /> Android TV</span>
+        <span class="eco-chip"><BrandMark name="webos" size={18} /> LG webOS</span>
+        <span class="eco-chip"><BrandMark name="tizen" size={18} /> Samsung Tizen</span>
+        <span class="eco-chip"><BrandMark name="macos" size={18} /> macOS</span>
+        <span class="eco-chip"><BrandMark name="windows" size={18} /> Windows</span>
+        <span class="eco-chip"><BrandMark name="linux" size={18} /> Linux</span>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

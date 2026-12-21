@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { BgId } from '../../i18n/index';
+
+interface Props {
+  id: BgId;
+  eager?: boolean;
+  scrim?: boolean;
+}
+
+const { id, eager = false, scrim = true } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('../../assets/bg/*.jpg', { eager: true });
+const src = all[`../../assets/bg/${id}.jpg`]?.default;
+---
+<div class="art-bg" aria-hidden="true">
+  {src && (
+    <Picture
+      src={src}
+      alt=""
+      widths={[960, 1440, 1920]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+    />
+  )}
+  {scrim && <div class="art-bg__scrim"></div>}
+</div>

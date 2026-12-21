@@ -1,0 +1,52 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import Icon from '../components/core/Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const r = t.roadmap;
+---
+<SiteLayout lang={lang} page="roadmap">
+  <section class="page-hero scope-dark">
+    <ArtBackdrop id="sports" eager />
+    <div class="wrap page-hero__in">
+      <h1 class="t-hero" data-hero-title><span class="ln">{r.title}</span></h1>
+      <p class="t-lead" data-hero-item>{r.lead}</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="phase-grid" data-stagger>
+        {r.phases.map((phase) => (
+          <article class="phase-card">
+            <span class="status-pill" style="width:fit-content;">
+              <span class:list={['dot', phase.tone === 'ok' ? 'dot--ok' : phase.tone === 'warn' ? 'dot--warn' : '']}></span>
+              <span>{phase.badge}</span>
+            </span>
+            <h2 class="t-h2">{phase.title}</h2>
+            <div class="phase-card__items">
+              {phase.items.map((it) => (
+                <div class="phase-item">
+                  <b>{it.t}</b>
+                  <span>{it.d}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:40px;">
+        <a class="btn" href={routes.apps.path[lang]} data-magnetic>
+          <span>{t.hero.secondary}</span>
+          <Icon name="arrow-right" size={16} class="ico-arrow" />
+        </a>
+        <a class="btn btn--outline" href={routes.connect.path[lang]}>{t.nav.cta}</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

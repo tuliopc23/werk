@@ -1,0 +1,15 @@
+---
+import type { SpecPair } from '../../i18n/index';
+interface Props {
+  rows: SpecPair[];
+}
+const { rows } = Astro.props;
+---
+<dl class="ledger">
+  {rows.map(([k, v]) => (
+    <div class="ledger__row">
+      <dt>{k}</dt>
+      <dd>{v}</dd>
+    </div>
+  ))}
+</dl>

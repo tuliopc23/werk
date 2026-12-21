@@ -1,0 +1,62 @@
+---
+import { dict, type Lang } from '../../i18n/index';
+import { routes, type PageId } from '../../i18n/routes';
+import Wordmark from '../Wordmark.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageId;
+}
+
+const { lang, page } = Astro.props;
+const t = dict[lang].nav;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const switchTo = routes[page === 'notfound' ? 'home' : page].path[other];
+
+const links = [
+  { href: routes.features.path[lang], label: t.features, current: page === 'features' },
+  { href: routes.playback.path[lang], label: t.playback, current: page === 'playback' },
+  { href: routes.apps.path[lang], label: t.apps, current: page === 'apps' },
+  { href: routes.roadmap.path[lang], label: t.roadmap, current: page === 'roadmap' },
+  { href: routes.connect.path[lang], label: t.connect, current: page === 'connect' },
+];
+---
+<header class="hdr">
+  <div class="hdr__in">
+    <a class="hdr__logo" href={routes.home.path[lang]} aria-label="Werk">
+      <Wordmark />
+    </a>
+    <nav class="hdr__nav" aria-label={t.main}>
+      {links.map((l) => (
+        <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+    <div class="hdr__tools">
+      <button class="theme-pill" type="button" data-theme-toggle aria-label={t.themeToggle} aria-pressed="false">
+        <span class="ico-sun"><Icon name="sun" size={18} /></span>
+        <span class="ico-moon"><Icon name="moon" size={18} /></span>
+      </button>
+      <a class="hdr__lang" href={switchTo} hreflang={dict[other].htmlLang} lang={dict[other].htmlLang}>{t.lang}</a>
+      <a class="btn hdr__cta" href={routes.connect.path[lang]} data-magnetic>{t.cta}</a>
+      <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-sheet" data-burger>
+        <span class="sr">{t.menu}</span><i></i><i></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-sheet" id="mobile-sheet" data-sheet hidden>
+  <nav class="mobile-sheet__nav" aria-label={t.menu}>
+    {links.map((l, i) => (
+      <a href={l.href} data-sheet-link>
+        <b>0{i + 1}</b>
+        <span>{l.label}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="mobile-sheet__foot">
+    <a class="btn" href={routes.connect.path[lang]}>{t.cta}</a>
+    <a class="hdr__lang" href={switchTo} hreflang={dict[other].htmlLang} lang={dict[other].htmlLang}>{t.lang}</a>
+  </div>
+</div>

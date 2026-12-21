@@ -1,0 +1,290 @@
+---
+import { dict, bgFor, CTA_HREF, type Lang, type ShotId } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ArtBackdrop from '../components/stage/ArtBackdrop.astro';
+import DeviceFrame from '../components/stage/DeviceFrame.astro';
+import SpecLedger from '../components/stage/SpecLedger.astro';
+import BrandMark from '../components/core/BrandMark.astro';
+import Icon from '../components/core/Icon.astro';
+import Wordmark from '../components/Wordmark.astro';
+import MatchSheetDemo from '../components/demos/MatchSheetDemo.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+const storyShots: ShotId[] = t.story.chapters.map((c) => c.shot);
+const layouts = t.story.chapters.map((c) => c.layout);
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+---
+<SiteLayout lang={lang} page="home">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap" style="display:grid;gap:clamp(32px,5svh,56px);">
+      <div class="hero__top">
+        <h1 class="t-hero hero__headline" data-hero-title>
+          {t.hero.title.map((line) => <span class="ln">{line}</span>)}
+        </h1>
+        <div class="hero__aside">
+          <p class="t-lead" data-hero-item>{t.hero.lead}</p>
+          <div class="hero__actions" data-hero-item>
+            <a class="btn" href={CTA_HREF} data-magnetic data-cursor-label={lang === 'pt' ? 'Abrir' : 'Open'}>
+              <span>{t.hero.primary}</span>
+              <Icon name="arrow-right" size={18} class="ico-arrow" />
+            </a>
+            <a class="btn btn--outline" href={routes.apps.path[lang]}>{t.hero.secondary}</a>
+          </div>
+          <p class="t-meta" data-hero-item style="display:flex;align-items:center;gap:8px;">
+            <span class="dot dot--live" aria-hidden="true"></span>
+            <span>{t.hero.facts}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="hero__stage" data-hero-item>
+        <div class="hero__tv">
+          <DeviceFrame shots={['home']} variant="tv" alt={t.hero.altTv} eager swipeHint={t.nav.swipeHint} />
+        </div>
+        <div class="hero__phone">
+          <DeviceFrame shots={['sports']} variant="phone" alt={t.hero.altPhone} eager />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM & STORE BAR -->
+  <section class="eco-bar" aria-label={t.ecoBar.label}>
+    <div class="wrap eco-bar__in">
+      <div class="eco-bar__logos">
+        <span class="eco-chip"><BrandMark name="apple" size={20} /> Apple</span>
+        <span class="eco-chip"><BrandMark name="app-store" size={20} /> App Store</span>
+        <span class="eco-chip"><BrandMark name="android" size={20} /> Android</span>
+        <span class="eco-chip"><BrandMark name="google-play" size={18} /> Google Play</span>
+        <span class="eco-chip"><BrandMark name="tvos" size={20} /> Apple TV</span>
+        <span class="eco-chip"><BrandMark name="android-tv" size={20} /> Android TV</span>
+        <span class="eco-chip"><BrandMark name="webos" size={18} /> LG webOS</span>
+        <span class="eco-chip"><BrandMark name="tizen" size={18} /> Samsung</span>
+      </div>
+      <a class="btn btn--surface" href={routes.apps.path[lang]}>
+        <span>{t.ecoBar.more}</span>
+        <Icon name="arrow-right" size={16} class="ico-arrow" />
+      </a>
+    </div>
+  </section>
+
+  <!-- PINNED FLIP STORY -->
+  <section class="story scope-dark" data-story data-layouts={layouts.join(',')} aria-label={t.story.label}>
+    <div class="story__pin" data-pin data-layout={layouts[0]}>
+      <div class="story__bgs" aria-hidden="true">
+        {t.story.chapters.map((c) => (
+          <div class="story__bg-item" data-story-bg>
+            <ArtBackdrop id={bgFor[c.shot]} />
+          </div>
+        ))}
+      </div>
+
+      <div class="story__rail">
+        <div class="story__ticks">
+          {t.story.chapters.map((c, i) => (
+            <button class="story__tick" type="button" data-tick data-tick-index={i} aria-label={`${pad(i)} ${c.title}`}>
+              {pad(i)}<i></i>
+            </button>
+          ))}
+        </div>
+        <a class="story__skip" href="#planos">{t.story.skip}</a>
+      </div>
+
+      <div class="story__chapters">
+        {t.story.chapters.map((c, i) => (
+          <article class="chapter" data-chapter id={c.id}>
+            <div class="chapter__bg" aria-hidden="true"><ArtBackdrop id={bgFor[c.shot]} /></div>
+            <div class="chapter__content">
+              <p class="t-mono chapter__idx">{pad(i)} / 0{t.story.chapters.length}</p>
+              <h2 class="t-h1">{c.title}</h2>
+              <p class="t-lead">{c.claim}</p>
+              <SpecLedger rows={c.specs} />
+            </div>
+            <div class="chapter__mobile-device">
+              <DeviceFrame shots={[c.shot]} variant="tv" alt={c.title} swipeHint={t.nav.swipeHint} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="story__stage">
+        <DeviceFrame stage shots={storyShots} variant="tv" alt={t.story.chapters[0].title} />
+      </div>
+    </div>
+  </section>
+
+  <!-- HORIZONTAL NATIVE CRAFT TRACK -->
+  <section class="htrack" data-htrack>
+    <div class="wrap htrack__head">
+      <div style="display:grid;gap:14px;">
+        <h2 class="t-h1" data-split>{t.craft.title}</h2>
+        <p class="t-lead">{t.craft.lead}</p>
+      </div>
+      <a class="btn btn--outline" href={routes.playback.path[lang]}>
+        <span>{t.craft.cta}</span>
+        <Icon name="arrow-right" size={16} class="ico-arrow" />
+      </a>
+    </div>
+    <div class="htrack__viewport">
+      <div class="htrack__rail" data-htrack-rail>
+        {t.craft.items.map((item) => (
+          <article class="htrack__card">
+            <div class="htrack__icon"><Icon name={item.icon} size={22} /></div>
+            <h3 class="t-h3">{item.title}</h3>
+            <p class="t-body">{item.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE INTERACTIVE SPOILER DEMO BAND -->
+  <section class="band">
+    <div class="wrap split-band">
+      <div class="split-band__copy">
+        <span class="status-pill" style="width:fit-content;">
+          <span class="dot dot--ok" aria-hidden="true"></span>
+          <span>{t.demos.spoilerTitle}</span>
+        </span>
+        <h2 class="t-h2" data-split>{lang === 'pt' ? 'Esporte ao vivo, sem estragar a surpresa.' : 'Live sports, without spoiling the finish.'}</h2>
+        <p class="t-lead">
+          {lang === 'pt'
+            ? 'Teste o controle real abaixo. Quando ativo, o Werk esconde placares no app, nos widgets e nas notificações ao vivo.'
+            : 'Try the toggle directly below. When enabled, Werk masks scores across the app, widgets and live alerts.'}
+        </p>
+      </div>
+      <MatchSheetDemo lang={lang} />
+    </div>
+  </section>
+
+  <!-- COMPARISON LEDGER -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 class="t-h1" data-split>{t.compare.title}</h2>
+        <p class="t-lead">{t.compare.lead}</p>
+      </div>
+      <div class="compare-table" role="table">
+        <div class="compare-row compare-row--head" role="row">
+          <span role="columnheader"></span>
+          <span role="columnheader">{t.compare.raw}</span>
+          <span role="columnheader">{t.compare.werk}</span>
+        </div>
+        {t.compare.rows.map((r) => (
+          <div class="compare-row" role="row" data-compare-row>
+            <b role="rowheader">{r.label}</b>
+            <span class="compare-raw" role="cell">{r.raw}</span>
+            <span class="compare-werk" role="cell">{r.werk}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP PREVIEW -->
+  <section class="band">
+    <div class="wrap">
+      <div class="band__head" style="max-width:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;">
+        <div style="display:grid;gap:12px;">
+          <h2 class="t-h1" data-split>{t.roadmapPreview.title}</h2>
+          <p class="t-lead">{t.roadmapPreview.lead}</p>
+        </div>
+        <a class="btn btn--outline" href={routes.roadmap.path[lang]}>
+          <span>{t.roadmapPreview.cta}</span>
+          <Icon name="arrow-right" size={16} class="ico-arrow" />
+        </a>
+      </div>
+      <div class="phase-grid" data-stagger>
+        {t.roadmap.phases.map((phase) => (
+          <article class="phase-card">
+            <span class="status-pill" style="width:fit-content;">
+              <span class:list={['dot', phase.tone === 'ok' ? 'dot--ok' : phase.tone === 'warn' ? 'dot--warn' : '']}></span>
+              <span>{phase.badge}</span>
+            </span>
+            <h3 class="t-h3">{phase.title}</h3>
+            <div class="phase-card__items">
+              {phase.items.slice(0, 3).map((it) => (
+                <div class="phase-item">
+                  <b>{it.t}</b>
+                  <span>{it.d}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="band" id="planos">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 class="t-h1" data-split>{t.plans.title}</h2>
+        <p class="t-lead">{t.plans.lead}</p>
+      </div>
+      <div class="cards-2" data-stagger>
+        {t.plans.items.map((p, idx) => (
+          <article class:list={['plan-card', idx === 1 && 'plan-card--invert']}>
+            <div class="plan-card__art">
+              <ArtBackdrop id={idx === 0 ? 'plan-8k' : 'plan-library'} scrim={true} />
+            </div>
+            <div class="plan-card__body">
+              <span class="t-meta">{p.tag}</span>
+              <h3 class="t-h2">{p.name}</h3>
+              <div class="plan-card__price">
+                <b>{p.price}</b>
+                <span class="t-meta">{p.per}</span>
+              </div>
+              <p class="t-body">{p.blurb}</p>
+              <SpecLedger rows={p.specs} />
+              <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px;">
+                <a class="btn" href={CTA_HREF} data-magnetic>
+                  <span>{p.cta}</span>
+                  <Icon name="arrow-right" size={16} class="ico-arrow" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="t-meta" style="margin-top:18px;">{t.plans.note}</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band" id="duvidas">
+    <div class="wrap faq-wrap">
+      <h2 class="t-h1" data-split>{t.faq.title}</h2>
+      <div class="faq-list">
+        {t.faq.items.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL BAND -->
+  <section class="final-band">
+    <div class="wrap">
+      <div class="final-band__head">
+        <p class="t-h1" style="max-width:16ch;">{t.final.line}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a class="btn" href={CTA_HREF} data-magnetic>
+            <span>{t.final.cta}</span>
+            <Icon name="arrow-right" size={18} class="ico-arrow" />
+          </a>
+          <a class="btn btn--outline" href={routes.apps.path[lang]}>{t.final.secondary}</a>
+        </div>
+      </div>
+      <Wordmark class="final-band__mark" data-closing-mark />
+    </div>
+  </section>
+</SiteLayout>

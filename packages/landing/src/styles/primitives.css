@@ -1,0 +1,333 @@
+/* ---- Layout primitives ---- */
+.wrap {
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---- Type utilities ---- */
+.t-hero {
+  font: 800 var(--t-hero)/0.91 var(--font-display);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.t-h1 {
+  font: 800 var(--t-h1)/0.94 var(--font-display);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.t-h2 {
+  font: 800 var(--t-h2)/0.98 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.t-h3 {
+  font: 700 var(--t-h3)/1.08 var(--font-display);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.t-lead {
+  font: 400 var(--t-lead)/1.45 var(--font-text);
+  color: var(--ink-2);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.t-body {
+  font: 400 1rem/1.55 var(--font-text);
+  color: var(--ink-2);
+}
+.t-meta {
+  font: 500 0.875rem/1.3 var(--font-text);
+  color: var(--ink-3);
+}
+.t-mono {
+  font: 400 0.875rem/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Buttons & pills ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 700 0.9375rem/1 var(--font-text);
+  white-space: nowrap;
+  transition: background-color 0.25s, transform 0.35s var(--ease-out), border-color 0.25s, color 0.25s;
+}
+.btn:hover {
+  background: var(--signal-hover);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn--outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--hairline-strong);
+}
+.btn--outline:hover {
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+}
+.btn--surface {
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+}
+.btn--surface:hover {
+  border-color: var(--signal);
+}
+.btn svg {
+  flex-shrink: 0;
+  transition: transform 0.35s var(--ease-out);
+}
+.btn:hover .ico-arrow {
+  transform: translateX(4px);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: 500 0.8125rem/1 var(--font-text);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex-shrink: 0;
+}
+.dot--ok { background: var(--ok); }
+.dot--warn { background: var(--warn); }
+.dot--live {
+  background: var(--signal);
+  box-shadow: 0 0 0 4px rgba(230, 68, 21, 0.2);
+}
+
+/* ---- Spec Ledger ---- */
+.ledger {
+  border-top: 1.5px solid var(--ink);
+}
+.ledger__row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.4fr) 1fr;
+  gap: 12px 20px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--hairline);
+  align-items: baseline;
+}
+.ledger__row dt {
+  font: 500 0.875rem/1.35 var(--font-text);
+  color: var(--ink-3);
+}
+.ledger__row dd {
+  font: 400 1rem/1.45 var(--font-text);
+  color: var(--ink);
+}
+
+/* ---- Art backdrop ---- */
+.art-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.art-bg img,
+.art-bg picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.art-bg__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(14, 14, 13, 0.86) 0%, rgba(14, 14, 13, 0.56) 52%, rgba(14, 14, 13, 0.42) 100%),
+    linear-gradient(0deg, rgba(14, 14, 13, 0.88) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(14, 14, 13, 0.58) 0%, transparent 25%);
+}
+
+/* ---- Hardware Device Frames ---- */
+.device {
+  position: relative;
+  background: var(--bezel);
+  box-shadow: inset 0 0 0 1px var(--bezel-rim), var(--shadow-device);
+  overflow: hidden;
+}
+.device__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #141413;
+}
+.device__screen picture {
+  display: contents;
+}
+.device__shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+.device__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, transparent 36%);
+}
+
+.device--tv {
+  border-radius: 20px;
+  padding: clamp(6px, 0.65vw, 10px);
+  aspect-ratio: 16 / 9;
+}
+.device--tv .device__screen {
+  border-radius: 13px;
+}
+.device--tv::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+  transform: translateX(-50%);
+}
+
+.device--desktop {
+  border-radius: 16px;
+  padding: 26px 8px 8px;
+  aspect-ratio: 16 / 10;
+}
+.device--desktop::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34332f;
+  box-shadow: 14px 0 0 #34332f, 28px 0 0 #34332f;
+}
+.device--desktop .device__screen {
+  border-radius: 9px;
+}
+
+.device--tablet {
+  border-radius: 24px;
+  padding: 10px;
+  aspect-ratio: 4 / 3;
+}
+.device--tablet .device__screen {
+  border-radius: 15px;
+}
+
+.device--phone {
+  border-radius: 34px;
+  padding: 9px;
+  aspect-ratio: 9 / 19.2;
+}
+.device--phone .device__screen {
+  border-radius: 26px;
+}
+.device--phone::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 28%;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: #141413;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+/* Device swipe hint for small phones */
+.device-scroll {
+  width: 100%;
+}
+.device-hint {
+  display: none;
+  margin-top: 10px;
+  font: 500 0.8125rem/1 var(--font-text);
+  color: var(--ink-3);
+}
+@media (max-width: 680px) {
+  .device-scroll--wide {
+    overflow-x: auto;
+    margin-inline: calc(var(--margin) * -1);
+    padding: 0 var(--margin) 8px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .device-scroll--wide::-webkit-scrollbar { display: none; }
+  .device-scroll--wide .device--tv {
+    width: 148vw;
+    max-width: none;
+    scroll-snap-align: start;
+  }
+  .device-scroll--wide + .device-hint {
+    display: block;
+  }
+}
+
+/* ---- Brand Logo & Store Badges ---- */
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 20px 8px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color 0.25s, background-color 0.25s, transform 0.3s var(--ease-out);
+}
+.store-badge:hover {
+  border-color: var(--signal);
+  background: var(--raised);
+  transform: translateY(-2px);
+}
+.store-badge__text {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+.store-badge__sub {
+  font: 400 0.72rem/1 var(--font-text);
+  color: var(--ink-3);
+}
+.store-badge__title {
+  font: 700 0.95rem/1.1 var(--font-text);
+  color: var(--ink);
+}

@@ -1,0 +1,22 @@
+---
+import { dict, type Lang } from '../i18n/index';
+import { routes } from '../i18n/routes';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = dict[lang].notfound;
+---
+<SiteLayout lang={lang} page="notfound">
+  <section class="page-hero" style="min-height:70svh;display:flex;align-items:center;">
+    <div class="wrap page-hero__in">
+      <span class="t-mono" style="color:var(--signal-text);">404</span>
+      <h1 class="t-h1">{n.title}</h1>
+      <p class="t-lead">{n.lead}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <a class="btn" href={routes.home.path[lang]}>{n.home}</a>
+        <a class="btn btn--outline" href={routes.apps.path[lang]}>{n.apps}</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

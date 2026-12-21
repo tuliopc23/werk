@@ -1,0 +1,77 @@
+---
+import '../styles/tokens.css';
+import '../styles/reset.css';
+import '../styles/shell.css';
+import '../styles/primitives.css';
+import '../styles/sections.css';
+import { dict, type Lang } from '../i18n/index';
+import type { PageId } from '../i18n/routes';
+import Seo from '../components/Seo.astro';
+import JsonLd from '../components/JsonLd.astro';
+import IntroSplash from '../components/core/IntroSplash.astro';
+import SiteHeader from '../components/core/SiteHeader.astro';
+import SiteFooter from '../components/core/SiteFooter.astro';
+import CustomCursor from '../components/core/CustomCursor.astro';
+import Icon from '../components/core/Icon.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageId;
+}
+
+const { lang, page } = Astro.props;
+const t = dict[lang];
+---
+<!doctype html>
+<html lang={t.htmlLang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141413" />
+    <Seo lang={lang} page={page} />
+    <JsonLd lang={lang} page={page} />
+    <link rel="preload" href="/fonts/akzidenz-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/akzidenz-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/diatype-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var saved = null;
+        try { saved = localStorage.getItem('werk-landing-theme'); } catch (e) {}
+        var theme = saved === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === 'light' ? '#f2f0ea' : '#141413';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
+    <IntroSplash lang={lang} />
+    <div class="arch-grid" aria-hidden="true">{Array.from({ length: 12 }, () => <i></i>)}</div>
+    <SiteHeader lang={lang} page={page} />
+    <main id="main"><slot /></main>
+    <SiteFooter lang={lang} />
+    <button class="sound-toast" type="button" data-sound-toast hidden>
+      <Icon name="speaker-high" size={16} />
+      <span>{t.nav.soundOn}</span>
+    </button>
+    <CustomCursor />
+    <script>
+      import { initTheme } from '../scripts/theme';
+      import { initIntro } from '../scripts/intro';
+      import { initMotion } from '../scripts/motion-engine';
+      import { initDemos } from '../scripts/demos';
+
+      initTheme();
+      initDemos();
+      initIntro().then(() => {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(initMotion);
+        } else {
+          initMotion();
+        }
+      });
+    </script>
+  </body>
+</html>

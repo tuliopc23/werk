@@ -1,0 +1,42 @@
+---
+import { dict, type Lang } from '../../i18n/index';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = dict[lang].playback;
+const first = p.failoverStages[0];
+---
+<div class="demo-card" data-failover-demo>
+  <div class="demo-card__head">
+    <div>
+      <h3 class="t-h3">{p.failoverTitle}</h3>
+      <p class="t-meta">{p.failoverLead}</p>
+    </div>
+    <div class="failover-tabs">
+      {p.failoverStages.map((s, i) => (
+        <button
+          class="toggle-btn"
+          type="button"
+          data-failover-tab
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          data-title={s.title}
+          data-body={s.body}
+          data-progress={s.progress}
+          data-color={s.color}
+        >
+          {s.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="failover-stage">
+    <div class="failover-bar">
+      <i data-failover-fill style={`width:${first.progress};background:${first.color};`}></i>
+    </div>
+    <strong class="t-h3" data-failover-title>{first.title}</strong>
+    <p class="t-body" data-failover-body>{first.body}</p>
+  </div>
+</div>

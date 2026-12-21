@@ -1,0 +1,50 @@
+---
+import { dict, type Lang } from '../../i18n/index';
+import { routes } from '../../i18n/routes';
+import Wordmark from '../Wordmark.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = dict[lang];
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a class="ftr__logo" href={routes.home.path[lang]} aria-label="Werk">
+          <Wordmark />
+        </a>
+        <p class="t-meta">{t.footer.line}</p>
+        <button class="ftr__replay" type="button" data-replay-intro>
+          <Icon name="play" size={16} />
+          <span>{t.nav.replayIntro}</span>
+        </button>
+      </div>
+      <div class="ftr__col">
+        <h3>{t.footer.product}</h3>
+        <a href={routes.features.path[lang]}>{t.nav.features}</a>
+        <a href={routes.playback.path[lang]}>{t.nav.playback}</a>
+        <a href={routes.roadmap.path[lang]}>{t.nav.roadmap}</a>
+      </div>
+      <div class="ftr__col">
+        <h3>{t.footer.platforms}</h3>
+        <a href={routes.apps.path[lang]}>Apple &amp; App Store</a>
+        <a href={routes.apps.path[lang]}>Android &amp; Google Play</a>
+        <a href={routes.apps.path[lang]}>LG webOS &amp; Samsung Tizen</a>
+      </div>
+      <div class="ftr__col">
+        <h3>{t.footer.legal}</h3>
+        <a href={routes.connect.path[lang]}>{t.nav.connect}</a>
+        <a href={routes.terms.path[lang]}>{t.nav.terms}</a>
+        <a href={routes.privacy.path[lang]}>{t.nav.privacy}</a>
+      </div>
+    </div>
+    <div class="ftr__bottom">
+      <span>© {new Date().getFullYear()} Werk. {t.footer.copyright}</span>
+      <span>{lang === 'pt' ? 'Carbono & Papel · Akzidenz + Diatype' : 'Carbon & Paper · Akzidenz + Diatype'}</span>
+    </div>
+  </div>
+</footer>

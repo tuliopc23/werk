@@ -1,0 +1,43 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { ShotId } from '../../i18n/index';
+
+interface Props {
+  shots: ShotId[];
+  variant?: 'tv' | 'desktop' | 'tablet' | 'phone';
+  alt: string;
+  eager?: boolean;
+  stage?: boolean;
+  swipeHint?: string;
+}
+
+const { shots, variant = 'tv', alt, eager = false, stage = false, swipeHint } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('../../assets/shots/*.jpg', { eager: true });
+const wrapClass = variant === 'tv' && !stage ? 'device-scroll device-scroll--wide' : 'device-scroll';
+---
+<div>
+  <div class={wrapClass}>
+    <div class:list={['device', `device--${variant}`]} data-stage={stage ? '' : undefined}>
+      <div class="device__screen">
+        {shots.map((id, idx) => {
+          const src = all[`../../assets/shots/${id}.jpg`]?.default;
+          return src ? (
+            <Picture
+              src={src}
+              alt={idx === 0 ? alt : ''}
+              class="device__shot"
+              widths={variant === 'phone' ? [480, 720] : [960, 1440, 2000]}
+              sizes={variant === 'phone' ? '260px' : '(max-width: 760px) 148vw, 72vw'}
+              formats={['avif', 'webp']}
+              loading={eager && idx === 0 ? 'eager' : 'lazy'}
+              decoding={eager && idx === 0 ? 'sync' : 'async'}
+            />
+          ) : null;
+        })}
+        <div class="device__glare" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  {swipeHint && variant === 'tv' && !stage && <p class="device-hint">{swipeHint}</p>}
+</div>

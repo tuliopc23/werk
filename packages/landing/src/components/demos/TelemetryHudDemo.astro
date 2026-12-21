@@ -1,0 +1,54 @@
+---
+import { dict, type Lang } from '../../i18n/index';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = dict[lang].playback;
+---
+<div class="demo-card" data-telemetry-demo>
+  <div class="demo-card__head">
+    <div>
+      <h3 class="t-h3">{p.hudTitle}</h3>
+      <p class="t-meta">{p.hudLead}</p>
+    </div>
+    <button
+      class="toggle-btn"
+      type="button"
+      data-telemetry-toggle
+      aria-pressed="true"
+      data-show={p.hudToggleShow}
+      data-hide={p.hudToggleHide}
+    >
+      {p.hudToggleHide}
+    </button>
+  </div>
+
+  <div class="telemetry-panel" data-telemetry-panel data-open="true">
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Vídeo' : 'Video'}</span>
+      <b>HEVC 3840×2160 · 50p</b>
+    </div>
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Alcance dinâmico' : 'Dynamic range'}</span>
+      <b>Dolby Vision P7 / HDR10+</b>
+    </div>
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Áudio' : 'Audio'}</span>
+      <b>E-AC-3 JOC 5.1.2 Atmos</b>
+    </div>
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Desentrelaçamento' : 'Deinterlace'}</span>
+      <b>{lang === 'pt' ? '1080i → 50p por hardware' : '1080i → 50p HW Bob'}</b>
+    </div>
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Buffer adiante' : 'Buffer ahead'}</span>
+      <b>{lang === 'pt' ? '2,8 s (adaptativo)' : '2.8 s (adaptive)'}</b>
+    </div>
+    <div class="telemetry-cell">
+      <span>{lang === 'pt' ? 'Sinal de backup' : 'Failover slot'}</span>
+      <b>{lang === 'pt' ? '1 / 4 saudável' : '1 / 4 healthy'}</b>
+    </div>
+  </div>
+</div>

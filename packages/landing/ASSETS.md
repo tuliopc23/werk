@@ -1,32 +1,32 @@
-# Pictures on the landing
+# Werk Landing Assets
 
-Replace a file with the same name and the page picks it up on the next build. The build turns each one into AVIF and WebP in several widths, so keep the originals large.
+Replace a file inside `src/assets/` with the same name and the next build automatically generates responsive AVIF and WebP variants.
 
-## Backgrounds (`src/assets/bg/`), delivered
+## Sound signature (`public/sound/`)
+Copied from `packages/web/werk-sound/`:
+- `werk-chime.mp3` — main intro signature scored to the 3×3 dot matrix → `WERK` rise → signal orange bar animation.
+- `werk-stinger.mp3` — short gesture fallback when browsers block autoplay before the first tap or key press.
 
-Eight generated pictures, 2720x1530 JPEG unless noted: `wall` (poster wall, 2513x1583), `sports`, `film` (mirrored so the figure stays left of the headline), `tv`, `player` (projector beam), `subtitles`, `plan-8k` (pixel grid) and `plan-library` (film-reel shelf). The left 45% and the bottom 35% stay quiet because the headline sits on the left and the app picture rises over the bottom. No violet, and no orange: the page owns `#E64415`.
+## Hardware device frames (`src/components/stage/DeviceFrame.astro`)
+Replaces the old flat rectangle with four physical-bezel variants:
+- `tv` — frameless 16:9 4K OLED bezel with anodized rim and signal LED.
+- `desktop` — minimal macOS window frame (`16:10`).
+- `tablet` — landscape tablet frame (`4:3`).
+- `phone` — titanium mobile frame (`9:19.2`).
 
-## App pictures (`src/assets/shots/`)
+## App screenshots (`src/assets/shots/`)
+Use `scripts/prep-shot.sh <capture.png> <name> [crop]` with clean **2x Retina** captures (2400–2880px wide for TV/Desktop, 1170px+ for Phone). Never include notifications, chats, or private credentials.
 
-Real captures of the app, 2400px wide JPEG, window buttons covered, rounded corners. Made with `scripts/prep-shot.sh <capture.png> <name> [crop]`. Look at every capture first: nothing private (notifications, chats) may be in it.
+| File | Current role | Recommended recapture |
+|---|---|---|
+| `home.jpg` | Hero TV frame & `/apps` phone preview | 2880×1620 dark + optional light capture |
+| `sports.jpg` | Hero phone & Sports chapter | Crisp 2x Retina Sports Hub capture |
+| `film.jpg` | Films & series chapter | Crisp 2x Retina Title Detail capture |
+| `live.jpg` | Live TV & EPG chapter | Dense 2D guide with channel logos & progress |
+| `subtitles.jpg` | Player / Subtitles chapter | Real player HUD with controls, trickplay & dual subtitles |
+| `sports-lineups.jpg` | Available for future Sports Match Sheet | Clean 2x Retina capture |
+| `sports-table.jpg` | Available for future Sports standings | Clean 2x Retina capture |
+| `settings.jpg` | Available for Settings showcase | Clean 2x Retina capture |
 
-| File | Where |
-|---|---|
-| `home` | Hero, home screen |
-| `sports`, `sports-lineups`, `sports-table` | Sports chapter; the pair sits under it on the features page |
-| `film` | Films and series |
-| `live` | Live TV (also stands in for the player) |
-| `subtitles`, `settings` | Subtitles and settings |
-
-## Still wanted
-
-- **`player`**: a real capture of the player with its controls showing. Until it exists the player chapter uses `live`.
-- Optional recaptures of `film`, `live`, `subtitles` and `settings` at the same retina size as `home`.
-
-## To decide
-
-The captures show third-party artwork (film posters, cast photos, team crests, a film still behind the match pages). That is the owner's call; nothing else in the site uses outside artwork.
-
-## Share images (`public/og/`)
-
-Six 1200x630 JPEGs (home, features and connect, in both languages), rendered from `src/pages/og-card/[id].astro`. Rebuild them with `pnpm og` (stop `pnpm dev` first: Astro 7 allows one dev server per project).
+## Backgrounds (`src/assets/bg/`)
+Eight high-resolution JPEG backdrops (`wall`, `sports`, `film`, `tv`, `player`, `subtitles`, `plan-8k`, `plan-library`).
