@@ -4,6 +4,7 @@
 import { Theme } from "../theme.slint";
 import { Perf } from "../models.slint";
 import { Glass } from "../components/glass.slint";
+import { Mark } from "../components/mark.slint";
 
 export struct BlockCell {
     // werk_app::screen::Kind, in order.
@@ -335,6 +336,12 @@ component FieldCell inherits Rectangle {
 
 component CellView inherits Rectangle {
     in property <BlockCell> c;
+    // An empty page is signed with the mark.
+    if c.kind == 15: Mark {
+        x: c.centred ? (parent.width - self.width) / 2 : 0;
+        y: -80px;
+        size: 64px;
+    }
     // Title, heading, text and the other words.
     if c.kind == 0 || c.kind == 1 || c.kind == 4 || c.kind == 14 || c.kind == 15 || c.kind == 16: Label {
         width: parent.width;
@@ -456,10 +463,29 @@ component CellView inherits Rectangle {
     if c.kind == 18: Glass {
         radius: 28px;
         floating: true;
+        Mark {
+            x: parent.width - self.width - 24px;
+            y: 28px;
+            size: 24px;
+        }
     }
 }
 
 export component BlockPage inherits Rectangle {
+    // Settings carries the mark in its corner.
+    in property <bool> signed;
+    if root.signed: Mark {
+        x: parent.width - self.width - 48px;
+        y: 40px;
+        size: 36px;
+    }
+    // Nothing to show yet: the mark waits with the viewer.
+    if Blocks.cells.length == 0: Mark {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        size: 72px;
+        pulse: true;
+    }
     if Blocks.backdrop.width > 0: Rectangle {
         Image {
             width: parent.width;

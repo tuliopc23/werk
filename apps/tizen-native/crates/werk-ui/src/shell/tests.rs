@@ -152,8 +152,7 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
 }
 
 struct Tv {
-    // Kept for as long as the shell draws on it.
-    _app: App,
+    app: App,
     shell: Shell,
     post: Receiver<Msg>,
     actions: Rc<RefCell<Vec<Action>>>,
@@ -208,7 +207,7 @@ impl Tv {
         shell.set_host_keyboard(true);
         shell.start();
         let mut tv = Tv {
-            _app: app,
+            app,
             shell,
             post,
             actions,
@@ -225,9 +224,12 @@ impl Tv {
 
     /// Lets time pass, for what the shell does on a timer.
     fn wait(&mut self, ms: u64) {
-        std::thread::sleep(Duration::from_millis(ms));
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms + 50));
-        slint::platform::update_timers_and_animations();
+        // In steps, so a timer that sets itself again keeps running.
+        for _ in 0..ms.div_ceil(100) {
+            std::thread::sleep(Duration::from_millis(100));
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(150));
+            slint::platform::update_timers_and_animations();
+        }
     }
 
     /// Hands over what was loaded, until the server has nothing more to say.
@@ -365,6 +367,7 @@ fn a_series_page_plays_and_the_player_answers_the_remote() {
     });
     tv.keys(&[Key::Select]);
     assert!(matches!(tv.route(), Route::Play { .. }), "{:?}", tv.route());
+    tv.keys(&[Key::Select]);
     for event in [
         Event::Loaded {
             duration_ms: 3_600_000,
@@ -562,4 +565,25 @@ fn raw_keys_and_frames_are_taken() {
     tv.shell.frame_drawn(Instant::now());
     tv.shell.drawing_idle();
     tv.keys(&[Key::Down]);
+}
+
+#[test]
+fn a_rest_on_pause_brings_up_the_pause_screen() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Play {
+        item_id: "movie1".into(),
+        start_ms: None,
+        version: None,
+    });
+    // Two versions to choose from: OK takes the first.
+    tv.keys(&[Key::Select]);
+    tv.shell.player_event(Event::Loaded {
+        duration_ms: 3_600_000,
+    });
+    tv.shell.player_event(Event::Paused(true));
+    tv.settle();
+    tv.keys(&[Key::Down]);
+    assert!(!tv.app.global::<crate::Player>().get_paused());
+    tv.wait(4_300);
+    assert!(tv.app.global::<crate::Player>().get_paused());
 }

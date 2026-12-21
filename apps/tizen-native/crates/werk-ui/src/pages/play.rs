@@ -15,8 +15,10 @@ use werk_app::keys::{Input, Key};
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_core::jellyfin::Item;
+use werk_core::jellyfin::artwork::Artwork;
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::{Command, Event, Fit, Out, Playback, parse_segments, profile, versions};
+use werk_storage::images::Fit as ArtFit;
 
 use crate::languages;
 use crate::page::{Chrome, Ctx, View, update};
@@ -24,6 +26,8 @@ use crate::settings;
 use crate::{Player, PlayerButton, PlayerRow};
 
 /// The controls leave after this long untouched.
+/// The most room the pause screen gives a title's logo.
+const LOGO: (f32, f32) = (384.0, 160.0);
 const OSD: Duration = Duration::from_secs(4);
 /// A held seek is sent this long after its last step.
 const SEEK_SETTLE: Duration = Duration::from_millis(400);
@@ -1201,8 +1205,8 @@ impl View for PlayPage {
         if self.seeking.is_some_and(|s| now >= s.1) {
             self.commit_seek(cx.loader);
         }
-        let paused = self.playback.as_ref().is_some_and(|p| p.paused);
-        if self.osd_until.is_some_and(|t| now >= t) && !paused {
+        // Also while paused: the pause screen takes over from the controls.
+        if self.osd_until.is_some_and(|t| now >= t) {
             self.osd_until = None;
             self.button = None;
         }
@@ -1241,6 +1245,22 @@ impl View for PlayPage {
         };
         ui.set_title(title.into());
         ui.set_subtitle(subtitle.trim().into());
+        let logo = item.and_then(|i| {
+            let artwork = Artwork {
+                client: cx.loader.client(),
+                ratio: cx.ratio,
+            };
+            artwork.logo(i, LOGO.0)
+        });
+        let fit = ArtFit::Within {
+            width: cx.px(LOGO.0),
+            height: cx.px(LOGO.1),
+        };
+        let loader = cx.loader;
+        ui.set_logo(
+            cx.pictures
+                .get(logo, fit, |url, fit| loader.picture(url, fit)),
+        );
         ui.set_overview(
             item.and_then(|i| i.overview.clone())
                 .unwrap_or_default()

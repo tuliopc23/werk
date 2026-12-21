@@ -1,0 +1,25 @@
+// Werk's symbol: a three-by-three matrix with one lit signal dot, as the web
+// app's WerkMark. While something loads, the lit dot breathes.
+
+import { Theme } from "../theme.slint";
+import { Perf } from "../models.slint";
+
+export component Mark inherits Rectangle {
+    in property <length> size: 36px;
+    in property <bool> pulse;
+    in property <color> ink: Theme.ink;
+    width: root.size;
+    height: root.size;
+    for i in 9: Rectangle {
+        private property <bool> signal: i == 2;
+        x: root.size * (0.09 + 0.32 * mod(i, 3));
+        y: root.size * (0.09 + 0.32 * floor(i / 3));
+        width: root.size * 0.18;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: self.signal ? Theme.signal : root.ink;
+        opacity: !self.signal ? 0.38
+            : root.pulse && !Perf.light ? 0.6 + 0.4 * sin(360deg * mod(animation-tick(), 1400ms) / 1400ms)
+            : 1;
+    }
+}

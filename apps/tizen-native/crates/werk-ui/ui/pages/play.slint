@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { Glass } from "../components/glass.slint";
+import { Mark } from "../components/mark.slint";
 import { Icons } from "blocks.slint";
 
 export struct PlayerButton {
@@ -18,6 +19,8 @@ export struct PlayerRow {
 export global Player {
     in property <string> title;
     in property <string> subtitle;
+    // The title's own logo, for the pause screen.
+    in property <image> logo;
     in property <string> overview;
     in property <string> clock;
     in property <string> ends;
@@ -100,16 +103,32 @@ export component PlayScreen inherits Rectangle {
 
     if Player.paused: Rectangle {
         background: Theme.video-scrim;
+        Mark {
+            x: parent.width - self.width - 64px;
+            y: 48px;
+            size: 48px;
+            ink: Theme.over-video;
+        }
         Over {
             x: 64px;
-            y: 420px;
+            y: Player.logo.width > 0 ? 300px : 400px;
             text: "Paused";
             color: Theme.signal;
             font-weight: 700;
         }
-        Over {
+        if Player.logo.width > 0: Image {
             x: 64px;
-            y: 452px;
+            y: 336px;
+            width: 384px;
+            height: 160px;
+            source: Player.logo;
+            image-fit: contain;
+            horizontal-alignment: left;
+            vertical-alignment: bottom;
+        }
+        if Player.logo.width == 0: Over {
+            x: 64px;
+            y: 450px;
             width: 760px;
             text: Player.title;
             font-family: "Akzidenz-Grotesk Pro Bold";
@@ -118,16 +137,18 @@ export component PlayScreen inherits Rectangle {
         }
         Over {
             x: 64px;
-            y: 524px;
+            y: 520px;
             width: 760px;
             text: Player.subtitle;
+            font-size: Theme.text-row-title;
         }
         Over {
             x: 64px;
-            y: 560px;
+            y: 568px;
             width: 640px;
-            height: 80px;
+            height: 96px;
             text: Player.overview;
+            color: Theme.over-video-dim;
             wrap: word-wrap;
         }
     }
@@ -312,6 +333,12 @@ export component PlayScreen inherits Rectangle {
             font-family: "Akzidenz-Grotesk Pro Bold";
             font-size: Theme.text-row-title;
             font-weight: 800;
+        }
+        Mark {
+            x: parent.width - self.width - 28px;
+            y: 32px;
+            size: 28px;
+            ink: Theme.over-video;
         }
         for r[i] in Player.rows: Rectangle {
             x: 16px;
