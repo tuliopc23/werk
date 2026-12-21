@@ -130,6 +130,10 @@ pub struct SettingsPage {
     section: &'static str,
     /// The account's configuration on the server, once it has come.
     configuration: Option<Value>,
+    /// Whether the account may have the server convert video.
+    converts: bool,
+    /// Whether the server has live TV.
+    live: bool,
     /// The row whose choices are listed in place of the section.
     picking: Option<usize>,
     out: Option<Action>,
@@ -143,6 +147,8 @@ impl SettingsPage {
                 .find(|(id, _)| Some(*id) == section)
                 .map_or(SECTIONS[0].0, |s| s.0),
             configuration: None,
+            converts: true,
+            live: true,
             picking: None,
             out: None,
         }
@@ -208,7 +214,7 @@ impl SettingsPage {
             ("skip", "Skip automatically"),
             ("none", "Do nothing"),
         ]);
-        match self.section {
+        let mut rows = match self.section {
             "playback" => vec![
                 Heading("Versions"),
                 Toggle(
@@ -444,11 +450,7 @@ impl SettingsPage {
                     Key("liveTv"),
                     "Live TV",
                     "Hidden, channels also leave search and favourites.",
-                    options(&[
-                        ("home", "In Live and on home"),
-                        ("nav", "In Live only"),
-                        ("off", "Hidden"),
-                    ]),
+                    options(&[("home", "Shown"), ("off", "Hidden")]),
                 ),
             ],
             "live" => vec![
@@ -470,11 +472,7 @@ impl SettingsPage {
                     Key("sports"),
                     "Sports",
                     "",
-                    options(&[
-                        ("home", "As a tab and on home"),
-                        ("nav", "As a tab only"),
-                        ("off", "Hidden"),
-                    ]),
+                    options(&[("home", "Shown"), ("off", "Hidden")]),
                 ),
                 Toggle(Key("sportsHideScores"), "Hide scores", ""),
                 Many(Key("sportsLeagues"), "Leagues", "", options(&COMPETITIONS)),
@@ -535,17 +533,6 @@ impl SettingsPage {
                     options(&[("title", "Title"), ("year", "Year")]),
                 ),
                 Toggle(Key("combineSearch"), "Combine movie and show results", ""),
-                Heading("Trailers"),
-                Many(
-                    Key("trailers"),
-                    "Play by themselves",
-                    "",
-                    options(&[
-                        ("cards", "Cards"),
-                        ("hero", "Hero"),
-                        ("item", "Title pages"),
-                    ]),
-                ),
                 Heading("Episodes"),
                 Toggle(Key("markUnaired"), "Mark unaired episodes", ""),
             ],
@@ -561,12 +548,6 @@ impl SettingsPage {
                         ("livetv", "Live TV"),
                         ("favourites", "Favourites"),
                     ]),
-                ),
-                Choice(
-                    Key("aiostreams-web-interface-tab-names"),
-                    "Tab names",
-                    "",
-                    options(&[("shown", "Shown"), ("hidden", "Hidden")]),
                 ),
                 Heading("Time"),
                 Choice(
@@ -592,21 +573,6 @@ impl SettingsPage {
                     "Colours",
                     "Accent and dark background.",
                     options(&PRESETS.map(|p| (p.0, p.0))),
-                ),
-                Toggle(
-                    Key("werk-start-sound"),
-                    "Start sound",
-                    "A short chime as Werk opens.",
-                ),
-                Choice(
-                    Key("aiostreams-web-theme-glass-surface"),
-                    "Glass surface",
-                    "What the navigation and panels sit on.",
-                    options(&[
-                        ("solid", "Solid"),
-                        ("frosted", "Frosted glass"),
-                        ("liquid", "Liquid glass"),
-                    ]),
                 ),
             ],
             "account" => vec![
@@ -667,6 +633,45 @@ impl SettingsPage {
                 ),
             ],
             _ => vec![Info("Werk", env!("CARGO_PKG_VERSION").into())],
+        };
+        rows.retain(|row| self.applies(loader, row));
+        // A heading with nothing left under it goes too.
+        let headings: Vec<bool> = rows.iter().map(|r| matches!(r, Heading(_))).collect();
+        let mut index = 0;
+        rows.retain(|_| {
+            let empty = headings[index] && headings.get(index + 1).is_none_or(|next| *next);
+            index += 1;
+            !empty
+        });
+        rows
+    }
+
+    /// Whether a row does anything here: for this account, and with what is
+    /// chosen above it.
+    fn applies(&self, loader: &Loader, row: &Row) -> bool {
+        let at = match row {
+            Row::Toggle(at, ..) | Row::Choice(at, ..) | Row::Many(at, ..) => *at,
+            _ => return true,
+        };
+        let kept = |key| settings::get(loader.store(), &loader.client().user(), key);
+        let autoplay = self
+            .configuration
+            .as_ref()
+            .is_none_or(|c| c["EnableNextEpisodeAutoPlay"] != false);
+        let At::Key(key) = at else {
+            return true;
+        };
+        match key {
+            "stillWatching" | "nextCountdown" => autoplay && kept("nextPrompt") != "off",
+            "nextLead" => kept("nextPrompt") != "off",
+            "nextFallbackFirst" => autoplay,
+            "heroSeconds" => kept("heroMode") == "rotate",
+            "liveTv" | "liveMerge" | "liveFavouritesFirst" => self.live,
+            "sportsHideScores" | "sportsLeagues" | "sportsLanguages" | "sportsBroadcasters"
+            | "sportsQuality" => kept("sports") != "off",
+            "sportsRegions" => kept("sports") != "off" && kept("sportsBroadcasters") == "true",
+            "aiostreams-web-player-quality" => self.converts,
+            _ => true,
         }
     }
 
@@ -728,6 +733,14 @@ impl Page for SettingsPage {
         cx.get("/Users/Me", Vec::new(), |p, _, user| {
             if let Ok(user) = user {
                 p.configuration = Some(user["Configuration"].clone());
+                p.converts = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
+            }
+        });
+        cx.get("/UserViews", Vec::new(), |p, _, views| {
+            if let Ok(views) = views {
+                p.live = views["Items"]
+                    .as_array()
+                    .is_some_and(|v| v.iter().any(|v| v["CollectionType"] == "livetv"));
             }
         });
         let client = cx.client().clone();
@@ -990,5 +1003,41 @@ mod tests {
         let loader = loader(&runtime);
         let mut page = SettingsPage::new(Some("account"));
         assert_eq!(press(&loader, &mut page, "sign-out"), Some(Action::SignOut));
+    }
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+    use crate::pages::testing::loader;
+
+    fn shown(page: &SettingsPage, loader: &Loader, key: &str) -> bool {
+        page.rows(loader).iter().any(|r| {
+            matches!(r, Row::Toggle(At::Key(k), ..) | Row::Choice(At::Key(k), ..)
+                | Row::Many(At::Key(k), ..) if *k == key)
+        })
+    }
+
+    #[test]
+    fn a_row_shows_only_where_it_does_something() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = SettingsPage::new(Some("home"));
+        assert!(!shown(&page, &loader, "heroSeconds"));
+        settings::set(loader.store(), "u", "heroMode", "rotate");
+        assert!(shown(&page, &loader, "heroSeconds"));
+        page.live = false;
+        assert!(!shown(&page, &loader, "liveTv"));
+
+        let mut page = SettingsPage::new(Some("live"));
+        page.live = false;
+        assert!(!shown(&page, &loader, "liveMerge"));
+        settings::set(loader.store(), "u", "sports", "off");
+        assert!(!shown(&page, &loader, "sportsLeagues"));
+        assert!(shown(&page, &loader, "sports"));
+
+        let mut page = SettingsPage::new(Some("player"));
+        page.converts = false;
+        assert!(!shown(&page, &loader, "aiostreams-web-player-quality"));
     }
 }

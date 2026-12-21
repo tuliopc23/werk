@@ -132,6 +132,10 @@ impl ItemPage {
     }
 
     fn fetch_versions(&mut self, cx: &mut Cx<Self>, id: String) {
+        let user = cx.client().user();
+        if !crate::settings::on(cx.loader.store(), &user, "preloadVersions") {
+            return;
+        }
         let client = cx.client().clone();
         cx.load(
             async move {

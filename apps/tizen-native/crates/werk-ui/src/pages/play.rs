@@ -5,6 +5,7 @@
 use std::any::Any;
 use std::collections::VecDeque;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
@@ -44,6 +45,7 @@ enum Sheet {
     Sleep,
     Stats,
     Failed,
+    Still,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -97,6 +99,15 @@ struct Row {
     title: String,
     detail: String,
     checked: bool,
+}
+
+/// Episodes that played on by themselves since a key was last pressed.
+static UNATTENDED: AtomicU32 = AtomicU32::new(0);
+
+/// Whether the settings pass over an episode the server marks.
+fn passed_over(episode: &Value, fillers: bool, recaps: bool) -> bool {
+    let marks = &episode["aiostreams"];
+    (fillers && marks["filler"] == true) || (recaps && marks["recap"] == true)
 }
 
 /// What the settings ask of the player's screen.
@@ -153,6 +164,8 @@ pub struct PlayPage {
     look: Look,
     /// Where to start once a version is chosen; set while the list asks.
     ask: Option<i64>,
+    /// Whether the account plays the next episode by itself.
+    autoplay: bool,
     route: Route,
     item_id: String,
     start_ms: Option<i64>,
@@ -235,6 +248,7 @@ impl PlayPage {
         PlayPage {
             look: Look::default(),
             ask: None,
+            autoplay: true,
             route,
             item_id,
             start_ms,
@@ -310,7 +324,7 @@ impl PlayPage {
                     self.sheet = Some(Sheet::Failed);
                     self.row = 0;
                 }
-                Out::Finished => self.finished(),
+                Out::Finished => self.finished(loader),
             }
         }
     }
@@ -340,6 +354,21 @@ impl PlayPage {
         let client = loader.client().clone();
         let user = client.user();
         let id = self.item_id.clone();
+        self.spawn(
+            loader,
+            {
+                let client = loader.client().clone();
+                async move {
+                    client
+                        .get::<Value>("/Users/Me", &[])
+                        .await
+                        .unwrap_or_default()
+                }
+            },
+            |p, _, user| {
+                p.autoplay = user["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
+            },
+        );
         let device = crate::device();
         let quality: Option<u64> =
             settings::get(loader.store(), &user, "aiostreams-web-player-quality")
@@ -461,7 +490,8 @@ impl PlayPage {
         let device = crate::device();
         let list = versions(info, device != werk_media::Device::Any);
         let user = loader.client().user();
-        let wanted = self.version.clone().or_else(|| {
+        let named = self.version.clone().filter(|v| v != "?");
+        let wanted = named.or_else(|| {
             loader
                 .store()
                 .get_setting("device", &format!("last-version:{user}:{}", self.item_id))
@@ -541,11 +571,19 @@ impl PlayPage {
         let client = loader.client().clone();
         let id = self.item_id.clone();
         let wrap = self.live;
+        let user = loader.client().user();
+        let on = |key| settings::on(loader.store(), &user, key);
+        let (fillers, recaps) = (on("skipFillers"), on("skipRecaps"));
         self.spawn(
             loader,
             async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
             move |p, _, list| {
-                let items: Vec<&Value> = list["Items"].as_array().into_iter().flatten().collect();
+                let items: Vec<&Value> = list["Items"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|v| v["Id"] == id.as_str() || !passed_over(v, fillers, recaps))
+                    .collect();
                 let Some(at) = items.iter().position(|v| v["Id"] == id.as_str()) else {
                     return;
                 };
@@ -627,18 +665,41 @@ impl PlayPage {
         self.out.push_back(Action::Back);
     }
 
-    fn finished(&mut self) {
-        if let (Some(next), false) = (&self.next, self.sleep_at_end) {
-            let next = next.clone();
-            self.out.push_back(Action::Replace(Route::Play {
-                item_id: next,
-                start_ms: Some(0),
-                // Named, though none has this name: the next one never asks.
-                version: Some(String::new()),
-            }));
+    fn finished(&mut self, loader: &Loader) {
+        if self.next.is_some() && !self.sleep_at_end && self.autoplay && !self.live {
+            self.advance(loader);
         } else {
             self.out.push_back(Action::Back);
         }
+    }
+
+    /// Plays on to the next episode by itself, unless nobody has touched the
+    /// remote for as many as the settings allow.
+    fn advance(&mut self, loader: &Loader) {
+        let Some(next) = self.next.clone() else {
+            return;
+        };
+        let user = loader.client().user();
+        let get = |key| settings::get(loader.store(), &user, key);
+        let most: u32 = get("stillWatching").parse().unwrap_or(0);
+        if most > 0 && UNATTENDED.load(Ordering::Relaxed) >= most {
+            self.countdown = None;
+            self.engine(loader, |p| p.set_paused(true));
+            self.open_sheet(Sheet::Still);
+            return;
+        }
+        UNATTENDED.fetch_add(1, Ordering::Relaxed);
+        // Neither names a version: "?" may ask which, "" never does.
+        let version = if get("nextFallbackFirst") == "true" {
+            ""
+        } else {
+            "?"
+        };
+        self.out.push_back(Action::Replace(Route::Play {
+            item_id: next,
+            start_ms: Some(0),
+            version: Some(version.into()),
+        }));
     }
 
     fn seek_by(&mut self, ms: i64) {
@@ -770,6 +831,7 @@ impl PlayPage {
                     ),
                 ]
             }
+            Sheet::Still => vec![row("Continue watching", "", false), row("Stop", "", false)],
             Sheet::Failed => std::iter::once(row("Try again", &self.error, false))
                 .chain(
                     playback
@@ -785,6 +847,10 @@ impl PlayPage {
     fn choose(&mut self, loader: &Loader, sheet: Sheet, row: usize) {
         self.sheet = None;
         match sheet {
+            Sheet::Still => match (row, self.next.clone()) {
+                (0, Some(next)) => self.go(next),
+                _ => self.leave(),
+            },
             Sheet::Versions => match self.ask.take() {
                 Some(start) => self.engine(loader, |p| {
                     p.current = row;
@@ -886,6 +952,7 @@ impl PlayPage {
     }
 
     fn key(&mut self, loader: &Loader, key: Key, repeat: bool) {
+        UNATTENDED.store(0, Ordering::Relaxed);
         let step = 1000
             * settings::get(
                 loader.store(),
@@ -902,6 +969,7 @@ impl PlayPage {
                 Key::Down => self.row = (self.row + 1).min(count.saturating_sub(1)),
                 Key::Select if !repeat => self.choose(loader, sheet, self.row),
                 Key::Back | Key::Left if self.ask.is_some() => self.leave(),
+                Key::Back | Key::Left if sheet == Sheet::Still => self.leave(),
                 Key::Back | Key::Left if sheet != Sheet::Failed => {
                     self.sheet = None;
                     self.show_osd();
@@ -1053,10 +1121,8 @@ impl PlayPage {
                 self.countdown = Some((now + wait, false));
             }
             (false, Some(_)) => self.countdown = None,
-            (true, Some((until, false))) if now >= until => {
-                if let Some(next) = self.next.clone() {
-                    self.go(next);
-                }
+            (true, Some((until, false))) if now >= until && self.autoplay => {
+                self.advance(loader);
             }
             _ => {}
         }
@@ -1240,7 +1306,7 @@ impl View for PlayPage {
         } else {
             Default::default()
         });
-        ui.set_countdown(next.map_or(0, |c| {
+        ui.set_countdown(next.filter(|_| self.autoplay).map_or(0, |c| {
             c.0.saturating_duration_since(now).as_secs() as i32 + 1
         }));
         let cue = self
@@ -1265,6 +1331,7 @@ impl View for PlayPage {
             Some(Sheet::Fit) => "Picture",
             Some(Sheet::Sleep) => "Sleep timer",
             Some(Sheet::Stats) => "Statistics",
+            Some(Sheet::Still) => "Are you still watching?",
             Some(Sheet::Failed) => "Playback failed",
         };
         ui.set_sheet(heading.into());

@@ -92,6 +92,9 @@ struct State {
     keys: KeyTracker,
     loader: Loader,
     prefs: Prefs,
+    /// Home was built before a setting it reads changed.
+    stale_home: bool,
+    hero: String,
     /// Device pixels to a logical one.
     ratio: f32,
     pictures: Pictures,
@@ -155,7 +158,13 @@ impl State {
             .zip(&wanted)
             .take_while(|(entry, route)| entry.view.route() == *route)
             .count();
-        let changed = keep != self.stack.len() || keep != wanted.len();
+        let keep = if self.stale_home && wanted == [Route::Home] {
+            self.stale_home = false;
+            0
+        } else {
+            keep
+        };
+        let changed = keep == 0 || keep != self.stack.len() || keep != wanted.len();
         self.drop_entries(keep);
         for route in &wanted[keep..] {
             self.next_token += 1;
@@ -199,7 +208,7 @@ impl State {
     }
 
     /// The account's look and tabs, as the settings have them.
-    fn dress(&self) {
+    fn dress(&mut self) {
         let Some(app) = self.app.upgrade() else {
             return;
         };
@@ -217,6 +226,32 @@ impl State {
             theme.set_base(colour(*base));
         }
         werk_app::chrome::hide_sports(get("sports") == "off");
+        werk_app::screen::set_poster_percent(match get("posterSize").as_str() {
+            "small" => 85,
+            "large" => 120,
+            _ => 100,
+        });
+        let text = crate::settings::list(self.loader.store(), &user, "posterText");
+        crate::pages::common::set_card_look(crate::pages::common::CardLook {
+            title: text.iter().any(|t| t == "title"),
+            year: text.iter().any(|t| t == "year"),
+            blur: get("blurSpoilers") == "true",
+            unaired: get("markUnaired") != "false",
+        });
+        let prefs = Prefs {
+            merge_next_up: get("mergeNextUp") != "false",
+            featured: crate::settings::list(self.loader.store(), &user, "featured")
+                .into_iter()
+                .filter(|s| s != "auto")
+                .collect(),
+            ..self.prefs.clone()
+        };
+        let hero = format!("{}:{}", get("heroMode"), get("heroSeconds"));
+        if prefs != self.prefs || hero != self.hero {
+            self.hero = hero;
+            self.prefs = prefs;
+            self.stale_home = true;
+        }
     }
 
     /// Shows the page on top, fading in unless the tier is light.
@@ -337,9 +372,26 @@ impl State {
         self.loader = self.loader.with_client(client);
         self.account = session.map(|s| s.name).unwrap_or_default();
         self.server_logo = None;
+        let signed_in = root == Route::Home;
         self.nav.reset(root);
         self.stack.clear();
+        self.dress();
+        self.stale_home = false;
         self.reconcile();
+        if signed_in {
+            let user = self.loader.client().user();
+            let page = "aiostreams-web-interface-start-page";
+            let start = match crate::settings::get(self.loader.store(), &user, page).as_str() {
+                "discover" => Some(Route::Discover { view_id: None }),
+                "livetv" => Some(Route::Live),
+                "favourites" => Some(Route::Favourites),
+                _ => None,
+            };
+            if let Some(start) = start {
+                self.nav.go(start);
+                self.reconcile();
+            }
+        }
     }
 
     fn toast(&mut self, text: String) {
@@ -608,6 +660,8 @@ impl Shell {
             host_keyboard: false,
             editing: None,
             sounds: true,
+            stale_home: false,
+            hero: String::new(),
             tier,
             forced_tier: None,
             pace: Pace::new(0.0),

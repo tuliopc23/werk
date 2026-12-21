@@ -60,7 +60,6 @@ pub fn get(store: &WerkStorage, user: &str, key: &str) -> String {
                 || match key {
                     "werk-theme" => "system".into(),
                     "werk-preset" => "Werk".into(),
-                    "werk-start-sound" => "true".into(),
                     _ => String::new(),
                 },
                 |k| k.default.clone(),

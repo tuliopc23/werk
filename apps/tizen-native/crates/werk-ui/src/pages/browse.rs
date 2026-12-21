@@ -10,6 +10,7 @@ use werk_core::jellyfin::Item;
 
 use super::block::{Cx, Page};
 use super::common::*;
+use crate::settings;
 
 const PAGE_SIZE: usize = 60;
 
@@ -368,6 +369,20 @@ impl Page for SearchPage {
                 body: format!("Nothing matches “{}”.", self.query),
             });
         }
+        let user = client.user();
+        let combine = settings::on(loader.store(), &user, "combineSearch");
+        let live_hidden = settings::get(loader.store(), &user, "liveTv") == "off";
+        if combine {
+            blocks.push(Block::Grid {
+                shape: Shape::Poster,
+                cards: self
+                    .results
+                    .iter()
+                    .filter(|i| i.is("Movie") || i.is("Series"))
+                    .map(|i| item_card(client, i, Shape::Poster))
+                    .collect(),
+            });
+        }
         for (kind, title, shape) in [
             ("Movie", "Movies", Shape::Poster),
             ("Series", "Shows", Shape::Poster),
@@ -375,6 +390,10 @@ impl Page for SearchPage {
             ("TvChannel", "Channels", Shape::Channel),
             ("Person", "People", Shape::Person),
         ] {
+            let grouped = combine && matches!(kind, "Movie" | "Series");
+            if grouped || (live_hidden && kind == "TvChannel") {
+                continue;
+            }
             blocks.push(Block::Rail {
                 key: kind.into(),
                 title: title.into(),
@@ -500,6 +519,10 @@ impl Page for FavouritesPage {
             ("Episode", "Favourite episodes", Shape::Wide),
             ("TvChannel", "Favourite channels", Shape::Channel),
         ] {
+            let user = loader.client().user();
+            if kind == "TvChannel" && settings::get(loader.store(), &user, "liveTv") == "off" {
+                continue;
+            }
             blocks.push(Block::Rail {
                 key: kind.into(),
                 title: title.into(),

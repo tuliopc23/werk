@@ -99,7 +99,7 @@ component PictureCell inherits Rectangle {
     in property <BlockCell> c;
     private property <bool> person: c.kind == 8;
     private property <bool> channel: c.kind == 9;
-    private property <length> art: c.kind == 6 ? 248.6px : c.kind == 7 ? 171px : c.kind == 8 ? 132px : 161px;
+    private property <length> art: c.kind == 6 ? c.w * 1.5 : c.kind == 7 ? 171px : c.kind == 8 ? 132px : 161px;
     private property <length> radius: person ? 66px : 20px;
 
     lift := Rectangle {

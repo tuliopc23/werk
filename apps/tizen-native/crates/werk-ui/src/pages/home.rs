@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 use werk_app::action::Action;
@@ -293,6 +293,11 @@ impl View for HomePage {
         cx.app
             .global::<HomeUi>()
             .set_rows(ModelRc::from(self.models.rows.clone()));
+        let user = cx.loader.client().user();
+        let get = |key| crate::settings::get(cx.loader.store(), &user, key);
+        let seconds = get("heroSeconds").parse().unwrap_or(9);
+        self.home
+            .set_rotate((get("heroMode") == "rotate").then(|| Duration::from_secs(seconds)));
         cx.loader.home(self.prefs.clone());
     }
 

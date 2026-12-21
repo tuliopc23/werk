@@ -1,6 +1,8 @@
 //! What the pages share: reading lists from the server and drawing titles as
 //! cards, with their menu.
 
+use std::sync::RwLock;
+
 use serde_json::Value;
 use werk_app::action::Action;
 use werk_app::route::Route;
@@ -28,6 +30,64 @@ pub fn items(value: &Value) -> Vec<Item> {
     serde_json::from_value(list.clone()).unwrap_or_default()
 }
 
+/// What the settings ask of every card.
+#[derive(Clone, Copy)]
+pub struct CardLook {
+    pub title: bool,
+    pub year: bool,
+    pub blur: bool,
+    pub unaired: bool,
+}
+
+static LOOK: RwLock<CardLook> = RwLock::new(CardLook {
+    title: true,
+    year: true,
+    blur: false,
+    unaired: true,
+});
+
+pub fn set_card_look(look: CardLook) {
+    if let Ok(mut kept) = LOOK.write() {
+        *kept = look;
+    }
+}
+
+fn airs_later(item: &Item) -> bool {
+    item.is("Episode")
+        && item
+            .premiere_date
+            .as_deref()
+            .and_then(|d| d.parse::<jiff::Timestamp>().ok())
+            .is_some_and(|at| at > jiff::Timestamp::now())
+}
+
+/// Takes from a card what the settings keep back.
+fn redact(item: &Item, look: CardLook, card: &mut Card) {
+    // An episode not yet started keeps its picture and name to itself.
+    let started = item
+        .user_data
+        .as_ref()
+        .is_some_and(|d| d.played || d.playback_position_ticks.is_some_and(|t| t > 0));
+    if look.blur && item.is("Episode") && !started {
+        card.image = None;
+        if let Some(number) = item.index_number {
+            card.title = format!("Episode {number}");
+        }
+    }
+    if look.unaired && airs_later(item) {
+        card.badge = "Unaired".into();
+    }
+    // Only posters that stand on their own go without words.
+    if item.is("Movie") || item.is("Series") {
+        if !look.title && card.image.is_some() {
+            card.title.clear();
+        }
+        if !look.year {
+            card.info.clear();
+        }
+    }
+}
+
 pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
     let art = art(client);
     let data = item.user_data.as_ref();
@@ -36,7 +96,7 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
         Shape::Channel => art.poster(item, 286.0),
         _ => art.poster(item, 165.7),
     };
-    Card {
+    let mut card = Card {
         image2: None,
         id: format!("item:{}", item.id),
         title: format::title(item),
@@ -47,7 +107,12 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
         watched: data.is_some_and(|d| d.played),
         unwatched: data.and_then(|d| d.unplayed_item_count).unwrap_or(0),
         badge: String::new(),
+    };
+    let look = LOOK.read().map(|l| *l);
+    if let Ok(look) = look {
+        redact(item, look, &mut card);
     }
+    card
 }
 
 pub fn cards(client: &Client, list: &[Item], shape: Shape) -> Vec<Card> {
@@ -119,4 +184,61 @@ pub fn toggled<P: Page>(cx: &mut Cx<P>, id: &str, after: fn(&mut P, &mut Cx<P>))
         move |page, cx, _| after(page, cx),
     );
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn item(value: Value) -> Item {
+        serde_json::from_value(value).expect("item")
+    }
+
+    fn card() -> Card {
+        Card {
+            title: "Name".into(),
+            info: "2026".into(),
+            image: Some("p".into()),
+            ..Default::default()
+        }
+    }
+
+    const ALL: CardLook = CardLook {
+        title: true,
+        year: true,
+        blur: true,
+        unaired: true,
+    };
+
+    #[test]
+    fn spoilers_hide_only_what_has_not_been_started() {
+        let fresh = item(json!({"Id": "e", "Type": "Episode", "IndexNumber": 3}));
+        let mut shown = card();
+        redact(&fresh, ALL, &mut shown);
+        assert_eq!((shown.title.as_str(), shown.image), ("Episode 3", None));
+        let seen = item(json!({"Id": "e", "Type": "Episode", "UserData": {"Played": true}}));
+        let mut shown = card();
+        redact(&seen, ALL, &mut shown);
+        assert_eq!(shown.title, "Name");
+    }
+
+    #[test]
+    fn posters_can_stand_alone_and_unaired_episodes_say_so() {
+        let film = item(json!({"Id": "m", "Type": "Movie"}));
+        let mut shown = card();
+        let bare = CardLook {
+            title: false,
+            year: false,
+            ..ALL
+        };
+        redact(&film, bare, &mut shown);
+        assert_eq!((shown.title.as_str(), shown.info.as_str()), ("", ""));
+        let later =
+            item(json!({"Id": "e", "Type": "Episode", "PremiereDate": "2999-01-01T00:00:00Z"}));
+        let mut shown = card();
+        redact(&later, ALL, &mut shown);
+        assert_eq!(shown.badge, "Unaired");
+    }
 }

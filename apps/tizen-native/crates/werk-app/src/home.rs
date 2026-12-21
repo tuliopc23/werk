@@ -94,6 +94,10 @@ pub struct Home {
     hero_items: Vec<Item>,
     picked: Option<Item>,
     follow: Option<(Instant, Item)>,
+    /// How long each featured title stays; none while the hero follows focus.
+    rotate: Option<Duration>,
+    /// Which featured title is up, and when the next one is due.
+    turn: (usize, Option<Instant>),
     /// How far the rows have scrolled up.
     scroll: f32,
 }
@@ -107,6 +111,8 @@ impl Default for Home {
             hero_items: Vec::new(),
             picked: None,
             follow: None,
+            rotate: None,
+            turn: (0, None),
             scroll: 0.0,
         };
         home.rebuild();
@@ -150,16 +156,28 @@ impl Home {
 
     pub fn set_hero_items(&mut self, items: Vec<Item>) {
         self.hero_items = items;
+        if let Some(every) = self.rotate {
+            self.turn.1 = Some(Instant::now() + every);
+        }
     }
 
     /// The title the hero shows.
     pub fn hero(&self) -> Option<&Item> {
         self.picked.as_ref().or_else(|| {
-            self.hero_items
+            let art: Vec<&Item> = self
+                .hero_items
                 .iter()
-                .find(|i| !i.backdrop_image_tags.is_empty())
-                .or(self.hero_items.first())
+                .filter(|i| !i.backdrop_image_tags.is_empty())
+                .collect();
+            match art.len() {
+                0 => self.hero_items.first(),
+                n => Some(art[self.turn.0 % n]),
+            }
         })
+    }
+
+    pub fn set_rotate(&mut self, every: Option<Duration>) {
+        self.rotate = every;
     }
 
     pub fn focused(&self) -> Focused {
@@ -286,18 +304,26 @@ impl Home {
 
     fn moved(&mut self, now: Instant) {
         self.settle();
-        if let Some(item) = self.focused_item() {
+        if self.rotate.is_none()
+            && let Some(item) = self.focused_item()
+        {
             self.follow = Some((now + FOLLOW_DELAY, item.clone()));
         }
     }
 
     /// When `tick` next has something to do.
     pub fn deadline(&self) -> Option<Instant> {
-        self.follow.as_ref().map(|(at, _)| *at)
+        self.follow.as_ref().map(|(at, _)| *at).or(self.turn.1)
     }
 
     /// Returns whether the hero changed.
     pub fn tick(&mut self, now: Instant) -> bool {
+        if let (Some(every), Some(due)) = (self.rotate, self.turn.1)
+            && due <= now
+        {
+            self.turn = (self.turn.0 + 1, Some(now + every));
+            return true;
+        }
         match &self.follow {
             Some((at, _)) if *at <= now => {}
             _ => return false,

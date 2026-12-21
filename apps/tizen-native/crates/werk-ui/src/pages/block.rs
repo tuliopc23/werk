@@ -291,7 +291,7 @@ impl<P: Page> BlockView<P> {
         let image = match (&cell.image, near) {
             (Some(url), true) => {
                 let height = match cell.kind {
-                    Kind::Poster => 248.6,
+                    Kind::Poster => cell.w * 1.5,
                     Kind::Wide => 171.0,
                     Kind::Person => 132.0,
                     Kind::Channel => 161.0,

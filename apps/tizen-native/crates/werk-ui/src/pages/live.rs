@@ -64,6 +64,21 @@ struct Channel {
     now: Option<Programme>,
 }
 
+/// Keeps the first of the channels listed under one name.
+fn merge(channels: &mut Vec<Channel>) {
+    let mut seen = std::collections::HashSet::new();
+    channels.retain(|c| {
+        let name = c.item.name.as_deref().unwrap_or_default().to_lowercase();
+        // Qualities of one channel differ only by these.
+        let bare: String = name
+            .split_whitespace()
+            .filter(|w| !matches!(*w, "sd" | "hd" | "fhd" | "uhd" | "4k"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        bare.is_empty() || seen.insert(bare)
+    });
+}
+
 #[derive(Default)]
 pub struct LivePage {
     channels: Vec<Channel>,
@@ -86,7 +101,7 @@ impl LivePage {
                 ("addCurrentProgram", "true".into()),
                 ("limit", "400".into()),
             ],
-            |p, _, answer| {
+            |p, cx, answer| {
                 p.loaded = true;
                 match answer {
                     Ok(value) => {
@@ -109,6 +124,10 @@ impl LivePage {
                                 })
                             })
                             .collect();
+                        let user = cx.client().user();
+                        if settings::get(cx.loader.store(), &user, "liveMerge") != "false" {
+                            merge(&mut p.channels);
+                        }
                         p.error.clear();
                     }
                     Err(error) => p.error = error,

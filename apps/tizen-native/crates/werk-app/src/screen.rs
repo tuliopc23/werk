@@ -2,6 +2,8 @@
 //! 1280 x 720 page, and the rule that moves focus between them. One renderer
 //! draws the cells, so a page only says what it holds.
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use std::collections::HashMap;
 
 use crate::focus::Direction;
@@ -23,7 +25,24 @@ pub enum Shape {
     Match,
 }
 
+static GRID_PERCENT: AtomicU32 = AtomicU32::new(100);
+
+/// The account's poster size, for grids.
+pub fn set_poster_percent(percent: u32) {
+    GRID_PERCENT.store(percent, Ordering::Relaxed);
+}
+
 impl Shape {
+    /// A card's size in a grid.
+    fn grid_size(self) -> (f32, f32, f32) {
+        let (w, h, caption) = self.size();
+        if self != Shape::Poster {
+            return (w, h, caption);
+        }
+        let scale = GRID_PERCENT.load(Ordering::Relaxed) as f32 / 100.0;
+        (w * scale, h * scale, caption)
+    }
+
     /// The picture's size, and the height of the caption under it.
     pub fn size(self) -> (f32, f32, f32) {
         match self {
@@ -333,7 +352,12 @@ impl Layout {
     }
 
     fn card(&mut self, card: &Card, shape: Shape, x: f32, group: &str) {
-        let (w, h, caption) = shape.size();
+        // A card outside a rail is in a grid.
+        let (w, h, caption) = if group.is_empty() {
+            shape.grid_size()
+        } else {
+            shape.size()
+        };
         self.push(Cell {
             kind: match shape {
                 Shape::Poster => Kind::Poster,
@@ -464,7 +488,7 @@ impl Layout {
                 self.y += h + caption + 16.0;
             }
             Block::Grid { shape, cards } => {
-                let (w, h, caption) = shape.size();
+                let (w, h, caption) = shape.grid_size();
                 let columns = ((self.width + GAP) / (w + GAP)).floor().max(1.0) as usize;
                 let spread = if columns > 1 {
                     (self.width - columns as f32 * w) / (columns as f32 - 1.0)
