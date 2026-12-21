@@ -682,3 +682,43 @@ fn a_due_reminder_asks_and_watch_plays_the_channel() {
     tv.keys(&[Key::Back, Key::Back]);
     assert!(!matches!(tv.route(), Route::Reminder { .. }));
 }
+
+#[test]
+fn another_device_opens_plays_and_pauses() {
+    use werk_core::remote::{Remote, Transport};
+    let mut tv = Tv::new(true);
+    tv.shell.receive(Msg::Remote(Remote::Show("movie1".into())));
+    tv.settle();
+    assert_eq!(
+        tv.route(),
+        Route::Item {
+            id: "movie1".into()
+        }
+    );
+    for item_id in ["movie1", "movie3"] {
+        tv.shell.receive(Msg::Remote(Remote::Play {
+            item_id: item_id.into(),
+            start_ms: Some(1000),
+            source: Some("v1".into()),
+        }));
+        tv.settle();
+    }
+    assert!(matches!(tv.route(), Route::Play { item_id, .. } if item_id == "movie3"));
+    tv.shell.player_event(Event::Loaded {
+        duration_ms: 100_000,
+    });
+    for asked in [Transport::Pause, Transport::Seek(5_000)] {
+        tv.shell.receive(Msg::Remote(Remote::Transport(asked)));
+    }
+    let did = |want: &werk_media::Command| {
+        tv.actions
+            .borrow()
+            .iter()
+            .any(|a| matches!(a, Action::Player(c) if c == want))
+    };
+    assert!(did(&werk_media::Command::Pause(true)));
+    tv.shell
+        .receive(Msg::Remote(Remote::Transport(Transport::Stop)));
+    tv.settle();
+    assert!(!matches!(tv.route(), Route::Play { .. }));
+}

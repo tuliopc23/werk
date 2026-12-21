@@ -15,6 +15,7 @@ use werk_app::nav::{BackOutcome, Nav};
 use werk_app::perf::{self, Pace, Tier, TierRecord, Verdict};
 use werk_app::route::Route;
 use werk_core::home::Prefs;
+use werk_core::remote::Remote;
 use werk_storage::images::Fit;
 
 use crate::page::{Ctx, TextEvent, View};
@@ -103,6 +104,8 @@ struct State {
     prefs: Prefs,
     /// Home was built before a setting it reads changed.
     stale_home: bool,
+    /// The socket other devices reach this one through.
+    remote: Option<tokio::task::AbortHandle>,
     hero: String,
     /// Device pixels to a logical one.
     ratio: f32,
@@ -214,6 +217,14 @@ impl State {
             _ => {}
         }
         self.act(Action::Player(command));
+    }
+
+    /// Lets other devices control this one, for the session there is now.
+    fn listen(&mut self, signed_in: bool) {
+        if let Some(old) = self.remote.take() {
+            old.abort();
+        }
+        self.remote = signed_in.then(|| self.loader.remote());
     }
 
     /// The account's look and tabs, as the settings have them.
@@ -392,6 +403,7 @@ impl State {
         self.nav.reset(root);
         self.stack.clear();
         self.dress();
+        self.listen(signed_in);
         self.stale_home = false;
         self.reconcile();
         if signed_in {
@@ -555,6 +567,25 @@ impl State {
                 self.server_logo = server.logo.filter(|l| !l.ends_with("/logo.png"));
             }
             Msg::Account(name) => self.account = name,
+            Msg::Remote(Remote::Show(id)) => self.perform(Action::Open(Route::Item { id })),
+            Msg::Remote(Remote::Play {
+                item_id,
+                start_ms,
+                source,
+            }) => {
+                let route = Route::Play {
+                    item_id,
+                    start_ms,
+                    version: source,
+                };
+                // One player at a time.
+                let playing = matches!(self.nav.current(), Route::Play { .. });
+                self.perform(if playing {
+                    Action::Replace(route)
+                } else {
+                    Action::Open(route)
+                });
+            }
             Msg::Page { token, data } => {
                 if let Some(index) = self.stack.iter().position(|e| e.token == token) {
                     self.with_entry(index, |view, cx| view.data(cx, data));
@@ -680,6 +711,7 @@ impl Shell {
             editing: None,
             sounds: true,
             stale_home: false,
+            remote: None,
             hero: String::new(),
             tier,
             forced_tier: None,
@@ -780,6 +812,8 @@ impl Shell {
             });
         {
             let mut state = self.state.borrow_mut();
+            let signed_in = state.loader.client().token.is_some();
+            state.listen(signed_in);
             state.reconcile();
             state.sync();
         }

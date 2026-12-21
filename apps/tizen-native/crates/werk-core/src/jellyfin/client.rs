@@ -52,6 +52,11 @@ impl Client {
         self
     }
 
+    /// How the server knows this device.
+    pub fn device_id(&self) -> &str {
+        &self.device.id
+    }
+
     /// The same device talking to another server, signed out.
     pub fn at(&self, base: impl Into<String>) -> Client {
         Client {

@@ -4,6 +4,7 @@ pub mod i18n;
 pub mod jellyfin;
 pub mod links;
 pub mod pairing;
+pub mod remote;
 pub mod sports;
 pub mod subtitles;
 

@@ -13,3 +13,5 @@ tokio.workspace = true
 werk-core.workspace = true
 werk-media.workspace = true
 werk-storage.workspace = true
+tokio-tungstenite.workspace = true
+futures-util.workspace = true

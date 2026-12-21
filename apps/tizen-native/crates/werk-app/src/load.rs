@@ -42,6 +42,8 @@ pub enum Msg {
         url: String,
         picture: Option<DecodedRgba>,
     },
+    /// Another device asks for something.
+    Remote(werk_core::remote::Remote),
     /// The server didn't answer; what is shown is from before.
     Offline(String),
     /// What a page asked `Loader::spawn` for, for the page with `token`.
@@ -124,6 +126,12 @@ impl Loader {
 
     pub fn client(&self) -> &Client {
         &self.client
+    }
+
+    /// Listens for what other devices send, until the handle is aborted.
+    pub fn remote(&self) -> tokio::task::AbortHandle {
+        let task = crate::remote::listen(self.client.clone(), self.post.clone());
+        self.runtime.spawn(task).abort_handle()
     }
 
     /// The same loader for another session.

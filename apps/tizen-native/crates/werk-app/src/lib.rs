@@ -10,5 +10,6 @@ pub mod load;
 pub mod metrics;
 pub mod nav;
 pub mod perf;
+mod remote;
 pub mod route;
 pub mod screen;

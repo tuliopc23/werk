@@ -12,10 +12,11 @@ use serde_json::{Value, json};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use werk_app::action::Action;
 use werk_app::keys::{Input, Key};
-use werk_app::load::Loader;
+use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
 use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
+use werk_core::remote::{Remote, Transport};
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::{Command, Event, Fit, Out, Playback, parse_segments, profile, versions};
 use werk_storage::images::Fit as ArtFit;
@@ -982,6 +983,22 @@ impl PlayPage {
         );
     }
 
+    /// What another device asks of what is playing.
+    fn transport(&mut self, loader: &Loader, asked: Transport) {
+        let key = match asked {
+            Transport::Pause => Key::Pause,
+            Transport::Unpause => Key::Play,
+            Transport::Toggle => Key::PlayPause,
+            Transport::Stop => Key::Stop,
+            Transport::Next => Key::Next,
+            Transport::Previous => Key::Previous,
+            Transport::Rewind => Key::Rewind,
+            Transport::FastForward => Key::FastForward,
+            Transport::Seek(ms) => return self.engine(loader, |p| p.seek(ms)),
+        };
+        self.key(loader, key, false);
+    }
+
     fn key(&mut self, loader: &Loader, key: Key, repeat: bool) {
         UNATTENDED.store(0, Ordering::Relaxed);
         let step = 1000
@@ -1172,6 +1189,16 @@ impl PlayPage {
 }
 
 impl View for PlayPage {
+    fn message(&mut self, cx: &mut Ctx, msg: Msg) -> Option<Msg> {
+        match msg {
+            Msg::Remote(Remote::Transport(asked)) => {
+                self.transport(cx.loader, asked);
+                None
+            }
+            other => Some(other),
+        }
+    }
+
     fn route(&self) -> &Route {
         &self.route
     }
