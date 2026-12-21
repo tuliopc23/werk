@@ -108,6 +108,31 @@ pub struct MediaSourceInfo {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
+pub struct PersonInfo {
+    pub id: Option<String>,
+    pub name: Option<String>,
+    pub role: Option<String>,
+    #[serde(rename = "Type")]
+    pub kind: Option<String>,
+    pub primary_image_tag: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct NameIdPair {
+    pub id: Option<String>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ChapterInfo {
+    pub start_position_ticks: Option<i64>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
 pub struct BaseItemDto {
     pub id: String,
     pub name: Option<String>,
@@ -119,6 +144,7 @@ pub struct BaseItemDto {
     pub premiere_date: Option<String>,
     pub official_rating: Option<String>,
     pub community_rating: Option<f32>,
+    pub critic_rating: Option<f32>,
     pub run_time_ticks: Option<i64>,
     pub series_id: Option<String>,
     pub series_name: Option<String>,
@@ -127,6 +153,14 @@ pub struct BaseItemDto {
     pub index_number: Option<i32>,
     #[serde(default)]
     pub genres: Vec<String>,
+    #[serde(default)]
+    pub taglines: Vec<String>,
+    #[serde(default)]
+    pub people: Vec<PersonInfo>,
+    #[serde(default)]
+    pub studios: Vec<NameIdPair>,
+    #[serde(default)]
+    pub chapters: Vec<ChapterInfo>,
     #[serde(default)]
     pub image_tags: HashMap<String, String>,
     #[serde(default)]
@@ -405,6 +439,97 @@ impl JellyfinClient {
         self.build_url(&format!("/Items/{item_id}/Images/{image_type}"), &q)
             .map(|u| u.to_string())
             .unwrap_or_default()
+    }
+
+    /// Resolves the best playable HTTP(S) URL for a `MediaSourceInfo` (Direct Play > Direct Stream > Transcode).
+    pub fn stream_url_for_source(&self, item_id: &str, source: &MediaSourceInfo) -> Option<String> {
+        if let Some(direct) = source.direct_stream_url.as_deref()
+            && !direct.is_empty()
+        {
+            if direct.starts_with("http://") || direct.starts_with("https://") {
+                return Some(direct.to_owned());
+            }
+            return self.build_url(direct, &[]).ok().map(|u| u.to_string());
+        }
+        if let Some(path) = source.path.as_deref()
+            && (path.starts_with("http://") || path.starts_with("https://"))
+        {
+            return Some(path.to_owned());
+        }
+        if let Some(transcode) = source.transcoding_url.as_deref()
+            && !transcode.is_empty()
+        {
+            if transcode.starts_with("http://") || transcode.starts_with("https://") {
+                return Some(transcode.to_owned());
+            }
+            return self.build_url(transcode, &[]).ok().map(|u| u.to_string());
+        }
+        let sid = source.id.as_deref().unwrap_or(item_id);
+        let mut q = vec![
+            ("Static", "true".to_owned()),
+            ("mediaSourceId", sid.to_owned()),
+        ];
+        if let Some(tok) = &self.token {
+            q.push(("api_key", tok.clone()));
+        }
+        self.build_url(&format!("/Videos/{item_id}/stream"), &q)
+            .ok()
+            .map(|u| u.to_string())
+    }
+
+    /// Resolves an external or server-extracted SRT/VTT subtitle URL for custom Slint rendering.
+    pub fn subtitle_url(
+        &self,
+        item_id: &str,
+        source_id: &str,
+        stream_index: i32,
+        delivery_url: Option<&str>,
+    ) -> String {
+        if let Some(rel) = delivery_url
+            && !rel.is_empty()
+        {
+            if rel.starts_with("http://") || rel.starts_with("https://") {
+                return rel.to_owned();
+            }
+            if let Ok(u) = self.build_url(rel, &[]) {
+                return u.to_string();
+            }
+        }
+        let mut q = Vec::new();
+        if let Some(tok) = &self.token {
+            q.push(("api_key", tok.clone()));
+        }
+        self.build_url(
+            &format!("/Videos/{item_id}/{source_id}/Subtitles/{stream_index}/0/Stream.vtt"),
+            &q,
+        )
+        .map(|u| u.to_string())
+        .unwrap_or_default()
+    }
+
+    /// Fetches raw text (e.g. SRT/VTT subtitle file) from an absolute or server-relative URL.
+    pub async fn fetch_text_url(&self, url: &str) -> Result<String, CoreError> {
+        self.limiter.until_ready().await;
+        let res = self
+            .http
+            .get(url)
+            .header("Authorization", self.authorization_header())
+            .send()
+            .await
+            .map_err(|e| match e {
+                reqwest_middleware::Error::Reqwest(inner) => CoreError::Http(inner),
+                reqwest_middleware::Error::Middleware(inner) => {
+                    CoreError::Connection(inner.to_string())
+                }
+            })?;
+        if !res.status().is_success() {
+            return Err(CoreError::Api {
+                status: res.status().as_u16(),
+                message: "subtitle fetch failed".into(),
+                retry_after_ms: None,
+            });
+        }
+        Ok(res.text().await?)
     }
 
     async fn request_json<T: DeserializeOwned>(
@@ -938,6 +1063,55 @@ impl JellyfinClient {
             .request_json(Method::POST, "/LiveTv/Programs", &[], Some(&body))
             .await?;
         Ok(resp.items)
+    }
+
+    // -------------------------------------------------------------------------
+    // Sports Hub (/Werk/Sports/*)
+    // -------------------------------------------------------------------------
+
+    pub async fn sports_hub(
+        &self,
+        date: Option<&str>,
+        competitions: &[String],
+    ) -> Result<crate::sports::Hub, CoreError> {
+        let mut q = Vec::new();
+        if let Some(d) = date
+            && !d.is_empty()
+        {
+            q.push(("date", d.to_owned()));
+        }
+        if !competitions.is_empty() {
+            q.push(("competitions", competitions.join(",")));
+        }
+        self.request_json(Method::GET, "/Werk/Sports/Hub", &q, None)
+            .await
+    }
+
+    pub async fn sports_standings(
+        &self,
+        competition: &str,
+    ) -> Result<Vec<crate::sports::StandingGroup>, CoreError> {
+        self.request_json(
+            Method::GET,
+            "/Werk/Sports/Standings",
+            &[("competition", competition.to_owned())],
+            None,
+        )
+        .await
+    }
+
+    pub async fn sports_match_detail(
+        &self,
+        event_id: &str,
+        competition: &str,
+    ) -> Result<crate::sports::MatchDetail, CoreError> {
+        self.request_json(
+            Method::GET,
+            &format!("/Werk/Sports/Match/{event_id}"),
+            &[("competition", competition.to_owned())],
+            None,
+        )
+        .await
     }
 }
 

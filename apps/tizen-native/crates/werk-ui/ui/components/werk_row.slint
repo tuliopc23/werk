@@ -32,9 +32,8 @@ export component WerkShelfRow inherits VerticalLayout {
         }
     }
 
-    Flickable {
-        height: wide ? 276px : 402px;
-        interactive: true;
+    shelf := Flickable {
+        height: wide ? 278px : 406px;
         content-width: wide
             ? (items.length * 384px)
             : (items.length * 244px);
@@ -45,19 +44,34 @@ export component WerkShelfRow inherits VerticalLayout {
 
             if !wide: HorizontalLayout {
                 spacing: 20px;
-                for card in items: WerkPosterCard {
+                for card[idx] in items: WerkPosterCard {
                     item: card;
                     activated(id) => { root.item-activated(id); }
-                    focus-moved(id) => { root.item-focused(id); }
+                    focus-moved(id) => {
+                        // Auto-scroll shelf smoothly to keep focused card inside TV safe viewport
+                        if (idx * 244px) + shelf.content-x > shelf.width - 260px {
+                            shelf.content-x = -max(0px, (idx * 244px) - shelf.width + 280px);
+                        } else if (idx * 244px) + shelf.content-x < 0px {
+                            shelf.content-x = -(idx * 244px);
+                        }
+                        root.item-focused(id);
+                    }
                 }
             }
 
             if wide: HorizontalLayout {
                 spacing: 20px;
-                for card in items: WerkWideCard {
+                for card[idx] in items: WerkWideCard {
                     item: card;
                     activated(id) => { root.item-activated(id); }
-                    focus-moved(id) => { root.item-focused(id); }
+                    focus-moved(id) => {
+                        if (idx * 384px) + shelf.content-x > shelf.width - 400px {
+                            shelf.content-x = -max(0px, (idx * 384px) - shelf.width + 420px);
+                        } else if (idx * 384px) + shelf.content-x < 0px {
+                            shelf.content-x = -(idx * 384px);
+                        }
+                        root.item-focused(id);
+                    }
                 }
             }
         }

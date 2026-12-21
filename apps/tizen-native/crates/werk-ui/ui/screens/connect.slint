@@ -8,9 +8,15 @@ export component ConnectScreen inherits Rectangle {
     in property <string> pair-url: "werk.club/#/pair";
     in property <image> pair-qr-image;
     in-out property <string> manual-server-url: "";
+    in-out property <string> manual-username: "";
+    in-out property <string> manual-password: "";
+    in property <string> manual-status: "Enter your Jellyfin / AIOStreams server URL";
+    in property <[string]> public-users: [];
 
     callback regenerate-code();
-    callback connect-manual(string);
+    callback test-manual-server(string);
+    callback select-public-user(string);
+    callback connect-manual(string, string, string);
     callback focus-moved();
 
     VerticalLayout {
@@ -24,14 +30,14 @@ export component ConnectScreen inherits Rectangle {
         VerticalLayout {
             spacing: 4px;
             Text {
-                text: "QR Code Connect";
+                text: "Connect to Werk";
                 font-family: WerkTokens.font-display;
                 font-size: WerkTokens.text-page-title;
                 font-weight: 800;
                 color: WerkTokens.ink;
             }
             Text {
-                text: "End-to-End Encrypted Pairing · PBKDF2-SHA256 (600k) + AES-256-GCM";
+                text: "End-to-End Encrypted QR Pairing (PBKDF2-SHA256 600k + AES-256-GCM) or Manual Sign-In";
                 font-family: WerkTokens.font-mono;
                 font-size: WerkTokens.text-caption;
                 color: WerkTokens.ink-3;
@@ -44,7 +50,7 @@ export component ConnectScreen inherits Rectangle {
             // Left: QR & Crockford Code card
             Rectangle {
                 horizontal-stretch: 1;
-                height: 500px;
+                height: 540px;
                 border-radius: WerkTokens.radius-panel;
                 background: WerkTokens.surface;
                 border-width: 1px;
@@ -105,19 +111,22 @@ export component ConnectScreen inherits Rectangle {
                         wrap: word-wrap;
                     }
 
-                    WerkButton {
-                        label: "Generate New Code";
-                        variant: "secondary";
-                        clicked => { root.regenerate-code(); }
-                        focus-moved => { root.focus-moved(); }
+                    HorizontalLayout {
+                        alignment: start;
+                        WerkButton {
+                            label: "Generate New Code";
+                            variant: "secondary";
+                            clicked => { root.regenerate-code(); }
+                            focus-moved => { root.focus-moved(); }
+                        }
                     }
                 }
             }
 
-            // Right: Manual server URL fallback
+            // Right: Full Manual Server + Credentials Sign-In
             Rectangle {
                 horizontal-stretch: 1;
-                height: 460px;
+                height: 540px;
                 border-radius: WerkTokens.radius-panel;
                 background: WerkTokens.surface;
                 border-width: 1px;
@@ -125,7 +134,7 @@ export component ConnectScreen inherits Rectangle {
 
                 VerticalLayout {
                     padding: WerkTokens.space-xl;
-                    spacing: WerkTokens.space-lg;
+                    spacing: WerkTokens.space-md;
                     alignment: center;
 
                     Text {
@@ -136,8 +145,21 @@ export component ConnectScreen inherits Rectangle {
                         color: WerkTokens.ink;
                     }
 
+                    Text {
+                        text: root.manual-status;
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-caption;
+                        color: WerkTokens.brand;
+                    }
+
+                    Text {
+                        text: "SERVER URL";
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-caption;
+                        color: WerkTokens.ink-3;
+                    }
                     Rectangle {
-                        height: 58px;
+                        height: 52px;
                         border-radius: WerkTokens.radius-card;
                         background: WerkTokens.raised;
                         border-width: 1px;
@@ -155,11 +177,86 @@ export component ConnectScreen inherits Rectangle {
                         }
                     }
 
-                    WerkButton {
-                        label: "Connect to Server";
-                        variant: "primary";
-                        clicked => { root.connect-manual(root.manual-server-url); }
-                        focus-moved => { root.focus-moved(); }
+                    if public-users.length > 0: HorizontalLayout {
+                        alignment: start;
+                        spacing: WerkTokens.space-sm;
+                        for u in public-users: WerkButton {
+                            label: u;
+                            compact: true;
+                            selected: manual-username == u;
+                            clicked => { root.select-public-user(u); }
+                            focus-moved => { root.focus-moved(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: WerkTokens.space-md;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 4px;
+                            Text { text: "USERNAME"; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                            Rectangle {
+                                height: 50px;
+                                border-radius: WerkTokens.radius-card;
+                                background: WerkTokens.raised;
+                                border-width: 1px;
+                                border-color: WerkTokens.hairline;
+                                HorizontalLayout {
+                                    padding-left: WerkTokens.space-md;
+                                    padding-right: WerkTokens.space-md;
+                                    TextInput {
+                                        text <=> root.manual-username;
+                                        font-family: WerkTokens.font-body;
+                                        font-size: WerkTokens.text-label;
+                                        color: WerkTokens.ink;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 4px;
+                            Text { text: "PASSWORD"; font-family: WerkTokens.font-mono; font-size: WerkTokens.text-caption; color: WerkTokens.ink-3; }
+                            Rectangle {
+                                height: 50px;
+                                border-radius: WerkTokens.radius-card;
+                                background: WerkTokens.raised;
+                                border-width: 1px;
+                                border-color: WerkTokens.hairline;
+                                HorizontalLayout {
+                                    padding-left: WerkTokens.space-md;
+                                    padding-right: WerkTokens.space-md;
+                                    TextInput {
+                                        text <=> root.manual-password;
+                                        input-type: password;
+                                        font-family: WerkTokens.font-body;
+                                        font-size: WerkTokens.text-label;
+                                        color: WerkTokens.ink;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: WerkTokens.space-md;
+                        padding-top: WerkTokens.space-sm;
+
+                        WerkButton {
+                            label: "Test Server";
+                            variant: "secondary";
+                            clicked => { root.test-manual-server(root.manual-server-url); }
+                            focus-moved => { root.focus-moved(); }
+                        }
+                        WerkButton {
+                            label: "Sign In";
+                            variant: "primary";
+                            clicked => { root.connect-manual(root.manual-server-url, root.manual-username, root.manual-password); }
+                            focus-moved => { root.focus-moved(); }
+                        }
                     }
                 }
             }

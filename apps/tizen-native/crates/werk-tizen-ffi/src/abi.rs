@@ -81,6 +81,9 @@ pub struct WerkHostCallbacks {
     >,
     pub player_set_paused: Option<unsafe extern "C" fn(*mut c_void, bool)>,
     pub player_seek: Option<unsafe extern "C" fn(*mut c_void, i32)>,
+    pub player_set_audio_track: Option<unsafe extern "C" fn(*mut c_void, i32)>,
+    pub player_set_display_mode: Option<unsafe extern "C" fn(*mut c_void, u8)>,
+    pub player_set_speed: Option<unsafe extern "C" fn(*mut c_void, f32)>,
     pub player_stop: Option<unsafe extern "C" fn(*mut c_void)>,
 }
 

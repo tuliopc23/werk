@@ -70,6 +70,9 @@ export global WerkTokens {
     // Signal & semantic constants (theme-invariant)
     out property <color> signal: ${cssColorToSlint(req(rootVars, 'werk-signal'))};
     out property <color> on-signal: ${cssColorToSlint(req(rootVars, 'werk-on-signal'))};
+    out property <color> on-media: ${cssColorToSlint(req(darkVars, 'werk-ink'))};
+    out property <color> on-media-2: ${cssColorToSlint(req(darkVars, 'werk-ink-2'))};
+    out property <color> on-media-3: ${cssColorToSlint(req(darkVars, 'werk-ink-3'))};
     out property <color> ok: ${cssColorToSlint(req(rootVars, 'werk-ok'))};
     out property <color> warn: ${cssColorToSlint(req(rootVars, 'werk-warn'))};
     out property <color> error: ${cssColorToSlint(req(rootVars, 'werk-error'))};

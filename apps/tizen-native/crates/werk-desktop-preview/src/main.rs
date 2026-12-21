@@ -18,6 +18,15 @@ impl PlaybackBackend for MockPlaybackBackend {
     fn seek(&self, position_ms: i32) {
         tracing::info!(position_ms, "desktop preview AVPlay seek");
     }
+    fn set_audio_track(&self, track_index: i32) {
+        tracing::info!(track_index, "desktop preview AVPlay set_audio_track");
+    }
+    fn set_display_mode(&self, mode: u8) {
+        tracing::info!(mode, "desktop preview AVPlay set_display_mode");
+    }
+    fn set_speed(&self, rate: f32) {
+        tracing::info!(rate, "desktop preview AVPlay set_speed");
+    }
     fn stop(&self) {
         tracing::info!("desktop preview AVPlay stop");
     }
@@ -29,6 +38,8 @@ fn main() -> anyhow::Result<()> {
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
+
+    let demo_mode = std::env::args().any(|a| a == "--demo");
 
     werk_core::install_crypto_provider();
     let rt = Arc::new(
@@ -58,6 +69,7 @@ fn main() -> anyhow::Result<()> {
         Arc::new(|sfx| {
             tracing::debug!(sfx, "desktop preview sfx");
         }),
+        demo_mode,
     );
 
     let weak_probe = app.as_weak();

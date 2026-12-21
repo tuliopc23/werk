@@ -28,6 +28,9 @@ preview:
 preview-mcp:
     SLINT_EMIT_DEBUG_INFO=1 SLINT_MCP_PORT=8080 SLINT_LIVE_PREVIEW=1 cargo run -p werk-desktop-preview --features mcp,live-preview
 
+preview-mcp-demo:
+    SLINT_EMIT_DEBUG_INFO=1 SLINT_MCP_PORT=8080 SLINT_LIVE_PREVIEW=1 cargo run -p werk-desktop-preview --features mcp,live-preview -- --demo
+
 preview-headless-mcp:
     SLINT_BACKEND=headless SLINT_EMIT_DEBUG_INFO=1 SLINT_MCP_PORT=8080 cargo run -p werk-desktop-preview --features mcp
 

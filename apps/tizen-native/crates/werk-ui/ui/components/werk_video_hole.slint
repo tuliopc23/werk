@@ -1,6 +1,25 @@
 import { WerkTokens } from "../tokens.slint";
 import { WerkButton } from "werk_button.slint";
 import { WerkBadge } from "werk_badge.slint";
+import { WerkListItem } from "werk_list_item.slint";
+import { WerkStepper } from "werk_controls.slint";
+import { WerkSheet } from "werk_dialog.slint";
+
+export struct TrackOptionModel {
+    id: string,
+    label: string,
+    detail: string,
+    selected: bool,
+}
+
+export struct PlayerStreamModel {
+    id: string,
+    title: string,
+    meta: string,
+    compatible: bool,
+    score: int,
+    active: bool,
+}
 
 export component WerkPlayerOverlay inherits Rectangle {
     in property <string> title: "";
@@ -13,14 +32,49 @@ export component WerkPlayerOverlay inherits Rectangle {
     in property <string> elapsed-text: "00:00";
     in property <string> duration-text: "00:00";
     in property <string> active-subtitle: "";
+    in property <int> subtitle-size-pct: 100;
+    in property <int> subtitle-bg-opacity: 70;
+    in property <int> subtitle-offset-ms: 0;
+    in property <string> display-fit-mode: "LetterBox";
+    in property <string> playback-speed: "1.0x";
     in property <string> stats-summary: "";
     in property <string> failover-banner: "";
 
+    // Interactive modal sheet: "" | "tracks" | "streams" | "display" | "party"
+    in-out property <string> active-panel: "";
+    in property <[TrackOptionModel]> audio-tracks: [];
+    in property <[TrackOptionModel]> subtitle-tracks: [];
+    in property <[PlayerStreamModel]> streams: [];
+
+    // Skip Intro / Credits & Up-Next overlays
+    in property <string> skip-prompt-label: "";
+    in property <string> up-next-title: "";
+    in property <int> up-next-countdown: 0;
+
+    // Watch Party state
+    in property <bool> party-active: false;
+    in property <string> party-code: "";
+    in property <string> party-status: "Not in a Watch Party";
+    in-out property <string> party-join-input: "";
+
     callback toggle-play-pause();
     callback seek-relative(int); // seconds
-    callback open-tracks();
-    callback open-streams();
+    callback select-audio-track(string);
+    callback select-subtitle-track(string);
+    callback adjust-subtitle-offset(int);
+    callback adjust-subtitle-size(int);
+    callback adjust-subtitle-opacity(int);
+    callback switch-stream(string);
+    callback set-display-fit(string);
+    callback set-playback-speed(string);
+    callback skip-chapter();
+    callback play-up-next();
+    callback dismiss-up-next();
+    callback host-watch-party();
+    callback join-watch-party(string);
+    callback leave-watch-party();
     callback toggle-stats();
+    callback channel-step(int);
     callback exit-player();
 
     width: 100%;
@@ -33,7 +87,7 @@ export component WerkPlayerOverlay inherits Rectangle {
         x: parent.width - 480px;
         y: WerkTokens.safe-y;
         width: 416px;
-        height: 176px;
+        height: 184px;
         border-radius: WerkTokens.radius-card;
         background: WerkTokens.surface;
         border-width: 1px;
@@ -56,14 +110,20 @@ export component WerkPlayerOverlay inherits Rectangle {
                 color: WerkTokens.ink;
                 wrap: word-wrap;
             }
+            Text {
+                text: "Fit: " + display-fit-mode + " · Speed: " + playback-speed + " · Sub Offset: " + subtitle-offset-ms + "ms";
+                font-family: WerkTokens.font-mono;
+                font-size: WerkTokens.text-caption;
+                color: WerkTokens.ink-3;
+            }
         }
     }
 
-    // Failover status toast
+    // Failover / Party status toast
     if failover-banner != "": Rectangle {
-        x: (parent.width - 540px) / 2;
+        x: (parent.width - 580px) / 2;
         y: WerkTokens.safe-y;
-        width: 540px;
+        width: 580px;
         height: 48px;
         border-radius: WerkTokens.radius-pill;
         background: WerkTokens.surface;
@@ -81,21 +141,86 @@ export component WerkPlayerOverlay inherits Rectangle {
         }
     }
 
+    // Skip Intro / Skip Credits Braun Pill
+    if skip-prompt-label != "" && active-panel == "": Rectangle {
+        x: parent.width - WerkTokens.safe-x - 240px;
+        y: osd-visible ? parent.height - 310px : parent.height - 130px;
+        width: 240px;
+        height: 54px;
+        background: transparent;
+
+        WerkButton {
+            width: 100%;
+            label: root.skip-prompt-label;
+            variant: "primary";
+            clicked => { root.skip-chapter(); }
+        }
+    }
+
+    // Floating Up-Next Card
+    if up-next-title != "" && active-panel == "": Rectangle {
+        x: parent.width - WerkTokens.safe-x - 440px;
+        y: osd-visible ? parent.height - 420px : parent.height - 240px;
+        width: 440px;
+        height: 156px;
+        border-radius: WerkTokens.radius-panel;
+        background: WerkTokens.surface;
+        border-width: 1px;
+        border-color: WerkTokens.signal;
+
+        VerticalLayout {
+            padding: WerkTokens.space-lg;
+            spacing: WerkTokens.space-sm;
+
+            HorizontalLayout {
+                alignment: space-between;
+                WerkBadge { label: "UP NEXT IN " + up-next-countdown + "s"; tone: "signal"; }
+            }
+            Text {
+                text: root.up-next-title;
+                font-family: WerkTokens.font-display;
+                font-size: WerkTokens.text-section-title;
+                font-weight: 700;
+                color: WerkTokens.ink;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: WerkTokens.space-sm;
+                WerkButton {
+                    label: "Play Now";
+                    variant: "primary";
+                    compact: true;
+                    clicked => { root.play-up-next(); }
+                }
+                WerkButton {
+                    label: "Dismiss";
+                    compact: true;
+                    clicked => { root.dismiss-up-next(); }
+                }
+            }
+        }
+    }
+
     // Custom Slint Subtitle Overlay (renders above AVPlay blank.srt)
-    if active-subtitle != "": Rectangle {
-        x: (parent.width - 1280px) / 2;
-        y: osd-visible ? parent.height - 320px : parent.height - 150px;
-        width: 1280px;
-        height: 88px;
+    if active-subtitle != "" && active-panel == "": Rectangle {
+        x: (parent.width - 1320px) / 2;
+        y: osd-visible ? parent.height - 328px : parent.height - 150px;
+        width: 1320px;
+        height: 92px;
         border-radius: WerkTokens.radius-card;
-        background: WerkTokens.canvas;
+        background: subtitle-bg-opacity <= 10
+            ? transparent
+            : (subtitle-bg-opacity >= 90 ? rgba(20, 20, 19, 0.92) : rgba(20, 20, 19, 0.72));
 
         Text {
             text: active-subtitle;
             font-family: WerkTokens.font-body;
-            font-size: WerkTokens.text-row-title;
+            font-size: subtitle-size-pct >= 125
+                ? 34px
+                : (subtitle-size-pct <= 80 ? 22px : WerkTokens.text-row-title);
             font-weight: 700;
-            color: WerkTokens.ink;
+            color: WerkTokens.on-media;
             horizontal-alignment: center;
             vertical-alignment: center;
             wrap: word-wrap;
@@ -103,11 +228,11 @@ export component WerkPlayerOverlay inherits Rectangle {
     }
 
     // Bottom Braun Instrument OSD
-    if osd-visible: Rectangle {
+    if osd-visible && active-panel == "": Rectangle {
         x: WerkTokens.safe-x;
-        y: parent.height - 230px;
+        y: parent.height - 236px;
         width: parent.width - (WerkTokens.safe-x * 2);
-        height: 186px;
+        height: 192px;
         border-radius: WerkTokens.radius-panel;
         background: WerkTokens.surface;
         border-width: 1px;
@@ -135,9 +260,14 @@ export component WerkPlayerOverlay inherits Rectangle {
                         color: WerkTokens.ink-3;
                     }
                 }
-                WerkBadge {
-                    label: root.stream-badge;
-                    tone: "neutral";
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: WerkTokens.space-sm;
+                    if party-active: WerkBadge { label: "PARTY · " + party-code; tone: "ok"; }
+                    WerkBadge {
+                        label: root.stream-badge;
+                        tone: "neutral";
+                    }
                 }
             }
 
@@ -205,12 +335,23 @@ export component WerkPlayerOverlay inherits Rectangle {
                     WerkButton {
                         label: "Audio & Subs";
                         compact: true;
-                        clicked => { root.open-tracks(); }
+                        clicked => { root.active-panel = "tracks"; }
                     }
                     WerkButton {
                         label: "Streams";
                         compact: true;
-                        clicked => { root.open-streams(); }
+                        clicked => { root.active-panel = "streams"; }
+                    }
+                    WerkButton {
+                        label: "Display · " + root.playback-speed;
+                        compact: true;
+                        clicked => { root.active-panel = "display"; }
+                    }
+                    WerkButton {
+                        label: party-active ? "Party ●" : "Watch Party";
+                        compact: true;
+                        selected: party-active;
+                        clicked => { root.active-panel = "party"; }
                     }
                     WerkButton {
                         label: "Stats";
@@ -224,6 +365,194 @@ export component WerkPlayerOverlay inherits Rectangle {
                         clicked => { root.exit-player(); }
                     }
                 }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Interactive Player Modal Sheets (WerkSheet)
+    // -------------------------------------------------------------------------
+
+    if active-panel == "tracks": WerkSheet {
+        title: "Audio & Subtitles";
+        subtitle: "Switch AVPlay audio tracks, custom Slint subtitles, and live sync offset";
+        sheet-width: 860px;
+        sheet-height: 760px;
+        close-requested => { root.active-panel = ""; }
+
+        Text {
+            text: "AUDIO TRACKS";
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            color: WerkTokens.brand;
+        }
+        for tr in audio-tracks: WerkListItem {
+            title: tr.label;
+            subtitle: tr.detail;
+            value: tr.selected ? "ACTIVE" : "SELECT";
+            accent-value: tr.selected;
+            clicked => { root.select-audio-track(tr.id); }
+        }
+
+        Text {
+            text: "SUBTITLE TRACKS (SLINT VECTOR OVERLAY)";
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            color: WerkTokens.brand;
+        }
+        for sub in subtitle-tracks: WerkListItem {
+            title: sub.label;
+            subtitle: sub.detail;
+            value: sub.selected ? "ACTIVE" : "SELECT";
+            accent-value: sub.selected;
+            clicked => { root.select-subtitle-track(sub.id); }
+        }
+
+        Text {
+            text: "SUBTITLE TIMING & APPEARANCE";
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            color: WerkTokens.brand;
+        }
+        WerkStepper {
+            title: "Sync Offset";
+            subtitle: "Shift subtitle timing in 250ms increments";
+            value-text: subtitle-offset-ms + " ms";
+            decrement => { root.adjust-subtitle-offset(-250); }
+            increment => { root.adjust-subtitle-offset(250); }
+        }
+        WerkStepper {
+            title: "Subtitle Size";
+            subtitle: "Scale custom Slint subtitle typography";
+            value-text: subtitle-size-pct + "%";
+            decrement => { root.adjust-subtitle-size(-10); }
+            increment => { root.adjust-subtitle-size(10); }
+        }
+        WerkStepper {
+            title: "Background Pill Opacity";
+            subtitle: "Warm Carbon backdrop behind subtitle cues";
+            value-text: subtitle-bg-opacity + "%";
+            decrement => { root.adjust-subtitle-opacity(-10); }
+            increment => { root.adjust-subtitle-opacity(10); }
+        }
+    }
+
+    if active-panel == "streams": WerkSheet {
+        title: "Switch Stream";
+        subtitle: "Ranked for Samsung Q60T AVPlay · Automatic failover armed";
+        sheet-width: 860px;
+        sheet-height: 680px;
+        close-requested => { root.active-panel = ""; }
+
+        for st in streams: WerkListItem {
+            title: st.title;
+            subtitle: st.meta;
+            value: st.active ? "PLAYING" : (st.compatible ? "SCORE " + st.score : "FALLBACK");
+            accent-value: st.active || st.compatible;
+            clicked => {
+                root.switch-stream(st.id);
+                root.active-panel = "";
+            }
+        }
+    }
+
+    if active-panel == "display": WerkSheet {
+        title: "Display Fit & Playback Speed";
+        subtitle: "AVPlay hardware scaling & rate control";
+        sheet-width: 780px;
+        sheet-height: 540px;
+        close-requested => { root.active-panel = ""; }
+
+        Text {
+            text: "ASPECT & DISPLAY FIT";
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            color: WerkTokens.brand;
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: WerkTokens.space-sm;
+            for mode in ["LetterBox", "CroppedFull", "FullScreen"]: WerkButton {
+                label: mode;
+                selected: display-fit-mode == mode;
+                clicked => { root.set-display-fit(mode); }
+            }
+        }
+
+        Text {
+            text: "PLAYBACK SPEED";
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            color: WerkTokens.brand;
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: WerkTokens.space-sm;
+            for sp in ["0.75x", "1.0x", "1.25x", "1.5x", "2.0x"]: WerkButton {
+                label: sp;
+                selected: playback-speed == sp;
+                clicked => { root.set-playback-speed(sp); }
+            }
+        }
+    }
+
+    if active-panel == "party": WerkSheet {
+        title: "Watch Party";
+        subtitle: "End-to-end encrypted synchronized playback (AES-256-GCM)";
+        sheet-width: 780px;
+        sheet-height: 560px;
+        close-requested => { root.active-panel = ""; }
+
+        WerkListItem {
+            title: party-active ? "Room Active: " + party-code : "No Active Room";
+            subtitle: root.party-status;
+            value: party-active ? "CONNECTED" : "IDLE";
+            accent-value: party-active;
+        }
+
+        if !party-active: HorizontalLayout {
+            alignment: start;
+            spacing: WerkTokens.space-md;
+            WerkButton {
+                label: "Host Encrypted Party";
+                variant: "primary";
+                clicked => { root.host-watch-party(); }
+            }
+        }
+
+        if !party-active: HorizontalLayout {
+            spacing: WerkTokens.space-md;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 54px;
+                border-radius: WerkTokens.radius-card;
+                background: WerkTokens.raised;
+                border-width: 1px;
+                border-color: WerkTokens.hairline;
+                HorizontalLayout {
+                    padding-left: WerkTokens.space-md;
+                    padding-right: WerkTokens.space-md;
+                    TextInput {
+                        text <=> root.party-join-input;
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-label;
+                        color: WerkTokens.ink;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            WerkButton {
+                label: "Join Code";
+                clicked => { root.join-watch-party(root.party-join-input); }
+            }
+        }
+
+        if party-active: HorizontalLayout {
+            alignment: start;
+            WerkButton {
+                label: "Leave Watch Party";
+                variant: "danger";
+                clicked => { root.leave-watch-party(); }
             }
         }
     }

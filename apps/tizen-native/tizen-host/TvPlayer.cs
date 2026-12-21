@@ -12,7 +12,7 @@ namespace WerkTizen
     /// - User-Agent / Cookie-only headers
     /// - blank.srt binding when custom Slint subtitles are active (prevents ASS stall)
     /// - Coalesced single-flight SetPlayPositionAsync seek loop
-    /// - ROI mini-player & LetterBox/CroppedFull/FullScreen display fit modes
+    /// - Audio track selection, Playback speed, LetterBox/CroppedFull/FullScreen display fit, and error failover reporting
     internal sealed class TvPlayer : IDisposable
     {
         private readonly Window _videoWindow;
@@ -23,7 +23,10 @@ namespace WerkTizen
         private bool _loaded;
         private int? _nextSeek;
         private float _speed = 1f;
+        private PlayerDisplayMode _fitMode = PlayerDisplayMode.LetterBox;
         private Tizen.Multimedia.Rectangle? _roi;
+
+        public event Action<string> PlaybackError;
 
         public bool IsActive => _player != null &&
             (_player.State == PlayerState.Playing || _player.State == PlayerState.Preparing);
@@ -56,6 +59,12 @@ namespace WerkTizen
             string url = Loopback.Playable(rawUrl);
             var next = new Player();
             _player = next;
+            next.ErrorOccurred += (_, e) =>
+            {
+                if (load != _loads) return;
+                HostLog.Write("player: error event: " + e.Error);
+                PlaybackError?.Invoke(e.Error.ToString());
+            };
             try
             {
                 next.Display = new Display(_videoWindow);
@@ -85,6 +94,7 @@ namespace WerkTizen
             catch (Exception ex)
             {
                 HostLog.Write("player: load failed: " + ex.Message);
+                if (load == _loads) PlaybackError?.Invoke(ex.Message);
             }
         }
 
@@ -116,6 +126,32 @@ namespace WerkTizen
             if (load == _loads) _seeking = false;
         }
 
+        public void SetAudioTrack(int trackIndex)
+        {
+            if (_player == null || !_loaded) return;
+            try { _player.SelectTrack(PlayerTrackType.Audio, trackIndex); }
+            catch (Exception ex) { HostLog.Write("player: audio track: " + ex.Message); }
+        }
+
+        public void SetDisplayFitMode(byte mode)
+        {
+            _fitMode = mode switch
+            {
+                1 => PlayerDisplayMode.CroppedFull,
+                2 => PlayerDisplayMode.FullScreen,
+                _ => PlayerDisplayMode.LetterBox
+            };
+            if (_player != null) ApplyDisplayMode(_player);
+        }
+
+        public void SetSpeed(float rate)
+        {
+            _speed = Math.Clamp(rate, 0.5f, 2.0f);
+            if (_player == null || !_loaded) return;
+            try { _player.SetPlaybackRate(_speed); }
+            catch (Exception ex) { HostLog.Write("player: speed: " + ex.Message); }
+        }
+
         public void SetRoi(Tizen.Multimedia.Rectangle? roi)
         {
             _roi = roi;
@@ -133,7 +169,7 @@ namespace WerkTizen
                 }
                 else
                 {
-                    on.DisplaySettings.Mode = PlayerDisplayMode.LetterBox;
+                    on.DisplaySettings.Mode = _fitMode;
                 }
             }
             catch (Exception ex) { HostLog.Write("player: display mode: " + ex.Message); }

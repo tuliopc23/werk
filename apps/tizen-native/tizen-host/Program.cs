@@ -11,7 +11,7 @@ namespace WerkTizen
     /// 2. Foreground ElmSharp GLView (GLES2) hosting Rust + Slint 1.19.1 FemtoVG
     /// 3. ARMv7 memfd_create (syscall 385) loader for Public-cert sideloading
     /// 4. Topmost media-key grab on the FOREGROUND window (prevents Samsung "Not Available" toast)
-    /// 5. 1x1 degenerate surface guard + WavPlayer SFX gated on active video + AVPlay bridge
+    /// 5. 1x1 degenerate surface guard + WavPlayer SFX gated on active video + AVPlay bridge with error failover
     internal sealed class App : CoreUIApplication
     {
         [DllImport("libEGL.so.1")]
@@ -35,6 +35,9 @@ namespace WerkTizen
         private PlayerOpenFn _playerOpen;
         private PlayerSetPausedFn _playerSetPaused;
         private PlayerSeekFn _playerSeek;
+        private PlayerSetAudioTrackFn _playerSetAudioTrack;
+        private PlayerSetDisplayModeFn _playerSetDisplayMode;
+        private PlayerSetSpeedFn _playerSetSpeed;
         private VoidHostFn _playerStop;
 
         private static string SysInfo(string key) =>
@@ -54,6 +57,7 @@ namespace WerkTizen
             _videoWindow.Show();
             _videoWindow.Lower();
             _player = new TvPlayer(_videoWindow);
+            _player.PlaybackError += err => EcoreMainloop.PostAndWakeUp(() => _bridge?.PlayerError(err));
             _sfx = new SfxBridge(() => _player.IsActive);
 
             // 2. Foreground GLES2 window hosting Rust + Slint FemtoVG
@@ -107,6 +111,9 @@ namespace WerkTizen
             };
             _playerSetPaused = (_, paused) => EcoreMainloop.PostAndWakeUp(() => _player?.SetPaused(paused));
             _playerSeek = (_, posMs) => EcoreMainloop.PostAndWakeUp(() => _ = _player?.SeekAsync(posMs));
+            _playerSetAudioTrack = (_, trackIdx) => EcoreMainloop.PostAndWakeUp(() => _player?.SetAudioTrack(trackIdx));
+            _playerSetDisplayMode = (_, mode) => EcoreMainloop.PostAndWakeUp(() => _player?.SetDisplayFitMode(mode));
+            _playerSetSpeed = (_, rate) => EcoreMainloop.PostAndWakeUp(() => _player?.SetSpeed(rate));
             _playerStop = _ => EcoreMainloop.PostAndWakeUp(() => _player?.Close());
 
             _glView.InitializeCallback = () =>
@@ -123,6 +130,9 @@ namespace WerkTizen
                     PlayerOpen = Marshal.GetFunctionPointerForDelegate(_playerOpen),
                     PlayerSetPaused = Marshal.GetFunctionPointerForDelegate(_playerSetPaused),
                     PlayerSeek = Marshal.GetFunctionPointerForDelegate(_playerSeek),
+                    PlayerSetAudioTrack = Marshal.GetFunctionPointerForDelegate(_playerSetAudioTrack),
+                    PlayerSetDisplayMode = Marshal.GetFunctionPointerForDelegate(_playerSetDisplayMode),
+                    PlayerSetSpeed = Marshal.GetFunctionPointerForDelegate(_playerSetSpeed),
                     PlayerStop = Marshal.GetFunctionPointerForDelegate(_playerStop)
                 };
                 _bridge.Init(
@@ -149,7 +159,7 @@ namespace WerkTizen
             _glView.RenderCallback = () => _bridge?.RenderFrame();
             _glView.Show();
 
-            // Push AVPlay position/duration ticks every 500ms to drive OSD progress & custom Slint subtitles
+            // Push AVPlay position/duration ticks every 500ms to drive OSD progress, custom Slint subtitles, and scrobbling
             _tickTimer = new System.Threading.Timer(_ =>
             {
                 if (_player == null || !_player.IsActive) return;

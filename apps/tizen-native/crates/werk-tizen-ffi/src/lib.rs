@@ -15,7 +15,8 @@ use slint::platform::femtovg_renderer::{FemtoVGRenderer, OpenGLInterface};
 use slint::platform::{Key, Platform, PlatformError, Renderer, WindowAdapter, WindowEvent};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
 use werk_ui::controller::{
-    PlaybackBackend, SharedPlayerState, apply_player_tick, wire_app_controller,
+    PlaybackBackend, SharedPlayerState, apply_player_error, apply_player_tick,
+    maybe_scrobble_progress, wire_app_controller,
 };
 use werk_ui::{AppWindow, WerkTokens};
 
@@ -55,6 +56,24 @@ impl PlaybackBackend for TizenPlaybackBackend {
     fn seek(&self, position_ms: i32) {
         if let Some(f) = self.cbs.player_seek {
             unsafe { f(self.cbs.user_data, position_ms) };
+        }
+    }
+
+    fn set_audio_track(&self, track_index: i32) {
+        if let Some(f) = self.cbs.player_set_audio_track {
+            unsafe { f(self.cbs.user_data, track_index) };
+        }
+    }
+
+    fn set_display_mode(&self, mode: u8) {
+        if let Some(f) = self.cbs.player_set_display_mode {
+            unsafe { f(self.cbs.user_data, mode) };
+        }
+    }
+
+    fn set_speed(&self, rate: f32) {
+        if let Some(f) = self.cbs.player_set_speed {
+            unsafe { f(self.cbs.user_data, rate) };
         }
     }
 
@@ -153,8 +172,9 @@ pub struct WerkApp {
     ui: AppWindow,
     adapter: Rc<TizenWindowAdapter>,
     storage: Arc<WerkStorage>,
+    player: Arc<dyn PlaybackBackend>,
     player_state: Arc<Mutex<SharedPlayerState>>,
-    _rt: Arc<tokio::runtime::Runtime>,
+    rt: Arc<tokio::runtime::Runtime>,
     cbs: WerkHostCallbacks,
     boot_start: Instant,
     last_frame: RefCell<Instant>,
@@ -258,6 +278,7 @@ pub unsafe extern "C" fn werk_init(
     };
     ui.set_storage_status(storage_summary.into());
 
+    let player_backend: Arc<dyn PlaybackBackend> = Arc::new(TizenPlaybackBackend { cbs });
     let player_state = Arc::new(Mutex::new(SharedPlayerState::default()));
     let sfx_cb = cbs.sfx_play;
     let sfx_ud = cbs.user_data as usize;
@@ -265,7 +286,7 @@ pub unsafe extern "C" fn werk_init(
         &ui,
         Arc::clone(&storage),
         Arc::clone(&rt),
-        Arc::new(TizenPlaybackBackend { cbs }),
+        Arc::clone(&player_backend),
         Arc::clone(&player_state),
         Arc::new(move |kind| {
             if let Some(f) = sfx_cb {
@@ -278,6 +299,7 @@ pub unsafe extern "C" fn werk_init(
                 unsafe { f(sfx_ud as *mut c_void, sfx) };
             }
         }),
+        false, // STRICT production mode: zero sample data on TV
     );
 
     let weak_ui = ui.as_weak();
@@ -300,8 +322,9 @@ pub unsafe extern "C" fn werk_init(
         ui,
         adapter,
         storage,
+        player: player_backend,
         player_state,
-        _rt: rt,
+        rt,
         cbs,
         boot_start: Instant::now(),
         last_frame: RefCell::new(Instant::now()),
@@ -393,7 +416,8 @@ pub unsafe extern "C" fn werk_render_frame(app: *mut WerkApp) {
     let _ = app.adapter.renderer.render();
 }
 
-/// Pushes hardware AVPlay position/duration ticks to update OSD progress and custom Slint subtitles.
+/// Pushes hardware AVPlay position/duration ticks to update OSD progress, custom Slint subtitles,
+/// Skip Intro/Credits, Up-Next countdown, and 15s Jellyfin playback scrobbling.
 ///
 /// # Safety
 /// `app` must be a valid pointer returned by `werk_init`.
@@ -403,6 +427,26 @@ pub unsafe extern "C" fn werk_player_tick(app: *mut WerkApp, position_ms: i32, d
         return;
     };
     apply_player_tick(&app.ui, &app.player_state, position_ms, duration_ms);
+    maybe_scrobble_progress(
+        &app.player_state,
+        &app.rt,
+        &app.storage,
+        !app.ui.get_player_is_playing(),
+    );
+}
+
+/// Invoked by the Tizen AVPlay host when a hardware decode or stream error occurs,
+/// automatically advancing `FailoverQueue` to the next ranked Q60T stream.
+///
+/// # Safety
+/// `app` must be a valid pointer returned by `werk_init`; `error_msg` may be null or a valid C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn werk_player_error(app: *mut WerkApp, error_msg: *const c_char) {
+    let Some(app) = (unsafe { app.as_ref() }) else {
+        return;
+    };
+    let msg = unsafe { cstr_to_string(error_msg) };
+    apply_player_error(&app.ui, &app.player_state, &app.player, &msg);
 }
 
 /// Dispatches Samsung remote key events into the Slint UI.
@@ -422,6 +466,13 @@ pub unsafe extern "C" fn werk_on_key(app: *mut WerkApp, key: WerkKey, pressed: b
         app.ui.set_boot_ready(true);
         return;
     }
+    if app.ui.get_video_hole_active() {
+        app.ui.set_player_osd_visible(true);
+        app.player_state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .last_osd_touch = Some(Instant::now());
+    }
     match key {
         WerkKey::Up => dispatch_slint_key(&app.adapter.window, Key::UpArrow),
         WerkKey::Down => dispatch_slint_key(&app.adapter.window, Key::DownArrow),
@@ -430,23 +481,31 @@ pub unsafe extern "C" fn werk_on_key(app: *mut WerkApp, key: WerkKey, pressed: b
         WerkKey::Enter => dispatch_slint_key(&app.adapter.window, Key::Return),
         WerkKey::Back => {
             if app.ui.get_video_hole_active() {
-                app.ui.invoke_player_exit();
+                if !app.ui.get_player_active_panel().is_empty() {
+                    app.ui.set_player_active_panel("".into());
+                } else {
+                    app.ui.invoke_player_exit();
+                }
+            } else if app.ui.get_sports_match_sheet_open() {
+                app.ui.set_sports_match_sheet_open(false);
             } else if app.ui.get_active_route() == "detail" {
                 app.ui.invoke_detail_back();
-            } else if app.ui.get_active_route() != "home" {
+            } else if app.ui.get_active_route() != "home" && app.ui.get_has_server() {
                 app.ui.invoke_navigate("home".into());
             }
         }
         WerkKey::PlayPause | WerkKey::Play | WerkKey::Pause => {
             if app.ui.get_video_hole_active() {
                 app.ui.invoke_player_toggle_play();
-            } else {
-                app.ui.invoke_play_item("hero".into());
+            } else if !app.ui.get_hero_id().is_empty() {
+                app.ui.invoke_play_item(app.ui.get_hero_id());
             }
         }
         WerkKey::Stop => app.ui.invoke_player_exit(),
-        WerkKey::Rewind => app.ui.invoke_player_seek_relative(-10),
+        WerkKey::Rewind => app.ui.invoke_player_seek_relative(-15),
         WerkKey::FastForward => app.ui.invoke_player_seek_relative(30),
+        WerkKey::ChannelUp => app.ui.invoke_channel_step(1),
+        WerkKey::ChannelDown => app.ui.invoke_channel_step(-1),
         WerkKey::Red => app.ui.invoke_toggle_theme(),
         WerkKey::Green => app.ui.invoke_toggle_video_hole(),
         WerkKey::Yellow => app.ui.invoke_player_toggle_stats(),

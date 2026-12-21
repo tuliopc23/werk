@@ -6656,6 +6656,7 @@ name = "werk-desktop-preview"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "image",
  "slint",
  "tokio",
  "tracing",

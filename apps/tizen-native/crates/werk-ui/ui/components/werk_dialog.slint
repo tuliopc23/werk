@@ -4,30 +4,42 @@ import { WerkButton } from "werk_button.slint";
 export component WerkSheet inherits Rectangle {
     in property <string> title: "";
     in property <string> subtitle: "";
+    in property <length> sheet-width: 780px;
+    in property <length> sheet-height: 680px;
     callback close-requested();
 
     width: 100%;
     height: 100%;
-    background: WerkTokens.subtle-highlight;
+    background: rgba(14, 14, 13, 0.72);
+
+    // Swallow background taps and close on Escape/Back
+    TouchArea {
+        clicked => { root.close-requested(); }
+    }
 
     Rectangle {
-        width: 720px;
-        height: 640px;
+        width: root.sheet-width;
+        height: root.sheet-height;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
         border-radius: WerkTokens.radius-panel;
         background: WerkTokens.surface;
         border-width: 1px;
         border-color: WerkTokens.hairline;
+        clip: true;
+
+        // Prevent clicks inside the sheet from dismissing it
+        TouchArea {}
 
         VerticalLayout {
             padding: WerkTokens.space-xl;
-            spacing: WerkTokens.space-lg;
+            spacing: WerkTokens.space-md;
 
             HorizontalLayout {
                 alignment: space-between;
                 VerticalLayout {
                     spacing: 4px;
+                    horizontal-stretch: 1;
                     Text {
                         text: root.title;
                         font-family: WerkTokens.font-display;
@@ -55,9 +67,15 @@ export component WerkSheet inherits Rectangle {
                 background: WerkTokens.hairline;
             }
 
-            VerticalLayout {
+            Flickable {
                 vertical-stretch: 1;
-                @children
+                content-height: sheet-body.preferred-height;
+
+                sheet-body := VerticalLayout {
+                    alignment: start;
+                    spacing: WerkTokens.space-md;
+                    @children
+                }
             }
         }
     }

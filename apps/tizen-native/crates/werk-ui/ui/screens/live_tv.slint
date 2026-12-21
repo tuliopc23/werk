@@ -11,14 +11,16 @@ export struct ChannelRowModel {
     now-title: string,
     next-title: string,
     progress: float,
+    is-favorite: bool,
 }
 
 component EpgChannelRow inherits FocusScope {
     in property <ChannelRowModel> ch;
     callback tune-channel(string);
+    callback toggle-favorite(string);
     callback focus-moved();
 
-    height: 92px;
+    height: 94px;
 
     changed has-focus => {
         if self.has-focus {
@@ -53,7 +55,7 @@ component EpgChannelRow inherits FocusScope {
                 alignment: center;
                 spacing: 6px;
                 Text {
-                    text: ch.name;
+                    text: (ch.is-favorite ? "★ " : "") + ch.name;
                     font-family: WerkTokens.font-display;
                     font-size: WerkTokens.text-section-title;
                     font-weight: 700;
@@ -61,6 +63,7 @@ component EpgChannelRow inherits FocusScope {
                     overflow: elide;
                 }
                 HorizontalLayout {
+                    alignment: start;
                     spacing: 6px;
                     if ch.region != "": WerkBadge { label: ch.region; tone: "neutral"; }
                     if ch.quality != "": WerkBadge { label: ch.quality; tone: "signal"; }
@@ -129,16 +132,18 @@ component EpgChannelRow inherits FocusScope {
 
 export component LiveTvScreen inherits Flickable {
     in property <string> active-group: "All";
+    in-out property <string> filter-query: "";
     in property <[ChannelRowModel]> channels: [];
 
     callback select-group(string);
+    callback filter-channels(string);
     callback tune-channel(string);
     callback focus-moved();
 
-    interactive: true;
-    content-height: 1100px;
+    content-height: tv-col.preferred-height + 80px;
 
-    VerticalLayout {
+    tv-col := VerticalLayout {
+        alignment: start;
         padding-left: WerkTokens.space-xl;
         padding-right: WerkTokens.safe-x;
         padding-top: WerkTokens.safe-y;
@@ -157,7 +162,7 @@ export component LiveTvScreen inherits Flickable {
                     color: WerkTokens.ink;
                 }
                 Text {
-                    text: "Merged Quality Feeds · Instant Failover · EPG Timeline";
+                    text: "Merged Quality Feeds · Instant Failover · EPG Timeline (" + channels.length + " channels)";
                     font-family: WerkTokens.font-mono;
                     font-size: WerkTokens.text-caption;
                     color: WerkTokens.ink-3;
@@ -165,6 +170,7 @@ export component LiveTvScreen inherits Flickable {
             }
 
             HorizontalLayout {
+                alignment: end;
                 spacing: WerkTokens.space-sm;
                 for grp in ["All", "Favourites", "Sports", "News", "Cinema"]: WerkButton {
                     label: grp;
@@ -176,7 +182,54 @@ export component LiveTvScreen inherits Flickable {
             }
         }
 
-        VerticalLayout {
+        // Instant fuzzy channel search (nucleo-matcher)
+        HorizontalLayout {
+            spacing: WerkTokens.space-md;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 52px;
+                border-radius: WerkTokens.radius-card;
+                background: WerkTokens.surface;
+                border-width: 1px;
+                border-color: WerkTokens.hairline;
+                HorizontalLayout {
+                    padding-left: WerkTokens.space-md;
+                    padding-right: WerkTokens.space-md;
+                    TextInput {
+                        text <=> root.filter-query;
+                        font-family: WerkTokens.font-body;
+                        font-size: WerkTokens.text-label;
+                        color: WerkTokens.ink;
+                        vertical-alignment: center;
+                        edited => { root.filter-channels(root.filter-query); }
+                    }
+                }
+            }
+            WerkButton {
+                label: "Filter";
+                compact: true;
+                clicked => { root.filter-channels(root.filter-query); }
+                focus-moved => { root.focus-moved(); }
+            }
+        }
+
+        if channels.length == 0: Rectangle {
+            height: 180px;
+            border-radius: WerkTokens.radius-panel;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+            Text {
+                text: "No Live TV channels available for this filter.";
+                font-family: WerkTokens.font-body;
+                font-size: WerkTokens.text-body;
+                color: WerkTokens.ink-3;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if channels.length > 0: VerticalLayout {
             spacing: WerkTokens.space-md;
             for ch in channels: EpgChannelRow {
                 ch: ch;

@@ -5,17 +5,21 @@ import { MediaCardModel, WerkPosterCard } from "../components/werk_card.slint";
 export component DiscoverScreen inherits Flickable {
     in property <string> active-library: "Movies";
     in property <string> active-sort: "Newest";
+    in property <string> active-genre: "All Genres";
+    in property <bool> has-more: false;
     in property <[MediaCardModel]> items: [];
 
     callback select-library(string);
     callback cycle-sort();
+    callback cycle-genre();
+    callback load-more();
     callback open-item(string);
     callback focus-moved();
 
-    interactive: true;
-    content-height: 1120px;
+    content-height: disc-col.preferred-height + 80px;
 
-    VerticalLayout {
+    disc-col := VerticalLayout {
+        alignment: start;
         padding-left: WerkTokens.space-xl;
         padding-right: WerkTokens.safe-x;
         padding-top: WerkTokens.safe-y;
@@ -27,21 +31,22 @@ export component DiscoverScreen inherits Flickable {
             VerticalLayout {
                 spacing: 4px;
                 Text {
-                    text: "Discover";
+                    text: active-library == "Watchlist" ? "Watchlist" : "Discover";
                     font-family: WerkTokens.font-display;
                     font-size: WerkTokens.text-page-title;
                     font-weight: 800;
                     color: WerkTokens.ink;
                 }
                 Text {
-                    text: active-library + " · Sorted by " + active-sort;
+                    text: active-library + " · " + active-genre + " · Sorted by " + active-sort + " (" + items.length + " titles)";
                     font-family: WerkTokens.font-mono;
                     font-size: WerkTokens.text-caption;
                     color: WerkTokens.ink-3;
                 }
             }
 
-            HorizontalLayout {
+            if active-library != "Watchlist": HorizontalLayout {
+                alignment: end;
                 spacing: WerkTokens.space-sm;
                 WerkButton {
                     label: "Movies";
@@ -65,6 +70,12 @@ export component DiscoverScreen inherits Flickable {
                     focus-moved => { root.focus-moved(); }
                 }
                 WerkButton {
+                    label: "Genre: " + active-genre;
+                    compact: true;
+                    clicked => { root.cycle-genre(); }
+                    focus-moved => { root.focus-moved(); }
+                }
+                WerkButton {
                     label: "Sort: " + active-sort;
                     compact: true;
                     clicked => { root.cycle-sort(); }
@@ -73,15 +84,68 @@ export component DiscoverScreen inherits Flickable {
             }
         }
 
-        // Row 1
-        HorizontalLayout {
+        if items.length == 0: Rectangle {
+            height: 200px;
+            border-radius: WerkTokens.radius-panel;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+            Text {
+                text: active-library == "Watchlist"
+                    ? "Your Watchlist is empty. Open any title and select Add to Watchlist."
+                    : "No titles match this filter yet. Connect a server or adjust filters.";
+                font-family: WerkTokens.font-body;
+                font-size: WerkTokens.text-body;
+                color: WerkTokens.ink-3;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        // Multi-row 6-column TV poster grid (up to 3 rows per page + Load More)
+        if items.length > 0: HorizontalLayout {
             spacing: 20px;
             alignment: start;
             for card[idx] in items: WerkPosterCard {
                 visible: idx < 6;
+                width: idx < 6 ? 224px : 0px;
                 item: card;
                 activated(id) => { root.open-item(id); }
                 focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+
+        if items.length > 6: HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+            for card[idx] in items: WerkPosterCard {
+                visible: idx >= 6 && idx < 12;
+                width: (idx >= 6 && idx < 12) ? 224px : 0px;
+                item: card;
+                activated(id) => { root.open-item(id); }
+                focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+
+        if items.length > 12: HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+            for card[idx] in items: WerkPosterCard {
+                visible: idx >= 12 && idx < 18;
+                width: (idx >= 12 && idx < 18) ? 224px : 0px;
+                item: card;
+                activated(id) => { root.open-item(id); }
+                focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+
+        if has-more: HorizontalLayout {
+            alignment: start;
+            WerkButton {
+                label: "Load More Titles";
+                variant: "secondary";
+                clicked => { root.load-more(); }
+                focus-moved => { root.focus-moved(); }
             }
         }
     }

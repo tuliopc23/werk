@@ -70,6 +70,9 @@ typedef struct WerkHostCallbacks {
   void (*player_open)(void*, const char*, const char*, const char*, int32_t, bool);
   void (*player_set_paused)(void*, bool);
   void (*player_seek)(void*, int32_t);
+  void (*player_set_audio_track)(void*, int32_t);
+  void (*player_set_display_mode)(void*, uint8_t);
+  void (*player_set_speed)(void*, float);
   void (*player_stop)(void*);
 } WerkHostCallbacks;
 
@@ -98,12 +101,23 @@ void werk_resize(struct WerkApp *app, uint32_t width, uint32_t height, float sca
 void werk_render_frame(struct WerkApp *app);
 
 /**
- * Pushes hardware AVPlay position/duration ticks to update OSD progress and custom Slint subtitles.
+ * Pushes hardware AVPlay position/duration ticks to update OSD progress, custom Slint subtitles,
+ * Skip Intro/Credits, Up-Next countdown, and 15s Jellyfin playback scrobbling.
  *
  * # Safety
  * `app` must be a valid pointer returned by `werk_init`.
  */
 void werk_player_tick(struct WerkApp *app, int32_t position_ms, int32_t duration_ms);
+
+/**
+ * Invoked by the Tizen AVPlay host when a hardware decode or stream error occurs,
+ * automatically advancing `FailoverQueue` to the next ranked Q60T stream.
+ *
+ * # Safety
+ * `app` must be a valid pointer returned by `werk_init`; `error_msg` may be null or a valid C string.
+ */
+void werk_player_error(struct WerkApp *app,
+                       const char *error_msg);
 
 /**
  * Dispatches Samsung remote key events into the Slint UI.

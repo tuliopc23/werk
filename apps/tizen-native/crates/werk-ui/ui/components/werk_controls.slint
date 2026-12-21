@@ -1,0 +1,182 @@
+import { WerkTokens } from "../tokens.slint";
+
+/// Tactile Braun/Rams toggle switch with D-pad Enter/Space support and crisp focus ring.
+export component WerkToggle inherits FocusScope {
+    in property <bool> checked: false;
+    callback toggled();
+    callback focus-moved();
+
+    width: 64px;
+    height: 36px;
+
+    changed has-focus => {
+        if self.has-focus {
+            root.focus-moved();
+        }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.Return || event.text == " " {
+            root.toggled();
+            return accept;
+        }
+        return reject;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: WerkTokens.radius-pill;
+        background: checked ? WerkTokens.signal : WerkTokens.raised;
+        border-width: root.has-focus ? WerkTokens.focus-ring-width : 1px;
+        border-color: root.has-focus ? WerkTokens.ring : WerkTokens.hairline;
+
+        Rectangle {
+            width: 24px;
+            height: 24px;
+            y: (parent.height - self.height) / 2;
+            x: checked ? parent.width - self.width - 6px : 6px;
+            border-radius: WerkTokens.radius-pill;
+            background: checked ? WerkTokens.on-signal : WerkTokens.ink;
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.focus();
+            root.toggled();
+        }
+    }
+}
+
+/// D-pad friendly horizontal stepper (`-` / value / `+`) for numeric TV settings (bitrate, offset, size).
+export component WerkStepper inherits FocusScope {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in property <string> value-text: "";
+    callback decrement();
+    callback increment();
+    callback focus-moved();
+
+    height: subtitle == "" ? 68px : 82px;
+
+    changed has-focus => {
+        if self.has-focus {
+            root.focus-moved();
+        }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.LeftArrow {
+            root.decrement();
+            return accept;
+        }
+        if event.text == Key.RightArrow || event.text == Key.Return || event.text == " " {
+            root.increment();
+            return accept;
+        }
+        return reject;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: WerkTokens.radius-card;
+        background: root.has-focus ? WerkTokens.raised : WerkTokens.surface;
+        border-width: root.has-focus ? WerkTokens.focus-ring-width : 1px;
+        border-color: root.has-focus ? WerkTokens.ring : WerkTokens.hairline;
+
+        HorizontalLayout {
+            padding-left: WerkTokens.space-lg;
+            padding-right: WerkTokens.space-lg;
+            spacing: WerkTokens.space-lg;
+            alignment: space-between;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                horizontal-stretch: 1;
+
+                Text {
+                    text: root.title;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-body;
+                    font-weight: 700;
+                    color: WerkTokens.ink;
+                    overflow: elide;
+                }
+                if subtitle != "": Text {
+                    text: root.subtitle;
+                    font-family: WerkTokens.font-body;
+                    font-size: WerkTokens.text-caption;
+                    color: WerkTokens.ink-3;
+                    overflow: elide;
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: WerkTokens.space-sm;
+
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: WerkTokens.radius-pill;
+                    background: WerkTokens.subtle-highlight;
+                    border-width: 1px;
+                    border-color: WerkTokens.hairline;
+                    Text {
+                        text: "−";
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-section-title;
+                        font-weight: 700;
+                        color: WerkTokens.ink;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.focus();
+                            root.decrement();
+                        }
+                    }
+                }
+
+                Text {
+                    min-width: 108px;
+                    text: root.value-text;
+                    font-family: WerkTokens.font-mono;
+                    font-size: WerkTokens.text-label;
+                    font-weight: 700;
+                    color: WerkTokens.brand;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: WerkTokens.radius-pill;
+                    background: WerkTokens.subtle-highlight;
+                    border-width: 1px;
+                    border-color: WerkTokens.hairline;
+                    Text {
+                        text: "+";
+                        font-family: WerkTokens.font-mono;
+                        font-size: WerkTokens.text-section-title;
+                        font-weight: 700;
+                        color: WerkTokens.ink;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.focus();
+                            root.increment();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

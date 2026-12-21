@@ -11,10 +11,13 @@ live-preview = ["slint/live-preview"]
 
 [dependencies]
 anyhow.workspace = true
-slint = { workspace = true, features = ["compat-1-2", "std", "backend-winit", "renderer-winit-femtovg"] }
+slint = { workspace = true, features = ["compat-1-2", "std", "backend-winit", "renderer-winit-femtovg", "renderer-software"] }
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 werk-core.workspace = true
 werk-storage.workspace = true
 werk-ui.workspace = true
+
+[dev-dependencies]
+image.workspace = true

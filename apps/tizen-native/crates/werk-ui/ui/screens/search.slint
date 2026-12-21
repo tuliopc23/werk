@@ -2,6 +2,57 @@ import { WerkTokens } from "../tokens.slint";
 import { WerkButton } from "../components/werk_button.slint";
 import { MediaCardModel, WerkPosterCard } from "../components/werk_card.slint";
 
+component KeyCap inherits FocusScope {
+    in property <string> label: "";
+    in property <bool> wide: false;
+    callback clicked();
+    callback focus-moved();
+
+    horizontal-stretch: wide ? 2 : 1;
+    min-width: 0px;
+    height: 46px;
+
+    changed has-focus => {
+        if self.has-focus {
+            root.focus-moved();
+        }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.Return || event.text == " " {
+            root.clicked();
+            return accept;
+        }
+        return reject;
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: WerkTokens.radius-pill;
+        background: root.has-focus ? WerkTokens.raised : WerkTokens.canvas;
+        border-width: root.has-focus ? WerkTokens.focus-ring-width : 1px;
+        border-color: root.has-focus ? WerkTokens.ring : WerkTokens.hairline;
+
+        Text {
+            text: root.label;
+            font-family: WerkTokens.font-mono;
+            font-size: WerkTokens.text-caption;
+            font-weight: 700;
+            color: WerkTokens.ink;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.focus();
+            root.clicked();
+        }
+    }
+}
+
 export component SearchScreen inherits Flickable {
     in-out property <string> query: "";
     in property <[string]> recent-queries: [];
@@ -10,13 +61,16 @@ export component SearchScreen inherits Flickable {
     callback submit-query(string);
     callback select-recent(string);
     callback clear-query();
+    callback append-char(string);
+    callback backspace-char();
     callback open-item(string);
     callback focus-moved();
 
-    interactive: true;
-    content-height: 1080px;
+    content-height: search-col.preferred-height + 80px;
 
-    VerticalLayout {
+    search-col := VerticalLayout {
+        width: root.width;
+        alignment: start;
         padding-left: WerkTokens.space-xl;
         padding-right: WerkTokens.safe-x;
         padding-top: WerkTokens.safe-y;
@@ -37,7 +91,7 @@ export component SearchScreen inherits Flickable {
 
             Rectangle {
                 horizontal-stretch: 1;
-                height: 60px;
+                height: 54px;
                 border-radius: WerkTokens.radius-card;
                 background: WerkTokens.surface;
                 border-width: 1px;
@@ -71,7 +125,49 @@ export component SearchScreen inherits Flickable {
             }
         }
 
+        // Compact TV D-pad on-screen keyboard strip (usable with Samsung remote without IME)
+        Rectangle {
+            border-radius: WerkTokens.radius-card;
+            background: WerkTokens.surface;
+            border-width: 1px;
+            border-color: WerkTokens.hairline;
+
+            VerticalLayout {
+                padding: WerkTokens.space-md;
+                spacing: WerkTokens.space-sm;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    for ch in ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]: KeyCap {
+                        label: ch;
+                        clicked => { root.append-char(ch); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    for ch in ["O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]: KeyCap {
+                        label: ch;
+                        clicked => { root.append-char(ch); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                    KeyCap {
+                        label: "SPACE";
+                        wide: true;
+                        clicked => { root.append-char(" "); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                    KeyCap {
+                        label: "DEL";
+                        clicked => { root.backspace-char(); }
+                        focus-moved => { root.focus-moved(); }
+                    }
+                }
+            }
+        }
+
         if recent-queries.length > 0: HorizontalLayout {
+            alignment: start;
             spacing: WerkTokens.space-sm;
             Text {
                 text: "RECENT:";
@@ -88,10 +184,24 @@ export component SearchScreen inherits Flickable {
             }
         }
 
-        HorizontalLayout {
+        if results.length > 0: HorizontalLayout {
             spacing: 20px;
             alignment: start;
-            for card in results: WerkPosterCard {
+            for card[idx] in results: WerkPosterCard {
+                visible: idx < 6;
+                width: idx < 6 ? 224px : 0px;
+                item: card;
+                activated(id) => { root.open-item(id); }
+                focus-moved(_id) => { root.focus-moved(); }
+            }
+        }
+
+        if results.length > 6: HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+            for card[idx] in results: WerkPosterCard {
+                visible: idx >= 6 && idx < 12;
+                width: (idx >= 6 && idx < 12) ? 224px : 0px;
                 item: card;
                 activated(id) => { root.open-item(id); }
                 focus-moved(_id) => { root.focus-moved(); }

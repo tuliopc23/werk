@@ -52,6 +52,12 @@ namespace WerkTizen
     internal delegate void PlayerSetPausedFn(IntPtr userData, [MarshalAs(UnmanagedType.I1)] bool paused);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal delegate void PlayerSeekFn(IntPtr userData, int positionMs);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void PlayerSetAudioTrackFn(IntPtr userData, int trackIndex);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void PlayerSetDisplayModeFn(IntPtr userData, byte mode);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void PlayerSetSpeedFn(IntPtr userData, float rate);
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct WerkHostCallbacks
@@ -66,6 +72,9 @@ namespace WerkTizen
         public IntPtr PlayerOpen;
         public IntPtr PlayerSetPaused;
         public IntPtr PlayerSeek;
+        public IntPtr PlayerSetAudioTrack;
+        public IntPtr PlayerSetDisplayMode;
+        public IntPtr PlayerSetSpeed;
         public IntPtr PlayerStop;
     }
 
@@ -104,6 +113,8 @@ namespace WerkTizen
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void WerkPlayerTickFn(IntPtr app, int positionMs, int durationMs);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void WerkPlayerErrorFn(IntPtr app, IntPtr errorMsg);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void WerkLifecycleFn(IntPtr app, WerkLifecycle ev);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void WerkDestroyFn(IntPtr app);
@@ -115,6 +126,7 @@ namespace WerkTizen
         private readonly WerkRenderFn _render;
         private readonly WerkOnKeyFn _onKey;
         private readonly WerkPlayerTickFn _playerTick;
+        private readonly WerkPlayerErrorFn _playerError;
         private readonly WerkLifecycleFn _lifecycle;
         private readonly WerkDestroyFn _destroy;
 
@@ -149,6 +161,7 @@ namespace WerkTizen
             _render = Resolve<WerkRenderFn>("werk_render_frame");
             _onKey = Resolve<WerkOnKeyFn>("werk_on_key");
             _playerTick = Resolve<WerkPlayerTickFn>("werk_player_tick");
+            _playerError = Resolve<WerkPlayerErrorFn>("werk_player_error");
             _lifecycle = Resolve<WerkLifecycleFn>("werk_lifecycle");
             _destroy = Resolve<WerkDestroyFn>("werk_destroy");
         }
@@ -226,6 +239,14 @@ namespace WerkTizen
         public void PlayerTick(int positionMs, int durationMs)
         {
             if (_appHandle != IntPtr.Zero) _playerTick(_appHandle, positionMs, durationMs);
+        }
+
+        public void PlayerError(string errorMsg)
+        {
+            if (_appHandle == IntPtr.Zero) return;
+            IntPtr pErr = Marshal.StringToHGlobalAnsi(errorMsg ?? "AVPlayError");
+            try { _playerError(_appHandle, pErr); }
+            finally { Marshal.FreeHGlobal(pErr); }
         }
 
         public void OnLifecycle(WerkLifecycle ev)
