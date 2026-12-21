@@ -27,6 +27,8 @@ pub struct Version {
     pub headers: Vec<(String, String)>,
     pub transcoding_url: Option<String>,
     pub direct: bool,
+    /// No sound in it that this TV plays.
+    pub silent: bool,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
     pub default_audio: Option<i64>,
@@ -100,6 +102,7 @@ fn version(s: &Value) -> Version {
             .collect(),
         transcoding_url: s["TranscodingUrl"].as_str().map(str::to_owned),
         direct: s["SupportsDirectPlay"] != false,
+        silent: false,
         audio: streams("Audio"),
         subtitles: streams("Subtitle"),
         default_audio: s["DefaultAudioStreamIndex"].as_i64(),
@@ -123,7 +126,10 @@ pub fn versions(info: &Value, tv_audio: bool) -> Vec<Version> {
         .map(version)
         .collect();
     if tv_audio {
-        list.sort_by_key(|v| !v.audio_decodes());
+        for version in &mut list {
+            version.fit_the_tv();
+        }
+        list.sort_by_key(|v| (v.silent, !v.audio_decodes()));
     }
     list
 }
@@ -137,7 +143,19 @@ impl Version {
             .find(|t| Some(t.index) == self.default_audio)
             .or_else(|| self.audio.iter().find(|t| t.default))
             .or(self.audio.first());
-        start.is_none_or(|t| !matches!(t.codec.as_str(), "dts" | "truehd"))
+        start.is_none_or(decodes)
+    }
+
+    /// Starts on a sound a TV plays where the file has one, and notes a file
+    /// that has none and that the server doesn't convert.
+    fn fit_the_tv(&mut self) {
+        if self.audio_decodes() {
+            return;
+        }
+        match self.audio.iter().find(|t| decodes(t)) {
+            Some(track) => self.default_audio = Some(track.index),
+            None => self.silent = self.direct,
+        }
     }
 
     /// The address to open, on the server at `base` for the user with `token`.
@@ -155,6 +173,10 @@ impl Version {
             self.id
         )
     }
+}
+
+fn decodes(track: &Track) -> bool {
+    !matches!(track.codec.as_str(), "dts" | "truehd")
 }
 
 /// A server address that may be relative to the server.
@@ -199,11 +221,30 @@ mod tests {
         let plain = Version {
             id: "c".into(),
             direct: true,
+            silent: false,
             ..Default::default()
         };
         assert_eq!(
             plain.url("http://s", "t", "i"),
             "http://s/Videos/i/stream?static=true&MediaSourceId=c&ApiKey=t"
         );
+    }
+
+    #[test]
+    fn a_tv_starts_on_a_sound_it_plays_and_marks_a_file_without_one() {
+        let info = json!({ "MediaSources": [
+            { "Id": "only", "Path": "http://cdn/o.mkv", "SupportsDirectPlay": true,
+              "MediaStreams": [{ "Type": "Audio", "Codec": "dts", "Index": 1 }] },
+            { "Id": "both", "Path": "http://cdn/b.mkv", "SupportsDirectPlay": true,
+              "DefaultAudioStreamIndex": 1,
+              "MediaStreams": [
+                { "Type": "Audio", "Codec": "truehd", "Index": 1 },
+                { "Type": "Audio", "Codec": "ac3", "Index": 2 } ] },
+        ]});
+        let list = versions(&info, true);
+        assert_eq!((list[0].id.as_str(), list[0].silent), ("both", false));
+        assert_eq!(list[0].default_audio, Some(2));
+        assert!(list[1].silent);
+        assert!(versions(&info, false).iter().all(|v| !v.silent));
     }
 }

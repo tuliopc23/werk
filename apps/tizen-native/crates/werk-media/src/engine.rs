@@ -141,6 +141,11 @@ impl Playback {
         let Some(version) = self.versions.get(self.current) else {
             return vec![Out::Failed("No version of this plays here.".into())];
         };
+        if version.silent {
+            return vec![Out::Failed(
+                "This TV can't play DTS or TrueHD sound. Choose another version.".into(),
+            )];
+        }
         self.position_ms = start_ms;
         self.started = false;
         self.buffering = true;
@@ -493,6 +498,7 @@ mod tests {
             id: id.into(),
             path: format!("http://cdn/{id}"),
             direct: true,
+            silent: false,
             ..Default::default()
         };
         Playback::new(
@@ -530,6 +536,7 @@ mod tests {
             id: "a".into(),
             path: "http://cdn/a".into(),
             direct: true,
+            silent: false,
             audio: vec![track(1, "English", None)],
             subtitles: vec![track(3, "Inside", None), track(4, "File", Some("/s.vtt"))],
             default_subtitle: Some(3),
