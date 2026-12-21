@@ -654,3 +654,31 @@ fn tab_names_follow_the_setting() {
     tv.keys(&[Key::Down]);
     assert!(tv.app.global::<crate::Nav>().get_named());
 }
+
+#[test]
+fn a_due_reminder_asks_and_watch_plays_the_channel() {
+    let mut tv = Tv::new(true);
+    let now = jiff::Timestamp::now().as_millisecond();
+    {
+        let state = tv.shell.state.borrow();
+        let reminder = crate::reminders::Reminder {
+            channel_id: "tvchannel1".into(),
+            channel: "One".into(),
+            title: "News".into(),
+            start_ms: now + 30_000,
+        };
+        crate::reminders::toggle(state.loader.store(), "u", reminder);
+    }
+    tv.shell.remind(now);
+    tv.settle();
+    assert!(
+        matches!(tv.route(), Route::Reminder { .. }),
+        "{:?}",
+        tv.route()
+    );
+    tv.keys(&[Key::Select]);
+    assert!(matches!(tv.route(), Route::Play { .. }), "{:?}", tv.route());
+    // Back from the channel leaves the question behind.
+    tv.keys(&[Key::Back, Key::Back]);
+    assert!(!matches!(tv.route(), Route::Reminder { .. }));
+}

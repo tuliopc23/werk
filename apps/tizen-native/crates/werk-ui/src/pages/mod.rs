@@ -8,6 +8,7 @@ pub mod home;
 pub mod live;
 pub mod menu;
 pub mod play;
+pub mod reminder;
 pub mod settings;
 pub mod sports;
 pub mod title;
@@ -42,6 +43,18 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::History => view(route, browse::HistoryPage::default()),
         Route::Calendar => view(route, browse::CalendarPage::default()),
         Route::Live => view(route, live::LivePage::default()),
+        Route::Reminder {
+            channel_id,
+            title,
+            channel,
+        } => view(
+            route,
+            reminder::ReminderPage {
+                channel_id: channel_id.clone(),
+                title: title.clone(),
+                channel: channel.clone(),
+            },
+        ),
         Route::Sports => view(route, sports::HubPage::default()),
         Route::Competition { sport, league } => {
             view(route, sports::CompetitionPage::new(sport, league))
@@ -76,7 +89,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Competition { .. } => Page::Competition,
         Route::Team { .. } => Page::Team,
         Route::Match { .. } => Page::Match,
-        Route::Live => Page::Live,
+        Route::Live | Route::Reminder { .. } => Page::Live,
         Route::Calendar => Page::Calendar,
         Route::Search => Page::Search,
         Route::Discover { .. } => Page::Discover,

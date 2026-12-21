@@ -26,6 +26,12 @@ pub enum Route {
         event_id: String,
     },
     Live,
+    /// A programme asked about as it starts.
+    Reminder {
+        channel_id: String,
+        title: String,
+        channel: String,
+    },
     Calendar,
     Search,
     Discover {
@@ -134,6 +140,16 @@ impl Route {
                 encode(event_id)
             ),
             Route::Live => "/live".into(),
+            Route::Reminder {
+                channel_id,
+                title,
+                channel,
+            } => format!(
+                "/reminder/{}/{}/{}",
+                encode(channel_id),
+                encode(title),
+                encode(channel)
+            ),
             Route::Calendar => "/calendar".into(),
             Route::Search => "/search".into(),
             Route::Discover { view_id: None } => "/discover".into(),
@@ -206,6 +222,11 @@ impl Route {
                 event_id: part(4)?,
             },
             ["live"] => Route::Live,
+            ["reminder", _, _, _] => Route::Reminder {
+                channel_id: part(1)?,
+                title: part(2)?,
+                channel: part(3)?,
+            },
             ["calendar"] => Route::Calendar,
             ["search"] => Route::Search,
             ["discover"] => Route::Discover { view_id: None },
@@ -262,6 +283,7 @@ impl Route {
             Route::Team { .. } => "Team",
             Route::Match { .. } => "Match",
             Route::Live => "Live TV",
+            Route::Reminder { .. } => "Reminder",
             Route::Calendar => "Calendar",
             Route::Search => "Search",
             Route::Discover { .. } => "Discover",
@@ -317,6 +339,11 @@ mod tests {
                 event_id: "7 8/9".into(),
             },
             Route::Live,
+            Route::Reminder {
+                channel_id: "c1".into(),
+                title: "News at ten".into(),
+                channel: "One/HD".into(),
+            },
             Route::Calendar,
             Route::Search,
             Route::Discover { view_id: None },

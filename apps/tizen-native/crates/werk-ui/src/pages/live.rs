@@ -13,7 +13,7 @@ use werk_core::jellyfin::Item;
 
 use super::block::{Cx, Page};
 use super::common::*;
-use crate::settings;
+use crate::{reminders, settings};
 
 #[derive(Default, Clone)]
 struct Programme {
@@ -42,6 +42,10 @@ impl Programme {
             .unwrap_or_default()
         };
         format!("{} – {}", at(self.start), at(self.end))
+    }
+
+    fn start_ms(&self) -> Option<i64> {
+        self.start.map(|t| t.as_millisecond())
     }
 
     fn progress(&self) -> f32 {
@@ -164,6 +168,43 @@ impl LivePage {
         );
     }
 
+    /// A programme to come is remembered; what is on now is watched.
+    fn remind(&mut self, cx: &mut Cx<Self>, index: usize) -> Option<Action> {
+        let channel_id = self.open.clone()?;
+        let programme = self.guide.get(&channel_id)?.get(index)?;
+        let start_ms = programme.start_ms()?;
+        if start_ms <= jiff::Timestamp::now().as_millisecond() {
+            return Some(Action::Open(Route::Play {
+                item_id: channel_id,
+                start_ms: None,
+                version: None,
+            }));
+        }
+        let channel = self
+            .channels
+            .iter()
+            .find(|c| c.item.id == channel_id)
+            .and_then(|c| c.item.name.clone())
+            .unwrap_or_default();
+        let title = programme.title.clone();
+        let user = cx.client().user();
+        let reminder = reminders::Reminder {
+            channel_id,
+            channel,
+            title,
+            start_ms,
+        };
+        let set = reminders::toggle(cx.loader.store(), &user, reminder);
+        Some(Action::Toast(
+            if set {
+                "You'll be asked when it starts"
+            } else {
+                "Reminder taken off"
+            }
+            .into(),
+        ))
+    }
+
     fn favourite(c: &Channel) -> bool {
         c.item.user_data.as_ref().is_some_and(|d| d.is_favorite)
     }
@@ -226,6 +267,7 @@ impl Page for LivePage {
                     .primary(),
                 Button::new("close", "All channels"),
             ]));
+            let reminded = reminders::list(loader.store(), &user);
             match self.guide.get(open) {
                 None => blocks.push(Block::Text("Loading the guide…".into())),
                 Some(list) if list.is_empty() => {
@@ -235,7 +277,12 @@ impl Page for LivePage {
                     list.iter()
                         .enumerate()
                         .map(|(i, p)| {
-                            Line::new(format!("programme:{i}"), &p.title).value(p.hours())
+                            let set = reminded
+                                .iter()
+                                .any(|r| r.channel_id == *open && Some(r.start_ms) == p.start_ms());
+                            Line::new(format!("programme:{i}"), &p.title)
+                                .value(p.hours())
+                                .tail(if set { Tail::Check } else { Tail::None })
                         })
                         .collect(),
                 )),
@@ -287,6 +334,9 @@ impl Page for LivePage {
         if let Some(channel) = id.strip_prefix("guide:") {
             self.guide(cx, channel.to_owned());
             return None;
+        }
+        if let Some(index) = id.strip_prefix("programme:") {
+            return self.remind(cx, index.parse().ok()?);
         }
         match id {
             "close" => self.open = None,

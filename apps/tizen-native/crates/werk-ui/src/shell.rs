@@ -623,6 +623,8 @@ impl State {
     }
 }
 
+/// How often a reminder is looked for.
+const REMINDER_CHECK: Duration = Duration::from_secs(15);
 /// Where the measured tier is kept.
 const TIER_KEY: &str = "tier-record";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -631,6 +633,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub struct Shell {
     state: Rc<RefCell<State>>,
     timer: Rc<Timer>,
+    reminders: Rc<Timer>,
 }
 
 impl Shell {
@@ -688,6 +691,7 @@ impl Shell {
         Shell {
             state: Rc::new(RefCell::new(state)),
             timer: Rc::new(Timer::default()),
+            reminders: Rc::new(Timer::default()),
         }
     }
 
@@ -741,7 +745,39 @@ impl Shell {
         self.state.borrow_mut().pace.set_suspended(suspended);
     }
 
+    /// Asks about a programme that is starting. Over the player it only says
+    /// so, and the picture goes on.
+    pub fn remind(&self, now_ms: i64) {
+        {
+            let mut state = self.state.borrow_mut();
+            let user = state.loader.client().user();
+            let Some(due) = crate::reminders::due(state.loader.store(), &user, now_ms) else {
+                return;
+            };
+            let playing = match state.nav.current() {
+                Route::Play { item_id, .. } => Some(item_id.clone()),
+                _ => None,
+            };
+            match playing {
+                Some(on) if on == due.channel_id => return,
+                Some(_) => state.toast(format!("{} is starting on {}", due.title, due.channel)),
+                None => state.perform(Action::Open(Route::Reminder {
+                    channel_id: due.channel_id,
+                    title: due.title,
+                    channel: due.channel,
+                })),
+            }
+            state.sync();
+        }
+        self.arm();
+    }
+
     pub fn start(&self) {
+        let shell = self.clone();
+        self.reminders
+            .start(TimerMode::Repeated, REMINDER_CHECK, move || {
+                shell.remind(jiff::Timestamp::now().as_millisecond());
+            });
         {
             let mut state = self.state.borrow_mut();
             state.reconcile();
