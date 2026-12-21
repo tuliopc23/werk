@@ -1,544 +1,324 @@
-pub mod abi;
+//! The C interface the .NET host loads. The host owns the app's life, the
+//! video player and what only .NET can reach; everything drawn and every key
+//! is handled here.
+
+mod keys;
+mod log;
+mod runloop;
+mod sys;
+mod window;
 
 use std::cell::{Cell, RefCell};
-use std::error::Error;
-use std::ffi::{CStr, CString, c_char, c_void};
-use std::num::NonZeroU32;
+use std::ffi::{CStr, c_char, c_int};
 use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
-use abi::{WerkHostCallbacks, WerkHostConfig, WerkKey, WerkLifecycle, WerkSfx};
-use slint::ComponentHandle;
-use slint::platform::femtovg_renderer::{FemtoVGRenderer, OpenGLInterface};
-use slint::platform::{Key, Platform, PlatformError, Renderer, WindowAdapter, WindowEvent};
+use serde::Deserialize;
+use slint::platform::WindowEvent;
+use slint::{ComponentHandle, LogicalSize};
+use werk_app::keys::Key;
+use werk_app::load::{Loader, Msg, Post, intro_seen};
+use werk_core::home::Prefs;
+use werk_core::jellyfin::{Client, Device};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
-use werk_ui::controller::{
-    PlaybackBackend, SharedPlayerState, apply_player_error, apply_player_tick,
-    maybe_scrobble_progress, wire_app_controller,
-};
-use werk_ui::{AppWindow, WerkTokens};
+use werk_ui::{Action, App, Home, Shell, Start};
 
-/// Minimum valid surface dimension — guards against Samsung Tizen's known `1x1` first-frame bug.
-const MIN_VALID_SURFACE_W: u32 = 320;
-const MIN_VALID_SURFACE_H: u32 = 240;
-
-struct TizenPlaybackBackend {
-    cbs: WerkHostCallbacks,
+#[repr(C)]
+pub struct WerkConfig {
+    data_dir: *const c_char,
+    res_dir: *const c_char,
+    device_id: *const c_char,
+    model: *const c_char,
+    width: c_int,
+    height: c_int,
+    /// Not zero in a build that sends its log over the network.
+    inspectable: c_int,
 }
 
-impl PlaybackBackend for TizenPlaybackBackend {
-    fn open(&self, url: &str, user_agent: &str, cookie: &str, start_ms: i32, use_blank_srt: bool) {
-        if let Some(f) = self.cbs.player_open {
-            let c_url = CString::new(url).unwrap_or_default();
-            let c_ua = CString::new(user_agent).unwrap_or_default();
-            let c_cookie = CString::new(cookie).unwrap_or_default();
-            unsafe {
-                f(
-                    self.cbs.user_data,
-                    c_url.as_ptr(),
-                    c_ua.as_ptr(),
-                    c_cookie.as_ptr(),
-                    start_ms,
-                    use_blank_srt,
-                );
-            }
-        }
-    }
-
-    fn set_paused(&self, paused: bool) {
-        if let Some(f) = self.cbs.player_set_paused {
-            unsafe { f(self.cbs.user_data, paused) };
-        }
-    }
-
-    fn seek(&self, position_ms: i32) {
-        if let Some(f) = self.cbs.player_seek {
-            unsafe { f(self.cbs.user_data, position_ms) };
-        }
-    }
-
-    fn set_audio_track(&self, track_index: i32) {
-        if let Some(f) = self.cbs.player_set_audio_track {
-            unsafe { f(self.cbs.user_data, track_index) };
-        }
-    }
-
-    fn set_display_mode(&self, mode: u8) {
-        if let Some(f) = self.cbs.player_set_display_mode {
-            unsafe { f(self.cbs.user_data, mode) };
-        }
-    }
-
-    fn set_speed(&self, rate: f32) {
-        if let Some(f) = self.cbs.player_set_speed {
-            unsafe { f(self.cbs.user_data, rate) };
-        }
-    }
-
-    fn stop(&self) {
-        if let Some(f) = self.cbs.player_stop {
-            unsafe { f(self.cbs.user_data) };
-        }
-    }
+/// What the host is asked to do. Called on the main thread.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WerkHost {
+    play: extern "C" fn(url: *const c_char, start_ms: c_int),
+    stop: extern "C" fn(),
+    exit: extern "C" fn(),
+    /// 0 is the start's chime.
+    sound: extern "C" fn(id: c_int),
 }
 
-struct TizenGlInterface {
-    cbs: WerkHostCallbacks,
+/// The account a build for one's own TV carries, until the sign-in screens
+/// are built.
+#[derive(Deserialize)]
+struct Account {
+    server: String,
+    user: String,
+    password: String,
+    /// A video to play under the interface.
+    #[serde(default)]
+    video: String,
 }
 
-// Safety: forwards directly to the Tizen EGL context owned by TVGLApplication.
-unsafe impl OpenGLInterface for TizenGlInterface {
-    fn ensure_current(&self) -> Result<(), Box<dyn Error + Send + Sync>> {
-        if let Some(f) = self.cbs.gl_make_current {
-            let ok = unsafe { f(self.cbs.user_data) };
-            if !ok {
-                return Err("Tizen EGL make_current returned false".into());
-            }
-        }
-        Ok(())
-    }
-
-    fn swap_buffers(&self) -> Result<(), Box<dyn Error + Send + Sync>> {
-        if let Some(f) = self.cbs.gl_swap_buffers {
-            let ok = unsafe { f(self.cbs.user_data) };
-            if !ok {
-                return Err("Tizen EGL swap_buffers returned false".into());
-            }
-        }
-        Ok(())
-    }
-
-    fn resize(
-        &self,
-        _width: NonZeroU32,
-        _height: NonZeroU32,
-    ) -> Result<(), Box<dyn Error + Send + Sync>> {
-        Ok(())
-    }
-
-    fn get_proc_address(&self, name: &CStr) -> *const c_void {
-        match self.cbs.gl_get_proc_address {
-            Some(f) => unsafe { f(self.cbs.user_data, name.as_ptr()) },
-            None => std::ptr::null(),
-        }
-    }
+thread_local! {
+    static APP: RefCell<Option<App>> = const { RefCell::new(None) };
+    static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
+    static HOST: Cell<Option<WerkHost>> = const { Cell::new(None) };
+    static PLAYING: Cell<bool> = const { Cell::new(false) };
 }
 
-struct TizenWindowAdapter {
-    window: slint::Window,
-    renderer: FemtoVGRenderer,
-    size: Cell<slint::PhysicalSize>,
-    cbs: WerkHostCallbacks,
-}
+static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
-impl WindowAdapter for TizenWindowAdapter {
-    fn window(&self) -> &slint::Window {
-        &self.window
-    }
-
-    fn size(&self) -> slint::PhysicalSize {
-        self.size.get()
-    }
-
-    fn renderer(&self) -> &dyn Renderer {
-        &self.renderer
-    }
-
-    fn request_redraw(&self) {
-        if let Some(f) = self.cbs.request_redraw {
-            unsafe { f(self.cbs.user_data) };
-        }
-    }
-}
-
-struct TizenPlatform {
-    adapter: Rc<TizenWindowAdapter>,
-    start: Instant,
-}
-
-impl Platform for TizenPlatform {
-    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
-        Ok(self.adapter.clone())
-    }
-
-    fn duration_since_start(&self) -> std::time::Duration {
-        self.start.elapsed()
-    }
-}
-
-pub struct WerkApp {
-    ui: AppWindow,
-    adapter: Rc<TizenWindowAdapter>,
-    storage: Arc<WerkStorage>,
-    player: Arc<dyn PlaybackBackend>,
-    player_state: Arc<Mutex<SharedPlayerState>>,
-    rt: Arc<tokio::runtime::Runtime>,
-    cbs: WerkHostCallbacks,
-    boot_start: Instant,
-    last_frame: RefCell<Instant>,
-    peak_frame_ms: Cell<f32>,
-    surface_valid: Cell<bool>,
-    chime_played: Cell<bool>,
-}
-
-unsafe fn cstr_to_string(ptr: *const c_char) -> String {
-    if ptr.is_null() {
+fn text(value: *const c_char) -> String {
+    if value.is_null() {
         return String::new();
     }
-    unsafe { CStr::from_ptr(ptr) }
+    // SAFETY: the host passes NUL-terminated strings that outlive the call.
+    unsafe { CStr::from_ptr(value) }
         .to_string_lossy()
         .into_owned()
 }
 
-fn dispatch_slint_key(window: &slint::Window, key: Key) {
-    let text: slint::SharedString = key.into();
-    window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-    window.dispatch_event(WindowEvent::KeyReleased { text });
+fn shell() -> Option<Shell> {
+    SHELL.with_borrow(Clone::clone)
 }
 
-/// Initializes the Rust + Slint 1.19.1 FemtoVG runtime on Tizen 4.0-5.5.
+fn show_video(shown: bool) {
+    PLAYING.set(shown);
+    APP.with_borrow(|app| {
+        if let Some(app) = app {
+            app.global::<Home>().set_video(shown);
+        }
+    });
+}
+
+/// Builds the window and the app. Returns zero, or -1 with the reason logged.
 ///
 /// # Safety
-/// `cfg` and `cbs` must be valid non-null pointers for the duration of this call.
+/// `config` and `host` point to their structures for the length of the call,
+/// which is made once, on the main loop's thread.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_init(
-    cfg: *const WerkHostConfig,
-    cbs: *const WerkHostCallbacks,
-) -> *mut WerkApp {
-    if cfg.is_null() || cbs.is_null() {
-        return std::ptr::null_mut();
+pub unsafe extern "C" fn werk_start(config: *const WerkConfig, host: *const WerkHost) -> c_int {
+    // SAFETY: the caller's contract.
+    let (Some(config), Some(host)) = (unsafe { config.as_ref() }, unsafe { host.as_ref() }) else {
+        return -1;
+    };
+    log::start(&text(config.data_dir), config.inspectable != 0);
+    HOST.set(Some(*host));
+    match start(config) {
+        Ok(()) => 0,
+        Err(error) => {
+            log::line(&format!("start: {error}"));
+            -1
+        }
     }
-    let cfg = unsafe { &*cfg };
-    let cbs = unsafe { *cbs };
+}
 
-    werk_core::install_crypto_provider();
-
-    let data_dir = unsafe { cstr_to_string(cfg.data_dir) };
-    let tizen_ver = unsafe { cstr_to_string(cfg.tizen_version) };
-    let model = unsafe { cstr_to_string(cfg.model_name) };
-
-    let rt = match tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(2)
+fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
+    let data = PathBuf::from(text(config.data_dir));
+    let account: Account = serde_json::from_slice(&std::fs::read(
+        PathBuf::from(text(config.res_dir)).join("dev.json"),
+    )?)?;
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(3)
         .enable_all()
-        .build()
-    {
-        Ok(rt) => Arc::new(rt),
-        Err(_) => return std::ptr::null_mut(),
-    };
+        .build()?;
+    let runtime = RUNTIME.get_or_init(|| runtime);
+    let store = Arc::new(WerkStorage::open(
+        data.join("werk.db"),
+        TIZEN_L1_BUDGET_BYTES,
+    )?);
 
-    let db_path = if data_dir.is_empty() {
-        None
-    } else {
-        Some(PathBuf::from(&data_dir).join("werk.db"))
-    };
-
-    let storage = match db_path {
-        Some(path) => WerkStorage::open(path, TIZEN_L1_BUDGET_BYTES),
-        None => WerkStorage::open_in_memory(TIZEN_L1_BUDGET_BYTES),
-    };
-    let storage = match storage {
-        Ok(s) => Arc::new(s),
-        Err(_) => return std::ptr::null_mut(),
-    };
-
-    let gl = TizenGlInterface { cbs };
-    let renderer = match FemtoVGRenderer::new(gl) {
-        Ok(r) => r,
-        Err(_) => return std::ptr::null_mut(),
-    };
-
-    let valid_initial = cfg.width >= MIN_VALID_SURFACE_W && cfg.height >= MIN_VALID_SURFACE_H;
-    let init_w = if valid_initial { cfg.width } else { 1920 };
-    let init_h = if valid_initial { cfg.height } else { 1080 };
-
-    let adapter = Rc::new_cyclic(|weak| TizenWindowAdapter {
-        window: slint::Window::new(weak.clone()),
-        renderer,
-        size: Cell::new(slint::PhysicalSize::new(init_w, init_h)),
-        cbs,
-    });
-
-    let _ = slint::platform::set_platform(Box::new(TizenPlatform {
-        adapter: adapter.clone(),
-        start: Instant::now(),
-    }));
-
-    let ui = match AppWindow::new() {
-        Ok(u) => u,
-        Err(_) => return std::ptr::null_mut(),
-    };
-
-    ui.set_platform_info(format!("Werk Native · Tizen {tizen_ver} · {model}").into());
-
-    let storage_summary = match storage.smoke_test() {
-        Ok(s) => s,
-        Err(e) => format!("SQLite err: {e}"),
-    };
-    ui.set_storage_status(storage_summary.into());
-
-    let player_backend: Arc<dyn PlaybackBackend> = Arc::new(TizenPlaybackBackend { cbs });
-    let player_state = Arc::new(Mutex::new(SharedPlayerState::default()));
-    let sfx_cb = cbs.sfx_play;
-    let sfx_ud = cbs.user_data as usize;
-    wire_app_controller(
-        &ui,
-        Arc::clone(&storage),
-        Arc::clone(&rt),
-        Arc::clone(&player_backend),
-        Arc::clone(&player_state),
-        Arc::new(move |kind| {
-            if let Some(f) = sfx_cb {
-                let sfx = match kind {
-                    "confirm" => WerkSfx::Confirm,
-                    "back" => WerkSfx::Back,
-                    "chime" => WerkSfx::Chime,
-                    _ => WerkSfx::Focus,
-                };
-                unsafe { f(sfx_ud as *mut c_void, sfx) };
-            }
-        }),
-        false, // STRICT production mode: zero sample data on TV
-    );
-
-    let weak_ui = ui.as_weak();
-    rt.spawn(async move {
-        let result =
-            match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app").await {
-                Ok(code) => format!("HTTPS OK (HTTP {code})"),
-                Err(err) => format!("HTTPS Err: {err}"),
-            };
-        let _ = slint::invoke_from_event_loop(move || {
-            if let Some(app) = weak_ui.upgrade() {
-                app.set_https_status(result.into());
-            }
-        });
-    });
-
-    let _ = ui.show();
-
-    Box::into_raw(Box::new(WerkApp {
-        ui,
-        adapter,
-        storage,
-        player: player_backend,
-        player_state,
-        rt,
-        cbs,
-        boot_start: Instant::now(),
-        last_frame: RefCell::new(Instant::now()),
-        peak_frame_ms: Cell::new(0.0),
-        surface_valid: Cell::new(valid_initial),
-        chime_played: Cell::new(false),
-    }))
-}
-
-/// Handles EGL surface resize, ignoring Samsung's degenerate `1x1` first-frame reports.
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_resize(app: *mut WerkApp, width: u32, height: u32, scale: f32) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
-        return;
-    };
-    if width < MIN_VALID_SURFACE_W || height < MIN_VALID_SURFACE_H {
-        return;
-    }
-    app.surface_valid.set(true);
-    let scale = if scale > 0.0 { scale } else { 1.0 };
-    app.adapter
-        .size
-        .set(slint::PhysicalSize::new(width, height));
-    app.adapter
-        .window
+    let (width, height) = (config.width.max(1) as u32, config.height.max(1) as u32);
+    let ratio = width as f32 / werk_app::metrics::WIDTH;
+    let window = window::TvWindow::new(width, height)?;
+    runloop::install(window)?;
+    let app = App::new()?;
+    app.window()
         .dispatch_event(WindowEvent::ScaleFactorChanged {
-            scale_factor: scale,
+            scale_factor: ratio,
         });
-    app.adapter.window.dispatch_event(WindowEvent::Resized {
-        size: slint::LogicalSize::new(width as f32 / scale, height as f32 / scale),
+    app.window().dispatch_event(WindowEvent::Resized {
+        size: LogicalSize::new(werk_app::metrics::WIDTH, height as f32 / ratio),
     });
-}
+    app.window()
+        .dispatch_event(WindowEvent::WindowActiveChanged(true));
+    let brief = intro_seen(&store);
+    app.global::<Start>().set_brief(brief);
+    app.show()?;
+    APP.set(Some(app));
+    let since = Instant::now();
+    if !brief && let Some(host) = HOST.get() {
+        (host.sound)(0);
+    }
+    listen_to_the_remote()?;
 
-/// Renders one frame of the Slint FemtoVG scene and drives the branded boot gate.
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_render_frame(app: *mut WerkApp) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
-        return;
+    let device = Device {
+        name: format!("Samsung {}", text(config.model)),
+        id: text(config.device_id),
+        version: env!("CARGO_PKG_VERSION").into(),
     };
-    if !app.surface_valid.get() {
-        return;
-    }
-
-    if !app.chime_played.replace(true)
-        && app.ui.get_startup_chime_enabled()
-        && let Some(play_sfx) = app.cbs.sfx_play
-    {
-        unsafe { play_sfx(app.cbs.user_data, WerkSfx::Chime) };
-    }
-
-    let dt_ms = {
-        let mut last = app.last_frame.borrow_mut();
-        let dt = last.elapsed().as_secs_f32() * 1000.0;
-        *last = Instant::now();
-        dt
-    };
-    if dt_ms < 250.0 && dt_ms > app.peak_frame_ms.get() {
-        app.peak_frame_ms.set(dt_ms);
-    }
-
-    if !app.ui.get_boot_ready() {
-        let progress = (app.boot_start.elapsed().as_secs_f32() / 2.5).clamp(0.0, 1.0);
-        app.ui.set_splash_progress(progress);
-        if progress >= 1.0 {
-            let peak = app.peak_frame_ms.get();
-            let full_effects = peak < 34.0;
-            app.ui
-                .global::<WerkTokens>()
-                .set_high_gpu_effects(full_effects);
-            app.ui.set_gpu_tier_status(
-                format!(
-                    "Tier: {} (peak {:.1}ms)",
-                    if full_effects { "Full" } else { "Light" },
-                    peak
-                )
-                .into(),
-            );
-            app.ui.set_boot_ready(true);
-        }
-    }
-
-    slint::platform::update_timers_and_animations();
-    let _ = app.adapter.renderer.render();
-}
-
-/// Pushes hardware AVPlay position/duration ticks to update OSD progress, custom Slint subtitles,
-/// Skip Intro/Credits, Up-Next countdown, and 15s Jellyfin playback scrobbling.
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_player_tick(app: *mut WerkApp, position_ms: i32, duration_ms: i32) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
-        return;
-    };
-    apply_player_tick(&app.ui, &app.player_state, position_ms, duration_ms);
-    maybe_scrobble_progress(
-        &app.player_state,
-        &app.rt,
-        &app.storage,
-        !app.ui.get_player_is_playing(),
+    let client = Client::new(
+        werk_core::build_http_client("Werk-Tizen")?,
+        account.server.clone(),
+        device,
     );
-}
-
-/// Invoked by the Tizen AVPlay host when a hardware decode or stream error occurs,
-/// automatically advancing `FailoverQueue` to the next ranked Q60T stream.
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`; `error_msg` may be null or a valid C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_player_error(app: *mut WerkApp, error_msg: *const c_char) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
-        return;
-    };
-    let msg = unsafe { cstr_to_string(error_msg) };
-    apply_player_error(&app.ui, &app.player_state, &app.player, &msg);
-}
-
-/// Dispatches Samsung remote key events into the Slint UI.
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_on_key(app: *mut WerkApp, key: WerkKey, pressed: bool) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
-        return;
-    };
-    if !pressed {
-        return;
-    }
-    app.ui.set_last_key(format!("{key:?}").into());
-    if !app.ui.get_boot_ready() {
-        app.ui.set_boot_ready(true);
-        return;
-    }
-    if app.ui.get_video_hole_active() {
-        app.ui.set_player_osd_visible(true);
-        app.player_state
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .last_osd_touch = Some(Instant::now());
-    }
-    match key {
-        WerkKey::Up => dispatch_slint_key(&app.adapter.window, Key::UpArrow),
-        WerkKey::Down => dispatch_slint_key(&app.adapter.window, Key::DownArrow),
-        WerkKey::Left => dispatch_slint_key(&app.adapter.window, Key::LeftArrow),
-        WerkKey::Right => dispatch_slint_key(&app.adapter.window, Key::RightArrow),
-        WerkKey::Enter => dispatch_slint_key(&app.adapter.window, Key::Return),
-        WerkKey::Back => {
-            if app.ui.get_video_hole_active() {
-                if !app.ui.get_player_active_panel().is_empty() {
-                    app.ui.set_player_active_panel("".into());
-                } else {
-                    app.ui.invoke_player_exit();
+    let video = account.video.clone();
+    runtime.spawn(async move {
+        // A kept session shows the home screen without waiting for the server.
+        let key = format!("{} {}", client.base, account.user);
+        let kept = store
+            .get_setting("session", &key)
+            .ok()
+            .flatten()
+            .and_then(|s| serde_json::from_str::<(String, String)>(&s).ok());
+        let client = match kept {
+            Some((token, user)) => client.signed_in(token, user),
+            None => match client.sign_in(&account.user, &account.password).await {
+                Ok(client) => {
+                    let session = (&client.token, &client.user_id);
+                    if let Ok(session) = serde_json::to_string(&session) {
+                        let now = jiff::Timestamp::now().as_second();
+                        let _ = store.set_setting("session", &key, &session, now);
+                    }
+                    client
                 }
-            } else if app.ui.get_sports_match_sheet_open() {
-                app.ui.set_sports_match_sheet_open(false);
-            } else if app.ui.get_active_route() == "detail" {
-                app.ui.invoke_detail_back();
-            } else if app.ui.get_active_route() != "home" && app.ui.get_has_server() {
-                app.ui.invoke_navigate("home".into());
-            }
-        }
-        WerkKey::PlayPause | WerkKey::Play | WerkKey::Pause => {
-            if app.ui.get_video_hole_active() {
-                app.ui.invoke_player_toggle_play();
-            } else if !app.ui.get_hero_id().is_empty() {
-                app.ui.invoke_play_item(app.ui.get_hero_id());
-            }
-        }
-        WerkKey::Stop => app.ui.invoke_player_exit(),
-        WerkKey::Rewind => app.ui.invoke_player_seek_relative(-15),
-        WerkKey::FastForward => app.ui.invoke_player_seek_relative(30),
-        WerkKey::ChannelUp => app.ui.invoke_channel_step(1),
-        WerkKey::ChannelDown => app.ui.invoke_channel_step(-1),
-        WerkKey::Red => app.ui.invoke_toggle_theme(),
-        WerkKey::Green => app.ui.invoke_toggle_video_hole(),
-        WerkKey::Yellow => app.ui.invoke_player_toggle_stats(),
-        WerkKey::Exit => {
-            if let Some(exit) = app.cbs.app_exit {
-                unsafe { exit(app.cbs.user_data) };
-            }
-        }
-        _ => {}
-    }
+                Err(error) => {
+                    log::line(&format!("sign-in: {error}"));
+                    return;
+                }
+            },
+        };
+        let _ = slint::invoke_from_event_loop(move || {
+            open_home(client, store, ratio, video, since, brief);
+        });
+    });
+    Ok(())
 }
 
-/// Handles Tizen application lifecycle events (Pause, Resume, LowMemory, Terminate).
-///
-/// # Safety
-/// `app` must be a valid pointer returned by `werk_init`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_lifecycle(app: *mut WerkApp, event: WerkLifecycle) {
-    let Some(app) = (unsafe { app.as_ref() }) else {
+fn open_home(
+    client: Client,
+    store: Arc<WerkStorage>,
+    ratio: f32,
+    video: String,
+    since: Instant,
+    brief: bool,
+) {
+    let Some(runtime) = RUNTIME.get() else {
         return;
     };
-    if event == WerkLifecycle::LowMemory {
-        app.storage.evict_l1();
+    let post: Post = Arc::new(|msg: Msg| {
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Msg::Offline(error) = &msg {
+                log::line(&format!("server: {error}"));
+            }
+            if let Some(shell) = shell() {
+                shell.receive(msg);
+            }
+        });
+    });
+    let loader = Loader::new(runtime.handle().clone(), client, store, post);
+    let shell = APP.with_borrow(|app| {
+        app.as_ref()
+            .map(|app| Shell::new(app, loader, Prefs::default(), ratio, since, brief))
+    });
+    let Some(shell) = shell else {
+        return;
+    };
+    let video = std::ffi::CString::new(video).unwrap_or_default();
+    shell.on_action(move |action| {
+        let Some(host) = HOST.get() else {
+            return;
+        };
+        match action {
+            Action::Exit => (host.exit)(),
+            Action::PlayItem(_) | Action::OpenItem(_) if !video.is_empty() => {
+                show_video(true);
+                (host.play)(video.as_ptr(), 0);
+            }
+            other => log::line(&format!("not built yet: {other:?}")),
+        }
+    });
+    SHELL.set(Some(shell.clone()));
+    shell.start();
+}
+
+unsafe extern "C" fn key_down(_: sys::Ptr, _: c_int, event: sys::Ptr) -> u8 {
+    // SAFETY: the data of a key event is an `Ecore_Event_Key`.
+    let Some(key) = (unsafe { pressed(event) }) else {
+        return sys::PASS_ON;
+    };
+    if PLAYING.get() && matches!(key, Key::Back | Key::Stop) {
+        if let Some(host) = HOST.get() {
+            (host.stop)();
+        }
+        show_video(false);
+        return sys::PASS_ON;
+    }
+    if let Some(shell) = shell() {
+        shell.key_down(key);
+    }
+    runloop::wake();
+    sys::PASS_ON
+}
+
+unsafe extern "C" fn key_up(_: sys::Ptr, _: c_int, event: sys::Ptr) -> u8 {
+    // SAFETY: as in `key_down`.
+    if let (Some(key), Some(shell)) = (unsafe { pressed(event) }, shell()) {
+        shell.key_up(key);
+    }
+    runloop::wake();
+    sys::PASS_ON
+}
+
+/// # Safety
+/// `event` points to an `Ecore_Event_Key` or is null.
+unsafe fn pressed(event: sys::Ptr) -> Option<Key> {
+    // SAFETY: the caller's contract.
+    let event = unsafe { (event as *const sys::KeyEvent).as_ref() }?;
+    let name = text(event.keyname);
+    let key = keys::from_name(&name);
+    if key.is_none() {
+        log::line(&format!("unknown key: {name}"));
+    }
+    key
+}
+
+fn listen_to_the_remote() -> Result<(), String> {
+    let ecore = sys::Ecore::load()?;
+    let (down, up) = sys::key_event_types()?;
+    // SAFETY: handlers that take no data.
+    unsafe {
+        (ecore.ecore_event_handler_add)(down, key_down, std::ptr::null_mut());
+        (ecore.ecore_event_handler_add)(up, key_up, std::ptr::null_mut());
+    }
+    Ok(())
+}
+
+/// The app left the screen: keys let go elsewhere are never seen.
+#[unsafe(no_mangle)]
+pub extern "C" fn werk_pause() {
+    log::line("paused");
+    if let Some(shell) = shell() {
+        shell.release_keys();
     }
 }
 
-/// Destroys the WerkApp instance cleanly on termination.
+#[unsafe(no_mangle)]
+pub extern "C" fn werk_resume() {
+    log::line("resumed");
+    runloop::wake();
+}
+
+/// The video ended or failed; `error` is empty when it just ended.
 ///
 /// # Safety
-/// `app` must be null or a valid pointer returned by `werk_init`, called at most once.
+/// `error` is null or a NUL-terminated string.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn werk_destroy(app: *mut WerkApp) {
-    if !app.is_null() {
-        drop(unsafe { Box::from_raw(app) });
+pub unsafe extern "C" fn werk_video_ended(error: *const c_char) {
+    let error = text(error);
+    if !error.is_empty() {
+        log::line(&format!("video: {error}"));
     }
+    show_video(false);
+    runloop::wake();
 }

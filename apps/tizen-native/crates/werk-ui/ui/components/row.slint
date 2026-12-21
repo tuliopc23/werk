@@ -1,0 +1,110 @@
+import { Theme } from "../theme.slint";
+import { RowData, Metrics, Home } from "../models.slint";
+import { Card } from "card.slint";
+
+component SeeAll inherits Rectangle {
+    in property <bool> focused;
+    width: 94.8px;
+    height: 40px;
+
+    if root.focused: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: parent.width + 8px;
+        height: parent.height + 8px;
+        border-radius: self.height / 2;
+        border-width: 2px;
+        border-color: Theme.ring;
+    }
+    Rectangle {
+        border-radius: self.height / 2;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.hairline;
+    }
+    Text {
+        x: 15px;
+        width: self.preferred-width;
+        text: @tr("See all");
+        color: Theme.ink-2;
+        font-size: 16px;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Image {
+        x: parent.width - 29px;
+        y: 11px;
+        width: 18px;
+        height: 18px;
+        source: @image-url("../icons/chevron-right.svg");
+        colorize: Theme.ink-2;
+    }
+}
+
+export component Row inherits Rectangle {
+    in property <RowData> data;
+    in property <int> index;
+
+    private property <length> card-width: root.data.wide ? Metrics.wide-width : Metrics.poster-width;
+    private property <length> card-height: root.data.wide ? Metrics.wide-height : Metrics.poster-height;
+    private property <bool> focused: Home.focus-row == root.index;
+
+    HorizontalLayout {
+        x: Metrics.row-x;
+        y: 0;
+        width: self.preferred-width;
+        height: 40px;
+        spacing: 8px;
+        Text {
+            text: root.data.title;
+            color: Theme.ink;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: 28.16px;
+            font-weight: 700;
+            letter-spacing: -0.507px;
+            vertical-alignment: center;
+        }
+        if root.data.label != "": VerticalLayout {
+            padding-top: 16px;
+            Text {
+                text: root.data.label;
+                color: Theme.muted;
+                font-family: "Akzidenz-Grotesk Pro Bold";
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: -0.25px;
+            }
+        }
+    }
+
+    if root.data.see-all: SeeAll {
+        x: 1169.2px;
+        y: 0;
+        focused: root.focused && Home.focus-see-all;
+    }
+
+    strip := Rectangle {
+        x: -root.data.scroll;
+        y: 52px;
+        width: 100%;
+        height: root.card-height + 66px;
+        animate x { duration: Home.glide; easing: ease-out; }
+
+        for card[i] in root.data.cards: Rectangle {
+            x: Metrics.row-x + i * (root.card-width + Metrics.card-gap);
+            y: 0;
+            width: root.card-width;
+            // The focused card draws over its neighbours.
+            z: root.focused && !Home.focus-see-all && Home.focus-card == i ? 1 : 0;
+            if i >= root.data.first && i <= root.data.last: Card {
+                x: 0;
+                y: 0;
+                height: root.card-height + 66px;
+                card: card;
+                frame-width: root.card-width;
+                frame-height: root.card-height;
+                focused: root.focused && !Home.focus-see-all && Home.focus-card == i;
+            }
+        }
+    }
+}

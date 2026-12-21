@@ -1,11 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/werk-app",
     "crates/werk-core",
-    "crates/werk-storage",
-    "crates/werk-ui",
     "crates/werk-desktop-preview",
+    "crates/werk-storage",
     "crates/werk-tizen-ffi",
+    "crates/werk-ui",
 ]
 
 [workspace.package]
@@ -22,9 +23,6 @@ slint-build = "1.19.1"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider", "http2", "gzip", "zstd", "json", "stream"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-reqwest-middleware = "0.4"
-reqwest-retry = "0.7"
-governor = "0.10"
 
 # Storage, Caching & Search (bundled SQLite + FTS5 + WAL + moka L1 + zstd L2)
 rusqlite = { version = "0.37", features = ["bundled-full", "serde_json", "functions"] }
@@ -40,28 +38,27 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 fast_image_resize = { version = "5", features = ["image"] }
 resvg = "0.45"
 
-# Domain, Matching, Time, Subtitles & Crypto
-nucleo-matcher = "0.3"
+# Domain, Time, Subtitles & Crypto
 jiff = { version = "0.2", features = ["serde", "tzdb-bundle-always"] }
 rsubs-lib = "0.3"
 qrcode = { version = "0.14", default-features = false }
 ring = "0.17"
 base64 = "0.22"
 
+# The TV library opens the system's libraries itself
+libc = "0.2"
+
 # Serialization, Errors & Telemetry
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-anyhow = "1"
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 url = "2"
 
 # Dev / Build
-cbindgen = "0.29"
 wiremock = "0.6"
 
 # Internal workspace crates
+werk-app = { path = "crates/werk-app" }
 werk-core = { path = "crates/werk-core" }
 werk-storage = { path = "crates/werk-storage" }
 werk-ui = { path = "crates/werk-ui" }
@@ -72,3 +69,7 @@ lto = "thin"
 codegen-units = 1
 panic = "abort"
 strip = "symbols"
+
+# Decoding and resizing pictures unoptimised takes seconds.
+[profile.dev.package."*"]
+opt-level = 2

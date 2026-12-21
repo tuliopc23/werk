@@ -1,4 +1,4 @@
-use fast_image_resize::{IntoImageView, Resizer, images::Image as FirImage};
+use fast_image_resize::{IntoImageView, ResizeOptions, Resizer, images::Image as FirImage};
 use image::{DynamicImage, GenericImageView, ImageFormat};
 use resvg::tiny_skia::Pixmap;
 use resvg::usvg::{Options as UsvgOptions, Transform, Tree};
@@ -8,30 +8,37 @@ use zune_jpeg::zune_core::options::DecoderOptions;
 
 use crate::StorageError;
 
-/// Q60T VRAM-safe artwork slots. Every texture is downscaled on CPU before
-/// OpenGL ES 2.0 upload so a 1080p browse screen never exceeds the 48 MiB budget.
+/// How a picture is prepared for the size it is drawn at, so the GPU never
+/// holds more pixels than the screen shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ImageSlot {
-    /// 2:3 vertical poster card (260x390).
-    Card,
-    /// 16:9 landscape / episode / match card (420x236).
-    Wide,
-    /// 16:9 hero backdrop (1280x720).
-    Hero,
-    /// Club / league crest or avatar (96x96).
-    Crest,
-    /// Title clearlogo / network wordmark (360x120).
-    Logo,
+pub enum Fit {
+    /// Exactly this size, cropped to its shape, with corners already rounded:
+    /// rounding here saves the GPU an offscreen layer per card. `top` keeps the
+    /// picture's top edge where the crop is vertical.
+    Cover {
+        width: u32,
+        height: u32,
+        radius: u32,
+        top: bool,
+    },
+    /// Its own shape, no larger than this.
+    Within { width: u32, height: u32 },
 }
 
-impl ImageSlot {
-    pub const fn max_dimensions(self) -> (u32, u32) {
+impl Fit {
+    fn target(self, src_w: u32, src_h: u32) -> (u32, u32) {
         match self {
-            Self::Card => (260, 390),
-            Self::Wide => (420, 236),
-            Self::Hero => (1280, 720),
-            Self::Crest => (96, 96),
-            Self::Logo => (360, 120),
+            Self::Cover { width, height, .. } => (width.max(1), height.max(1)),
+            Self::Within { width, height } => fit_within(src_w, src_h, width, height),
+        }
+    }
+
+    fn resize_options(self) -> ResizeOptions {
+        match self {
+            Self::Cover { top, .. } => {
+                ResizeOptions::new().fit_into_destination(Some((0.5, if top { 0.0 } else { 0.5 })))
+            }
+            Self::Within { .. } => ResizeOptions::new(),
         }
     }
 }
@@ -66,6 +73,31 @@ pub fn fit_within(src_w: u32, src_h: u32, max_w: u32, max_h: u32) -> (u32, u32) 
     (dst_w, dst_h)
 }
 
+/// Fades the alpha of the four corners to a quarter circle of `radius`.
+fn round_corners(image: &mut DecodedRgba, radius: u32) {
+    let (w, h) = (image.width as usize, image.height as usize);
+    let r = (radius as usize).min(w / 2).min(h / 2);
+    for y in 0..r {
+        for x in 0..r {
+            let dx = r as f32 - x as f32 - 0.5;
+            let dy = r as f32 - y as f32 - 0.5;
+            let cover = (r as f32 - (dx * dx + dy * dy).sqrt() + 0.5).clamp(0.0, 1.0);
+            if cover >= 1.0 {
+                continue;
+            }
+            for (px, py) in [
+                (x, y),
+                (w - 1 - x, y),
+                (x, h - 1 - y),
+                (w - 1 - x, h - 1 - y),
+            ] {
+                let alpha = &mut image.pixels[(py * w + px) * 4 + 3];
+                *alpha = (f32::from(*alpha) * cover).round() as u8;
+            }
+        }
+    }
+}
+
 fn looks_like_svg(bytes: &[u8]) -> bool {
     let head = bytes
         .iter()
@@ -84,15 +116,14 @@ fn looks_like_jpeg(bytes: &[u8]) -> bool {
     bytes.len() >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF
 }
 
-fn rasterize_svg(bytes: &[u8], slot: ImageSlot) -> Result<DecodedRgba, StorageError> {
+fn rasterize_svg(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     let opts = UsvgOptions::default();
     let tree = Tree::from_data(bytes, &opts)
         .map_err(|e| StorageError::Image(format!("svg parse failed: {e}")))?;
     let size = tree.size();
     let src_w = size.width().ceil().max(1.0) as u32;
     let src_h = size.height().ceil().max(1.0) as u32;
-    let (max_w, max_h) = slot.max_dimensions();
-    let (dst_w, dst_h) = fit_within(src_w, src_h, max_w, max_h);
+    let (dst_w, dst_h) = fit.target(src_w, src_h);
 
     let mut pixmap = Pixmap::new(dst_w, dst_h)
         .ok_or_else(|| StorageError::Image("failed to allocate svg pixmap".into()))?;
@@ -133,14 +164,22 @@ fn decode_jpeg_fast(bytes: &[u8]) -> Result<DynamicImage, StorageError> {
 }
 
 /// Decodes JPEG (via `zune-jpeg`), PNG/WebP (via `image`), or SVG (via `resvg`)
-/// and downscales to fit `slot.max_dimensions()` using `fast_image_resize`.
-pub fn decode_and_resize(bytes: &[u8], slot: ImageSlot) -> Result<DecodedRgba, StorageError> {
+/// and prepares it as `fit` asks, using `fast_image_resize`.
+pub fn decode(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
+    let mut image = scaled(bytes, fit)?;
+    if let Fit::Cover { radius, .. } = fit {
+        round_corners(&mut image, radius);
+    }
+    Ok(image)
+}
+
+fn scaled(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     if bytes.is_empty() {
         return Err(StorageError::Image("empty image payload".into()));
     }
 
     if looks_like_svg(bytes) {
-        return rasterize_svg(bytes, slot);
+        return rasterize_svg(bytes, fit);
     }
 
     let dyn_img = if looks_like_jpeg(bytes) {
@@ -154,26 +193,23 @@ pub fn decode_and_resize(bytes: &[u8], slot: ImageSlot) -> Result<DecodedRgba, S
     };
 
     let (src_w, src_h) = dyn_img.dimensions();
-    let (max_w, max_h) = slot.max_dimensions();
-    let (dst_w, dst_h) = fit_within(src_w, src_h, max_w, max_h);
+    let (dst_w, dst_h) = fit.target(src_w, src_h);
 
-    if dst_w == src_w && dst_h == src_h {
-        let rgba = dyn_img.to_rgba8();
+    if (dst_w, dst_h) == (src_w, src_h) {
         return Ok(DecodedRgba {
             width: src_w,
             height: src_h,
-            pixels: rgba.into_raw(),
+            pixels: dyn_img.into_rgba8().into_raw(),
         });
     }
 
-    let rgba_src = DynamicImage::ImageRgba8(dyn_img.to_rgba8());
+    let rgba_src = DynamicImage::ImageRgba8(dyn_img.into_rgba8());
     let pixel_type = rgba_src
         .pixel_type()
         .ok_or_else(|| StorageError::Image("unsupported pixel type".into()))?;
     let mut dst_image = FirImage::new(dst_w, dst_h, pixel_type);
-    let mut resizer = Resizer::new();
-    resizer
-        .resize(&rgba_src, &mut dst_image, None)
+    Resizer::new()
+        .resize(&rgba_src, &mut dst_image, &fit.resize_options())
         .map_err(|e| StorageError::Image(format!("resize failed: {e}")))?;
 
     Ok(DecodedRgba {
@@ -189,18 +225,41 @@ mod tests {
     use image::{ImageBuffer, Rgba};
     use std::io::Cursor;
 
-    #[test]
-    fn downscales_large_png_to_card_slot() {
+    fn png(width: u32, height: u32) -> Vec<u8> {
         let img: ImageBuffer<Rgba<u8>, Vec<u8>> =
-            ImageBuffer::from_pixel(1000, 1500, Rgba([230, 68, 21, 255]));
+            ImageBuffer::from_pixel(width, height, Rgba([230, 68, 21, 255]));
         let mut encoded = Vec::new();
         DynamicImage::ImageRgba8(img)
             .write_to(&mut Cursor::new(&mut encoded), ImageFormat::Png)
             .expect("encode png");
+        encoded
+    }
 
-        let decoded = decode_and_resize(&encoded, ImageSlot::Card).expect("decode+resize");
-        assert_eq!((decoded.width, decoded.height), (260, 390));
-        assert_eq!(decoded.pixels.len(), (260 * 390 * 4) as usize);
+    #[test]
+    fn covers_a_card_exactly_and_rounds_its_corners() {
+        let fit = Fit::Cover {
+            width: 249,
+            height: 373,
+            radius: 30,
+            top: false,
+        };
+        let card = decode(&png(1000, 1000), fit).expect("decode");
+        assert_eq!((card.width, card.height), (249, 373));
+        let alpha = |x: usize, y: usize| card.pixels[(y * 249 + x) * 4 + 3];
+        assert_eq!(alpha(0, 0), 0);
+        assert_eq!(alpha(248, 372), 0);
+        assert_eq!(alpha(124, 0), 255);
+        assert_eq!(alpha(30, 30), 255);
+    }
+
+    #[test]
+    fn a_fitted_picture_keeps_its_shape() {
+        let fit = Fit::Within {
+            width: 576,
+            height: 168,
+        };
+        let logo = decode(&png(1000, 500), fit).expect("decode");
+        assert_eq!((logo.width, logo.height), (336, 168));
     }
 
     #[test]
@@ -208,12 +267,13 @@ mod tests {
         let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
             <rect width="200" height="200" fill="#e64415"/>
         </svg>"##;
-        let decoded = decode_and_resize(svg, ImageSlot::Crest).expect("svg rasterize");
+        let fit = Fit::Within {
+            width: 96,
+            height: 96,
+        };
+        let decoded = decode(svg, fit).expect("svg rasterize");
         assert_eq!((decoded.width, decoded.height), (96, 96));
-        assert_eq!(decoded.pixels[0], 0xe6);
-        assert_eq!(decoded.pixels[1], 0x44);
-        assert_eq!(decoded.pixels[2], 0x15);
-        assert_eq!(decoded.pixels[3], 0xff);
+        assert_eq!(decoded.pixels[..4], [0xe6, 0x44, 0x15, 0xff]);
     }
 
     #[test]

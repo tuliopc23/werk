@@ -1,47 +1,17 @@
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using ElmSharp;
 using Tizen.Applications;
 
 namespace WerkTizen
 {
-    /// Minimal .NET host for Samsung Tizen 4.0-5.5 (Q60T):
-    /// 1. Lowered ElmSharp.Window("video") { Alpha = true } behind the GL surface
-    /// 2. Foreground ElmSharp GLView (GLES2) hosting Rust + Slint 1.19.1 FemtoVG
-    /// 3. ARMv7 memfd_create (syscall 385) loader for Public-cert sideloading
-    /// 4. Topmost media-key grab on the FOREGROUND window (prevents Samsung "Not Available" toast)
-    /// 5. 1x1 degenerate surface guard + WavPlayer SFX gated on active video + AVPlay bridge with error failover
+    /// The app's life and the TV's player. The window, the remote and
+    /// everything drawn belong to the native library.
     internal sealed class App : CoreUIApplication
     {
-        [DllImport("libEGL.so.1")]
-        private static extern IntPtr eglGetProcAddress(string procname);
-
-        private Window _videoWindow;
-        private Window _glWindow;
-        private GLView _glView;
-        private NativeBridge _bridge;
+        private Window _video;
         private TvPlayer _player;
-        private SfxBridge _sfx;
-        private System.Threading.Timer _tickTimer;
-
-        // Keep delegates rooted so GC never collects native callback trampolines
-        private GlGetProcAddressFn _glGetProc;
-        private GlBoolFn _glMakeCurrent;
-        private GlBoolFn _glSwapBuffers;
-        private VoidHostFn _requestRedraw;
-        private SfxPlayFn _sfxPlay;
-        private VoidHostFn _appExit;
-        private PlayerOpenFn _playerOpen;
-        private PlayerSetPausedFn _playerSetPaused;
-        private PlayerSeekFn _playerSeek;
-        private PlayerSetAudioTrackFn _playerSetAudioTrack;
-        private PlayerSetDisplayModeFn _playerSetDisplayMode;
-        private PlayerSetSpeedFn _playerSetSpeed;
-        private VoidHostFn _playerStop;
-
-        private static string SysInfo(string key) =>
-            Tizen.System.Information.TryGetValue(key, out string v) ? v : "";
+        private Native _native;
 
         protected override void OnCreate()
         {
@@ -49,152 +19,91 @@ namespace WerkTizen
             Elementary.Initialize();
             Elementary.ThemeOverlay();
             HostLog.Start(DirectoryInfo.Data);
-            HostLog.Write($"starting Werk Native on Tizen {SysInfo("http://tizen.org/feature/platform.version")} ({SysInfo("http://tizen.org/system/model_name")})");
-
-            // 1. Hardware video plane window (lowered beneath the GL UI surface)
-            _videoWindow = new Window("video") { Alpha = true };
-            _videoWindow.Resize(1920, 1080);
-            _videoWindow.Show();
-            _videoWindow.Lower();
-            _player = new TvPlayer(_videoWindow);
-            _player.PlaybackError += err => EcoreMainloop.PostAndWakeUp(() => _bridge?.PlayerError(err));
-            _sfx = new SfxBridge(() => _player.IsActive);
-
-            // 2. Foreground GLES2 window hosting Rust + Slint FemtoVG
-            _glWindow = new Window("werk-gl") { Alpha = true };
-            _glWindow.Resize(1920, 1080);
-            _glWindow.Show();
-
-            // Grab media keys on the FOREGROUND window (not _videoWindow) to suppress Samsung "Not Available" toast
-            foreach (string key in RemoteInput.MediaKeysToGrab)
+            try
             {
-                try { _glWindow.WinKeyGrab(key, KeyGrabMode.Topmost); }
-                catch (Exception ex) { HostLog.Write($"keygrab {key}: {ex.Message}"); }
-            }
+                // Shown first, as a window shown later goes above it.
+                _video = new Window("video") { Alpha = true };
+                _video.Show();
+                _player = new TvPlayer(_video);
+                _player.Finished += () => EcoreMainloop.PostAndWakeUp(() => EndVideo(""));
+                _player.PlaybackError += error => EcoreMainloop.PostAndWakeUp(() => EndVideo(error));
 
-            _glWindow.KeyDown += (_, e) =>
-            {
-                HostLog.Write($"key: {e.KeyName}");
-                int mapped = RemoteInput.MapKeyName(e.KeyName);
-                if (mapped >= 0) _bridge?.OnKey((WerkKey)mapped, true);
-            };
-
-            string libPath = Path.Combine(
-                Path.GetDirectoryName(DirectoryInfo.Resource.TrimEnd('/')),
-                "lib",
-                "libwerk_tizen.so");
-            _bridge = new NativeBridge(libPath);
-            HostLog.Write($"loaded libwerk_tizen.so via {_bridge.LoadedBy}");
-
-            _glView = new GLView(_glWindow);
-            _glView.SetMode(GLViewMode.Alpha | GLViewMode.Stencil | GLViewMode.Direct);
-            _glView.SetResizePolicy(GLViewResizePolicy.Recreate);
-            _glView.SetRenderPolicy(GLViewRenderPolicy.OnDemand);
-            _glView.Resize(1920, 1080);
-
-            _glGetProc = (_, namePtr) =>
-            {
-                string name = Marshal.PtrToStringAnsi(namePtr);
-                return string.IsNullOrEmpty(name) ? IntPtr.Zero : eglGetProcAddress(name);
-            };
-            _glMakeCurrent = _ => true;
-            _glSwapBuffers = _ => true;
-            _requestRedraw = _ => EcoreMainloop.PostAndWakeUp(() => _glView?.Change());
-            _sfxPlay = (_, sfxId) => EcoreMainloop.PostAndWakeUp(() => _sfx?.Play(sfxId));
-            _appExit = _ => EcoreMainloop.PostAndWakeUp(Exit);
-            _playerOpen = (_, urlPtr, uaPtr, cookiePtr, startMs, useBlankSrt) =>
-            {
-                string url = urlPtr != IntPtr.Zero ? Marshal.PtrToStringAnsi(urlPtr) : "";
-                string ua = uaPtr != IntPtr.Zero ? Marshal.PtrToStringAnsi(uaPtr) : "";
-                string cookie = cookiePtr != IntPtr.Zero ? Marshal.PtrToStringAnsi(cookiePtr) : "";
-                EcoreMainloop.PostAndWakeUp(() => _ = _player?.LoadAsync(url, ua, cookie, startMs, useBlankSrt));
-            };
-            _playerSetPaused = (_, paused) => EcoreMainloop.PostAndWakeUp(() => _player?.SetPaused(paused));
-            _playerSeek = (_, posMs) => EcoreMainloop.PostAndWakeUp(() => _ = _player?.SeekAsync(posMs));
-            _playerSetAudioTrack = (_, trackIdx) => EcoreMainloop.PostAndWakeUp(() => _player?.SetAudioTrack(trackIdx));
-            _playerSetDisplayMode = (_, mode) => EcoreMainloop.PostAndWakeUp(() => _player?.SetDisplayFitMode(mode));
-            _playerSetSpeed = (_, rate) => EcoreMainloop.PostAndWakeUp(() => _player?.SetSpeed(rate));
-            _playerStop = _ => EcoreMainloop.PostAndWakeUp(() => _player?.Close());
-
-            _glView.InitializeCallback = () =>
-            {
-                var cbs = new WerkHostCallbacks
-                {
-                    UserData = IntPtr.Zero,
-                    GlGetProcAddress = Marshal.GetFunctionPointerForDelegate(_glGetProc),
-                    GlMakeCurrent = Marshal.GetFunctionPointerForDelegate(_glMakeCurrent),
-                    GlSwapBuffers = Marshal.GetFunctionPointerForDelegate(_glSwapBuffers),
-                    RequestRedraw = Marshal.GetFunctionPointerForDelegate(_requestRedraw),
-                    SfxPlay = Marshal.GetFunctionPointerForDelegate(_sfxPlay),
-                    AppExit = Marshal.GetFunctionPointerForDelegate(_appExit),
-                    PlayerOpen = Marshal.GetFunctionPointerForDelegate(_playerOpen),
-                    PlayerSetPaused = Marshal.GetFunctionPointerForDelegate(_playerSetPaused),
-                    PlayerSeek = Marshal.GetFunctionPointerForDelegate(_playerSeek),
-                    PlayerSetAudioTrack = Marshal.GetFunctionPointerForDelegate(_playerSetAudioTrack),
-                    PlayerSetDisplayMode = Marshal.GetFunctionPointerForDelegate(_playerSetDisplayMode),
-                    PlayerSetSpeed = Marshal.GetFunctionPointerForDelegate(_playerSetSpeed),
-                    PlayerStop = Marshal.GetFunctionPointerForDelegate(_playerStop)
-                };
-                _bridge.Init(
+                string root = Path.GetDirectoryName(DirectoryInfo.Resource.TrimEnd('/'));
+                _native = new Native(Path.Combine(root, "lib", "libwerk_tizen.so"));
+                HostLog.Write("library loaded by " + _native.LoadedBy);
+                var sounds = new SfxBridge(() => _player.IsActive);
+                var screen = _video.ScreenSize;
+                bool started = _native.Start(
                     DirectoryInfo.Data,
-                    DirectoryInfo.Cache,
                     DirectoryInfo.Resource,
-                    SysInfo("http://tizen.org/feature/platform.version"),
-                    SysInfo("http://tizen.org/system/model_name"),
-                    SysInfo("http://tizen.org/system/tizenid"),
-                    1920,
-                    1080,
-                    1.0f,
-                    ref cbs);
-            };
-
-            _glView.ResizeCallback = () =>
+                    Info("http://tizen.org/system/tizenid"),
+                    Info("http://tizen.org/system/model_name"),
+                    screen.Width,
+                    screen.Height,
+#if INSPECTABLE
+                    true,
+#else
+                    false,
+#endif
+                    (url, startMs) => _ = _player.LoadAsync(url, null, null, startMs, false),
+                    () => _player.Close(),
+                    () => EcoreMainloop.PostAndWakeUp(Exit),
+                    sounds.Play);
+                if (!started) ShowError("The app could not start. See native.log.");
+            }
+            catch (Exception e)
             {
-                var geom = _glView.Geometry;
-                // Guard against Samsung's degenerate 1x1 first-frame surface bug
-                if (geom.Width >= 320 && geom.Height >= 240)
-                    _bridge.Resize((uint)geom.Width, (uint)geom.Height, 1.0f);
-            };
-
-            _glView.RenderCallback = () => _bridge?.RenderFrame();
-            _glView.Show();
-
-            // Push AVPlay position/duration ticks every 500ms to drive OSD progress, custom Slint subtitles, and scrobbling
-            _tickTimer = new System.Threading.Timer(_ =>
-            {
-                if (_player == null || !_player.IsActive) return;
-                var (pos, dur) = _player.GetProgress();
-                if (dur > 0) EcoreMainloop.PostAndWakeUp(() => _bridge?.PlayerTick(pos, dur));
-            }, null, 500, 500);
+                HostLog.Write("start: " + e);
+                ShowError(e.Message);
+            }
         }
 
-        protected override void OnPause()
+        private void EndVideo(string error)
         {
-            _bridge?.OnLifecycle(WerkLifecycle.Pause);
-            base.OnPause();
+            _player.Close();
+            _native.VideoEnded(error);
         }
 
         protected override void OnResume()
         {
             base.OnResume();
-            _bridge?.OnLifecycle(WerkLifecycle.Resume);
+            _native?.Resume();
         }
 
-        protected override void OnLowMemory(LowMemoryEventArgs e)
+        protected override void OnPause()
         {
-            _bridge?.OnLifecycle(WerkLifecycle.LowMemory);
-            base.OnLowMemory(e);
+            _player?.SetPaused(true);
+            _native?.Pause();
+            base.OnPause();
         }
 
         protected override void OnTerminate()
         {
-            _tickTimer?.Dispose();
-            _bridge?.OnLifecycle(WerkLifecycle.Terminate);
             _player?.Dispose();
-            _bridge?.Dispose();
             base.OnTerminate();
         }
 
-        static void Main(string[] args) => new App().Run(args);
+        private static string Info(string key) =>
+            Tizen.System.Information.TryGetValue(key, out string value) ? value : "";
+
+        private void ShowError(string reason)
+        {
+            var window = new Window("error");
+            window.BackButtonPressed += (s, e) => Exit();
+            var background = new Rectangle(window) { Color = new Color(20, 20, 19, 255) };
+            background.Resize(1920, 1080);
+            background.Show();
+            var label = new Label(window)
+            {
+                Text = "<font_size=34 color=#F3F2EE>Werk could not start:<br>" + reason.Replace("&", "&amp;").Replace("<", "&lt;") + "</font_size>",
+                LineWrapType = WrapType.Word,
+            };
+            label.Resize(1720, 900);
+            label.Move(100, 100);
+            label.Show();
+            window.Show();
+        }
+
+        private static void Main(string[] args) => new App().Run(args);
     }
 }

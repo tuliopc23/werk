@@ -1,0 +1,14 @@
+[package]
+name = "werk-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Screen state, spatial focus and remote keys. No Slint types here, so it is
+# testable on its own and the drawing layer stays replaceable.
+[dependencies]
+jiff.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+werk-core.workspace = true
+werk-storage.workspace = true

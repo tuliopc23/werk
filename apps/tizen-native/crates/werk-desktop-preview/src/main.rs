@@ -1,157 +1,160 @@
-use std::sync::{Arc, Mutex};
+//! The TV app in a desktop window, against a real server.
+//!
+//! `WERK_SERVER`, `WERK_USER` and `WERK_PASSWORD` sign in. Arrows, Return and
+//! Escape are the remote. `--script` plays keys and saves screenshots, such as
+//! `--script "wait:4000 Down Down shot:home.png quit"`.
+
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Timer};
+use werk_app::keys::Key;
+use werk_app::load::{Loader, Msg, Post, intro_seen};
+use werk_core::home::Prefs;
+use werk_core::jellyfin::{Client, Device};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
-use werk_ui::controller::{PlaybackBackend, SharedPlayerState, wire_app_controller};
-use werk_ui::{AppWindow, WerkTokens};
+use werk_ui::{Action, App, Shell, key_from_text};
 
-struct MockPlaybackBackend;
-
-impl PlaybackBackend for MockPlaybackBackend {
-    fn open(&self, url: &str, _ua: &str, _cookie: &str, start_ms: i32, use_blank_srt: bool) {
-        tracing::info!(url, start_ms, use_blank_srt, "desktop preview AVPlay open");
-    }
-    fn set_paused(&self, paused: bool) {
-        tracing::info!(paused, "desktop preview AVPlay set_paused");
-    }
-    fn seek(&self, position_ms: i32) {
-        tracing::info!(position_ms, "desktop preview AVPlay seek");
-    }
-    fn set_audio_track(&self, track_index: i32) {
-        tracing::info!(track_index, "desktop preview AVPlay set_audio_track");
-    }
-    fn set_display_mode(&self, mode: u8) {
-        tracing::info!(mode, "desktop preview AVPlay set_display_mode");
-    }
-    fn set_speed(&self, rate: f32) {
-        tracing::info!(rate, "desktop preview AVPlay set_speed");
-    }
-    fn stop(&self) {
-        tracing::info!("desktop preview AVPlay stop");
-    }
+thread_local! {
+    static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
 }
 
-fn main() -> anyhow::Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .init();
+fn env(name: &str) -> Result<String, String> {
+    std::env::var(name).map_err(|_| format!("set {name}"))
+}
 
-    let demo_mode = std::env::args().any(|a| a == "--demo");
+enum Step {
+    Wait(u64),
+    Key(Key),
+    Shot(PathBuf),
+    Quit,
+}
 
-    werk_core::install_crypto_provider();
-    let rt = Arc::new(
-        tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
-            .enable_all()
-            .build()?,
-    );
+fn script(text: &str) -> Vec<Step> {
+    text.split_whitespace()
+        .filter_map(|word| {
+            Some(match word.split_once(':') {
+                Some(("wait", ms)) => Step::Wait(ms.parse().ok()?),
+                Some(("shot", path)) => Step::Shot(path.into()),
+                _ => match word {
+                    "Up" => Step::Key(Key::Up),
+                    "Down" => Step::Key(Key::Down),
+                    "Left" => Step::Key(Key::Left),
+                    "Right" => Step::Key(Key::Right),
+                    "Select" => Step::Key(Key::Select),
+                    "Back" => Step::Key(Key::Back),
+                    "quit" => Step::Quit,
+                    _ => return None,
+                },
+            })
+        })
+        .collect()
+}
 
-    let app = AppWindow::new()?;
-    app.set_platform_info("Werk Desktop Preview · 1920×1080 · Rust + Slint 1.19.1".into());
-
-    let storage = Arc::new(WerkStorage::open_in_memory(TIZEN_L1_BUDGET_BYTES)?);
-    let storage_result = match storage.smoke_test() {
-        Ok(msg) => msg,
-        Err(err) => format!("Storage error: {err}"),
+fn play(shell: Shell, app: slint::Weak<App>, mut steps: std::vec::IntoIter<Step>) {
+    let Some(step) = steps.next() else {
+        return;
     };
-    app.set_storage_status(storage_result.into());
-
-    let player_state = Arc::new(Mutex::new(SharedPlayerState::default()));
-    wire_app_controller(
-        &app,
-        Arc::clone(&storage),
-        Arc::clone(&rt),
-        Arc::new(MockPlaybackBackend),
-        Arc::clone(&player_state),
-        Arc::new(|sfx| {
-            tracing::debug!(sfx, "desktop preview sfx");
-        }),
-        demo_mode,
-    );
-
-    let weak_probe = app.as_weak();
-    let rt_probe = Arc::clone(&rt);
-    let run_https_probe = move || {
-        let weak = weak_probe.clone();
-        rt_probe.spawn(async move {
-            let status =
-                match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app")
-                    .await
-                {
-                    Ok(code) => format!("HTTPS OK (HTTP {code})"),
-                    Err(err) => format!("Offline / Err: {err}"),
-                };
-            let _ = slint::invoke_from_event_loop(move || {
-                if let Some(ui) = weak.upgrade() {
-                    ui.set_https_status(status.into());
-                }
-            });
-        });
-    };
-    run_https_probe();
-
-    // Branded loading screen choreography timer (60fps, 2500ms) + frame-time probe
-    let boot_start = Instant::now();
-    let mut last_tick = Instant::now();
-    let mut max_frame_ms: f32 = 0.0;
-    let timer = slint::Timer::default();
-    let weak_timer = app.as_weak();
-    timer.start(
-        slint::TimerMode::Repeated,
-        Duration::from_millis(16),
-        move || {
-            let dt_ms = last_tick.elapsed().as_secs_f32() * 1000.0;
-            last_tick = Instant::now();
-            if dt_ms < 250.0 {
-                max_frame_ms = max_frame_ms.max(dt_ms);
-            }
-            let elapsed = boot_start.elapsed().as_secs_f32();
-            let progress = (elapsed / 2.5).clamp(0.0, 1.0);
-            if let Some(ui) = weak_timer.upgrade() {
-                ui.set_splash_progress(progress);
-                if progress >= 1.0 && !ui.get_boot_ready() {
-                    let full_effects = max_frame_ms < 34.0;
-                    ui.global::<WerkTokens>().set_high_gpu_effects(full_effects);
-                    ui.set_gpu_tier_status(
-                        format!(
-                            "Tier: {} (peak {:.1}ms)",
-                            if full_effects { "Full" } else { "Light" },
-                            max_frame_ms
-                        )
-                        .into(),
-                    );
-                    ui.set_boot_ready(true);
+    // Long enough for one glide to finish before the next step.
+    let mut wait = Duration::from_millis(350);
+    match step {
+        Step::Wait(ms) => wait = Duration::from_millis(ms),
+        Step::Key(key) => {
+            shell.key_down(key);
+            shell.key_up(key);
+        }
+        Step::Shot(path) => {
+            if let Some(app) = app.upgrade() {
+                match app.window().take_snapshot() {
+                    Ok(pixels) => {
+                        let saved = image::save_buffer(
+                            &path,
+                            pixels.as_bytes(),
+                            pixels.width(),
+                            pixels.height(),
+                            image::ExtendedColorType::Rgba8,
+                        );
+                        match saved {
+                            Ok(()) => println!("saved {}", path.display()),
+                            Err(e) => eprintln!("screenshot: {e}"),
+                        }
+                    }
+                    Err(e) => eprintln!("screenshot: {e}"),
                 }
             }
+        }
+        Step::Quit => {
+            let _ = slint::quit_event_loop();
+            return;
+        }
+    }
+    Timer::single_shot(wait, move || play(shell, app, steps));
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(3)
+        .enable_all()
+        .build()?;
+    let data = std::env::var("WERK_DATA").unwrap_or_else(|_| "target/preview-data".into());
+    std::fs::create_dir_all(&data)?;
+    let store = Arc::new(WerkStorage::open(
+        PathBuf::from(&data).join("werk.db"),
+        TIZEN_L1_BUDGET_BYTES,
+    )?);
+    let client = Client::new(
+        werk_core::build_http_client("Werk-Preview")?,
+        env("WERK_SERVER")?,
+        Device {
+            name: "Desktop preview".into(),
+            id: "werk-desktop-preview".into(),
+            version: env!("CARGO_PKG_VERSION").into(),
         },
     );
+    let client = runtime.block_on(client.sign_in(&env("WERK_USER")?, &env("WERK_PASSWORD")?))?;
 
-    let weak_rerun = app.as_weak();
-    let rt_rerun = Arc::clone(&rt);
-    app.on_run_probes(move || {
-        if let Some(ui) = weak_rerun.upgrade() {
-            ui.set_https_status("Probing…".into());
-        }
-        let weak = weak_rerun.clone();
-        rt_rerun.spawn(async move {
-            let status =
-                match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app")
-                    .await
-                {
-                    Ok(code) => format!("HTTPS OK (HTTP {code})"),
-                    Err(err) => format!("Offline / Err: {err}"),
-                };
-            let _ = slint::invoke_from_event_loop(move || {
-                if let Some(ui) = weak.upgrade() {
-                    ui.set_https_status(status.into());
+    let app = App::new()?;
+    let post: Post = Arc::new(|msg: Msg| {
+        let _ = slint::invoke_from_event_loop(move || {
+            SHELL.with_borrow(|shell| {
+                if let Some(shell) = shell {
+                    shell.receive(msg);
                 }
             });
         });
     });
+    let brief = intro_seen(&store);
+    let loader = Loader::new(runtime.handle().clone(), client, store, post);
+    let ratio = app.window().scale_factor();
+    let shell = Shell::new(&app, loader, Prefs::default(), ratio, Instant::now(), brief);
+    shell.on_action(|action| match action {
+        Action::Exit => {
+            let _ = slint::quit_event_loop();
+        }
+        other => println!("not built yet: {other:?}"),
+    });
+    SHELL.with_borrow_mut(|slot| *slot = Some(shell.clone()));
 
+    let keys = shell.clone();
+    app.on_key(move |text, down| {
+        let Some(key) = key_from_text(&text) else {
+            return;
+        };
+        if down {
+            keys.key_down(key);
+        } else {
+            keys.key_up(key);
+        }
+    });
+
+    shell.start();
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() == Some("--script") {
+        let steps = script(&args.next().unwrap_or_default()).into_iter();
+        play(shell, app.as_weak(), steps);
+    }
     app.run()?;
     Ok(())
 }

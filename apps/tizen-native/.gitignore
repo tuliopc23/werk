@@ -2,3 +2,5 @@ target/
 tizen-host/lib/
 tizen-host/bin/
 tizen-host/obj/
+tizen-host/res/dev.json
+tizen-host/res/sfx/

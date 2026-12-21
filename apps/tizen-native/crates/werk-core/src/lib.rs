@@ -1,9 +1,7 @@
+pub mod format;
+pub mod home;
 pub mod jellyfin;
-pub mod live_tv;
 pub mod pairing;
-pub mod party;
-pub mod playback;
-pub mod settings;
 pub mod sports;
 pub mod subtitles;
 
@@ -43,6 +41,12 @@ pub enum CoreError {
     Crypto(String),
     #[error("subtitle error: {0}")]
     Subtitle(String),
+}
+
+/// Where answers are kept between runs, so a screen can show at once.
+pub trait ResponseCache: Send + Sync {
+    fn get(&self, key: &str) -> Option<Vec<u8>>;
+    fn put(&self, key: &str, body: &[u8]);
 }
 
 type DnsCacheMap = HashMap<String, (Instant, Vec<SocketAddr>)>;
@@ -114,13 +118,6 @@ pub fn build_http_client(user_agent: &str) -> Result<reqwest::Client, CoreError>
         .connect_timeout(Duration::from_secs(10))
         .build()?;
     Ok(client)
-}
-
-/// Gate 1 HTTPS + TLS + DNS smoke probe.
-pub async fn probe_https(url: &str) -> Result<u16, CoreError> {
-    let client = build_http_client("Werk-Tizen-Native/0.1.0")?;
-    let resp = client.get(url).send().await?;
-    Ok(resp.status().as_u16())
 }
 
 #[cfg(test)]

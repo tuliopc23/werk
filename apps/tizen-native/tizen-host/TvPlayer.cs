@@ -27,6 +27,7 @@ namespace WerkTizen
         private Tizen.Multimedia.Rectangle? _roi;
 
         public event Action<string> PlaybackError;
+        public event Action Finished;
 
         public bool IsActive => _player != null &&
             (_player.State == PlayerState.Playing || _player.State == PlayerState.Preparing);
@@ -64,6 +65,10 @@ namespace WerkTizen
                 if (load != _loads) return;
                 HostLog.Write("player: error event: " + e.Error);
                 PlaybackError?.Invoke(e.Error.ToString());
+            };
+            next.PlaybackCompleted += (_, e) =>
+            {
+                if (load == _loads) Finished?.Invoke();
             };
             try
             {
@@ -129,7 +134,7 @@ namespace WerkTizen
         public void SetAudioTrack(int trackIndex)
         {
             if (_player == null || !_loaded) return;
-            try { _player.SelectTrack(PlayerTrackType.Audio, trackIndex); }
+            try { _player.AudioTrackInfo.Selected = trackIndex; }
             catch (Exception ex) { HostLog.Write("player: audio track: " + ex.Message); }
         }
 

@@ -1,0 +1,149 @@
+// The start motion of the web app's index.html, to the same timings, scored to
+// werk-chime: the matrix wakes on the click, WERK rises with the swell and the
+// bar is drawn with the decay. A later start of the day shows the mark still.
+
+import { Theme } from "../theme.slint";
+
+export global Start {
+    in property <bool> shown: true;
+    in property <bool> brief;
+    // Set when the app is ready: the mark settles and lets it through.
+    in property <bool> leaving;
+}
+
+component Dot inherits Rectangle {
+    in property <int> index;
+    in property <bool> signal;
+    in property <bool> go;
+    // Its centre and radius on the wordmark's 668 x 246.
+    in property <length> cx;
+    in property <length> cy;
+    in property <length> unit;
+
+    private property <length> size: root.go || Start.brief ? 12 * root.unit : 2.4 * root.unit;
+
+    x: root.cx - self.size / 2;
+    y: root.cy - self.size / 2;
+    width: self.size;
+    height: self.size;
+    border-radius: self.size / 2;
+    background: root.signal && (root.go || Start.brief) ? Theme.signal : #3a3937;
+    opacity: root.go || Start.brief ? 1 : 0;
+
+    animate size, x, y, opacity {
+        duration: root.signal ? 300ms : 450ms;
+        delay: root.signal ? 50ms : root.index * 40ms + 50ms;
+        easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    animate background {
+        duration: 250ms;
+        delay: 80ms;
+        easing: ease-out;
+    }
+}
+
+component Letter inherits Path {
+    in property <int> index;
+    in property <bool> go;
+    in property <length> unit;
+
+    x: 0;
+    y: root.go || Start.brief ? 0px : 28 * root.unit;
+    width: 668 * root.unit;
+    height: 246 * root.unit;
+    viewbox-x: 218;
+    viewbox-y: 377;
+    viewbox-width: 668;
+    viewbox-height: 246;
+    fill: Theme.ink;
+    opacity: root.go || Start.brief ? 1 : 0;
+
+    animate y, opacity {
+        duration: 950ms;
+        delay: root.index * 130ms + 380ms;
+        easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+}
+
+export component Splash inherits Rectangle {
+    private property <bool> go;
+    private property <length> unit: 560px / 668;
+
+    background: Theme.canvas;
+    opacity: Start.leaving ? 0 : 1;
+    animate opacity {
+        duration: Start.brief ? 200ms : 500ms;
+        easing: ease-in;
+    }
+
+    Timer {
+        interval: 32ms;
+        running: !root.go;
+        triggered => {
+            root.go = true;
+        }
+    }
+
+    mark := Rectangle {
+        private property <float> settle: Start.leaving && !Start.brief ? 0.82 : 1;
+        width: 560px;
+        height: 246 * root.unit;
+        transform-scale: self.settle;
+        animate settle {
+            duration: 500ms;
+            easing: ease-in;
+        }
+
+        for dot in [
+            { cx: 612, cy: 14 }, { cx: 634, cy: 14 }, { cx: 656, cy: 14 },
+            { cx: 612, cy: 36 }, { cx: 634, cy: 36 }, { cx: 656, cy: 36 },
+            { cx: 612, cy: 58 }, { cx: 634, cy: 58 }, { cx: 656, cy: 58 },
+        ]: Dot {
+            index: (dot.cx - 612) / 22 + (dot.cy - 14) / 22 * 3;
+            signal: self.index == 2;
+            cx: dot.cx * root.unit;
+            cy: dot.cy * root.unit;
+            unit: root.unit;
+            go: root.go;
+        }
+
+        Letter {
+            index: 0;
+            go: root.go;
+            unit: root.unit;
+            commands: "M 218 410 L 250 410 L 273 534 L 295 424 L 321 424 L 343 534 L 366 410 L 398 410 L 362 582 L 328 582 L 308 470 L 288 582 L 254 582 Z";
+        }
+        Letter {
+            index: 1;
+            go: root.go;
+            unit: root.unit;
+            commands: "M 422 385 L 524 385 L 524 414 L 453 414 L 453 469 L 514 469 L 514 497 L 453 497 L 453 553 L 524 553 L 524 582 L 422 582 Z";
+        }
+        Letter {
+            index: 2;
+            go: root.go;
+            unit: root.unit;
+            fill-rule: evenodd;
+            commands: "M 550 385 L 613 385 C 648 385 668 407 668 441 C 668 468 654 488 630 495 L 670 582 L 635 582 L 598 498 L 581 498 L 581 582 L 550 582 Z M 581 413 L 581 470 L 611 470 C 628 470 637 459 637 441 C 637 423 628 413 611 413 Z";
+        }
+        Letter {
+            index: 3;
+            go: root.go;
+            unit: root.unit;
+            commands: "M 692 410 L 723 410 L 723 485 L 770 410 L 804 410 L 752 489 L 806 582 L 770 582 L 732 514 L 723 528 L 723 582 L 692 582 Z";
+        }
+
+        Rectangle {
+            x: 0;
+            y: 230 * root.unit;
+            width: root.go || Start.brief ? 588 * root.unit : 0px;
+            height: 8 * root.unit;
+            background: Theme.signal;
+            animate width {
+                duration: 1700ms;
+                delay: 800ms;
+                easing: cubic-bezier(0.65, 0, 0.2, 1);
+            }
+        }
+    }
+}

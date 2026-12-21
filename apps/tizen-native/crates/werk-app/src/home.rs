@@ -1,0 +1,471 @@
+//! The home screen's state: its rows, what has focus and what the hero shows.
+
+use std::time::{Duration, Instant};
+
+use werk_core::home::{RowSource, RowSpec};
+use werk_core::jellyfin::Item;
+
+use crate::focus::{Entry, Position, Screen, Zone, ZoneId};
+use crate::keys::{Input, Key};
+use crate::metrics::*;
+
+/// How long focus rests on a card before the hero follows it.
+pub const FOLLOW_DELAY: Duration = Duration::from_millis(300);
+
+const TABS: ZoneId = ZoneId(0);
+const ACCOUNT: ZoneId = ZoneId(1);
+
+fn header_zone(row: usize) -> ZoneId {
+    ZoneId(2 + 2 * row as u32)
+}
+
+fn cards_zone(row: usize) -> ZoneId {
+    ZoneId(3 + 2 * row as u32)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tab {
+    Home,
+    Sports,
+    Discover,
+    Search,
+    Live,
+    Library,
+}
+
+#[derive(Debug, Clone)]
+pub struct Row {
+    pub spec: RowSpec,
+    pub items: Vec<Item>,
+    /// Set once an answer, kept or fresh, has arrived.
+    pub loaded: bool,
+}
+
+impl Row {
+    pub fn wide(&self) -> bool {
+        matches!(
+            self.spec.source,
+            RowSource::Resume | RowSource::NextUp | RowSource::Upcoming
+        )
+    }
+
+    pub fn see_all(&self) -> bool {
+        matches!(
+            self.spec.source,
+            RowSource::Resume | RowSource::Upcoming | RowSource::Library { .. }
+        )
+    }
+
+    /// An empty row leaves the screen; one still loading holds its place.
+    pub fn shown(&self) -> bool {
+        !self.loaded || !self.items.is_empty()
+    }
+
+    pub fn card_size(&self) -> (f32, f32) {
+        if self.wide() {
+            (WIDE_WIDTH, WIDE_HEIGHT)
+        } else {
+            (POSTER_WIDTH, POSTER_HEIGHT)
+        }
+    }
+
+    pub fn height(&self) -> f32 {
+        ROW_HEADER + self.card_size().1 + ROW_CAPTION
+    }
+}
+
+/// What a key asks of the app beyond moving focus.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Action {
+    Exit,
+    OpenTab(Tab),
+    OpenAccount,
+    OpenItem(Box<Item>),
+    PlayItem(Box<Item>),
+    ItemMenu(Box<Item>),
+    SeeAll(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Focused {
+    Nothing,
+    Tab(usize),
+    Account,
+    SeeAll(usize),
+    Card { row: usize, index: usize },
+}
+
+pub struct Home {
+    pub tabs: Vec<Tab>,
+    rows: Vec<Row>,
+    screen: Screen,
+    hero_items: Vec<Item>,
+    picked: Option<Item>,
+    follow: Option<(Instant, Item)>,
+    /// How far the rows have scrolled up.
+    scroll: f32,
+}
+
+impl Default for Home {
+    fn default() -> Self {
+        let mut home = Home {
+            tabs: vec![
+                Tab::Home,
+                Tab::Sports,
+                Tab::Discover,
+                Tab::Search,
+                Tab::Library,
+            ],
+            rows: Vec::new(),
+            screen: Screen::default(),
+            hero_items: Vec::new(),
+            picked: None,
+            follow: None,
+            scroll: 0.0,
+        };
+        home.rebuild();
+        home
+    }
+}
+
+impl Home {
+    pub fn rows(&self) -> &[Row] {
+        &self.rows
+    }
+
+    /// Replaces the rows, keeping the items already held by ones that stay.
+    pub fn set_rows(&mut self, specs: Vec<RowSpec>) {
+        let mut old = std::mem::take(&mut self.rows);
+        self.rows = specs
+            .into_iter()
+            .map(|spec| match old.iter().position(|r| r.spec.id == spec.id) {
+                Some(i) => Row {
+                    spec,
+                    ..old.swap_remove(i)
+                },
+                None => Row {
+                    spec,
+                    items: Vec::new(),
+                    loaded: false,
+                },
+            })
+            .collect();
+        self.rebuild();
+    }
+
+    pub fn set_items(&mut self, row_id: &str, items: Vec<Item>) {
+        let Some(row) = self.rows.iter_mut().find(|r| r.spec.id == row_id) else {
+            return;
+        };
+        row.items = items;
+        row.loaded = true;
+        self.rebuild();
+    }
+
+    pub fn set_hero_items(&mut self, items: Vec<Item>) {
+        self.hero_items = items;
+    }
+
+    /// The title the hero shows.
+    pub fn hero(&self) -> Option<&Item> {
+        self.picked.as_ref().or_else(|| {
+            self.hero_items
+                .iter()
+                .find(|i| !i.backdrop_image_tags.is_empty())
+                .or(self.hero_items.first())
+        })
+    }
+
+    pub fn focused(&self) -> Focused {
+        let Some(Position { zone, index }) = self.screen.position() else {
+            return Focused::Nothing;
+        };
+        match zone {
+            TABS => Focused::Tab(index),
+            ACCOUNT => Focused::Account,
+            ZoneId(z) => {
+                let row = (z as usize - 2) / 2;
+                if z % 2 == 0 {
+                    Focused::SeeAll(row)
+                } else {
+                    Focused::Card { row, index }
+                }
+            }
+        }
+    }
+
+    pub fn focused_row(&self) -> Option<usize> {
+        match self.focused() {
+            Focused::SeeAll(row) | Focused::Card { row, .. } => Some(row),
+            _ => None,
+        }
+    }
+
+    pub fn focused_item(&self) -> Option<&Item> {
+        match self.focused() {
+            Focused::Card { row, index } => self.rows.get(row)?.items.get(index),
+            _ => None,
+        }
+    }
+
+    /// The top bar steps aside while focus is in the rows.
+    pub fn bar_shown(&self) -> bool {
+        self.focused_row().is_none()
+    }
+
+    pub fn scroll(&self) -> f32 {
+        self.scroll
+    }
+
+    /// A row's cards' horizontal scroll.
+    pub fn row_scroll(&self, row: usize) -> f32 {
+        self.screen.scroll(cards_zone(row))
+    }
+
+    /// A row's top within the scrolling area.
+    pub fn row_top(&self, row: usize) -> f32 {
+        ROWS_TOP
+            + self.rows[..row]
+                .iter()
+                .filter(|r| r.shown())
+                .map(|r| r.height() + ROWS_GAP)
+                .sum::<f32>()
+    }
+
+    /// The first and last card of a row worth drawing: those in view and two
+    /// either side.
+    pub fn card_range(&self, row: usize) -> (usize, usize) {
+        let Some(r) = self.rows.get(row) else {
+            return (0, 0);
+        };
+        let pitch = r.card_size().0 + CARD_GAP;
+        let scroll = self.row_scroll(row);
+        let first = ((scroll / pitch).floor() as usize).saturating_sub(2);
+        let last = ((scroll + WIDTH - ROW_X) / pitch).ceil() as usize + 2;
+        (first, last)
+    }
+
+    fn zones(&self) -> Vec<Vec<Zone>> {
+        let tabs_width = self.tabs.len() as f32 * (TAB_WIDTH + TAB_GAP) - TAB_GAP;
+        let mut bands = vec![vec![
+            Zone::row(
+                TABS,
+                self.tabs.len(),
+                (WIDTH - tabs_width) / 2.0,
+                TAB_WIDTH,
+                TAB_GAP,
+                tabs_width,
+            )
+            .entry(Entry::At(0)),
+            Zone::row(ACCOUNT, 1, ACCOUNT_X, 48.0, 0.0, 48.0),
+        ]];
+        let mut first = true;
+        for (i, row) in self.rows.iter().enumerate() {
+            if !row.loaded || row.items.is_empty() {
+                continue;
+            }
+            // Only the top row's header is in the way between rows.
+            if first && row.see_all() {
+                bands.push(vec![
+                    Zone::row(
+                        header_zone(i),
+                        1,
+                        SEE_ALL_X,
+                        SEE_ALL_WIDTH,
+                        0.0,
+                        SEE_ALL_WIDTH,
+                    )
+                    .group(i as u32),
+                ]);
+            }
+            first = false;
+            let (width, _) = row.card_size();
+            bands.push(vec![
+                Zone::row(
+                    cards_zone(i),
+                    row.items.len(),
+                    ROW_X,
+                    width,
+                    CARD_GAP,
+                    WIDTH - ROW_X,
+                )
+                .entry(Entry::Resume)
+                .pin_start()
+                .group(i as u32),
+            ]);
+        }
+        bands
+    }
+
+    fn rebuild(&mut self) {
+        let bands = self.zones();
+        self.screen.set_bands(bands);
+        self.settle();
+    }
+
+    /// Scrolls the focused row to its place under the hero.
+    fn settle(&mut self) {
+        if let Some(row) = self.focused_row() {
+            self.scroll = (self.row_top(row) - ROW_SNAP).max(0.0);
+        }
+    }
+
+    fn moved(&mut self, now: Instant) {
+        self.settle();
+        if let Some(item) = self.focused_item() {
+            self.follow = Some((now + FOLLOW_DELAY, item.clone()));
+        }
+    }
+
+    /// When `tick` next has something to do.
+    pub fn deadline(&self) -> Option<Instant> {
+        self.follow.as_ref().map(|(at, _)| *at)
+    }
+
+    /// Returns whether the hero changed.
+    pub fn tick(&mut self, now: Instant) -> bool {
+        match &self.follow {
+            Some((at, _)) if *at <= now => {}
+            _ => return false,
+        }
+        let (_, item) = self.follow.take().expect("checked above");
+        self.picked = Some(item);
+        true
+    }
+
+    /// Keys that do something else when held.
+    pub fn holdable(&self, key: Key) -> bool {
+        key == Key::Select && self.focused_item().is_some()
+    }
+
+    pub fn input(&mut self, input: Input, now: Instant) -> Option<Action> {
+        match input {
+            Input::Press { key, .. } => self.press(key, now),
+            Input::Hold(Key::Select) => self
+                .focused_item()
+                .map(|i| Action::ItemMenu(Box::new(i.clone()))),
+            Input::Hold(_) | Input::HoldEnd(_) => None,
+        }
+    }
+
+    fn press(&mut self, key: Key, now: Instant) -> Option<Action> {
+        if let Some(direction) = key.direction() {
+            if self.screen.step(direction) {
+                self.moved(now);
+            }
+            return None;
+        }
+        match key {
+            Key::Select => match self.focused() {
+                Focused::Tab(i) => self.tabs.get(i).copied().map(Action::OpenTab),
+                Focused::Account => Some(Action::OpenAccount),
+                Focused::SeeAll(row) => Some(Action::SeeAll(self.rows[row].spec.id.clone())),
+                Focused::Card { .. } => self
+                    .focused_item()
+                    .map(|i| Action::OpenItem(Box::new(i.clone()))),
+                Focused::Nothing => None,
+            },
+            Key::Play | Key::PlayPause => self
+                .focused_item()
+                .map(|i| Action::PlayItem(Box::new(i.clone()))),
+            // Back goes to the current page's tab first, then leaves.
+            Key::Back => match self.focused() {
+                Focused::Tab(_) | Focused::Account => Some(Action::Exit),
+                _ => {
+                    self.screen.focus(TABS, 0);
+                    None
+                }
+            },
+            Key::Exit => Some(Action::Exit),
+            _ => None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use werk_core::home::{Prefs, ServerInfo, rows};
+
+    fn home() -> Home {
+        let view = |id: &str, kind: &str| Item {
+            id: id.into(),
+            name: Some("Popular".into()),
+            collection_type: Some(kind.into()),
+            ..Item::default()
+        };
+        let views = [view("a", "movies"), view("b", "tvshows")];
+        let mut home = Home::default();
+        home.set_rows(rows(&views, &ServerInfo::default(), &Prefs::default()));
+        for row in ["view:a", "view:b"] {
+            let items = (0..20)
+                .map(|i| Item {
+                    id: format!("{row}-{i}"),
+                    ..Item::default()
+                })
+                .collect();
+            home.set_items(row, items);
+        }
+        home.set_items("resume", Vec::new());
+        home.set_items("upcoming", Vec::new());
+        home
+    }
+
+    fn press(home: &mut Home, key: Key) -> Option<Action> {
+        home.input(Input::Press { key, repeat: false }, Instant::now())
+    }
+
+    #[test]
+    fn down_from_nothing_lands_on_the_bar_then_the_rows() {
+        let mut home = home();
+        press(&mut home, Key::Down);
+        assert_eq!(home.focused(), Focused::Tab(0));
+        press(&mut home, Key::Down);
+        // `resume` is empty, so the first row shown is the second.
+        assert_eq!(home.focused(), Focused::SeeAll(1));
+        assert!(!home.bar_shown());
+        press(&mut home, Key::Down);
+        assert!(matches!(home.focused(), Focused::Card { row: 1, .. }));
+    }
+
+    #[test]
+    fn the_focused_row_sits_under_the_hero() {
+        let mut home = home();
+        for _ in 0..4 {
+            press(&mut home, Key::Down);
+        }
+        assert!(matches!(home.focused(), Focused::Card { row: 2, .. }));
+        assert_eq!(home.scroll(), home.row_top(2) - ROW_SNAP);
+    }
+
+    #[test]
+    fn back_goes_to_the_bar_then_leaves() {
+        let mut home = home();
+        for _ in 0..3 {
+            press(&mut home, Key::Down);
+        }
+        assert_eq!(press(&mut home, Key::Back), None);
+        assert_eq!(home.focused(), Focused::Tab(0));
+        assert!(home.bar_shown());
+        assert_eq!(press(&mut home, Key::Back), Some(Action::Exit));
+    }
+
+    #[test]
+    fn the_hero_follows_a_card_that_keeps_focus() {
+        let mut home = home();
+        let start = Instant::now();
+        for _ in 0..3 {
+            home.input(
+                Input::Press {
+                    key: Key::Down,
+                    repeat: false,
+                },
+                start,
+            );
+        }
+        let focused = home.focused_item().unwrap().id.clone();
+        assert!(!home.tick(start));
+        assert!(home.tick(start + FOLLOW_DELAY));
+        assert_eq!(home.hero().unwrap().id, focused);
+    }
+}

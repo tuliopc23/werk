@@ -1,0 +1,214 @@
+use std::sync::Arc;
+
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+
+use crate::{CoreError, ResponseCache};
+
+/// How the server lists this device.
+#[derive(Debug, Clone)]
+pub struct Device {
+    pub name: String,
+    pub id: String,
+    pub version: String,
+}
+
+pub const CLIENT_NAME: &str = "Werk Tizen";
+
+/// Answers from a proxy in front of a server that is down.
+const GATEWAY_DOWN: [u16; 8] = [502, 504, 520, 521, 522, 523, 524, 530];
+
+#[derive(Clone)]
+pub struct Client {
+    http: reqwest::Client,
+    /// The API's base, such as `https://host/jellyfin`.
+    pub base: String,
+    pub token: Option<String>,
+    pub user_id: Option<String>,
+    device: Device,
+    cache: Option<Arc<dyn ResponseCache>>,
+}
+
+impl Client {
+    pub fn new(http: reqwest::Client, base: impl Into<String>, device: Device) -> Self {
+        Client {
+            http,
+            base: base.into().trim_end_matches('/').to_owned(),
+            token: None,
+            user_id: None,
+            device,
+            cache: None,
+        }
+    }
+
+    pub fn with_cache(mut self, cache: Arc<dyn ResponseCache>) -> Self {
+        self.cache = Some(cache);
+        self
+    }
+
+    pub fn signed_in(mut self, token: impl Into<String>, user_id: impl Into<String>) -> Self {
+        self.token = Some(token.into());
+        self.user_id = Some(user_id.into());
+        self
+    }
+
+    pub fn authorization(&self) -> String {
+        let mut value = format!(
+            "MediaBrowser Client=\"{CLIENT_NAME}\", Device=\"{}\", DeviceId=\"{}\", Version=\"{}\"",
+            url::form_urlencoded::byte_serialize(self.device.name.as_bytes())
+                .collect::<String>()
+                .replace('+', "%20"),
+            self.device.id,
+            self.device.version,
+        );
+        if let Some(token) = &self.token {
+            value.push_str(&format!(", Token=\"{token}\""));
+        }
+        value
+    }
+
+    /// The address of `path` with its query; empty values are left out.
+    pub fn url(&self, path: &str, query: &[(&str, String)]) -> String {
+        let mut url = format!("{}{path}", self.base);
+        let pairs = query.iter().filter(|(_, v)| !v.is_empty());
+        let qs = url::form_urlencoded::Serializer::new(String::new())
+            .extend_pairs(pairs)
+            .finish();
+        if !qs.is_empty() {
+            url.push('?');
+            url.push_str(&qs);
+        }
+        url
+    }
+
+    /// The last answer to this request, if one is kept.
+    pub fn cached<T: DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Option<T> {
+        let bytes = self.cache.as_ref()?.get(&self.cache_key(path, query))?;
+        serde_json::from_slice(&bytes).ok()
+    }
+
+    fn cache_key(&self, path: &str, query: &[(&str, String)]) -> String {
+        format!(
+            "{}|{}",
+            self.user_id.as_deref().unwrap_or_default(),
+            self.url(path, query)
+        )
+    }
+
+    pub async fn get<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+    ) -> Result<T, CoreError> {
+        let request = self.http.get(self.url(path, query));
+        let body = self.send(request).await?;
+        let value = serde_json::from_slice(&body)?;
+        if let Some(cache) = &self.cache {
+            cache.put(&self.cache_key(path, query), &body);
+        }
+        Ok(value)
+    }
+
+    pub async fn post<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &Value,
+    ) -> Result<T, CoreError> {
+        let request = self.http.post(self.url(path, &[])).json(body);
+        let body = self.send(request).await?;
+        if body.is_empty() {
+            return Ok(serde_json::from_value(Value::Null)?);
+        }
+        Ok(serde_json::from_slice(&body)?)
+    }
+
+    /// A file's bytes, such as a picture's.
+    pub async fn bytes(&self, url: &str) -> Result<Vec<u8>, CoreError> {
+        self.send(self.http.get(url)).await
+    }
+
+    async fn send(&self, request: reqwest::RequestBuilder) -> Result<Vec<u8>, CoreError> {
+        let response = request
+            .header(reqwest::header::AUTHORIZATION, self.authorization())
+            .header("X-AIOStreams-Client", CLIENT_NAME)
+            .header("X-AIOStreams-Platform", "tizen")
+            .send()
+            .await
+            .map_err(|e| CoreError::Connection(e.without_url().to_string()))?;
+        let status = response.status();
+        if GATEWAY_DOWN.contains(&status.as_u16()) {
+            return Err(CoreError::Connection(format!(
+                "the server answered {status}"
+            )));
+        }
+        let retry_after_ms = response
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
+            .map(|seconds| seconds * 1000);
+        let body = response.bytes().await?.to_vec();
+        if status.is_success() {
+            return Ok(body);
+        }
+        let message = serde_json::from_slice::<Value>(&body)
+            .ok()
+            .and_then(|v| v.get("Message")?.as_str().map(str::to_owned))
+            .unwrap_or_else(|| format!("Request failed ({})", status.as_u16()));
+        Err(CoreError::Api {
+            status: status.as_u16(),
+            message,
+            retry_after_ms,
+        })
+    }
+
+    /// Signs in with a name and password, returning the client that carries the session.
+    pub async fn sign_in(&self, username: &str, password: &str) -> Result<Client, CoreError> {
+        let answer: Value = self
+            .post(
+                "/Users/AuthenticateByName",
+                &serde_json::json!({ "Username": username, "Pw": password }),
+            )
+            .await?;
+        let token = answer["AccessToken"].as_str();
+        let user = answer["User"]["Id"].as_str();
+        match (token, user) {
+            (Some(token), Some(user)) => Ok(self.clone().signed_in(token, user)),
+            _ => Err(CoreError::Connection(
+                "the sign-in answer has no session".into(),
+            )),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn client() -> Client {
+        Client::new(
+            reqwest::Client::new(),
+            "http://host/jellyfin/",
+            Device {
+                name: "Samsung TV".into(),
+                id: "abc".into(),
+                version: "0.1.0".into(),
+            },
+        )
+    }
+
+    #[test]
+    fn leaves_empty_values_out_of_the_query() {
+        assert_eq!(
+            client().url("/Items", &[("A", "1".into()), ("B", String::new())]),
+            "http://host/jellyfin/Items?A=1"
+        );
+    }
+
+    #[test]
+    fn names_the_device_and_carries_the_token() {
+        assert_eq!(
+            client().signed_in("t", "u").authorization(),
+            "MediaBrowser Client=\"Werk Tizen\", Device=\"Samsung%20TV\", DeviceId=\"abc\", Version=\"0.1.0\", Token=\"t\""
+        );
+    }
+}

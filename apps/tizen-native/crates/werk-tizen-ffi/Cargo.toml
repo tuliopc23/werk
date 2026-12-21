@@ -4,18 +4,20 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+# What the .NET host loads: the window, keys, drawing and the app itself. The
+# TV's own libraries are opened at run time, so it links against none of them.
 [lib]
 name = "werk_tizen"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [dependencies]
-anyhow.workspace = true
+jiff.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 slint = { workspace = true, features = ["compat-1-2", "std", "renderer-femtovg"] }
 tokio.workspace = true
-tracing.workspace = true
+werk-app.workspace = true
 werk-core.workspace = true
 werk-storage.workspace = true
 werk-ui.workspace = true
-
-[build-dependencies]
-cbindgen.workspace = true

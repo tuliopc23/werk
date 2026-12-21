@@ -1,0 +1,302 @@
+//! Fetches what a screen shows, off the UI thread: first what the last run
+//! kept, then what the server says now.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use serde_json::Value;
+use tokio::sync::Semaphore;
+use tokio::task::JoinSet;
+use werk_core::home::{
+    Prefs, RowSource, RowSpec, ServerInfo, cached_views, fetch_views, hero_items, hero_sources,
+    merge_rows, rows,
+};
+use werk_core::jellyfin::{Client, Item};
+use werk_core::{CoreError, ResponseCache};
+use werk_storage::images::{DecodedRgba, Fit, decode};
+use werk_storage::{CacheCategory, WerkStorage};
+
+/// Pictures downloaded and decoded at once: a TV has four slow cores, one of
+/// which draws.
+const PICTURES_AT_ONCE: usize = 3;
+/// The hero's art is fetched apart from the cards', one backdrop and logo at a
+/// time, so it never waits behind a row.
+const HERO_PICTURES_AT_ONCE: usize = 2;
+/// Disk given to kept answers and pictures.
+const DISK_BUDGET: u64 = 50 * 1024 * 1024;
+
+#[derive(Debug)]
+pub enum Msg {
+    Server(ServerInfo),
+    /// The signed-in user's name.
+    Account(String),
+    Rows(Vec<RowSpec>),
+    Items {
+        row: String,
+        items: Vec<Item>,
+    },
+    Hero(Vec<Item>),
+    Detail(Box<Item>),
+    /// `None` when it couldn't be had.
+    Picture {
+        url: String,
+        picture: Option<DecodedRgba>,
+    },
+    /// The server didn't answer; what is shown is from before.
+    Offline(String),
+}
+
+/// Takes messages to the UI thread.
+pub type Post = Arc<dyn Fn(Msg) + Send + Sync>;
+
+fn now_secs() -> i64 {
+    jiff::Timestamp::now().as_second()
+}
+
+/// Whether today's first start has already been had, noting this one: the full
+/// start motion and its chime play once a day.
+pub fn intro_seen(store: &WerkStorage) -> bool {
+    let today = jiff::Zoned::now().date().to_string();
+    let seen = store
+        .get_setting("app", "intro-day")
+        .ok()
+        .flatten()
+        .as_deref()
+        == Some(&today);
+    let _ = store.set_setting("app", "intro-day", &today, now_secs());
+    seen
+}
+
+/// Keeps server answers on disk.
+pub struct Answers(pub Arc<WerkStorage>);
+
+impl ResponseCache for Answers {
+    fn get(&self, key: &str) -> Option<Vec<u8>> {
+        Some(self.0.get_l2_entry(key, now_secs()).ok()??.payload)
+    }
+
+    fn put(&self, key: &str, body: &[u8]) {
+        // A full or failing disk only costs the next start its head start.
+        let _ = self.0.put_l2_zstd_with_etag(
+            key,
+            CacheCategory::Home,
+            "",
+            "application/json",
+            None,
+            body,
+            now_secs(),
+        );
+    }
+}
+
+#[derive(Clone)]
+pub struct Loader {
+    runtime: tokio::runtime::Handle,
+    client: Client,
+    store: Arc<WerkStorage>,
+    post: Post,
+    pictures: Arc<Semaphore>,
+    hero_pictures: Arc<Semaphore>,
+}
+
+impl Loader {
+    pub fn new(
+        runtime: tokio::runtime::Handle,
+        client: Client,
+        store: Arc<WerkStorage>,
+        post: Post,
+    ) -> Self {
+        let client = client.with_cache(Arc::new(Answers(store.clone())));
+        Loader {
+            runtime,
+            client,
+            store,
+            post,
+            pictures: Arc::new(Semaphore::new(PICTURES_AT_ONCE)),
+            hero_pictures: Arc::new(Semaphore::new(HERO_PICTURES_AT_ONCE)),
+        }
+    }
+
+    pub fn client(&self) -> &Client {
+        &self.client
+    }
+
+    pub fn home(&self, prefs: Prefs) {
+        let this = self.clone();
+        self.runtime.spawn(async move {
+            this.kept_home(&prefs);
+            if let Err(error) = this.fresh_home(&prefs).await {
+                (this.post)(Msg::Offline(error.to_string()));
+            }
+            let _ = this.store.prune_l2(DISK_BUDGET);
+        });
+    }
+
+    fn user_query(&self) -> [(&'static str, String); 1] {
+        [("userId", self.client.user_id.clone().unwrap_or_default())]
+    }
+
+    /// The home screen as the last run left it.
+    fn kept_home(&self, prefs: &Prefs) {
+        let server = self
+            .client
+            .cached::<Value>("/System/Info/Public", &[])
+            .map(|info| ServerInfo::from_public(&info))
+            .unwrap_or_default();
+        if let Some(name) = self
+            .client
+            .cached::<Value>("/Users/Me", &[])
+            .and_then(|me| me["Name"].as_str().map(str::to_owned))
+        {
+            (self.post)(Msg::Account(name));
+        }
+        let Some(views) = cached_views(&self.client) else {
+            return;
+        };
+        let specs = rows(&views, &server, prefs);
+        (self.post)(Msg::Server(server.clone()));
+        (self.post)(Msg::Rows(specs.clone()));
+        let mut lists = HashMap::new();
+        for spec in &specs {
+            let Some(mut items) = spec.cached(&self.client) else {
+                continue;
+            };
+            if spec.source == RowSource::Resume && prefs.merge_next_up {
+                let next = RowSpec::next_up().cached(&self.client).unwrap_or_default();
+                items = merge_rows(&items, &next, jiff::Timestamp::now().as_millisecond());
+            }
+            lists.insert(spec.id.clone(), items.clone());
+            (self.post)(Msg::Items {
+                row: spec.id.clone(),
+                items,
+            });
+        }
+        let sources = hero_sources(&views, &server, prefs);
+        self.post_hero(&sources, &lists);
+    }
+
+    async fn fresh_home(&self, prefs: &Prefs) -> Result<(), CoreError> {
+        let info: Value = self.client.get("/System/Info/Public", &[]).await?;
+        let server = ServerInfo::from_public(&info);
+        (self.post)(Msg::Server(server.clone()));
+        let me: Value = self.client.get("/Users/Me", &[]).await?;
+        if let Some(name) = me["Name"].as_str() {
+            (self.post)(Msg::Account(name.to_owned()));
+        }
+        let views = fetch_views(&self.client).await?;
+        let specs = rows(&views, &server, prefs);
+        (self.post)(Msg::Rows(specs.clone()));
+
+        let mut fetches = JoinSet::new();
+        for spec in specs {
+            let this = self.clone();
+            let merge = prefs.merge_next_up;
+            fetches.spawn(async move {
+                let items = this.row_items(&spec, merge).await;
+                (spec.id, items)
+            });
+        }
+        let sources = hero_sources(&views, &server, prefs);
+        let mut lists = HashMap::new();
+        while let Some(joined) = fetches.join_next().await {
+            let Ok((row, items)) = joined else {
+                continue;
+            };
+            // A row that fails leaves the screen; the others stand.
+            let items = items.unwrap_or_default();
+            lists.insert(row.clone(), items.clone());
+            (self.post)(Msg::Items { row, items });
+        }
+        self.post_hero(&sources, &lists);
+        Ok(())
+    }
+
+    async fn row_items(&self, spec: &RowSpec, merge_next_up: bool) -> Result<Vec<Item>, CoreError> {
+        let items = spec.fetch(&self.client).await?;
+        if spec.source != RowSource::Resume || !merge_next_up {
+            return Ok(items);
+        }
+        let next = RowSpec::next_up().fetch(&self.client).await?;
+        Ok(merge_rows(
+            &items,
+            &next,
+            jiff::Timestamp::now().as_millisecond(),
+        ))
+    }
+
+    fn post_hero(&self, sources: &[String], lists: &HashMap<String, Vec<Item>>) {
+        let picked: Vec<&[Item]> = sources
+            .iter()
+            .filter_map(|s| lists.get(s).map(Vec::as_slice))
+            .collect();
+        let items = hero_items(&picked);
+        if !items.is_empty() {
+            (self.post)(Msg::Hero(items));
+        }
+    }
+
+    /// A title in full, for the hero.
+    pub fn detail(&self, id: String) {
+        let this = self.clone();
+        self.runtime.spawn(async move {
+            let path = format!("/Items/{id}");
+            let query = this.user_query();
+            if let Some(item) = this.client.cached::<Item>(&path, &query) {
+                (this.post)(Msg::Detail(Box::new(item)));
+            }
+            if let Ok(item) = this.client.get::<Item>(&path, &query).await {
+                (this.post)(Msg::Detail(Box::new(item)));
+            }
+        });
+    }
+
+    pub fn picture(&self, url: String, fit: Fit) {
+        self.fetch_picture(url, fit, self.pictures.clone());
+    }
+
+    pub fn hero_picture(&self, url: String, fit: Fit) {
+        self.fetch_picture(url, fit, self.hero_pictures.clone());
+    }
+
+    fn fetch_picture(&self, url: String, fit: Fit, queue: Arc<Semaphore>) {
+        let this = self.clone();
+        self.runtime.spawn(async move {
+            let Ok(_turn) = queue.acquire().await else {
+                return;
+            };
+            let key = format!("picture|{url}");
+            let kept = this
+                .store
+                .get_l2_entry(&key, now_secs())
+                .ok()
+                .flatten()
+                .map(|e| e.payload);
+            let bytes = match kept {
+                Some(bytes) => Some(bytes),
+                None => {
+                    let fetched = this.client.bytes(&url).await.ok();
+                    if let Some(bytes) = &fetched {
+                        let _ = this.store.put_l2_zstd_with_etag(
+                            &key,
+                            CacheCategory::Artwork,
+                            "",
+                            "image",
+                            None,
+                            bytes,
+                            now_secs(),
+                        );
+                    }
+                    fetched
+                }
+            };
+            let picture = match bytes {
+                Some(bytes) => tokio::task::spawn_blocking(move || decode(&bytes, fit).ok())
+                    .await
+                    .ok()
+                    .flatten(),
+                None => None,
+            };
+            (this.post)(Msg::Picture { url, picture });
+        });
+    }
+}

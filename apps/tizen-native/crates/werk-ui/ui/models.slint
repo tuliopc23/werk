@@ -1,0 +1,84 @@
+// What the Rust side fills in. Lengths are logical pixels of a 1280 x 720 page.
+
+export struct CardData {
+    image: image,
+    title: string,
+    info: string,
+    // A third line, such as the time left.
+    meta: string,
+    // Its place on a ranked row, or 0.
+    rank: int,
+    // 0 to 100; 0 draws no bar.
+    progress: float,
+    watched: bool,
+    unwatched: int,
+}
+
+export struct RowData {
+    title: string,
+    label: string,
+    wide: bool,
+    see-all: bool,
+    // Top of the row within the scrolling area.
+    top: length,
+    scroll: length,
+    // The cards worth drawing.
+    first: int,
+    last: int,
+    cards: [CardData],
+}
+
+export struct HeroData {
+    logo: image,
+    title: string,
+    year: string,
+    score: string,
+    genres: string,
+    overview: string,
+}
+
+export global Metrics {
+    in property <length> hero-height: 359.4px;
+    in property <length> row-x: 40px;
+    in property <length> poster-width: 165.7px;
+    in property <length> poster-height: 248.6px;
+    in property <length> wide-width: 304px;
+    in property <length> wide-height: 171px;
+    in property <length> card-gap: 16px;
+}
+
+export global Home {
+    // The TV's video plays beneath, so the art steps aside.
+    in property <bool> video;
+    in property <[RowData]> rows;
+    in property <length> scroll;
+    in property <HeroData> hero;
+    // Two layers, so a new backdrop fades in over the last.
+    in property <image> backdrop-under;
+    in property <image> backdrop-over;
+    in property <bool> show-over;
+    in property <int> focus-row: -1;
+    in property <int> focus-card: -1;
+    in property <bool> focus-see-all;
+    in property <int> first-row;
+    in property <int> last-row: 2;
+    // How long a scroll takes: shorter while a key is held.
+    in property <duration> glide: 250ms;
+}
+
+export global Nav {
+    in property <[image]> icons: [
+        @image-url("icons/home.svg"),
+        @image-url("icons/sports.svg"),
+        @image-url("icons/discover.svg"),
+        @image-url("icons/search.svg"),
+        @image-url("icons/library.svg"),
+    ];
+    in property <int> current;
+    in property <int> focused: -1;
+    in property <bool> account-focused;
+    in property <bool> shown: true;
+    in property <string> initial;
+    // A configuration's own logo, when it has set one.
+    in property <image> logo;
+}

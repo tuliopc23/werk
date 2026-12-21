@@ -1,0 +1,97 @@
+import { Theme } from "../theme.slint";
+import { Nav } from "../models.slint";
+
+// The frosted surface the web app calls glass.
+component Glass inherits Rectangle {
+    Rectangle {
+        border-radius: self.height / 2;
+        background: Theme.canvas.with-alpha(0.72);
+        border-width: 1px;
+        border-color: #ffffff1f;
+        backdrop-blur: 24px;
+        drop-shadow-blur: 24px;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-color: #00000080;
+    }
+}
+
+export component TopBar inherits Rectangle {
+    y: Nav.shown ? 0px : -180px;
+    width: 1280px;
+    height: 135px;
+    animate y { duration: 300ms; easing: ease; }
+
+    Rectangle {
+        height: 134.4px;
+        opacity: 0.94;
+        background: @linear-gradient(180deg, Theme.canvas 0%, Theme.canvas 38%, Theme.canvas.with-alpha(0) 100%);
+    }
+
+    // Werk's wordmark, or the configuration's logo in its place.
+    Image {
+        x: 40px;
+        y: 24px;
+        width: Nav.logo.width > 0 ? 64px : 173.8px;
+        height: 64px;
+        source: Nav.logo.width > 0 ? Nav.logo
+            : Theme.light ? @image-url("../../../../../../packages/web/src/assets/werk-wordmark-light.svg")
+            : @image-url("../../../../../../packages/web/src/assets/werk-wordmark.svg");
+        image-fit: contain;
+    }
+
+    Glass {
+        private property <length> inner: Nav.icons.length * 56px - 4px;
+        x: (parent.width - self.width) / 2;
+        y: 25px;
+        width: self.inner + 14px;
+        height: 62px;
+
+        for icon[i] in Nav.icons: Rectangle {
+            x: 7px + i * 56px;
+            y: 7px;
+            width: 52px;
+            height: 48px;
+            border-radius: 24px;
+            background: Nav.focused == i ? #ffffff33 : Nav.current == i ? Theme.subtle-highlight : transparent;
+            Image {
+                x: 14px;
+                y: 12px;
+                width: 24px;
+                height: 24px;
+                source: icon;
+                colorize: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.signal : Theme.ink-3;
+            }
+        }
+    }
+
+    Glass {
+        x: 1178px;
+        y: 25px;
+        width: 62px;
+        height: 62px;
+        if Nav.account-focused: Rectangle {
+            x: 6px;
+            y: 6px;
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            background: #ffffff33;
+        }
+        Rectangle {
+            x: 11px;
+            y: 11px;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: Theme.signal.with-alpha(0.3);
+            Text {
+                text: Nav.initial;
+                color: white;
+                font-size: 16px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

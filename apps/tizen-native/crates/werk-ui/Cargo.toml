@@ -4,15 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+# The drawing layer: the Slint interface and what keeps it in step with the
+# app's state.
 [dependencies]
 slint = { workspace = true, features = ["compat-1-2", "std"] }
 tokio.workspace = true
-tracing.workspace = true
+werk-app.workspace = true
 werk-core.workspace = true
 werk-storage.workspace = true
-
-[dev-dependencies]
-i-slint-backend-testing = "1.19.1"
 
 [build-dependencies]
 slint-build.workspace = true

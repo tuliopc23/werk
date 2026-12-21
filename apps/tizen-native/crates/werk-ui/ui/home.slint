@@ -1,0 +1,54 @@
+import { Home, Metrics } from "models.slint";
+import { Backdrop, HeroText } from "components/hero.slint";
+import { Row } from "components/row.slint";
+import { TopBar } from "components/top-bar.slint";
+
+export component HomeScreen inherits Rectangle {
+    Backdrop {
+        width: 100%;
+        height: 100%;
+    }
+
+    HeroText {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: Metrics.hero-height;
+    }
+
+    // The rows scroll under the pinned hero.
+    Rectangle {
+        x: 0;
+        y: Metrics.hero-height;
+        width: 100%;
+        height: parent.height - self.y;
+        clip: true;
+
+        content := Rectangle {
+            x: 0;
+            y: -Home.scroll;
+            width: 100%;
+            height: 100%;
+            animate y { duration: Home.glide; easing: ease-out; }
+
+            for row[i] in Home.rows: Rectangle {
+                x: 0;
+                y: row.top;
+                width: content.width;
+                height: 0;
+                if i >= Home.first-row && i <= Home.last-row: Row {
+                    x: 0;
+                    y: 0;
+                    width: content.width;
+                    height: 372px;
+                    data: row;
+                    index: i;
+                }
+            }
+        }
+    }
+
+    TopBar {
+        x: 0;
+    }
+}
