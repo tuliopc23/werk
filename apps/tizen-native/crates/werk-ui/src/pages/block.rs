@@ -202,6 +202,14 @@ impl<P: Page> BlockView<P> {
         self.screen = self.page.screen(loader);
         self.cells = layout(&self.screen);
         self.focus.settle(&self.cells);
+        // Until the remote has moved, focus is on the page's main button, even
+        // when that one arrives after the others.
+        if self.moves == 0
+            && let Some(main) = self.cells.iter().find(|c| c.primary && !c.id.is_empty())
+        {
+            let id = main.id.clone();
+            self.focus.set(&self.cells, &id);
+        }
     }
 
     /// Carries out what the page asked through its context.

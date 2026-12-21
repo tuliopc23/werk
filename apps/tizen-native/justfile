@@ -20,6 +20,11 @@ lint:
 test:
     @if command -v cargo-nextest >/dev/null 2>&1; then cargo nextest run --workspace; else cargo test --workspace; fi
 
+# What tests cover. The TV's window, loop and player bridge and the desktop
+# window need their host, so they are left out.
+coverage:
+    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi|werk-desktop-preview)'
+
 check-ui:
     find crates/werk-ui/ui -name app.slint -exec slint-viewer --check {} +
 

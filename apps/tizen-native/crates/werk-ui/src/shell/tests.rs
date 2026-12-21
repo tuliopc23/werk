@@ -1,0 +1,565 @@
+//! The whole app driven as the remote drives it: a headless screen, a server
+//! that answers from here, and D-pad and OK presses.
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex};
+
+use serde_json::{Value, json};
+use werk_core::jellyfin::{Client, Device};
+use werk_media::Event;
+use werk_storage::WerkStorage;
+
+use super::*;
+
+/// A title of one kind, with everything a page reads.
+fn item(id: &str, kind: &str) -> Value {
+    json!({
+        "Id": id,
+        "Name": format!("{kind} {id}"),
+        "Type": kind,
+        "SeriesId": "series1",
+        "SeriesName": "The Series",
+        "SeasonId": "season1",
+        "ParentIndexNumber": 1,
+        "IndexNumber": 2,
+        "ProductionYear": 2026,
+        "RunTimeTicks": 36_000_000_000_i64,
+        "Overview": "What it is about.",
+        "Genres": ["Drama"],
+        "CommunityRating": 7.5,
+        "OfficialRating": "PG",
+        "CollectionType": if kind == "CollectionFolder" { "movies" } else { "" },
+        "ImageTags": {"Primary": "a", "Logo": "b", "Thumb": "c"},
+        "BackdropImageTags": ["d"],
+        "UserData": {
+            "PlaybackPositionTicks": 6_000_000_000_i64,
+            "PlayedPercentage": 16.0,
+            "Played": false,
+            "IsFavorite": false,
+            "UnplayedItemCount": 3,
+        },
+        "People": [{"Id": "person1", "Name": "Actor One", "Type": "Actor", "Role": "Lead"}],
+        "RemoteTrailers": [{"Url": "http://127.0.0.1:9/trailer.mp4"}],
+        "ChannelNumber": "7",
+        "CurrentProgram": {"Name": "Now on", "Id": "prog1"},
+    })
+}
+
+fn list(kinds: &[&str]) -> Value {
+    let items: Vec<Value> = kinds
+        .iter()
+        .enumerate()
+        .map(|(i, k)| item(&format!("{}{}", k.to_lowercase(), i + 1), k))
+        .collect();
+    json!({"Items": items, "TotalRecordCount": items.len()})
+}
+
+fn playback() -> Value {
+    let source = |id: &str| {
+        json!({
+            "Id": id,
+            "Name": format!("Version {id}"),
+            "Container": "mkv",
+            "Path": "http://127.0.0.1:9/film.mkv",
+            "Protocol": "Http",
+            "Size": 1_000_000,
+            "Bitrate": 1_000_000,
+            "RunTimeTicks": 36_000_000_000_i64,
+            "SupportsDirectPlay": true,
+            "SupportsDirectStream": true,
+            "DirectStreamUrl": "/videos/film.mkv",
+            "MediaStreams": [
+                {"Type": "Video", "Index": 0, "Codec": "h264", "Width": 1920, "Height": 1080},
+                {"Type": "Audio", "Index": 1, "Codec": "aac", "Language": "eng", "DisplayTitle": "English"},
+                {"Type": "Audio", "Index": 2, "Codec": "ac3", "Language": "por", "DisplayTitle": "Português"},
+                {"Type": "Subtitle", "Index": 3, "Codec": "srt", "Language": "eng",
+                 "DisplayTitle": "English", "IsExternal": false},
+            ],
+        })
+    };
+    json!({"MediaSources": [source("v1"), source("v2")], "PlaySessionId": "session1"})
+}
+
+fn answer(path: &str) -> Value {
+    let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+    match parts.as_slice() {
+        ["System", "Info", "Public"] => {
+            json!({"ServerName": "Test", "Version": "10.11.0", "ProductName": "AIOStreams", "Id": "s"})
+        }
+        ["Users", "Me"] => json!({"Id": "u", "Name": "Ann", "Policy": {}}),
+        ["Users", "AuthenticateByName"] | ["Users", "AuthenticateWithQuickConnect"] => {
+            json!({"AccessToken": "t", "User": {"Id": "u", "Name": "Ann"}})
+        }
+        ["QuickConnect", ..] => json!({"Code": "123456", "Secret": "s", "Authenticated": false}),
+        ["UserViews"] => list(&["CollectionFolder", "CollectionFolder"]),
+        ["Items", _, "PlaybackInfo"] => playback(),
+        ["Items", "Latest"] => list(&["Movie", "Series"])["Items"].clone(),
+        ["Items", id] => {
+            let kind = ["series", "episode", "person", "season"]
+                .iter()
+                .find(|k| id.starts_with(*k))
+                .map_or("Movie", |k| match *k {
+                    "series" => "Series",
+                    "episode" => "Episode",
+                    "person" => "Person",
+                    _ => "Season",
+                });
+            item(id, kind)
+        }
+        ["Shows", _, "Seasons"] => list(&["Season", "Season"]),
+        ["Shows", ..] => list(&["Episode", "Episode", "Episode"]),
+        ["LiveTv", ..] => list(&["TvChannel", "TvChannel"]),
+        ["MediaSegments", _] => json!({"Items": [
+            {"Type": "Intro", "StartTicks": 0, "EndTicks": 300_000_000},
+            {"Type": "Outro", "StartTicks": 35_000_000_000_i64, "EndTicks": 36_000_000_000_i64},
+        ]}),
+        ["Persons"] => list(&["Person"]),
+        ["Genres"] => list(&["Genre", "Genre"]),
+        _ => list(&["Movie", "Series", "Movie", "Series", "Movie"]),
+    }
+}
+
+fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("listener");
+    let base = format!("http://{}", listener.local_addr().expect("address"));
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let log = asked.clone();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let log = log.clone();
+            std::thread::spawn(move || {
+                let mut read = [0; 8192];
+                let n = stream.read(&mut read).unwrap_or(0);
+                let request = String::from_utf8_lossy(&read[..n]);
+                let mut words = request.split_whitespace();
+                let method = words.next().unwrap_or_default().to_owned();
+                let target = words.next().unwrap_or_default();
+                let path = target.split('?').next().unwrap_or_default();
+                log.lock().expect("log").push(format!("{method} {path}"));
+                let body = answer(path).to_string();
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            });
+        }
+    });
+    (base, asked)
+}
+
+struct Tv {
+    // Kept for as long as the shell draws on it.
+    _app: App,
+    shell: Shell,
+    post: Receiver<Msg>,
+    actions: Rc<RefCell<Vec<Action>>>,
+    asked: Arc<Mutex<Vec<String>>>,
+    base: String,
+    _runtime: tokio::runtime::Runtime,
+}
+
+impl Tv {
+    fn new(signed_in: bool) -> Self {
+        i_slint_backend_testing::init_no_event_loop();
+        let (base, asked) = serve();
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let device = Device {
+            name: "test".into(),
+            id: "test".into(),
+            version: "0".into(),
+        };
+        let http = werk_core::build_http_client("test").expect("client");
+        let mut client = Client::new(
+            http,
+            if signed_in {
+                base.clone()
+            } else {
+                String::new()
+            },
+            device,
+        );
+        if signed_in {
+            client = client.signed_in("t", "u");
+        }
+        let store = Arc::new(WerkStorage::open_in_memory(1 << 22).expect("store"));
+        let (send, post) = channel();
+        let send = Mutex::new(send);
+        let loader = Loader::new(
+            runtime.handle().clone(),
+            client,
+            store,
+            Arc::new(move |msg| {
+                let _ = send.lock().expect("send").send(msg);
+            }),
+        );
+        let app = App::new().expect("app");
+        let shell = Shell::new(&app, loader, Prefs::default(), 1.0, Instant::now(), true);
+        let actions = Rc::new(RefCell::new(Vec::new()));
+        let seen = actions.clone();
+        shell.on_action(move |a| seen.borrow_mut().push(a.clone()));
+        shell.set_host_keyboard(true);
+        shell.start();
+        let mut tv = Tv {
+            _app: app,
+            shell,
+            post,
+            actions,
+            asked,
+            base,
+            _runtime: runtime,
+        };
+        // The first key only ends the start motion.
+        tv.press(Key::Up);
+        tv.wait(250);
+        tv.settle();
+        tv
+    }
+
+    /// Lets time pass, for what the shell does on a timer.
+    fn wait(&mut self, ms: u64) {
+        std::thread::sleep(Duration::from_millis(ms));
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms + 50));
+        slint::platform::update_timers_and_animations();
+    }
+
+    /// Hands over what was loaded, until the server has nothing more to say.
+    fn settle(&mut self) {
+        while let Ok(msg) = self.post.recv_timeout(Duration::from_millis(60)) {
+            self.shell.receive(msg);
+        }
+    }
+
+    fn press(&mut self, key: Key) {
+        self.shell.key_down(key);
+        self.shell.key_up(key);
+    }
+
+    fn keys(&mut self, keys: &[Key]) {
+        for key in keys {
+            self.press(*key);
+            self.settle();
+        }
+    }
+
+    fn hold(&mut self, key: Key) {
+        self.shell.key_down(key);
+        self.wait(800);
+        self.shell.key_up(key);
+        self.settle();
+    }
+
+    fn route(&self) -> Route {
+        self.shell.state.borrow().nav.current().clone()
+    }
+
+    fn open(&mut self, route: Route) {
+        {
+            let mut state = self.shell.state.borrow_mut();
+            state.nav.go(route);
+            state.reconcile();
+            state.sync();
+        }
+        self.settle();
+    }
+
+    fn requests(&self, part: &str) -> usize {
+        self.asked
+            .lock()
+            .expect("log")
+            .iter()
+            .filter(|r| r.contains(part))
+            .count()
+    }
+}
+
+/// A long walk over a page with every key of the remote but the ones that
+/// leave the app. Nothing may break, wherever focus goes.
+fn roam(tv: &mut Tv, seed: u64, steps: usize) {
+    const KEYS: [Key; 10] = [
+        Key::Down,
+        Key::Right,
+        Key::Select,
+        Key::Down,
+        Key::Left,
+        Key::Up,
+        Key::Right,
+        Key::Select,
+        Key::Down,
+        Key::Back,
+    ];
+    let mut n = seed;
+    for _ in 0..steps {
+        n = n.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        tv.press(KEYS[(n >> 33) as usize % KEYS.len()]);
+        while let Ok(msg) = tv.post.recv_timeout(Duration::from_millis(3)) {
+            tv.shell.receive(msg);
+        }
+    }
+    tv.settle();
+}
+
+#[test]
+fn home_opens_a_title_and_back_returns() {
+    let mut tv = Tv::new(true);
+    assert_eq!(tv.route(), Route::Home);
+    tv.keys(&[Key::Down, Key::Down, Key::Select]);
+    assert_ne!(tv.route(), Route::Home, "OK on a card goes somewhere");
+    tv.press(Key::Back);
+    tv.settle();
+    assert_eq!(tv.route(), Route::Home);
+}
+
+#[test]
+fn holding_ok_on_a_card_marks_it() {
+    let mut tv = Tv::new(true);
+    tv.keys(&[Key::Down, Key::Down, Key::Down]);
+    tv.hold(Key::Select);
+    tv.keys(&[Key::Select]);
+    assert_eq!(tv.route(), Route::Home);
+    assert!(tv.requests("/UserPlayedItems/") > 0, "marked on the server");
+    tv.hold(Key::Select);
+    tv.keys(&[Key::Down, Key::Select]);
+    assert!(tv.requests("/UserFavoriteItems/") > 0);
+    tv.hold(Key::Select);
+    tv.keys(&[Key::Back]);
+    assert_eq!(tv.route(), Route::Home);
+}
+
+#[test]
+fn the_top_bar_reaches_every_tab() {
+    let mut tv = Tv::new(true);
+    let mut seen = Vec::new();
+    for tab in 0..7 {
+        for _ in 0..12 {
+            tv.press(Key::Up);
+        }
+        for _ in 0..8 {
+            tv.press(Key::Left);
+        }
+        for _ in 0..tab {
+            tv.press(Key::Right);
+        }
+        tv.keys(&[Key::Select]);
+        seen.push(tv.route());
+        while tv.route() != Route::Home {
+            tv.keys(&[Key::Back]);
+        }
+    }
+    seen.dedup();
+    assert!(seen.len() >= 5, "{seen:?}");
+}
+
+#[test]
+fn a_series_page_plays_and_the_player_answers_the_remote() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Item {
+        id: "series1".into(),
+    });
+    tv.keys(&[Key::Select]);
+    assert!(matches!(tv.route(), Route::Play { .. }), "{:?}", tv.route());
+    for event in [
+        Event::Loaded {
+            duration_ms: 3_600_000,
+        },
+        Event::Tracks {
+            audio: vec!["eng".into(), "por".into()],
+            subtitles: vec!["eng".into()],
+        },
+        Event::Position {
+            ms: 1000,
+            duration_ms: 3_600_000,
+        },
+        Event::Buffering(true),
+        Event::Buffering(false),
+        Event::Cue {
+            text: "A line".into(),
+            ms: 2000,
+        },
+    ] {
+        tv.shell.player_event(event);
+    }
+    tv.settle();
+    // Every button under the scrubber, each with what it opens.
+    for button in 0..10 {
+        tv.keys(&[Key::Down, Key::Down]);
+        for _ in 0..10 {
+            tv.press(Key::Left);
+        }
+        for _ in 0..button {
+            tv.press(Key::Right);
+        }
+        tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Back]);
+        if !matches!(tv.route(), Route::Play { .. }) {
+            break;
+        }
+    }
+    if !matches!(tv.route(), Route::Play { .. }) {
+        tv.open(Route::Play {
+            item_id: "movie1".into(),
+            start_ms: None,
+            version: None,
+        });
+    }
+    for key in [
+        Key::Left,
+        Key::Right,
+        Key::PlayPause,
+        Key::Pause,
+        Key::Play,
+        Key::FastForward,
+        Key::Rewind,
+        Key::Info,
+        Key::Next,
+        Key::Previous,
+    ] {
+        tv.keys(&[key]);
+    }
+    tv.shell.player_event(Event::Paused(true));
+    tv.shell.player_event(Event::Position {
+        ms: 3_550_000,
+        duration_ms: 3_600_000,
+    });
+    tv.shell.player_event(Event::Ended);
+    tv.settle();
+    assert!(
+        tv.actions
+            .borrow()
+            .iter()
+            .any(|a| matches!(a, Action::Player(werk_media::Command::Load { .. }))),
+        "something was loaded into the player"
+    );
+    tv.keys(&[Key::Stop]);
+}
+
+#[test]
+fn a_player_error_is_survived() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Play {
+        item_id: "movie1".into(),
+        start_ms: None,
+        version: None,
+    });
+    tv.shell.player_event(Event::Error("broken".into()));
+    tv.shell.player_event(Event::Error("broken again".into()));
+    tv.shell.player_event(Event::Error("and again".into()));
+    tv.settle();
+    roam(&mut tv, 7, 60);
+}
+
+#[test]
+fn every_settings_section_answers_ok() {
+    let mut tv = Tv::new(true);
+    for section in [
+        "playback",
+        "player",
+        "audio",
+        "subtitles",
+        "home",
+        "live",
+        "posters",
+        "interface",
+        "theme",
+        "account",
+        "cache",
+        "diagnostics",
+        "about",
+    ] {
+        tv.open(Route::Settings {
+            section: Some(section.into()),
+        });
+        tv.keys(&[Key::Right]);
+        for _ in 0..14 {
+            tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Back, Key::Down]);
+            if !matches!(tv.route(), Route::Settings { .. }) {
+                break;
+            }
+        }
+    }
+}
+
+#[test]
+fn every_page_takes_any_key() {
+    let mut tv = Tv::new(true);
+    let pages = [
+        Route::Home,
+        Route::Discover { view_id: None },
+        Route::Library {
+            view_id: "collectionfolder1".into(),
+        },
+        Route::Search,
+        Route::Favourites,
+        Route::History,
+        Route::Calendar,
+        Route::Live,
+        Route::Sports,
+        Route::Item {
+            id: "movie1".into(),
+        },
+        Route::Person {
+            id: "person1".into(),
+        },
+        Route::Settings { section: None },
+        Route::Trailer {
+            item_id: "movie1".into(),
+        },
+    ];
+    for (seed, page) in pages.into_iter().enumerate() {
+        tv.open(page);
+        roam(&mut tv, seed as u64 + 1, 50);
+    }
+}
+
+#[test]
+fn searching_types_and_opens_a_result() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Search);
+    tv.keys(&[Key::Select]);
+    tv.shell.text_entered("steps".into());
+    tv.settle();
+    tv.keys(&[Key::Down, Key::Down, Key::Select]);
+    assert!(tv.requests("/Items") > 0);
+}
+
+#[test]
+fn signing_in_starts_at_the_server() {
+    let mut tv = Tv::new(false);
+    assert_eq!(tv.route(), Route::Servers);
+    // Add a server, type its address, then the name and password.
+    for _ in 0..4 {
+        tv.keys(&[Key::Select]);
+        let base = tv.base.clone();
+        tv.shell.text_entered(base);
+        tv.settle();
+        if tv.route() != Route::Servers {
+            break;
+        }
+        tv.keys(&[Key::Down]);
+    }
+    roam(&mut tv, 3, 80);
+}
+
+#[test]
+fn raw_keys_and_frames_are_taken() {
+    let mut tv = Tv::new(true);
+    tv.shell.raw_key("\u{f701}", true);
+    tv.shell.raw_key("\u{f701}", false);
+    tv.shell.raw_key("5", true);
+    tv.shell.raw_key("5", false);
+    tv.shell.force_tier(Some(Tier::Light));
+    assert_eq!(tv.shell.tier(), Tier::Light);
+    tv.shell.force_tier(None);
+    tv.shell.set_sounds(false);
+    tv.shell.set_pace_suspended(true);
+    tv.shell.release_keys();
+    tv.shell.frame_drawn(Instant::now());
+    tv.shell.drawing_idle();
+    tv.keys(&[Key::Down]);
+}

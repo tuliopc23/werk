@@ -20,5 +20,8 @@ werk-core.workspace = true
 werk-media.workspace = true
 werk-storage.workspace = true
 
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"
+
 [build-dependencies]
 slint-build.workspace = true
