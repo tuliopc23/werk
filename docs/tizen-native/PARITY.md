@@ -11,6 +11,18 @@ An AIOStreams server sends its own `/logo.png` when a configuration has no logo,
 then shows it instead of Werk's. The native app treats that one as no logo, and `scripts/web-ref.mjs`
 does the same for the reference.
 
+## Not built yet (2026-12-21)
+
+- Languages and right-to-left. The catalogs ship, but only about 30% of the native
+  strings match the web's messages word for word; the wording has to be aligned first.
+- Side rail (top tabs only).
+- Live and sports rows on Home.
+- Picture (PGS) subtitles: needs the video file demuxed on the TV.
+- DTS and TrueHD sound: the TV can't play it; the app picks another track or says so.
+
+Nothing below is ticked until it has been compared with the web app. Blur speed, video
+under the controls and subtitles over video can only be checked on the TV.
+
 ## Werk brand (`WERK_UI_RULES.md`)
 
 - [ ] Wordmark top left, one file for each theme; a configuration's own logo in its place
