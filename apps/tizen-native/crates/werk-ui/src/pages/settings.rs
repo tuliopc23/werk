@@ -584,6 +584,12 @@ impl SettingsPage {
                         ("solid", "Solid"),
                     ]),
                 ),
+                Choice(
+                    Key("werk-sound"),
+                    "Start sound",
+                    "Werk's signature sound with the logo, on the day's first start.",
+                    options(&[("on", "On"), ("off", "Off")]),
+                ),
             ],
             "account" => vec![
                 Do(

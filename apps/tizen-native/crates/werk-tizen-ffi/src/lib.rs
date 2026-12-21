@@ -186,7 +186,10 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
     app.show()?;
     APP.set(Some(app));
     let since = Instant::now();
-    if !brief && let Some(host) = HOST.get() {
+    if !brief
+        && werk_ui::settings::get(&store, "", "werk-sound") != "off"
+        && let Some(host) = HOST.get()
+    {
         (host.sound)(0);
     }
     listen_to_the_remote()?;
