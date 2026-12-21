@@ -79,6 +79,8 @@ pub struct Button {
     pub icon: &'static str,
     pub primary: bool,
     pub selected: bool,
+    /// How far in, in percent; shown along the foot of the button.
+    pub progress: f32,
 }
 
 impl Button {
@@ -344,6 +346,7 @@ impl Layout {
                 icon: button.icon,
                 primary: button.primary,
                 selected: button.selected,
+                progress: button.progress,
                 ..Default::default()
             });
             x += w + 8.0;

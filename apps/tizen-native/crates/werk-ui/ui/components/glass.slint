@@ -1,0 +1,55 @@
+// Werk's glass. Frosted over pages, where what is behind can be blurred;
+// smoked over the video, which the TV draws on a layer the app cannot read.
+
+import { Theme } from "../theme.slint";
+import { Perf } from "../models.slint";
+
+export global Surface {
+    // The "Glass surface" setting: 0 frosted, 1 liquid, 2 solid.
+    in property <int> style;
+}
+
+export component Glass inherits Rectangle {
+    in property <length> radius: self.height / 2;
+    in property <bool> smoked;
+    // Blurs what is behind: for the few large or floating surfaces only.
+    in property <bool> frost: true;
+    in property <bool> floating;
+    // A control the remote is on: solid, with ink on it.
+    in property <bool> focused;
+    // The control that matters most on its row.
+    in property <bool> strong;
+
+    private property <bool> solid: Surface.style == 2;
+    private property <bool> liquid: Surface.style == 1;
+    private property <bool> paper: Theme.light && !root.smoked;
+
+    Rectangle {
+        border-radius: root.radius;
+        background: root.focused ? (root.smoked ? Theme.over-video : Theme.ink)
+            : root.solid ? (root.smoked ? Theme.video-panel : Theme.raised)
+            : root.smoked ? (root.strong ? Theme.glass-smoke-strong : Theme.glass-smoke)
+            : root.paper ? (root.strong ? Theme.glass-paper-strong : Theme.glass-paper)
+            : root.strong ? Theme.glass-strong
+            : root.liquid ? Theme.glass-liquid : Theme.glass-frost;
+        backdrop-blur: root.smoked || root.solid || root.focused || !root.frost || Perf.light ? 0px : root.liquid ? 36px : 24px;
+        drop-shadow-blur: root.floating && !Perf.light ? 40px : 0px;
+        drop-shadow-offset-y: 16px;
+        drop-shadow-color: root.floating ? Theme.shadow-mid : transparent;
+        animate background { duration: Perf.light ? 0ms : 140ms; easing: ease-out; }
+    }
+    // Light caught along the top, and a fainter catch along the bottom.
+    if !root.focused && !root.solid: Rectangle {
+        border-radius: root.radius;
+        background: root.liquid
+            ? @linear-gradient(180deg, Theme.glass-sheen 0%, Theme.glass-sheen-low 45%, Theme.glass-clear 70%, Theme.glass-glint-soft 100%)
+            : @linear-gradient(180deg, Theme.glass-glint-soft 0%, Theme.glass-clear 50%);
+        border-width: 1px;
+        border-color: root.paper
+            ? @linear-gradient(180deg, Theme.paper-edge-top 0%, Theme.glass-paper-edge 100%)
+            : root.liquid
+            ? @linear-gradient(180deg, Theme.glass-glint-bright 0%, Theme.glass-glint-soft 35%, Theme.glass-glint-faint 70%, Theme.glass-glint-strong 100%)
+            : @linear-gradient(180deg, Theme.glass-glint-strong 0%, Theme.glass-glint-soft 45%, Theme.glass-glint 100%);
+    }
+    @children
+}

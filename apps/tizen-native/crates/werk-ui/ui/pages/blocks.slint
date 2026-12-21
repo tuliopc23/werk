@@ -3,6 +3,7 @@
 
 import { Theme } from "../theme.slint";
 import { Perf } from "../models.slint";
+import { Glass } from "../components/glass.slint";
 
 export struct BlockCell {
     // werk_app::screen::Kind, in order.
@@ -194,14 +195,26 @@ component PictureCell inherits Rectangle {
     }
 }
 
-component ButtonCell inherits Rectangle {
+component ButtonCell inherits Glass {
     in property <BlockCell> c;
-    border-radius: self.height / 2;
-    background: c.focused ? Theme.ink : c.primary ? Theme.signal : c.selected ? Theme.subtle-highlight : Theme.raised.with-alpha(0.8);
-    border-width: 1px;
-    border-color: c.focused ? transparent : Theme.border;
-    animate background { duration: Perf.light ? 0ms : 140ms; }
-    private property <color> fg: c.focused ? Theme.canvas : c.primary ? Theme.on-signal : Theme.ink;
+    focused: c.focused;
+    strong: c.primary || c.selected;
+    private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
+    // How far in, along the foot of the pill.
+    if c.progress > 0: Rectangle {
+        x: parent.height / 2;
+        y: parent.height - 9px;
+        width: parent.width - parent.height;
+        height: 4px;
+        border-radius: 2px;
+        background: c.focused ? Theme.track-dark : Theme.track-light;
+        Rectangle {
+            x: 0;
+            width: parent.width * clamp(c.progress / 100, 0, 1);
+            border-radius: 2px;
+            background: Theme.signal;
+        }
+    }
     HorizontalLayout {
         alignment: center;
         spacing: 8px;
@@ -223,11 +236,12 @@ component ButtonCell inherits Rectangle {
     }
 }
 
-component LineCell inherits Rectangle {
+component LineCell inherits Glass {
     in property <BlockCell> c;
-    border-radius: 16px;
-    background: c.focused ? Theme.ink : c.selected ? Theme.subtle-highlight : Theme.raised.with-alpha(0.55);
-    animate background { duration: Perf.light ? 0ms : 120ms; }
+    radius: 18px;
+    frost: false;
+    focused: c.focused;
+    strong: c.selected;
     private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
     private property <color> soft: c.focused ? Theme.canvas.with-alpha(0.7) : Theme.muted;
     private property <length> text-x: c.image.width > 0 ? 92px : 18px;
@@ -306,16 +320,13 @@ component LineCell inherits Rectangle {
 
 component FieldCell inherits Rectangle {
     in property <BlockCell> c;
-    if c.focused: Ring { radius: 16px; around-width: root.width; around-height: root.height; }
-    Rectangle {
-        border-radius: 16px;
-        background: Theme.raised;
-        border-width: c.selected ? 2px : 1px;
-        border-color: c.selected ? Theme.signal : Theme.border;
+    if c.focused: Ring { radius: root.height / 2; around-width: root.width; around-height: root.height; }
+    Glass {
+        strong: c.selected;
     }
     Label {
-        x: 18px;
-        width: parent.width - 36px;
+        x: 24px;
+        width: parent.width - 48px;
         height: parent.height;
         text: c.value == "" ? c.title : c.value + (c.selected ? "▏" : "");
         color: c.value == "" ? Theme.muted : Theme.ink;
@@ -438,19 +449,13 @@ component CellView inherits Rectangle {
             image-rendering: pixelated;
         }
     }
-    if c.kind == 17: Rectangle {
-        border-radius: 20px;
-        background: Theme.subtle-highlight;
+    if c.kind == 17: Glass {
+        radius: 24px;
+        frost: false;
     }
-    if c.kind == 18: Rectangle {
-        border-radius: 28px;
-        background: Theme.surface.with-alpha(0.82);
-        border-width: 1px;
-        border-color: Theme.glass-edge;
-        backdrop-blur: Perf.light ? 0px : 28px;
-        drop-shadow-blur: 48px;
-        drop-shadow-offset-y: 24px;
-        drop-shadow-color: Theme.shadow;
+    if c.kind == 18: Glass {
+        radius: 28px;
+        floating: true;
     }
 }
 

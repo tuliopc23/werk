@@ -574,6 +574,16 @@ impl SettingsPage {
                     "Accent and dark background.",
                     options(&PRESETS.map(|p| (p.0, p.0))),
                 ),
+                Choice(
+                    Key("aiostreams-web-theme-glass-surface"),
+                    "Glass surface",
+                    "Solid is the quickest to draw.",
+                    options(&[
+                        ("frosted", "Frosted"),
+                        ("liquid", "Liquid"),
+                        ("solid", "Solid"),
+                    ]),
+                ),
             ],
             "account" => vec![
                 Do(

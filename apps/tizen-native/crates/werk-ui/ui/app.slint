@@ -5,6 +5,7 @@ import "../../../assets/fonts/diatype-500.ttf";
 import "../../../assets/fonts/diatype-700.ttf";
 import "../../../assets/fonts/diatype-mono-400.ttf";
 
+import { Surface } from "components/glass.slint";
 import { Theme } from "theme.slint";
 import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf } from "models.slint";
 import { HomeScreen } from "home.slint";
@@ -14,7 +15,7 @@ import { TopBar } from "components/top-bar.slint";
 import { Start, Splash } from "components/splash.slint";
 import { PlayScreen, Player, PlayerButton, PlayerRow } from "pages/play.slint";
 
-export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Blocks, BlockCell, Player, PlayerButton, PlayerRow }
+export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Blocks, BlockCell, Player, PlayerButton, PlayerRow, Surface }
 
 export component App inherits Window {
     width: 1280px;

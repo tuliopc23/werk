@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { Glass } from "../components/glass.slint";
 import { Icons } from "blocks.slint";
 
 export struct PlayerButton {
@@ -55,13 +56,13 @@ component Over inherits Text {
     overflow: elide;
 }
 
-component Pill inherits Rectangle {
+component Pill inherits Glass {
     in property <string> text;
     in property <bool> solid;
     width: label.preferred-width + 48px;
     height: 48px;
-    border-radius: 24px;
-    background: solid ? Theme.over-video : Theme.video-panel;
+    smoked: true;
+    focused: root.solid;
     label := Text {
         text: root.text;
         color: root.solid ? Theme.video-ink : Theme.over-video;
@@ -81,7 +82,7 @@ export component PlayScreen inherits Rectangle {
         width: cue.preferred-width + 24px > parent.width - 240px ? parent.width - 240px : cue.preferred-width + 24px;
         height: cue.preferred-height + 8px;
         x: (parent.width - self.width) / 2;
-        y: parent.height - self.height - (Player.osd ? 210px : 56px) - parent.height * Player.cue-lift;
+        y: parent.height - self.height - (Player.osd ? 196px : 56px) - parent.height * Player.cue-lift;
         background: Player.cue-back;
         border-radius: 6px;
         cue := Text {
@@ -136,8 +137,7 @@ export component PlayScreen inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: 160px;
         height: 48px;
-        border-radius: 24px;
-        background: Theme.video-panel;
+        Glass { smoked: true; }
         Over {
             text: "Loading…";
             horizontal-alignment: center;
@@ -148,15 +148,22 @@ export component PlayScreen inherits Rectangle {
     }
 
     if Player.osd: Rectangle {
+        // With no buttons under it, the transport sits lower and shorter.
+        private property <length> drop: Player.buttons.length > 0 ? 0px : 68px;
         Rectangle {
             height: 180px;
             y: 0;
             background: @linear-gradient(180deg, Theme.video-scrim 0%, transparent 100%);
         }
-        Rectangle {
-            y: parent.height - self.height;
-            height: 260px;
-            background: @linear-gradient(0deg, Theme.video-panel 0%, transparent 100%);
+        // The transport's own glass, floating over the picture.
+        Glass {
+            x: 24px;
+            y: parent.height - self.height - 16px;
+            width: parent.width - 48px;
+            height: 164px - parent.drop;
+            radius: 32px;
+            smoked: true;
+            floating: true;
         }
         Over {
             x: 48px;
@@ -190,9 +197,9 @@ export component PlayScreen inherits Rectangle {
         }
 
         track := Rectangle {
-            x: 48px;
-            y: parent.height - 140px;
-            width: parent.width - 96px;
+            x: 56px;
+            y: parent.height - 148px + parent.drop;
+            width: parent.width - 112px;
             height: Player.seek-focused ? 10px : 6px;
             border-radius: self.height / 2;
             background: Theme.video-track;
@@ -212,26 +219,26 @@ export component PlayScreen inherits Rectangle {
             }
         }
         Over {
-            x: 48px;
-            y: parent.height - 122px;
+            x: 56px;
+            y: parent.height - 130px + parent.drop;
             text: Player.live ? "● Live" : Player.elapsed;
             font-size: Theme.text-small;
         }
         if !Player.live: Over {
-            x: parent.width - 248px;
-            y: parent.height - 122px;
+            x: parent.width - 256px;
+            y: parent.height - 130px + parent.drop;
             width: 200px;
             horizontal-alignment: right;
             text: Player.remaining;
             font-size: Theme.text-small;
         }
-        for b[i] in Player.buttons: Rectangle {
+        for b[i] in Player.buttons: Glass {
             x: (parent.width - Player.buttons.length * 68px + 12px) / 2 + i * 68px;
-            y: parent.height - 88px;
+            y: parent.height - 92px;
             width: 56px;
             height: 56px;
-            border-radius: 28px;
-            background: b.focused ? Theme.over-video : Theme.video-panel;
+            smoked: true;
+            focused: b.focused;
             Image {
                 x: 16px;
                 y: 16px;
@@ -240,13 +247,14 @@ export component PlayScreen inherits Rectangle {
                 source: Icons.named(b.icon);
                 colorize: b.focused ? Theme.video-ink : Theme.over-video;
             }
+            // Its name, to the left of the row where nothing else stands.
             if b.focused: Over {
                 x: -72px;
-                y: -30px;
+                y: -22px;
                 width: 200px;
                 horizontal-alignment: center;
                 text: b.label;
-                font-size: Theme.text-small;
+                font-size: Theme.text-caption;
             }
         }
     }
@@ -263,8 +271,11 @@ export component PlayScreen inherits Rectangle {
         y: parent.height - (Player.osd ? 290px : 170px);
         width: 360px;
         height: 110px;
-        border-radius: 20px;
-        background: Theme.video-panel;
+        Glass {
+            radius: 24px;
+            smoked: true;
+            floating: true;
+        }
         Over {
             x: 20px;
             y: 16px;
@@ -286,15 +297,14 @@ export component PlayScreen inherits Rectangle {
         }
     }
 
-    if Player.sheet != "": Rectangle {
+    if Player.sheet != "": Glass {
         x: parent.width - 488px;
         y: 24px;
         width: 464px;
         height: parent.height - 48px;
-        border-radius: 24px;
-        background: Theme.video-panel;
-        border-width: 1px;
-        border-color: Theme.glass-edge;
+        radius: 32px;
+        smoked: true;
+        floating: true;
         Over {
             x: 28px;
             y: 24px;
@@ -308,8 +318,8 @@ export component PlayScreen inherits Rectangle {
             y: 80px + i * (Player.tall ? 98px : 64px);
             width: parent.width - 32px;
             height: Player.tall ? 92px : 60px;
-            border-radius: 14px;
-            background: r.focused ? Theme.over-video : transparent;
+            border-radius: 20px;
+            background: r.focused ? Theme.over-video : Theme.glass-row;
             Text {
                 x: 14px;
                 y: r.detail == "" ? 20px : 9px;

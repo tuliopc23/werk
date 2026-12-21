@@ -1,20 +1,8 @@
+import { Glass } from "glass.slint";
 import { Theme } from "../theme.slint";
 import { Nav } from "../models.slint";
 
 // The frosted surface the web app calls glass.
-component Glass inherits Rectangle {
-    Rectangle {
-        border-radius: self.height / 2;
-        background: Theme.canvas.with-alpha(0.72);
-        border-width: 1px;
-        border-color: Theme.glass-edge;
-        backdrop-blur: 24px;
-        drop-shadow-blur: 24px;
-        drop-shadow-offset-y: 12px;
-        drop-shadow-color: Theme.shadow-mid;
-    }
-}
-
 export component TopBar inherits Rectangle {
     y: Nav.shown ? 0px : -180px;
     width: 1280px;
@@ -40,6 +28,7 @@ export component TopBar inherits Rectangle {
     }
 
     Glass {
+        floating: true;
         private property <length> inner: Nav.icons.length * 56px - 4px;
         x: (parent.width - self.width) / 2;
         y: 25px;
@@ -52,19 +41,20 @@ export component TopBar inherits Rectangle {
             width: 52px;
             height: 48px;
             border-radius: 24px;
-            background: Nav.focused == i ? Theme.glass-focus : Nav.current == i ? Theme.subtle-highlight : transparent;
+            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
             Image {
                 x: 14px;
                 y: 12px;
                 width: 24px;
                 height: 24px;
                 source: icon;
-                colorize: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.signal : Theme.ink-3;
+                colorize: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
             }
         }
     }
 
     Glass {
+        floating: true;
         x: 1178px;
         y: 25px;
         width: 62px;

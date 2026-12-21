@@ -302,8 +302,10 @@ impl Page for ItemPage {
                 .map(|s| format!("★ {}", s.text())),
         );
         let mut buttons = Vec::new();
-        if let Some((_, label)) = self.target() {
-            buttons.push(Button::new("play", label).icon("play").primary());
+        if let Some((target, label)) = self.target() {
+            let mut play = Button::new("play", label).icon("play").primary();
+            play.progress = format::progress(target).unwrap_or(0.0) as f32;
+            buttons.push(play);
             if data.playback_position_ticks.unwrap_or(0) > 0 {
                 buttons.push(Button::new("restart", "From the start"));
             }

@@ -73,6 +73,15 @@ pub fn key_from_text(text: &str) -> Option<Key> {
     Some(key)
 }
 
+/// The glass the setting asks for, as `Surface.style` knows it.
+fn glass(setting: &str) -> i32 {
+    match setting {
+        "liquid" => 1,
+        "solid" => 2,
+        _ => 0,
+    }
+}
+
 /// A page's own number and its view.
 struct Entry {
     token: u64,
@@ -225,6 +234,8 @@ impl State {
             theme.set_accent(colour(*accent));
             theme.set_base(colour(*base));
         }
+        app.global::<crate::Surface>()
+            .set_style(glass(&get("aiostreams-web-theme-glass-surface")));
         werk_app::chrome::hide_sports(get("sports") == "off");
         werk_app::screen::set_poster_percent(match get("posterSize").as_str() {
             "small" => 85,
