@@ -9,7 +9,8 @@
     "isolatedModules": true,
     "composite": false,
     "declaration": false,
-    "noEmit": true
+    "noEmit": true,
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "tailwind-preset.ts"]
 }

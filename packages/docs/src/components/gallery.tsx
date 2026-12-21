@@ -20,7 +20,9 @@ export function Gallery({ slides }: { slides: GallerySlide[] }) {
   const track = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(0);
   const activeRef = React.useRef(0);
-  activeRef.current = active;
+  React.useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
   const held = React.useRef(false);
   const stopped = React.useRef(false);
   const stop = () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useInstances } from '@/lib/instances';
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock';
 import { Steps, Step } from 'fumadocs-ui/components/steps';
@@ -28,23 +28,31 @@ export function TemplateOpener({
   children,
 }: TemplateOpenerProps) {
   const instances = useInstances().instances ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [channel, setChannel] = useState<'stable' | 'nightly'>(defaultChannel);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [pickedChannel, setChannel] = useState<'stable' | 'nightly' | null>(
+    null
+  );
 
   // Until the list arrives, and when nothing is listed, the self-hosted steps show.
-  useEffect(() => {
-    if (selectedId !== null || instances.length === 0) return;
-    const first =
-      instances.find((i) =>
-        defaultChannel === 'nightly' ? i.nightly : i.stable
-      ) ?? instances[0];
-    handleSelect(first.id);
-  }, [instances, selectedId]);
+  const fallback =
+    instances.find((i) =>
+      defaultChannel === 'nightly' ? i.nightly : i.stable
+    ) ?? instances[0];
+  const selectedId = pickedId ?? fallback?.id ?? null;
 
   const isSelfHosted = selectedId === null || selectedId === SELF_HOSTED_ID;
   const selected = isSelfHosted
     ? null
     : (instances.find((i) => i.id === selectedId) ?? null);
+
+  // Prefer defaultChannel if available, otherwise use whatever the instance has
+  const channel =
+    pickedChannel ??
+    (selected == null || (defaultChannel === 'nightly' && selected.nightly)
+      ? defaultChannel
+      : selected.stable
+        ? 'stable'
+        : 'nightly');
 
   const hasStable = Boolean(selected?.stable);
   const hasNightly = Boolean(selected?.nightly);
@@ -62,19 +70,8 @@ export function TemplateOpener({
       : null;
 
   function handleSelect(id: string) {
-    setSelectedId(id);
-    if (id === SELF_HOSTED_ID) return;
-    const inst = instances.find((i) => i.id === id)!;
-    // Prefer defaultChannel if available, otherwise use whatever the instance has
-    if (defaultChannel === 'nightly' && inst.nightly) {
-      setChannel('nightly');
-    } else if (defaultChannel === 'stable' && inst.stable) {
-      setChannel('stable');
-    } else if (inst.stable) {
-      setChannel('stable');
-    } else {
-      setChannel('nightly');
-    }
+    setPickedId(id);
+    setChannel(null);
   }
 
   return (

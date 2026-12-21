@@ -40,6 +40,7 @@ export function GET() {
             gap: '18px',
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain elements */}
           <img src={ogLogo} width={60} height={60} alt="" />
           <p style={{ fontSize: '54px', fontWeight: 700, margin: 0 }}>
             AIOStreams
@@ -66,6 +67,7 @@ export function GET() {
           In Stremio, or the AIOStreams app on your computer, phone and TV
         </p>
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain elements */}
       <img
         src={hero}
         alt=""

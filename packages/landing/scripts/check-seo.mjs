@@ -87,7 +87,7 @@ for (const [url, p] of data) {
 }
 
 // hreflang must be reciprocal: if A names B as an alternate, B must name A.
-const byCanonical = new Map([...data].map(([u, p]) => [p.canonical, p]));
+const byCanonical = new Map([...data.values()].map((p) => [p.canonical, p]));
 for (const [url, p] of data) {
   for (const a of p.alternates) {
     if (a.lang === 'x-default' || a.href === p.canonical) continue;

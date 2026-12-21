@@ -19,6 +19,7 @@ export async function GET(
       title={page.data.title}
       description={page.data.description}
       site="AIOStreams"
+      // eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain elements
       icon={<img src={ogLogo} width={56} height={56} alt="" />}
       primaryColor={ogBrand.wash}
       primaryTextColor={ogBrand.primaryText}

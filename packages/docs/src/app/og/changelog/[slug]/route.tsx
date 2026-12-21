@@ -37,6 +37,7 @@ export async function GET(
           color: ogBrand.primaryText,
         }}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain elements */}
         <img src={ogLogo} width={56} height={56} alt="" />
         <p style={{ fontSize: '48px', fontWeight: 600, margin: 0 }}>
           AIOStreams
