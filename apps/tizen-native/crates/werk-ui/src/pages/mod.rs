@@ -12,6 +12,7 @@ pub mod play;
 pub mod settings;
 pub mod sports;
 pub mod title;
+pub mod trailer;
 
 use werk_app::route::Route;
 use werk_core::home::Prefs;
@@ -56,7 +57,10 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
             event_id,
         } => view(route, sports::MatchPage::new(sport, league, event_id)),
         Route::Settings { section } => view(route, settings::SettingsPage::new(section.as_deref())),
-        Route::Play { .. } | Route::Trailer { .. } => Box::new(play::PlayPage::new(route.clone())),
+        Route::Play { .. } => Box::new(play::PlayPage::new(route.clone())),
+        Route::Trailer { item_id } => {
+            Box::new(trailer::TrailerPage::new(route.clone(), item_id.clone()))
+        }
         other => Box::new(placeholder::Placeholder::new(other.clone())),
     }
 }

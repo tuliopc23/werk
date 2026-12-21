@@ -241,7 +241,6 @@ impl PlayPage {
                 start_ms,
                 version,
             } => (item_id.clone(), *start_ms, version.clone()),
-            Route::Trailer { item_id } => (item_id.clone(), Some(0), None),
             _ => (String::new(), None, None),
         };
         let now = Instant::now();
