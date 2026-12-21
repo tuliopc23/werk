@@ -1,0 +1,1499 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ca\n"
+
+msgid "(you)"
+msgstr "(tu)"
+
+msgid "0 to 9"
+msgstr "0 a 9"
+
+msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
+msgstr "1 salta una desena part, 5 a la meitat, i 0 torna a l'inici."
+
+msgid "5.1 surround"
+msgstr "So envoltant 5.1"
+
+msgid "7.1 surround"
+msgstr "So envoltant 7.1"
+
+msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
+msgstr "Un distintiu mostra, en cada versió, quin text correspon al seu patró: el nom i la descripció que genera el formatador, el nom del fitxer, i les etiquetes que se n'han llegit."
+
+msgid "A code is looked up on the relay picked above."
+msgstr "El codi es cerca al repetidor escollit a dalt."
+
+msgid "A day"
+msgstr "Un dia"
+
+msgid "A month"
+msgstr "Un mes"
+
+msgid "A new major version can change how it looks a lot."
+msgstr "Una nova versió major pot canviar molt com el veus."
+
+msgid "A regular expression. Case never matters."
+msgstr "Una expressió regular. Les majúscules no es tenen en compte."
+
+msgid "A relay someone else runs, for people on other servers."
+msgstr "Un repetidor que executa algú altre, per a usuaris d'altres servidors."
+
+msgid "A remote's or gamepad's buttons work too."
+msgstr "Els botons d'un comandament a distància o d'un comandament de consola també funcionen."
+
+msgid "A set time before the end."
+msgstr "Un temps establert abans del final."
+
+msgid "A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top."
+msgstr "Una petita finestra amb el reproductor: subtítols, controls i la barra de progrés. El navegador afegeix una barra pròpia a dalt."
+
+msgid "A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win."
+msgstr "Una pista que la versió marqui per defecte es reproduirà encara que una altra estigui en un dels teus idiomes. Desactiva-ho perquè sempre es prioritzin els teus idiomes."
+
+msgid "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in."
+msgstr "Una versió reprodueix el primer d'aquestes pistes disponibles, i en cas contrari utilitza la seva opció per defecte. L'idioma original és aquell amb que es va posar al títol."
+
+msgid "A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point."
+msgstr "Una versió que s'atura a mig camí o es bloqueja, es reobre un altre cop. Quan això també falla, o quan la versió no es carrega, es reprodueix el següent de la llista des del mateix punt."
+
+msgid "A week"
+msgstr "Una setmana"
+
+msgid "About"
+msgstr "Quant a"
+
+msgid "Accept incoming connections"
+msgstr "Acceptar connexions entrants"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Account and server"
+msgstr "Compte i servidor"
+
+msgid "Actions"
+msgstr "Accions"
+
+msgid "Activity"
+msgstr "Activitat"
+
+msgid "Add"
+msgstr "Afegir"
+
+msgid "Add a badge"
+msgstr "Afegir un distintiu"
+
+msgid "Add a file…"
+msgstr "Afegeix un fitxer…"
+
+msgid "Add a filter"
+msgstr "Afegeix un filtre"
+
+msgid "Add a font"
+msgstr "Afegeix una tipografia"
+
+msgid "Add a language"
+msgstr "Afegeix un idioma"
+
+msgid "Add a server"
+msgstr "Afegeix un servidor"
+
+msgid "Add a shader"
+msgstr "Afegeix un ombrejat"
+
+msgid "Add another language"
+msgstr "Afegeix un altre idioma"
+
+msgid "Add catalogs to your configuration, then refresh."
+msgstr "Afegeix els catàlegs a la teva configuració, i actualitza."
+
+msgid "Add favourite"
+msgstr "Afegeix als preferits"
+
+msgid "Add from Continue watching"
+msgstr "Afegeix des de Seguir mirant"
+
+msgid "Add to playlist"
+msgstr "Afegeix a una llista de reproducció"
+
+msgid "Add to this playlist"
+msgstr "Afegeix a aquesta llista de reproducció"
+
+msgid "Added"
+msgstr "Afegit"
+
+msgid "Addons, catalogs and profiles are set up on the configuration page."
+msgstr "Els complements, catàlegs i perfils es configuren a la pàgina de configuració."
+
+msgid "Address"
+msgstr "Adreça"
+
+msgid "Address of a CSS file"
+msgstr "Adreça d'un fitxer CSS"
+
+msgid "Adds a .ttf or .otf font of your own to the fonts above."
+msgstr "Afegeix una tipografia .ttf o .otf teva a les tipografies anteriors."
+
+msgid "Ads"
+msgstr "Anuncis"
+
+msgid "Advanced"
+msgstr "Avançat"
+
+msgid "Ahead"
+msgstr "Avant"
+
+msgid "Airs"
+msgstr "S'emet"
+
+msgid "All"
+msgstr "Tot"
+
+msgid "All channels"
+msgstr "Tots els canals"
+
+msgid "All episodes"
+msgstr "Tots els episodis"
+
+msgid "All fields"
+msgstr "Tots els camps"
+
+msgid "All on"
+msgstr "Tot activat"
+
+msgid "All playlists"
+msgstr "Totes les llistes de reproducció"
+
+msgid "Already downloaded or on the way"
+msgstr "Ja descarregat, o en camí"
+
+msgid "Also send to the developer"
+msgstr "Enviar també al desenvolupador"
+
+msgid "Also when you come back to it after half an hour. Whoever was watching carries on without their PIN."
+msgstr "També quan tornes després de mitja hora. Qui ho estigui mirant continua sense posar el PIN."
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "Always shows subtitles, in your language when the version has them."
+msgstr "Mostra sempre els subtítols, en el teu idioma quan la versió els tingui."
+
+msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
+msgstr "La pista d'àudio que esculls mentre mires una sèrie estableix l'idioma per als altres episodis. Si esculls el que reproduiria la configuració superior s'oblidarà."
+
+msgid "Android app"
+msgstr "Aplicació d'Android"
+
+msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+msgstr "El reproductor propi d'Android, que utilitza menys bateria: la pantalla mostra el vídeo tal com el dispositiu el descodifica, a la freqüència de mostreig del vídeo. Reprodueix els vídeos que el dispositiu pot descodificar. Els subtítols amb estils es mostren com al mpv."
+
+msgid "Anime upscaling"
+msgstr "Escalat d'anime"
+
+msgid "Anime upscaling: off"
+msgstr "Escalat d'anime: desactivat"
+
+msgid "Anime upscaling: on"
+msgstr "Escalat d'anime: activat"
+
+msgid "Another relay"
+msgstr "Un altre repetidor"
+
+msgid "Anyone with the invite can join, from any server."
+msgstr "Qualsevol persona amb la invitació s'hi pot unir, des de qualsevol servidor."
+
+msgid "App"
+msgstr "Aplicació"
+
+msgid "App language"
+msgstr "Idioma de l'aplicació"
+
+msgid "App settings"
+msgstr "Configuració de l'aplicació"
+
+msgid "Applied in this order, under your own CSS. Updates wait until you apply them."
+msgstr "Aplicat en aquest ordre, sota el teu propi CSS. Les actualitzacions s'esperaran fins que les apliquis."
+
+msgid "Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute to style them by, such as <1>[data-ui=\"progress-bar\"]</1>. If it ever hides the page, add <2>?safe</2> to the address to turn it off. See the <3>guide</3> for every selector and examples."
+msgstr "S'aplica sobre el tema. Algunes parts de l'aplicació tenen un <0>data-ui</0> atribut per canviar-ne l'estil, com ara <1>[data-ui=\"progress-bar\"]</1>. Si algun cop amaga la pàgina, afegeix <2>?safe</2> a l'adreça per desactivar-ho. Mira la <3>guide</3> per veure tots els selectors i exemples."
+
+msgid "Apply CSS"
+msgstr "Aplicar CSS"
+
+msgid "Apply to styled subtitles too"
+msgstr "Aplicar també als subtítols amb estil"
+
+msgid "Approve"
+msgstr "Aprovar"
+
+msgid "Approved. Signing in…"
+msgstr "Aprovat. Iniciant sessió…"
+
+msgid "Are you still watching?"
+msgstr "Encara ho estàs mirant?"
+
+msgid "Are you sure you want to continue?"
+msgstr "Segur que vols continuar?"
+
+msgid "Articles the file can't play without are missing"
+msgstr "Manquen articles sense els quals el fitxer no es pot reproduir"
+
+msgid "Artwork"
+msgstr "Material gràfic"
+
+msgid "As the host"
+msgstr "Com a amfitrió"
+
+msgid "Ascending"
+msgstr "Ascendent"
+
+msgid "Ask if you are still watching"
+msgstr "Preguntar si encara ho estàs mirant"
+
+msgid "Ask when the app opens"
+msgstr "Preguntar quan s'obre l'aplicació"
+
+msgid "At 0% there is no background."
+msgstr "A 0% no hi ha fons."
+
+msgid "Audio"
+msgstr "Àudio"
+
+msgid "Audio description, narrating what is on screen"
+msgstr "Àudio descripció, narrant què hi ha en pantalla"
+
+msgid "Audio languages"
+msgstr "Idiomes d'àudio"
+
+msgid "Audio types"
+msgstr "Tipus d'àudio"
+
+msgid "Auto-play the first version"
+msgstr "Reproduir automàticament la primera versió"
+
+msgid "Automatic"
+msgstr "Automàtic"
+
+msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
+msgstr "Automàtic mostra com a llista els episodis en pantalles estretes, i en fila a les amples."
+
+msgid "Back"
+msgstr "Enrere"
+
+msgid "Back button"
+msgstr "Botó enrere"
+
+msgid "Back in the player"
+msgstr "Torna al reproductor"
+
+msgid "Background"
+msgstr "Fons"
+
+msgid "Background from artwork"
+msgstr "Fons des de material gràfic"
+
+msgid "Backspace"
+msgstr "Retrocés"
+
+msgid "Badges"
+msgstr "Distintius"
+
+msgid "Badges from the community"
+msgstr "Distintius de la comunitat"
+
+msgid "Bar"
+msgstr "Barra"
+
+msgid "Before the end"
+msgstr "Abans del final"
+
+msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
+msgstr "Sota zero reprodueix el so abans, com per a quan els auriculars van endarrerits respecte la imatge."
+
+msgid "Bigger subtitles"
+msgstr "Subtítols més grossos"
+
+msgid "Bitrate"
+msgstr "Taxa de bits"
+
+msgid "Black"
+msgstr "Negre"
+
+msgid "Blends subtitles on the graphics card instead of the processor, which takes less processor time. Only for videos ExoPlayer plays. Turn it off if subtitles look wrong."
+msgstr "Mescla els subtítols a la targeta gràfica en lloc del processador, que requereix menys temps de procés. Només per a vídeos reproduïts per ExoPlayer. Desactiva-ho si els subtítols es veuen malament."
+
+msgid "Blends subtitles on the graphics card instead of the processor, which takes less processor time. Turn it off if subtitles look wrong."
+msgstr "Mescla els subtítols a la targeta gràfica en lloc del processador, que requereix menys temps de procés. Desactiva-ho si els subtítols es veuen malament."
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Bold"
+msgstr "Negreta"
+
+msgid "Border"
+msgstr "Vora"
+
+msgid "Bottom bar"
+msgstr "Barra inferior"
+
+msgid "Brightness over HDR video"
+msgstr "Brillantor sobre vídeo HDR"
+
+msgid "Browse the community"
+msgstr "Navega per la comunitat"
+
+msgid "Browser Home"
+msgstr "Pàgina inicial"
+
+msgid "Browser Search"
+msgstr "Pàgina de cerca"
+
+msgid "Browsing"
+msgstr "Navegar"
+
+msgid "Buffering"
+msgstr "Contenció"
+
+msgid "Built-in mpv"
+msgstr "Reproductor mpv integrat"
+
+msgid "Built-in player"
+msgstr "Reproductor integrat"
+
+msgid "Buttons, progress bars and highlights."
+msgstr "Botons, barres de progrés i elements destacats."
+
+msgid "Bytes already played were wrong"
+msgstr "Els bits ja reproduïts eren erronis"
+
+msgid "Cache"
+msgstr "Memòria cau"
+
+msgid "Cache size"
+msgstr "Mida de la memòria cau"
+
+msgid "Calendar"
+msgstr "Calendari"
+
+msgid "Can’t reach"
+msgstr "Inaccessible"
+
+msgid "Can't reach the server"
+msgstr "No es pot accedir al servidor"
+
+msgid "Can’t reach the server"
+msgstr "No es pot accedir al servidor"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Cards"
+msgstr "Targetes"
+
+msgid "Cast"
+msgstr "Repartiment"
+
+msgid "Catalog"
+msgstr "Catàleg"
+
+msgid "Change"
+msgstr "Canviar"
+
+msgid "Change folder"
+msgstr "Canvia el directori"
+
+msgid "Change reactions"
+msgstr "Canvia les reaccions"
+
+msgid "Change server"
+msgstr "Canvia el servidor"
+
+msgid "Change shortcuts"
+msgstr "Canvia les dreceres"
+
+msgid "Change speed to catch up"
+msgstr "Canvia la velocitat per atrapar"
+
+msgid "Change these on a phone, a computer or in a browser."
+msgstr "Canvia'ls al telèfon, a l'ordinador o a un navegador."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Channel down"
+msgstr "Canal inferior"
+
+msgid "Channel up"
+msgstr "Canal superior"
+
+msgid "Channels"
+msgstr "Canals"
+
+msgid "Channels show here once your setup has an addon with live TV."
+msgstr "Els canals es mostren aquí un cop la teva configuració té un complement de TV en directe."
+
+msgid "Chapters"
+msgstr "Capítols"
+
+msgid "Chat"
+msgstr "Xat"
+
+msgid "Check now"
+msgstr "Comprova-ho ara"
+
+msgid "Checking…"
+msgstr "Comprovant…"
+
+msgid "Choose"
+msgstr "Escollir"
+
+msgid "Choose a file"
+msgstr "Escull un fitxer"
+
+msgid "Choose a network"
+msgstr "Escull una xarxa"
+
+msgid "Choose a server"
+msgstr "Escull un servidor"
+
+msgid "Choose a version"
+msgstr "Escull una versió"
+
+msgid "Clear"
+msgstr "Netejar"
+
+msgid "Clear all"
+msgstr "Netejar-ho tot"
+
+msgid "Clear everything"
+msgstr "Neteja-ho tot"
+
+msgid "Clear rating"
+msgstr "Esborra la puntuació"
+
+msgid "Clear selection"
+msgstr "Esborra la selecció"
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "Code"
+msgstr "Codi"
+
+msgid "Code copied"
+msgstr "Codi copiat"
+
+msgid "Code or invite link"
+msgstr "Codi o enllaç d'invitació"
+
+msgid "Collections"
+msgstr "Col·leccions"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Colours"
+msgstr "Colors"
+
+msgid "Colours, glass and custom CSS"
+msgstr "Colors, vidre i CSS personalitzats"
+
+msgid "Combine movie and show results"
+msgstr "Combina resultats de pel·lícules i sèries"
+
+msgid "Commentary"
+msgstr "Comentaris"
+
+msgid "Compatibility"
+msgstr "Compatibilitat"
+
+msgid "Composer"
+msgstr "Compositor"
+
+msgid "Configuration"
+msgstr "Configuració"
+
+msgid "Configuration ids are left out of their copy too."
+msgstr "Els id de configuració també són exclosos de la seva còpia."
+
+msgid "Configuration password"
+msgstr "Contrasenya de la configuració"
+
+msgid "Configure"
+msgstr "Configura"
+
+msgid "Confirm"
+msgstr "Confirma"
+
+msgid "Connect"
+msgstr "Connecta"
+
+msgid "Connected to Discord."
+msgstr "Connectat a Discord."
+
+msgid "Connecting to peers…"
+msgstr "Connectant als parells…"
+
+msgid "Connecting to the usenet servers…"
+msgstr "Connectant als servidors d'usenet…"
+
+msgid "Connection lost"
+msgstr "S'ha perdut la connexió"
+
+msgid "Connections"
+msgstr "Connexions"
+
+msgid "Continue"
+msgstr "Continua"
+
+msgid "Continue watching"
+msgstr "Continuar mirant"
+
+msgid "Copied as JSON"
+msgstr "Copiat com a JSON"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Copy as JSON"
+msgstr "Copia com a JSON"
+
+msgid "Copy code"
+msgstr "Copia el codi"
+
+msgid "Copy link"
+msgstr "Copia l'enllaç"
+
+msgid "Copy stream link"
+msgstr "Copia l'enllaç del flux"
+
+msgid "Corner button"
+msgstr "Botó de cantonada"
+
+msgid "Could not copy it"
+msgstr "No s'ha pogut copiar"
+
+msgid "Could not copy the code"
+msgstr "No s'ha pogut copiar el codi"
+
+msgid "Could not copy the invite link"
+msgstr "No s'ha pogut copiar l'enllaç d'invitació"
+
+msgid "Could not copy the link"
+msgstr "No s'ha pogut copiar l'enllaç"
+
+msgid "Could not copy them"
+msgstr "No s'han pogut copiar"
+
+msgid "Could not find versions of that episode"
+msgstr "No s'han trobat versions d'aquest episodi"
+
+msgid "Could not find versions of that title"
+msgstr "No s'han trobat versions d'aquest títol"
+
+msgid "Could not join"
+msgstr "No ha estat possible unir-s'hi"
+
+msgid "Could not list the episodes"
+msgstr "No s'han pogut llistar els episodis"
+
+msgid "Could not load the episodes."
+msgstr "No s'han pogut carregar els episodis."
+
+msgid "Could not load the playlists."
+msgstr "No s'han pogut carregar les llistes de reproducció."
+
+msgid "Could not pick one."
+msgstr "No se n'ha pogut escollir un."
+
+msgid "Could not read that file"
+msgstr "No s'ha pogut llegir aquest fitxer"
+
+msgid "Could not save that setting"
+msgstr "No s'ha pogut desar aquest paràmetre"
+
+msgid "Could not start a party"
+msgstr "No s'ha pogut iniciar una sessió conjunta"
+
+msgid "Couldn't add it. Try again in a moment."
+msgstr "No s'ha pogut afegir. Torna-ho a provar en uns moments."
+
+msgid "Couldn't fetch the update. Try again in a moment."
+msgstr "No s'ha pogut obtenir l'actualització. Torna-ho a provar en uns moments."
+
+msgid "Couldn't read CSS from that address. Its host has to allow other sites to read the file."
+msgstr "No s'ha pogut llegir el CSS d'aquesta adreça. El seu amfitrió ha de permetre llegir el fitxer als altres llocs."
+
+msgid "Countdown"
+msgstr "Compte enrere"
+
+msgid "Country"
+msgstr "País"
+
+msgid "Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you."
+msgstr "Fa un compte enrere, i després reprodueix l'episodi següent del mateix tipus de versió. Desactivat, t'esperarà."
+
+msgid "Counts down, then plays the next episode. Off, the prompt waits for you."
+msgstr "Fa un compte enrere, i després reprodueix l'episodi següent. Desactivat, t'esperarà."
+
+msgid "Create"
+msgstr "Crea"
+
+msgid "Creator"
+msgstr "Creador"
+
+msgid "Credits"
+msgstr "Crèdits"
+
+msgctxt "Projects the app is built on"
+msgid "Credits"
+msgstr "Crèdits"
+
+msgid "Credits that end an episode are left to the next episode prompt when it shows."
+msgstr "Els crèdits que acaben un episodi es deixen per quan apareix l'indicador del següent episodi."
+
+msgid "Crew"
+msgstr "Equip"
+
+msgid "Crimson"
+msgstr "Granat"
+
+msgid "Crop"
+msgstr "Tallar"
+
+msgid "CSS from the community"
+msgstr "CSS de la comunitat"
+
+msgid "CSS from the community or an address"
+msgstr "CSS de la comunitat o una adreça"
+
+msgid "Cursive"
+msgstr "Cursiva"
+
+msgid "Custom CSS"
+msgstr "CSS personalitzat"
+
+msgid "Custom CSS applied"
+msgstr "CSS personalitzat aplicat"
+
+msgid "Custom CSS undone"
+msgstr "Desfet CSS personalitzat"
+
+msgid "Custom link"
+msgstr "Enllaç personalitzat"
+
+msgid "Cyan"
+msgstr "Cian"
+
+msgid "Date added"
+msgstr "Data d'afegit"
+
+msgid "Date not known"
+msgstr "Data desconeguda"
+
+msgid "Day"
+msgstr "Dia"
+
+msgid "Decodes nearly any video, in software where the device has no decoder for it. Takes your mpv.conf, under mpv below."
+msgstr "Descodifica gairebé qualsevol vídeo, en software on el dispositiu no en té cap descodificador. Agafa el teu mpv.conf, sota el mpv inferior."
+
+msgid "Decodes on the graphics card. Turn it off if video shows artefacts or stays black."
+msgstr "Es descodifica a la targeta gràfica. Desactiva-ho si el vídeo mostra alteracions o queda en negre."
+
+msgid "Decodes what mpv plays."
+msgstr "Descodifica el que reprodueix mpv."
+
+msgid "Deep purple"
+msgstr "Violeta profund"
+
+msgid "Default"
+msgstr "Per defecte"
+
+msgid "Delay"
+msgstr "Retard"
+
+msgid "Delete"
+msgstr "Esborra"
+
+msgid "Delete all"
+msgstr "Esborra-ho tot"
+
+msgid "Delete playlist"
+msgstr "Esborra la llista de reproducció"
+
+msgid "Descending"
+msgstr "Descendent"
+
+msgid "Desktop app"
+msgstr "Aplicació d'escriptori"
+
+msgid "Details"
+msgstr "Detalls"
+
+msgid "Details, seasons and episodes of what you open."
+msgstr "Detalls, temporades i episodis del que obris."
+
+msgid "Device"
+msgstr "Dispositiu"
+
+msgid "Diagnostics copied"
+msgstr "Diagnòstics copiats"
+
+msgid "Dialog"
+msgstr "Diàleg"
+
+msgid "Dialogue"
+msgstr "Diàleg"
+
+msgid "Dialogue boost"
+msgstr "Impuls de diàlegs"
+
+msgid "Discord is not running on this computer."
+msgstr "No s'està executant Discord en aquest ordinador."
+
+msgid "Discover"
+msgstr "Descobreix"
+
+msgid "Dismiss"
+msgstr "Ignora"
+
+msgid "Do nothing"
+msgstr "No facis res"
+
+msgid "Docked"
+msgstr "Acoblat"
+
+msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
+msgstr "Acoblat ho manté a la seva pròpia columna. Flotant ho fa flotar per sobre la pàgina, una mica separat de la vora. El botó de cantonada ho encongeix al botó de la pàgina acutal a la cantonada superior, que obre el menú sencer."
+
+msgid "Documentation"
+msgstr "Documentació"
+
+msgid "Doesn't match the video's own subtitles"
+msgstr "No coincideix amb els propis subtítols del vídeo"
+
+msgid "Don't wait"
+msgstr "No esperis"
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "Double tap to skip"
+msgstr "Doble toc per saltar"
+
+msgid "Down"
+msgstr "Abaix"
+
+msgid "Download"
+msgstr "Descarregar"
+
+msgid "Download anyway"
+msgstr "Descarrega igualment"
+
+msgid "Download needs attention"
+msgstr "La descàrrega necessita la teva atenció"
+
+msgid "Download paused"
+msgstr "Descàrrega pausada"
+
+msgid "Download the show"
+msgstr "Descarrega la sèrie"
+
+msgid "Downloaded"
+msgstr "Descarregat"
+
+msgid "Downloading"
+msgstr "Descarregant"
+
+msgid "Downloading the start…"
+msgstr "Descarregant l'inici…"
+
+msgid "Downloads"
+msgstr "Descàrregues"
+
+msgid "Downloads at once"
+msgstr "Descàrregues simultànies"
+
+msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
+msgstr "Les descàrregues esperen una connexió wifi, o un altre xarxa sense límit de dades, en lloc d'utilitzar dades mòbils."
+
+msgid "Draw subtitles on the graphics card"
+msgstr "Dibuixa els subtítols a la targeta gràfica"
+
+msgid "Drawer"
+msgstr "Calaix"
+
+msgid "Drop"
+msgstr "Deixar"
+
+msgid "Drop show"
+msgstr "Abandona la sèrie"
+
+msgid "Drop to add subtitles"
+msgstr "Deixa per afegir subtítols"
+
+msgid "Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters."
+msgstr "Cada filtre es mostre com una pastilla sobre la llista de versions. La seva cerca és per paraules que han d'aparèixer totes, o una expressió regular entre barres, com ara /2160p|4k/. No es distingeixen les majúscules."
+
+msgid "Edit"
+msgstr "Edita"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "Enter a code"
+msgstr "Escriu un codi"
+
+msgid "Enter an invite link, or a code and its relay"
+msgstr "Escriu un enllaç d'invitació, o bé un codi i el seu repetidor"
+
+msgid "Enter the address of a relay"
+msgstr "Escriu l'adreça d'un repetidor"
+
+msgid "Enter the code the other device shows."
+msgstr "Escriu el codi que mostra l'altre dispositiu."
+
+msgid "Enter this code under Quick Connect in an app already signed in to this server."
+msgstr "Escriu aquest codi a Connexió Ràpida en una aplicació on ja s'hagi iniciat la sessió a aquest servidor."
+
+msgid "Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page."
+msgstr "Escriu aquest codi a Connexió Ràpida en una aplicació que ja hagi iniciat la sessió, o aprova'l a la pàgina de configuració."
+
+msgid "Enter your password."
+msgstr "Escriu la teva contrasenya."
+
+msgid "Episode details"
+msgstr "Detalls de l'episodi"
+
+msgid "Episode layout"
+msgstr "Arranjament dels episodis"
+
+msgid "Episodes"
+msgstr "Episodis"
+
+msgid "Episodes end without offering the next one."
+msgstr "Els episodis acaben i no ofereixen el següent."
+
+msgid "Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong."
+msgstr "Els episodis encara no emesos es mostren com a \"no emesos\", avisen abans de reproduir-se, i s'ometen quan es reprodueix o descarrega una temporada. Desactiva-ho si les seves dates d'emissió acostumen a ser errònies."
+
+msgid "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."
+msgstr "Equilibra les escenes sorolloses i les silencioses, per poder-ho escoltar a un volum baix. No s'aplica quan l'àudio no es gestiona en aquest dispositiu."
+
+msgid "Everyone"
+msgstr "Tothom"
+
+msgid "Everything"
+msgstr "Tot"
+
+msgid "Everything unwatched"
+msgstr "Tot el que no s'ha vist"
+
+msgid "Exit full screen"
+msgstr "Surt de la pantalla sencera"
+
+msgid "Exit picture-in-picture"
+msgstr "Surt d'imatge dins d'imatge"
+
+msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
+msgstr "ExoPlayer, que utilitza menys bateria, i mpv per un vídeo per al qual aquest dispositiu no tingui descodificador."
+
+msgid "Export"
+msgstr "Exporta"
+
+msgid "Fade"
+msgstr "Fos"
+
+msgid "Failed"
+msgstr "Fallada"
+
+msgid "Fast forward"
+msgstr "Avanç ràpid"
+
+msgid "Faster"
+msgstr "Més ràpid"
+
+msgid "Favourite"
+msgstr "Preferit"
+
+msgid "Favourites"
+msgstr "Preferits"
+
+msgid "Featured on home"
+msgstr "Destacat a la pàgina inicial"
+
+msgid "Fields"
+msgstr "Camps"
+
+msgid "File"
+msgstr "Fitxer"
+
+msgid "Filler"
+msgstr "Omplir"
+
+msgid "Filmography"
+msgstr "Filmografia"
+
+msgid "Filter"
+msgstr "Filtre"
+
+msgid "Filter versions"
+msgstr "Filtrar versions"
+
+msgid "Find versions when a title opens"
+msgstr "Troba les versions quan s'obre un títol"
+
+msgid "Finding a version to download"
+msgstr "Buscant una versió per descarregar"
+
+msgid "Finding a version…"
+msgstr "Buscant una versió…"
+
+msgid "Finding peers…"
+msgstr "Buscant parells…"
+
+msgid "Finding versions"
+msgstr "Buscant versions"
+
+msgid "First aired"
+msgstr "Primera emissió"
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "Floating"
+msgstr "Flotant"
+
+msgid "Floating pills"
+msgstr "Pastilles flotants"
+
+msgid "Folder"
+msgstr "Directori"
+
+msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
+msgstr "Quan està en seguiment es fixa sobre les files, i mostra la targeta sobre la qual hi ha el cursor, teclat o comandament remot, començant amb un títol destacat, rere la pàgina sencera o a la seva cantonada superior. Les pantalles tàctils i finestres estretes fan que vagi rotant."
+
+msgid "Follows the selected card"
+msgstr "Segueix la targeta seleccionada"
+
+msgid "Follows the selected card, in the corner"
+msgstr "Segueix la carpeta seleccionada, a la cantonada"
+
+msgid "Font"
+msgstr "Tipografia"
+
+msgid "Font file"
+msgstr "Fitxer de la tipografia"
+
+msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
+msgstr "Per a un receptor amb una connexió òptica o ARC, que d'altra manera rep els altres formats envoltants com a estèreo."
+
+msgid "For clocks and times of day, such as the player's clock and the TV guide."
+msgstr "Per a rellotges i hores del dia, com ara el rellotge del reproductor i la guia de TV."
+
+msgid "Forced"
+msgstr "Forçat"
+
+msgid "Forced, for foreign parts only"
+msgstr "Forçat, només per a parts en idioma estranger"
+
+msgid "Forward"
+msgstr "Avança"
+
+msgid "Frame timings"
+msgstr "Ritme de fotogrames"
+
+msgid "From the cache"
+msgstr "Des de la memòria cau"
+
+msgid "From the start"
+msgstr "Des del principi"
+
+msgid "Frosted glass"
+msgstr "Vidre glaçat"
+
+msgid "Full"
+msgstr "Ple"
+
+msgid "Full screen"
+msgstr "Pantalla sencera"
+
+msgid "Gestures"
+msgstr "Gestos"
+
+msgid "Getting the torrent's details…"
+msgstr "Obtenint els detalls del torrent…"
+
+msgid "Give this code to whoever looks into it."
+msgstr "Dona aquest codi a qui ho revisi."
+
+msgid "Glass"
+msgstr "Vidre"
+
+msgid "Glass panels"
+msgstr "Panells de vidre"
+
+msgid "Glass surface"
+msgstr "Superfície de vidre"
+
+msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
+msgstr "Fitxers d'ombrejats GLSL per al reproductor mpv integrat, aplicat en l'ordre alfabètic del que reprodueix. Els més pesats poden fer que el vídeo vagi a batzegades."
+
+msgid "Go home"
+msgstr "Vés a la pàgina inicial"
+
+msgid "Go live"
+msgstr "En directe"
+
+msgid "Go to show"
+msgstr "Vés a la sèrie"
+
+msgid "Green"
+msgstr "Verd"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Group by day"
+msgstr "Agrupa per dia"
+
+msgid "Groups"
+msgstr "Grups"
+
+msgid "Guide"
+msgstr "Guia"
+
+msgid "Hardware decoding"
+msgstr "Descodificació per hardware"
+
+msgid "Has a PIN"
+msgstr "Té un PIN"
+
+msgid "Has the graphics card sharpen video as it enlarges it to fill the screen. Some cards also turn SDR video into HDR on a screen in HDR mode, and some need these turned on in their own app first. HDR videos stay as they are, and Anime upscaling takes over for anime where it's on. Uses more power, and turns itself off for a video this device can't keep up with."
+msgstr "Fa que la targeta gràfica enfoqui el vídeo quan l'amplia per omplir la pantalla. Algunes targetes també converteixen els vídeos SDR en HDR en pantalles en mode HDR, i alguns necessiten que això s'activi abans a la seva pròpia aplicació. Els vídeos HDR queden tal com estan, i l'ampliació d'Anime s'ocupa de l'Anime quan està activat. Utilitza més energia, i es desactiva sol per als vídeos que aquest dispositiu no és capaç de gestionar."
+
+msgid "Hash failures"
+msgstr "Fallades de hash"
+
+msgid "HDR output"
+msgstr "Sortida HDR"
+
+msgid "Heard"
+msgstr "Escoltat"
+
+msgid "Heard the line"
+msgstr "Línia escoltada"
+
+msgid "Height"
+msgstr "Alçada"
+
+msgid "Held"
+msgstr "Mantenir"
+
+msgid "Held speed"
+msgstr "Velocitat mantinguda"
+
+msgid "Here"
+msgstr "Aquí"
+
+msgid "Hero"
+msgstr "Pancarta de capçalera"
+
+msgid "Hidden"
+msgstr "Amagat"
+
+msgid "Hidden, channels also leave search and favourites."
+msgstr "Quan estan amagats els canals també queden fora de la cerca i els preferits."
+
+msgid "Hide"
+msgstr "Amaga"
+
+msgid "Hide episodes"
+msgstr "Amaga episodis"
+
+msgid "Hide QR code"
+msgstr "Amaga el codi QR"
+
+msgid "Hold"
+msgstr "Manté"
+
+msgid "Hold to speed up"
+msgstr "Manté per accelerar"
+
+msgid "Home"
+msgstr "Inici"
+
+msgid "Home and libraries"
+msgstr "Inici i biblioteques"
+
+msgid "Home, search and catalogs"
+msgstr "Inici, cerca i catàlegs"
+
+msgid "Host"
+msgstr "Amfitrió"
+
+msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
+msgstr "A quina distància es col·loquen els subtítols sobre del seu lloc habitual prop de la part inferior, o per sota fins a la vora."
+
+msgid "How far the skip buttons, double taps and the arrow keys jump."
+msgstr "Interval dels salts dels botons, els dobles tocs i les tecles de fletxes."
+
+msgid "How fast playback runs while you press and hold the video, or hold Space or Select."
+msgstr "Rapidesa de la reproducció mentre mantens premut el vídeo, o mantens les tecles espai o el botó Selecciona."
+
+msgid "How large cards are in a grid."
+msgstr "Com de grans són les targetes en una graella."
+
+msgid "How long a later version that is ready waits for an earlier one still starting."
+msgstr "Quant s'esperarà una versió posterior que està llesta perquè una d'anterior comenci."
+
+msgid "How long the hero stays on a featured title while it rotates."
+msgstr "Quant de temps es manté la pancarta de capçalera sobre un títol mentre rota."
+
+msgid "In progress"
+msgstr "En progrés"
+
+msgid "In sync"
+msgstr "Sincronitzat"
+
+msgid "In the app's downloads"
+msgstr "A les descàrregues de l'aplicació"
+
+msgid "In this collection"
+msgstr "En aquesta col·lecció"
+
+msgid "Install"
+msgstr "Instal·la"
+
+msgid "Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "Instal·la un complement de metadades des de Complements → Marketplace. Si en vols un que no apareix, escull els complements Personalitzats."
+
+msgid "Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "Instal·la un complement de catàlegs des de Complements → Marketplace. Si en vols un que no apareix, escull els complements Personalitzats."
+
+msgid "Interface"
+msgstr "Interfície"
+
+msgid "Intros"
+msgstr "Introduccions"
+
+msgid "Invite"
+msgstr "Convidar"
+
+msgid "Invite code or link"
+msgstr "Codi o enllaç d'invitació"
+
+msgid "Invite link copied"
+msgstr "S'ha copiat l'enllaç d'invitació"
+
+msgid "It came with no licence text."
+msgstr "No té cap text de llicència."
+
+msgid "It will be undone unless you keep it."
+msgstr "Si no ho conserves es descartarà."
+
+msgid "Jellyfin API"
+msgstr "API de Jellyfin"
+
+msgid "Join"
+msgstr "Uneix-t'hi"
+
+msgid "Join a party"
+msgstr "Unir-se a una sessió conjunta"
+
+msgid "Joining leaves the party you're in."
+msgstr "Unir-s'hi comportarà que marxis de la sessió conjunta on ets."
+
+msgid "Joining the party…"
+msgstr "Unint-se a la sessió conjunta…"
+
+msgid "Jump through the video"
+msgstr "Salta a través del vídeo"
+
+msgid "just now"
+msgstr "just ara"
+
+msgid "Keep"
+msgstr "Conserva"
+
+msgid "Keep on disk"
+msgstr "Conserva al disc"
+
+msgid "Leave the party"
+msgstr "Sortir de la sessió conjunta"
+
+msgid "Leaving the app"
+msgstr "Sortint de l'aplicació"
+
+msgid "Left"
+msgstr "Esquerra"
+
+msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
+msgstr "En deixar-lo buit, els pòsters apareixen soles. Un pòster sense material gràfic segueix mostrant el seu títol."
+
+msgid "Less dialogue boost"
+msgstr "Menys impuls de diàlegs"
+
+msgid "Looking for the party…"
+msgstr "Buscant la sessió conjunta…"
+
+msgid "Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default."
+msgstr "Molts televisors mostren els subtítols sobre vídeos HDR molt més brillants que la imatge, de tal manera que els televisors els enfosqueixen per defecte."
+
+msgid "Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing."
+msgstr "Els menús, llistes, camps i targetes sobre els materials gràfics es col·loquen sobre el vidre en lloc del seu color. Dispositius més lents poden notar el dibuix extra."
+
+msgid "More can be sent once the party is back."
+msgstr "Podràs enviar-ne més quan torni la sessió conjunta."
+
+msgid "Movies, shows, people or a link"
+msgstr "Pel·lícules, sèries, persones o un enllaç"
+
+msgid "No badges match."
+msgstr "Cap distintiu coincident."
+
+msgid "No server answered at that address."
+msgstr "Cap servidor ha respost en aquesta adreça."
+
+msgid "Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it."
+msgstr "Desactivat per a aquesta visita, ja que l'adreça acaba en <0>?safe</0>. Corregeix-ho o esborra-ho aquí, i després obre l'aplicació sense això."
+
+msgid "On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details."
+msgstr "A l'inici mentre la pancarta de capçalera rota, a la cerca i en graelles. Sota el ratolí emergeix una targeta; amb el teclat o comandament remot s'obre per veure'n els detalls."
+
+msgid "Once you rest on a title for a moment. In the hero, only one you went to."
+msgstr "Quan t'atures sobre un títol un moment. A la pancarta de capçalera, només el que has escollit."
+
+msgid "Optional. An image address, shown in place of the label."
+msgstr "Opcional. L'adreça d'una imatge, mostrada en lloc de l'etiqueta."
+
+msgid "Optional. Match only these parts of a version, named as the formatter names them, such as seMatched for the stream expression it matched."
+msgstr "Opcional. Fer coincidir només aquestes parts d'una versió, nomenats tal com el formatador les ha anomenat, com ara seMatched per a l'expressió del flux coincident."
+
+msgid "Pack address"
+msgstr "Adreça del paquet"
+
+msgid "Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed."
+msgstr "Les pàgines i el material gràfic s'obre directament des d'aquest dispositiu, i després s'actualitzen. Sense connexió, allò desat es pot seguir consultant."
+
+msgid "Pages and artwork saved on this device"
+msgstr "Pàgines i material gràfic desant en aquest dispositiu"
+
+msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
+msgstr "Enganxa distintius com a JSON per afegir-los als teus, o enganxa l'adreça d'un paquet per enllaçar-lo."
+
+msgid "Paste quick filters as JSON to add them to yours, or paste a pack's address to link it."
+msgstr "Enganxa filtres ràpids com a JSON per afegir-los als teus, o enganxa l'adreça d'un paquet per enllaçar-lo."
+
+msgid "Playing a torrent version joins the torrent. Everyone else in it, including anyone watching it, can see this device's address, and the device uploads to them while it plays. Whether that's allowed depends on where you live. A VPN, under Advanced, keeps your address out of it."
+msgstr "Reproduir una versió torrent t'unirà al torrent. Tothom qui hi sigui, incloent tothom qui ho estigui veient, podrà veure l'adreça d'aquest dispositiu, i què li carrega aquest dispositiu mentre es reprodueix. Si això està permès, dependrà d'on visquis. Un VPN, sota Avançat, pot mantenir la teva adreça amagada."
+
+msgid "Plays a little faster or slower to catch up with the party. Off, the video jumps instead."
+msgstr "Reprodueix una mica més ràpid o lent per atrapar la resta del grup de la sessió conjunta. Desactivat, el vídeo salta."
+
+msgid "Raises the centre channel, where surround sound puts dialogue. Not for sound passed through."
+msgstr "Impulsa el canal central, on el so envoltant té els diàlegs. No s'aplica quan l'àudio no es gestiona al dispositiu."
+
+msgid "Reconnecting to the party…"
+msgstr "Reconnectant a la sessió conjunta…"
+
+msgid "Relay"
+msgstr "Repetidor"
+
+msgid "Relay address"
+msgstr "Adreça del repetidor"
+
+msgid "Remove from the list, keep the file"
+msgstr "Esborra-ho de la llista, conserva el fitxer"
+
+msgid "Save artwork"
+msgstr "Desa el material gràfic"
+
+msgid "Sends once the party is back"
+msgstr "S'enviaran així que retorni la sessió conjunta"
+
+msgid "Server address"
+msgstr "Adreça del servidor"
+
+msgid "Show in folder"
+msgstr "Mostra a la carpeta"
+
+msgid "Show the time"
+msgstr "Mostra l'hora"
+
+msgid "Show time left"
+msgstr "Mostra el temps restant"
+
+msgid "Show time played"
+msgstr "Mostra el temps reproduït"
+
+msgid "Showing saved pages"
+msgstr "Mostrant les pàgines desades"
+
+msgid "Shown"
+msgstr "Mostrats"
+
+msgid "Shows"
+msgstr "Sèries"
+
+msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
+msgstr "Mostra una imatge del vídeo on apuntes, arrossegues o saltes a la barra de cerca. Cada una carrega una mica de dades, o sigui que desactiva'ls per estalviar-ne."
+
+msgid "Small labels on each version for what it has, from packs you link or badges you make."
+msgstr "Petites etiquetes del seu contingut en cada versió, de paquets que enllacis o de distintius que facis."
+
+msgid "Start a party"
+msgstr "Comença una sessió conjunta"
+
+msgid "Stream engine"
+msgstr "Motor del flux"
+
+msgid "Stream link copied"
+msgstr "S'ha copiat l'enllaç del flux"
+
+msgid "Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."
+msgstr "Els subtítols que escullis o apaguis mentre mires una sèrie quedaran així per als altres episodis. Si esculls el que reproduiria la configuració superior s'oblidarà."
+
+msgid "That has no badges this app can read."
+msgstr "No té cap distintiu que pugui llegir aquesta aplicació."
+
+msgid "That is not a valid address."
+msgstr "Aquesta adreça no és vàlida."
+
+msgid "That party has ended."
+msgstr "Aquesta sessió conjunta ha acabat."
+
+msgid "That party is full."
+msgstr "Aquesta sessió conjunta està plena."
+
+msgid "That party is not letting anyone new in."
+msgstr "Aquesta sessió conjunta no permet que ningú nou s'hi uneixi."
+
+msgid "That relay doesn't let you in."
+msgstr "Aquest repetidor no et permet entrar."
+
+msgid "That relay is too busy for another party."
+msgstr "Aquest repetidor està massa ocupat per una altra sessió conjunta."
+
+msgid "That relay runs a different version of watch parties."
+msgstr "Aquest repetidor utilitza una versió diferent de visions conjuntes."
+
+msgid "The address must start with http:// or https://."
+msgstr "L'adreça ha de començar amb http:// o https://."
+
+msgid "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages."
+msgstr "El material gràfic del títol on et trobes, desenfocat i enfosquit, rere aquestes pàgines. La llista de versions el mostra a pàgines de títols."
+
+msgid "The file at this address changed since you added it."
+msgstr "El fitxer d'aquesta adreça ha canviat des que el vas afegir."
+
+msgid "The host removed you from the party."
+msgstr "L'amfitrió t'ha fet fora de la sessió conjunta."
+
+msgid "the live stream stopped"
+msgstr "el flux en directe s'ha aturat"
+
+msgid "The movie or show whose page is open."
+msgstr "La pel·lícula o sèrie de la qual hi ha la pàgina oberta."
+
+msgid "The party ended after a long time with nothing playing."
+msgstr "La sessió conjunta ha acabat després d'una bona estona sense reproduir res."
+
+msgid "The party ended."
+msgstr "La sessió conjunta ha acabat."
+
+msgid "The party is full"
+msgstr "La sessió conjunta està plena"
+
+msgid "The relay could not read that."
+msgstr "El repetidor no ho ha pogut llegir."
+
+msgid "the stream ended early"
+msgstr "el flux ha acabat abans d'hora"
+
+msgid "the stream stalled"
+msgstr "el flux s'ha interromput"
+
+msgid "the stream stopped loading"
+msgstr "el flux ha deixat de carregar"
+
+msgid "The stream was closed"
+msgstr "S'ha tancat el flux"
+
+msgid "There are no badges this app can read at that address."
+msgstr "En aquesta adreça no hi ha distintius que pugui llegir aquesta aplicació."
+
+msgid "There are no quick filters this app can read at that address."
+msgstr "En aquesta adreça no hi ha filtres ràpids que pugui llegir aquesta aplicació."
+
+msgid "These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows."
+msgstr "Aquests apareixen abans que els distintius dels paquets. Els distintius compartits per un grup són alternatius: només es mostrarà el primer coincident."
+
+msgid "This device couldn't read what the party is playing."
+msgstr "Aquest dispositiu no ha pogut llegir què està mirant la sessió conjunta."
+
+msgid "Try starting the party again."
+msgstr "Prova de tornar a iniciar la sessió conjunta."
+
+msgid "Turn other surround sound into Dolby Digital"
+msgstr "Converteix altres tipus de so envoltant a Dolby Digital"
+
+msgid "Type a release name to see the badges it gets."
+msgstr "Escriu el nom d'una versió per veure quins distintius obté."
+
+msgid "Watch party"
+msgstr "Mira la sessió conjunta"
+
+msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
+msgstr "On es recolza la navegació, i els plafons de vidre sobre el material bàsic: el color propi de l'aplicació, o el vidre que mostra la pàgina a través seu. El vidre líquid també torça el que hi ha rere les vores de navegació, cosa que costa més en un dispositiu lent."
+
+msgid "What the people you watch with say shows for a few seconds. It always stays in the party's chat."
+msgstr "El que comenta la gent amb qui ho estàs mirant es mostra durant uns segons. Quedarà sempre al xat de la sessió conjunta."
+
+msgid "What you can send from a party's chat."
+msgstr "El que pots enviar des del xat de la sessió conjunta."
+
+msgid "What your Discord profile shows."
+msgstr "El que mostra el teu perfil de Discord."
+
+msgid "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in."
+msgstr "El que els teus altaveus o receptors admeten. El so envoltant amb més canals es redueix, mantenint els diàlegs."
+
+msgid "Year"
+msgstr "Any"
+
+msgid "Yellow"
+msgstr "Groc"
+
+msgid "Yesterday"
+msgstr "Ahir"
+
+msgid "You"
+msgstr "Tu"
+
+msgid "You can change this later in Settings, under About."
+msgstr "Pots canviar-ho posteriorment a Configuració, sota Quant a."
+
+msgid "You left the party."
+msgstr "Has sortit de la sessió conjunta."
+
+msgid "Your badges"
+msgstr "Els teus distintius"
+
+msgid "Your player can't follow a watch party. Pick the app's player in settings to watch along."
+msgstr "El teu reproductor no pot seguir una sessió conjunta. Escull el reproductor de l'aplicació a la configuració per veure-ho amb els altres."
+
+msgid "Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along."
+msgstr "El teu reproductor funciona en una altra aplicació, queno pot seguir una sessió conjunta. Escull el reproductor de l'aplicació a la configuració per veure-ho amb els altres."
+
+msgid "Your watch history and totals."
+msgstr "El teu historial de visualitzacions i totals."
+
+msgid "YouTube video"
+msgstr "Vídeo de Youtube"

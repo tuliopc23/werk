@@ -1,0 +1,17 @@
+import { Theme } from "../theme.slint";
+import { Router } from "../models.slint";
+
+// A page that is not built yet: its name, centred.
+export component Placeholder inherits Rectangle {
+    background: Theme.canvas;
+
+    Text {
+        text: Router.name;
+        color: Theme.ink-3;
+        font-size: Theme.text-row-title;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 100%;
+        height: 100%;
+    }
+}

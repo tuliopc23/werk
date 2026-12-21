@@ -1,0 +1,3288 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ro\n"
+
+msgid "(you)"
+msgstr "(tu)"
+
+msgid "0 to 9"
+msgstr "0 până la 9"
+
+msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
+msgstr "1 înseamnă 10% din progres, 5 înseamnă jumătate, iar 0 revine la început."
+
+msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
+msgstr "Un ecuson este afișat pe fiecare versiune al cărei text corespunde modelului definit: numele și descrierea generate de formatorul tău, numele fișierului și etichetele preluate din acesta."
+
+msgid "A code is looked up on the relay picked above."
+msgstr "Un cod este căutat pe serverul de retransmisie selectat mai sus."
+
+msgid "A day"
+msgstr "O zi"
+
+msgid "A month"
+msgstr "O lună"
+
+msgid "A regular expression. Case never matters."
+msgstr "Nu se face diferența între litere mari și mici."
+
+msgid "A relay someone else runs, for people on other servers."
+msgstr "Un server de retransmisie administrat de altcineva, destinat utilizatorilor de pe alte servere."
+
+msgid "A remote's or gamepad's buttons work too."
+msgstr "Butoanele telecomenzii sau ale gamepad-ului funcționează și ele."
+
+msgid "A set time before the end."
+msgstr "Un interval de timp stabilit înainte de final."
+
+msgid "A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top."
+msgstr "O fereastră mică în care este afișat playerul, cu subtitrări, comenzi și bara de derulare. Browserul adaugă propria bară în partea de sus."
+
+msgid "A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win."
+msgstr "O pistă pe care versiunea o marchează ca implicită este redată chiar dacă alta este într-una dintre limbile tale. Dezactivează această opțiune pentru ca limbile tale să aibă întotdeauna prioritate."
+
+msgid "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in."
+msgstr "O versiune redă prima dintre acestea pe care o are, altfel propria valoare implicită. Limba originală este cea în care a fost realizat titlul."
+
+msgid "A week"
+msgstr "O săptămână"
+
+msgid "About"
+msgstr "Despre"
+
+msgid "Account"
+msgstr "Cont"
+
+msgid "Account and server"
+msgstr "Cont și server"
+
+msgid "Actions"
+msgstr "Acțiuni"
+
+msgid "Activity"
+msgstr "Activitate"
+
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Add a badge"
+msgstr "Adaugă o insignă"
+
+msgid "Add a file…"
+msgstr "Adaugă un fișier…"
+
+msgid "Add a filter"
+msgstr "Adaugă un filtru"
+
+msgid "Add a language"
+msgstr "Adaugă o limbă"
+
+msgid "Add a server"
+msgstr "Adaugă un server"
+
+msgid "Add a shader"
+msgstr "Adaugă un shader"
+
+msgid "Add another language"
+msgstr "Adaugă o altă limbă"
+
+msgid "Add catalogs to your configuration, then refresh."
+msgstr "Adaugă cataloage în configurație, apoi reîmprospătează."
+
+msgid "Add favourite"
+msgstr "Adaugă la favorite"
+
+msgid "Add from Continue watching"
+msgstr "Adaugă din Continuă vizionarea"
+
+msgid "Add to playlist"
+msgstr "Adaugă în lista de redare"
+
+msgid "Add to this playlist"
+msgstr "Adaugă în această listă de redare"
+
+msgid "Address"
+msgstr "Adresă"
+
+msgid "Ads"
+msgstr "Reclame"
+
+msgid "Airs"
+msgstr "Difuzare"
+
+msgid "All"
+msgstr "Toate"
+
+msgid "All channels"
+msgstr "Toate canalele"
+
+msgid "All episodes"
+msgstr "Toate episoadele"
+
+msgid "All fields"
+msgstr "Toate câmpurile"
+
+msgid "All playlists"
+msgstr "Toate listele de redare"
+
+msgid "Already downloaded or on the way"
+msgstr "Deja descărcat sau în curs de descărcare"
+
+msgid "Also send to the developer"
+msgstr "Trimite și dezvoltatorului"
+
+msgid "Also when you come back to it after half an hour. Whoever was watching carries on without their PIN."
+msgstr "La fel și când revii la el după o jumătate de oră. Cine se uita continuă fără PIN."
+
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgid "Always shows subtitles, in your language when the version has them."
+msgstr "Afișează întotdeauna subtitrări, în limba ta când versiunea le are."
+
+msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
+msgstr "O pistă audio aleasă în timp ce urmărești un serial stabilește limba pentru celelalte episoade ale acestuia. Dacă schimbi setările de mai sus, această alegere se pierde."
+
+msgid "Android app"
+msgstr "Aplicația Android"
+
+msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+msgstr "Playerul propriu de la Android, care consumă mai puțină baterie: ecranul afișează videoclipul așa cum îl decodează dispozitivul, la rata de cadre a videoclipului. Redă videoclipuri pe care dispozitivul le poate decoda. Subtitrările formatate arată ca în fișierul mpv."
+
+msgid "Anime upscaling"
+msgstr "Mărește rezoluția anime"
+
+msgid "Anime upscaling: off"
+msgstr "Mărește rezoluția anime: oprit"
+
+msgid "Anime upscaling: on"
+msgstr "Mărește rezoluția anime: pornit"
+
+msgid "Another relay"
+msgstr "Alt server de retransmisie"
+
+msgid "Anyone with the invite can join, from any server."
+msgstr "Oricine are invitația se poate alătura, de pe orice server."
+
+msgid "App"
+msgstr "Aplicație"
+
+msgid "App language"
+msgstr "Limba aplicației"
+
+msgid "App settings"
+msgstr "Setările aplicației"
+
+msgid "Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute to style them by, such as <1>[data-ui=\"progress-bar\"]</1>. If it ever hides the page, add <2>?safe</2> to the address to turn it off. See the <3>guide</3> for every selector and examples."
+msgstr "Aplicat peste temă. Anumite părți ale aplicației au un atribut <0>data-ui</0> după care le poți stiliza, de exemplu <1>[data-ui=\"progress-bar\"]</1>. Dacă vreodată ascunde pagina, adaugă <2>?safe</2> la adresă pentru a-l dezactiva. Vezi <3>ghidul</3> pentru fiecare selector și exemple."
+
+msgid "Apply CSS"
+msgstr "Aplică CSS"
+
+msgid "Apply to styled subtitles too"
+msgstr "Aplică și la subtitrările formatate"
+
+msgid "Approve"
+msgstr "Aprobă"
+
+msgid "Approved. Signing in…"
+msgstr "Aprobat. Se conectează…"
+
+msgid "Are you still watching?"
+msgstr "Mai urmărești?"
+
+msgid "Are you sure you want to continue?"
+msgstr "Sigur vrei să continui?"
+
+msgid "Artwork"
+msgstr "Grafică"
+
+msgid "As the host"
+msgstr "În calitate de gazdă"
+
+msgid "Ascending"
+msgstr "Crescător"
+
+msgid "Ask if you are still watching"
+msgstr "Întreabă dacă mai urmărești"
+
+msgid "Ask when the app opens"
+msgstr "Întreabă la deschiderea aplicației"
+
+msgid "At 0% there is no background."
+msgstr "La 0% nu există fundal."
+
+msgid "Audio description, narrating what is on screen"
+msgstr "Descriere audio, care povestește ce se vede pe ecran"
+
+msgid "Audio languages"
+msgstr "Limbi audio"
+
+msgid "Audio types"
+msgstr "Tipuri de audio"
+
+msgid "Auto-play the first version"
+msgstr "Redă automat prima versiune"
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
+msgstr "Afișează automat episoadele în listă pe ecranele înguste și într-un rând pe cele late."
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Back button"
+msgstr "Butonul Înapoi"
+
+msgid "Back in the player"
+msgstr "Înapoi în player"
+
+msgid "Background"
+msgstr "Fundal"
+
+msgid "Background from artwork"
+msgstr "Imagine de fundal preluată din ilustrație"
+
+msgid "Badges"
+msgstr "Insigne"
+
+msgid "Bar"
+msgstr "Bară"
+
+msgid "Before the end"
+msgstr "Înainte de final"
+
+msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
+msgstr "La valori negative, sunetul este redat mai devreme pentru a compensa întârzierea căștilor wireless față de imagine."
+
+msgid "Bigger subtitles"
+msgstr "Subtitrări mai mari"
+
+msgid "Black"
+msgstr "Negru"
+
+msgid "Blue"
+msgstr "Albastru"
+
+msgid "Bold"
+msgstr "Aldin"
+
+msgid "Border"
+msgstr "Chenar"
+
+msgid "Bottom bar"
+msgstr "Bara de jos"
+
+msgid "Browse Discover"
+msgstr "Mergi la Descoperă"
+
+msgid "Browser Home"
+msgstr "Pagina de start a browserului"
+
+msgid "Browser Search"
+msgstr "Căutare în browser"
+
+msgid "Browsing"
+msgstr "Navigare"
+
+msgid "Built-in mpv"
+msgstr "mpv integrat"
+
+msgid "Built-in player"
+msgstr "Player integrat"
+
+msgid "Buttons, progress bars and highlights."
+msgstr "Butoane, bare de progres și evidențieri."
+
+msgid "Cache size"
+msgstr "Dimensiunea cache-ului"
+
+msgid "Can’t reach"
+msgstr "Nu se poate conecta"
+
+msgid "Can't reach the server"
+msgstr "Nu se poate conecta la server"
+
+msgid "Can’t reach the server"
+msgstr "Nu se poate conecta la server"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Cards"
+msgstr "Carduri"
+
+msgid "Cast"
+msgstr "Distribuție"
+
+msgid "Casual"
+msgstr "Lejer"
+
+msgid "Change"
+msgstr "Schimbă"
+
+msgid "Change folder"
+msgstr "Schimbă folderul"
+
+msgid "Change reactions"
+msgstr "Schimbă reacțiile"
+
+msgid "Change server"
+msgstr "Schimbă serverul"
+
+msgid "Change shortcuts"
+msgstr "Schimbă scurtăturile"
+
+msgid "Change speed to catch up"
+msgstr "Ajustează viteza de redare pentru a recupera decalajul"
+
+msgid "Change these on a phone, a computer or in a browser."
+msgstr "Schimbă-le de pe un telefon, un computer sau un browser."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Channel down"
+msgstr "Canalul anterior"
+
+msgid "Channel up"
+msgstr "Canalul următor"
+
+msgid "Channels"
+msgstr "Canale"
+
+msgid "Channels show here once your setup has an addon with live TV."
+msgstr "Canalele apar aici după ce configurația ta are un addon cu canale TV."
+
+msgid "Chapters"
+msgstr "Capitole"
+
+msgid "Check now"
+msgstr "Verifică acum"
+
+msgid "Checking…"
+msgstr "Se verifică…"
+
+msgid "Choose"
+msgstr "Alege"
+
+msgid "Choose a server"
+msgstr "Alege un server"
+
+msgid "Choose a version"
+msgstr "Alege o versiune"
+
+msgid "Clear"
+msgstr "Golește"
+
+msgid "Clear all"
+msgstr "Golește tot"
+
+msgid "Clear everything"
+msgstr "Șterge tot"
+
+msgid "Clear rating"
+msgstr "Șterge evaluarea"
+
+msgid "Clear selection"
+msgstr "Anulează selecția"
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Code"
+msgstr "Cod"
+
+msgid "Code copied"
+msgstr "Cod copiat"
+
+msgid "Code or invite link"
+msgstr "Cod sau link de invitație"
+
+msgid "Collections"
+msgstr "Colecții"
+
+msgid "Colour"
+msgstr "Culoare"
+
+msgid "Combine movie and show results"
+msgstr "Combină rezultatele pentru filme și seriale"
+
+msgid "Commentary"
+msgstr "Comentariu"
+
+msgid "Compatibility"
+msgstr "Compatibilitate"
+
+msgid "Composer"
+msgstr "Compozitor"
+
+msgid "Configuration"
+msgstr "Configurație"
+
+msgid "Configuration ids are left out of their copy too."
+msgstr "Nici ID-urile de configurare nu sunt incluse în copia acestora."
+
+msgid "Configuration password"
+msgstr "Parola configurației"
+
+msgid "Configure"
+msgstr "Configurează"
+
+msgid "Confirm"
+msgstr "Confirmă"
+
+msgid "Connect"
+msgstr "Conectează"
+
+msgid "Connected to Discord."
+msgstr "Conectat la Discord."
+
+msgid "Connection lost"
+msgstr "Conexiune pierdută"
+
+msgid "Continue"
+msgstr "Continuă"
+
+msgid "Continue watching"
+msgstr "Continuă vizionarea"
+
+msgid "Controls"
+msgstr "Comenzi"
+
+msgid "Copied as JSON"
+msgstr "Copiat ca JSON"
+
+msgid "Copy"
+msgstr "Copiază"
+
+msgid "Copy as JSON"
+msgstr "Copiază ca JSON"
+
+msgid "Copy code"
+msgstr "Copiază codul"
+
+msgid "Copy link"
+msgstr "Copiază linkul"
+
+msgid "Copy stream link"
+msgstr "Copiază linkul fluxului"
+
+msgid "Corner button"
+msgstr "Butonul din colț"
+
+msgid "Could not copy it"
+msgstr "Nu s-a putut copia"
+
+msgid "Could not copy the code"
+msgstr "Nu s-a putut copia codul"
+
+msgid "Could not copy the invite link"
+msgstr "Nu s-a putut copia linkul de invitație"
+
+msgid "Could not copy the link"
+msgstr "Nu s-a putut copia linkul"
+
+msgid "Could not copy them"
+msgstr "Nu s-au putut copia"
+
+msgid "Could not find versions of that episode"
+msgstr "Nu s-au găsit versiuni pentru acel episod"
+
+msgid "Could not find versions of that title"
+msgstr "Nu s-au găsit versiuni pentru acel titlu"
+
+msgid "Could not join"
+msgstr "Nu s-a putut alătura"
+
+msgid "Could not list the episodes"
+msgstr "Nu s-au putut lista episoadele"
+
+msgid "Could not load the episodes."
+msgstr "Nu s-au putut încărca episoadele."
+
+msgid "Could not load the playlists."
+msgstr "Nu s-au putut încărca listele de redare."
+
+msgid "Could not pick one."
+msgstr "Nu s-a putut alege niciunul."
+
+msgid "Could not read that file"
+msgstr "Nu s-a putut citi acel fișier"
+
+msgid "Could not save that setting"
+msgstr "Nu s-a putut salva acea setare"
+
+msgid "Could not start a party"
+msgstr "Nu s-a putut porni o sesiune Watch party"
+
+msgid "Countdown"
+msgstr "Numărătoare inversă"
+
+msgid "Country"
+msgstr "Țară"
+
+msgid "Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you."
+msgstr "După numărătoarea inversă, redă următorul episod în aceeași variantă. Dacă este dezactivată, așteaptă confirmarea ta."
+
+msgid "Counts down, then plays the next episode. Off, the prompt waits for you."
+msgstr "Face numărătoarea inversă, apoi redă episodul următor. Oprit, mesajul așteaptă să alegi tu."
+
+msgid "Create"
+msgstr "Creează"
+
+msgid "Credits"
+msgstr "Distribuție"
+
+msgctxt "Projects the app is built on"
+msgid "Credits"
+msgstr "Distribuție"
+
+msgid "Credits that end an episode are left to the next episode prompt when it shows."
+msgstr "Creditele de la finalul episodului sunt incluse în timpul de așteptare până la afișarea sugestiei pentru episodul următor."
+
+msgid "Crew"
+msgstr "Echipă"
+
+msgid "Crimson"
+msgstr "Roșu purpuriu"
+
+msgid "Crop"
+msgstr "Decupează"
+
+msgid "Cursive"
+msgstr "Cursiv"
+
+msgid "Custom CSS"
+msgstr "CSS personalizat"
+
+msgid "Custom CSS applied"
+msgstr "CSS personalizat aplicat"
+
+msgid "Custom CSS undone"
+msgstr "CSS personalizat anulat"
+
+msgid "Custom link"
+msgstr "Link personalizat"
+
+msgid "Cyan"
+msgstr "Turcoaz"
+
+msgid "Date added"
+msgstr "Data adăugării"
+
+msgid "Date not known"
+msgstr "Dată necunoscută"
+
+msgid "Day"
+msgstr "Zi"
+
+msgid "Decodes on the graphics card. Turn it off if video shows artefacts or stays black."
+msgstr "Decodează pe placa grafică. Dezactivează dacă videoclipul prezintă artefacte sau rămâne negru."
+
+msgid "Decodes what mpv plays."
+msgstr "Decodează ce redă mpv."
+
+msgid "Deep purple"
+msgstr "Violet închis"
+
+msgid "Default"
+msgstr "Implicit"
+
+msgid "Delay"
+msgstr "Întârziere"
+
+msgid "Delete"
+msgstr "Șterge"
+
+msgid "Delete all"
+msgstr "Șterge tot"
+
+msgid "Delete playlist"
+msgstr "Șterge lista de redare"
+
+msgid "Descending"
+msgstr "Descrescător"
+
+msgid "Desert"
+msgstr "Deșert"
+
+msgid "Desktop app"
+msgstr "Aplicația desktop"
+
+msgid "Details"
+msgstr "Detalii"
+
+msgid "Details, seasons and episodes of what you open."
+msgstr "Detalii, sezoane și episoade pentru ce deschizi."
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Diagnostics copied"
+msgstr "Diagnostice copiate"
+
+msgid "Dialogue"
+msgstr "Dialog"
+
+msgid "Dialogue boost"
+msgstr "Amplificare dialog"
+
+msgid "Director"
+msgstr "Regizor"
+
+msgid "Discord is not running on this computer."
+msgstr "Discord nu rulează pe acest computer."
+
+msgid "Discover"
+msgstr "Descoperă"
+
+msgid "Dismiss"
+msgstr "Închide"
+
+msgid "Do nothing"
+msgstr "Nu fă nimic"
+
+msgid "Docked"
+msgstr "Ancorat"
+
+msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
+msgstr "Andocat îl păstrează într-o coloană separată. Plutitor îl afișează deasupra paginii, puțin retras de la margine. Butonul din colț îl restrânge la un buton în colțul de sus al paginii curente, care deschide întregul meniu."
+
+msgid "Documentation"
+msgstr "Documentație"
+
+msgid "Doesn't match the video's own subtitles"
+msgstr "Nu corespunde subtitrărilor proprii ale videoclipului"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "Down"
+msgstr "Jos"
+
+msgid "Download"
+msgstr "Descarcă"
+
+msgid "Download anyway"
+msgstr "Descarcă oricum"
+
+msgid "Download needs attention"
+msgstr "Descărcarea necesită atenție"
+
+msgid "Download paused"
+msgstr "Descărcare în pauză"
+
+msgid "Download the show"
+msgstr "Descarcă serialul"
+
+msgid "Downloaded"
+msgstr "Descărcat"
+
+msgid "Downloading"
+msgstr "Se descarcă"
+
+msgid "Downloads"
+msgstr "Descărcări"
+
+msgid "Downloads at once"
+msgstr "Descărcări simultane"
+
+msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
+msgstr "Descărcările așteaptă Wi-Fi sau o altă rețea fără limită de date, în loc să folosească datele mobile."
+
+msgid "Drawer"
+msgstr "Sertar"
+
+msgid "Drop"
+msgstr "Renunță"
+
+msgid "Drop show"
+msgstr "Renunță la serial"
+
+msgid "Drop to add subtitles"
+msgstr "Trage fișierul aici pentru a adăuga subtitrări"
+
+msgid "Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters."
+msgstr "Fiecare filtru este afișat ca o etichetă deasupra listei de versiuni. Căutarea poate conține cuvinte care trebuie să apară toate sau o expresie regulată între bare oblice, de exemplu /2160p|4k/. Nu se face diferența între litere mari și mici."
+
+msgid "Edit"
+msgstr "Editează"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "Enter a code"
+msgstr "Introdu un cod"
+
+msgid "Enter an invite link, or a code and its relay"
+msgstr "Introdu un link de invitație sau un cod și serverul lui de retransmisie"
+
+msgid "Enter the address of a relay"
+msgstr "Introdu adresa unui server de retransmisie"
+
+msgid "Enter the code the other device shows."
+msgstr "Introdu codul afișat pe celălalt dispozitiv."
+
+msgid "Enter this code under Quick Connect in an app already signed in to this server."
+msgstr "Introdu acest cod la Conectare rapidă într-o aplicație deja conectată la acest server."
+
+msgid "Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page."
+msgstr "Introdu acest cod la Conectare rapidă într-o aplicație deja conectată sau aprobă-l din pagina de configurare."
+
+msgid "Enter your password."
+msgstr "Introdu parola."
+
+msgid "Episode details"
+msgstr "Detaliile episodului"
+
+msgid "Episode layout"
+msgstr "Aspectul episoadelor"
+
+msgid "Episodes"
+msgstr "Episoade"
+
+msgid "Episodes end without offering the next one."
+msgstr "Episoadele se termină fără a-l propune pe următorul."
+
+msgid "Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong."
+msgstr "Episoadele care nu au fost difuzate încă sunt marcate ca nelansate. Înainte de redare, ți se va cere confirmarea, iar acestea vor fi sărite la redarea sau descărcarea unui sezon. Dezactivează această opțiune dacă datele de difuzare sunt adesea incorecte."
+
+msgid "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."
+msgstr "Echilibrează scenele cu sunet puternic și cele cu sunet încet, pentru a putea asculta la volum redus. Nu se aplică sunetului transmis către alte dispozitive."
+
+msgid "Everyone"
+msgstr "Toți"
+
+msgid "Everything"
+msgstr "Tot"
+
+msgid "Everything unwatched"
+msgstr "Tot ce nu a fost văzut"
+
+msgid "Exit full screen"
+msgstr "Ieși din ecran complet"
+
+msgid "Exit picture-in-picture"
+msgstr "Ieși din imagine în imagine"
+
+msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
+msgstr "ExoPlayer, care consumă mai puțină baterie, și mpv pentru videoclipurile pentru care acest dispozitiv nu are decodor."
+
+msgid "Export"
+msgstr "Exportă"
+
+msgid "Fade"
+msgstr "Estompare"
+
+msgid "Failed"
+msgstr "Eșuat"
+
+msgid "Fast forward"
+msgstr "Derulare înainte"
+
+msgid "Faster"
+msgstr "Mai rapid"
+
+msgid "Favourite"
+msgstr "Favorit"
+
+msgid "Favourites"
+msgstr "Favorite"
+
+msgid "Featured on home"
+msgstr "Recomandat pe pagina principală"
+
+msgid "Fields"
+msgstr "Câmpuri"
+
+msgid "Filmography"
+msgstr "Filmografie"
+
+msgid "Filter"
+msgstr "Filtrează"
+
+msgid "Filter versions"
+msgstr "Filtrează versiunile"
+
+msgid "Find versions when a title opens"
+msgstr "Caută versiuni la deschiderea unui titlu"
+
+msgid "Finding a version to download"
+msgstr "Se caută o versiune de descărcat"
+
+msgid "Finding a version…"
+msgstr "Se caută o versiune…"
+
+msgid "Finding versions"
+msgstr "Se caută versiuni"
+
+msgid "First aired"
+msgstr "Prima difuzare"
+
+msgid "Fit"
+msgstr "Potrivește"
+
+msgid "Floating"
+msgstr "Plutitor"
+
+msgid "Floating pills"
+msgstr "Pastile plutitoare"
+
+msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
+msgstr "Modulul de previzualizare afișează deasupra rândurilor cardul titlului indicat de cursor, tastatură sau telecomandă, începând cu un titlu recomandat. Poate fi afișat în fundalul întregii pagini sau în colțul de sus. Pe ecranele tactile și în ferestrele înguste, titlurile se schimbă automat."
+
+msgid "Follows the selected card"
+msgstr "Urmează cardul selectat"
+
+msgid "Follows the selected card, in the corner"
+msgstr "Urmează cardul selectat, în colț"
+
+msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
+msgstr "Pentru un receiver conectat printr-o conexiune optică sau ARC, care altfel primește celelalte formate audio surround în format stereo."
+
+msgid "For clocks and times of day, such as the player's clock and the TV guide."
+msgstr "Pentru afișarea orei și a momentelor zilei, de exemplu ceasul playerului și ghidul TV."
+
+msgid "Forced"
+msgstr "Forțate"
+
+msgid "Forced, for foreign parts only"
+msgstr "Forțate, doar pentru părțile în limbi străine"
+
+msgid "Formats"
+msgstr "Formate"
+
+msgid "Forward"
+msgstr "Înainte"
+
+msgid "Frame timings"
+msgstr "Sincronizarea cadrelor"
+
+msgid "From the start"
+msgstr "De la început"
+
+msgid "Frosted glass"
+msgstr "Sticlă mată"
+
+msgid "Full"
+msgstr "Complet"
+
+msgid "Full screen"
+msgstr "Ecran complet"
+
+msgid "Give this code to whoever looks into it."
+msgstr "Dă acest cod oricui îl investighează."
+
+msgid "Glass panels"
+msgstr "Panouri de sticlă"
+
+msgid "Glass surface"
+msgstr "Suprafață de sticlă"
+
+msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
+msgstr "Fișiere shader GLSL pentru playerul mpv integrat, aplicate în ordinea alfabetică a numelor asupra conținutului redat. Cele complexe pot provoca sacadări video."
+
+msgid "Go home"
+msgstr "Mergi la pagina principală"
+
+msgid "Go live"
+msgstr "Intră în direct"
+
+msgid "Go to show"
+msgstr "Mergi la serial"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Grey"
+msgstr "Gri"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Group by day"
+msgstr "Grupează pe zile"
+
+msgid "Groups"
+msgstr "Grupuri"
+
+msgid "Guide"
+msgstr "Ghid"
+
+msgid "Hardware decoding"
+msgstr "Decodare hardware"
+
+msgid "Has a PIN"
+msgstr "Are PIN"
+
+msgid "HDR output"
+msgstr "Ieșire HDR"
+
+msgid "Heard"
+msgstr "Auzit"
+
+msgid "Heard the line"
+msgstr "A auzit replica"
+
+msgid "Height"
+msgstr "Înălțime"
+
+msgid "Held speed"
+msgstr "Viteza menținută"
+
+msgid "Here"
+msgstr "Aici"
+
+msgid "Hero"
+msgstr "Banner principal"
+
+msgid "Hidden"
+msgstr "Ascuns"
+
+msgid "Hide"
+msgstr "Ascunde"
+
+msgid "Hide episodes"
+msgstr "Ascunde episoadele"
+
+msgid "Hide QR code"
+msgstr "Ascunde codul QR"
+
+msgid "Hold"
+msgstr "Ține apăsat"
+
+msgid "Home"
+msgstr "Acasă"
+
+msgid "Home and libraries"
+msgstr "Pagina principală și biblioteci"
+
+msgid "Host"
+msgstr "Gazdă"
+
+msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
+msgstr "Cât de mult sunt deplasate subtitrările față de poziția obișnuită din partea de jos, în sus sau în jos, până la marginea ecranului."
+
+msgid "How far the skip buttons, double taps and the arrow keys jump."
+msgstr "Intervalul de derulare la apăsarea butoanelor de salt, la atingerea de două ori a ecranului sau la folosirea tastelor săgeată."
+
+msgid "How fast playback runs while you press and hold the video, or hold Space or Select."
+msgstr "Cât de repede rulează redarea cât timp ții apăsat pe videoclip sau ții apăsat Space ori Select."
+
+msgid "How large cards are in a grid."
+msgstr "Cât de mari sunt cardurile într-o grilă."
+
+msgid "How long the hero stays on a featured title while it rotates."
+msgstr "Cât timp rămâne bannerul principal pe un titlu recomandat în timp ce se rotește."
+
+msgid "How much of the video the player holds in memory: ahead, to ride out a slow connection, and behind, to seek back at once. Automatic sizes it from this device's memory."
+msgstr "Cât de mult din videoclip păstrează playerul în memorie: în avans, pentru a compensa o conexiune lentă, și în urmă, pentru a permite derularea înapoi instantanee. Modul automat ajustează dimensiunea în funcție de memoria disponibilă pe acest dispozitiv."
+
+msgid "How much the volume keys and the scroll wheel change the volume."
+msgstr "Cât de mult modifică volumul tastele de volum și rotița de derulare."
+
+msgid "How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge."
+msgstr "Cum stau filele peste pagină: ca pastile plutitoare, pe o bară în partea de sus sau pe nimic, doar cu o estompare dinspre marginea de sus."
+
+msgid "How these work"
+msgstr "Cum funcționează"
+
+msgid "How to use the app and what each setting does."
+msgstr "Cum se folosește aplicația și ce face fiecare setare."
+
+msgid "Huge"
+msgstr "Uriaș"
+
+msgid "Image"
+msgstr "Imagine"
+
+msgid "Import"
+msgstr "Importă"
+
+msgid "In Activity"
+msgstr "În Activitate"
+
+msgid "In Discover"
+msgstr "În Descoperă"
+
+msgid "In Favourites"
+msgstr "În Favorite"
+
+msgid "In progress"
+msgstr "În curs"
+
+msgid "In sync"
+msgstr "Sincronizat"
+
+msgid "In the app's downloads"
+msgstr "În descărcările aplicației"
+
+msgid "In this collection"
+msgstr "În această colecție"
+
+msgid "Install"
+msgstr "Instalează"
+
+msgid "Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "Instalează un addon de metadate din Addons → Marketplace. Pentru unul care nu este listat, folosește addonul Personalizat de acolo."
+
+msgid "Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "Instalează addonuri de cataloage din Addons → Marketplace. Pentru unul care nu este listat, folosește addonul Personalizat de acolo."
+
+msgid "Interface"
+msgstr "Interfață"
+
+msgid "Intros"
+msgstr "Intro-uri"
+
+msgid "Invite"
+msgstr "Invită"
+
+msgid "Invite code or link"
+msgstr "Cod sau link de invitație"
+
+msgid "Invite link copied"
+msgstr "Link de invitație copiat"
+
+msgid "It came with no licence text."
+msgstr "Nu a venit cu niciun text de licență."
+
+msgid "It carries this device's details and the app's recent log. Passwords and tokens are left out."
+msgstr "Conține detaliile acestui dispozitiv și jurnalul recent al aplicației. Parolele și tokenurile sunt omise."
+
+msgid "It will be undone unless you keep it."
+msgstr "Se va anula dacă nu o păstrezi."
+
+msgid "Its Metal and AVFoundation video outputs."
+msgstr "Ieșirile video Metal și AVFoundation ale acestuia."
+
+msgid "Jellyfin API"
+msgstr "API Jellyfin"
+
+msgid "Join"
+msgstr "Alătură-te"
+
+msgid "Join a party"
+msgstr "Alătură-te unei sesiuni Watch party"
+
+msgid "Joining leaves the party you're in."
+msgstr "Dacă te alături, părăsești sesiunea Watch party în care ești."
+
+msgid "Joining the party…"
+msgstr "Te alături sesiunii Watch party…"
+
+msgid "Jump through the video"
+msgstr "Sari prin videoclip"
+
+msgid "just now"
+msgstr "chiar acum"
+
+msgid "Keep"
+msgstr "Păstrează"
+
+msgid "Keep in step by changing speed"
+msgstr "Păstrează sincronizarea modificând viteza"
+
+msgid "Keeping in step"
+msgstr "Se menține sincronizarea"
+
+msgid "Keeps the sound going with the screen off, or when you leave the app."
+msgstr "Continuă sunetul cu ecranul stins sau când ieși din aplicație."
+
+msgid "Keeps the sound going with the screen off, or when you leave without picture-in-picture."
+msgstr "Continuă sunetul cu ecranul stins sau când ieși fără imagine în imagine."
+
+msgid "Keeps the video playing in a small window when you leave the app."
+msgstr "Continuă redarea videoclipului într-o fereastră mică când ieși din aplicație."
+
+msgid "Kept on this device."
+msgstr "Păstrat pe acest dispozitiv."
+
+msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
+msgstr "Păstrat pe acest dispozitiv. Selectează + și apasă o tastă pentru a o adăuga; merge și cu telecomanda, gamepad-ul sau rotița de derulare."
+
+msgid "Keyboard shortcuts"
+msgstr "Scurtături de tastatură"
+
+msgid "Keys, remotes and gamepads"
+msgstr "Taste, telecomenzi și gamepad-uri"
+
+msgid "Label"
+msgstr "Etichetă"
+
+msgid "Language"
+msgstr "Limbă"
+
+msgid "Language and how subtitles look"
+msgstr "Limba și cum arată subtitrările"
+
+msgid "Language and output"
+msgstr "Limba și ieșirea"
+
+msgid "Large"
+msgstr "Mare"
+
+msgid "Later"
+msgstr "Mai târziu"
+
+msgid "Leave the party"
+msgstr "Părăsește sesiunea Watch party"
+
+msgid "Leaving the app"
+msgstr "La ieșirea din aplicație"
+
+msgid "Left"
+msgstr "Stânga"
+
+msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
+msgstr "Dacă este lăsat necompletat, posterele sunt afișate fără alte elemente. Chiar și un poster fără imagine păstrează titlul."
+
+msgid "Less dialogue boost"
+msgstr "Amplificare dialog mai mică"
+
+msgid "Let new people join"
+msgstr "Permite alăturarea de persoane noi"
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Only for videos ExoPlayer plays. Turn it off if video stutters or stays black."
+msgstr "Permite decodorului televizorului să sincronizeze imaginea și sunetul, ceea ce asigură o redare mai fluidă a videoclipurilor 4K și HDR pe anumite televizoare. Se aplică doar videoclipurilor redate cu ExoPlayer. Dezactivează această opțiune dacă imaginea se sacadează sau ecranul rămâne negru."
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
+msgstr "Permite decodorului televizorului să sincronizeze direct imaginea și sunetul, asigurând o redare mai fluidă a conținutului 4K și HDR pe anumite televizoare. Dezactivează această opțiune dacă imaginea se sacadează sau ecranul rămâne negru."
+
+msgid "Licences"
+msgstr "Licențe"
+
+msgid "Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes."
+msgstr "Adaugă un link către un pachet partajat de altcineva, în formatul acestei aplicații sau în formatul folosit de Fusion și Nuvio. Pachetul se actualizează automat odată cu modificările făcute de autor."
+
+msgid "Liquid glass"
+msgstr "Sticlă lichidă"
+
+msgid "List"
+msgstr "Listă"
+
+msgid "List only my languages"
+msgstr "Afișează doar limbile mele"
+
+msgid "Listening…"
+msgstr "Se ascultă…"
+
+msgid "Live"
+msgstr "Direct"
+
+msgid "Live and sports"
+msgstr "TV în direct și sport"
+
+msgid "Live TV"
+msgstr "TV în direct"
+
+msgid "Live TV could not be read"
+msgstr "Nu s-a putut citi TV în direct"
+
+msgid "Loading"
+msgstr "Se încarcă"
+
+msgid "Loading…"
+msgstr "Se încarcă…"
+
+msgid "Lock screen"
+msgstr "Ecran de blocare"
+
+msgid "Logs"
+msgstr "Jurnale"
+
+msgid "Looking for the party…"
+msgstr "Se caută sesiunea Watch party…"
+
+msgid "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it."
+msgstr "Caută versiunile disponibile imediat ce deschizi pagina unui titlu, astfel încât butonul Redare și lista versiunilor să fie gata fără întârziere. Căutarea se efectuează pentru fiecare titlu deschis, chiar dacă nu îl redai."
+
+msgid "Lower subtitles"
+msgstr "Coboară subtitrările"
+
+msgid "macOS draws the video, using less power, and shows Dolby Vision itself. Shaders and mpv's picture options do not apply."
+msgstr "macOS afișează videoclipul, consumând mai puțină energie, și afișează singur Dolby Vision. Shaderele și opțiunile de imagine ale mpv nu se aplică."
+
+msgid "Main"
+msgstr "Principal"
+
+msgid "Mark as watched"
+msgstr "Marchează ca văzut"
+
+msgid "Mark unaired episodes"
+msgstr "Marchează episoadele nedifuzate"
+
+msgid "Mark unwatched"
+msgstr "Marchează ca nevăzut"
+
+msgid "Mark watched"
+msgstr "Marchează ca văzut"
+
+msgid "Mark watched up to here"
+msgstr "Marchează ca văzut până aici"
+
+msgid "Marked as watched"
+msgstr "Marcat ca văzut"
+
+msgid "Marked unwatched"
+msgstr "Marcat ca nevăzut"
+
+msgid "Match the video's frame rate"
+msgstr "Potrivește rata de cadre a videoclipului"
+
+msgid "Maximise"
+msgstr "Maximizează"
+
+msgid "Medium"
+msgstr "Mediu"
+
+msgid "Menu key"
+msgstr "Tasta meniu"
+
+msgid "Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing."
+msgstr "Meniurile, listele, câmpurile și cardurile sunt afișate peste ilustrație, pe suprafața transparentă, în loc să aibă un fundal colorat. Pe dispozitivele mai lente, acest efect poate încetini interfața."
+
+msgid "Merge continue watching and next up"
+msgstr "Combină Continuă vizionarea cu Urmează"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Messages"
+msgstr "Mesaje"
+
+msgid "Midnight"
+msgstr "Miezul nopții"
+
+msgid "Mini player"
+msgstr "Player mini"
+
+msgid "Minimise"
+msgstr "Minimizează"
+
+msgid "Missing"
+msgstr "Lipsă"
+
+msgid "Monospace"
+msgstr "Monospațiat"
+
+msgid "More"
+msgstr "Mai multe"
+
+msgid "More can be sent once the party is back."
+msgstr "Se pot trimite mai multe când sesiunea Watch party revine."
+
+msgid "More dialogue boost"
+msgstr "Amplificare dialog mai mare"
+
+msgid "More info"
+msgstr "Mai multe informații"
+
+msgid "More like this"
+msgstr "Mai multe asemănătoare"
+
+msgid "Move down"
+msgstr "Mută în jos"
+
+msgid "Move up"
+msgstr "Mută în sus"
+
+msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
+msgstr "Navighează între elementele afișate pe ecran, precum și către Căutare și Acasă. Funcționează și cu butoanele direcționale (D-pad) și joystick-ul stâng al gamepad-ului."
+
+msgid "Movies"
+msgstr "Filme"
+
+msgid "Moving around"
+msgstr "Deplasare"
+
+msgid "mpv configuration"
+msgstr "Configurația mpv"
+
+msgid "mpv draws the video, with your mpv.conf and shaders."
+msgstr "mpv afișează videoclipul, cu mpv.conf și shaderele tale."
+
+msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
+msgstr "mpv.conf, input.conf, scripturile și shaderele din acest folder se aplică la mpv integrat."
+
+msgid "Mute"
+msgstr "Fără sunet"
+
+msgid "Mute key"
+msgstr "Tasta de dezactivare a sunetului"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Navigation"
+msgstr "Navigare"
+
+msgid "Needs attention"
+msgstr "Necesită atenție"
+
+msgid "Never"
+msgstr "Niciodată"
+
+msgid "New code"
+msgstr "Cod nou"
+
+msgid "New playlist"
+msgstr "Listă de redare nouă"
+
+msgid "Next"
+msgstr "Următorul"
+
+msgid "Next audio track"
+msgstr "Pista audio următoare"
+
+msgid "Next channel"
+msgstr "Canalul următor"
+
+msgid "Next chapter"
+msgstr "Capitolul următor"
+
+msgid "Next episode"
+msgstr "Episodul următor"
+
+msgid "Next month"
+msgstr "Luna viitoare"
+
+msgid "Next subtitles"
+msgstr "Subtitrarea următoare"
+
+msgid "Next track"
+msgstr "Piesa următoare"
+
+msgid "Next trailer"
+msgstr "Trailerul următor"
+
+msgid "Next up"
+msgstr "Urmează"
+
+msgid "Night mode"
+msgstr "Mod de noapte"
+
+msgid "Nightly builds come from every change, ahead of releases, and can break."
+msgstr "Versiunile Nightly sunt generate la fiecare modificare, înainte de lansările oficiale, și pot conține erori."
+
+msgid "No badges match."
+msgstr "Nicio insignă nu corespunde."
+
+msgid "No catalogs yet"
+msgstr "Încă nu există cataloage"
+
+msgid "No channels in this group."
+msgstr "Niciun canal în acest grup."
+
+msgid "No details for this title"
+msgstr "Nu există detalii pentru acest titlu"
+
+msgid "No device is waiting with that code."
+msgstr "Niciun dispozitiv nu așteaptă cu acel cod."
+
+msgid "No episodes to download there"
+msgstr "Nu există episoade de descărcat acolo"
+
+msgid "No limit"
+msgstr "Fără limită"
+
+msgid "No line matches."
+msgstr "Nicio replică nu corespunde."
+
+msgid "No live TV here"
+msgstr "Nu există TV în direct aici"
+
+msgid "No messages yet. Say hello."
+msgstr "Încă nu sunt mesaje. Începe o conversație."
+
+msgid "No other device is ready. Open the app on another device signed in here, and it shows up."
+msgstr "Niciun alt dispozitiv nu este pregătit. Deschide aplicația pe un alt dispozitiv conectat aici și va apărea."
+
+msgid "No playable version was found"
+msgstr "Nu s-a găsit nicio versiune redabilă"
+
+msgid "No playlists yet. Make one here, or add a title to one from its menu."
+msgstr "Încă nu există liste de redare. Creează una aici sau adaugă un titlu într-una din meniul acestuia."
+
+msgid "No server answered at that address."
+msgstr "Niciun server nu a răspuns la acea adresă."
+
+msgid "No subtitles were found in that file"
+msgstr "Nu s-au găsit subtitrări în acel fișier"
+
+msgid "No version was found to match. Pick one."
+msgstr "Nu s-a găsit nicio versiune care să corespundă. Alege una."
+
+msgid "No versions match."
+msgstr "Nicio versiune nu corespunde."
+
+msgid "No versions were found."
+msgstr "Nu s-au găsit versiuni."
+
+msgid "None"
+msgstr "Niciunul"
+
+msgid "Normal speed"
+msgstr "Viteză normală"
+
+msgid "Not aired yet"
+msgstr "Încă nedifuzat"
+
+msgid "Not checked yet."
+msgstr "Încă neverificat."
+
+msgid "not found"
+msgstr "negăsit"
+
+msgid "Not now"
+msgstr "Nu acum"
+
+msgid "Not sent. Try again"
+msgstr "Netrimis. Încearcă din nou"
+
+msgid "Nothing"
+msgstr "Nimic"
+
+msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
+msgstr "Încă nu e nimic aici. Adaugă titluri din meniul acestora sau din sugestiile de mai jos."
+
+msgid "Nothing here."
+msgstr "Nimic aici."
+
+msgid "Nothing is playing there."
+msgstr "Nu se redă nimic acolo."
+
+msgid "Nothing marked as a favourite yet."
+msgstr "Încă nu este nimic marcat ca favorit."
+
+msgid "Nothing matches."
+msgstr "Nimic nu corespunde."
+
+msgid "Nothing playing yet."
+msgstr "Încă nu se redă nimic."
+
+msgid "Nothing plays on this channel right now."
+msgstr "Nu se redă nimic pe acest canal acum."
+
+msgid "Nothing was heard"
+msgstr "Nu s-a auzit nimic"
+
+msgid "Nothing yet. Anything anyone plays now plays for everyone."
+msgstr "Încă nimic. Orice redă cineva acum se redă pentru toți."
+
+msgid "Notifications"
+msgstr "Notificări"
+
+msgid "Now playing"
+msgstr "Se redă acum"
+
+msgid "Now tap Heard when that line is spoken."
+msgstr "Acum atinge Auzit când se aude replica."
+
+msgid "Now tap Saw when that line shows."
+msgstr "Acum atinge Văzut când apare replica."
+
+msgid "Nowhere"
+msgstr "Nicăieri"
+
+msgid "Off"
+msgstr "Oprit"
+
+msgid "Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it."
+msgstr "Dezactivat pentru această vizită, deoarece adresa se termină în <0>?safe</0>. Corectează sau șterge adresa aici, apoi deschide aplicația fără acest parametru."
+
+msgid "Off, a trailer still plays with sound once you open it whole."
+msgstr "Oprit, trailerul se redă totuși cu sunet după ce îl deschizi complet."
+
+msgid "Off, the video jumps instead."
+msgstr "Oprit, videoclipul sare direct."
+
+msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
+msgstr "Versiunile mai vechi așteaptă răspunsul serverului. Fără conexiune la internet, sunt afișate toate elementele salvate."
+
+msgid "On the calendar"
+msgstr "În calendar"
+
+msgid "On the home page"
+msgstr "Pe pagina principală"
+
+msgid "On this server"
+msgstr "Pe acest server"
+
+msgid "On wide screens"
+msgstr "Pe ecrane late"
+
+msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
+msgstr "O dată pe zi, aplicația trimite un număr anonim împreună cu tipul dispozitivului, sistemul, versiunea aplicației, limba, țara și regiunea. Nu se păstrează nimic care te identifică pe tine sau ce vizionezi."
+
+msgid "Once one of the controls is selected, the arrow keys move between the controls instead."
+msgstr "După selectarea unuia dintre controale, tastele săgeată permit navigarea între controale."
+
+msgid "Once you rest on a title for a moment. In the hero, only one you went to."
+msgstr "După ce menții cursorul pe un titlu pentru câteva momente. În secțiunea principală, doar pentru titlul selectat."
+
+msgid "Only forced"
+msgstr "Doar forțate"
+
+msgid "Only I control playback"
+msgstr "Doar eu controlez redarea"
+
+msgid "Only on Wi-Fi"
+msgstr "Doar pe Wi-Fi"
+
+msgid "Only people signed in to this server can join."
+msgstr "Se pot alătura doar persoanele conectate la acest server."
+
+msgid "Only subtitles for foreign-language parts."
+msgstr "Doar subtitrările pentru părțile în limbi străine."
+
+msgid "Only the host controls playback."
+msgstr "Doar gazda controlează redarea."
+
+msgid "Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too."
+msgstr "Doar cele pe care le decodează televizorul sau receiverul tău; restul sunt decodate de aplicație. DTS-HD necesită și DTS."
+
+msgid "Oops!"
+msgstr "Ups!"
+
+msgid "Open"
+msgstr "Deschide"
+
+msgid "Open folder"
+msgstr "Deschide folderul"
+
+msgid "Open its page"
+msgstr "Deschide pagina acestuia"
+
+msgid "Open link"
+msgstr "Deschide linkul"
+
+msgid "Open Live TV"
+msgstr "Deschide TV în direct"
+
+msgid "Open main menu"
+msgstr "Deschide meniul principal"
+
+msgid "Open playlist"
+msgstr "Deschide lista de redare"
+
+msgid "Open the app's downloads"
+msgstr "Deschide descărcările aplicației"
+
+msgid "Opens the menu of what is selected, as a right click does."
+msgstr "Deschide meniul elementului selectat, ca un clic dreapta."
+
+msgid "Opens the mini player"
+msgstr "Deschide playerul mini"
+
+msgid "Optional."
+msgstr "Opțional."
+
+msgid "Optional. An image address, shown in place of the label."
+msgstr "Opțional. O adresă de imagine, afișată în locul etichetei."
+
+msgid "Optional. Match only these parts of a version, named as the formatter names them, such as seMatched for the stream expression it matched."
+msgstr "Opțional. Potrivește doar aceste câmpuri ale unei versiuni, folosind denumirile atribuite de formator, de exemplu seMatched pentru expresia de streaming care a fost identificată."
+
+msgid "Optional. Only the first badge of a group that matches shows."
+msgstr "Opțional. Se afișează doar prima insignă dintr-un grup care corespunde."
+
+msgid "Options"
+msgstr "Opțiuni"
+
+msgid "Options for the built-in mpv, one per line, as mpv's manual lists them."
+msgstr "Opțiuni pentru mpv integrat, una pe linie, așa cum le listează manualul mpv."
+
+msgid "Options the app keeps for itself."
+msgstr "Opțiuni pe care aplicația le păstrează pentru ea."
+
+msgid "Or type one"
+msgstr "Sau scrie una"
+
+msgid "Original language"
+msgstr "Limba originală"
+
+msgid "Other app"
+msgstr "Altă aplicație"
+
+msgid "Other devices"
+msgstr "Alte dispozitive"
+
+msgid "Other versions"
+msgstr "Alte versiuni"
+
+msgid "Otherwise the next episode's version list opens when it has more than one."
+msgstr "Altfel, lista de versiuni a episodului următor se deschide când acesta are mai multe."
+
+msgid "Otherwise the next episode's version list opens when none is like the one you watched."
+msgstr "Altfel, lista de versiuni a episodului următor se deschide când niciuna nu seamănă cu cea pe care ai urmărit-o."
+
+msgid "Outline and shadow"
+msgstr "Contur și umbră"
+
+msgid "Output"
+msgstr "Ieșire"
+
+msgid "Over the video"
+msgstr "Peste videoclip"
+
+msgid "Pack address"
+msgstr "Adresa pachetului"
+
+msgid "Packs"
+msgstr "Pachete"
+
+msgid "Page names"
+msgstr "Numele paginilor"
+
+msgid "Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed."
+msgstr "Paginile și imaginile se încarcă imediat din memoria dispozitivului, apoi sunt actualizate. Fără conexiune la internet, poți naviga în continuare prin conținutul salvat."
+
+msgid "Pages and artwork saved on this device"
+msgstr "Pagini și imagini salvate pe acest dispozitiv"
+
+msgid "Pages and panels take their shades from it. Dark colours read best."
+msgstr "Paginile și panourile își iau nuanțele de la el. Culorile închise se citesc cel mai bine."
+
+msgid "Pages load from the server again until they are saved anew."
+msgstr "Paginile se încarcă din nou de pe server până când sunt salvate din nou."
+
+msgid "Pass surround audio through"
+msgstr "Transmite sunetul surround mai departe"
+
+msgid "Password"
+msgstr "Parolă"
+
+msgid "Past this, what was used longest ago goes first."
+msgstr "După această limită, ce a fost folosit cel mai demult se șterge primul."
+
+msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
+msgstr "Lipește insigne ca JSON pentru a le adăuga la ale tale sau lipește adresa unui pachet pentru a-l lega."
+
+msgid "Pattern"
+msgstr "Model"
+
+msgid "Pause"
+msgstr "Pauză"
+
+msgid "Pause all"
+msgstr "Pune tot pe pauză"
+
+msgid "Paused"
+msgstr "În pauză"
+
+msgid "Pauses and asks before the next episode once this many have played in a row without a key, click or button press."
+msgstr "Oprește redarea și solicită confirmarea înainte de episodul următor, după ce au fost redate consecutiv atâtea episoade fără nicio intervenție de la tastatură, mouse sau telecomandă."
+
+msgid "People"
+msgstr "Persoane"
+
+msgid "People and invite"
+msgstr "Persoane și invitație"
+
+msgid "Pick a colour"
+msgstr "Alege o culoare"
+
+msgid "Pick a slot, then what goes in it."
+msgstr "Alege un slot, apoi ce intră în el."
+
+msgid "Pick a version"
+msgstr "Alege o versiune"
+
+msgid "Pick again"
+msgstr "Alege din nou"
+
+msgid "Pick fields to search only those parts of a version."
+msgstr "Alege câmpuri pentru a căuta doar în acele părți ale unei versiuni."
+
+msgid "Pick the version to download."
+msgstr "Alege versiunea de descărcat."
+
+msgid "Picture-in-picture"
+msgstr "Imagine în imagine"
+
+msgid "Pills above the version list that each apply a search you save, such as one for 4K versions."
+msgstr "Etichete deasupra listei de versiuni, fiecare aplicând un filtru de căutare salvat, de exemplu pentru versiunile 4K."
+
+msgid "PIN or password"
+msgstr "PIN sau parolă"
+
+msgid "Pink"
+msgstr "Roz"
+
+msgid "Play"
+msgstr "Redă"
+
+msgid "Play anyway"
+msgstr "Redă oricum"
+
+msgid "Play by themselves"
+msgstr "Se redă singure"
+
+msgid "Play from the start"
+msgstr "Redă de la început"
+
+msgid "Play in the background"
+msgstr "Redă în fundal"
+
+msgid "Play it automatically"
+msgstr "Redă-l automat"
+
+msgid "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming."
+msgstr "La apăsarea butonului Redare, se afișează lista versiunilor disponibile, pentru a putea alege una. La reluarea vizionării, se redă automat versiunea urmărită anterior. Ține apăsat butonul Redare pentru a inversa acest comportament: pornește prima versiune disponibilă sau afișează lista versiunilor la reluarea vizionării."
+
+msgid "Play now"
+msgstr "Redă acum"
+
+msgid "Play on"
+msgstr "Continuă redarea"
+
+msgid "Play on another device"
+msgstr "Redă pe alt dispozitiv"
+
+msgid "Play or pause"
+msgstr "Redă sau pauză"
+
+msgid "Play or pause, or go to the controls"
+msgstr "Redă sau pauză ori mergi la comenzi"
+
+msgid "Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead."
+msgstr "Butonul Redare pornește prima versiune disponibilă, iar la reluarea vizionării redă versiunea urmărită anterior. Ține apăsat butonul Redare pentru a alege o altă versiune."
+
+msgid "Play straight away"
+msgstr "Redă imediat"
+
+msgid "Play the first version"
+msgstr "Redă prima versiune"
+
+msgid "Play the first version when none matches"
+msgstr "Redă prima versiune când niciuna nu corespunde"
+
+msgid "Play the sound earlier"
+msgstr "Redă sunetul mai devreme"
+
+msgid "Play the sound later"
+msgstr "Redă sunetul mai târziu"
+
+msgid "Play the version's default track first"
+msgstr "Redă mai întâi pista implicită a versiunii"
+
+msgid "Play versions in"
+msgstr "Redă versiunile în"
+
+msgid "Play with ExoPlayer"
+msgstr "Redă cu ExoPlayer"
+
+msgid "Play with mpv"
+msgstr "Redă cu mpv"
+
+msgid "Play/Pause"
+msgstr "Redă/Pauză"
+
+msgid "Playback"
+msgstr "Redare"
+
+msgid "Playback controls"
+msgstr "Comenzi de redare"
+
+msgid "Playback failed"
+msgstr "Redarea a eșuat"
+
+msgid "Played here"
+msgstr "Redat aici"
+
+msgid "Player link"
+msgstr "Link către player"
+
+msgid "Player window"
+msgstr "Fereastra playerului"
+
+msgid "Playing"
+msgstr "Se redă"
+
+msgid "Playing in picture-in-picture"
+msgstr "Se redă în imagine în imagine"
+
+msgid "Playing in your player"
+msgstr "Se redă în playerul tău"
+
+msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
+msgstr "La redarea continuă, butoanele pentru episodul următor și anterior sar peste episoadele marcate ca episoade de umplutură (filler). Le poți reda în continuare manual."
+
+msgid "Playlist"
+msgstr "Listă de redare"
+
+msgid "Playlists"
+msgstr "Liste de redare"
+
+msgid "Plays a little faster or slower to catch up with the party. Off, the video jumps instead."
+msgstr "Redă puțin mai repede sau mai încet pentru a ajunge din urmă sesiunea. Dezactivat, videoclipul sare direct."
+
+msgid "Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision."
+msgstr "Redă Dolby Vision acolo unde ecranul îl afișează. Dezactivează pentru a reda imaginea HDR10 pe care o au majoritatea acestor videoclipuri, dacă Dolby Vision pare spălăcit sau pâlpâie. Videoclipurile fără imagine HDR10 se redă totuși în Dolby Vision."
+
+msgid "Plays faster for as long as the key is held, at the speed set in Playback settings."
+msgstr "Redă mai repede cât timp ții tasta apăsată, la viteza stabilită în setările de redare."
+
+msgid "Plays the video."
+msgstr "Redă videoclipul."
+
+msgid "Position"
+msgstr "Poziție"
+
+msgid "Poster size"
+msgstr "Dimensiunea posterului"
+
+msgid "Posters, backdrops, logos and photos."
+msgstr "Postere, fundaluri, logo-uri și fotografii."
+
+msgid "Presets"
+msgstr "Preșabloane"
+
+msgid "Press a key"
+msgstr "Apasă o tastă"
+
+msgid "Press Back again to leave"
+msgstr "Apasă din nou Înapoi pentru a ieși"
+
+msgid "Press Up for playback controls"
+msgstr "Apasă Sus pentru comenzile de redare"
+
+msgid "Preview"
+msgstr "Previzualizare"
+
+msgctxt "Episode segments showing the next episode"
+msgid "Previews"
+msgstr "Previzualizări"
+
+msgid "Previous"
+msgstr "Anteriorul"
+
+msgid "Previous channel"
+msgstr "Canalul anterior"
+
+msgid "Previous chapter"
+msgstr "Capitolul anterior"
+
+msgid "Previous episode"
+msgstr "Episodul anterior"
+
+msgid "Previous month"
+msgstr "Luna trecută"
+
+msgid "Previous track"
+msgstr "Piesa anterioară"
+
+msgid "Previous trailer"
+msgstr "Trailerul anterior"
+
+msgid "Producer"
+msgstr "Producător"
+
+msgid "Puts every key back the way it came."
+msgstr "Readuce fiecare tastă la starea inițială."
+
+msgid "QR code"
+msgstr "Cod QR"
+
+msgid "Quality"
+msgstr "Calitate"
+
+msgid "Quick Connect"
+msgstr "Conectare rapidă"
+
+msgid "Quick filters"
+msgstr "Filtre rapide"
+
+msgid "Rail"
+msgstr "Bară laterală"
+
+msgid "Rainforest"
+msgstr "Pădure tropicală"
+
+msgid "Raise subtitles"
+msgstr "Ridică subtitrările"
+
+msgid "Raises the centre channel, where surround sound puts dialogue. Not for sound passed through."
+msgstr "Ridică nivelul canalului central, unde sunetul surround pune dialogul. Nu se aplică sunetului transmis mai departe."
+
+msgid "Random"
+msgstr "Aleatoriu"
+
+msgid "Random episode"
+msgstr "Episod aleatoriu"
+
+msgid "Random favourite"
+msgstr "Favorit aleatoriu"
+
+msgid "Random pick"
+msgstr "Alegere aleatorie"
+
+msgid "Rate"
+msgstr "Evaluează"
+
+msgid "Rate season"
+msgstr "Evaluează sezonul"
+
+msgid "Rating"
+msgstr "Evaluare"
+
+msgid "Reactions"
+msgstr "Reacții"
+
+msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
+msgstr "Citește și decodează singur fișierul și îl afișează pe placa grafică, astfel încât redă și formate pe care acest browser nu le poate reda, cum ar fi HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD și DTS. O versiune pe care nu o poate reda ajunge la playerul propriu al browserului."
+
+msgid "Recap"
+msgstr "Recapitulare"
+
+msgid "Recaps"
+msgstr "Recapitulări"
+
+msgid "Recent"
+msgstr "Recente"
+
+msgid "Recent searches"
+msgstr "Căutări recente"
+
+msgid "Reconnecting to the party…"
+msgstr "Se reconectează la sesiunea Watch party…"
+
+msgid "Reconnecting…"
+msgstr "Se reconectează…"
+
+msgid "Red"
+msgstr "Roșu"
+
+msgid "Refresh"
+msgstr "Reîmprospătează"
+
+msgid "refused"
+msgstr "refuzat"
+
+msgid "Relay"
+msgstr "Server de retransmisie"
+
+msgid "Relay address"
+msgstr "Adresa serverului de retransmisie"
+
+msgid "Release date"
+msgstr "Data lansării"
+
+msgid "Released"
+msgstr "Lansat"
+
+msgid "Remember picks per show"
+msgstr "Reține alegerile pe serial"
+
+msgid "Remind me"
+msgstr "Amintește-mi"
+
+msgid "Reminder"
+msgstr "Memento"
+
+msgid "Reminder removed"
+msgstr "Memento eliminat"
+
+msgid "Reminder set"
+msgstr "Memento setat"
+
+msgid "Remove"
+msgstr "Elimină"
+
+msgid "Remove favourite"
+msgstr "Elimină din favorite"
+
+msgid "Remove from continue watching"
+msgstr "Elimină din Continuă vizionarea"
+
+msgid "Remove from history"
+msgstr "Elimină din istoric"
+
+msgid "Remove from playlist"
+msgstr "Elimină din lista de redare"
+
+msgid "Remove from the list, keep the file"
+msgstr "Elimină din listă, păstrează fișierul"
+
+msgid "Remove server"
+msgstr "Elimină serverul"
+
+msgid "Removed from history"
+msgstr "Eliminat din istoric"
+
+msgid "Rename"
+msgstr "Redenumește"
+
+msgid "Repeat"
+msgstr "Repetă"
+
+msgid "Report a problem"
+msgstr "Raportează o problemă"
+
+msgid "Report copied"
+msgstr "Raport copiat"
+
+msgid "Reset"
+msgstr "Resetează"
+
+msgid "Reset all"
+msgstr "Resetează tot"
+
+msgid "Reset all shortcuts"
+msgstr "Resetează toate scurtăturile"
+
+msgid "Reset delay"
+msgstr "Resetează întârzierea"
+
+msgid "Reset history"
+msgstr "Resetează istoricul"
+
+msgid "Reset theme"
+msgstr "Resetează tema"
+
+msgid "Restart"
+msgstr "Repornește"
+
+msgid "Restart now"
+msgstr "Repornește acum"
+
+msgid "Restart to switch"
+msgstr "Repornește pentru a schimba"
+
+msgid "Restore"
+msgstr "Restaurează"
+
+msgid "Results of what you searched for."
+msgstr "Rezultatele căutării tale."
+
+msgid "Resume"
+msgstr "Reia"
+
+msgid "Resume all"
+msgstr "Reia tot"
+
+msgid "Retimed and synced automatically"
+msgstr "Resincronizate automat"
+
+msgid "Retry"
+msgstr "Încearcă din nou"
+
+msgid "Rewind"
+msgstr "Derulare înapoi"
+
+msgid "Right"
+msgstr "Dreapta"
+
+msgid "Rotates through featured titles"
+msgstr "Se rotește între titlurile recomandate"
+
+msgid "Rotten Tomatoes audience"
+msgstr "Publicul Rotten Tomatoes"
+
+msgid "Row"
+msgstr "Rând"
+
+msgid "Rows, catalogs and the calendar."
+msgstr "Rânduri, cataloage și calendarul."
+
+msgid "Runs at a different speed to the video"
+msgstr "Rulează la o viteză diferită de cea a videoclipului"
+
+msgid "Runtime"
+msgstr "Durată"
+
+msgid "Sans serif"
+msgstr "Fără serife"
+
+msgid "Save"
+msgstr "Salvează"
+
+msgid "Save account and server"
+msgstr "Salvează contul și serverul"
+
+msgid "Save activity"
+msgstr "Salvează activitatea"
+
+msgid "Save artwork"
+msgstr "Salvează grafica"
+
+msgid "Save home and libraries"
+msgstr "Salvează pagina principală și bibliotecile"
+
+msgid "Save report"
+msgstr "Salvează raportul"
+
+msgid "Save searches"
+msgstr "Salvează căutările"
+
+msgid "Save subtitles"
+msgstr "Salvează subtitrările"
+
+msgid "Save title pages"
+msgstr "Salvează paginile titlurilor"
+
+msgid "Save what you browse"
+msgstr "Salvează ce navighezi"
+
+msgid "Saved"
+msgstr "Salvat"
+
+msgid "Saved to your account, so it follows you to every device."
+msgstr "Salvat în contul tău, așa că te urmează pe fiecare dispozitiv."
+
+msgid "Saved to your account, so your other devices and Jellyfin apps use it too."
+msgstr "Salvat în contul tău, așa că îl folosesc și celelalte dispozitive ale tale și aplicațiile Jellyfin."
+
+msgid "Saw"
+msgstr "Văzut"
+
+msgid "Saw its subtitle"
+msgstr "A văzut subtitrarea"
+
+msgid "Scroll up for playback controls"
+msgstr "Derulează în sus pentru comenzile de redare"
+
+msgid "SDH, with sounds described"
+msgstr "SDH, cu sunetele descrise"
+
+msgid "Search"
+msgstr "Caută"
+
+msgid "Search again"
+msgstr "Caută din nou"
+
+msgid "Search by voice"
+msgstr "Caută vocal"
+
+msgid "Search the lines"
+msgstr "Caută în replici"
+
+msgid "Searches"
+msgstr "Căutări"
+
+msgid "Searching"
+msgstr "Se caută"
+
+msgid "See the download"
+msgstr "Vezi descărcarea"
+
+msgid "Seek"
+msgstr "Derulează"
+
+msgid "Seek bar previews"
+msgstr "Previzualizări pe bara de derulare"
+
+msgid "Select"
+msgstr "Selectează"
+
+msgid "Select all"
+msgstr "Selectează tot"
+
+msgid "Send"
+msgstr "Trimite"
+
+msgid "Send a report"
+msgstr "Trimite un raport"
+
+msgid "Send report"
+msgstr "Trimite raportul"
+
+msgid "Send usage statistics"
+msgstr "Trimite statistici de utilizare"
+
+msgid "Sending…"
+msgstr "Se trimite…"
+
+msgid "Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so."
+msgstr "Trimite sunetul Dolby și DTS ca atare chiar dacă televizorul sau receiverul tău nu declară că le decodează, așa cum fac unele fără să spună."
+
+msgid "Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it."
+msgstr "Trimite sunetul Dolby și DTS ca atare când televizorul sau receiverul tău declară că le decodează, ceea ce păstrează Atmos. Altfel, aplicația îl decodează."
+
+msgid "Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them."
+msgstr "Trimite sunetul Dolby și DTS la receiverul tău ca atare. Activează doar dacă receiverul le decodează."
+
+msgid "Sends once the party is back"
+msgstr "Se trimite când sesiunea Watch party revine"
+
+msgid "Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it."
+msgstr "Trimite serverului detaliile acestui dispozitiv și jurnalul recent al aplicației, împreună cu un cod pentru cine îl investighează."
+
+msgid "Serif"
+msgstr "Cu serife"
+
+msgid "Server address"
+msgstr "Adresa serverului"
+
+msgid "server error"
+msgstr "eroare de server"
+
+msgid "Set by hand"
+msgstr "Setat manual"
+
+msgid "Settings"
+msgstr "Setări"
+
+msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
+msgstr "Fișiere shader (.wgsl) pentru motorul WebGPU, aplicate în ordinea numelui peste ce se redă. Rămân în acest browser. Cele solicitante pot face videoclipul să se bâlbâie."
+
+msgid "Shaders"
+msgstr "Shadere"
+
+msgid "Shadow"
+msgstr "Umbră"
+
+msgid "Share the invite"
+msgstr "Partajează invitația"
+
+msgid "Sharpens the lines and cleans up the compression in anime as it plays, most of all in older and lower-resolution shows. It applies to titles marked as anime. With a keyboard, U in the player switches it for what's playing. Uses more power, and turns itself off for a video this device can't keep up with. HDR videos, and videos about as large as the screen, stay as they are."
+msgstr "Ascute liniile și curăță compresia la anime în timpul redării, mai ales la serialele mai vechi și cu rezoluție mică. Se aplică titlurilor marcate ca anime. Cu tastatura, U în player îl activează pentru ce se redă. Consumă mai multă energie și se dezactivează singur pentru un videoclip pe care acest dispozitiv nu îl poate duce. Videoclipurile HDR și cele aproape la fel de mari ca ecranul rămân neschimbate."
+
+msgid "Shortcuts"
+msgstr "Scurtături"
+
+msgid "Show a skip button"
+msgstr "Afișează un buton de sărire"
+
+msgid "Show episodes"
+msgstr "Arată episoadele"
+
+msgid "Show in folder"
+msgstr "Arată în folder"
+
+msgid "Show messages over the video"
+msgstr "Afișează mesajele peste videoclip"
+
+msgid "Show reactions over the video"
+msgstr "Afișează reacțiile peste videoclip"
+
+msgid "Show saved pages for up to"
+msgstr "Afișează paginile salvate până la"
+
+msgid "Show subtitles earlier"
+msgstr "Afișează subtitrările mai devreme"
+
+msgid "Show subtitles later"
+msgstr "Afișează subtitrările mai târziu"
+
+msgid "Show the prompt"
+msgstr "Afișează mesajul"
+
+msgid "Show the time"
+msgstr "Afișează ora"
+
+msgid "Show time left"
+msgstr "Afișează timpul rămas"
+
+msgid "Show time played"
+msgstr "Afișează timpul redat"
+
+msgid "Showing saved pages"
+msgstr "Se afișează paginile salvate"
+
+msgid "Shown"
+msgstr "Afișat"
+
+msgid "Shows"
+msgstr "Seriale"
+
+msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
+msgstr "Afișează o imagine din videoclip acolo unde indici, tragi sau sari pe bara de derulare. Fiecare încarcă puține date, așa că dezactivează-le pentru a economisi."
+
+msgid "Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR."
+msgstr "Afișează videoclipurile HDR în HDR pe un ecran care poate, în loc să le convertească în SDR. Lasă-l dezactivat pe un ecran fără HDR."
+
+msgid "Shows next episodes in the continue watching row, after what you are partway through."
+msgstr "Afișează episoadele următoare în rândul Continuă vizionarea, după ce ai început."
+
+msgid "Shows search results in one grid instead of a row each for movies and shows."
+msgstr "Afișează rezultatele căutării într-o singură grilă, în loc de câte un rând pentru filme și seriale."
+
+msgid "Shows subtitles in your language unless the audio already is."
+msgstr "Afișează subtitrări în limba ta, dacă sunetul nu este deja în ea."
+
+msgid "Shows the time of day at the top of the player with the controls."
+msgstr "Afișează ora din zi în partea de sus a playerului, împreună cu comenzile."
+
+msgid "Shuffle"
+msgstr "Amestecă"
+
+msgid "Side rail"
+msgstr "Bară laterală"
+
+msgid "Side rail runs down the side of the screen; Top tabs sit along the top of each page."
+msgstr "Bara laterală coboară pe partea laterală a ecranului; filele de sus stau în partea de sus a fiecărei pagini."
+
+msgid "Sidebar"
+msgstr "Bară laterală"
+
+msgid "Sign another device in as you, with the code it shows."
+msgstr "Conectează un alt dispozitiv ca tine, cu codul pe care îl afișează."
+
+msgid "Sign in"
+msgstr "Conectează-te"
+
+msgid "Sign in failed"
+msgstr "Conectarea a eșuat"
+
+msgid "Sign out"
+msgstr "Deconectează-te"
+
+msgid "Sign out of this browser?"
+msgstr "Te deconectezi din acest browser?"
+
+msgid "Sign out of this server?"
+msgstr "Te deconectezi de la acest server?"
+
+msgid "Signed out"
+msgstr "Deconectat"
+
+msgid "Signs and songs"
+msgstr "Semne și cântece"
+
+msgid "Size"
+msgstr "Dimensiune"
+
+msgid "Skip"
+msgstr "Sari peste"
+
+msgid "Skip ad"
+msgstr "Sari peste reclamă"
+
+msgid "Skip automatically"
+msgstr "Sari automat"
+
+msgid "Skip back"
+msgstr "Sari înapoi"
+
+msgid "Skip by the file's chapters"
+msgstr "Sari după capitolele fișierului"
+
+msgid "Skip credits"
+msgstr "Sari peste generic"
+
+msgid "Skip filler episodes"
+msgstr "Sari peste episoadele filler"
+
+msgid "Skip forward"
+msgstr "Sari înainte"
+
+msgid "Skip intro"
+msgstr "Sari peste intro"
+
+msgid "Skip length"
+msgstr "Durata săririi"
+
+msgid "Skip preview"
+msgstr "Sari peste previzualizare"
+
+msgid "Skip recap"
+msgstr "Sari peste recapitulare"
+
+msgid "Skip recap episodes"
+msgstr "Sari peste episoadele de recapitulare"
+
+msgid "Skip the intro or credits"
+msgstr "Sari peste intro sau generic"
+
+msgid "Skipped ad"
+msgstr "Reclamă sărită"
+
+msgid "Skipped credits"
+msgstr "Generic sărit"
+
+msgid "Skipped intro"
+msgstr "Intro sărit"
+
+msgid "Skipped preview"
+msgstr "Previzualizare sărită"
+
+msgid "Skipped recap"
+msgstr "Recapitulare sărită"
+
+msgid "Skipped segment"
+msgstr "Segment sărit"
+
+msgid "Skipping"
+msgstr "Se sare"
+
+msgid "Slower"
+msgstr "Mai încet"
+
+msgid "Small"
+msgstr "Mic"
+
+msgid "Small labels on each version for what it has, from packs you link or badges you make."
+msgstr "Etichete mici pe fiecare versiune pentru ce conține, din pachetele pe care le legi sau insignele pe care le creezi."
+
+msgid "Smaller subtitles"
+msgstr "Subtitrări mai mici"
+
+msgid "Someone"
+msgstr "Cineva"
+
+msgid "something this device cannot read"
+msgstr "ceva ce acest dispozitiv nu poate citi"
+
+msgid "Something this device cannot read"
+msgstr "Ceva ce acest dispozitiv nu poate citi"
+
+msgid "Sort by"
+msgstr "Sortează după"
+
+msgid "Sound"
+msgstr "Sunet"
+
+msgid "Source"
+msgstr "Sursă"
+
+msgid "Source code"
+msgstr "Cod sursă"
+
+msgid "Space to use"
+msgstr "Spațiu de folosit"
+
+msgid "Specials"
+msgstr "Speciale"
+
+msgid "Speed"
+msgstr "Viteză"
+
+msgid "Speed up while held"
+msgstr "Accelerează cât timp este ținut apăsat"
+
+msgid "Sports"
+msgstr "Sport"
+
+msgid "Sports could not be read"
+msgstr "Nu s-a putut citi sportul"
+
+msgid "Stable"
+msgstr "Stabil"
+
+msgid "Start a party"
+msgstr "Pornește o sesiune Watch party"
+
+msgid "Start on"
+msgstr "Pornește pe"
+
+msgid "Starting…"
+msgstr "Se pornește…"
+
+msgid "Starts without subtitles."
+msgstr "Pornește fără subtitrări."
+
+msgid "Statistics"
+msgstr "Statistici"
+
+msgid "Status"
+msgstr "Stare"
+
+msgid "Stop"
+msgstr "Oprește"
+
+msgid "Stop listening"
+msgstr "Oprește ascultarea"
+
+msgid "Stops playing"
+msgstr "Oprește redarea"
+
+msgid "Stream link copied"
+msgstr "Linkul fluxului a fost copiat"
+
+msgid "Stretch"
+msgstr "Întinde"
+
+msgid "Studios"
+msgstr "Studiouri"
+
+msgid "Style"
+msgstr "Stil"
+
+msgid "Subtitle files go next to the video, named so players find them."
+msgstr "Fișierele de subtitrări sunt puse lângă videoclip, denumite astfel încât playerele să le găsească."
+
+msgid "Subtitle languages"
+msgstr "Limbi pentru subtitrări"
+
+msgid "Subtitle types"
+msgstr "Tipuri de subtitrări"
+
+msgid "Subtitles"
+msgstr "Subtitrări"
+
+msgid "Subtitles back in sync. Another line refines it."
+msgstr "Subtitrările sunt din nou sincronizate. O altă replică le rafinează."
+
+msgid "Subtitles earlier"
+msgstr "Subtitrările mai devreme"
+
+msgid "Subtitles in sync"
+msgstr "Subtitrări sincronizate"
+
+msgid "Subtitles later"
+msgstr "Subtitrările mai târziu"
+
+msgid "Subtitles off"
+msgstr "Subtitrări oprite"
+
+msgid "Subtitles on or off"
+msgstr "Subtitrări pornite sau oprite"
+
+msgid "Subtitles retimed to the video's speed"
+msgstr "Subtitrări retemporizate la viteza videoclipului"
+
+msgid "Subtitles the version marks as default or forced, in your language when it has them."
+msgstr "Subtitrările pe care versiunea le marchează ca implicite sau forțate, în limba ta când le are."
+
+msgid "Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."
+msgstr "Subtitrările pe care le alegi sau le oprești în timp ce urmărești un serial rămân așa pentru celelalte episoade ale acestuia. Dacă alegi ce ar afișa setările de mai sus, această alegere se uită."
+
+msgid "Sun"
+msgstr "Soare"
+
+msgid "Switch"
+msgstr "Schimbă"
+
+msgid "Switch server"
+msgstr "Schimbă serverul"
+
+msgid "Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches."
+msgstr "Comută televizorul la o rată de reîmprospătare potrivită fiecărui videoclip, pentru ca mișcarea să fie fluidă, și revine când oprești. Ecranul se stinge pentru o clipă la comutare."
+
+msgid "Sync automatically"
+msgstr "Sincronizează automat"
+
+msgid "Sync by ear"
+msgstr "Sincronizează după auz"
+
+msgid "Sync by ear…"
+msgstr "Sincronizează după auz…"
+
+msgid "Sync to a line"
+msgstr "Sincronizează după o replică"
+
+msgid "Sync to a line…"
+msgstr "Sincronizează după o replică…"
+
+msgid "Synced automatically"
+msgstr "Sincronizat automat"
+
+msgid "Syncing subtitles…"
+msgstr "Se sincronizează subtitrările…"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "System default"
+msgstr "Implicitul sistemului"
+
+msgid "Tab names"
+msgstr "Numele filelor"
+
+msgid "Table"
+msgstr "Tabel"
+
+msgid "Tap to unlock"
+msgstr "Atinge pentru a debloca"
+
+msgid "Tap when you hear a line and when its subtitle shows, in either order."
+msgstr "Atinge când auzi o replică și când apare subtitrarea ei, în orice ordine."
+
+msgid "That did not match. Try again."
+msgstr "Nu s-a potrivit. Încearcă din nou."
+
+msgid "That file is too big"
+msgstr "Fișierul este prea mare"
+
+msgid "That has no badges this app can read."
+msgstr "Nu conține insigne pe care le poate citi această aplicație."
+
+msgid "That has no quick filters this app can read."
+msgstr "Nu conține filtre rapide pe care le poate citi această aplicație."
+
+msgid "That is not a valid address."
+msgstr "Aceasta nu este o adresă validă."
+
+msgid "That is not a valid regular expression."
+msgstr "Aceasta nu este o expresie regulată validă."
+
+msgid "That party has ended."
+msgstr "Sesiunea Watch party s-a încheiat."
+
+msgid "That party is full."
+msgstr "Sesiunea Watch party este plină."
+
+msgid "That party is not letting anyone new in."
+msgstr "Sesiunea Watch party nu mai primește pe nimeni nou."
+
+msgid "That pattern is not a valid regular expression."
+msgstr "Acest model nu este o expresie regulată validă."
+
+msgid "That relay doesn't let you in."
+msgstr "Serverul de retransmisie nu te lasă să intri."
+
+msgid "That relay is too busy for another party."
+msgstr "Serverul de retransmisie este prea ocupat pentru o altă sesiune."
+
+msgid "That relay runs a different version of watch parties."
+msgstr "Serverul de retransmisie rulează o altă versiune de Watch party."
+
+msgid "That title could not be opened"
+msgstr "Titlul nu a putut fi deschis"
+
+msgid "That you are searching, not what for."
+msgstr "Căutarea, nu termenul căutat."
+
+msgid "The address must start with http:// or https://."
+msgstr "Adresa trebuie să înceapă cu http:// sau https://."
+
+msgid "The API this app speaks."
+msgstr "API-ul folosit de această aplicație."
+
+msgid "The app cannot open that link"
+msgstr "Aplicația nu poate deschide acel link"
+
+msgid "The app closed unexpectedly"
+msgstr "Aplicația s-a închis neașteptat"
+
+msgid "The app did not answer"
+msgstr "Aplicația nu a răspuns"
+
+msgid "The app saves what you download and plays it without a connection."
+msgstr "Aplicația salvează ce descarci și redă fără conexiune."
+
+msgid "The app's downloads"
+msgstr "Descărcările aplicației"
+
+msgid "The app's own settings"
+msgstr "Setările proprii ale aplicației"
+
+msgid "The app's player"
+msgstr "Playerul aplicației"
+
+msgid "The app's player and its options, such as starting videos in landscape."
+msgstr "Playerul aplicației și opțiunile lui, cum ar fi pornirea videoclipurilor pe orizontală."
+
+msgid "The device is signed in"
+msgstr "Dispozitivul este conectat"
+
+msgid "The host removed you from the party."
+msgstr "Gazda te-a eliminat din sesiunea Watch party."
+
+msgid "The interface is built on its components."
+msgstr "Interfața este construită pe componentele acestuia."
+
+msgid "The licences couldn't be loaded."
+msgstr "Licențele nu au putut fi încărcate."
+
+msgid "The link may be old, or the page moved."
+msgstr "Linkul poate fi vechi sau pagina s-a mutat."
+
+msgid "the link returned something other than a video"
+msgstr "linkul a returnat altceva decât un videoclip"
+
+msgid "the live stream stopped"
+msgstr "fluxul în direct s-a oprit"
+
+msgid "The mini player keeps the video going over the pages while you look around. Tap it to open the player again, or close it with its cross."
+msgstr "Playerul mini continuă videoclipul peste pagini cât timp te uiți în jur. Atinge-l pentru a redeschide playerul sau închide-l cu X-ul lui."
+
+msgid "The most a version may stream at. Above it, the server converts it down, which helps on a slow connection. Original plays every version as it is. The player's own quality menu changes this too."
+msgstr "Bitratele maxim la care poate fi transmisă o versiune. Peste el, serverul o convertește în jos, ceea ce ajută pe o conexiune lentă. Original redă fiecare versiune ca atare. Și meniul de calitate al playerului modifică acest lucru."
+
+msgid "The movie or show whose page is open."
+msgstr "Filmul sau serialul a cărui pagină este deschisă."
+
+msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
+msgstr "Modul mai vechi de afișare al mpv, pentru Mac-urile unde celelalte eșuează. Unele videoclipuri Dolby Vision afișează culori greșite."
+
+msgid "The open-source software in this app, and the licence of each."
+msgstr "Software-ul open-source din această aplicație și licența fiecăruia."
+
+msgid "The other device could not be reached"
+msgstr "Celălalt dispozitiv nu a putut fi contactat"
+
+msgid "The page restarted unexpectedly"
+msgstr "Pagina s-a repornit neașteptat"
+
+msgid "The page the app opens on. A link still opens what it points to."
+msgstr "Pagina pe care se deschide aplicația. Un link deschide totuși ce indică."
+
+msgid "The party ended after a long time with nothing playing."
+msgstr "Sesiunea Watch party s-a încheiat după mult timp fără nimic redat."
+
+msgid "The party ended."
+msgstr "Sesiunea Watch party s-a încheiat."
+
+msgid "The party is full"
+msgstr "Sesiunea Watch party este plină"
+
+msgid "the player could not play this version"
+msgstr "playerul nu a putut reda această versiune"
+
+msgid "The player's subtitle menu lists subtitles in your languages, ones without a language and the one on. The rest wait under More languages."
+msgstr "Meniul de subtitrări al playerului listează subtitrările în limbile tale, cele fără limbă și cea activă. Restul așteaptă la Mai multe limbi."
+
+msgid "The playlist goes; the titles in it stay."
+msgstr "Lista de redare se șterge; titlurile din ea rămân."
+
+msgid "The relay could not read that."
+msgstr "Serverul de retransmisie nu a putut citi asta."
+
+msgid "The rest wait their turn."
+msgstr "Restul așteaptă rândul."
+
+msgid "The same for episodes marked as a recap."
+msgstr "La fel și pentru episoadele marcate ca recapitulare."
+
+msgid "the server could not convert this version"
+msgstr "serverul nu a putut converti această versiune"
+
+msgid "the stream ended early"
+msgstr "fluxul s-a încheiat prematur"
+
+msgid "the stream stopped loading"
+msgstr "fluxul s-a oprit din încărcare"
+
+msgid "The title, the episode and the time left."
+msgstr "Titlul, episodul și timpul rămas."
+
+msgid "the video app Android picks"
+msgstr "aplicația video aleasă de Android"
+
+msgid "The video output changes when the app opens again."
+msgstr "Ieșirea video se schimbă când aplicația se deschide din nou."
+
+msgid "The whole show"
+msgstr "Tot serialul"
+
+msgid "Theme"
+msgstr "Temă"
+
+msgid "There are no badges this app can read at that address."
+msgstr "Nu există insigne pe care le poate citi această aplicație la acea adresă."
+
+msgid "There is nothing here"
+msgstr "Nu este nimic aici"
+
+msgid "These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows."
+msgstr "Acestea vin înaintea insignelor din pachete. Insignele care împart un grup sunt alternative: se afișează doar prima care corespunde."
+
+msgid "These subtitles don't match the video's own"
+msgstr "Aceste subtitrări nu corespund cu cele proprii ale videoclipului"
+
+msgid "These subtitles run at a different speed to the video"
+msgstr "Aceste subtitrări rulează la o altă viteză decât videoclipul"
+
+msgid "These subtitles' lines could not be read."
+msgstr "Replicile acestor subtitrări nu au putut fi citite."
+
+msgid "Thick"
+msgstr "Gros"
+
+msgid "Thin"
+msgstr "Subțire"
+
+msgid "This app decodes Dolby and DTS audio itself, which loses Atmos."
+msgstr "Această aplicație decodează singură sunetul Dolby și DTS, ceea ce pierde Atmos."
+
+msgid "This browser"
+msgstr "Acest browser"
+
+msgid "this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app."
+msgstr "acest browser nu poate reda această versiune. Nimic nu este convertit pe server, așa că încearcă altă versiune, un player extern sau aplicația desktop."
+
+msgid "This browser keeps no files for this site."
+msgstr "Acest browser nu păstrează fișiere pentru acest site."
+
+msgid "This browser's own player, which plays the formats this browser supports."
+msgstr "Playerul propriu al acestui browser, care redă formatele suportate de browser."
+
+msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
+msgstr "Fereastra proprie a acestui browser doar cu videoclipul, fără acea bară, dar fără subtitrări și doar cu redarea și pauza browserului."
+
+msgid "This code has expired."
+msgstr "Acest cod a expirat."
+
+msgid "This copy does not update itself."
+msgstr "Această copie nu se actualizează singură."
+
+msgid "This device couldn't read what the party is playing."
+msgstr "Acest dispozitiv nu a putut citi ce redă sesiunea Watch party."
+
+msgid "This is a GLSL shader. Convert it to a .wgsl pass file first."
+msgstr "Acesta este un shader GLSL. Convertește-l mai întâi într-un fișier pass .wgsl."
+
+msgid "This is how subtitles will look."
+msgstr "Așa vor arăta subtitrările."
+
+msgid "This is what the device recorded about it. Sending or saving the report helps get it fixed."
+msgstr "Aceasta este ce a înregistrat dispozitivul. Trimiterea sau salvarea raportului ajută la remedierea problemei."
+
+msgid "This isn't a .wgsl pass file."
+msgstr "Acesta nu este un fișier pass .wgsl."
+
+msgid "This item was not found"
+msgstr "Acest element nu a fost găsit"
+
+msgid "This season"
+msgstr "Acest sezon"
+
+msgid "This server"
+msgstr "Acest server"
+
+msgid "This server can't list what you've watched."
+msgstr "Acest server nu poate lista ce ai văzut."
+
+msgid "This server doesn't let your account change these."
+msgstr "Acest server nu permite contului tău să le modifice."
+
+msgid "This server shares no movie or show catalogs with this account."
+msgstr "Acest server nu partajează niciun catalog de filme sau seriale cu acest cont."
+
+msgid "This server styles the app for everyone. Your own CSS applies on top of it."
+msgstr "Acest server stilizează aplicația pentru toți. CSS-ul tău se aplică peste el."
+
+msgid "This show has no episodes to pick from yet."
+msgstr "Acest serial nu are încă episoade din care să alegi."
+
+msgid "This trailer can't play in the app."
+msgstr "Acest trailer nu poate fi redat în aplicație."
+
+msgid "This trailer didn't load."
+msgstr "Acest trailer nu s-a încărcat."
+
+msgid "This trailer is gone."
+msgstr "Acest trailer nu mai există."
+
+msgid "This version is no longer available."
+msgstr "Această versiune nu mai este disponibilă."
+
+msgid "This video didn't load."
+msgstr "Acest videoclip nu s-a încărcat."
+
+msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
+msgstr "Această aplicație web cu un player propriu, care redă ce un browser nu poate, pe Windows, Mac și Linux."
+
+msgid "Those were too far apart to be one line. Try another line."
+msgstr "Acestea au fost prea departe ca să fie aceeași replică. Încearcă altă replică."
+
+msgid "Three days"
+msgstr "Trei zile"
+
+msgid "Time format"
+msgstr "Formatul orei"
+
+msgid "Time on each title"
+msgstr "Timp petrecut pe fiecare titlu"
+
+msgid "Timing"
+msgstr "Sincronizare"
+
+msgid "Title"
+msgstr "Titlu"
+
+msgid "Title pages"
+msgstr "Pagini de titluri"
+
+msgid "Titles, synopses and version names stay in the language the server sends."
+msgstr "Titlurile, sinopsele și numele versiunilor rămân în limba trimisă de server."
+
+msgid "Today"
+msgstr "Astăzi"
+
+msgid "Tomorrow"
+msgstr "Mâine"
+
+msgid "too many requests"
+msgstr "prea multe cereri"
+
+msgid "Too many tries. Wait a moment and try again."
+msgstr "Prea multe încercări. Așteaptă o clipă și încearcă din nou."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "Prea multe încercări. Așteaptă o clipă, apoi încearcă din nou."
+
+msgid "Top bar"
+msgstr "Bara de sus"
+
+msgid "Top tabs"
+msgstr "File de sus"
+
+msgid "Tracks"
+msgstr "Piste"
+
+msgid "Trailers"
+msgstr "Trailere"
+
+msgid "Tried in order for the subtitles the setting below shows."
+msgstr "Încercate în ordine pentru subtitrările pe care le afișează setarea de mai jos."
+
+msgid "Troubleshooting"
+msgstr "Depanare"
+
+msgid "Try again"
+msgstr "Încearcă din nou"
+
+msgid "Try starting the party again."
+msgstr "Încearcă să pornești din nou sesiunea Watch party."
+
+msgid "Try them"
+msgstr "Încearcă-le"
+
+msgid "Tunneled playback"
+msgstr "Redare tunelată"
+
+msgid "Turn off"
+msgstr "Dezactivează"
+
+msgid "Turn other surround sound into Dolby Digital"
+msgstr "Transformă celelalte formate surround în Dolby Digital"
+
+msgid "Turning one off also clears it."
+msgstr "Dezactivarea uneia o și șterge."
+
+msgid "Turns it on or off for what is playing."
+msgstr "O activează sau o dezactivează pentru ce se redă."
+
+msgid "Two weeks"
+msgstr "Două săptămâni"
+
+msgid "Type a release name to see the badges it gets."
+msgstr "Scrie numele unei lansări pentru a vedea insignele pe care le primește."
+
+msgid "Typewriter"
+msgstr "Mașină de scris"
+
+msgid "Unaired"
+msgstr "Nedifuzat"
+
+msgid "Under posters"
+msgstr "Sub postere"
+
+msgid "Undrop show"
+msgstr "Reia serialul"
+
+msgid "Unfinished"
+msgstr "Neterminat"
+
+msgid "Unknown language"
+msgstr "Limbă necunoscută"
+
+msgid "Unmute"
+msgstr "Activează sunetul"
+
+msgid "Unnamed"
+msgstr "Fără nume"
+
+msgid "Unwatched"
+msgstr "Nevăzut"
+
+msgid "Unwatched in this season"
+msgstr "Nevăzute în acest sezon"
+
+msgid "Up"
+msgstr "Sus"
+
+msgid "Up next"
+msgstr "Urmează"
+
+msgid "Up to date."
+msgstr "La zi."
+
+msgid "Upcoming"
+msgstr "În curând"
+
+msgid "Update ready"
+msgstr "Actualizare pregătită"
+
+msgid "Updates"
+msgstr "Actualizări"
+
+msgid "Usage statistics"
+msgstr "Statistici de utilizare"
+
+msgid "Use Quick Connect, or the configuration’s password."
+msgstr "Folosește Conectarea rapidă sau parola configurației."
+
+msgid "Use the configuration’s password."
+msgstr "Folosește parola configurației."
+
+msgid "Use this server's CSS"
+msgstr "Folosește CSS-ul acestui server"
+
+msgid "Use your configuration’s UUID or alias and its password."
+msgstr "Folosește UUID-ul sau aliasul configurației tale și parola acesteia."
+
+msgid "Use your PIN, or the configuration’s password."
+msgstr "Folosește PIN-ul tău sau parola configurației."
+
+msgid "Use your PIN."
+msgstr "Folosește PIN-ul tău."
+
+msgid "Use your user name and password."
+msgstr "Folosește numele de utilizator și parola."
+
+msgid "Use your user name and PIN, or the configuration’s UUID and its password."
+msgstr "Folosește numele de utilizator și PIN-ul ori UUID-ul configurației și parola acesteia."
+
+msgid "Used when an episode has no credits marked."
+msgstr "Folosit când un episod nu are generic marcat."
+
+msgid "User name"
+msgstr "Nume de utilizator"
+
+msgid "User or UUID"
+msgstr "Utilizator sau UUID"
+
+msgid "UUID or alias"
+msgstr "UUID sau alias"
+
+msgid "Version"
+msgstr "Versiune"
+
+msgid "Version searches at once"
+msgstr "Căutări de versiuni simultane"
+
+msgid "Versions"
+msgstr "Versiuni"
+
+msgid "Versions and links"
+msgstr "Versiuni și linkuri"
+
+msgid "Versions and the recent log, to paste into a bug report."
+msgstr "Versiunile și jurnalul recent, pentru a le lipi într-un raport de eroare."
+
+msgid "Versions are found for this many episodes at a time when a season or show is added."
+msgstr "Se caută versiuni pentru atâtea episoade deodată când se adaugă un sezon sau un serial."
+
+msgid "Versions play in the app, with its controls and playback settings. Choose another player to open them in it instead."
+msgstr "Versiunile se redă în aplicație, cu comenzile și setările ei de redare. Alege alt player pentru a le deschide în el."
+
+msgid "Versions play in this browser. Choose another player to open them in it instead."
+msgstr "Versiunile se redă în acest browser. Alege alt player pentru a le deschide în el."
+
+msgid "Video only"
+msgstr "Doar video"
+
+msgid "Video output"
+msgstr "Ieșire video"
+
+msgid "View"
+msgstr "Vizualizare"
+
+msgid "Visit"
+msgstr "Vizitează"
+
+msgid "Voice search failed"
+msgstr "Căutarea vocală a eșuat"
+
+msgid "Volume"
+msgstr "Volum"
+
+msgid "Volume down"
+msgstr "Volum mai mic"
+
+msgid "Volume down key"
+msgstr "Tasta de volum mai mic"
+
+msgid "Volume step"
+msgstr "Pasul de volum"
+
+msgid "Volume up"
+msgstr "Volum mai mare"
+
+msgid "Volume up key"
+msgstr "Tasta de volum mai mare"
+
+msgid "Waiting"
+msgstr "Se așteaptă"
+
+msgid "Waiting for approval…"
+msgstr "Se așteaptă aprobarea…"
+
+msgid "Watch"
+msgstr "Vizionează"
+
+msgid "Watch along"
+msgstr "Vizionează împreună"
+
+msgid "Watch parties"
+msgstr "Sesiuni Watch party"
+
+msgid "Watch together"
+msgstr "Vizionează împreună"
+
+msgid "Watched"
+msgstr "Văzut"
+
+msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
+msgstr "Marcajele de vizionare și punctele de reluare sunt eliminate de pe acest server. Favoritele rămân. Titlurile pe care un tracker le mai listează revin la următoarea sincronizare."
+
+msgid "Watching"
+msgstr "Se vizionează"
+
+msgid "Web app"
+msgstr "Aplicația web"
+
+msgid "What happened"
+msgstr "Ce s-a întâmplat"
+
+msgid "What others send shows over the video for a few seconds. It always stays in the chat."
+msgstr "Ce trimit ceilalți apare peste videoclip câteva secunde. Rămâne mereu în chat."
+
+msgid "What the app did each day, kept for a week."
+msgstr "Ce a făcut aplicația în fiecare zi, păstrat o săptămână."
+
+msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
+msgstr "Pe ce stau navigarea și panourile de sticlă peste grafică: culoarea proprie a aplicației sau sticlă prin care se vede pagina. Sticla lichidă curbează și ce se află în spatele marginilor navigării, ceea ce consumă mai mult pe un dispozitiv lent."
+
+msgid "What the others say shows here."
+msgstr "Ce spun ceilalți apare aici."
+
+msgid "What the people you watch with say shows for a few seconds. It always stays in the party's chat."
+msgstr "Ce spun persoanele cu care vizionezi apare câteva secunde. Rămâne mereu în chatul sesiunii Watch party."
+
+msgid "What to save"
+msgstr "Ce să salvezi"
+
+msgid "What you can send from a party's chat."
+msgstr "Ce poți trimite din chatul unei sesiuni Watch party."
+
+msgid "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in."
+msgstr "Ce acceptă boxele sau receiverul tău. Sunetul surround cu mai multe canale este redus, păstrând dialogul."
+
+msgid "What's playing"
+msgstr "Ce se redă"
+
+msgid "Wheel down"
+msgstr "Rotiță în jos"
+
+msgid "Wheel up"
+msgstr "Rotiță în sus"
+
+msgid "When"
+msgstr "Când"
+
+msgid "When a version has more than one kind of audio track, the first of these it has plays."
+msgstr "Când o versiune are mai multe tipuri de piste audio, se redă primul dintre acestea pe care îl are."
+
+msgid "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last."
+msgstr "Când o versiune are mai multe subtitrări în limba ta, se afișează prima dintre acestea pe care o are. Comentariul vine ultimul."
+
+msgid "When the audio is not in my language"
+msgstr "Când sunetul nu este în limba mea"
+
+msgid "When the credits start"
+msgstr "Când începe generic"
+
+msgid "When the credits start, if they run to the end; otherwise a set time before the end."
+msgstr "Când începe generic, dacă acesta merge până la final; altfel, cu un interval stabilit înainte de final."
+
+msgid "When the TV or receiver decodes it"
+msgstr "Când televizorul sau receiverul îl decodează"
+
+msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
+msgstr "Acolo unde un fișier își numește capitolele de intro, generic, recapitulare sau previzualizare, sărirea le folosește în locul timpilor serverului, pentru că se potrivesc exact acelui fișier. Restul provin tot de la server."
+
+msgid "Where the app is made, and where to report a problem."
+msgstr "Unde este realizată aplicația și unde poți raporta o problemă."
+
+msgid "Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways."
+msgstr "Unde merge navigarea când ecranul este suficient de lat pentru o bară laterală, cum ar fi o tabletă ținută pe orizontală."
+
+msgid "Where the navigation goes when the window is wide enough for a sidebar."
+msgstr "Unde merge navigarea când fereastra este suficient de lată pentru o bară laterală."
+
+msgid "Where they go and how many run at once"
+msgstr "Unde ajung și câte rulează simultan"
+
+msgid "Whether the bar at the bottom, and tabs along the top, name each page."
+msgstr "Dacă bara de jos și filele de sus denumesc fiecare pagină."
+
+msgid "Whether the rail names each page only while you're in it, or all the time."
+msgstr "Dacă bara laterală denumește fiecare pagină doar cât timp ești în ea sau tot timpul."
+
+msgid "Whether the rail names each page under its icon."
+msgstr "Dacă bara laterală denumește fiecare pagină sub pictograma ei."
+
+msgid "Whether the tabs name each page beside its icon."
+msgstr "Dacă filele denumesc fiecare pagină lângă pictograma ei."
+
+msgid "While a channel plays. On a TV, up and down change channel too, and the number keys pick one by its number."
+msgstr "Cât timp se redă un canal. Pe un televizor, sus și jos schimbă și canalul, iar tastele numerice aleg un canal după numărul lui."
+
+msgid "While syncing subtitles by ear."
+msgstr "În timpul sincronizării subtitrărilor după auz."
+
+msgid "While you're in it"
+msgstr "Cât timp ești în ea"
+
+msgid "White"
+msgstr "Alb"
+
+msgid "Who you are signed in as"
+msgstr "Cine ești conectat"
+
+msgid "Who you are signed in as and the server’s details, which opening without a connection needs."
+msgstr "Cine ești conectat și detaliile serverului, necesare pentru deschiderea fără conexiune."
+
+msgid "Who's watching"
+msgstr "Cine vizionează"
+
+msgid "Who's watching?"
+msgstr "Cine vizionează?"
+
+msgid "Width"
+msgstr "Lățime"
+
+msgid "Words or /pattern/"
+msgstr "Cuvinte sau /model/"
+
+msgid "Writer"
+msgstr "Scenarist"
+
+msgid "Year"
+msgstr "An"
+
+msgid "Yellow"
+msgstr "Galben"
+
+msgid "Yesterday"
+msgstr "Ieri"
+
+msgid "You"
+msgstr "Tu"
+
+msgid "You can change this later in Settings, under About."
+msgstr "Poți schimba asta mai târziu în Setări, la Despre."
+
+msgid "You left the party."
+msgstr "Ai părăsit sesiunea Watch party."
+
+msgid "Your badges"
+msgstr "Insignele tale"
+
+msgid "your player"
+msgstr "playerul tău"
+
+msgid "Your player can't follow a watch party. Pick the app's player in settings to watch along."
+msgstr "Playerul tău nu poate urmări o sesiune Watch party. Alege playerul aplicației din setări pentru a viziona împreună."
+
+msgid "Your player does not report back, so mark it as watched once you finish."
+msgstr "Playerul tău nu trimite poziția, așa că marchează-l ca văzut când termini."
+
+msgid "Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along."
+msgstr "Playerul tău rulează într-o altă aplicație, care nu poate urmări o sesiune Watch party. Alege playerul propriu al aplicației din setări pentru a viziona împreună."
+
+msgid "Your rating"
+msgstr "Evaluarea ta"
+
+msgid "Your watch history and totals."
+msgstr "Istoricul tău de vizionare și totalurile."

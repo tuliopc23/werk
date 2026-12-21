@@ -1,0 +1,2940 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "(you)"
+msgstr "(toi)"
+
+msgid "0 to 9"
+msgstr "0 à 9"
+
+msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
+msgstr "1 saute au dixième de la vidéo, 5 à la moitié et 0 revient au début."
+
+msgid "5.1 surround"
+msgstr "Surround 5.1"
+
+msgid "7.1 surround"
+msgstr "Surround 7.1"
+
+msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
+msgstr "Un badge s'affiche sur chaque version dont le texte correspond à son motif : le nom et la description générés par votre formateur, le nom du fichier et les étiquettes lues."
+
+msgid "A code is looked up on the relay picked above."
+msgstr "Un code est recherché sur le relais sélectionné ci-dessus."
+
+msgid "A day"
+msgstr "Un jour"
+
+msgid "A month"
+msgstr "Un mois"
+
+msgid "A regular expression. Case never matters."
+msgstr "Une expression régulière. La casse est toujours ignorée."
+
+msgid "A relay someone else runs, for people on other servers."
+msgstr "Un relais hébergé par quelqu'un d'autre, pour les utilisateurs d'autres serveurs."
+
+msgid "A remote's or gamepad's buttons work too."
+msgstr "Les boutons d'une télécommande ou d'une manette fonctionnent aussi."
+
+msgid "A set time before the end."
+msgstr "Un délai défini avant la fin."
+
+msgid "A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win."
+msgstr "Une piste marquée par défaut sur la version sera lue même si une autre est dans l'une de vos langues. Désactivez cette option pour que vos langues soient toujours prioritaires."
+
+msgid "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in."
+msgstr "Une version lit la première de ces pistes disponible, sinon celle par défaut. La langue originale est celle dans laquelle le titre a été produit."
+
+msgid "A week"
+msgstr "Une semaine"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Account and server"
+msgstr "Compte et serveur"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add a badge"
+msgstr "Ajouter un badge"
+
+msgid "Add a file…"
+msgstr "Ajouter un fichier…"
+
+msgid "Add a filter"
+msgstr "Ajouter un filtre"
+
+msgid "Add a language"
+msgstr "Ajouter une langue"
+
+msgid "Add a server"
+msgstr "Ajouter un serveur"
+
+msgid "Add another language"
+msgstr "Ajouter une autre langue"
+
+msgid "Add catalogs to your configuration, then refresh."
+msgstr "Ajoutez des catalogues à votre configuration, puis actualisez."
+
+msgid "Add favourite"
+msgstr "Ajouter aux favoris"
+
+msgid "Add from Continue watching"
+msgstr "Ajouter depuis Reprendre la lecture"
+
+msgid "Add to playlist"
+msgstr "Ajouter à la playlist"
+
+msgid "Add to this playlist"
+msgstr "Ajouter à cette playlist"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Ads"
+msgstr "Publicités"
+
+msgid "Airs"
+msgstr "Diffusion"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "All episodes"
+msgstr "Tous les épisodes"
+
+msgid "All fields"
+msgstr "Tous les champs"
+
+msgid "All playlists"
+msgstr "Toutes les playlists"
+
+msgid "Already downloaded or on the way"
+msgstr "Déjà téléchargé ou en cours"
+
+msgid "Also send to the developer"
+msgstr "Envoyer aussi au développeur"
+
+msgid "Also when you come back to it after half an hour. Whoever was watching carries on without their PIN."
+msgstr "Également lors du retour après une demi-heure. L'utilisateur actif continue sans son code PIN."
+
+msgid "Always"
+msgstr "Toujours"
+
+msgid "Always shows subtitles, in your language when the version has them."
+msgstr "Affiche toujours les sous-titres, dans votre langue si la version en dispose."
+
+msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
+msgstr "La piste audio choisie pendant le visionnage d'une série définit la langue pour les autres épisodes. Sélectionner celle prévue par les paramètres ci-dessus réinitialise ce choix."
+
+msgid "Android app"
+msgstr "Application Android"
+
+msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+msgstr "Le lecteur natif d'Android, plus économe en batterie : l'écran affiche la vidéo telle que l'appareil la décode, à sa fréquence d'images native. Lit les vidéos que l'appareil peut décoder. Les sous-titres stylisés s'affichent comme dans mpv."
+
+msgid "Another relay"
+msgstr "Un autre relais"
+
+msgid "Anyone with the invite can join, from any server."
+msgstr "Toute personne disposant de l'invitation peut rejoindre, quel que soit son serveur."
+
+msgid "App"
+msgstr "Application"
+
+msgid "App language"
+msgstr "Langue de l'application"
+
+msgid "App settings"
+msgstr "Paramètres de l'application"
+
+msgid "Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute to style them by, such as <1>[data-ui=\"progress-bar\"]</1>. If it ever hides the page, add <2>?safe</2> to the address to turn it off. See the <3>guide</3> for every selector and examples."
+msgstr "Appliqué par-dessus le thème. Certaines parties de l'application portent un attribut <0>data-ui</0> pour les styliser, comme <1>[data-ui=\"progress-bar\"]</1>. Si cela masque la page, ajoutez <2>?safe</2> à l'adresse pour le désactiver. Consultez le <3>guide</3> pour voir tous les sélecteurs et des exemples."
+
+msgid "Apply CSS"
+msgstr "Appliquer le CSS"
+
+msgid "Apply to styled subtitles too"
+msgstr "Appliquer aussi aux sous-titres stylisés"
+
+msgid "Approved. Signing in…"
+msgstr "Approuvé. Connexion en cours…"
+
+msgid "Are you still watching?"
+msgstr "Êtes-vous toujours là ?"
+
+msgid "Are you sure you want to continue?"
+msgstr "Voulez-vous vraiment continuer ?"
+
+msgid "Artwork"
+msgstr "Illustrations"
+
+msgid "As the host"
+msgstr "En tant qu'hôte"
+
+msgid "Ask if you are still watching"
+msgstr "Demander si vous êtes toujours là"
+
+msgid "Ask when the app opens"
+msgstr "Demander à l'ouverture de l'application"
+
+msgid "At 0% there is no background."
+msgstr "À 0 %, il n'y a aucun arrière-plan."
+
+msgid "Audio description, narrating what is on screen"
+msgstr "Audiodescription, décrivant ce qui se passe à l'écran"
+
+msgid "Audio languages"
+msgstr "Langues audio"
+
+msgid "Audio types"
+msgstr "Types d'audio"
+
+msgid "Auto-play the first version"
+msgstr "Lancer automatiquement la première version"
+
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
+msgstr "Automatique liste les épisodes sur les écrans étroits et les affiche en ligne sur les écrans larges."
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Back button"
+msgstr "Bouton Retour"
+
+msgid "Background"
+msgstr "Arrière-plan"
+
+msgid "Backspace"
+msgstr "Retour arrière"
+
+msgid "Bar"
+msgstr "Barre"
+
+msgid "Before the end"
+msgstr "Avant la fin"
+
+msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
+msgstr "Une valeur inférieure à zéro avance le son, utile pour les casques sans fil en décalage avec l'image."
+
+msgid "Bigger subtitles"
+msgstr "Sous-titres plus grands"
+
+msgid "Black"
+msgstr "Noir"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Bold"
+msgstr "Gras"
+
+msgid "Border"
+msgstr "Bordure"
+
+msgid "Bottom bar"
+msgstr "Barre inférieure"
+
+msgid "Browse Discover"
+msgstr "Aller à Découvrir"
+
+msgid "Browser Home"
+msgstr "Accueil navigateur"
+
+msgid "Browser Search"
+msgstr "Recherche navigateur"
+
+msgid "Browsing"
+msgstr "Navigation"
+
+msgid "Built-in mpv"
+msgstr "mpv intégré"
+
+msgid "Built-in player"
+msgstr "Lecteur intégré"
+
+msgid "Buttons, progress bars and highlights."
+msgstr "Boutons, barres de progression et mises en surbrillance."
+
+msgid "Cache size"
+msgstr "Taille du cache"
+
+msgid "Calendar"
+msgstr "Calendrier"
+
+msgid "Can’t reach"
+msgstr "Inaccessible"
+
+msgid "Can't reach the server"
+msgstr "Impossible de joindre le serveur"
+
+msgid "Can’t reach the server"
+msgstr "Impossible de joindre le serveur"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Cards"
+msgstr "Cartes"
+
+msgid "Cast"
+msgstr "Distribution"
+
+msgid "Casual"
+msgstr "Décontracté"
+
+msgid "Catalog"
+msgstr "Catalogue"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Change folder"
+msgstr "Changer de dossier"
+
+msgid "Change reactions"
+msgstr "Modifier les réactions"
+
+msgid "Change server"
+msgstr "Changer de serveur"
+
+msgid "Change shortcuts"
+msgstr "Modifier les raccourcis"
+
+msgid "Change speed to catch up"
+msgstr "Ajuster la vitesse pour rattraper"
+
+msgid "Change these on a phone, a computer or in a browser."
+msgstr "Modifiez ces réglages sur téléphone, ordinateur ou dans un navigateur."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Channels"
+msgstr "Canaux"
+
+msgid "Chapters"
+msgstr "Chapitres"
+
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Checking…"
+msgstr "Vérification…"
+
+msgid "Choose"
+msgstr "Choisir"
+
+msgid "Choose a server"
+msgstr "Choisir un serveur"
+
+msgid "Choose a version"
+msgstr "Choisir une version"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Clear everything"
+msgstr "Tout effacer"
+
+msgid "Clear rating"
+msgstr "Effacer la note"
+
+msgid "Clear selection"
+msgstr "Effacer la sélection"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Code copied"
+msgstr "Code copié"
+
+msgid "Code or invite link"
+msgstr "Code ou lien d'invitation"
+
+msgid "Colour"
+msgstr "Couleur"
+
+msgid "Combine movie and show results"
+msgstr "Combiner les résultats de films et séries"
+
+msgid "Commentary"
+msgstr "Commentaires"
+
+msgid "Compatibility"
+msgstr "Compatibilité"
+
+msgid "Composer"
+msgstr "Compositeur"
+
+msgid "Configuration ids are left out of their copy too."
+msgstr "Les identifiants de configuration sont également exclus de leur copie."
+
+msgid "Configuration password"
+msgstr "Mot de passe de la configuration"
+
+msgid "Configure"
+msgstr "Configurer"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Connect"
+msgstr "Se connecter"
+
+msgid "Connected to Discord."
+msgstr "Connecté à Discord."
+
+msgid "Connection lost"
+msgstr "Connexion perdue"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Continue watching"
+msgstr "Reprendre la lecture"
+
+msgid "Controls"
+msgstr "Contrôles"
+
+msgid "Copied as JSON"
+msgstr "Copié au format JSON"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Copy as JSON"
+msgstr "Copier au format JSON"
+
+msgid "Copy code"
+msgstr "Copier le code"
+
+msgid "Copy link"
+msgstr "Copier le lien"
+
+msgid "Copy stream link"
+msgstr "Copier le lien du flux"
+
+msgid "Corner button"
+msgstr "Bouton d'angle"
+
+msgid "Could not copy it"
+msgstr "Impossible de le copier"
+
+msgid "Could not copy the code"
+msgstr "Impossible de copier le code"
+
+msgid "Could not copy the invite link"
+msgstr "Impossible de copier le lien d'invitation"
+
+msgid "Could not copy the link"
+msgstr "Impossible de copier le lien"
+
+msgid "Could not copy them"
+msgstr "Impossible de les copier"
+
+msgid "Could not find versions of that episode"
+msgstr "Impossible de trouver des versions de cet épisode"
+
+msgid "Could not find versions of that title"
+msgstr "Impossible de trouver des versions de ce titre"
+
+msgid "Could not join"
+msgstr "Impossible de rejoindre"
+
+msgid "Could not list the episodes"
+msgstr "Impossible de lister les épisodes"
+
+msgid "Could not load the episodes."
+msgstr "Impossible de charger les épisodes."
+
+msgid "Could not load the playlists."
+msgstr "Impossible de charger les playlists."
+
+msgid "Could not pick one."
+msgstr "Impossible d'en choisir un."
+
+msgid "Could not read that file"
+msgstr "Impossible de lire ce fichier"
+
+msgid "Could not save that setting"
+msgstr "Impossible d'enregistrer ce paramètre"
+
+msgid "Could not start a party"
+msgstr "Impossible de démarrer une session"
+
+msgid "Countdown"
+msgstr "Compte à rebours"
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you."
+msgstr "Lance un compte à rebours, puis lit l'épisode suivant dans le même type de version. Si désactivé, l'invite attend votre action."
+
+msgid "Counts down, then plays the next episode. Off, the prompt waits for you."
+msgstr "Lance un compte à rebours, puis lit l'épisode suivant. Si désactivé, l'invite attend votre action."
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Creator"
+msgstr "Créateur"
+
+msgid "Credits"
+msgstr "Générique de fin"
+
+msgctxt "Projects the app is built on"
+msgid "Credits"
+msgstr "Crédits"
+
+msgid "Credits that end an episode are left to the next episode prompt when it shows."
+msgstr "Le générique de fin d'un épisode est laissé à l'invite de l'épisode suivant lorsqu'elle s'affiche."
+
+msgid "Crew"
+msgstr "Équipe technique"
+
+msgid "Crimson"
+msgstr "Cramoisi"
+
+msgid "Crop"
+msgstr "Rogner"
+
+msgid "Custom CSS"
+msgstr "CSS personnalisé"
+
+msgid "Custom CSS applied"
+msgstr "CSS personnalisé appliqué"
+
+msgid "Custom CSS undone"
+msgstr "CSS personnalisé annulé"
+
+msgid "Custom link"
+msgstr "Lien personnalisé"
+
+msgid "Date not known"
+msgstr "Date inconnue"
+
+msgid "Decodes on the graphics card. Turn it off if video shows artefacts or stays black."
+msgstr "Décode sur la carte graphique. Désactivez cette option si la vidéo présente des artefacts ou reste noire."
+
+msgid "Decodes what mpv plays."
+msgstr "Décode ce que mpv lit."
+
+msgid "Deep purple"
+msgstr "Violet profond"
+
+msgid "Default"
+msgstr "Par défaut"
+
+msgid "Delay"
+msgstr "Délai"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete all"
+msgstr "Tout supprimer"
+
+msgid "Delete playlist"
+msgstr "Supprimer la playlist"
+
+msgid "Desert"
+msgstr "Désert"
+
+msgid "Desktop app"
+msgstr "Application de bureau"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Details, seasons and episodes of what you open."
+msgstr "Détails, saisons et épisodes de ce que vous ouvrez."
+
+msgid "Device"
+msgstr "Appareil"
+
+msgid "Diagnostics copied"
+msgstr "Diagnostics copiés"
+
+msgid "Dialog"
+msgstr "Boîte de dialogue"
+
+msgid "Dialogue boost"
+msgstr "Amplification des dialogues"
+
+msgid "Director"
+msgstr "Réalisateur"
+
+msgid "Discord is not running on this computer."
+msgstr "Discord n'est pas lancé sur cet ordinateur."
+
+msgid "Discover"
+msgstr "Découvrir"
+
+msgid "Dismiss"
+msgstr "Ignorer"
+
+msgid "Do nothing"
+msgstr "Ne rien faire"
+
+msgid "Docked"
+msgstr "Ancré"
+
+msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
+msgstr "Ancré le maintient dans sa propre colonne. Flottant le superpose à la page, légèrement en retrait du bord. Bouton d'angle le réduit au bouton de la page active dans le coin supérieur, qui ouvre l'ensemble du menu."
+
+msgid "Doesn't match the video's own subtitles"
+msgstr "Ne correspond pas aux sous-titres intégrés de la vidéo"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Down"
+msgstr "Bas"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Download anyway"
+msgstr "Télécharger quand même"
+
+msgid "Download needs attention"
+msgstr "Le téléchargement requiert votre attention"
+
+msgid "Download paused"
+msgstr "Téléchargement en pause"
+
+msgid "Download the show"
+msgstr "Télécharger la série"
+
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+msgid "Downloading"
+msgstr "Téléchargement"
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Downloads at once"
+msgstr "Téléchargements simultanés"
+
+msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
+msgstr "Les téléchargements attendent une connexion Wi-Fi ou un réseau non mesuré au lieu d'utiliser les données mobiles."
+
+msgid "Drawer"
+msgstr "Volet latéral"
+
+msgid "Drop show"
+msgstr "Abandonner la série"
+
+msgid "Drop to add subtitles"
+msgstr "Déposer pour ajouter des sous-titres"
+
+msgid "Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters."
+msgstr "Chaque filtre s'affiche sous forme de pastille au-dessus de la liste des versions. Sa recherche contient des mots qui doivent tous apparaître, ou une expression régulière entre barres obliques, comme /2160p|4k/. La casse est toujours ignorée."
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Engine"
+msgstr "Moteur"
+
+msgid "Enter"
+msgstr "Entrée"
+
+msgid "Enter an invite link, or a code and its relay"
+msgstr "Entrez un lien d'invitation, ou un code et son relais"
+
+msgid "Enter the address of a relay"
+msgstr "Entrez l'adresse d'un relais"
+
+msgid "Enter this code under Quick Connect in an app already signed in to this server."
+msgstr "Entrez ce code dans Connexion rapide sur une application déjà connectée à ce serveur."
+
+msgid "Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page."
+msgstr "Entrez ce code dans Connexion rapide sur une application déjà connectée, ou approuvez-le sur la page de configuration."
+
+msgid "Enter your password."
+msgstr "Entrez votre mot de passe."
+
+msgid "Episode details"
+msgstr "Détails de l'épisode"
+
+msgid "Episode layout"
+msgstr "Disposition des épisodes"
+
+msgid "Episodes"
+msgstr "Épisodes"
+
+msgid "Episodes end without offering the next one."
+msgstr "Les épisodes se terminent sans proposer le suivant."
+
+msgid "Esc"
+msgstr "Échap"
+
+msgid "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."
+msgstr "Équilibre les scènes bruyantes et calmes, pour une écoute à faible volume. Ne s'applique pas au son transmis en passthrough."
+
+msgid "Everyone"
+msgstr "Tout le monde"
+
+msgid "Everything"
+msgstr "Tout"
+
+msgid "Everything unwatched"
+msgstr "Tout ce qui n'est pas vu"
+
+msgid "Exit full screen"
+msgstr "Quitter le plein écran"
+
+msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
+msgstr "ExoPlayer, plus économe en batterie, et mpv pour les vidéos sans décodeur sur cet appareil."
+
+msgid "Export"
+msgstr "Exporter"
+
+msgid "Fade"
+msgstr "Fondu"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Fast forward"
+msgstr "Avance rapide"
+
+msgid "Faster"
+msgstr "Plus rapide"
+
+msgid "Favourites"
+msgstr "Favoris"
+
+msgid "Featured on home"
+msgstr "À la une sur l'accueil"
+
+msgid "Fields"
+msgstr "Champs"
+
+msgid "Filler"
+msgstr "Hors-série"
+
+msgid "Filmography"
+msgstr "Filmographie"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Filter versions"
+msgstr "Filtrer les versions"
+
+msgid "Find versions when a title opens"
+msgstr "Trouver des versions quand un titre s'ouvre"
+
+msgid "Finding a version to download"
+msgstr "Recherche d'une version à télécharger"
+
+msgid "Finding a version…"
+msgstr "Recherche d'une version…"
+
+msgid "Finding versions"
+msgstr "Recherche des versions"
+
+msgid "First aired"
+msgstr "Première diffusion"
+
+msgid "Fit"
+msgstr "Ajuster"
+
+msgid "Floating"
+msgstr "Flottant"
+
+msgid "Floating pills"
+msgstr "Pastilles flottantes"
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
+msgstr "Suivi l'épingle au-dessus des lignes et affiche la carte survolée par le pointeur, le clavier ou la télécommande, en commençant par un titre à la une, derrière toute la page ou dans son coin supérieur. Les écrans tactiles et fenêtres étroites le font défiler continuellement."
+
+msgid "Follows the selected card"
+msgstr "Suit la carte sélectionnée"
+
+msgid "Follows the selected card, in the corner"
+msgstr "Suit la carte sélectionnée, dans le coin"
+
+msgid "Font"
+msgstr "Police"
+
+msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
+msgstr "Pour un ampli sur liaison optique ou ARC, qui recevrait autrement les autres formats surround en stéréo."
+
+msgid "Forced, for foreign parts only"
+msgstr "Forcés, uniquement pour les passages en langue étrangère"
+
+msgid "Forward"
+msgstr "Avancer"
+
+msgid "Frame timings"
+msgstr "Temps de trame"
+
+msgid "From the start"
+msgstr "Depuis le début"
+
+msgid "Frosted glass"
+msgstr "Verre dépoli"
+
+msgid "Full"
+msgstr "Complet"
+
+msgid "Full screen"
+msgstr "Plein écran"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Give this code to whoever looks into it."
+msgstr "Donnez ce code à la personne chargée d'examiner le problème."
+
+msgid "Go home"
+msgstr "Aller à l'accueil"
+
+msgid "Go to show"
+msgstr "Aller à la série"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Group by day"
+msgstr "Grouper par jour"
+
+msgid "Hardware decoding"
+msgstr "Décodage matériel"
+
+msgid "Has a PIN"
+msgstr "A un code PIN"
+
+msgid "Heard"
+msgstr "Entendu"
+
+msgid "Heard the line"
+msgstr "Ligne entendue"
+
+msgid "Height"
+msgstr "Hauteur"
+
+msgid "Held speed"
+msgstr "Vitesse maintenue"
+
+msgid "Here"
+msgstr "Ici"
+
+msgid "Hero"
+msgstr "Bannière à la une"
+
+msgid "Hidden"
+msgstr "Masqué"
+
+msgid "Hide"
+msgstr "Masquer"
+
+msgid "Hide episodes"
+msgstr "Masquer les épisodes"
+
+msgid "Hide QR code"
+msgstr "Masquer le code QR"
+
+msgid "Hold"
+msgstr "Maintenir"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Home and libraries"
+msgstr "Accueil et bibliothèques"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
+msgstr "Décalage des sous-titres par rapport à leur position habituelle en bas, ou vers le bord de l'écran."
+
+msgid "How far the skip buttons, double taps and the arrow keys jump."
+msgstr "Intervalle de saut des boutons, des doubles pressions et des touches fléchées."
+
+msgid "How fast playback runs while you press and hold the video, or hold Space or Select."
+msgstr "Vitesse de lecture lorsque vous maintenez appuyé sur la vidéo, ou maintenez Espace ou Sélection."
+
+msgid "How large cards are in a grid."
+msgstr "Taille des vignettes dans une grille."
+
+msgid "How much of the video the player holds in memory: ahead, to ride out a slow connection, and behind, to seek back at once. Automatic sizes it from this device's memory."
+msgstr "Quantité de vidéo gardée en mémoire par le lecteur : en avant pour pallier les connexions lentes, et en arrière pour reculer instantanément. Automatique l'adapte à la mémoire de l'appareil."
+
+msgid "How much the volume keys and the scroll wheel change the volume."
+msgstr "Variation du volume avec les touches de volume et la molette de la souris."
+
+msgid "How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge."
+msgstr "Disposition des onglets sur la page : pastilles flottantes, barre en haut ou simple dégradé depuis le bord supérieur."
+
+msgid "How these work"
+msgstr "Comment ça fonctionne"
+
+msgid "How to use the app and what each setting does."
+msgstr "Comment utiliser l'application et rôle de chaque paramètre."
+
+msgid "Huge"
+msgstr "Très grand"
+
+msgid "Import"
+msgstr "Importer"
+
+msgid "In Activity"
+msgstr "Dans Activité"
+
+msgid "In Discover"
+msgstr "Dans Découvrir"
+
+msgid "In Favourites"
+msgstr "Dans Favoris"
+
+msgid "In sync"
+msgstr "Synchronisé"
+
+msgid "In the app's downloads"
+msgstr "Dans les téléchargements de l'application"
+
+msgid "In this collection"
+msgstr "Dans cette collection"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "Installez des extensions de catalogue depuis Extensions → Marketplace. Pour une extension non listée, utilisez l'extension Personnalisée."
+
+msgid "Invite"
+msgstr "Inviter"
+
+msgid "Invite code or link"
+msgstr "Code ou lien d'invitation"
+
+msgid "Invite link copied"
+msgstr "Lien d'invitation copié"
+
+msgid "It came with no licence text."
+msgstr "Il n'a pas de texte de licence."
+
+msgid "It carries this device's details and the app's recent log. Passwords and tokens are left out."
+msgstr "Il contient les détails de cet appareil et le journal récent de l'application. Les mots de passe et jetons sont exclus."
+
+msgid "It will be undone unless you keep it."
+msgstr "Ce sera annulé sauf si vous le conservez."
+
+msgid "Its Metal and AVFoundation video outputs."
+msgstr "Ses sorties vidéo Metal et AVFoundation."
+
+msgid "Jellyfin API"
+msgstr "API Jellyfin"
+
+msgid "Join"
+msgstr "Rejoindre"
+
+msgid "Join a party"
+msgstr "Rejoindre une session"
+
+msgid "Joining leaves the party you're in."
+msgstr "Rejoindre quittera la session dans laquelle vous êtes."
+
+msgid "Joining the party…"
+msgstr "Connexion à la session…"
+
+msgid "Jump through the video"
+msgstr "Naviguer dans la vidéo"
+
+msgid "just now"
+msgstr "à l'instant"
+
+msgid "Keep"
+msgstr "Conserver"
+
+msgid "Keep in step by changing speed"
+msgstr "Synchroniser en modifiant la vitesse"
+
+msgid "Keeping in step"
+msgstr "Synchronisation en cours"
+
+msgid "Keeps the sound going with the screen off, or when you leave the app."
+msgstr "Poursuit la lecture audio avec l'écran éteint ou lorsque vous quittez l'application."
+
+msgid "Keeps the sound going with the screen off, or when you leave without picture-in-picture."
+msgstr "Poursuit la lecture audio avec l'écran éteint ou lorsque vous quittez sans image dans l'image."
+
+msgid "Keeps the video playing in a small window when you leave the app."
+msgstr "Poursuit la lecture vidéo dans une petite fenêtre lorsque vous quittez l'application."
+
+msgid "Kept on this device."
+msgstr "Conservé sur cet appareil."
+
+msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
+msgstr "Conservé sur cet appareil. Sélectionnez + et appuyez sur une touche pour l'ajouter ; une télécommande, une manette ou la molette fonctionnent aussi."
+
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+msgid "Keys, remotes and gamepads"
+msgstr "Touches, télécommandes et manettes"
+
+msgid "Label"
+msgstr "Libellé"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language and how subtitles look"
+msgstr "Langue et apparence des sous-titres"
+
+msgid "Language and output"
+msgstr "Langue et sortie"
+
+msgid "Large"
+msgstr "Grand"
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Leave the party"
+msgstr "Quitter la session"
+
+msgid "Leaving the app"
+msgstr "En quittant l'application"
+
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
+msgstr "Si laissé vide, les affiches apparaissent seules. Une affiche sans image montre tout de même son titre."
+
+msgid "Less dialogue boost"
+msgstr "Moins d'amplification des dialogues"
+
+msgid "Let new people join"
+msgstr "Autoriser de nouvelles personnes à rejoindre"
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Only for videos ExoPlayer plays. Turn it off if video stutters or stays black."
+msgstr "Permet au décodeur du téléviseur de synchroniser lui-même l'image et le son, pour une lecture 4K et HDR plus fluide sur certains téléviseurs. Uniquement pour ExoPlayer. Désactivez si la vidéo saccade ou reste noire."
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
+msgstr "Permet au décodeur du téléviseur de synchroniser lui-même l'image et le son, pour une lecture 4K et HDR plus fluide sur certains téléviseurs. Désactivez si la vidéo saccade ou reste noire."
+
+msgid "Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes."
+msgstr "Liez un pack partagé, au format de cette application ou à celui de Fusion et Nuvio. Il reste synchronisé avec les modifications de son auteur."
+
+msgid "Liquid glass"
+msgstr "Verre liquide"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "List only my languages"
+msgstr "Lister uniquement mes langues"
+
+msgid "Listening…"
+msgstr "Écoute en cours…"
+
+msgid "Live"
+msgstr "En direct"
+
+msgid "Live and sports"
+msgstr "TV en direct et sport"
+
+msgid "Live TV could not be read"
+msgstr "La TV en direct n'a pas pu être lue"
+
+msgid "Loading"
+msgstr "Chargement"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Lock screen"
+msgstr "Verrouiller l'écran"
+
+msgid "Logs"
+msgstr "Journaux"
+
+msgid "Looking for the party…"
+msgstr "Recherche de la session…"
+
+msgid "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it."
+msgstr "La recherche des versions s'effectue dès l'ouverture de la page d'un titre, ce qui évite tout temps d'attente pour la lecture et l'affichage de la liste des versions. Chaque titre que vous ouvrez fait l'objet d'une recherche, même si vous ne le lancez pas."
+
+msgid "Lower subtitles"
+msgstr "Abaisser les sous-titres"
+
+msgid "macOS draws the video, using less power, and shows Dolby Vision itself. Shaders and mpv's picture options do not apply."
+msgstr "macOS effectue le rendu vidéo en consommant moins d'énergie et gère Dolby Vision nativement. Les shaders et options d'image de mpv ne s'appliquent pas."
+
+msgid "Main"
+msgstr "Principal"
+
+msgid "Mark as watched"
+msgstr "Marquer comme vu"
+
+msgid "Mark unwatched"
+msgstr "Marquer comme non vu"
+
+msgid "Mark watched"
+msgstr "Marquer comme vu"
+
+msgid "Mark watched up to here"
+msgstr "Marquer comme vu jusqu'ici"
+
+msgid "Marked as watched"
+msgstr "Marqué comme vu"
+
+msgid "Marked unwatched"
+msgstr "Marqué comme non vu"
+
+msgid "Match the video's frame rate"
+msgstr "Adapter à la fréquence d'images de la vidéo"
+
+msgid "Maximise"
+msgstr "Agrandir"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Menu key"
+msgstr "Touche Menu"
+
+msgid "Merge continue watching and next up"
+msgstr "Fusionner Reprendre la lecture et À suivre"
+
+msgid "Midnight"
+msgstr "Minuit"
+
+msgid "Minimise"
+msgstr "Réduire"
+
+msgid "Missing"
+msgstr "Manquant"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "More can be sent once the party is back."
+msgstr "D'autres messages pourront être envoyés une fois la session rétablie."
+
+msgid "More dialogue boost"
+msgstr "Plus d'amplification des dialogues"
+
+msgid "More info"
+msgstr "Plus d'infos"
+
+msgid "More like this"
+msgstr "Titres similaires"
+
+msgid "Move down"
+msgstr "Descendre"
+
+msgid "Move up"
+msgstr "Monter"
+
+msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
+msgstr "Permet de naviguer à l'écran, ainsi que vers Recherche et Accueil. La croix directionnelle et le stick gauche de la manette fonctionnent aussi."
+
+msgid "Movies"
+msgstr "Films"
+
+msgid "Moving around"
+msgstr "Navigation"
+
+msgid "mpv configuration"
+msgstr "Configuration de mpv"
+
+msgid "mpv draws the video, with your mpv.conf and shaders."
+msgstr "mpv effectue le rendu vidéo avec vos réglages mpv.conf et vos shaders."
+
+msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
+msgstr "Les fichiers mpv.conf, input.conf, scripts et shaders de ce dossier s'appliquent au mpv intégré."
+
+msgid "Mute"
+msgstr "Couper le son"
+
+msgid "Mute key"
+msgstr "Touche Muet"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Needs attention"
+msgstr "Requiert votre attention"
+
+msgid "Never"
+msgstr "Jamais"
+
+msgid "New code"
+msgstr "Nouveau code"
+
+msgid "New playlist"
+msgstr "Nouvelle playlist"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next audio track"
+msgstr "Piste audio suivante"
+
+msgid "Next chapter"
+msgstr "Chapitre suivant"
+
+msgid "Next episode"
+msgstr "Épisode suivant"
+
+msgid "Next month"
+msgstr "Mois suivant"
+
+msgid "Next subtitles"
+msgstr "Sous-titres suivants"
+
+msgid "Next track"
+msgstr "Piste suivante"
+
+msgid "Next trailer"
+msgstr "Bande-annonce suivante"
+
+msgid "Next up"
+msgstr "À suivre"
+
+msgid "Night mode"
+msgstr "Mode nuit"
+
+msgid "Nightly builds come from every change, ahead of releases, and can break."
+msgstr "Les versions nightly sont créées à chaque modification, avant les versions stables, et peuvent comporter des bugs."
+
+msgid "No badges match."
+msgstr "Aucun badge ne correspond."
+
+msgid "No catalogs yet"
+msgstr "Aucun catalogue pour le moment"
+
+msgid "No channels in this group."
+msgstr "Pas de canaux dans ce groupe."
+
+msgid "No episodes to download there"
+msgstr "Aucun épisode à télécharger ici"
+
+msgid "No limit"
+msgstr "Aucune limite"
+
+msgid "No line matches."
+msgstr "Aucune ligne ne correspond."
+
+msgid "No messages yet. Say hello."
+msgstr "Aucun message pour l'instant. Dites bonjour !"
+
+msgid "No other device is ready. Open the app on another device signed in here, and it shows up."
+msgstr "Aucun autre appareil n'est prêt. Ouvrez l'application sur un autre appareil connecté ici pour le voir apparaître."
+
+msgid "No playable version was found"
+msgstr "Aucune version lisible n'a été trouvée"
+
+msgid "No playlists yet. Make one here, or add a title to one from its menu."
+msgstr "Aucune playlist pour l'instant. Créez-en une ici ou ajoutez un titre depuis son menu."
+
+msgid "No server answered at that address."
+msgstr "Aucun serveur n'a répondu à cette adresse."
+
+msgid "No subtitles were found in that file"
+msgstr "Aucun sous-titre trouvé dans ce fichier"
+
+msgid "No version was found to match. Pick one."
+msgstr "Aucune version correspondante trouvée. Choisissez-en une."
+
+msgid "No versions match."
+msgstr "Aucune version ne correspond."
+
+msgid "No versions were found."
+msgstr "Aucune version trouvée."
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Normal speed"
+msgstr "Vitesse normale"
+
+msgid "Not checked yet."
+msgstr "Pas encore vérifié."
+
+msgid "not found"
+msgstr "introuvable"
+
+msgid "Not now"
+msgstr "Pas maintenant"
+
+msgid "Not sent. Try again"
+msgstr "Non envoyé. Réessayez"
+
+msgid "Nothing"
+msgstr "Rien"
+
+msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
+msgstr "Rien pour l'instant. Ajoutez des titres depuis leur menu ou depuis les suggestions ci-dessous."
+
+msgid "Nothing here."
+msgstr "Rien ici."
+
+msgid "Nothing is playing there."
+msgstr "Rien n'est en cours de lecture là-bas."
+
+msgid "Nothing marked as a favourite yet."
+msgstr "Aucun favori enregistré pour le moment."
+
+msgid "Nothing matches."
+msgstr "Aucun résultat correspondant."
+
+msgid "Nothing playing yet."
+msgstr "Rien n'est lu pour le moment."
+
+msgid "Nothing was heard"
+msgstr "Rien n'a été entendu"
+
+msgid "Nothing yet. Anything anyone plays now plays for everyone."
+msgstr "Rien pour l'instant. Tout ce que quelqu'un lancera sera lu pour tout le monde."
+
+msgid "Now playing"
+msgstr "En cours de lecture"
+
+msgid "Now tap Heard when that line is spoken."
+msgstr "Appuyez maintenant sur Entendu lorsque cette réplique est prononcée."
+
+msgid "Now tap Saw when that line shows."
+msgstr "Appuyez maintenant sur Vu lorsque cette ligne apparaît."
+
+msgid "Ocean"
+msgstr "Océan"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it."
+msgstr "Désactivé pour cette session car l'adresse se termine par <0>?safe</0>. Corrigez ou effacez-le ici, puis rouvrez l'application sans ce paramètre."
+
+msgid "Off, the video jumps instead."
+msgstr "Si désactivé, la vidéo saute directement."
+
+msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
+msgstr "Les données plus anciennes attendent la réponse du serveur. Sans connexion, tout ce qui a été enregistré reste visible."
+
+msgid "On the calendar"
+msgstr "Sur le calendrier"
+
+msgid "On the home page"
+msgstr "Sur la page d'accueil"
+
+msgid "On this server"
+msgstr "Sur ce serveur"
+
+msgid "On wide screens"
+msgstr "Sur les écrans larges"
+
+msgid "Once one of the controls is selected, the arrow keys move between the controls instead."
+msgstr "Dès qu'un contrôle est sélectionné, les touches fléchées naviguent entre les contrôles."
+
+msgid "Only forced"
+msgstr "Forcés uniquement"
+
+msgid "Only I control playback"
+msgstr "Seul moi contrôle la lecture"
+
+msgid "Only on Wi-Fi"
+msgstr "Uniquement en Wi-Fi"
+
+msgid "Only people signed in to this server can join."
+msgstr "Seuls les utilisateurs connectés à ce serveur peuvent rejoindre."
+
+msgid "Only subtitles for foreign-language parts."
+msgstr "Uniquement les sous-titres des passages en langue étrangère."
+
+msgid "Only the host controls playback."
+msgstr "Seul l'hôte contrôle la lecture."
+
+msgid "Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too."
+msgstr "Uniquement ceux décodés par votre téléviseur ou ampli ; l'application décode le reste. DTS-HD requiert également DTS."
+
+msgid "Oops!"
+msgstr "Oups !"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
+msgid "Open its page"
+msgstr "Ouvrir sa page"
+
+msgid "Open link"
+msgstr "Ouvrir le lien"
+
+msgid "Open Live TV"
+msgstr "Ouvrir la TV en direct"
+
+msgid "Open main menu"
+msgstr "Ouvrir le menu principal"
+
+msgid "Open playlist"
+msgstr "Ouvrir la playlist"
+
+msgid "Open the app's downloads"
+msgstr "Ouvrir les téléchargements de l'application"
+
+msgid "Opens the menu of what is selected, as a right click does."
+msgstr "Ouvre le menu contextuel de la sélection, comme un clic droit."
+
+msgid "Optional."
+msgstr "Facultatif."
+
+msgid "Optional. An image address, shown in place of the label."
+msgstr "Facultatif. Adresse d'une image affichée à la place du libellé."
+
+msgid "Optional. Match only these parts of a version, named as the formatter names them, such as seMatched for the stream expression it matched."
+msgstr "Facultatif. Ne fait correspondre que ces parties d'une version, nommées telles que le formateur les définit, comme seMatched pour l'expression de flux correspondante."
+
+msgid "Optional. Only the first badge of a group that matches shows."
+msgstr "Facultatif. Seul le premier badge correspondant d'un groupe s'affiche."
+
+msgid "Options for the built-in mpv, one per line, as mpv's manual lists them."
+msgstr "Options pour le lecteur mpv intégré, une par ligne, comme répertoriées dans le manuel de mpv."
+
+msgid "Options the app keeps for itself."
+msgstr "Options conservées par l'application pour elle-même."
+
+msgid "Or type one"
+msgstr "Ou saisissez-en un"
+
+msgid "Original language"
+msgstr "Langue originale"
+
+msgid "Other app"
+msgstr "Autre application"
+
+msgid "Other devices"
+msgstr "Autres appareils"
+
+msgid "Other versions"
+msgstr "Autres versions"
+
+msgid "Otherwise the next episode's version list opens when it has more than one."
+msgstr "Sinon, la liste des versions de l'épisode suivant s'ouvre s'il en comporte plusieurs."
+
+msgid "Otherwise the next episode's version list opens when none is like the one you watched."
+msgstr "Sinon, la liste des versions de l'épisode suivant s'ouvre si aucune ne ressemble à celle que vous avez regardée."
+
+msgid "Outline and shadow"
+msgstr "Contour et ombre"
+
+msgid "Output"
+msgstr "Sortie"
+
+msgid "Over the video"
+msgstr "Par-dessus la vidéo"
+
+msgid "Pack address"
+msgstr "Adresse du pack"
+
+msgid "Page Down"
+msgstr "Page bas"
+
+msgid "Page names"
+msgstr "Noms des pages"
+
+msgid "Page Up"
+msgstr "Page haut"
+
+msgid "Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed."
+msgstr "Les pages et illustrations s'ouvrent instantanément depuis cet appareil, puis s'actualisent. Sans connexion, les éléments enregistrés restent consultables."
+
+msgid "Pages and artwork saved on this device"
+msgstr "Pages et illustrations enregistrées sur cet appareil"
+
+msgid "Pages and panels take their shades from it. Dark colours read best."
+msgstr "Les pages et panneaux adoptent ses nuances. Les couleurs sombres offrent une meilleure lisibilité."
+
+msgid "Pages load from the server again until they are saved anew."
+msgstr "Les pages se rechargent depuis le serveur jusqu'à ce qu'elles soient à nouveau enregistrées."
+
+msgid "Pass surround audio through"
+msgstr "Passthrough audio surround"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Past this, what was used longest ago goes first."
+msgstr "Au-delà, les éléments les plus anciens sont supprimés en premier."
+
+msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
+msgstr "Collez des badges au format JSON pour les ajouter aux vôtres, ou collez l'adresse d'un pack pour le lier."
+
+msgid "Pattern"
+msgstr "Motif"
+
+msgid "Pause all"
+msgstr "Tout suspendre"
+
+msgid "Paused"
+msgstr "En pause"
+
+msgid "Pauses and asks before the next episode once this many have played in a row without a key, click or button press."
+msgstr "Met en pause et demande confirmation avant l'épisode suivant après ce nombre d'épisodes consécutifs sans interaction."
+
+msgid "People"
+msgstr "Personnalités"
+
+msgid "People and invite"
+msgstr "Participants et invitation"
+
+msgid "Pick a colour"
+msgstr "Choisir une couleur"
+
+msgid "Pick a slot, then what goes in it."
+msgstr "Choisissez un emplacement, puis son contenu."
+
+msgid "Pick a version"
+msgstr "Choisir une version"
+
+msgid "Pick again"
+msgstr "Choisir à nouveau"
+
+msgid "Pick fields to search only those parts of a version."
+msgstr "Sélectionnez des champs pour restreindre la recherche à ces parties d'une version."
+
+msgid "Pick the version to download."
+msgstr "Choisissez la version à télécharger."
+
+msgid "Picture-in-picture"
+msgstr "Image dans l'image"
+
+msgid "Pills above the version list that each apply a search you save, such as one for 4K versions."
+msgstr "Pastilles au-dessus de la liste des versions appliquant chacune une recherche enregistrée, comme pour les versions 4K."
+
+msgid "PIN"
+msgstr "Code PIN"
+
+msgid "PIN or password"
+msgstr "Code PIN ou mot de passe"
+
+msgid "Pink"
+msgstr "Rose"
+
+msgid "Play"
+msgstr "Lecture"
+
+msgid "Play from the start"
+msgstr "Lire depuis le début"
+
+msgid "Play in the background"
+msgstr "Lecture en arrière-plan"
+
+msgid "Play it automatically"
+msgstr "Lancer automatiquement"
+
+msgid "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming."
+msgstr "Lire affiche la liste des versions, mais la reprise relance celle en cours de visionnage. Maintenez Lire pour faire l'inverse : lancer la première version ou afficher la liste lors de la reprise."
+
+msgid "Play now"
+msgstr "Lire maintenant"
+
+msgid "Play on another device"
+msgstr "Lire sur un autre appareil"
+
+msgid "Play or pause"
+msgstr "Lecture ou pause"
+
+msgid "Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead."
+msgstr "Lire lance la première version, et la reprise revient à la version en cours de visionnage. Maintenez Lire pour choisir à la place."
+
+msgid "Play straight away"
+msgstr "Lire immédiatement"
+
+msgid "Play the first version"
+msgstr "Lire la première version"
+
+msgid "Play the first version when none matches"
+msgstr "Lire la première version si aucune ne correspond"
+
+msgid "Play the sound earlier"
+msgstr "Avancer le son"
+
+msgid "Play the sound later"
+msgstr "Retarder le son"
+
+msgid "Play the version's default track first"
+msgstr "Lire d'abord la piste par défaut de la version"
+
+msgid "Play versions in"
+msgstr "Lire les versions dans"
+
+msgid "Play with ExoPlayer"
+msgstr "Lire avec ExoPlayer"
+
+msgid "Play with mpv"
+msgstr "Lire avec mpv"
+
+msgid "Play/Pause"
+msgstr "Lecture/Pause"
+
+msgid "Playback"
+msgstr "Lecture"
+
+msgid "Played here"
+msgstr "Lu ici"
+
+msgid "Player"
+msgstr "Lecteur"
+
+msgid "Player link"
+msgstr "Lien du lecteur"
+
+msgid "Playing"
+msgstr "Lecture en cours"
+
+msgid "Playing in your player"
+msgstr "En cours de lecture dans votre lecteur"
+
+msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
+msgstr "La lecture continue ainsi que les boutons suivant et précédent ignorent les épisodes marqués comme hors-série. Vous pouvez toujours les lancer manuellement."
+
+msgid "Plays a little faster or slower to catch up with the party. Off, the video jumps instead."
+msgstr "Accélère ou ralentit légèrement la lecture pour rattraper la session. Si désactivé, la vidéo saute directement."
+
+msgid "Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision."
+msgstr "Lit en Dolby Vision lorsque l'écran le gère. Désactivez cette option pour lire en HDR10 (disponible sur la plupart de ces vidéos) si Dolby Vision semble sombre ou scintille. Les vidéos sans flux HDR10 restent lues en Dolby Vision."
+
+msgid "Plays faster for as long as the key is held, at the speed set in Playback settings."
+msgstr "Accélère la lecture tant que la touche reste enfoncée, à la vitesse définie dans les paramètres de lecture."
+
+msgid "Plays the video."
+msgstr "Lit la vidéo."
+
+msgid "Poster size"
+msgstr "Taille des affiches"
+
+msgid "Posters, backdrops, logos and photos."
+msgstr "Affiches, arrière-plans, logos et photos."
+
+msgid "Presets"
+msgstr "Préréglages"
+
+msgid "Press a key"
+msgstr "Appuyez sur une touche"
+
+msgid "Press Back again to leave"
+msgstr "Appuyez à nouveau sur Retour pour quitter"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgctxt "Episode segments showing the next episode"
+msgid "Previews"
+msgstr "Aperçus"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Previous chapter"
+msgstr "Chapitre précédent"
+
+msgid "Previous episode"
+msgstr "Épisode précédent"
+
+msgid "Previous month"
+msgstr "Mois précédent"
+
+msgid "Previous track"
+msgstr "Piste précédente"
+
+msgid "Previous trailer"
+msgstr "Bande-annonce précédente"
+
+msgid "Producer"
+msgstr "Producteur"
+
+msgid "Puts every key back the way it came."
+msgstr "Rétablit toutes les touches par défaut."
+
+msgid "QR code"
+msgstr "Code QR"
+
+msgid "Quick Connect"
+msgstr "Connexion rapide"
+
+msgid "Quick filters"
+msgstr "Filtres rapides"
+
+msgid "Rail"
+msgstr "Barre latérale"
+
+msgid "Rainforest"
+msgstr "Forêt tropicale"
+
+msgid "Raise subtitles"
+msgstr "Rehausser les sous-titres"
+
+msgid "Raises the centre channel, where surround sound puts dialogue. Not for sound passed through."
+msgstr "Rehausse le canal central, où le son surround diffuse les dialogues. Ne s'applique pas au son transmis en passthrough."
+
+msgid "Random episode"
+msgstr "Épisode aléatoire"
+
+msgid "Random favourite"
+msgstr "Favori aléatoire"
+
+msgid "Random pick"
+msgstr "Sélection aléatoire"
+
+msgid "Rate"
+msgstr "Noter"
+
+msgid "Rate season"
+msgstr "Noter la saison"
+
+msgid "Rating"
+msgstr "Note"
+
+msgid "Reactions"
+msgstr "Réactions"
+
+msgid "Recap"
+msgstr "Résumé"
+
+msgid "Recaps"
+msgstr "Résumés"
+
+msgid "Recent searches"
+msgstr "Recherches récentes"
+
+msgid "Reconnecting to the party…"
+msgstr "Reconnexion à la session…"
+
+msgid "Reconnecting…"
+msgstr "Reconnexion en cours…"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "refused"
+msgstr "refusé"
+
+msgid "Relay"
+msgstr "Relais"
+
+msgid "Relay address"
+msgstr "Adresse du relais"
+
+msgid "Released"
+msgstr "Date de sortie"
+
+msgid "Remember picks per show"
+msgstr "Mémoriser les choix par série"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Remove favourite"
+msgstr "Retirer des favoris"
+
+msgid "Remove from continue watching"
+msgstr "Retirer de Reprendre la lecture"
+
+msgid "Remove from history"
+msgstr "Retirer de l'historique"
+
+msgid "Remove from playlist"
+msgstr "Retirer de la playlist"
+
+msgid "Remove from the list, keep the file"
+msgstr "Retirer de la liste, conserver le fichier"
+
+msgid "Remove server"
+msgstr "Supprimer le serveur"
+
+msgid "Removed from history"
+msgstr "Retiré de l'historique"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Repeat"
+msgstr "Répéter"
+
+msgid "Report a problem"
+msgstr "Signaler un problème"
+
+msgid "Report copied"
+msgstr "Rapport copié"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Reset all"
+msgstr "Tout réinitialiser"
+
+msgid "Reset all shortcuts"
+msgstr "Réinitialiser tous les raccourcis"
+
+msgid "Reset delay"
+msgstr "Réinitialiser le délai"
+
+msgid "Reset history"
+msgstr "Réinitialiser l'historique"
+
+msgid "Reset theme"
+msgstr "Réinitialiser le thème"
+
+msgid "Restart"
+msgstr "Redémarrer"
+
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+msgid "Restart to switch"
+msgstr "Redémarrer pour changer"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Results of what you searched for."
+msgstr "Résultats de vos recherches."
+
+msgid "Resume"
+msgstr "Reprendre"
+
+msgid "Resume all"
+msgstr "Tout reprendre"
+
+msgid "Retimed and synced automatically"
+msgstr "Recalé et synchronisé automatiquement"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Rewind"
+msgstr "Retour rapide"
+
+msgid "Right"
+msgstr "Droite"
+
+msgid "Rotates through featured titles"
+msgstr "Fait défiler les titres à la une"
+
+msgid "Rotten Tomatoes audience"
+msgstr "Rotten Tomatoes public"
+
+msgid "Row"
+msgstr "Ligne"
+
+msgid "Rows, catalogs and the calendar."
+msgstr "Lignes, catalogues et le calendrier."
+
+msgid "Runs at a different speed to the video"
+msgstr "Défile à une vitesse différente de la vidéo"
+
+msgid "Sans serif"
+msgstr "Sans-serif"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save account and server"
+msgstr "Enregistrer le compte et le serveur"
+
+msgid "Save activity"
+msgstr "Enregistrer l'activité"
+
+msgid "Save artwork"
+msgstr "Enregistrer les illustrations"
+
+msgid "Save home and libraries"
+msgstr "Enregistrer l'accueil et les bibliothèques"
+
+msgid "Save report"
+msgstr "Enregistrer le rapport"
+
+msgid "Save searches"
+msgstr "Enregistrer les recherches"
+
+msgid "Save subtitles"
+msgstr "Enregistrer les sous-titres"
+
+msgid "Save title pages"
+msgstr "Enregistrer les pages de titres"
+
+msgid "Save what you browse"
+msgstr "Enregistrer ce que vous consultez"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Saved to your account, so it follows you to every device."
+msgstr "Enregistré sur votre compte, vous suit ainsi sur tous vos appareils."
+
+msgid "Saved to your account, so your other devices and Jellyfin apps use it too."
+msgstr "Enregistré sur votre compte, ainsi vos autres appareils et applications Jellyfin l'utilisent également."
+
+msgid "Saw"
+msgstr "Vu"
+
+msgid "Saw its subtitle"
+msgstr "Sous-titre vu"
+
+msgid "SDH, with sounds described"
+msgstr "SME / SDH, avec description des sons"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search again"
+msgstr "Rechercher à nouveau"
+
+msgid "Search by voice"
+msgstr "Recherche vocale"
+
+msgid "Search the lines"
+msgstr "Rechercher dans les répliques"
+
+msgid "Searches"
+msgstr "Recherches"
+
+msgid "Searching"
+msgstr "Recherche en cours"
+
+msgid "See the download"
+msgstr "Voir le téléchargement"
+
+msgid "Seek"
+msgstr "Rechercher une position"
+
+msgid "Seek bar previews"
+msgstr "Aperçus de la barre de lecture"
+
+msgid "Select"
+msgstr "Sélectionner"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Send a report"
+msgstr "Envoyer un rapport"
+
+msgid "Send report"
+msgstr "Envoyer le rapport"
+
+msgid "Sending…"
+msgstr "Envoi en cours…"
+
+msgid "Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so."
+msgstr "Transmet l'audio Dolby et DTS tel quel même si votre téléviseur ou ampli n'indique pas les décoder, car certains les gèrent sans le signaler."
+
+msgid "Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it."
+msgstr "Transmet l'audio Dolby et DTS tel quel lorsque votre téléviseur ou ampli indique les décoder, préservant ainsi l'Atmos. Sinon, l'application le décode."
+
+msgid "Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them."
+msgstr "Transmet l'audio Dolby et DTS à votre ampli tel quel. N'activez cette option que si votre ampli les décode."
+
+msgid "Sends once the party is back"
+msgstr "Sera envoyé une fois la session rétablie"
+
+msgid "Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it."
+msgstr "Envoie les détails de cet appareil et le journal récent de l'application au serveur, avec un code à transmettre à la personne chargée de l'analyse."
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Server address"
+msgstr "Adresse du serveur"
+
+msgid "server error"
+msgstr "erreur serveur"
+
+msgid "Set by hand"
+msgstr "Défini manuellement"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Shadow"
+msgstr "Ombre"
+
+msgid "Share the invite"
+msgstr "Partager l'invitation"
+
+msgid "Shift"
+msgstr "Maj"
+
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+msgid "Show a skip button"
+msgstr "Afficher un bouton Passer"
+
+msgid "Show episodes"
+msgstr "Afficher les épisodes"
+
+msgid "Show in folder"
+msgstr "Afficher dans le dossier"
+
+msgid "Show messages over the video"
+msgstr "Afficher les messages sur la vidéo"
+
+msgid "Show reactions over the video"
+msgstr "Afficher les réactions sur la vidéo"
+
+msgid "Show saved pages for up to"
+msgstr "Conserver les pages enregistrées jusqu'à"
+
+msgid "Show subtitles earlier"
+msgstr "Afficher les sous-titres plus tôt"
+
+msgid "Show subtitles later"
+msgstr "Afficher les sous-titres plus tard"
+
+msgid "Show the prompt"
+msgstr "Afficher l'invite"
+
+msgid "Show time left"
+msgstr "Afficher le temps restant"
+
+msgid "Show time played"
+msgstr "Afficher le temps écoulé"
+
+msgid "Showing saved pages"
+msgstr "Affichage des pages enregistrées"
+
+msgid "Shown"
+msgstr "Affiché"
+
+msgid "Shows"
+msgstr "Séries"
+
+msgid "Shows next episodes in the continue watching row, after what you are partway through."
+msgstr "Affiche les épisodes suivants dans la rangée Reprendre la lecture, après les contenus commencés."
+
+msgid "Shows search results in one grid instead of a row each for movies and shows."
+msgstr "Affiche les résultats de recherche dans une grille unique au lieu d'une ligne distincte pour les films et les séries."
+
+msgid "Shows subtitles in your language unless the audio already is."
+msgstr "Affiche les sous-titres dans votre langue sauf si l'audio y est déjà."
+
+msgid "Shuffle"
+msgstr "Lecture aléatoire"
+
+msgid "Side rail"
+msgstr "Barre latérale"
+
+msgid "Side rail runs down the side of the screen; Top tabs sit along the top of each page."
+msgstr "La barre latérale longe le côté de l'écran ; les onglets supérieurs s'affichent en haut de chaque page."
+
+msgid "Sidebar"
+msgstr "Barre latérale"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Sign in failed"
+msgstr "Échec de la connexion"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Sign out of this browser?"
+msgstr "Se déconnecter de ce navigateur ?"
+
+msgid "Sign out of this server?"
+msgstr "Se déconnecter de ce serveur ?"
+
+msgid "Signed out"
+msgstr "Déconnecté"
+
+msgid "Signs and songs"
+msgstr "Panneaux et chansons"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Skip"
+msgstr "Passer"
+
+msgid "Skip ad"
+msgstr "Passer la publicité"
+
+msgid "Skip automatically"
+msgstr "Passer automatiquement"
+
+msgid "Skip back"
+msgstr "Saut arrière"
+
+msgid "Skip by the file's chapters"
+msgstr "Passer selon les chapitres du fichier"
+
+msgid "Skip credits"
+msgstr "Passer le générique de fin"
+
+msgid "Skip filler episodes"
+msgstr "Passer les épisodes hors-série"
+
+msgid "Skip forward"
+msgstr "Saut avant"
+
+msgid "Skip intro"
+msgstr "Passer l'intro"
+
+msgid "Skip length"
+msgstr "Durée du saut"
+
+msgid "Skip preview"
+msgstr "Passer l'aperçu"
+
+msgid "Skip recap"
+msgstr "Passer le résumé"
+
+msgid "Skip recap episodes"
+msgstr "Passer les épisodes récapitulatifs"
+
+msgid "Skip the intro or credits"
+msgstr "Passer l'intro ou le générique"
+
+msgid "Skipped ad"
+msgstr "Publicité passée"
+
+msgid "Skipped credits"
+msgstr "Générique de fin passé"
+
+msgid "Skipped intro"
+msgstr "Intro passée"
+
+msgid "Skipped preview"
+msgstr "Aperçu passé"
+
+msgid "Skipped recap"
+msgstr "Résumé passé"
+
+msgid "Skipped segment"
+msgstr "Segment passé"
+
+msgid "Skipping"
+msgstr "Passage automatique"
+
+msgid "Slower"
+msgstr "Plus lent"
+
+msgid "Small"
+msgstr "Petit"
+
+msgid "Small labels on each version for what it has, from packs you link or badges you make."
+msgstr "Petits libellés sur chaque version indiquant son contenu, issus des packs liés ou de vos propres badges."
+
+msgid "Smaller subtitles"
+msgstr "Sous-titres plus petits"
+
+msgid "Solid"
+msgstr "Opaque"
+
+msgid "Someone"
+msgstr "Quelqu'un"
+
+msgid "something this device cannot read"
+msgstr "quelque chose que cet appareil ne peut pas lire"
+
+msgid "Something this device cannot read"
+msgstr "Quelque chose que cet appareil ne peut pas lire"
+
+msgid "Sound"
+msgstr "Son"
+
+msgid "Source code"
+msgstr "Code source"
+
+msgid "Space"
+msgstr "Espace"
+
+msgid "Space to use"
+msgstr "Espace à allouer"
+
+msgid "Specials"
+msgstr "Spéciales"
+
+msgid "Speed"
+msgstr "Vitesse"
+
+msgid "Speed up while held"
+msgstr "Accélérer pendant la pression"
+
+msgid "Sports"
+msgstr "Sport"
+
+msgid "Sports could not be read"
+msgstr "Le sport n'a pas pu être lu"
+
+msgid "Start a party"
+msgstr "Démarrer une session"
+
+msgid "Starting…"
+msgstr "Démarrage…"
+
+msgid "Starts without subtitles."
+msgstr "Démarre sans sous-titres."
+
+msgid "Statistics"
+msgstr "Statistiques"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Stereo"
+msgstr "Stéréo"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Stop listening"
+msgstr "Arrêter l'écoute"
+
+msgid "Stream link copied"
+msgstr "Lien du flux copié"
+
+msgid "Stretch"
+msgstr "Étirer"
+
+msgid "Subtitle files go next to the video, named so players find them."
+msgstr "Les fichiers de sous-titres sont placés à côté de la vidéo, nommés pour que les lecteurs les détectent."
+
+msgid "Subtitle languages"
+msgstr "Langues des sous-titres"
+
+msgid "Subtitle types"
+msgstr "Types de sous-titres"
+
+msgid "Subtitles"
+msgstr "Sous-titres"
+
+msgid "Subtitles back in sync. Another line refines it."
+msgstr "Sous-titres resynchronisés. Une autre réplique permet d'affiner."
+
+msgid "Subtitles earlier"
+msgstr "Avancer les sous-titres"
+
+msgid "Subtitles in sync"
+msgstr "Sous-titres synchronisés"
+
+msgid "Subtitles later"
+msgstr "Retarder les sous-titres"
+
+msgid "Subtitles off"
+msgstr "Sous-titres désactivés"
+
+msgid "Subtitles on or off"
+msgstr "Activer ou désactiver les sous-titres"
+
+msgid "Subtitles retimed to the video's speed"
+msgstr "Sous-titres ajustés à la vitesse de la vidéo"
+
+msgid "Subtitles the version marks as default or forced, in your language when it has them."
+msgstr "Sous-titres marqués par défaut ou forcés sur la version, dans votre langue si disponibles."
+
+msgid "Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."
+msgstr "Les sous-titres choisis ou désactivés pendant le visionnage d'une série restent ainsi pour les autres épisodes. Choisir ce que prévoient les paramètres ci-dessus réinitialise ce comportement."
+
+msgid "Sun"
+msgstr "Soleil"
+
+msgid "Switch"
+msgstr "Changer"
+
+msgid "Switch server"
+msgstr "Changer de serveur"
+
+msgid "Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches."
+msgstr "Bascule le téléviseur vers la fréquence de rafraîchissement adaptée à chaque vidéo pour des mouvements fluides, puis revient à l'arrêt. L'écran devient noir un instant pendant le changement."
+
+msgid "Sync automatically"
+msgstr "Synchroniser automatiquement"
+
+msgid "Sync by ear"
+msgstr "Synchroniser à l'oreille"
+
+msgid "Sync by ear…"
+msgstr "Synchroniser à l'oreille…"
+
+msgid "Sync to a line"
+msgstr "Synchroniser sur une réplique"
+
+msgid "Sync to a line…"
+msgstr "Synchroniser sur une réplique…"
+
+msgid "Synced automatically"
+msgstr "Synchronisé automatiquement"
+
+msgid "Syncing subtitles…"
+msgstr "Synchronisation des sous-titres…"
+
+msgid "System"
+msgstr "Système"
+
+msgid "System default"
+msgstr "Système par défaut"
+
+msgid "Tab names"
+msgstr "Noms d ' onglet"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Tap to unlock"
+msgstr "Appuyer pour déverrouiller"
+
+msgid "Tap when you hear a line and when its subtitle shows, in either order."
+msgstr "Appuyez lorsque vous entendez une réplique et quand son sous-titre apparaît, dans n'importe quel ordre."
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "That did not match. Try again."
+msgstr "Cela ne correspond pas. Réessayez."
+
+msgid "That file is too big"
+msgstr "Ce fichier est trop volumineux"
+
+msgid "That has no badges this app can read."
+msgstr "Ne contient aucun badge lisible par cette application."
+
+msgid "That has no quick filters this app can read."
+msgstr "Ne contient aucun filtre rapide lisible par cette application."
+
+msgid "That is not a valid address."
+msgstr "Ce n'est pas une adresse valide."
+
+msgid "That is not a valid regular expression."
+msgstr "Ce n'est pas une expression régulière valide."
+
+msgid "That party has ended."
+msgstr "Cette session est terminée."
+
+msgid "That party is full."
+msgstr "Cette session est complète."
+
+msgid "That party is not letting anyone new in."
+msgstr "Cette session n'accepte plus de nouveaux participants."
+
+msgid "That pattern is not a valid regular expression."
+msgstr "Ce motif n'est pas une expression régulière valide."
+
+msgid "That relay doesn't let you in."
+msgstr "Ce relais ne vous autorise pas à entrer."
+
+msgid "That relay is too busy for another party."
+msgstr "Ce relais est trop chargé pour accueillir une autre session."
+
+msgid "That relay runs a different version of watch parties."
+msgstr "Ce relais utilise une version différente des sessions de visionnage."
+
+msgid "That title could not be opened"
+msgstr "Impossible d'ouvrir ce titre"
+
+msgid "That you are searching, not what for."
+msgstr "Indique que vous cherchez, sans préciser quoi."
+
+msgid "The address must start with http:// or https://."
+msgstr "L'adresse doit commencer par http:// ou https://."
+
+msgid "The API this app speaks."
+msgstr "L'API utilisée par cette application."
+
+msgid "The app cannot open that link"
+msgstr "L'application ne peut pas ouvrir ce lien"
+
+msgid "The app closed unexpectedly"
+msgstr "L'application s'est fermée de manière inattendue"
+
+msgid "The app did not answer"
+msgstr "L'application n'a pas répondu"
+
+msgid "The app saves what you download and plays it without a connection."
+msgstr "L'application enregistre ce que vous téléchargez et le lit sans connexion Internet."
+
+msgid "The app's downloads"
+msgstr "Téléchargements de l'application"
+
+msgid "The app's own settings"
+msgstr "Paramètres propres à l'application"
+
+msgid "The app's player"
+msgstr "Lecteur de l'application"
+
+msgid "The app's player and its options, such as starting videos in landscape."
+msgstr "Le lecteur de l'application et ses options, comme le lancement des vidéos en mode paysage."
+
+msgid "The host removed you from the party."
+msgstr "L'hôte vous a exclu de la session."
+
+msgid "The interface is built on its components."
+msgstr "L'interface repose sur ses composants."
+
+msgid "The licences couldn't be loaded."
+msgstr "Les licences n'ont pas pu être chargées."
+
+msgid "The link may be old, or the page moved."
+msgstr "Le lien est peut-être obsolète ou la page a été déplacée."
+
+msgid "the link returned something other than a video"
+msgstr "le lien a renvoyé autre chose qu'une vidéo"
+
+msgid "The movie or show whose page is open."
+msgstr "Le film ou la série dont la page est ouverte."
+
+msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
+msgstr "L'ancienne méthode de rendu de mpv, pour les Mac où les autres échouent. Certaines vidéos Dolby Vision affichent des couleurs incorrectes."
+
+msgid "The open-source software in this app, and the licence of each."
+msgstr "Le logiciel open-source dans cette application, et la licence de chacun."
+
+msgid "The other device could not be reached"
+msgstr "Impossible de joindre l'autre appareil"
+
+msgid "The page restarted unexpectedly"
+msgstr "La page a redémarré de manière inattendue"
+
+msgid "The party ended after a long time with nothing playing."
+msgstr "La session s'est terminée après une longue période d'inactivité."
+
+msgid "The party ended."
+msgstr "La session est terminée."
+
+msgid "The party is full"
+msgstr "La session est complète"
+
+msgid "the player could not play this version"
+msgstr "le lecteur n'a pas pu lire cette version"
+
+msgid "The player's subtitle menu lists subtitles in your languages, ones without a language and the one on. The rest wait under More languages."
+msgstr "Le menu des sous-titres liste ceux dans vos langues, ceux sans langue définie et celui activé. Les autres figurent sous Autres langues."
+
+msgid "The playlist goes; the titles in it stay."
+msgstr "La playlist est supprimée ; les titres qu'elle contient sont conservés."
+
+msgid "The relay could not read that."
+msgstr "Le relais n'a pas pu lire cela."
+
+msgid "The rest wait their turn."
+msgstr "Les autres attendent leur tour."
+
+msgid "The same for episodes marked as a recap."
+msgstr "De même pour les épisodes marqués comme récapitulatifs."
+
+msgid "the stream ended early"
+msgstr "le flux s'est interrompu prématurément"
+
+msgid "The title, the episode and the time left."
+msgstr "Le titre, l'épisode et le temps restant."
+
+msgid "the video app Android picks"
+msgstr "l'application vidéo choisie par Android"
+
+msgid "The video output changes when the app opens again."
+msgstr "La sortie vidéo changera au prochain redémarrage de l'application."
+
+msgid "The whole show"
+msgstr "Toute la série"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "There are no badges this app can read at that address."
+msgstr "Il n'y a aucun badge lisible par cette application à cette adresse."
+
+msgid "There is nothing here"
+msgstr "Il n'y a rien ici"
+
+msgid "These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows."
+msgstr "Ceux-ci passent avant les badges des packs. Les badges d'un même groupe sont alternatifs : seul le premier correspondant s'affiche."
+
+msgid "These subtitles don't match the video's own"
+msgstr "Ces sous-titres ne correspondent pas à ceux intégrés à la vidéo"
+
+msgid "These subtitles run at a different speed to the video"
+msgstr "Ces sous-titres défilent à une vitesse différente de la vidéo"
+
+msgid "These subtitles' lines could not be read."
+msgstr "Les répliques de ces sous-titres n'ont pas pu être lues."
+
+msgid "Thick"
+msgstr "Épais"
+
+msgid "Thin"
+msgstr "Fin"
+
+msgid "This app decodes Dolby and DTS audio itself, which loses Atmos."
+msgstr "Cette application décode elle-même l'audio Dolby et DTS, ce qui fait perdre l'Atmos."
+
+msgid "this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app."
+msgstr "ce navigateur ne peut pas lire cette version. Rien n'étant converti sur le serveur, essayez une autre version, un lecteur externe ou l'application de bureau."
+
+msgid "This code has expired."
+msgstr "Ce code a expiré."
+
+msgid "This copy does not update itself."
+msgstr "Cette version ne se met pas à jour automatiquement."
+
+msgid "This device couldn't read what the party is playing."
+msgstr "Cet appareil n'a pas pu lire ce que diffuse la session."
+
+msgid "This is how subtitles will look."
+msgstr "Voici l'apparence qu'auront les sous-titres."
+
+msgid "This is what the device recorded about it. Sending or saving the report helps get it fixed."
+msgstr "Voici ce que l'appareil a consigné à ce sujet. Envoyer ou enregistrer le rapport aide à corriger le problème."
+
+msgid "This item was not found"
+msgstr "Cet élément est introuvable"
+
+msgid "This season"
+msgstr "Cette saison"
+
+msgid "This server"
+msgstr "Ce serveur"
+
+msgid "This server can't list what you've watched."
+msgstr "Ce serveur ne peut pas lister les contenus que vous avez regardés."
+
+msgid "This server shares no movie or show catalogs with this account."
+msgstr "Ce serveur ne partage aucun catalogue de films ou de séries avec ce compte."
+
+msgid "This server styles the app for everyone. Your own CSS applies on top of it."
+msgstr "Ce serveur applique un style à l'application pour tous les utilisateurs. Votre propre CSS s'applique par-dessus."
+
+msgid "This show has no episodes to pick from yet."
+msgstr "Cette série n'a pas encore d'épisodes disponibles."
+
+msgid "This trailer can't play in the app."
+msgstr "Cette bande-annonce ne peut pas être lue dans l'application."
+
+msgid "This trailer didn't load."
+msgstr "Cette bande-annonce n'a pas pu être chargée."
+
+msgid "This trailer is gone."
+msgstr "Cette bande-annonce n'est plus disponible."
+
+msgid "This version is no longer available."
+msgstr "Cette version n'est plus disponible."
+
+msgid "This video didn't load."
+msgstr "Cette vidéo n'a pas pu être chargée."
+
+msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
+msgstr "Cette application web dispose de son propre lecteur pour lire ce qu'un navigateur ne peut pas, sous Windows, Mac et Linux."
+
+msgid "Those were too far apart to be one line. Try another line."
+msgstr "Le décalage était trop grand pour une seule réplique. Essayez une autre réplique."
+
+msgid "Three days"
+msgstr "Trois jours"
+
+msgid "Timing"
+msgstr "Synchronisation"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Title pages"
+msgstr "Pages des titres"
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "too many requests"
+msgstr "trop de requêtes"
+
+msgid "Too many tries. Wait a moment and try again."
+msgstr "Trop de tentatives. Patientez un instant puis réessayez."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "Trop de tentatives. Patientez un instant, puis réessayez."
+
+msgid "Top bar"
+msgstr "Barre supérieure"
+
+msgid "Top tabs"
+msgstr "Onglets supérieurs"
+
+msgid "Tracks"
+msgstr "Pistes"
+
+msgid "Trailer"
+msgstr "Bande-annonce"
+
+msgid "Trailers"
+msgstr "Bandes-annonces"
+
+msgid "Tried in order for the subtitles the setting below shows."
+msgstr "Essayés dans l'ordre pour les sous-titres affichés par le paramètre ci-dessous."
+
+msgid "Troubleshooting"
+msgstr "Dépannage"
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "Try starting the party again."
+msgstr "Essayez de relancer la session."
+
+msgid "Try them"
+msgstr "Les tester"
+
+msgid "Tunneled playback"
+msgstr "Lecture en tunnel"
+
+msgid "Turn other surround sound into Dolby Digital"
+msgstr "Convertir les autres formats surround en Dolby Digital"
+
+msgid "Turning one off also clears it."
+msgstr "En désactiver un efface également ses données."
+
+msgid "Two weeks"
+msgstr "Deux semaines"
+
+msgid "Type a release name to see the badges it gets."
+msgstr "Saisissez un nom de version pour voir les badges attribués."
+
+msgid "Typewriter"
+msgstr "Machine à écrire"
+
+msgid "Unaired"
+msgstr "Non diffusé"
+
+msgid "Under posters"
+msgstr "Sous les affiches"
+
+msgid "Undrop show"
+msgstr "Reprendre la série"
+
+msgid "Unfinished"
+msgstr "Non terminé"
+
+msgid "Unmute"
+msgstr "Réactiver le son"
+
+msgid "Unnamed"
+msgstr "Sans nom"
+
+msgid "Unwatched"
+msgstr "Non vu"
+
+msgid "Unwatched in this season"
+msgstr "Non vus dans cette saison"
+
+msgid "Up"
+msgstr "Haut"
+
+msgid "Up next"
+msgstr "À suivre"
+
+msgid "Up to date."
+msgstr "À jour."
+
+msgid "Upcoming"
+msgstr "Prochainement"
+
+msgid "Update ready"
+msgstr "Mise à jour prête"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "Use Quick Connect, or the configuration’s password."
+msgstr "Utilisez Connexion rapide ou le mot de passe de la configuration."
+
+msgid "Use the configuration’s password."
+msgstr "Utilisez le mot de passe de la configuration."
+
+msgid "Use this server's CSS"
+msgstr "Utiliser le CSS de ce serveur"
+
+msgid "Use your configuration’s UUID or alias and its password."
+msgstr "Utilisez l'UUID ou l'alias de votre configuration et son mot de passe."
+
+msgid "Use your PIN, or the configuration’s password."
+msgstr "Utilisez votre code PIN ou le mot de passe de la configuration."
+
+msgid "Use your PIN."
+msgstr "Utilisez votre code PIN."
+
+msgid "Use your user name and password."
+msgstr "Utilisez votre nom d'utilisateur et votre mot de passe."
+
+msgid "Use your user name and PIN, or the configuration’s UUID and its password."
+msgstr "Utilisez votre nom d'utilisateur et votre code PIN, ou l'UUID de la configuration et son mot de passe."
+
+msgid "Used when an episode has no credits marked."
+msgstr "Utilisé lorsqu'un épisode n'a aucun générique de fin identifié."
+
+msgid "User name"
+msgstr "Nom d'utilisateur"
+
+msgid "User or UUID"
+msgstr "Utilisateur ou UUID"
+
+msgid "UUID or alias"
+msgstr "UUID ou alias"
+
+msgid "Version searches at once"
+msgstr "Recherches de versions simultanées"
+
+msgid "Versions and links"
+msgstr "Versions et liens"
+
+msgid "Versions and the recent log, to paste into a bug report."
+msgstr "Versions et journal récent, à coller dans un rapport d'anomalie."
+
+msgid "Versions are found for this many episodes at a time when a season or show is added."
+msgstr "Nombre d'épisodes traités simultanément lors de la recherche de versions à l'ajout d'une saison ou série."
+
+msgid "Versions play in the app, with its controls and playback settings. Choose another player to open them in it instead."
+msgstr "Les versions sont lues dans l'application avec ses contrôles et paramètres de lecture. Choisissez un autre lecteur pour les ouvrir dedans."
+
+msgid "Versions play in this browser. Choose another player to open them in it instead."
+msgstr "Les versions sont lues dans ce navigateur. Choisissez un autre lecteur pour les ouvrir dedans."
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "Video output"
+msgstr "Sortie vidéo"
+
+msgid "View"
+msgstr "Vue"
+
+msgid "Visit"
+msgstr "Visiter"
+
+msgid "Voice search failed"
+msgstr "Échec de la recherche vocale"
+
+msgid "Volume down"
+msgstr "Baisser le volume"
+
+msgid "Volume down key"
+msgstr "Touche Volume bas"
+
+msgid "Volume step"
+msgstr "Palier de volume"
+
+msgid "Volume up"
+msgstr "Augmenter le volume"
+
+msgid "Volume up key"
+msgstr "Touche Volume haut"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Waiting for approval…"
+msgstr "En attente d'approbation…"
+
+msgid "Watch along"
+msgstr "Regarder ensemble"
+
+msgid "Watch parties"
+msgstr "Sessions de visionnage"
+
+msgid "Watch party"
+msgstr "Session de visionnage"
+
+msgid "Watch together"
+msgstr "Regarder ensemble"
+
+msgid "Watched"
+msgstr "Vu"
+
+msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
+msgstr "Les mentions « Vu » et points de reprise sont supprimés de ce serveur. Les favoris sont conservés. Les titres toujours présents sur un service de suivi réapparaîtront à la prochaine synchronisation."
+
+msgid "Watching"
+msgstr "Visionnage"
+
+msgid "Web app"
+msgstr "Application web"
+
+msgid "What happened"
+msgstr "Ce qui s'est passé"
+
+msgid "What others send shows over the video for a few seconds. It always stays in the chat."
+msgstr "Ce que les autres envoient s'affiche sur la vidéo pendant quelques secondes et reste toujours dans le chat."
+
+msgid "What the app did each day, kept for a week."
+msgstr "Historique des actions quotidiennes de l'application, conservé pendant une semaine."
+
+msgid "What the others say shows here."
+msgstr "Les messages des autres participants s'affichent ici."
+
+msgid "What the people you watch with say shows for a few seconds. It always stays in the party's chat."
+msgstr "Les messages de vos compagnons de visionnage s'affichent quelques secondes et restent toujours dans le chat de la session."
+
+msgid "What to save"
+msgstr "Éléments à enregistrer"
+
+msgid "What you can send from a party's chat."
+msgstr "Ce que vous pouvez envoyer dans le chat d'une session."
+
+msgid "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in."
+msgstr "Ce que vos haut-parleurs ou votre ampli prennent en charge. Le son surround supérieur est mixé vers le bas tout en préservant les dialogues."
+
+msgid "What's playing"
+msgstr "En cours de lecture"
+
+msgid "Wheel down"
+msgstr "Molette vers le bas"
+
+msgid "Wheel up"
+msgstr "Molette vers le haut"
+
+msgid "When"
+msgstr "Date"
+
+msgid "When a version has more than one kind of audio track, the first of these it has plays."
+msgstr "Lorsqu'une version dispose de plusieurs types de pistes audio, la première d'entre elles disponible est lue."
+
+msgid "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last."
+msgstr "Lorsqu'une version dispose de plusieurs sous-titres dans votre langue, le premier disponible s'affiche. Les commentaires sont placés en dernier."
+
+msgid "When the audio is not in my language"
+msgstr "Lorsque l'audio n'est pas dans ma langue"
+
+msgid "When the credits start"
+msgstr "Au début du générique de fin"
+
+msgid "When the credits start, if they run to the end; otherwise a set time before the end."
+msgstr "Au début du générique de fin s'il va jusqu'au bout ; sinon un délai défini avant la fin."
+
+msgid "When the TV or receiver decodes it"
+msgstr "Lorsque le téléviseur ou l'ampli le décode"
+
+msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
+msgstr "Lorsqu'un fichier nomme ses chapitres d'intro, de générique, de résumé ou d'aperçu, le saut automatique les utilise à la place des horaires du serveur car ils correspondent exactement au fichier. Le reste provient toujours du serveur."
+
+msgid "Where the app is made, and where to report a problem."
+msgstr "Où l'application est développée et où signaler un problème."
+
+msgid "Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways."
+msgstr "Emplacement de la navigation lorsque l'écran est assez large pour une barre latérale, comme une tablette en mode paysage."
+
+msgid "Where the navigation goes when the window is wide enough for a sidebar."
+msgstr "Emplacement de la barre de navigation lorsque la fenêtre est suffisamment large pour afficher une barre latérale."
+
+msgid "Where they go and how many run at once"
+msgstr "Emplacement de stockage et nombre de téléchargements simultanés"
+
+msgid "Whether the bar at the bottom, and tabs along the top, name each page."
+msgstr "Que ce soit la barre en bas ou les onglets en haut, donnez un nom à chaque page."
+
+msgid "Whether the rail names each page only while you're in it, or all the time."
+msgstr "Indique si la barre latérale nomme chaque page uniquement lorsque vous y êtes ou en permanence."
+
+msgid "Whether the rail names each page under its icon."
+msgstr "Indique si la barre latérale affiche le nom de chaque page sous son icône."
+
+msgid "Whether the tabs name each page beside its icon."
+msgstr "Que les onglets nomment chaque page à côté de son icône."
+
+msgid "While syncing subtitles by ear."
+msgstr "Pendant la synchronisation des sous-titres à l'oreille."
+
+msgid "While you're in it"
+msgstr "Uniquement sur la page active"
+
+msgid "White"
+msgstr "Blanc"
+
+msgid "Who you are signed in as"
+msgstr "Identifiant du compte connecté"
+
+msgid "Who you are signed in as and the server’s details, which opening without a connection needs."
+msgstr "Votre profil de connexion et les détails du serveur, nécessaires pour ouvrir l'application sans connexion."
+
+msgid "Who's watching"
+msgstr "Qui regarde"
+
+msgid "Who's watching?"
+msgstr "Qui regarde ?"
+
+msgid "Width"
+msgstr "Largeur"
+
+msgid "Words or /pattern/"
+msgstr "Mots ou /motif/"
+
+msgid "Writer"
+msgstr "Scénariste"
+
+msgid "Year"
+msgstr "Année"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "You left the party."
+msgstr "Vous avez quitté la session."
+
+msgid "Your badges"
+msgstr "Vos badges"
+
+msgid "your player"
+msgstr "votre lecteur"
+
+msgid "Your player can't follow a watch party. Pick the app's player in settings to watch along."
+msgstr "Votre lecteur ne peut pas suivre une session de visionnage. Choisissez le lecteur de l'application dans les paramètres pour regarder ensemble."
+
+msgid "Your player does not report back, so mark it as watched once you finish."
+msgstr "Votre lecteur ne communique pas sa progression, pensez à le marquer comme vu une fois terminé."
+
+msgid "Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along."
+msgstr "Votre lecteur fonctionne dans une autre application qui ne peut pas suivre la session. Choisissez le lecteur de l'application dans les paramètres pour regarder ensemble."
+
+msgid "Your rating"
+msgstr "Votre note"
+
+msgid "Your watch history and totals."
+msgstr "Votre historique de visionnage et totaux."

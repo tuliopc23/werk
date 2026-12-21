@@ -1,0 +1,3381 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+
+msgid "(you)"
+msgstr "(أنت)"
+
+msgid "0 to 9"
+msgstr "من 0 إلى 9"
+
+msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
+msgstr "يقفز 1 إلى عُشر المدة، و5 إلى المنتصف، و0 إلى البداية."
+
+msgid "5.1 surround"
+msgstr "صوت محيطي 5.1"
+
+msgid "7.1 surround"
+msgstr "صوت محيطي 7.1"
+
+msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
+msgstr "تظهر شارة على كل نسخة يطابق نصها نمطها: الاسم والوصف اللذان يكتبهما المنسّق، واسم الملف، والوسوم المقروءة منه."
+
+msgid "A code is looked up on the relay picked above."
+msgstr "يُبحث عن الرمز على خادم الجلسات المحدد أعلاه."
+
+msgid "A day"
+msgstr "يوم"
+
+msgid "A month"
+msgstr "شهر"
+
+msgid "A regular expression. Case never matters."
+msgstr "تعبير نمطي. حالة الأحرف لا تهم أبدًا."
+
+msgid "A relay someone else runs, for people on other servers."
+msgstr "خادم جلسات يديره شخص آخر، لمن هم على خوادم أخرى."
+
+msgid "A remote's or gamepad's buttons work too."
+msgstr "تعمل أزرار جهاز التحكم أو وحدة الألعاب أيضًا."
+
+msgid "A set time before the end."
+msgstr "وقت محدد قبل النهاية."
+
+msgid "A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top."
+msgstr "نافذة صغيرة فيها المشغّل: الترجمة وأزرار التحكم وشريط التقدم. يضيف المتصفح شريطه الخاص في الأعلى."
+
+msgid "A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win."
+msgstr "يُشغَّل المسار الذي تحدده النسخة كافتراضي حتى لو كان هناك مسار آخر بإحدى لغاتك. أوقف هذا الخيار لتكون الأولوية دائمًا للغاتك."
+
+msgid "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in."
+msgstr "تشغّل النسخة أول ما يتوفر لديها من هذه، وإلا فتشغّل افتراضيها. اللغة الأصلية هي التي أُنتج بها العمل."
+
+msgid "A week"
+msgstr "أسبوع"
+
+msgid "About"
+msgstr "حول"
+
+msgid "Accent"
+msgstr "اللون المميز"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Account and server"
+msgstr "الحساب والخادم"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Activity"
+msgstr "النشاط"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Add a badge"
+msgstr "إضافة شارة"
+
+msgid "Add a file…"
+msgstr "إضافة ملف…"
+
+msgid "Add a filter"
+msgstr "إضافة فلتر"
+
+msgid "Add a language"
+msgstr "إضافة لغة"
+
+msgid "Add a server"
+msgstr "إضافة خادم"
+
+msgid "Add a shader"
+msgstr "إضافة شيدر"
+
+msgid "Add another language"
+msgstr "إضافة لغة أخرى"
+
+msgid "Add catalogs to your configuration, then refresh."
+msgstr "أضف كتالوجات إلى تهيئتك، ثم حدّث الصفحة."
+
+msgid "Add favourite"
+msgstr "إضافة إلى المفضلة"
+
+msgid "Add from Continue watching"
+msgstr "إضافة من متابعة المشاهدة"
+
+msgid "Add to playlist"
+msgstr "إضافة إلى قائمة التشغيل"
+
+msgid "Add to this playlist"
+msgstr "إضافة إلى قائمة التشغيل هذه"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Ads"
+msgstr "الإعلانات"
+
+msgid "Airs"
+msgstr "موعد العرض"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "All channels"
+msgstr "كل القنوات"
+
+msgid "All episodes"
+msgstr "كل الحلقات"
+
+msgid "All fields"
+msgstr "كل الحقول"
+
+msgid "All playlists"
+msgstr "كل قوائم التشغيل"
+
+msgid "Already downloaded or on the way"
+msgstr "تم تنزيله أو قيد التنزيل بالفعل"
+
+msgid "Also send to the developer"
+msgstr "أرسل أيضًا إلى المطوّر"
+
+msgid "Also when you come back to it after half an hour. Whoever was watching carries on without their PIN."
+msgstr "وأيضًا عند العودة إليه بعد نصف ساعة. يتابع من كان يشاهد دون رقمه السري."
+
+msgid "Always"
+msgstr "دائمًا"
+
+msgid "Always shows subtitles, in your language when the version has them."
+msgstr "تُعرض الترجمة دائمًا، بلغتك عندما تتوفر في النسخة."
+
+msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
+msgstr "المسار الصوتي الذي تختاره أثناء مشاهدة مسلسل يحدد اللغة لبقية حلقاته. اختيار ما ستشغّله الإعدادات أعلاه ينسيه."
+
+msgid "Android app"
+msgstr "تطبيق أندرويد"
+
+msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+msgstr "مشغّل أندرويد نفسه، ويستهلك بطارية أقل: تعرض الشاشة الفيديو كما يفك الجهاز ترميزه، بمعدل إطارات الفيديو. يشغّل الفيديو الذي يستطيع الجهاز فك ترميزه. تبدو الترجمة المنسّقة كما تبدو في mpv."
+
+msgid "Anime upscaling"
+msgstr "تحسين دقة الأنمي"
+
+msgid "Anime upscaling: off"
+msgstr "تحسين دقة الأنمي: متوقف"
+
+msgid "Anime upscaling: on"
+msgstr "تحسين دقة الأنمي: مفعّل"
+
+msgid "Another relay"
+msgstr "خادم جلسات آخر"
+
+msgid "Anyone with the invite can join, from any server."
+msgstr "يمكن لأي شخص لديه الدعوة الانضمام، من أي خادم."
+
+msgid "App"
+msgstr "التطبيق"
+
+msgid "App language"
+msgstr "لغة التطبيق"
+
+msgid "App settings"
+msgstr "إعدادات التطبيق"
+
+msgid "Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute to style them by, such as <1>[data-ui=\"progress-bar\"]</1>. If it ever hides the page, add <2>?safe</2> to the address to turn it off. See the <3>guide</3> for every selector and examples."
+msgstr "يُطبَّق فوق السمة. تحمل أجزاء من التطبيق سمة <0>data-ui</0> لتنسيقها، مثل <1>[data-ui=\"progress-bar\"]</1>. إذا أخفى ذلك الصفحة، فأضف <2>?safe</2> إلى العنوان لإيقافه. راجع <3>الدليل</3> لمعرفة كل المحددات والأمثلة."
+
+msgid "Apply CSS"
+msgstr "تطبيق CSS"
+
+msgid "Apply to styled subtitles too"
+msgstr "تطبيق على الترجمة المنسّقة أيضًا"
+
+msgid "Approve"
+msgstr "موافقة"
+
+msgid "Approved. Signing in…"
+msgstr "تمت الموافقة. جارٍ تسجيل الدخول…"
+
+msgid "Are you still watching?"
+msgstr "هل ما زلت تشاهد؟"
+
+msgid "Are you sure you want to continue?"
+msgstr "هل أنت متأكد أنك تريد المتابعة؟"
+
+msgid "Artwork"
+msgstr "الصور الفنية"
+
+msgid "As the host"
+msgstr "بصفتك المضيف"
+
+msgid "Ascending"
+msgstr "تصاعدي"
+
+msgid "Ask if you are still watching"
+msgstr "اسأل إن كنت ما زلت تشاهد"
+
+msgid "Ask when the app opens"
+msgstr "اسأل عند فتح التطبيق"
+
+msgid "At 0% there is no background."
+msgstr "عند 0% لا توجد خلفية."
+
+msgid "Audio"
+msgstr "الصوت"
+
+msgid "Audio description, narrating what is on screen"
+msgstr "الوصف الصوتي، يروي ما يظهر على الشاشة"
+
+msgid "Audio languages"
+msgstr "لغات الصوت"
+
+msgid "Audio types"
+msgstr "أنواع الصوت"
+
+msgid "Auto-play the first version"
+msgstr "تشغيل أول نسخة تلقائيًا"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
+msgstr "يعرض الوضع التلقائي الحلقات في قائمة على الشاشات الضيقة وفي صف واحد على الشاشات العريضة."
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Back button"
+msgstr "زر الرجوع"
+
+msgid "Back in the player"
+msgstr "العودة إلى المشغّل"
+
+msgid "Background"
+msgstr "الخلفية"
+
+msgid "Background from artwork"
+msgstr "خلفية من الصورة الفنية"
+
+msgid "Badges"
+msgstr "الشارات"
+
+msgid "Bar"
+msgstr "الشريط"
+
+msgid "Before the end"
+msgstr "قبل النهاية"
+
+msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
+msgstr "القيمة الأقل من الصفر تشغّل الصوت أبكر، كما في سماعات الرأس اللاسلكية التي يتأخر صوتها عن الصورة."
+
+msgid "Bigger subtitles"
+msgstr "ترجمة أكبر"
+
+msgid "Black"
+msgstr "أسود"
+
+msgid "Blue"
+msgstr "أزرق"
+
+msgid "Bold"
+msgstr "غامق"
+
+msgid "Border"
+msgstr "الحد"
+
+msgid "Bottom bar"
+msgstr "الشريط السفلي"
+
+msgid "Browse Discover"
+msgstr "فتح الاستكشاف"
+
+msgid "Browser Home"
+msgstr "الصفحة الرئيسية للمتصفح"
+
+msgid "Browser Search"
+msgstr "بحث المتصفح"
+
+msgid "Browsing"
+msgstr "التصفح"
+
+msgid "Built-in mpv"
+msgstr "mpv المدمج"
+
+msgid "Built-in player"
+msgstr "المشغّل المدمج"
+
+msgid "Buttons, progress bars and highlights."
+msgstr "الأزرار وأشرطة التقدم والتمييز."
+
+msgid "Cache"
+msgstr "ذاكرة التخزين المؤقت"
+
+msgid "Cache size"
+msgstr "حجم ذاكرة التخزين المؤقت"
+
+msgid "Calendar"
+msgstr "التقويم"
+
+msgid "Can’t reach"
+msgstr "تعذّر الوصول"
+
+msgid "Can't reach the server"
+msgstr "تعذّر الوصول إلى الخادم"
+
+msgid "Can’t reach the server"
+msgstr "تعذّر الوصول إلى الخادم"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cards"
+msgstr "البطاقات"
+
+msgid "Cast"
+msgstr "طاقم التمثيل"
+
+msgid "Casual"
+msgstr "عادي"
+
+msgid "Catalog"
+msgstr "الكتالوج"
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Change folder"
+msgstr "تغيير المجلد"
+
+msgid "Change reactions"
+msgstr "تغيير التفاعلات"
+
+msgid "Change server"
+msgstr "تغيير الخادم"
+
+msgid "Change shortcuts"
+msgstr "تغيير الاختصارات"
+
+msgid "Change speed to catch up"
+msgstr "تغيير السرعة للّحاق"
+
+msgid "Change these on a phone, a computer or in a browser."
+msgstr "غيّر هذه من هاتف أو حاسوب أو متصفح."
+
+msgid "Channel"
+msgstr "القناة"
+
+msgid "Channel down"
+msgstr "القناة السابقة"
+
+msgid "Channel up"
+msgstr "القناة التالية"
+
+msgid "Channels"
+msgstr "القنوات"
+
+msgid "Channels show here once your setup has an addon with live TV."
+msgstr "تظهر القنوات هنا بمجرد أن يحتوي إعدادك على إضافة تقدّم البث التلفزيوني المباشر."
+
+msgid "Chapters"
+msgstr "الفصول"
+
+msgid "Chat"
+msgstr "الدردشة"
+
+msgid "Check now"
+msgstr "تحقق الآن"
+
+msgid "Checking…"
+msgstr "جارٍ التحقق…"
+
+msgid "Choose"
+msgstr "اختيار"
+
+msgid "Choose a server"
+msgstr "اختر خادمًا"
+
+msgid "Choose a version"
+msgstr "اختر نسخة"
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Clear everything"
+msgstr "مسح كل شيء"
+
+msgid "Clear rating"
+msgstr "مسح التقييم"
+
+msgid "Clear selection"
+msgstr "مسح التحديد"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Code copied"
+msgstr "تم نسخ الرمز"
+
+msgid "Code or invite link"
+msgstr "رمز أو رابط دعوة"
+
+msgid "Collections"
+msgstr "المجموعات"
+
+msgid "Colour"
+msgstr "اللون"
+
+msgid "Combine movie and show results"
+msgstr "دمج نتائج الأفلام والمسلسلات"
+
+msgid "Commentary"
+msgstr "التعليق"
+
+msgid "Compatibility"
+msgstr "التوافق"
+
+msgid "Composer"
+msgstr "المؤلف الموسيقي"
+
+msgid "Configuration"
+msgstr "التهيئة"
+
+msgid "Configuration ids are left out of their copy too."
+msgstr "تُستثنى معرّفات التهيئة من نسختها أيضًا."
+
+msgid "Configuration password"
+msgstr "كلمة مرور التهيئة"
+
+msgid "Configure"
+msgstr "ضبط"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Connect"
+msgstr "اتصال"
+
+msgid "Connected to Discord."
+msgstr "متصل بـ ديسكورد."
+
+msgid "Connection lost"
+msgstr "انقطع الاتصال"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Continue watching"
+msgstr "متابعة المشاهدة"
+
+msgid "Controls"
+msgstr "عناصر التحكم"
+
+msgid "Copied as JSON"
+msgstr "تم النسخ بصيغة JSON"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Copy as JSON"
+msgstr "نسخ بصيغة JSON"
+
+msgid "Copy code"
+msgstr "نسخ الرمز"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Copy stream link"
+msgstr "نسخ رابط البث"
+
+msgid "Corner button"
+msgstr "زر الزاوية"
+
+msgid "Could not copy it"
+msgstr "تعذّر نسخه"
+
+msgid "Could not copy the code"
+msgstr "تعذّر نسخ الرمز"
+
+msgid "Could not copy the invite link"
+msgstr "تعذّر نسخ رابط الدعوة"
+
+msgid "Could not copy the link"
+msgstr "تعذّر نسخ الرابط"
+
+msgid "Could not copy them"
+msgstr "تعذّر نسخها"
+
+msgid "Could not find versions of that episode"
+msgstr "تعذّر العثور على نسخ لتلك الحلقة"
+
+msgid "Could not find versions of that title"
+msgstr "تعذّر العثور على نسخ لذلك العنوان"
+
+msgid "Could not join"
+msgstr "تعذّر الانضمام"
+
+msgid "Could not list the episodes"
+msgstr "تعذّر عرض قائمة الحلقات"
+
+msgid "Could not load the episodes."
+msgstr "تعذّر تحميل الحلقات."
+
+msgid "Could not load the playlists."
+msgstr "تعذّر تحميل قوائم التشغيل."
+
+msgid "Could not pick one."
+msgstr "تعذّر اختيار واحد."
+
+msgid "Could not read that file"
+msgstr "تعذّرت قراءة ذلك الملف"
+
+msgid "Could not save that setting"
+msgstr "تعذّر حفظ ذلك الإعداد"
+
+msgid "Could not start a party"
+msgstr "تعذّر بدء جلسة مشاهدة"
+
+msgid "Countdown"
+msgstr "العد التنازلي"
+
+msgid "Country"
+msgstr "البلد"
+
+msgid "Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you."
+msgstr "يعدّ تنازليًا ثم يشغّل الحلقة التالية بنسخة من النوع نفسه. عند إيقافه، ينتظر العرض قرارك."
+
+msgid "Counts down, then plays the next episode. Off, the prompt waits for you."
+msgstr "يعدّ تنازليًا ثم يشغّل الحلقة التالية. عند إيقافه، ينتظر العرض قرارك."
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Creator"
+msgstr "المبتكر"
+
+msgid "Credits"
+msgstr "شارات النهاية"
+
+msgctxt "Projects the app is built on"
+msgid "Credits"
+msgstr "الشكر والتقدير"
+
+msgid "Credits that end an episode are left to the next episode prompt when it shows."
+msgstr "تُترك شارات نهاية الحلقة لعرض الحلقة التالية عندما يظهر."
+
+msgid "Crew"
+msgstr "طاقم العمل"
+
+msgid "Crimson"
+msgstr "قرمزي"
+
+msgid "Crop"
+msgstr "اقتصاص"
+
+msgid "Cursive"
+msgstr "خط يدوي"
+
+msgid "Custom CSS"
+msgstr "CSS مخصص"
+
+msgid "Custom CSS applied"
+msgstr "تم تطبيق CSS المخصص"
+
+msgid "Custom CSS undone"
+msgstr "تم التراجع عن CSS المخصص"
+
+msgid "Custom link"
+msgstr "رابط مخصص"
+
+msgid "Cyan"
+msgstr "سماوي"
+
+msgid "Date added"
+msgstr "تاريخ الإضافة"
+
+msgid "Date not known"
+msgstr "التاريخ غير معروف"
+
+msgid "Day"
+msgstr "اليوم"
+
+msgid "Decodes on the graphics card. Turn it off if video shows artefacts or stays black."
+msgstr "يفك الترميز على بطاقة الرسومات. أوقفه إذا ظهرت تشوهات في الفيديو أو بقي أسود."
+
+msgid "Decodes what mpv plays."
+msgstr "يفك ترميز ما يشغّله mpv."
+
+msgid "Deep purple"
+msgstr "بنفسجي داكن"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Delay"
+msgstr "التأخير"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete all"
+msgstr "حذف الكل"
+
+msgid "Delete playlist"
+msgstr "حذف قائمة التشغيل"
+
+msgid "Descending"
+msgstr "تنازلي"
+
+msgid "Desert"
+msgstr "صحراوي"
+
+msgid "Desktop app"
+msgstr "تطبيق سطح المكتب"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Details, seasons and episodes of what you open."
+msgstr "تفاصيل ما تفتحه ومواسمه وحلقاته."
+
+msgid "Device"
+msgstr "الجهاز"
+
+msgid "Diagnostics copied"
+msgstr "تم نسخ التشخيصات"
+
+msgid "Dialog"
+msgstr "الحوار"
+
+msgid "Dialogue"
+msgstr "الحوار"
+
+msgid "Dialogue boost"
+msgstr "تعزيز الحوار"
+
+msgid "Director"
+msgstr "المخرج"
+
+msgid "Discord"
+msgstr "ديسكورد"
+
+msgid "Discord is not running on this computer."
+msgstr "ديسكورد غير قيد التشغيل على هذا الحاسوب."
+
+msgid "Discover"
+msgstr "استكشاف"
+
+msgid "Dismiss"
+msgstr "تجاهل"
+
+msgid "Do nothing"
+msgstr "عدم فعل شيء"
+
+msgid "Docked"
+msgstr "مثبّت"
+
+msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
+msgstr "خيار «مثبّت» يبقيها في عمود خاص بها. وخيار «عائم» يجعلها تطفو فوق الصفحة، بعيدًا قليلًا عن الحافة. وخيار «زر الزاوية» يقلّصها إلى زر الصفحة الحالية في الزاوية العلوية، الذي ينفتح إلى القائمة كاملة."
+
+msgid "Documentation"
+msgstr "الوثائق"
+
+msgid "Doesn't match the video's own subtitles"
+msgstr "لا يطابق ترجمة الفيديو نفسه"
+
+msgid "Dolby Vision"
+msgstr "دولبي فيجن"
+
+msgid "Done"
+msgstr "تم"
+
+msgid "Down"
+msgstr "أسفل"
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Download anyway"
+msgstr "التنزيل على أي حال"
+
+msgid "Download needs attention"
+msgstr "التنزيل يحتاج إلى انتباه"
+
+msgid "Download paused"
+msgstr "التنزيل متوقف مؤقتًا"
+
+msgid "Download the show"
+msgstr "تنزيل المسلسل"
+
+msgid "Downloaded"
+msgstr "تم التنزيل"
+
+msgid "Downloading"
+msgstr "جارٍ التنزيل"
+
+msgid "Downloads"
+msgstr "التنزيلات"
+
+msgid "Downloads at once"
+msgstr "التنزيلات المتزامنة"
+
+msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
+msgstr "تنتظر التنزيلات شبكة وايفاي أو شبكة أخرى غير محدودة بدلًا من استخدام بيانات الجوال."
+
+msgid "Drawer"
+msgstr "درج جانبي"
+
+msgid "Drop"
+msgstr "إسقاط"
+
+msgid "Drop show"
+msgstr "إسقاط المسلسل"
+
+msgid "Drop to add subtitles"
+msgstr "أفلت لإضافة الترجمة"
+
+msgid "Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters."
+msgstr "يظهر كل فلتر كحبة فوق قائمة النسخ. بحثه كلمات يجب أن تظهر كلها، أو تعبير نمطي بين شرطتين مائلتين، مثل /2160p|4k/. حالة الأحرف لا تهم أبدًا."
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Engine"
+msgstr "المحرك"
+
+msgid "Enter a code"
+msgstr "أدخل رمزًا"
+
+msgid "Enter an invite link, or a code and its relay"
+msgstr "أدخل رابط دعوة، أو رمزًا وخادم جلساته"
+
+msgid "Enter the address of a relay"
+msgstr "أدخل عنوان خادم جلسات"
+
+msgid "Enter the code the other device shows."
+msgstr "أدخل الرمز الذي يعرضه الجهاز الآخر."
+
+msgid "Enter this code under Quick Connect in an app already signed in to this server."
+msgstr "أدخل هذا الرمز ضمن الاتصال السريع في تطبيق سجّل الدخول إلى هذا الخادم بالفعل."
+
+msgid "Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page."
+msgstr "أدخل هذا الرمز ضمن الاتصال السريع في تطبيق سجّل الدخول بالفعل، أو وافق عليه في صفحة التهيئة."
+
+msgid "Enter your password."
+msgstr "أدخل كلمة المرور."
+
+msgid "Episode details"
+msgstr "تفاصيل الحلقة"
+
+msgid "Episode layout"
+msgstr "تخطيط الحلقات"
+
+msgid "Episodes"
+msgstr "الحلقات"
+
+msgid "Episodes end without offering the next one."
+msgstr "تنتهي الحلقات دون عرض الحلقة التالية."
+
+msgid "Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong."
+msgstr "تظهر الحلقات التي لم تُعرض بعد على أنها غير معروضة، ويُسأل قبل تشغيلها، وتُتجاوز عند متابعة موسم أو تنزيله. أوقف هذا الخيار إذا كانت تواريخ عرضها خاطئة في الغالب."
+
+msgid "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."
+msgstr "يوازن بين المشاهد الصاخبة والهادئة، للاستماع بصوت منخفض. لا ينطبق على الصوت الممرَّر كما هو."
+
+msgid "Everyone"
+msgstr "الجميع"
+
+msgid "Everything"
+msgstr "كل شيء"
+
+msgid "Everything unwatched"
+msgstr "كل ما لم تتم مشاهدته"
+
+msgid "Exit full screen"
+msgstr "الخروج من ملء الشاشة"
+
+msgid "Exit picture-in-picture"
+msgstr "الخروج من وضع صورة داخل صورة"
+
+msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
+msgstr "ExoPlayer الذي يستهلك بطارية أقل، وmpv لفيديو لا يملك الجهاز مفكك ترميز له."
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid "Fade"
+msgstr "تلاشٍ"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Fast forward"
+msgstr "تقديم سريع"
+
+msgid "Faster"
+msgstr "أسرع"
+
+msgid "Favourite"
+msgstr "مفضلة"
+
+msgid "Favourites"
+msgstr "المفضلة"
+
+msgid "Featured on home"
+msgstr "مميز في الرئيسية"
+
+msgid "Fields"
+msgstr "الحقول"
+
+msgid "Filler"
+msgstr "حلقات حشو"
+
+msgid "Filmography"
+msgstr "الأعمال السينمائية"
+
+msgid "Filter"
+msgstr "فلتر"
+
+msgid "Filter versions"
+msgstr "تصفية النسخ"
+
+msgid "Find versions when a title opens"
+msgstr "البحث عن النسخ عند فتح عنوان"
+
+msgid "Finding a version to download"
+msgstr "جارٍ البحث عن نسخة للتنزيل"
+
+msgid "Finding a version…"
+msgstr "جارٍ البحث عن نسخة…"
+
+msgid "Finding versions"
+msgstr "جارٍ البحث عن النسخ"
+
+msgid "First aired"
+msgstr "أول عرض"
+
+msgid "Fit"
+msgstr "ملاءمة"
+
+msgid "Floating"
+msgstr "عائم"
+
+msgid "Floating pills"
+msgstr "حبات عائمة"
+
+msgid "Folder"
+msgstr "المجلد"
+
+msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
+msgstr "خيار التتبّع يثبّتها فوق الصفوف ويعرض البطاقة التي عليها المؤشر أو لوحة المفاتيح أو جهاز التحكم، مبتدئًا بعنوان مميز، خلف الصفحة كلها أو في زاويتها العلوية. أما الشاشات اللمسية والنوافذ الضيقة فيستمر فيها التناوب."
+
+msgid "Follows the selected card"
+msgstr "يتتبع البطاقة المحددة"
+
+msgid "Follows the selected card, in the corner"
+msgstr "يتتبع البطاقة المحددة، في الزاوية"
+
+msgid "Font"
+msgstr "الخط"
+
+msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
+msgstr "لجهاز استقبال على وصلة بصرية أو ARC، يستقبل صيغ الصوت المحيطي الأخرى كستيريو بخلاف ذلك."
+
+msgid "For clocks and times of day, such as the player's clock and the TV guide."
+msgstr "للساعات وأوقات اليوم، مثل ساعة المشغّل ودليل التلفزيون."
+
+msgid "Forced"
+msgstr "مفروضة"
+
+msgid "Forced, for foreign parts only"
+msgstr "مفروضة، للأجزاء الأجنبية فقط"
+
+msgid "Formats"
+msgstr "الصيغ"
+
+msgid "Forward"
+msgstr "للأمام"
+
+msgid "Frame timings"
+msgstr "توقيتات الإطارات"
+
+msgid "From the start"
+msgstr "من البداية"
+
+msgid "Frosted glass"
+msgstr "زجاج مصنفر"
+
+msgid "Full"
+msgstr "كامل"
+
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+msgid "General"
+msgstr "عام"
+
+msgid "Give this code to whoever looks into it."
+msgstr "أعطِ هذا الرمز لمن سيتحقق من الأمر."
+
+msgid "Glass panels"
+msgstr "ألواح زجاجية"
+
+msgid "Glass surface"
+msgstr "سطح زجاجي"
+
+msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
+msgstr "ملفات شيدر GLSL لـ mpv المدمج، تُطبَّق بترتيب الاسم على ما يُشغَّل. قد تتسبب الملفات الثقيلة في تقطّع الفيديو."
+
+msgid "Go home"
+msgstr "الذهاب إلى الرئيسية"
+
+msgid "Go live"
+msgstr "الانتقال إلى المباشر"
+
+msgid "Go to show"
+msgstr "الانتقال إلى المسلسل"
+
+msgid "Green"
+msgstr "أخضر"
+
+msgid "Grey"
+msgstr "رمادي"
+
+msgid "Group"
+msgstr "مجموعة"
+
+msgid "Group by day"
+msgstr "تجميع حسب اليوم"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "Guide"
+msgstr "الدليل"
+
+msgid "Hardware decoding"
+msgstr "فك الترميز بالعتاد"
+
+msgid "Has a PIN"
+msgstr "لديه رقم سري"
+
+msgid "HDR output"
+msgstr "خرج HDR"
+
+msgid "Heard"
+msgstr "سُمع"
+
+msgid "Heard the line"
+msgstr "سمعت السطر"
+
+msgid "Height"
+msgstr "الارتفاع"
+
+msgid "Held speed"
+msgstr "سرعة الضغط المطوّل"
+
+msgid "Here"
+msgstr "هنا"
+
+msgid "Hero"
+msgstr "اللافتة الرئيسية"
+
+msgid "Hidden"
+msgstr "مخفي"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "Hide episodes"
+msgstr "إخفاء الحلقات"
+
+msgid "Hide QR code"
+msgstr "إخفاء رمز QR"
+
+msgid "Hold"
+msgstr "ضغط مطوّل"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Home and libraries"
+msgstr "الرئيسية والمكتبات"
+
+msgid "Host"
+msgstr "المضيف"
+
+msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
+msgstr "المسافة التي تعلو بها الترجمة عن مكانها المعتاد قرب الأسفل، أو تنزل دونه حتى الحافة."
+
+msgid "How far the skip buttons, double taps and the arrow keys jump."
+msgstr "مقدار القفز بأزرار التخطي والنقر المزدوج ومفاتيح الأسهم."
+
+msgid "How fast playback runs while you press and hold the video, or hold Space or Select."
+msgstr "سرعة التشغيل أثناء الضغط مطوّلًا على الفيديو، أو الضغط مطوّلًا على Space أو Select."
+
+msgid "How large cards are in a grid."
+msgstr "حجم البطاقات في الشبكة."
+
+msgid "How long the hero stays on a featured title while it rotates."
+msgstr "المدة التي تبقى فيها اللافتة الرئيسية على عنوان مميز أثناء التناوب."
+
+msgid "How much of the video the player holds in memory: ahead, to ride out a slow connection, and behind, to seek back at once. Automatic sizes it from this device's memory."
+msgstr "مقدار ما يحتفظ به المشغّل من الفيديو في الذاكرة: أمام موضع التشغيل لتجاوز بطء الاتصال، وخلفه للرجوع فورًا. يحدد الوضع التلقائي الحجم بحسب ذاكرة هذا الجهاز."
+
+msgid "How much the volume keys and the scroll wheel change the volume."
+msgstr "مقدار تغيير مفاتيح الصوت وعجلة التمرير للصوت."
+
+msgid "How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge."
+msgstr "طريقة وضع علامات التبويب فوق الصفحة: كحبات عائمة، أو على شريط في الأعلى، أو بلا شيء سوى تلاشٍ من الحافة العلوية."
+
+msgid "How these work"
+msgstr "كيف تعمل هذه"
+
+msgid "How to use the app and what each setting does."
+msgstr "كيفية استخدام التطبيق وما يفعله كل إعداد."
+
+msgid "Huge"
+msgstr "ضخم"
+
+msgid "Image"
+msgstr "الصورة"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "In Activity"
+msgstr "في النشاط"
+
+msgid "In Discover"
+msgstr "في الاستكشاف"
+
+msgid "In Favourites"
+msgstr "في المفضلة"
+
+msgid "In progress"
+msgstr "قيد المشاهدة"
+
+msgid "In sync"
+msgstr "متزامن"
+
+msgid "In the app's downloads"
+msgstr "في تنزيلات التطبيق"
+
+msgid "In this collection"
+msgstr "في هذه المجموعة"
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "ثبّت إضافة بيانات وصفية من الإضافات ← السوق. وإن لم تكن إضافتك مدرجة، فاستخدم الإضافة المخصصة هناك."
+
+msgid "Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
+msgstr "ثبّت إضافات الكتالوجات من الإضافات ← السوق. وإن لم تكن إضافتك مدرجة، فاستخدم الإضافة المخصصة هناك."
+
+msgid "Interface"
+msgstr "الواجهة"
+
+msgid "Intros"
+msgstr "المقدمات"
+
+msgid "Invite"
+msgstr "دعوة"
+
+msgid "Invite code or link"
+msgstr "رمز الدعوة أو رابطها"
+
+msgid "Invite link copied"
+msgstr "تم نسخ رابط الدعوة"
+
+msgid "It came with no licence text."
+msgstr "لم يأتِ مع نص ترخيص."
+
+msgid "It carries this device's details and the app's recent log. Passwords and tokens are left out."
+msgstr "يحمل تفاصيل هذا الجهاز وسجل التطبيق الأخير. لا تُدرج كلمات المرور والرموز المميزة."
+
+msgid "It will be undone unless you keep it."
+msgstr "سيتم التراجع عنه ما لم تُبقِه."
+
+msgid "Its Metal and AVFoundation video outputs."
+msgstr "مخرجا الفيديو Metal وAVFoundation الخاصان به."
+
+msgid "Jellyfin API"
+msgstr "واجهة جيليفين البرمجية (API)"
+
+msgid "Join"
+msgstr "انضمام"
+
+msgid "Join a party"
+msgstr "الانضمام إلى جلسة مشاهدة"
+
+msgid "Joining leaves the party you're in."
+msgstr "الانضمام يُخرجك من جلسة المشاهدة التي أنت فيها."
+
+msgid "Joining the party…"
+msgstr "جارٍ الانضمام إلى جلسة المشاهدة…"
+
+msgid "Jump through the video"
+msgstr "التنقل داخل الفيديو"
+
+msgid "just now"
+msgstr "الآن"
+
+msgid "Keep"
+msgstr "إبقاء"
+
+msgid "Keep in step by changing speed"
+msgstr "الحفاظ على التزامن بتغيير السرعة"
+
+msgid "Keeping in step"
+msgstr "الحفاظ على التزامن"
+
+msgid "Keeps the sound going with the screen off, or when you leave the app."
+msgstr "يُبقي الصوت يعمل مع إطفاء الشاشة، أو عند مغادرة التطبيق."
+
+msgid "Keeps the sound going with the screen off, or when you leave without picture-in-picture."
+msgstr "يُبقي الصوت يعمل مع إطفاء الشاشة، أو عند المغادرة دون صورة داخل صورة."
+
+msgid "Keeps the video playing in a small window when you leave the app."
+msgstr "يُبقي الفيديو يعمل في نافذة صغيرة عند مغادرة التطبيق."
+
+msgid "Kept on this device."
+msgstr "محفوظ على هذا الجهاز."
+
+msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
+msgstr "محفوظ على هذا الجهاز. اختر + واضغط مفتاحًا لإضافته؛ ويعمل جهاز التحكم أو وحدة الألعاب أو عجلة التمرير أيضًا."
+
+msgid "Keyboard shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
+
+msgid "Keys, remotes and gamepads"
+msgstr "المفاتيح وأجهزة التحكم ووحدات الألعاب"
+
+msgid "Label"
+msgstr "التسمية"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Language and how subtitles look"
+msgstr "اللغة ومظهر الترجمة"
+
+msgid "Language and output"
+msgstr "اللغة والخرج"
+
+msgid "Large"
+msgstr "كبير"
+
+msgid "Later"
+msgstr "لاحقًا"
+
+msgid "Leave the party"
+msgstr "مغادرة جلسة المشاهدة"
+
+msgid "Leaving the app"
+msgstr "مغادرة التطبيق"
+
+msgid "Left"
+msgstr "لليسار"
+
+msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
+msgstr "عند تركه فارغًا، تظهر الملصقات وحدها. ويظل الملصق الذي بلا صورة فنية يعرض عنوانه."
+
+msgid "Less dialogue boost"
+msgstr "تعزيز أقل للحوار"
+
+msgid "Let new people join"
+msgstr "السماح لأشخاص جدد بالانضمام"
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Only for videos ExoPlayer plays. Turn it off if video stutters or stays black."
+msgstr "يترك لمفكك الترميز في التلفزيون مهمة إبقاء الصورة والصوت متزامنين بنفسه، مما يشغّل 4K وHDR بسلاسة أكبر على بعض التلفزيونات. لمقاطع الفيديو التي يشغّلها ExoPlayer فقط. أوقفه إذا تقطّع الفيديو أو بقي أسود."
+
+msgid "Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black."
+msgstr "يترك لمفكك الترميز في التلفزيون مهمة إبقاء الصورة والصوت متزامنين بنفسه، مما يشغّل 4K وHDR بسلاسة أكبر على بعض التلفزيونات. أوقفه إذا تقطّع الفيديو أو بقي أسود."
+
+msgid "Licences"
+msgstr "التراخيص"
+
+msgid "Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes."
+msgstr "اربط حزمة يشاركها شخص ما، بصيغة هذا التطبيق أو بالصيغة التي يستخدمها فيوجن ونوفيو. وتبقى محدّثة بتغييرات صاحبها."
+
+msgid "Liquid glass"
+msgstr "زجاج سائل"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "List only my languages"
+msgstr "عرض لغاتي فقط"
+
+msgid "Listening…"
+msgstr "جارٍ الاستماع…"
+
+msgid "Live"
+msgstr "مباشر"
+
+msgid "Live and sports"
+msgstr "البث المباشر والرياضة"
+
+msgid "Live TV"
+msgstr "البث المباشر"
+
+msgid "Live TV could not be read"
+msgstr "تعذّرت قراءة البث المباشر"
+
+msgid "Loading"
+msgstr "جارٍ التحميل"
+
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+msgid "Lock screen"
+msgstr "شاشة القفل"
+
+msgid "Logs"
+msgstr "السجلات"
+
+msgid "Looking for the party…"
+msgstr "جارٍ البحث عن جلسة المشاهدة…"
+
+msgid "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it."
+msgstr "يبحث عن النسخ بمجرد فتح صفحة العنوان، فلا ينتظر التشغيل وقائمة النسخ. يُبحث عن كل عنوان تفتحه، حتى لو لم تشغّله."
+
+msgid "Lower subtitles"
+msgstr "خفض الترجمة"
+
+msgid "macOS draws the video, using less power, and shows Dolby Vision itself. Shaders and mpv's picture options do not apply."
+msgstr "يعرض macOS الفيديو، ويستهلك طاقة أقل، ويعرض دولبي فيجن بنفسه. لا تنطبق الشيدرات وخيارات الصورة في mpv."
+
+msgid "Magenta"
+msgstr "أرجواني"
+
+msgid "Main"
+msgstr "الرئيسي"
+
+msgid "Mark as watched"
+msgstr "وضع علامة مشاهد"
+
+msgid "Mark unaired episodes"
+msgstr "وضع علامة على الحلقات غير المعروضة"
+
+msgid "Mark unwatched"
+msgstr "وضع علامة غير مشاهد"
+
+msgid "Mark watched"
+msgstr "وضع علامة مشاهد"
+
+msgid "Mark watched up to here"
+msgstr "وضع علامة مشاهد حتى هنا"
+
+msgid "Marked as watched"
+msgstr "تم وضع علامة مشاهد"
+
+msgid "Marked unwatched"
+msgstr "تم وضع علامة غير مشاهد"
+
+msgid "Match the video's frame rate"
+msgstr "مطابقة معدل إطارات الفيديو"
+
+msgid "Maximise"
+msgstr "تكبير"
+
+msgid "Medium"
+msgstr "متوسط"
+
+msgid "Menu key"
+msgstr "مفتاح القائمة"
+
+msgid "Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing."
+msgstr "تستند القوائم المنسدلة والقوائم والحقول والبطاقات فوق الصورة الفنية إلى السطح الزجاجي بدلًا من لونه. وقد تشعر الأجهزة الأبطأ بعبء الرسم الإضافي."
+
+msgid "Merge continue watching and next up"
+msgstr "دمج متابعة المشاهدة والتالي"
+
+msgid "Message"
+msgstr "الرسالة"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Midnight"
+msgstr "منتصف الليل"
+
+msgid "Mini player"
+msgstr "المشغّل المصغّر"
+
+msgid "Minimise"
+msgstr "تصغير"
+
+msgid "Missing"
+msgstr "مفقود"
+
+msgid "Monospace"
+msgstr "خط أحادي المسافة"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "More can be sent once the party is back."
+msgstr "يمكن إرسال المزيد بعد عودة جلسة المشاهدة."
+
+msgid "More dialogue boost"
+msgstr "تعزيز أكبر للحوار"
+
+msgid "More info"
+msgstr "مزيد من المعلومات"
+
+msgid "More like this"
+msgstr "المزيد المشابه"
+
+msgid "Move down"
+msgstr "نقل لأسفل"
+
+msgid "Move up"
+msgstr "نقل لأعلى"
+
+msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
+msgstr "ينتقل بين العناصر المعروضة على الشاشة، وإلى البحث والرئيسية. وتتحرك أيضًا لوحة الاتجاهات في وحدة الألعاب وعصاها اليسرى."
+
+msgid "Movies"
+msgstr "الأفلام"
+
+msgid "Moving around"
+msgstr "التنقل"
+
+msgid "mpv configuration"
+msgstr "تهيئة mpv"
+
+msgid "mpv draws the video, with your mpv.conf and shaders."
+msgstr "يعرض mpv الفيديو، مع ملف mpv.conf والشيدرات الخاصة بك."
+
+msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
+msgstr "تنطبق الملفات mpv.conf وinput.conf والسكربتات والشيدرات الموجودة في هذا المجلد على mpv المدمج."
+
+msgid "Mute"
+msgstr "كتم الصوت"
+
+msgid "Mute key"
+msgstr "مفتاح كتم الصوت"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Navigation"
+msgstr "التنقل"
+
+msgid "Needs attention"
+msgstr "يحتاج إلى انتباه"
+
+msgid "Never"
+msgstr "أبدًا"
+
+msgid "New code"
+msgstr "رمز جديد"
+
+msgid "New playlist"
+msgstr "قائمة تشغيل جديدة"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Next audio track"
+msgstr "المسار الصوتي التالي"
+
+msgid "Next channel"
+msgstr "القناة التالية"
+
+msgid "Next chapter"
+msgstr "الفصل التالي"
+
+msgid "Next episode"
+msgstr "الحلقة التالية"
+
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgid "Next subtitles"
+msgstr "الترجمة التالية"
+
+msgid "Next track"
+msgstr "المسار التالي"
+
+msgid "Next trailer"
+msgstr "الإعلان التشويقي التالي"
+
+msgid "Next up"
+msgstr "التالي"
+
+msgid "Night mode"
+msgstr "الوضع الليلي"
+
+msgid "Nightly"
+msgstr "الليلي"
+
+msgid "Nightly builds come from every change, ahead of releases, and can break."
+msgstr "تصدر الإصدارات الليلية عن كل تغيير، قبل الإصدارات الرسمية، وقد تتعطل."
+
+msgid "No badges match."
+msgstr "لا توجد شارات مطابقة."
+
+msgid "No catalogs yet"
+msgstr "لا توجد كتالوجات بعد"
+
+msgid "No channels in this group."
+msgstr "لا توجد قنوات في هذه المجموعة."
+
+msgid "No details for this title"
+msgstr "لا توجد تفاصيل لهذا العنوان"
+
+msgid "No device is waiting with that code."
+msgstr "لا يوجد جهاز ينتظر بهذا الرمز."
+
+msgid "No episodes to download there"
+msgstr "لا توجد حلقات للتنزيل هناك"
+
+msgid "No limit"
+msgstr "بلا حد"
+
+msgid "No line matches."
+msgstr "لا يوجد سطر مطابق."
+
+msgid "No live TV here"
+msgstr "لا يوجد بث مباشر هنا"
+
+msgid "No messages yet. Say hello."
+msgstr "لا توجد رسائل بعد. ألقِ التحية."
+
+msgid "No other device is ready. Open the app on another device signed in here, and it shows up."
+msgstr "لا يوجد جهاز آخر جاهز. افتح التطبيق على جهاز آخر سجّل الدخول هنا، وسيظهر."
+
+msgid "No playable version was found"
+msgstr "لم يُعثر على نسخة قابلة للتشغيل"
+
+msgid "No playlists yet. Make one here, or add a title to one from its menu."
+msgstr "لا توجد قوائم تشغيل بعد. أنشئ واحدة هنا، أو أضف عنوانًا إلى واحدة من قائمته."
+
+msgid "No server answered at that address."
+msgstr "لم يستجب أي خادم على ذلك العنوان."
+
+msgid "No subtitles were found in that file"
+msgstr "لم يُعثر على ترجمة في ذلك الملف"
+
+msgid "No version was found to match. Pick one."
+msgstr "لم يُعثر على نسخة مطابقة. اختر واحدة."
+
+msgid "No versions match."
+msgstr "لا توجد نسخ مطابقة."
+
+msgid "No versions were found."
+msgstr "لم يُعثر على أي نسخ."
+
+msgid "None"
+msgstr "بلا"
+
+msgid "Normal"
+msgstr "عادي"
+
+msgid "Normal speed"
+msgstr "السرعة العادية"
+
+msgid "Not aired yet"
+msgstr "لم يُعرض بعد"
+
+msgid "Not checked yet."
+msgstr "لم يُتحقق بعد."
+
+msgid "not found"
+msgstr "غير موجود"
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+msgid "Not sent. Try again"
+msgstr "لم تُرسل. حاول مرة أخرى"
+
+msgid "Nothing"
+msgstr "لا شيء"
+
+msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
+msgstr "لا شيء هنا بعد. أضف عناوين من قائمتها، أو من الاقتراحات أدناه."
+
+msgid "Nothing here."
+msgstr "لا شيء هنا."
+
+msgid "Nothing is playing there."
+msgstr "لا شيء يُشغَّل هناك."
+
+msgid "Nothing marked as a favourite yet."
+msgstr "لم يُوضع شيء في المفضلة بعد."
+
+msgid "Nothing matches."
+msgstr "لا شيء مطابق."
+
+msgid "Nothing playing yet."
+msgstr "لا شيء يُشغَّل بعد."
+
+msgid "Nothing plays on this channel right now."
+msgstr "لا شيء يُعرض على هذه القناة الآن."
+
+msgid "Nothing was heard"
+msgstr "لم يُسمع شيء"
+
+msgid "Nothing yet. Anything anyone plays now plays for everyone."
+msgstr "لا شيء بعد. أي شيء يشغّله أي شخص يُشغَّل الآن للجميع."
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Now playing"
+msgstr "قيد التشغيل الآن"
+
+msgid "Now tap Heard when that line is spoken."
+msgstr "اضغط الآن على «سُمع» عند نطق ذلك السطر."
+
+msgid "Now tap Saw when that line shows."
+msgstr "اضغط الآن على «شوهد» عند ظهور ذلك السطر."
+
+msgid "Nowhere"
+msgstr "لا مكان"
+
+msgid "Ocean"
+msgstr "محيطي"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it."
+msgstr "متوقف في هذه الزيارة، لأن العنوان ينتهي بـ <0>?safe</0>. أصلحه أو امسحه هنا، ثم افتح التطبيق بدونه."
+
+msgid "Off, a trailer still plays with sound once you open it whole."
+msgstr "عند إيقافه، يظل الإعلان التشويقي يُشغَّل بالصوت بمجرد فتحه كاملًا."
+
+msgid "Off, the video jumps instead."
+msgstr "عند إيقافه، يقفز الفيديو بدلًا من ذلك."
+
+msgid "OK"
+msgstr "موافق"
+
+msgid "Older ones wait for the server instead. Without a connection, everything saved is shown."
+msgstr "أما الأقدم فتنتظر الخادم بدلًا من ذلك. ومن دون اتصال، يُعرض كل ما حُفظ."
+
+msgid "On the calendar"
+msgstr "في التقويم"
+
+msgid "On the home page"
+msgstr "في الصفحة الرئيسية"
+
+msgid "On this server"
+msgstr "على هذا الخادم"
+
+msgid "On wide screens"
+msgstr "على الشاشات العريضة"
+
+msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
+msgstr "مرة في اليوم، يرسل التطبيق إحصاءً مجهول الهوية يتضمن نوع جهازك ونظامك وإصدار التطبيق واللغة والبلد والمنطقة. لا يُحتفظ بأي شيء يحدد هويتك أو ما تشاهده."
+
+msgid "Once one of the controls is selected, the arrow keys move between the controls instead."
+msgstr "بمجرد تحديد أحد عناصر التحكم، تنتقل مفاتيح الأسهم بين عناصر التحكم بدلًا من ذلك."
+
+msgid "Once you rest on a title for a moment. In the hero, only one you went to."
+msgstr "بمجرد أن تتوقف عند عنوان للحظة. وفي اللافتة الرئيسية، فقط ما انتقلتَ إليه."
+
+msgid "Only forced"
+msgstr "المفروضة فقط"
+
+msgid "Only I control playback"
+msgstr "أنا فقط أتحكم بالتشغيل"
+
+msgid "Only on Wi-Fi"
+msgstr "عبر الوايفاي فقط"
+
+msgid "Only people signed in to this server can join."
+msgstr "يمكن فقط للمسجّلين الدخول إلى هذا الخادم الانضمام."
+
+msgid "Only subtitles for foreign-language parts."
+msgstr "ترجمة الأجزاء الأجنبية فقط."
+
+msgid "Only the host controls playback."
+msgstr "المضيف وحده يتحكم بالتشغيل."
+
+msgid "Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too."
+msgstr "فقط ما يفك التلفزيون أو جهاز الاستقبال ترميزه؛ ويفك هذا التطبيق ترميز الباقي. يحتاج DTS-HD إلى DTS أيضًا."
+
+msgid "Oops!"
+msgstr "عذرًا!"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Open folder"
+msgstr "فتح المجلد"
+
+msgid "Open its page"
+msgstr "فتح صفحته"
+
+msgid "Open link"
+msgstr "فتح الرابط"
+
+msgid "Open Live TV"
+msgstr "فتح البث المباشر"
+
+msgid "Open main menu"
+msgstr "فتح القائمة الرئيسية"
+
+msgid "Open playlist"
+msgstr "فتح قائمة التشغيل"
+
+msgid "Open the app's downloads"
+msgstr "فتح تنزيلات التطبيق"
+
+msgid "Opens the menu of what is selected, as a right click does."
+msgstr "يفتح قائمة العنصر المحدد، كما يفعل النقر بزر الفأرة الأيمن."
+
+msgid "Opens the mini player"
+msgstr "يفتح المشغّل المصغّر"
+
+msgid "Optional."
+msgstr "اختياري."
+
+msgid "Optional. An image address, shown in place of the label."
+msgstr "اختياري. عنوان صورة، يظهر بدلًا من التسمية."
+
+msgid "Optional. Match only these parts of a version, named as the formatter names them, such as seMatched for the stream expression it matched."
+msgstr "اختياري. طابق هذه الأجزاء فقط من النسخة، بالأسماء التي يستخدمها المنسّق، مثل seMatched لتعبير البث الذي طابقته."
+
+msgid "Optional. Only the first badge of a group that matches shows."
+msgstr "اختياري. تظهر فقط أول شارة مطابقة في المجموعة."
+
+msgid "Options"
+msgstr "الخيارات"
+
+msgid "Options for the built-in mpv, one per line, as mpv's manual lists them."
+msgstr "خيارات mpv المدمج، واحد في كل سطر، كما يوردها دليل mpv."
+
+msgid "Options the app keeps for itself."
+msgstr "خيارات يحتفظ بها التطبيق لنفسه."
+
+msgid "Or type one"
+msgstr "أو اكتب واحدًا"
+
+msgid "Original"
+msgstr "الأصلي"
+
+msgid "Original language"
+msgstr "اللغة الأصلية"
+
+msgid "Other app"
+msgstr "تطبيق آخر"
+
+msgid "Other devices"
+msgstr "أجهزة أخرى"
+
+msgid "Other versions"
+msgstr "نسخ أخرى"
+
+msgid "Otherwise the next episode's version list opens when it has more than one."
+msgstr "وإلا فتُفتح قائمة نسخ الحلقة التالية عندما يكون لها أكثر من نسخة."
+
+msgid "Otherwise the next episode's version list opens when none is like the one you watched."
+msgstr "وإلا فتُفتح قائمة نسخ الحلقة التالية عندما لا توجد نسخة تشبه التي شاهدتها."
+
+msgid "Outline and shadow"
+msgstr "الإطار والظل"
+
+msgid "Output"
+msgstr "الخرج"
+
+msgid "Over the video"
+msgstr "فوق الفيديو"
+
+msgid "Pack address"
+msgstr "عنوان الحزمة"
+
+msgid "Packs"
+msgstr "الحزم"
+
+msgid "Page names"
+msgstr "أسماء الصفحات"
+
+msgid "Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed."
+msgstr "تُفتح الصفحات والصور الفنية فورًا من هذا الجهاز، ثم تتحدّث. ومن دون اتصال، يمكن تصفح ما حُفظ."
+
+msgid "Pages and artwork saved on this device"
+msgstr "صفحات وصور فنية محفوظة على هذا الجهاز"
+
+msgid "Pages and panels take their shades from it. Dark colours read best."
+msgstr "تأخذ الصفحات واللوحات درجاتها منه. الألوان الداكنة هي الأوضح للقراءة."
+
+msgid "Pages load from the server again until they are saved anew."
+msgstr "تُحمَّل الصفحات من الخادم مجددًا إلى أن تُحفظ من جديد."
+
+msgid "Pass surround audio through"
+msgstr "تمرير الصوت المحيطي كما هو"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Past this, what was used longest ago goes first."
+msgstr "عند تجاوز هذا الحد، يُحذف أقدم ما استُخدم أولًا."
+
+msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
+msgstr "الصق شارات بصيغة JSON لإضافتها إلى شاراتك، أو الصق عنوان حزمة لربطها."
+
+msgid "Pattern"
+msgstr "النمط"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Pause all"
+msgstr "إيقاف الكل مؤقتًا"
+
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+msgid "Pauses and asks before the next episode once this many have played in a row without a key, click or button press."
+msgstr "يتوقف مؤقتًا ويسأل قبل الحلقة التالية بعد تشغيل هذا العدد من الحلقات متتالية دون ضغطة مفتاح أو نقرة أو زر."
+
+msgid "People"
+msgstr "الأشخاص"
+
+msgid "People and invite"
+msgstr "الأشخاص والدعوة"
+
+msgid "Pick a colour"
+msgstr "اختر لونًا"
+
+msgid "Pick a slot, then what goes in it."
+msgstr "اختر خانة، ثم ما يوضع فيها."
+
+msgid "Pick a version"
+msgstr "اختر نسخة"
+
+msgid "Pick again"
+msgstr "اختر مجددًا"
+
+msgid "Pick fields to search only those parts of a version."
+msgstr "اختر حقولًا للبحث في تلك الأجزاء فقط من النسخة."
+
+msgid "Pick the version to download."
+msgstr "اختر النسخة المراد تنزيلها."
+
+msgid "Picture-in-picture"
+msgstr "صورة داخل صورة"
+
+msgid "Pills above the version list that each apply a search you save, such as one for 4K versions."
+msgstr "حبات فوق قائمة النسخ يطبّق كل منها بحثًا تحفظه، مثل بحث لنسخ 4K."
+
+msgid "PIN"
+msgstr "الرقم السري"
+
+msgid "PIN or password"
+msgstr "الرقم السري أو كلمة المرور"
+
+msgid "Pink"
+msgstr "وردي"
+
+msgid "Play"
+msgstr "تشغيل"
+
+msgid "Play anyway"
+msgstr "التشغيل على أي حال"
+
+msgid "Play by themselves"
+msgstr "تُشغَّل من تلقاء نفسها"
+
+msgid "Play from the start"
+msgstr "التشغيل من البداية"
+
+msgid "Play in the background"
+msgstr "التشغيل في الخلفية"
+
+msgid "Play it automatically"
+msgstr "تشغيله تلقائيًا"
+
+msgid "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming."
+msgstr "يعرض «تشغيل» النسخ لتختار منها، لكن الاستئناف يعود إلى النسخة التي كنت تشاهدها. اضغط مطوّلًا على «تشغيل» لفعل الآخر: بدء أول نسخة، أو عرض النسخ عند الاستئناف."
+
+msgid "Play now"
+msgstr "التشغيل الآن"
+
+msgid "Play on"
+msgstr "التشغيل على"
+
+msgid "Play on another device"
+msgstr "التشغيل على جهاز آخر"
+
+msgid "Play or pause"
+msgstr "تشغيل أو إيقاف مؤقت"
+
+msgid "Play or pause, or go to the controls"
+msgstr "تشغيل أو إيقاف مؤقت، أو الانتقال إلى عناصر التحكم"
+
+msgid "Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead."
+msgstr "يبدأ «تشغيل» أول نسخة، ويعود الاستئناف إلى النسخة التي كنت تشاهدها. اضغط مطوّلًا على «تشغيل» للاختيار بدلًا من ذلك."
+
+msgid "Play straight away"
+msgstr "التشغيل فورًا"
+
+msgid "Play the first version"
+msgstr "تشغيل أول نسخة"
+
+msgid "Play the first version when none matches"
+msgstr "تشغيل أول نسخة عند عدم وجود مطابقة"
+
+msgid "Play the sound earlier"
+msgstr "تشغيل الصوت أبكر"
+
+msgid "Play the sound later"
+msgstr "تشغيل الصوت لاحقًا"
+
+msgid "Play the version's default track first"
+msgstr "تشغيل المسار الافتراضي للنسخة أولًا"
+
+msgid "Play versions in"
+msgstr "تشغيل النسخ في"
+
+msgid "Play with ExoPlayer"
+msgstr "التشغيل باستخدام ExoPlayer"
+
+msgid "Play with mpv"
+msgstr "التشغيل باستخدام mpv"
+
+msgid "Play/Pause"
+msgstr "تشغيل/إيقاف مؤقت"
+
+msgid "Playback"
+msgstr "التشغيل"
+
+msgid "Playback controls"
+msgstr "عناصر التحكم بالتشغيل"
+
+msgid "Playback failed"
+msgstr "فشل التشغيل"
+
+msgid "Played here"
+msgstr "شُغِّل هنا"
+
+msgid "Player"
+msgstr "المشغّل"
+
+msgid "Player link"
+msgstr "رابط المشغّل"
+
+msgid "Player window"
+msgstr "نافذة المشغّل"
+
+msgid "Playing"
+msgstr "قيد التشغيل"
+
+msgid "Playing in picture-in-picture"
+msgstr "يُشغَّل في وضع صورة داخل صورة"
+
+msgid "Playing in your player"
+msgstr "يُشغَّل في مشغّلك"
+
+msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
+msgstr "يتجاوز التشغيل المتتابع وزرا التالي والسابق الحلقات المصنّفة كحلقات حشو. ويمكنك مع ذلك تشغيل إحداها بنفسك."
+
+msgid "Playlist"
+msgstr "قائمة التشغيل"
+
+msgid "Playlists"
+msgstr "قوائم التشغيل"
+
+msgid "Plays a little faster or slower to catch up with the party. Off, the video jumps instead."
+msgstr "يعمل أسرع أو أبطأ قليلًا للّحاق بجلسة المشاهدة. وعند إيقافه، يقفز الفيديو بدلًا من ذلك."
+
+msgid "Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision."
+msgstr "يشغّل دولبي فيجن حيث تعرضه الشاشة. أوقفه لتشغيل صورة HDR10 التي يحملها معظم هذه الفيديوهات أيضًا، إذا بدا دولبي فيجن خافتًا أو وامضًا. أما الفيديوهات التي لا تحمل صورة HDR10 فتظل تُشغَّل بـ دولبي فيجن."
+
+msgid "Plays faster for as long as the key is held, at the speed set in Playback settings."
+msgstr "يعمل أسرع ما دام المفتاح مضغوطًا، بالسرعة المحددة في إعدادات التشغيل."
+
+msgid "Plays the video."
+msgstr "يشغّل الفيديو."
+
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Poster size"
+msgstr "حجم الملصق"
+
+msgid "Posters, backdrops, logos and photos."
+msgstr "الملصقات والخلفيات والشعارات والصور."
+
+msgid "Presets"
+msgstr "الإعدادات المسبقة"
+
+msgid "Press a key"
+msgstr "اضغط مفتاحًا"
+
+msgid "Press Back again to leave"
+msgstr "اضغط رجوع مرة أخرى للمغادرة"
+
+msgid "Press Up for playback controls"
+msgstr "اضغط لأعلى لعناصر التحكم بالتشغيل"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgctxt "Episode segments showing the next episode"
+msgid "Previews"
+msgstr "المعاينات"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Previous channel"
+msgstr "القناة السابقة"
+
+msgid "Previous chapter"
+msgstr "الفصل السابق"
+
+msgid "Previous episode"
+msgstr "الحلقة السابقة"
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Previous track"
+msgstr "المسار السابق"
+
+msgid "Previous trailer"
+msgstr "الإعلان التشويقي السابق"
+
+msgid "Producer"
+msgstr "المنتج"
+
+msgid "Puts every key back the way it came."
+msgstr "يعيد كل مفتاح إلى حالته الأصلية."
+
+msgid "QR code"
+msgstr "رمز QR"
+
+msgid "Quality"
+msgstr "الجودة"
+
+msgid "Quick Connect"
+msgstr "الاتصال السريع"
+
+msgid "Quick filters"
+msgstr "الفلاتر السريعة"
+
+msgid "Rail"
+msgstr "شريط ضيق"
+
+msgid "Rainforest"
+msgstr "غابة مطيرة"
+
+msgid "Raise subtitles"
+msgstr "رفع الترجمة"
+
+msgid "Raises the centre channel, where surround sound puts dialogue. Not for sound passed through."
+msgstr "يرفع القناة المركزية، حيث يضع الصوت المحيطي الحوار. لا ينطبق على الصوت الممرَّر كما هو."
+
+msgid "Random"
+msgstr "عشوائي"
+
+msgid "Random episode"
+msgstr "حلقة عشوائية"
+
+msgid "Random favourite"
+msgstr "مفضلة عشوائية"
+
+msgid "Random pick"
+msgstr "اختيار عشوائي"
+
+msgid "Rate"
+msgstr "تقييم"
+
+msgid "Rate season"
+msgstr "تقييم الموسم"
+
+msgid "Rating"
+msgstr "التقييم"
+
+msgid "Reactions"
+msgstr "التفاعلات"
+
+msgid "Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player."
+msgstr "يقرأ الملف ويفك ترميزه بنفسه ويرسمه على بطاقة الرسومات، فيشغّل بذلك صيغًا لا يستطيع هذا المتصفح تشغيلها، مثل HEVC ودولبي فيجن وAC-3 وE-AC-3 وTrueHD وDTS. وتنتقل النسخة التي لا يستطيع تشغيلها إلى مشغّل هذا المتصفح نفسه."
+
+msgid "Recap"
+msgstr "ملخص"
+
+msgid "Recaps"
+msgstr "الملخصات"
+
+msgid "Recent"
+msgstr "الأحدث"
+
+msgid "Recent searches"
+msgstr "عمليات البحث الأخيرة"
+
+msgid "Reconnecting to the party…"
+msgstr "جارٍ إعادة الاتصال بجلسة المشاهدة…"
+
+msgid "Reconnecting…"
+msgstr "جارٍ إعادة الاتصال…"
+
+msgid "Red"
+msgstr "أحمر"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "refused"
+msgstr "مرفوض"
+
+msgid "Relay"
+msgstr "خادم الجلسات"
+
+msgid "Relay address"
+msgstr "عنوان خادم الجلسات"
+
+msgid "Release date"
+msgstr "تاريخ الإصدار"
+
+msgid "Released"
+msgstr "صدر"
+
+msgid "Remember picks per show"
+msgstr "تذكّر الاختيارات لكل مسلسل"
+
+msgid "Remind me"
+msgstr "ذكّرني"
+
+msgid "Reminder"
+msgstr "تذكير"
+
+msgid "Reminder removed"
+msgstr "تمت إزالة التذكير"
+
+msgid "Reminder set"
+msgstr "تم ضبط التذكير"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove favourite"
+msgstr "إزالة من المفضلة"
+
+msgid "Remove from continue watching"
+msgstr "إزالة من متابعة المشاهدة"
+
+msgid "Remove from history"
+msgstr "إزالة من السجل"
+
+msgid "Remove from playlist"
+msgstr "إزالة من قائمة التشغيل"
+
+msgid "Remove from the list, keep the file"
+msgstr "إزالة من القائمة مع الاحتفاظ بالملف"
+
+msgid "Remove server"
+msgstr "إزالة الخادم"
+
+msgid "Removed from history"
+msgstr "تمت الإزالة من السجل"
+
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+msgid "Repeat"
+msgstr "تكرار"
+
+msgid "Report a problem"
+msgstr "الإبلاغ عن مشكلة"
+
+msgid "Report copied"
+msgstr "تم نسخ التقرير"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Reset all"
+msgstr "إعادة ضبط الكل"
+
+msgid "Reset all shortcuts"
+msgstr "إعادة ضبط كل الاختصارات"
+
+msgid "Reset delay"
+msgstr "إعادة ضبط التأخير"
+
+msgid "Reset history"
+msgstr "إعادة ضبط السجل"
+
+msgid "Reset theme"
+msgstr "إعادة ضبط السمة"
+
+msgid "Restart"
+msgstr "إعادة التشغيل"
+
+msgid "Restart now"
+msgstr "إعادة التشغيل الآن"
+
+msgid "Restart to switch"
+msgstr "أعد التشغيل للتبديل"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Results of what you searched for."
+msgstr "نتائج ما بحثت عنه."
+
+msgid "Resume"
+msgstr "استئناف"
+
+msgid "Resume all"
+msgstr "استئناف الكل"
+
+msgid "Retimed and synced automatically"
+msgstr "يُعاد ضبط توقيتها وتُزامَن تلقائيًا"
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "Rewind"
+msgstr "إرجاع"
+
+msgid "Right"
+msgstr "لليمين"
+
+msgid "Rotates through featured titles"
+msgstr "يتنقل بين العناوين المميزة"
+
+msgid "Rotten Tomatoes audience"
+msgstr "جمهور روتن توميتوز"
+
+msgid "Row"
+msgstr "صف"
+
+msgid "Rows, catalogs and the calendar."
+msgstr "الصفوف والكتالوجات والتقويم."
+
+msgid "Runs at a different speed to the video"
+msgstr "يعمل بسرعة مختلفة عن الفيديو"
+
+msgid "Runtime"
+msgstr "مدة العرض"
+
+msgid "Sans serif"
+msgstr "خط بلا زوائد"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save account and server"
+msgstr "حفظ الحساب والخادم"
+
+msgid "Save activity"
+msgstr "حفظ النشاط"
+
+msgid "Save artwork"
+msgstr "حفظ الصور الفنية"
+
+msgid "Save home and libraries"
+msgstr "حفظ الرئيسية والمكتبات"
+
+msgid "Save report"
+msgstr "حفظ التقرير"
+
+msgid "Save searches"
+msgstr "حفظ عمليات البحث"
+
+msgid "Save subtitles"
+msgstr "حفظ الترجمة"
+
+msgid "Save title pages"
+msgstr "حفظ صفحات العناوين"
+
+msgid "Save what you browse"
+msgstr "حفظ ما تتصفحه"
+
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgid "Saved to your account, so it follows you to every device."
+msgstr "يُحفظ في حسابك، فيتبعك إلى كل جهاز."
+
+msgid "Saved to your account, so your other devices and Jellyfin apps use it too."
+msgstr "يُحفظ في حسابك، فتستخدمه أجهزتك الأخرى وتطبيقات جيليفين أيضًا."
+
+msgid "Saw"
+msgstr "شوهد"
+
+msgid "Saw its subtitle"
+msgstr "شاهدت ترجمته"
+
+msgid "Scroll up for playback controls"
+msgstr "مرّر لأعلى لعناصر التحكم بالتشغيل"
+
+msgid "SDH, with sounds described"
+msgstr "SDH، مع وصف الأصوات"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search again"
+msgstr "البحث مرة أخرى"
+
+msgid "Search by voice"
+msgstr "البحث بالصوت"
+
+msgid "Search the lines"
+msgstr "البحث في الأسطر"
+
+msgid "Searches"
+msgstr "عمليات البحث"
+
+msgid "Searching"
+msgstr "يبحث"
+
+msgid "See the download"
+msgstr "عرض التنزيل"
+
+msgid "Seek"
+msgstr "الانتقال"
+
+msgid "Seek bar previews"
+msgstr "معاينات شريط التقدم"
+
+msgid "Select"
+msgstr "تحديد"
+
+msgid "Select all"
+msgstr "تحديد الكل"
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Send a report"
+msgstr "إرسال تقرير"
+
+msgid "Send report"
+msgstr "إرسال التقرير"
+
+msgid "Send usage statistics"
+msgstr "إرسال إحصاءات الاستخدام"
+
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+msgid "Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so."
+msgstr "يرسل صوت دولبي وDTS كما هو حتى عندما لا يذكر التلفزيون أو جهاز الاستقبال أنه يفك ترميزهما، إذ إن بعضها يفعل دون أن يذكر ذلك."
+
+msgid "Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it."
+msgstr "يرسل صوت دولبي وDTS كما هو عندما يذكر التلفزيون أو جهاز الاستقبال أنه يفك ترميزهما، مما يحافظ على أتموس. وإلا فيفك هذا التطبيق ترميزه."
+
+msgid "Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them."
+msgstr "يرسل صوت دولبي وDTS إلى جهاز الاستقبال كما هو. لا تفعّله إلا إذا كان جهاز الاستقبال يفك ترميزهما."
+
+msgid "Sends once the party is back"
+msgstr "يُرسل بمجرد عودة جلسة المشاهدة"
+
+msgid "Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it."
+msgstr "يرسل تفاصيل هذا الجهاز وسجل التطبيق الأخير إلى الخادم، مع رمز تعطيه لمن سيتحقق من الأمر."
+
+msgid "Serif"
+msgstr "خط بزوائد"
+
+msgid "Server"
+msgstr "الخادم"
+
+msgid "Server address"
+msgstr "عنوان الخادم"
+
+msgid "server error"
+msgstr "خطأ في الخادم"
+
+msgid "Set by hand"
+msgstr "يُضبط يدويًا"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
+msgstr "ملفات الشيدر (.wgsl) لمحرك WebGPU، تُطبَّق بترتيب الاسم على ما يُشغَّل. وتبقى في هذا المتصفح. قد تتسبب الملفات الثقيلة في تقطّع الفيديو."
+
+msgid "Shaders"
+msgstr "الشيدرات"
+
+msgid "Shadow"
+msgstr "الظل"
+
+msgid "Share the invite"
+msgstr "مشاركة الدعوة"
+
+msgid "Sharpens the lines and cleans up the compression in anime as it plays, most of all in older and lower-resolution shows. It applies to titles marked as anime. With a keyboard, U in the player switches it for what's playing. Uses more power, and turns itself off for a video this device can't keep up with. HDR videos, and videos about as large as the screen, stay as they are."
+msgstr "يحدّ من خطوط الأنمي وينظّف ضغطه أثناء التشغيل، وخصوصًا في المسلسلات الأقدم والأقل دقة. ويُطبَّق على العناوين المصنّفة كأنمي. وعند استخدام لوحة المفاتيح، يبدّله الحرف U في المشغّل لما يُشغَّل الآن. يستهلك طاقة أكبر، ويوقف نفسه تلقائيًا للفيديو الذي لا يستطيع هذا الجهاز مجاراته. أما فيديوهات HDR والفيديوهات التي تقارب حجم الشاشة فتبقى كما هي."
+
+msgid "Shortcuts"
+msgstr "الاختصارات"
+
+msgid "Show a skip button"
+msgstr "إظهار زر التخطي"
+
+msgid "Show episodes"
+msgstr "إظهار الحلقات"
+
+msgid "Show in folder"
+msgstr "إظهار في المجلد"
+
+msgid "Show messages over the video"
+msgstr "إظهار الرسائل فوق الفيديو"
+
+msgid "Show reactions over the video"
+msgstr "إظهار التفاعلات فوق الفيديو"
+
+msgid "Show saved pages for up to"
+msgstr "إظهار الصفحات المحفوظة لمدة تصل إلى"
+
+msgid "Show subtitles earlier"
+msgstr "إظهار الترجمة أبكر"
+
+msgid "Show subtitles later"
+msgstr "إظهار الترجمة لاحقًا"
+
+msgid "Show the prompt"
+msgstr "إظهار المطالبة"
+
+msgid "Show the time"
+msgstr "إظهار الوقت"
+
+msgid "Show time left"
+msgstr "إظهار الوقت المتبقي"
+
+msgid "Show time played"
+msgstr "إظهار الوقت المنقضي"
+
+msgid "Showing saved pages"
+msgstr "عرض الصفحات المحفوظة"
+
+msgid "Shown"
+msgstr "ظاهر"
+
+msgid "Shows"
+msgstr "المسلسلات"
+
+msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
+msgstr "يعرض صورة من الفيديو حيث تشير أو تسحب أو تنتقل على شريط التقدم. تحمّل كل واحدة قدرًا بسيطًا من البيانات، فأوقفها لتوفيرها."
+
+msgid "Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR."
+msgstr "يعرض فيديو HDR بتقنية HDR على الشاشة التي تدعمها، بدلًا من تحويله إلى SDR. اتركه متوقفًا على الشاشة التي لا تدعم HDR."
+
+msgid "Shows next episodes in the continue watching row, after what you are partway through."
+msgstr "يعرض الحلقات التالية في صف متابعة المشاهدة، بعد ما أنت في منتصفه."
+
+msgid "Shows search results in one grid instead of a row each for movies and shows."
+msgstr "يعرض نتائج البحث في شبكة واحدة بدلًا من صف لكل من الأفلام والمسلسلات."
+
+msgid "Shows subtitles in your language unless the audio already is."
+msgstr "يعرض الترجمة بلغتك ما لم يكن الصوت بها أصلًا."
+
+msgid "Shows the time of day at the top of the player with the controls."
+msgstr "يعرض الوقت من اليوم أعلى المشغّل مع عناصر التحكم."
+
+msgid "Shuffle"
+msgstr "تشغيل عشوائي"
+
+msgid "Side rail"
+msgstr "شريط جانبي ضيق"
+
+msgid "Side rail runs down the side of the screen; Top tabs sit along the top of each page."
+msgstr "خيار «شريط جانبي ضيق» يمتد على جانب الشاشة؛ أما «علامات التبويب العلوية» فتقع أعلى كل صفحة."
+
+msgid "Sidebar"
+msgstr "الشريط الجانبي"
+
+msgid "Sign another device in as you, with the code it shows."
+msgstr "سجّل دخول جهاز آخر بحسابك، بالرمز الذي يعرضه."
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign in failed"
+msgstr "فشل تسجيل الدخول"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign out of this browser?"
+msgstr "هل تريد تسجيل الخروج من هذا المتصفح؟"
+
+msgid "Sign out of this server?"
+msgstr "هل تريد تسجيل الخروج من هذا الخادم؟"
+
+msgid "Signed out"
+msgstr "تم تسجيل الخروج"
+
+msgid "Signs and songs"
+msgstr "اللافتات والأغاني"
+
+msgid "Size"
+msgstr "الحجم"
+
+msgid "Skip"
+msgstr "تخطي"
+
+msgid "Skip ad"
+msgstr "تخطي الإعلان"
+
+msgid "Skip automatically"
+msgstr "التخطي تلقائيًا"
+
+msgid "Skip back"
+msgstr "التخطي للخلف"
+
+msgid "Skip by the file's chapters"
+msgstr "التخطي حسب فصول الملف"
+
+msgid "Skip credits"
+msgstr "تخطي شارات النهاية"
+
+msgid "Skip filler episodes"
+msgstr "تخطي حلقات الحشو"
+
+msgid "Skip forward"
+msgstr "التخطي للأمام"
+
+msgid "Skip intro"
+msgstr "تخطي المقدمة"
+
+msgid "Skip length"
+msgstr "مدة التخطي"
+
+msgid "Skip preview"
+msgstr "تخطي المعاينة"
+
+msgid "Skip recap"
+msgstr "تخطي الملخص"
+
+msgid "Skip recap episodes"
+msgstr "تخطي حلقات الملخص"
+
+msgid "Skip the intro or credits"
+msgstr "تخطي المقدمة أو شارات النهاية"
+
+msgid "Skipped ad"
+msgstr "تم تخطي الإعلان"
+
+msgid "Skipped credits"
+msgstr "تم تخطي شارات النهاية"
+
+msgid "Skipped intro"
+msgstr "تم تخطي المقدمة"
+
+msgid "Skipped preview"
+msgstr "تم تخطي المعاينة"
+
+msgid "Skipped recap"
+msgstr "تم تخطي الملخص"
+
+msgid "Skipped segment"
+msgstr "تم تخطي الجزئية"
+
+msgid "Skipping"
+msgstr "التخطي"
+
+msgid "Slower"
+msgstr "أبطأ"
+
+msgid "Small"
+msgstr "صغير"
+
+msgid "Small labels on each version for what it has, from packs you link or badges you make."
+msgstr "تسميات صغيرة على كل نسخة بحسب ما تحتويه، من حزم تربطها أو شارات تنشئها."
+
+msgid "Smaller subtitles"
+msgstr "ترجمة أصغر"
+
+msgid "Solid"
+msgstr "مصمت"
+
+msgid "Someone"
+msgstr "شخص ما"
+
+msgid "something this device cannot read"
+msgstr "شيء لا يستطيع هذا الجهاز قراءته"
+
+msgid "Something this device cannot read"
+msgstr "شيء لا يستطيع هذا الجهاز قراءته"
+
+msgid "Sort by"
+msgstr "الترتيب حسب"
+
+msgid "Sound"
+msgstr "الصوتيات"
+
+msgid "Source"
+msgstr "المصدر"
+
+msgid "Source code"
+msgstr "الشيفرة المصدرية"
+
+msgid "Space to use"
+msgstr "المساحة المسموح باستخدامها"
+
+msgid "Specials"
+msgstr "الحلقات الخاصة"
+
+msgid "Speed"
+msgstr "السرعة"
+
+msgid "Speed up while held"
+msgstr "التسريع أثناء الضغط المطوّل"
+
+msgid "Sports"
+msgstr "الرياضة"
+
+msgid "Sports could not be read"
+msgstr "تعذّرت قراءة الرياضة"
+
+msgid "Stable"
+msgstr "المستقر"
+
+msgid "Start a party"
+msgstr "بدء جلسة مشاهدة"
+
+msgid "Start on"
+msgstr "البدء من"
+
+msgid "Starting…"
+msgstr "جارٍ البدء…"
+
+msgid "Starts without subtitles."
+msgstr "يبدأ بلا ترجمة."
+
+msgid "Statistics"
+msgstr "الإحصاءات"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Stereo"
+msgstr "ستيريو"
+
+msgid "Stop"
+msgstr "إيقاف"
+
+msgid "Stop listening"
+msgstr "إيقاف الاستماع"
+
+msgid "Stops playing"
+msgstr "يتوقف التشغيل"
+
+msgid "Stream link copied"
+msgstr "تم نسخ رابط البث"
+
+msgid "Stretch"
+msgstr "تمديد"
+
+msgid "Studios"
+msgstr "الاستوديوهات"
+
+msgid "Style"
+msgstr "النمط"
+
+msgid "Subtitle files go next to the video, named so players find them."
+msgstr "تُحفظ ملفات الترجمة بجانب الفيديو، بأسماء تتيح للمشغّلات العثور عليها."
+
+msgid "Subtitle languages"
+msgstr "لغات الترجمة"
+
+msgid "Subtitle types"
+msgstr "أنواع الترجمة"
+
+msgid "Subtitles"
+msgstr "الترجمة"
+
+msgid "Subtitles back in sync. Another line refines it."
+msgstr "عادت الترجمة متزامنة. سطر آخر يحسّن ذلك."
+
+msgid "Subtitles earlier"
+msgstr "الترجمة أبكر"
+
+msgid "Subtitles in sync"
+msgstr "الترجمة متزامنة"
+
+msgid "Subtitles later"
+msgstr "الترجمة لاحقًا"
+
+msgid "Subtitles off"
+msgstr "الترجمة متوقفة"
+
+msgid "Subtitles on or off"
+msgstr "تشغيل الترجمة أو إيقافها"
+
+msgid "Subtitles retimed to the video's speed"
+msgstr "أُعيد ضبط توقيت الترجمة وفق سرعة الفيديو"
+
+msgid "Subtitles the version marks as default or forced, in your language when it has them."
+msgstr "الترجمة التي تحددها النسخة كافتراضية أو مفروضة، بلغتك عندما تتوفر."
+
+msgid "Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."
+msgstr "الترجمة التي تختارها أو تُوقفها أثناء مشاهدة مسلسل تبقى كذلك لبقية حلقاته. اختيار ما ستعرضه الإعدادات أعلاه ينسيها."
+
+msgid "Sun"
+msgstr "الشمس"
+
+msgid "Switch"
+msgstr "تبديل"
+
+msgid "Switch server"
+msgstr "تبديل الخادم"
+
+msgid "Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches."
+msgstr "يبدّل التلفزيون إلى معدل تحديث يناسب كل فيديو، فتُعرض الحركة بسلاسة، ويعود عند التوقف. تصبح الشاشة فارغة للحظة أثناء التبديل."
+
+msgid "Sync automatically"
+msgstr "المزامنة تلقائيًا"
+
+msgid "Sync by ear"
+msgstr "المزامنة بالسمع"
+
+msgid "Sync by ear…"
+msgstr "المزامنة بالسمع…"
+
+msgid "Sync to a line"
+msgstr "المزامنة مع سطر"
+
+msgid "Sync to a line…"
+msgstr "المزامنة مع سطر…"
+
+msgid "Synced automatically"
+msgstr "تمت المزامنة تلقائيًا"
+
+msgid "Syncing subtitles…"
+msgstr "جارٍ مزامنة الترجمة…"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "System default"
+msgstr "افتراضي النظام"
+
+msgid "Tab names"
+msgstr "أسماء علامات التبويب"
+
+msgid "Table"
+msgstr "جدول"
+
+msgid "Tap to unlock"
+msgstr "اضغط لإلغاء القفل"
+
+msgid "Tap when you hear a line and when its subtitle shows, in either order."
+msgstr "اضغط عندما تسمع سطرًا وعندما تظهر ترجمته، بأي ترتيب."
+
+msgid "Text"
+msgstr "النص"
+
+msgid "That did not match. Try again."
+msgstr "لم يتطابق ذلك. حاول مرة أخرى."
+
+msgid "That file is too big"
+msgstr "ذلك الملف كبير جدًا"
+
+msgid "That has no badges this app can read."
+msgstr "لا يحتوي ذلك على شارات يستطيع هذا التطبيق قراءتها."
+
+msgid "That has no quick filters this app can read."
+msgstr "لا يحتوي ذلك على فلاتر سريعة يستطيع هذا التطبيق قراءتها."
+
+msgid "That is not a valid address."
+msgstr "هذا ليس عنوانًا صالحًا."
+
+msgid "That is not a valid regular expression."
+msgstr "هذا ليس تعبيرًا نمطيًا صالحًا."
+
+msgid "That party has ended."
+msgstr "انتهت جلسة المشاهدة تلك."
+
+msgid "That party is full."
+msgstr "جلسة المشاهدة تلك ممتلئة."
+
+msgid "That party is not letting anyone new in."
+msgstr "جلسة المشاهدة تلك لا تسمح بدخول أحد جديد."
+
+msgid "That pattern is not a valid regular expression."
+msgstr "ذلك النمط ليس تعبيرًا نمطيًا صالحًا."
+
+msgid "That relay doesn't let you in."
+msgstr "خادم الجلسات ذاك لا يسمح لك بالدخول."
+
+msgid "That relay is too busy for another party."
+msgstr "خادم الجلسات ذاك مشغول جدًا لاستضافة جلسة مشاهدة أخرى."
+
+msgid "That relay runs a different version of watch parties."
+msgstr "يشغّل خادم الجلسات ذاك إصدارًا مختلفًا من جلسات المشاهدة."
+
+msgid "That title could not be opened"
+msgstr "تعذّر فتح ذلك العنوان"
+
+msgid "That you are searching, not what for."
+msgstr "أنك تبحث، لا عمّا تبحث."
+
+msgid "The address must start with http:// or https://."
+msgstr "يجب أن يبدأ العنوان بـ http:// أو https://."
+
+msgid "The API this app speaks."
+msgstr "واجهة API التي يتحدث بها هذا التطبيق."
+
+msgid "The app cannot open that link"
+msgstr "لا يستطيع التطبيق فتح ذلك الرابط"
+
+msgid "The app closed unexpectedly"
+msgstr "أُغلق التطبيق بشكل غير متوقع"
+
+msgid "The app did not answer"
+msgstr "لم يستجب التطبيق"
+
+msgid "The app saves what you download and plays it without a connection."
+msgstr "يحفظ التطبيق ما تنزّله ويشغّله دون اتصال."
+
+msgid "The app's downloads"
+msgstr "تنزيلات التطبيق"
+
+msgid "The app's own settings"
+msgstr "إعدادات التطبيق نفسه"
+
+msgid "The app's player"
+msgstr "مشغّل التطبيق"
+
+msgid "The app's player and its options, such as starting videos in landscape."
+msgstr "مشغّل التطبيق وخياراته، مثل بدء الفيديو بالوضع الأفقي."
+
+msgid "The device is signed in"
+msgstr "تم تسجيل دخول الجهاز"
+
+msgid "The host removed you from the party."
+msgstr "أزالك المضيف من جلسة المشاهدة."
+
+msgid "The interface is built on its components."
+msgstr "الواجهة مبنية على مكوناتها."
+
+msgid "The licences couldn't be loaded."
+msgstr "تعذّر تحميل التراخيص."
+
+msgid "The link may be old, or the page moved."
+msgstr "قد يكون الرابط قديمًا، أو انتقلت الصفحة."
+
+msgid "the link returned something other than a video"
+msgstr "الرابط أعاد شيئًا غير فيديو"
+
+msgid "the live stream stopped"
+msgstr "توقف البث المباشر"
+
+msgid "The mini player keeps the video going over the pages while you look around. Tap it to open the player again, or close it with its cross."
+msgstr "يُبقي المشغّل المصغّر الفيديو يعمل فوق الصفحات أثناء تنقلك. اضغط عليه لفتح المشغّل مجددًا، أو أغلقه بعلامة الإغلاق (×)."
+
+msgid "The most a version may stream at. Above it, the server converts it down, which helps on a slow connection. Original plays every version as it is. The player's own quality menu changes this too."
+msgstr "أعلى جودة قد تُبث بها النسخة. وما فوقها يخفضه الخادم بالتحويل، مما يفيد على الاتصال البطيء. أما «الأصلي» فيشغّل كل نسخة كما هي. وتغيّر قائمة الجودة في المشغّل نفسه هذا الإعداد أيضًا."
+
+msgid "The movie or show whose page is open."
+msgstr "الفيلم أو المسلسل الذي صفحته مفتوحة."
+
+msgid "The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours."
+msgstr "الطريقة الأقدم التي يرسم بها mpv، لأجهزة ماك التي تفشل فيها الطرق الأخرى. تظهر بعض فيديوهات دولبي فيجن بألوان خاطئة."
+
+msgid "The open-source software in this app, and the licence of each."
+msgstr "البرمجيات مفتوحة المصدر في هذا التطبيق، وترخيص كل منها."
+
+msgid "The other device could not be reached"
+msgstr "تعذّر الوصول إلى الجهاز الآخر"
+
+msgid "The page restarted unexpectedly"
+msgstr "أُعيد تشغيل الصفحة بشكل غير متوقع"
+
+msgid "The page the app opens on. A link still opens what it points to."
+msgstr "الصفحة التي يفتح عليها التطبيق. ويظل الرابط يفتح ما يشير إليه."
+
+msgid "The party ended after a long time with nothing playing."
+msgstr "انتهت جلسة المشاهدة بعد مدة طويلة دون تشغيل أي شيء."
+
+msgid "The party ended."
+msgstr "انتهت جلسة المشاهدة."
+
+msgid "The party is full"
+msgstr "جلسة المشاهدة ممتلئة"
+
+msgid "the player could not play this version"
+msgstr "تعذّر على المشغّل تشغيل هذه النسخة"
+
+msgid "The player's subtitle menu lists subtitles in your languages, ones without a language and the one on. The rest wait under More languages."
+msgstr "تعرض قائمة الترجمة في المشغّل الترجمة بلغاتك، والتي بلا لغة، والمفعّلة حاليًا. أما الباقي فينتظر تحت «المزيد من اللغات»."
+
+msgid "The playlist goes; the titles in it stay."
+msgstr "تُحذف قائمة التشغيل؛ وتبقى العناوين التي فيها."
+
+msgid "The relay could not read that."
+msgstr "تعذّر على خادم الجلسات قراءة ذلك."
+
+msgid "The rest wait their turn."
+msgstr "أما الباقي فينتظر دوره."
+
+msgid "The same for episodes marked as a recap."
+msgstr "الأمر نفسه للحلقات المصنّفة كملخص."
+
+msgid "the server could not convert this version"
+msgstr "تعذّر على الخادم تحويل هذه النسخة"
+
+msgid "the stream ended early"
+msgstr "انتهى البث مبكرًا"
+
+msgid "the stream stopped loading"
+msgstr "توقف تحميل البث"
+
+msgid "The title, the episode and the time left."
+msgstr "العنوان والحلقة والوقت المتبقي."
+
+msgid "the video app Android picks"
+msgstr "تطبيق الفيديو الذي يختاره أندرويد"
+
+msgid "The video output changes when the app opens again."
+msgstr "يتغير خرج الفيديو عند فتح التطبيق مجددًا."
+
+msgid "The whole show"
+msgstr "المسلسل كاملًا"
+
+msgid "Theme"
+msgstr "السمة"
+
+msgid "There are no badges this app can read at that address."
+msgstr "لا توجد شارات يستطيع هذا التطبيق قراءتها في ذلك العنوان."
+
+msgid "There is nothing here"
+msgstr "لا يوجد شيء هنا"
+
+msgid "These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows."
+msgstr "تأتي هذه قبل شارات الحزم. والشارات التي تشترك في مجموعة بدائل: لا تظهر إلا أول شارة مطابقة."
+
+msgid "These subtitles don't match the video's own"
+msgstr "هذه الترجمة لا تطابق ترجمة الفيديو نفسه"
+
+msgid "These subtitles run at a different speed to the video"
+msgstr "تعمل هذه الترجمة بسرعة مختلفة عن الفيديو"
+
+msgid "These subtitles' lines could not be read."
+msgstr "تعذّرت قراءة أسطر هذه الترجمة."
+
+msgid "Thick"
+msgstr "سميك"
+
+msgid "Thin"
+msgstr "رفيع"
+
+msgid "This app decodes Dolby and DTS audio itself, which loses Atmos."
+msgstr "يفك هذا التطبيق ترميز صوت دولبي وDTS بنفسه، مما يفقد أتموس."
+
+msgid "This browser"
+msgstr "هذا المتصفح"
+
+msgid "this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app."
+msgstr "لا يستطيع هذا المتصفح تشغيل هذه النسخة. لا يُحوَّل شيء على الخادم، فجرّب نسخة أخرى أو مشغّلًا خارجيًا أو تطبيق سطح المكتب."
+
+msgid "This browser keeps no files for this site."
+msgstr "لا يحتفظ هذا المتصفح بأي ملفات لهذا الموقع."
+
+msgid "This browser's own player, which plays the formats this browser supports."
+msgstr "مشغّل هذا المتصفح نفسه، الذي يشغّل الصيغ التي يدعمها."
+
+msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
+msgstr "نافذة المتصفح الخاصة بالفيديو وحده، بلا ذلك الشريط، لكن بلا ترجمة ومع تشغيل المتصفح وإيقافه المؤقت فقط."
+
+msgid "This code has expired."
+msgstr "انتهت صلاحية هذا الرمز."
+
+msgid "This copy does not update itself."
+msgstr "لا تتحدّث هذه النسخة من تلقاء نفسها."
+
+msgid "This device couldn't read what the party is playing."
+msgstr "تعذّر على هذا الجهاز قراءة ما تشغّله جلسة المشاهدة."
+
+msgid "This is a GLSL shader. Convert it to a .wgsl pass file first."
+msgstr "هذا شيدر GLSL. حوّله أولًا إلى ملف تمريرة .wgsl."
+
+msgid "This is how subtitles will look."
+msgstr "هكذا ستبدو الترجمة."
+
+msgid "This is what the device recorded about it. Sending or saving the report helps get it fixed."
+msgstr "هذا ما سجّله الجهاز عنه. يساعد إرسال التقرير أو حفظه على إصلاحه."
+
+msgid "This isn't a .wgsl pass file."
+msgstr "هذا ليس ملف تمريرة .wgsl."
+
+msgid "This item was not found"
+msgstr "لم يُعثر على هذا العنصر"
+
+msgid "This season"
+msgstr "هذا الموسم"
+
+msgid "This server"
+msgstr "هذا الخادم"
+
+msgid "This server can't list what you've watched."
+msgstr "لا يستطيع هذا الخادم عرض ما شاهدته."
+
+msgid "This server doesn't let your account change these."
+msgstr "لا يسمح هذا الخادم لحسابك بتغيير هذه."
+
+msgid "This server shares no movie or show catalogs with this account."
+msgstr "لا يشارك هذا الخادم أي كتالوجات أفلام أو مسلسلات مع هذا الحساب."
+
+msgid "This server styles the app for everyone. Your own CSS applies on top of it."
+msgstr "يُنسّق هذا الخادم التطبيق للجميع. ويُطبَّق CSS الخاص بك فوق ذلك."
+
+msgid "This show has no episodes to pick from yet."
+msgstr "لا تتوفر لهذا المسلسل حلقات للاختيار منها بعد."
+
+msgid "This trailer can't play in the app."
+msgstr "لا يمكن تشغيل هذا الإعلان التشويقي في التطبيق."
+
+msgid "This trailer didn't load."
+msgstr "لم يُحمَّل هذا الإعلان التشويقي."
+
+msgid "This trailer is gone."
+msgstr "هذا الإعلان التشويقي لم يعد موجودًا."
+
+msgid "This version is no longer available."
+msgstr "هذه النسخة لم تعد متاحة."
+
+msgid "This video didn't load."
+msgstr "لم يُحمَّل هذا الفيديو."
+
+msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
+msgstr "تطبيق الويب هذا مع مشغّل خاص به، يشغّل ما لا يستطيعه المتصفح، على ويندوز وماك ولينكس."
+
+msgid "Those were too far apart to be one line. Try another line."
+msgstr "كانا متباعدين جدًا بحيث لا يكونان سطرًا واحدًا. جرّب سطرًا آخر."
+
+msgid "Three days"
+msgstr "ثلاثة أيام"
+
+msgid "Time format"
+msgstr "تنسيق الوقت"
+
+msgid "Time on each title"
+msgstr "الوقت على كل عنوان"
+
+msgid "Timing"
+msgstr "التوقيت"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Title pages"
+msgstr "صفحات العناوين"
+
+msgid "Titles, synopses and version names stay in the language the server sends."
+msgstr "تبقى العناوين والملخصات وأسماء النسخ باللغة التي يرسلها الخادم."
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Tomorrow"
+msgstr "غدًا"
+
+msgid "too many requests"
+msgstr "طلبات كثيرة جدًا"
+
+msgid "Too many tries. Wait a moment and try again."
+msgstr "محاولات كثيرة جدًا. انتظر لحظة ثم حاول مرة أخرى."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "محاولات كثيرة جدًا. انتظر لحظة، ثم حاول مرة أخرى."
+
+msgid "Top bar"
+msgstr "الشريط العلوي"
+
+msgid "Top tabs"
+msgstr "علامات التبويب العلوية"
+
+msgid "Tracks"
+msgstr "المسارات"
+
+msgid "Trailer"
+msgstr "إعلان تشويقي"
+
+msgid "Trailers"
+msgstr "الإعلانات التشويقية"
+
+msgid "Tried in order for the subtitles the setting below shows."
+msgstr "تُجرَّب بالترتيب للترجمة التي يعرضها الإعداد أدناه."
+
+msgid "Troubleshooting"
+msgstr "استكشاف الأخطاء وإصلاحها"
+
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+msgid "Try starting the party again."
+msgstr "جرّب بدء جلسة المشاهدة مرة أخرى."
+
+msgid "Try them"
+msgstr "جرّبها"
+
+msgid "Tunneled playback"
+msgstr "التشغيل النفقي"
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Turn other surround sound into Dolby Digital"
+msgstr "تحويل الصوت المحيطي الآخر إلى دولبي ديجيتال"
+
+msgid "Turning one off also clears it."
+msgstr "إيقاف أحدها يمسحه أيضًا."
+
+msgid "Turns it on or off for what is playing."
+msgstr "يشغّله أو يوقفه لما يُشغَّل الآن."
+
+msgid "Two weeks"
+msgstr "أسبوعان"
+
+msgid "Type a release name to see the badges it gets."
+msgstr "اكتب اسم إصدار لترى الشارات التي يحصل عليها."
+
+msgid "Typewriter"
+msgstr "آلة كاتبة"
+
+msgid "Unaired"
+msgstr "غير معروض"
+
+msgid "Under posters"
+msgstr "تحت الملصقات"
+
+msgid "Undrop show"
+msgstr "التراجع عن إسقاط المسلسل"
+
+msgid "Unfinished"
+msgstr "غير مكتمل"
+
+msgid "Unknown language"
+msgstr "لغة غير معروفة"
+
+msgid "Unmute"
+msgstr "إلغاء كتم الصوت"
+
+msgid "Unnamed"
+msgstr "بلا اسم"
+
+msgid "Unwatched"
+msgstr "غير مشاهد"
+
+msgid "Unwatched in this season"
+msgstr "غير مشاهد في هذا الموسم"
+
+msgid "Up"
+msgstr "أعلى"
+
+msgid "Up next"
+msgstr "التالي"
+
+msgid "Up to date."
+msgstr "محدّث."
+
+msgid "Upcoming"
+msgstr "القادمة"
+
+msgid "Update ready"
+msgstr "التحديث جاهز"
+
+msgid "Updates"
+msgstr "التحديثات"
+
+msgid "Usage statistics"
+msgstr "إحصاءات الاستخدام"
+
+msgid "Use Quick Connect, or the configuration’s password."
+msgstr "استخدم الاتصال السريع، أو كلمة مرور التهيئة."
+
+msgid "Use the configuration’s password."
+msgstr "استخدم كلمة مرور التهيئة."
+
+msgid "Use this server's CSS"
+msgstr "استخدام CSS هذا الخادم"
+
+msgid "Use your configuration’s UUID or alias and its password."
+msgstr "استخدم UUID تهيئتك أو اسمها المستعار وكلمة مرورها."
+
+msgid "Use your PIN, or the configuration’s password."
+msgstr "استخدم رقمك السري، أو كلمة مرور التهيئة."
+
+msgid "Use your PIN."
+msgstr "استخدم رقمك السري."
+
+msgid "Use your user name and password."
+msgstr "استخدم اسم المستخدم وكلمة المرور."
+
+msgid "Use your user name and PIN, or the configuration’s UUID and its password."
+msgstr "استخدم اسم المستخدم والرقم السري، أو UUID التهيئة وكلمة مرورها."
+
+msgid "Used when an episode has no credits marked."
+msgstr "يُستخدم عندما لا تكون شارات نهاية الحلقة محددة."
+
+msgid "User name"
+msgstr "اسم المستخدم"
+
+msgid "User or UUID"
+msgstr "المستخدم أو UUID"
+
+msgid "UUID or alias"
+msgstr "UUID أو الاسم المستعار"
+
+msgid "Version"
+msgstr "الإصدار"
+
+msgid "Version searches at once"
+msgstr "عمليات البحث عن النسخ المتزامنة"
+
+msgid "Versions"
+msgstr "النسخ"
+
+msgid "Versions and links"
+msgstr "النسخ والروابط"
+
+msgid "Versions and the recent log, to paste into a bug report."
+msgstr "الإصدارات والسجل الأخير، للصقها في تقرير خطأ."
+
+msgid "Versions are found for this many episodes at a time when a season or show is added."
+msgstr "يُبحث عن النسخ لهذا العدد من الحلقات في كل مرة عند إضافة موسم أو مسلسل."
+
+msgid "Versions play in the app, with its controls and playback settings. Choose another player to open them in it instead."
+msgstr "تُشغَّل النسخ في التطبيق، بعناصر التحكم وإعدادات التشغيل فيه. اختر مشغّلًا آخر لفتحها فيه بدلًا من ذلك."
+
+msgid "Versions play in this browser. Choose another player to open them in it instead."
+msgstr "تُشغَّل النسخ في هذا المتصفح. اختر مشغّلًا آخر لفتحها فيه بدلًا من ذلك."
+
+msgid "Video"
+msgstr "الفيديو"
+
+msgid "Video only"
+msgstr "الفيديو فقط"
+
+msgid "Video output"
+msgstr "خرج الفيديو"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Visit"
+msgstr "زيارة"
+
+msgid "Voice search failed"
+msgstr "فشل البحث الصوتي"
+
+msgid "Volume"
+msgstr "مستوى الصوت"
+
+msgid "Volume down"
+msgstr "خفض مستوى الصوت"
+
+msgid "Volume down key"
+msgstr "مفتاح خفض مستوى الصوت"
+
+msgid "Volume step"
+msgstr "خطوة مستوى الصوت"
+
+msgid "Volume up"
+msgstr "رفع مستوى الصوت"
+
+msgid "Volume up key"
+msgstr "مفتاح رفع مستوى الصوت"
+
+msgid "Waiting"
+msgstr "قيد الانتظار"
+
+msgid "Waiting for approval…"
+msgstr "بانتظار الموافقة…"
+
+msgid "Watch"
+msgstr "مشاهدة"
+
+msgid "Watch along"
+msgstr "المشاهدة معًا"
+
+msgid "Watch parties"
+msgstr "جلسات المشاهدة"
+
+msgid "Watch party"
+msgstr "جلسة مشاهدة"
+
+msgid "Watch together"
+msgstr "المشاهدة معًا"
+
+msgid "Watched"
+msgstr "تمت مشاهدته"
+
+msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
+msgstr "تُزال علامات المشاهدة ونقاط الاستئناف من هذا الخادم. وتبقى المفضلة. وتعود العناوين التي لا يزال أحد المتتبّعات يدرجها عند مزامنته التالية."
+
+msgid "Watching"
+msgstr "يشاهد"
+
+msgid "Web app"
+msgstr "تطبيق الويب"
+
+msgid "What happened"
+msgstr "ماذا حدث"
+
+msgid "What others send shows over the video for a few seconds. It always stays in the chat."
+msgstr "ما يرسله الآخرون يظهر فوق الفيديو لبضع ثوان. ويبقى دائمًا في الدردشة."
+
+msgid "What the app did each day, kept for a week."
+msgstr "ما فعله التطبيق كل يوم، يُحفظ لمدة أسبوع."
+
+msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
+msgstr "ما تستند إليه عناصر التنقل والألواح الزجاجية فوق الصورة الفنية: لون التطبيق نفسه، أو زجاج تظهر الصفحة من خلاله. ويُحني الزجاج السائل أيضًا ما يقع خلف حواف التنقل، وهو ما يكلّف أكثر على الجهاز البطيء."
+
+msgid "What the others say shows here."
+msgstr "ما يقوله الآخرون يظهر هنا."
+
+msgid "What the people you watch with say shows for a few seconds. It always stays in the party's chat."
+msgstr "ما يقوله من تشاهد معهم يظهر لبضع ثوان. ويبقى دائمًا في دردشة جلسة المشاهدة."
+
+msgid "What to save"
+msgstr "ما يُحفظ"
+
+msgid "What you can send from a party's chat."
+msgstr "ما يمكنك إرساله من دردشة جلسة المشاهدة."
+
+msgid "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in."
+msgstr "ما تستقبله مكبرات الصوت أو جهاز الاستقبال. أما الصوت المحيطي الأكثر قنوات فيُدمج في عدد أقل، مع الإبقاء على الحوار."
+
+msgid "What's playing"
+msgstr "ما يُشغَّل الآن"
+
+msgid "Wheel down"
+msgstr "عجلة لأسفل"
+
+msgid "Wheel up"
+msgstr "عجلة لأعلى"
+
+msgid "When"
+msgstr "متى"
+
+msgid "When a version has more than one kind of audio track, the first of these it has plays."
+msgstr "عندما تحتوي النسخة على أكثر من نوع من المسارات الصوتية، يُشغَّل أول ما تملكه من هذه."
+
+msgid "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last."
+msgstr "عندما تحتوي النسخة على أكثر من ترجمة بلغتك، يُعرض أول ما تملكه من هذه. ويأتي التعليق أخيرًا."
+
+msgid "When the audio is not in my language"
+msgstr "عندما لا يكون الصوت بلغتي"
+
+msgid "When the credits start"
+msgstr "عندما تبدأ شارات النهاية"
+
+msgid "When the credits start, if they run to the end; otherwise a set time before the end."
+msgstr "عندما تبدأ شارات النهاية، إذا استمرت حتى النهاية؛ وإلا فقبل النهاية بوقت محدد."
+
+msgid "When the TV or receiver decodes it"
+msgstr "عندما يفك التلفزيون أو جهاز الاستقبال ترميزه"
+
+msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
+msgstr "حيث يسمّي الملف فصول مقدمته أو شارات نهايته أو ملخصه أو معاينته، يستخدمها التخطي بدلًا من أوقات الخادم، لأنها تناسب ذلك الملف تمامًا. أما الباقي فيأتي من الخادم."
+
+msgid "Where the app is made, and where to report a problem."
+msgstr "أين يُصنع التطبيق، وأين يُبلَّغ عن مشكلة."
+
+msgid "Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways."
+msgstr "مكان التنقل عندما تكون الشاشة عريضة بما يكفي لشريط جانبي، مثل جهاز لوحي مُمسَك بالعرض."
+
+msgid "Where the navigation goes when the window is wide enough for a sidebar."
+msgstr "مكان التنقل عندما تكون النافذة عريضة بما يكفي لشريط جانبي."
+
+msgid "Where they go and how many run at once"
+msgstr "أين تُحفظ وكم منها يعمل في الوقت نفسه"
+
+msgid "Whether the bar at the bottom, and tabs along the top, name each page."
+msgstr "هل يذكر الشريط السفلي وعلامات التبويب العلوية اسم كل صفحة."
+
+msgid "Whether the rail names each page only while you're in it, or all the time."
+msgstr "هل يذكر الشريط الضيق اسم كل صفحة فقط أثناء وجودك فيها، أم طوال الوقت."
+
+msgid "Whether the rail names each page under its icon."
+msgstr "هل يذكر الشريط الضيق اسم كل صفحة تحت أيقونتها."
+
+msgid "Whether the tabs name each page beside its icon."
+msgstr "هل تذكر علامات التبويب اسم كل صفحة بجانب أيقونتها."
+
+msgid "While a channel plays. On a TV, up and down change channel too, and the number keys pick one by its number."
+msgstr "أثناء تشغيل قناة. وعلى التلفزيون، يغيّر أيضًا الأعلى والأسفل القناة، وتختار مفاتيح الأرقام قناة برقمها."
+
+msgid "While syncing subtitles by ear."
+msgstr "أثناء مزامنة الترجمة بالسمع."
+
+msgid "While you're in it"
+msgstr "أثناء وجودك فيها"
+
+msgid "White"
+msgstr "أبيض"
+
+msgid "Who you are signed in as"
+msgstr "المستخدم الذي سجّلت الدخول به"
+
+msgid "Who you are signed in as and the server’s details, which opening without a connection needs."
+msgstr "المستخدم الذي سجّلت الدخول به وتفاصيل الخادم، التي يحتاجها الفتح دون اتصال."
+
+msgid "Who's watching"
+msgstr "من يشاهد"
+
+msgid "Who's watching?"
+msgstr "من يشاهد؟"
+
+msgid "Width"
+msgstr "العرض"
+
+msgid "Words or /pattern/"
+msgstr "كلمات أو /pattern/"
+
+msgid "Writer"
+msgstr "الكاتب"
+
+msgid "Year"
+msgstr "السنة"
+
+msgid "Yellow"
+msgstr "أصفر"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "You"
+msgstr "أنت"
+
+msgid "You can change this later in Settings, under About."
+msgstr "يمكنك تغيير هذا لاحقًا في الإعدادات، تحت «حول»."
+
+msgid "You left the party."
+msgstr "غادرت جلسة المشاهدة."
+
+msgid "Your badges"
+msgstr "شاراتك"
+
+msgid "your player"
+msgstr "مشغّلك"
+
+msgid "Your player can't follow a watch party. Pick the app's player in settings to watch along."
+msgstr "لا يستطيع مشغّلك متابعة جلسة مشاهدة. اختر مشغّل التطبيق في الإعدادات للمشاهدة معًا."
+
+msgid "Your player does not report back, so mark it as watched once you finish."
+msgstr "لا يبلغ مشغّلك عن التقدم، لذا ضع علامة مشاهد بعد أن تنتهي."
+
+msgid "Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along."
+msgstr "يُشغَّل مشغّلك في تطبيق آخر، لا يستطيع متابعة جلسة مشاهدة. اختر مشغّل التطبيق نفسه في الإعدادات للمشاهدة معًا."
+
+msgid "Your rating"
+msgstr "تقييمك"
+
+msgid "Your watch history and totals."
+msgstr "سجل مشاهدتك وإجمالياتها."

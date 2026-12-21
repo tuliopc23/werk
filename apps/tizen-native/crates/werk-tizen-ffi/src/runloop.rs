@@ -143,7 +143,7 @@ unsafe extern "C" fn frame(_: Ptr) -> u8 {
     }
     let again = window.window().has_active_animations() || window.dirty.get();
 
-    LOOP.with_borrow_mut(|slot| {
+    let next = LOOP.with_borrow_mut(|slot| {
         let (Some(state), Some(ecore)) = (slot.as_mut(), ECORE.get()) else {
             return CANCEL;
         };
@@ -176,7 +176,23 @@ unsafe extern "C" fn frame(_: Ptr) -> u8 {
             };
         }
         CANCEL
-    })
+    });
+    // After the loop's state is released: the shell may draw or measure.
+    if draw {
+        crate::frame_drawn(began);
+    }
+    if next == CANCEL {
+        crate::drawing_idle();
+    }
+    next
+}
+
+/// Resident memory in MiB, read from the kernel; none off Linux.
+fn resident_mib() -> Option<f32> {
+    let status = std::fs::read_to_string("/proc/self/status").ok()?;
+    let line = status.lines().find(|l| l.starts_with("VmRSS:"))?;
+    let kib: f32 = line.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kib / 1024.0)
 }
 
 /// The middle and the slow end of the last frames.
@@ -191,12 +207,13 @@ fn report(frames: &mut Vec<(f32, f32)>) {
     let mut drawn: Vec<f32> = frames.iter().map(|f| f.0).collect();
     let mut apart: Vec<f32> = frames.iter().map(|f| f.1).filter(|a| *a > 0.0).collect();
     log::line(&format!(
-        "frames: draw p50 {:.1} p95 {:.1} ms; interval p50 {:.1} p95 {:.1} ms ({} moving)",
+        "frames: draw p50 {:.1} p95 {:.1} ms; interval p50 {:.1} p95 {:.1} ms ({} moving); rss {} MiB",
         at(&mut drawn, 0.5),
         at(&mut drawn, 0.95),
         at(&mut apart, 0.5),
         at(&mut apart, 0.95),
         apart.len(),
+        resident_mib().map_or_else(|| "?".to_string(), |m| format!("{m:.0}")),
     ));
     frames.clear();
 }

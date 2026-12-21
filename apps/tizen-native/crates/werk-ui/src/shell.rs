@@ -1,28 +1,36 @@
+//! The shell: what is the same on every page. It plays the start motion,
+//! turns remote keys into presses and holds, keeps the pages visited and the
+//! one on top, carries out what they ask of the app, and makes the sounds.
+//! Each page keeps its own Slint models in step (`pages/`).
+
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
-use werk_app::home::{Action, Focused, Home, Row};
+use slint::{ComponentHandle, SharedString, Timer, TimerMode};
+use werk_app::action::{Action, FieldId, Sound};
 use werk_app::keys::{Input, Key, KeyTracker};
 use werk_app::load::{Loader, Msg};
-use werk_app::metrics::*;
-use werk_core::format;
-use werk_core::home::{LibraryKind, Prefs, RowSource};
-use werk_core::jellyfin::{Artwork, Item};
+use werk_app::nav::{BackOutcome, Nav};
+use werk_app::perf::{self, Pace, Tier, TierRecord, Verdict};
+use werk_app::route::Route;
+use werk_core::home::Prefs;
 use werk_storage::images::Fit;
 
+use crate::page::{Ctx, TextEvent, View};
+use crate::pages;
 use crate::pictures::Pictures;
-use crate::{App, CardData, HeroData, Home as HomeUi, Nav, RowData, Start};
+use crate::{App, Nav as NavUi, Perf, Router, Start};
 
-/// Cards' corner radius, in logical pixels.
-const RADIUS: f32 = 20.0;
-const LOGO_SIZE: (f32, f32) = (384.0, 79.2);
 /// The top-left corner's logo.
 const BRAND_SIZE: (f32, f32) = (174.0, 64.0);
 /// The start motion is seen through, unless a key skips it.
 const INTRO: Duration = Duration::from_millis(2200);
+/// How long a page waits at nothing before it fades in: one frame.
+const FADE_START: Duration = Duration::from_millis(16);
+
+/// What the host does with the actions the app can't carry out itself.
+type HostFn = Rc<dyn Fn(&Action)>;
 
 /// Where the start motion has got to.
 enum Intro {
@@ -63,287 +71,122 @@ pub fn key_from_text(text: &str) -> Option<Key> {
     Some(key)
 }
 
-/// What the host does with the actions the app can't carry out itself.
-type HostFn = Rc<dyn Fn(&Action)>;
+/// A page's own number and its view.
+struct Entry {
+    token: u64,
+    view: Box<dyn View>,
+}
 
-struct Models {
-    rows: Rc<VecModel<RowData>>,
-    /// One card model per row, kept while the row is.
-    cards: HashMap<String, Rc<VecModel<CardData>>>,
+/// A field the keyboard is filling.
+struct Editing {
+    token: u64,
+    field: FieldId,
+    /// What has been typed, where the app does the editing (no host keyboard).
+    buffer: String,
 }
 
 struct State {
     app: slint::Weak<App>,
-    home: Home,
     keys: KeyTracker,
     loader: Loader,
     prefs: Prefs,
     /// Device pixels to a logical one.
     ratio: f32,
     pictures: Pictures,
-    models: Models,
-    /// Titles in full, as they arrive.
-    details: HashMap<String, Item>,
-    wanted_detail: Option<String>,
-    /// The backdrop's address, and which layer holds it.
-    backdrop: Option<String>,
-    over: bool,
+    nav: Nav,
+    stack: Vec<Entry>,
+    next_token: u64,
     account: String,
     /// A configuration's own logo, shown in place of Werk's.
     server_logo: Option<String>,
     intro: Intro,
-    /// Set when the server can't be reached, so the intro doesn't wait on it.
-    offline: bool,
     /// What the host does with what the app can't: leaving, playing.
     host: Option<HostFn>,
-}
-
-#[derive(Clone)]
-pub struct Shell {
-    state: Rc<RefCell<State>>,
-    timer: Rc<Timer>,
-}
-
-/// Sets a model to `next`, telling Slint only about the entries that changed.
-fn update<T: Clone + PartialEq + 'static>(model: &VecModel<T>, next: Vec<T>) {
-    for (i, value) in next.iter().enumerate() {
-        match model.row_data(i) {
-            Some(old) if old == *value => {}
-            Some(_) => model.set_row_data(i, value.clone()),
-            None => model.push(value.clone()),
-        }
-    }
-    while model.row_count() > next.len() {
-        model.remove(model.row_count() - 1);
-    }
+    /// The host has a keyboard of its own; without one the app edits text.
+    host_keyboard: bool,
+    editing: Option<Editing>,
+    sounds: bool,
+    tier: Tier,
+    /// A tier chosen by hand, which measuring doesn't change.
+    forced_tier: Option<Tier>,
+    pace: Pace,
+    /// The clock `pace` reads.
+    origin: Instant,
+    fade: Rc<Timer>,
 }
 
 impl State {
-    fn card_fit(&self, wide: bool) -> Fit {
-        let (w, h) = if wide {
-            (WIDE_WIDTH, WIDE_HEIGHT)
-        } else {
-            (POSTER_WIDTH, POSTER_HEIGHT)
+    fn ms(&self, at: Instant) -> f64 {
+        at.saturating_duration_since(self.origin).as_secs_f64() * 1000.0
+    }
+
+    /// Runs `f` on the page at `index` with what it may reach.
+    fn with_entry<R>(
+        &mut self,
+        index: usize,
+        f: impl FnOnce(&mut dyn View, &mut Ctx) -> R,
+    ) -> Option<R> {
+        let app = self.app.upgrade()?;
+        let entry = self.stack.get_mut(index)?;
+        let mut cx = Ctx {
+            app: &app,
+            loader: &self.loader,
+            pictures: &mut self.pictures,
+            ratio: self.ratio,
+            token: entry.token,
         };
-        let px = |v: f32| (v * self.ratio).round() as u32;
-        Fit::Cover {
-            width: px(w),
-            height: px(h),
-            radius: px(RADIUS),
-            top: false,
-        }
+        Some(f(entry.view.as_mut(), &mut cx))
     }
 
-    fn picture(&mut self, url: Option<String>, fit: Fit) -> slint::Image {
-        let loader = &self.loader;
-        self.pictures
-            .get(url, fit, |url, fit| loader.picture(url, fit))
+    fn top(&self) -> usize {
+        self.stack.len().saturating_sub(1)
     }
 
-    /// The hero's art, which doesn't wait behind the cards'.
-    fn hero_picture(&mut self, url: Option<String>, fit: Fit) -> slint::Image {
-        let loader = &self.loader;
-        self.pictures
-            .get(url, fit, |url, fit| loader.hero_picture(url, fit))
-    }
-
-    fn card(&mut self, row: &Row, index: usize, visible: bool) -> CardData {
-        let item = &row.items[index];
-        let wide = row.wide();
-        let image = if visible {
-            let artwork = Artwork {
-                client: self.loader.client(),
-                ratio: self.ratio,
+    /// Makes the pages held the ones `nav` names: pages left are dropped, new
+    /// ones opened.
+    fn reconcile(&mut self) {
+        let wanted = self.nav.stack().to_vec();
+        let keep = self
+            .stack
+            .iter()
+            .zip(&wanted)
+            .take_while(|(entry, route)| entry.view.route() == *route)
+            .count();
+        let changed = keep != self.stack.len() || keep != wanted.len();
+        self.stack.truncate(keep);
+        for route in &wanted[keep..] {
+            self.next_token += 1;
+            let entry = Entry {
+                token: self.next_token,
+                view: pages::build(route, &self.prefs),
             };
-            let url = if wide {
-                artwork.landscape(item, WIDE_WIDTH)
-            } else {
-                artwork.poster(item, POSTER_WIDTH)
-            };
-            let fit = self.card_fit(wide);
-            self.picture(url, fit)
-        } else {
-            Default::default()
-        };
-        let data = item.user_data.as_ref();
-        let left = format::remaining_ms(item);
-        let meta = match (&row.spec.source, format::progress(item)) {
-            (RowSource::Resume, Some(_)) => {
-                let left = format::duration(left);
-                if left.is_empty() {
-                    left
-                } else {
-                    format!("{left} left")
-                }
-            }
-            _ => String::new(),
-        };
-        CardData {
-            image,
-            title: format::title(item).into(),
-            info: format::subtitle(item).into(),
-            meta: meta.into(),
-            rank: if row.spec.ranked && index < werk_core::home::RANKED_SHOWN {
-                index as i32 + 1
-            } else {
-                0
-            },
-            progress: format::progress(item).unwrap_or(0.0) as f32,
-            watched: data.is_some_and(|d| d.played),
-            unwatched: data.and_then(|d| d.unplayed_item_count).unwrap_or(0) as i32,
+            self.stack.push(entry);
+            let top = self.top();
+            self.with_entry(top, |view, cx| view.open(cx));
+        }
+        if changed && let Some(app) = self.app.upgrade() {
+            self.show_page(&app);
         }
     }
 
-    fn row_data(&mut self, index: usize, row: &Row, in_view: bool) -> RowData {
-        let (first, last) = self.home.card_range(index);
-        let cards: Vec<CardData> = (0..row.items.len())
-            .map(|i| self.card(row, i, in_view && i >= first && i <= last))
-            .collect();
-        let model = self
-            .models
-            .cards
-            .entry(row.spec.id.clone())
-            .or_default()
-            .clone();
-        update(&model, cards);
-        let title = match row.spec.source {
-            RowSource::Resume => "Continue watching",
-            RowSource::NextUp => "Next up",
-            RowSource::Upcoming => "Upcoming",
-            RowSource::Library { .. } => &row.spec.name,
-        };
-        let label = match row.spec.label {
-            Some(LibraryKind::Movies) => "Movies",
-            Some(LibraryKind::Shows) => "Shows",
-            Some(LibraryKind::Collections) => "Collections",
-            None => "",
-        };
-        RowData {
-            title: title.into(),
-            label: label.into(),
-            wide: row.wide(),
-            see_all: row.see_all(),
-            top: self.home.row_top(index),
-            scroll: self.home.row_scroll(index),
-            first: first as i32,
-            last: last as i32,
-            cards: ModelRc::from(model),
-        }
-    }
-
-    fn sync_rows(&mut self, ui: &HomeUi<'_>) {
-        let all: Vec<Row> = self.home.rows().to_vec();
-        // An empty row takes no place, so the models hold only the shown ones.
-        let shown: Vec<usize> = (0..all.len()).filter(|i| all[*i].shown()).collect();
-        let area = HEIGHT - HERO_HEIGHT;
-        let scroll = self.home.scroll();
-        let mut data = Vec::with_capacity(shown.len());
-        let (mut first, mut last) = (usize::MAX, 0);
-        for (position, &i) in shown.iter().enumerate() {
-            let top = self.home.row_top(i) - scroll;
-            // Rows a screen's height either side are kept drawn.
-            let near = top < area * 2.0 && top + all[i].height() > -area;
-            let in_view = top < area + 40.0 && top + all[i].height() > 0.0;
-            if near {
-                first = first.min(position);
-                last = last.max(position);
-            }
-            data.push(self.row_data(i, &all[i], in_view));
-        }
-        update(&self.models.rows, data);
-
-        let at = |row: usize| shown.iter().position(|i| *i == row);
-        let (row, card, see_all) = match self.home.focused() {
-            Focused::Card { row, index } => (at(row), index as i32, false),
-            Focused::SeeAll(row) => (at(row), -1, true),
-            _ => (None, -1, false),
-        };
-        ui.set_focus_row(row.map_or(-1, |r| r as i32));
-        ui.set_focus_card(card);
-        ui.set_focus_see_all(see_all);
-        ui.set_first_row(first.min(shown.len()) as i32);
-        ui.set_last_row(last as i32);
-        ui.set_scroll(scroll);
-    }
-
-    fn sync_hero(&mut self, ui: &HomeUi<'_>) {
-        let Some(item) = self.home.hero().cloned() else {
-            ui.set_hero(HeroData::default());
+    /// Shows the page on top, fading in unless the tier is light.
+    fn show_page(&mut self, app: &App) {
+        let Some(entry) = self.stack.last() else {
             return;
         };
-        // The list's answer is shown while the full one is on its way.
-        let item = match self.details.get(&item.id) {
-            Some(full) => full.clone(),
-            None => {
-                if self.wanted_detail.as_ref() != Some(&item.id) {
-                    self.wanted_detail = Some(item.id.clone());
-                    self.loader.detail(item.id.clone());
-                }
-                item
+        let router = app.global::<Router>();
+        router.set_page(pages::page_of(entry.view.route()));
+        if self.tier.is_light() {
+            router.set_entering(false);
+            return;
+        }
+        router.set_entering(true);
+        let weak = app.as_weak();
+        self.fade.start(TimerMode::SingleShot, FADE_START, move || {
+            if let Some(app) = weak.upgrade() {
+                app.global::<Router>().set_entering(false);
             }
-        };
-        let (logo_url, backdrop_url) = {
-            let artwork = Artwork {
-                client: self.loader.client(),
-                ratio: self.ratio,
-            };
-            (
-                artwork.logo(&item, LOGO_SIZE.0),
-                artwork.backdrop(&item, WIDTH),
-            )
-        };
-        let px = |v: f32| (v * self.ratio).round() as u32;
-        let logo = self.hero_picture(
-            logo_url,
-            Fit::Within {
-                width: px(LOGO_SIZE.0),
-                height: px(LOGO_SIZE.1),
-            },
-        );
-        let score = format::scores(&item)
-            .first()
-            .map(format::Score::text)
-            .unwrap_or_default();
-        ui.set_hero(HeroData {
-            logo,
-            title: format::title(&item).into(),
-            year: item
-                .production_year
-                .map(|y| y.to_string())
-                .unwrap_or_default()
-                .into(),
-            score: score.into(),
-            genres: item
-                .genres
-                .iter()
-                .flatten()
-                .take(3)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(", ")
-                .into(),
-            overview: item.overview.clone().unwrap_or_default().into(),
         });
-
-        // The art changes over once the new one is here.
-        let fit = Fit::Cover {
-            width: 1280,
-            height: 720,
-            radius: 0,
-            top: true,
-        };
-        let image = self.hero_picture(backdrop_url.clone(), fit);
-        if backdrop_url.is_none() || image.size().width == 0 || backdrop_url == self.backdrop {
-            return;
-        }
-        self.backdrop = backdrop_url;
-        if self.over {
-            ui.set_backdrop_under(image);
-        } else {
-            ui.set_backdrop_over(image);
-        }
-        self.over = !self.over;
-        ui.set_show_over(self.over);
     }
 
     fn sync(&mut self) {
@@ -351,18 +194,18 @@ impl State {
             return;
         };
         self.pictures.next_draw();
-        let ui = app.global::<HomeUi>();
-        self.sync_rows(&ui);
-        self.sync_hero(&ui);
-        let nav = app.global::<Nav>();
-        let (tab, account) = match self.home.focused() {
-            Focused::Tab(i) => (i as i32, false),
-            Focused::Account => (-1, true),
-            _ => (-1, false),
-        };
-        nav.set_focused(tab);
-        nav.set_account_focused(account);
-        nav.set_shown(self.home.bar_shown());
+        let top = self.top();
+        self.with_entry(top, |view, cx| view.sync(cx));
+        let chrome = self
+            .stack
+            .get(top)
+            .map(|e| e.view.chrome())
+            .unwrap_or_default();
+        let nav = app.global::<NavUi>();
+        nav.set_focused(chrome.tab.map_or(-1, |t| t as i32));
+        nav.set_account_focused(chrome.account);
+        nav.set_current(chrome.current.map_or(-1, |t| t as i32));
+        nav.set_shown(chrome.shown);
         let initial: String = self
             .account
             .chars()
@@ -371,13 +214,17 @@ impl State {
             .collect();
         nav.set_initial(initial.into());
         if self.server_logo.is_some() {
-            let px = |v: f32| (v * self.ratio).round() as u32;
             let fit = Fit::Within {
-                width: px(BRAND_SIZE.0),
-                height: px(BRAND_SIZE.1),
+                width: (BRAND_SIZE.0 * self.ratio).round() as u32,
+                height: (BRAND_SIZE.1 * self.ratio).round() as u32,
             };
-            let logo = self.hero_picture(self.server_logo.clone(), fit);
-            app.global::<Nav>().set_logo(logo);
+            let loader = &self.loader;
+            let logo = self
+                .pictures
+                .get(self.server_logo.clone(), fit, |url, fit| {
+                    loader.hero_picture(url, fit)
+                });
+            nav.set_logo(logo);
         }
         self.advance_intro(&app, Instant::now());
     }
@@ -386,7 +233,7 @@ impl State {
         let start = app.global::<Start>();
         match self.intro {
             Intro::Playing { since, brief } => {
-                let ready = self.offline || self.home.rows().iter().any(|r| r.loaded);
+                let ready = self.stack.last().is_none_or(|e| e.view.ready());
                 if ready && (brief || now >= since + INTRO) {
                     self.leave_intro(app, brief, now);
                 }
@@ -407,42 +254,110 @@ impl State {
         self.intro = Intro::Leaving { until: now + fade };
     }
 
+    /// What the host does with an action the app can't carry out.
     fn act(&mut self, action: Action) {
         if let Some(host) = &self.host {
             host(&action);
         }
     }
 
-    fn input(&mut self, input: Input, now: Instant) {
-        // A held arrow glides faster than one press.
-        if let Some(app) = self.app.upgrade() {
-            let quick = matches!(input, Input::Press { repeat: true, .. });
-            app.global::<HomeUi>()
-                .set_glide(if quick { 120 } else { 250 });
+    fn sound(&mut self, sound: Sound) {
+        if self.sounds {
+            self.act(Action::Sound(sound));
         }
-        if let Some(action) = self.home.input(input, now) {
-            self.act(action);
+    }
+
+    /// Carries out what a page asked.
+    fn perform(&mut self, action: Action) {
+        match action {
+            Action::Open(route) => {
+                self.sound(Sound::Confirm);
+                self.nav.go(route);
+                self.reconcile();
+            }
+            Action::Back => match self.nav.back() {
+                BackOutcome::ClosedModal => {}
+                BackOutcome::Popped => {
+                    self.sound(Sound::Back);
+                    self.reconcile();
+                }
+                BackOutcome::Exit => self.act(Action::Exit),
+            },
+            Action::EditText { field, value, kind } => {
+                self.sound(Sound::Confirm);
+                let token = self.stack.last().map_or(0, |e| e.token);
+                self.editing = Some(Editing {
+                    token,
+                    field,
+                    buffer: value.clone(),
+                });
+                if self.host_keyboard {
+                    self.act(Action::EditText { field, value, kind });
+                } else {
+                    self.text_event(TextEvent::Changed(value));
+                }
+            }
+            Action::Play { .. } | Action::ItemMenu(_) => {
+                self.sound(Sound::Confirm);
+                self.act(action);
+            }
+            other => self.act(other),
+        }
+    }
+
+    /// Tells the page that asked for the field what became of it.
+    fn text_event(&mut self, event: TextEvent) {
+        let Some(editing) = &self.editing else {
+            return;
+        };
+        let (token, field) = (editing.token, editing.field);
+        if !matches!(event, TextEvent::Changed(_)) {
+            self.editing = None;
+        }
+        if let Some(index) = self.stack.iter().position(|e| e.token == token) {
+            self.with_entry(index, |view, cx| view.text(cx, field, event));
+        }
+    }
+
+    fn input(&mut self, input: Input, now: Instant) {
+        let top = self.top();
+        let before = self.stack.get(top).map_or(0, |e| e.view.focus_mark());
+        let action = self
+            .with_entry(top, |view, cx| view.input(cx, input, now))
+            .flatten();
+        let after = self.stack.get(top).map_or(0, |e| e.view.focus_mark());
+        if before != after {
+            self.sound(Sound::Focus);
+        }
+        if let Some(action) = action {
+            self.perform(action);
         }
     }
 
     fn receive(&mut self, msg: Msg) {
         match msg {
+            Msg::Picture { url, picture } => self.pictures.put(url, picture),
             Msg::Server(server) => {
                 // The server sends its own logo when the configuration has
                 // none; that one is AIOStreams', not Werk's.
                 self.server_logo = server.logo.filter(|l| !l.ends_with("/logo.png"));
             }
             Msg::Account(name) => self.account = name,
-            Msg::Rows(specs) => self.home.set_rows(specs),
-            Msg::Items { row, items } => self.home.set_items(&row, items),
-            Msg::Hero(items) => self.home.set_hero_items(items),
-            Msg::Detail(item) => {
-                self.details.insert(item.id.clone(), *item);
+            Msg::Page { token, data } => {
+                if let Some(index) = self.stack.iter().position(|e| e.token == token) {
+                    self.with_entry(index, |view, cx| view.data(cx, data));
+                }
             }
-            Msg::Picture { url, picture } => self.pictures.put(url, picture),
-            Msg::Offline(error) => {
-                self.offline = true;
-                eprintln!("server: {error}");
+            other => {
+                let mut msg = Some(other);
+                for index in (0..self.stack.len()).rev() {
+                    let Some(held) = msg.take() else {
+                        break;
+                    };
+                    msg = self
+                        .with_entry(index, |view, cx| view.message(cx, held))
+                        .flatten();
+                }
             }
         }
     }
@@ -456,11 +371,54 @@ impl State {
             Intro::Leaving { until } => Some(until),
             _ => None,
         };
-        [self.home.deadline(), self.keys.deadline(), intro]
-            .into_iter()
-            .flatten()
-            .min()
+        [
+            self.stack.last().and_then(|e| e.view.deadline()),
+            self.keys.deadline(),
+            intro,
+        ]
+        .into_iter()
+        .flatten()
+        .min()
     }
+
+    fn set_tier(&mut self, tier: Tier) {
+        self.tier = tier;
+        if let Some(app) = self.app.upgrade() {
+            app.global::<Perf>().set_light(tier.is_light());
+        }
+    }
+
+    /// What measuring the frames found.
+    fn judged(&mut self, verdict: Verdict) {
+        let store = self.loader.store().clone();
+        let now = jiff::Timestamp::now().as_millisecond();
+        match verdict {
+            Verdict::Slow { lost_ms } => {
+                self.set_tier(Tier::Light);
+                let previous = store
+                    .get_setting("app", TIER_KEY)
+                    .ok()
+                    .flatten()
+                    .and_then(|text| TierRecord::parse(&text));
+                let record = perf::record_slow_session(previous.as_ref(), VERSION, lost_ms, now);
+                let _ = store.set_setting("app", TIER_KEY, &record.encode(), now / 1000);
+            }
+            // A run that holds its frame rate clears the record.
+            Verdict::Steady => {
+                let _ = store.set_setting("app", TIER_KEY, "", now / 1000);
+            }
+        }
+    }
+}
+
+/// Where the measured tier is kept.
+const TIER_KEY: &str = "tier-record";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[derive(Clone)]
+pub struct Shell {
+    state: Rc<RefCell<State>>,
+    timer: Rc<Timer>,
 }
 
 impl Shell {
@@ -475,30 +433,38 @@ impl Shell {
         brief: bool,
     ) -> Self {
         app.global::<Start>().set_brief(brief);
-        let models = Models {
-            rows: Rc::default(),
-            cards: HashMap::new(),
-        };
-        app.global::<HomeUi>()
-            .set_rows(ModelRc::from(models.rows.clone()));
+        let now = jiff::Timestamp::now().as_millisecond();
+        let record = loader
+            .store()
+            .get_setting("app", TIER_KEY)
+            .ok()
+            .flatten()
+            .and_then(|text| TierRecord::parse(&text));
+        let tier = perf::measured_tier(record.as_ref(), VERSION, now);
+        app.global::<Perf>().set_light(tier.is_light());
+        let origin = Instant::now();
         let state = State {
             app: app.as_weak(),
-            home: Home::default(),
             keys: KeyTracker::default(),
             loader,
             prefs,
             ratio,
             pictures: Pictures::default(),
-            models,
-            details: HashMap::new(),
-            wanted_detail: None,
-            backdrop: None,
-            over: false,
+            nav: Nav::new(Route::Home),
+            stack: Vec::new(),
+            next_token: 0,
             account: String::new(),
             server_logo: None,
             intro: Intro::Playing { since, brief },
-            offline: false,
             host: None,
+            host_keyboard: false,
+            editing: None,
+            sounds: true,
+            tier,
+            forced_tier: None,
+            pace: Pace::new(0.0),
+            origin,
+            fade: Rc::new(Timer::default()),
         };
         Shell {
             state: Rc::new(RefCell::new(state)),
@@ -511,16 +477,46 @@ impl Shell {
         self.state.borrow_mut().host = Some(Rc::new(host));
     }
 
+    /// The host has a keyboard of its own, which answers with `text_entered`.
+    pub fn set_host_keyboard(&self, present: bool) {
+        self.state.borrow_mut().host_keyboard = present;
+    }
+
+    /// Whether the sounds of focus, Select and Back are made.
+    pub fn set_sounds(&self, on: bool) {
+        self.state.borrow_mut().sounds = on;
+    }
+
+    /// Chooses the effects tier by hand, or measures again with `None`.
+    pub fn force_tier(&self, tier: Option<Tier>) {
+        let mut state = self.state.borrow_mut();
+        state.forced_tier = tier;
+        if let Some(tier) = tier {
+            state.pace.stop();
+            state.set_tier(tier);
+        }
+    }
+
+    pub fn tier(&self) -> Tier {
+        self.state.borrow().tier
+    }
+
     /// Forgets held keys, as when the app leaves the screen.
     pub fn release_keys(&self) {
         self.state.borrow_mut().keys.reset();
     }
 
+    /// Pauses measuring the frames while the TV's own player is working.
+    pub fn set_pace_suspended(&self, suspended: bool) {
+        self.state.borrow_mut().pace.set_suspended(suspended);
+    }
+
     pub fn start(&self) {
-        let mut state = self.state.borrow_mut();
-        state.loader.home(state.prefs.clone());
-        state.sync();
-        drop(state);
+        {
+            let mut state = self.state.borrow_mut();
+            state.reconcile();
+            state.sync();
+        }
         self.arm();
     }
 
@@ -528,6 +524,8 @@ impl Shell {
         {
             let mut state = self.state.borrow_mut();
             let now = Instant::now();
+            let at = state.ms(now);
+            state.pace.note_key(at);
             // A key during the start motion only skips it.
             if !matches!(state.intro, Intro::Gone) {
                 if let (Intro::Playing { .. }, Some(app)) = (&state.intro, state.app.upgrade()) {
@@ -537,7 +535,12 @@ impl Shell {
                 self.arm();
                 return;
             }
-            let holdable = state.home.holdable(key);
+            // The host's keyboard is up and takes the keys.
+            if state.editing.is_some() && state.host_keyboard {
+                return;
+            }
+            let top = state.top();
+            let holdable = state.stack.get(top).is_some_and(|e| e.view.holdable(key));
             if let Some(input) = state.keys.down(key, holdable, now) {
                 state.input(input, now);
                 state.sync();
@@ -557,6 +560,66 @@ impl Shell {
         self.arm();
     }
 
+    /// A key as a keyboard types it: while the app is editing a field the
+    /// characters go into it, and otherwise it is a remote key.
+    pub fn raw_key(&self, text: &str, down: bool) {
+        use slint::platform::Key as K;
+        let editing = {
+            let state = self.state.borrow();
+            state.editing.is_some() && !state.host_keyboard
+        };
+        if !editing {
+            if let Some(key) = key_from_text(text) {
+                if down {
+                    self.key_down(key);
+                } else {
+                    self.key_up(key);
+                }
+            }
+            return;
+        }
+        if !down {
+            return;
+        }
+        let is = |key: K| SharedString::from(key).as_str() == text;
+        let mut state = self.state.borrow_mut();
+        if is(K::Return) {
+            let buffer = state.editing.as_ref().map(|e| e.buffer.clone());
+            if let Some(buffer) = buffer {
+                state.text_event(TextEvent::Entered(buffer));
+            }
+        } else if is(K::Escape) {
+            state.text_event(TextEvent::Cancelled);
+        } else {
+            let Some(editing) = state.editing.as_mut() else {
+                return;
+            };
+            if is(K::Backspace) {
+                editing.buffer.pop();
+            } else if text.chars().all(|c| !c.is_control()) && !text.is_empty() {
+                editing.buffer.push_str(text);
+            } else {
+                return;
+            }
+            let buffer = editing.buffer.clone();
+            state.text_event(TextEvent::Changed(buffer));
+        }
+        state.sync();
+        drop(state);
+        self.arm();
+    }
+
+    /// The host's keyboard closed with this text, or the preview's script
+    /// types it.
+    pub fn text_entered(&self, text: String) {
+        {
+            let mut state = self.state.borrow_mut();
+            state.text_event(TextEvent::Entered(text));
+            state.sync();
+        }
+        self.arm();
+    }
+
     /// A message from the loader.
     pub fn receive(&self, msg: Msg) {
         {
@@ -565,6 +628,28 @@ impl Shell {
             state.sync();
         }
         self.arm();
+    }
+
+    /// A frame was drawn. A TV that loses too much of its frames after key
+    /// presses is moved to the light tier.
+    pub fn frame_drawn(&self, now: Instant) {
+        let Ok(mut state) = self.state.try_borrow_mut() else {
+            return;
+        };
+        let at = state.ms(now);
+        if let Some(verdict) = state.pace.frame(at) {
+            state.judged(verdict);
+        }
+    }
+
+    /// Drawing stopped because nothing moves.
+    pub fn drawing_idle(&self) {
+        let Ok(mut state) = self.state.try_borrow_mut() else {
+            return;
+        };
+        if let Some(verdict) = state.pace.idle() {
+            state.judged(verdict);
+        }
     }
 
     /// Wakes for the next held key or hero change.
@@ -581,7 +666,10 @@ impl Shell {
                 if let Some(input) = state.keys.tick(now) {
                     state.input(input, now);
                 }
-                state.home.tick(now);
+                let top = state.top();
+                if let Some(entry) = state.stack.get_mut(top) {
+                    entry.view.tick(now);
+                }
                 state.sync();
             }
             shell.arm();

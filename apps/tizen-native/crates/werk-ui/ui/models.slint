@@ -47,6 +47,45 @@ export global Metrics {
     in property <length> card-gap: 16px;
 }
 
+/// The visual-effects tier. Light switches off blur, art wash, card scale
+/// animation and page crossfade; focus rings and spoiler covers stay.
+export global Perf {
+    in property <bool> light;
+}
+
+// One value for each page the app can show; `Route` in werk-app names them.
+export enum Page {
+    servers,
+    sign-in,
+    pair,
+    home,
+    sports,
+    competition,
+    team,
+    match,
+    live,
+    calendar,
+    search,
+    discover,
+    library,
+    favourites,
+    history,
+    settings,
+    item,
+    person,
+    play,
+    trailer,
+    play-link,
+}
+
+export global Router {
+    in property <Page> page: Page.home;
+    // The page's name, for a page that is not built yet.
+    in property <string> name;
+    // True for the first frame of a page, so it fades in from nothing.
+    in property <bool> entering;
+}
+
 export global Home {
     // The TV's video plays beneath, so the art steps aside.
     in property <bool> video;

@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+
+msgid "(you)"
+msgstr "(bạn)"
+
+msgid "0 to 9"
+msgstr "0 tới 9"
+
+msgid "5.1 surround"
+msgstr "Âm thanh vòm (surround) 5.1"
+
+msgid "7.1 surround"
+msgstr "Âm thanh vòm (surround) 7.1"
+
+msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
+msgstr "Nhãn phim sẽ hiện trên từng phiên bản có nội dung khớp với mẫu đã đặt: bao gồm tên và mô tả do bộ định dạng tạo ra, tên tập tin, cùng các nhãn trích xuất từ tập tin đó."
+
+msgid "A day"
+msgstr "Một ngày"
+
+msgid "A month"
+msgstr "Một tháng"
+
+msgid "A new major version can change how it looks a lot."
+msgstr "Phiên bản chính mới có thể thay đổi giao diện một cách đáng kể."
+
+msgid "A regular expression. Case never matters."
+msgstr "Biểu thức chính quy (regular expression), bất kể chữ hoa hay thường."
+
+msgid "A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top."
+msgstr "Cửa sổ nhỏ hiển thị trình phát cùng phụ đề, nút điều khiển và thanh tua. Trình duyệt sẽ tự thêm một thanh riêng ở phía trên."
+
+msgid "A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win."
+msgstr "Track được phiên bản đặt làm mặc định vẫn sẽ phát ngay cả khi có track khác thuộc ngôn ngữ của bạn. Tắt lựa chọn này để ngôn ngữ của bạn luôn được ưu tiên."
+
+msgid "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in."
+msgstr "Phiên bản sẽ phát ngôn ngữ đầu tiên trong danh sách này, hoặc nếu không sẽ phát ngôn ngữ mặc định của riêng nó. Ngôn ngữ gốc là ngôn ngữ mà tựa phim được sản xuất ra."
+
+msgid "A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point."
+msgstr "Nếu phiên bản bị dừng giữa chừng hoặc đứng hình, hệ thống sẽ thử mở lại một lần. Nếu vẫn không được, hoặc phiên bản không tải được ngay từ đầu, phiên bản kế tiếp trong danh sách sẽ tự phát tiếp từ đúng vị trí đó."
+
+msgid "A week"
+msgstr "Một tuần"
+
+msgid "About"
+msgstr "Về"
+
+msgid "Accent"
+msgstr "Sắc thái"
+
+msgid "Accept incoming connections"
+msgstr "Chấp nhận kết nối đầu vào"
+
+msgid "Account"
+msgstr "Tài khoản"
+
+msgid "Account and server"
+msgstr "Tài khoản và máy chủ"
+
+msgid "Activity"
+msgstr "Hoạt động"
+
+msgid "Add a file…"
+msgstr "Thêm tập tin…"
+
+msgid "Add a language"
+msgstr "Thêm ngôn ngữ"
+
+msgid "Add a server"
+msgstr "Thêm máy chủ"
+
+msgid "Add another language"
+msgstr "Thêm ngôn ngữ khác"
+
+msgid "Add favourite"
+msgstr "Thêm yêu thích"
+
+msgid "Added"
+msgstr "Đã thêm"
+
+msgid "Address"
+msgstr "Địa chỉ"
+
+msgid "All"
+msgstr "Tất cả"
+
+msgid "All channels"
+msgstr "Tất cả kênh"

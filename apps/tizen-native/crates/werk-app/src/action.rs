@@ -1,0 +1,58 @@
+//! What a page asks of the app beyond moving its own focus.
+
+use werk_core::jellyfin::Item;
+
+use crate::route::Route;
+
+/// A text field a page has asked the keyboard to fill; the page's own number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FieldId(pub u32);
+
+/// What kind of text a field takes: the keyboard's layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TextKind {
+    Text,
+    Url,
+    Password,
+    Number,
+}
+
+impl TextKind {
+    /// The name the host's keyboard switches its layout on.
+    pub fn name(self) -> &'static str {
+        match self {
+            TextKind::Text => "text",
+            TextKind::Url => "url",
+            TextKind::Password => "password",
+            TextKind::Number => "number",
+        }
+    }
+}
+
+/// The three sounds of the interface; the host knows them by number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sound {
+    Focus = 1,
+    Confirm = 2,
+    Back = 3,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Action {
+    Exit,
+    Open(Route),
+    /// Leave the page, or close what is open over it.
+    Back,
+    Play {
+        item: Box<Item>,
+        resume: bool,
+    },
+    ItemMenu(Box<Item>),
+    EditText {
+        field: FieldId,
+        value: String,
+        kind: TextKind,
+    },
+    Toast(String),
+    Sound(Sound),
+}

@@ -45,6 +45,10 @@ qrcode = { version = "0.14", default-features = false }
 ring = "0.17"
 base64 = "0.22"
 
+# Messages: CLDR plural categories, pure Rust
+intl_pluralrules = "7"
+unic-langid = "0.9"
+
 # The TV library opens the system's libraries itself
 libc = "0.2"
 

@@ -6,11 +6,12 @@ import "../../../assets/fonts/diatype-700.ttf";
 import "../../../assets/fonts/diatype-mono-400.ttf";
 
 import { Theme } from "theme.slint";
-import { Home, Nav, Metrics, CardData, RowData, HeroData } from "models.slint";
+import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf } from "models.slint";
 import { HomeScreen } from "home.slint";
+import { Placeholder } from "pages/placeholder.slint";
 import { Start, Splash } from "components/splash.slint";
 
-export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData }
+export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf }
 
 export component App inherits Window {
     width: 1280px;
@@ -32,9 +33,23 @@ export component App inherits Window {
             root.key(event.text, false);
             accept
         }
-        HomeScreen {
+
+        // The page on top. `if` frees the one left; a page fades in over a
+        // frame unless the effects are light.
+        Rectangle {
             width: 100%;
             height: 100%;
+            opacity: Router.entering ? 0 : 1;
+            animate opacity { duration: Perf.light ? 0ms : 150ms; easing: ease-out; }
+
+            if Router.page == Page.home: HomeScreen {
+                width: 100%;
+                height: 100%;
+            }
+            if Router.page != Page.home: Placeholder {
+                width: 100%;
+                height: 100%;
+            }
         }
         if Start.shown: Splash {
             width: 100%;

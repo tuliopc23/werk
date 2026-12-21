@@ -44,6 +44,11 @@ pub enum Msg {
     },
     /// The server didn't answer; what is shown is from before.
     Offline(String),
+    /// What a page asked `Loader::spawn` for, for the page with `token`.
+    Page {
+        token: u64,
+        data: Box<dyn std::any::Any + Send>,
+    },
 }
 
 /// Takes messages to the UI thread.
@@ -119,6 +124,36 @@ impl Loader {
 
     pub fn client(&self) -> &Client {
         &self.client
+    }
+
+    pub fn store(&self) -> &Arc<WerkStorage> {
+        &self.store
+    }
+
+    pub fn runtime(&self) -> &tokio::runtime::Handle {
+        &self.runtime
+    }
+
+    /// Runs `work` off the UI thread and hands what it returns to the page
+    /// that has `token`, as `Msg::Page`. The page takes it with `page_data`.
+    pub fn spawn<T, F>(&self, token: u64, work: F)
+    where
+        T: Send + 'static,
+        F: Future<Output = T> + Send + 'static,
+    {
+        let post = self.post.clone();
+        self.runtime.spawn(async move {
+            let data = work.await;
+            post(Msg::Page {
+                token,
+                data: Box::new(data),
+            });
+        });
+    }
+
+    /// Hands a message to the UI thread from work of a page's own.
+    pub fn poster(&self) -> Post {
+        self.post.clone()
     }
 
     pub fn home(&self, prefs: Prefs) {

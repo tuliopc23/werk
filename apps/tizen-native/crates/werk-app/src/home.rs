@@ -2,35 +2,39 @@
 
 use std::time::{Duration, Instant};
 
+use werk_core::format;
 use werk_core::home::{RowSource, RowSpec};
 use werk_core::jellyfin::Item;
 
+use crate::action::Action;
+use crate::chrome::{self, ACCOUNT, FIRST_PAGE_ZONE, TABS};
 use crate::focus::{Entry, Position, Screen, Zone, ZoneId};
 use crate::keys::{Input, Key};
 use crate::metrics::*;
+use crate::route::{Route, route_for};
+
+pub use crate::chrome::Tab;
+
+/// Where a row's "See all" leads, as the web's home page links it.
+fn see_all(source: &RowSource) -> Route {
+    match source {
+        RowSource::Resume | RowSource::NextUp => Route::History,
+        RowSource::Upcoming => Route::Calendar,
+        RowSource::Library { view_id, .. } => Route::Discover {
+            view_id: Some(view_id.clone()),
+        },
+    }
+}
 
 /// How long focus rests on a card before the hero follows it.
 pub const FOLLOW_DELAY: Duration = Duration::from_millis(300);
 
-const TABS: ZoneId = ZoneId(0);
-const ACCOUNT: ZoneId = ZoneId(1);
-
 fn header_zone(row: usize) -> ZoneId {
-    ZoneId(2 + 2 * row as u32)
+    ZoneId(FIRST_PAGE_ZONE + 2 * row as u32)
 }
 
 fn cards_zone(row: usize) -> ZoneId {
-    ZoneId(3 + 2 * row as u32)
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Tab {
-    Home,
-    Sports,
-    Discover,
-    Search,
-    Live,
-    Library,
+    ZoneId(FIRST_PAGE_ZONE + 1 + 2 * row as u32)
 }
 
 #[derive(Debug, Clone)]
@@ -74,18 +78,6 @@ impl Row {
     }
 }
 
-/// What a key asks of the app beyond moving focus.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Action {
-    Exit,
-    OpenTab(Tab),
-    OpenAccount,
-    OpenItem(Box<Item>),
-    PlayItem(Box<Item>),
-    ItemMenu(Box<Item>),
-    SeeAll(String),
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Focused {
     Nothing,
@@ -109,13 +101,7 @@ pub struct Home {
 impl Default for Home {
     fn default() -> Self {
         let mut home = Home {
-            tabs: vec![
-                Tab::Home,
-                Tab::Sports,
-                Tab::Discover,
-                Tab::Search,
-                Tab::Library,
-            ],
+            tabs: chrome::default_tabs(),
             rows: Vec::new(),
             screen: Screen::default(),
             hero_items: Vec::new(),
@@ -184,7 +170,7 @@ impl Home {
             TABS => Focused::Tab(index),
             ACCOUNT => Focused::Account,
             ZoneId(z) => {
-                let row = (z as usize - 2) / 2;
+                let row = (z - FIRST_PAGE_ZONE) as usize / 2;
                 if z % 2 == 0 {
                     Focused::SeeAll(row)
                 } else {
@@ -246,19 +232,7 @@ impl Home {
     }
 
     fn zones(&self) -> Vec<Vec<Zone>> {
-        let tabs_width = self.tabs.len() as f32 * (TAB_WIDTH + TAB_GAP) - TAB_GAP;
-        let mut bands = vec![vec![
-            Zone::row(
-                TABS,
-                self.tabs.len(),
-                (WIDTH - tabs_width) / 2.0,
-                TAB_WIDTH,
-                TAB_GAP,
-                tabs_width,
-            )
-            .entry(Entry::At(0)),
-            Zone::row(ACCOUNT, 1, ACCOUNT_X, 48.0, 0.0, 48.0),
-        ]];
+        let mut bands = vec![chrome::band(&self.tabs, 0)];
         let mut first = true;
         for (i, row) in self.rows.iter().enumerate() {
             if !row.loaded || row.items.is_empty() {
@@ -357,20 +331,23 @@ impl Home {
         }
         match key {
             Key::Select => match self.focused() {
-                Focused::Tab(i) => self.tabs.get(i).copied().map(Action::OpenTab),
-                Focused::Account => Some(Action::OpenAccount),
-                Focused::SeeAll(row) => Some(Action::SeeAll(self.rows[row].spec.id.clone())),
+                Focused::Tab(i) => self.tabs.get(i).map(|tab| Action::Open(route_for(*tab))),
+                Focused::Account => Some(Action::Open(Route::Settings {
+                    section: Some("account".into()),
+                })),
+                Focused::SeeAll(row) => Some(Action::Open(see_all(&self.rows[row].spec.source))),
                 Focused::Card { .. } => self
                     .focused_item()
-                    .map(|i| Action::OpenItem(Box::new(i.clone()))),
+                    .map(|i| Action::Open(Route::Item { id: i.id.clone() })),
                 Focused::Nothing => None,
             },
-            Key::Play | Key::PlayPause => self
-                .focused_item()
-                .map(|i| Action::PlayItem(Box::new(i.clone()))),
-            // Back goes to the current page's tab first, then leaves.
+            Key::Play | Key::PlayPause => self.focused_item().map(|i| Action::Play {
+                resume: format::progress(i).is_some(),
+                item: Box::new(i.clone()),
+            }),
+            // Back goes to the current page's tab first, then leaves the page.
             Key::Back => match self.focused() {
-                Focused::Tab(_) | Focused::Account => Some(Action::Exit),
+                Focused::Tab(_) | Focused::Account => Some(Action::Back),
                 _ => {
                     self.screen.focus(TABS, 0);
                     None
@@ -447,7 +424,41 @@ mod tests {
         assert_eq!(press(&mut home, Key::Back), None);
         assert_eq!(home.focused(), Focused::Tab(0));
         assert!(home.bar_shown());
-        assert_eq!(press(&mut home, Key::Back), Some(Action::Exit));
+        assert_eq!(press(&mut home, Key::Back), Some(Action::Back));
+    }
+
+    #[test]
+    fn select_opens_the_focused_title_and_see_all_its_list() {
+        let mut home = home();
+        for _ in 0..3 {
+            press(&mut home, Key::Down);
+        }
+        let id = home.focused_item().unwrap().id.clone();
+        assert_eq!(
+            press(&mut home, Key::Select),
+            Some(Action::Open(Route::Item { id }))
+        );
+        let mut home = self::home();
+        press(&mut home, Key::Down);
+        press(&mut home, Key::Down);
+        assert!(matches!(home.focused(), Focused::SeeAll(_)));
+        assert_eq!(
+            press(&mut home, Key::Select),
+            Some(Action::Open(Route::Discover {
+                view_id: Some("a".into())
+            }))
+        );
+    }
+
+    #[test]
+    fn a_tab_opens_its_page() {
+        let mut home = home();
+        press(&mut home, Key::Down);
+        press(&mut home, Key::Right);
+        assert_eq!(
+            press(&mut home, Key::Select),
+            Some(Action::Open(Route::Sports))
+        );
     }
 
     #[test]

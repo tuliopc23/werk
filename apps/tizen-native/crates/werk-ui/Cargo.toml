@@ -7,6 +7,7 @@ license.workspace = true
 # The drawing layer: the Slint interface and what keeps it in step with the
 # app's state.
 [dependencies]
+jiff.workspace = true
 slint = { workspace = true, features = ["compat-1-2", "std"] }
 tokio.workspace = true
 werk-app.workspace = true

@@ -82,8 +82,26 @@ fn shell() -> Option<Shell> {
     SHELL.with_borrow(Clone::clone)
 }
 
+/// A frame was drawn: the shell measures how well the TV keeps up.
+pub(crate) fn frame_drawn(at: Instant) {
+    if let Some(shell) = shell() {
+        shell.frame_drawn(at);
+    }
+}
+
+/// Drawing stopped because nothing moves.
+pub(crate) fn drawing_idle() {
+    if let Some(shell) = shell() {
+        shell.drawing_idle();
+    }
+}
+
 fn show_video(shown: bool) {
     PLAYING.set(shown);
+    // The TV's own player takes frames of its own; those aren't ours to judge.
+    if let Some(shell) = shell() {
+        shell.set_pace_suspended(shown);
+    }
     APP.with_borrow(|app| {
         if let Some(app) = app {
             app.global::<Home>().set_video(shown);
@@ -231,7 +249,8 @@ fn open_home(
         };
         match action {
             Action::Exit => (host.exit)(),
-            Action::PlayItem(_) | Action::OpenItem(_) if !video.is_empty() => {
+            Action::Sound(sound) => (host.sound)(*sound as c_int),
+            Action::Play { .. } if !video.is_empty() => {
                 show_video(true);
                 (host.play)(video.as_ptr(), 0);
             }
