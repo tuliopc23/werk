@@ -15,3 +15,6 @@ packages/web/dist-legacy
 
 # SwiftPM build output, never source
 .build/
+
+# Astro generated types and dev-server state
+.astro/
