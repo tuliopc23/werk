@@ -1,18 +1,41 @@
 //! One module per page. A page is a `View` over the state in `werk-app`; a
 //! route with no page built yet gets a `Placeholder`.
 
+pub mod block;
+pub mod browse;
+pub mod common;
+pub mod entry;
 pub mod home;
 pub mod placeholder;
+pub mod title;
 
 use werk_app::route::Route;
 use werk_core::home::Prefs;
 
 use crate::page::View;
 
+fn view<P: block::Page>(route: &Route, page: P) -> Box<dyn View> {
+    Box::new(block::BlockView::new(route.clone(), page))
+}
+
 /// The page for a route.
 pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
     match route {
         Route::Home => Box::new(home::HomePage::new(prefs.clone())),
+        Route::Servers => view(route, entry::ServersPage::default()),
+        Route::SignIn => view(route, entry::SignInPage::new()),
+        Route::Pair => view(route, entry::PairPage::new()),
+        Route::Item { id } => view(route, title::ItemPage::new(id.clone())),
+        Route::Person { id } => view(route, title::PersonPage::new(id.clone())),
+        Route::Discover { view_id } => view(route, browse::CatalogPage::new(true, view_id.clone())),
+        Route::Library { view_id } => view(
+            route,
+            browse::CatalogPage::new(false, Some(view_id.clone())),
+        ),
+        Route::Search => view(route, browse::SearchPage::default()),
+        Route::Favourites => view(route, browse::FavouritesPage::default()),
+        Route::History => view(route, browse::HistoryPage::default()),
+        Route::Calendar => view(route, browse::CalendarPage::default()),
         other => Box::new(placeholder::Placeholder::new(other.clone())),
     }
 }

@@ -54,5 +54,16 @@ pub enum Action {
         kind: TextKind,
     },
     Toast(String),
+    /// A session was made or chosen: keep it and go home.
+    SignedIn {
+        base: String,
+        token: String,
+        user_id: String,
+        name: String,
+    },
+    /// Forget the session and go back to the servers.
+    SignOut,
+    /// Go to this page as the only one, as a tab does.
+    Switch(Route),
     Sound(Sound),
 }

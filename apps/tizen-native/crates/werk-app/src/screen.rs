@@ -1,0 +1,826 @@
+//! A page as data: blocks of content, laid out into positioned cells on a
+//! 1280 x 720 page, and the rule that moves focus between them. One renderer
+//! draws the cells, so a page only says what it holds.
+
+use std::collections::HashMap;
+
+use crate::focus::Direction;
+
+pub const WIDTH: f32 = 1280.0;
+pub const HEIGHT: f32 = 720.0;
+/// The margin pages keep at their sides.
+pub const EDGE: f32 = 40.0;
+/// Where a page's content starts under the top bar.
+pub const TOP: f32 = 118.0;
+const GAP: f32 = 16.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shape {
+    Poster,
+    Wide,
+    Person,
+    Channel,
+    Match,
+}
+
+impl Shape {
+    /// The picture's size, and the height of the caption under it.
+    pub fn size(self) -> (f32, f32, f32) {
+        match self {
+            Shape::Poster => (165.7, 248.6, 62.0),
+            Shape::Wide => (304.0, 171.0, 62.0),
+            Shape::Person => (132.0, 132.0, 52.0),
+            Shape::Channel => (286.0, 161.0, 68.0),
+            Shape::Match => (300.0, 156.0, 0.0),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Card {
+    pub id: String,
+    pub title: String,
+    pub info: String,
+    pub meta: String,
+    pub image: Option<String>,
+    /// 0 to 100; 0 draws no bar.
+    pub progress: f32,
+    pub watched: bool,
+    pub unwatched: u32,
+    pub badge: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Button {
+    pub id: String,
+    pub label: String,
+    /// The name of an icon the renderer has, or nothing.
+    pub icon: &'static str,
+    pub primary: bool,
+    pub selected: bool,
+}
+
+impl Button {
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Button {
+            id: id.into(),
+            label: label.into(),
+            ..Default::default()
+        }
+    }
+
+    pub fn icon(mut self, icon: &'static str) -> Self {
+        self.icon = icon;
+        self
+    }
+
+    pub fn primary(mut self) -> Self {
+        self.primary = true;
+        self
+    }
+
+    pub fn selected(mut self, on: bool) -> Self {
+        self.selected = on;
+        self
+    }
+
+    fn width(&self) -> f32 {
+        let text = self.label.chars().count() as f32 * 8.4;
+        match (self.icon.is_empty(), self.label.is_empty()) {
+            (false, true) => 48.0,
+            (false, false) => text + 68.0,
+            _ => text + 44.0,
+        }
+    }
+}
+
+/// What a list row ends in.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Tail {
+    #[default]
+    None,
+    Chevron,
+    On,
+    Off,
+    Check,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Line {
+    pub id: String,
+    pub title: String,
+    pub detail: String,
+    pub value: String,
+    pub tail: Tail,
+    pub image: Option<String>,
+    pub selected: bool,
+}
+
+impl Line {
+    pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
+        Line {
+            id: id.into(),
+            title: title.into(),
+            ..Default::default()
+        }
+    }
+
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = detail.into();
+        self
+    }
+
+    pub fn value(mut self, value: impl Into<String>) -> Self {
+        self.value = value.into();
+        self
+    }
+
+    pub fn tail(mut self, tail: Tail) -> Self {
+        self.tail = tail;
+        self
+    }
+
+    pub fn toggle(self, on: bool) -> Self {
+        self.tail(if on { Tail::On } else { Tail::Off })
+    }
+
+    pub fn image(mut self, url: Option<String>) -> Self {
+        self.image = url;
+        self
+    }
+
+    fn height(&self) -> f32 {
+        if self.detail.is_empty() { 56.0 } else { 72.0 }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Block {
+    /// The page's name.
+    Title(String),
+    Heading(String),
+    Text(String),
+    /// A title's logo or name, facts, overview and actions.
+    Hero {
+        logo: Option<String>,
+        title: String,
+        facts: String,
+        overview: String,
+        buttons: Vec<Button>,
+    },
+    Buttons(Vec<Button>),
+    Rail {
+        key: String,
+        title: String,
+        shape: Shape,
+        cards: Vec<Card>,
+    },
+    Grid {
+        shape: Shape,
+        cards: Vec<Card>,
+    },
+    Lines(Vec<Line>),
+    Field {
+        id: String,
+        label: String,
+        value: String,
+        secret: bool,
+    },
+    /// A QR code's picture, made by the renderer from `data`.
+    Qr(String),
+    Code(String),
+    Empty {
+        title: String,
+        body: String,
+    },
+    Loading(Shape),
+    Space(f32),
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Screen {
+    /// A second column of rows down the left, such as settings' sections.
+    pub side: Vec<Line>,
+    pub blocks: Vec<Block>,
+    /// Art behind the page.
+    pub backdrop: Option<String>,
+    /// A narrow centred column, for the pages before the app.
+    pub narrow: bool,
+    /// The top bar's lit tab, when the page has a top bar.
+    pub tab: Option<usize>,
+    pub bar: bool,
+    /// A menu or dialog over the page: its heading and rows.
+    pub overlay: Option<(String, Vec<Line>)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Kind {
+    #[default]
+    Title,
+    Heading,
+    Text,
+    Logo,
+    Big,
+    Button,
+    Poster,
+    Wide,
+    Person,
+    Channel,
+    Match,
+    Line,
+    Field,
+    Qr,
+    Code,
+    EmptyTitle,
+    EmptyBody,
+    Skeleton,
+    Panel,
+}
+
+/// One thing to draw, where it goes on the page before scrolling.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Cell {
+    pub kind: Kind,
+    pub id: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub title: String,
+    pub detail: String,
+    pub value: String,
+    pub icon: &'static str,
+    pub image: Option<String>,
+    pub tail: Tail,
+    pub progress: f32,
+    pub watched: bool,
+    pub unwatched: u32,
+    pub primary: bool,
+    pub selected: bool,
+    /// The rail this is in, which scrolls sideways on its own.
+    pub group: String,
+    /// Stays put while the page scrolls.
+    pub fixed: bool,
+    pub centred: bool,
+}
+
+struct Layout {
+    cells: Vec<Cell>,
+    x: f32,
+    width: f32,
+    y: f32,
+    centred: bool,
+}
+
+impl Layout {
+    fn push(&mut self, cell: Cell) {
+        self.cells.push(cell);
+    }
+
+    fn text(&mut self, kind: Kind, text: &str, height: f32) {
+        if text.is_empty() {
+            return;
+        }
+        self.push(Cell {
+            kind,
+            x: self.x,
+            y: self.y,
+            w: self.width,
+            h: height,
+            title: text.to_owned(),
+            centred: self.centred,
+            ..Default::default()
+        });
+        self.y += height;
+    }
+
+    /// Buttons in a row, wrapping.
+    fn buttons(&mut self, buttons: &[Button]) {
+        if buttons.is_empty() {
+            return;
+        }
+        let total: f32 = buttons.iter().map(|b| b.width() + 8.0).sum::<f32>() - 8.0;
+        let mut x = if self.centred && total < self.width {
+            self.x + (self.width - total) / 2.0
+        } else {
+            self.x
+        };
+        for button in buttons {
+            let w = button.width();
+            if x + w > self.x + self.width + 0.5 && x > self.x {
+                x = self.x;
+                self.y += 56.0;
+            }
+            self.push(Cell {
+                kind: Kind::Button,
+                id: button.id.clone(),
+                x,
+                y: self.y,
+                w,
+                h: 48.0,
+                title: button.label.clone(),
+                icon: button.icon,
+                primary: button.primary,
+                selected: button.selected,
+                ..Default::default()
+            });
+            x += w + 8.0;
+        }
+        self.y += 48.0 + GAP;
+    }
+
+    fn card(&mut self, card: &Card, shape: Shape, x: f32, group: &str) {
+        let (w, h, caption) = shape.size();
+        self.push(Cell {
+            kind: match shape {
+                Shape::Poster => Kind::Poster,
+                Shape::Wide => Kind::Wide,
+                Shape::Person => Kind::Person,
+                Shape::Channel => Kind::Channel,
+                Shape::Match => Kind::Match,
+            },
+            id: card.id.clone(),
+            x,
+            y: self.y,
+            w,
+            h: h + caption,
+            title: card.title.clone(),
+            detail: card.info.clone(),
+            value: if card.badge.is_empty() {
+                card.meta.clone()
+            } else {
+                card.badge.clone()
+            },
+            image: card.image.clone(),
+            progress: card.progress,
+            watched: card.watched,
+            unwatched: card.unwatched,
+            group: group.to_owned(),
+            ..Default::default()
+        });
+    }
+
+    fn lines(&mut self, lines: &[Line], fixed: bool) {
+        for line in lines {
+            let h = line.height();
+            self.push(Cell {
+                kind: Kind::Line,
+                id: line.id.clone(),
+                x: self.x,
+                y: self.y,
+                w: self.width,
+                h,
+                title: line.title.clone(),
+                detail: line.detail.clone(),
+                value: line.value.clone(),
+                tail: line.tail,
+                image: line.image.clone(),
+                selected: line.selected,
+                fixed,
+                ..Default::default()
+            });
+            self.y += h + 6.0;
+        }
+    }
+
+    fn block(&mut self, block: &Block) {
+        match block {
+            Block::Title(text) => {
+                self.text(Kind::Title, text, 44.0);
+                self.y += GAP;
+            }
+            Block::Heading(text) => {
+                self.text(Kind::Heading, text, 40.0);
+                self.y += 4.0;
+            }
+            Block::Text(text) => {
+                let per_line = (self.width / 7.6).max(1.0);
+                let rows = (text.chars().count() as f32 / per_line).ceil().max(1.0);
+                self.text(Kind::Text, text, rows * 24.0);
+                self.y += GAP;
+            }
+            Block::Hero {
+                logo,
+                title,
+                facts,
+                overview,
+                buttons,
+            } => {
+                let width = self.width;
+                self.width = width.min(620.0);
+                if let Some(url) = logo {
+                    self.push(Cell {
+                        kind: Kind::Logo,
+                        x: self.x,
+                        y: self.y,
+                        w: 384.0,
+                        h: 96.0,
+                        image: Some(url.clone()),
+                        ..Default::default()
+                    });
+                    self.y += 108.0;
+                } else {
+                    self.text(Kind::Big, title, 62.0);
+                }
+                self.text(Kind::Text, facts, 30.0);
+                if !overview.is_empty() {
+                    let shown: String = if overview.chars().count() > 230 {
+                        overview.chars().take(227).chain("...".chars()).collect()
+                    } else {
+                        overview.clone()
+                    };
+                    self.y += 6.0;
+                    self.text(Kind::Text, &shown, 78.0);
+                }
+                self.y += GAP;
+                self.width = width;
+                self.buttons(buttons);
+                self.y += 8.0;
+            }
+            Block::Buttons(buttons) => self.buttons(buttons),
+            Block::Rail {
+                key,
+                title,
+                shape,
+                cards,
+            } => {
+                if cards.is_empty() {
+                    return;
+                }
+                self.text(Kind::Heading, title, 44.0);
+                self.y += 8.0;
+                let (w, h, caption) = shape.size();
+                let mut x = self.x;
+                for card in cards {
+                    self.card(card, *shape, x, key);
+                    x += w + GAP;
+                }
+                self.y += h + caption + 16.0;
+            }
+            Block::Grid { shape, cards } => {
+                let (w, h, caption) = shape.size();
+                let columns = ((self.width + GAP) / (w + GAP)).floor().max(1.0) as usize;
+                let spread = if columns > 1 {
+                    (self.width - columns as f32 * w) / (columns as f32 - 1.0)
+                } else {
+                    GAP
+                };
+                for row in cards.chunks(columns) {
+                    for (i, card) in row.iter().enumerate() {
+                        self.card(card, *shape, self.x + i as f32 * (w + spread), "");
+                    }
+                    self.y += h + caption + 24.0;
+                }
+            }
+            Block::Lines(lines) => {
+                self.lines(lines, false);
+                self.y += GAP;
+            }
+            Block::Field {
+                id,
+                label,
+                value,
+                secret,
+            } => {
+                let shown = if *secret {
+                    "•".repeat(value.chars().count())
+                } else {
+                    value.clone()
+                };
+                self.push(Cell {
+                    kind: Kind::Field,
+                    id: id.clone(),
+                    x: self.x,
+                    y: self.y,
+                    w: self.width,
+                    h: 56.0,
+                    title: label.clone(),
+                    value: shown,
+                    ..Default::default()
+                });
+                self.y += 68.0;
+            }
+            Block::Qr(data) => {
+                self.push(Cell {
+                    kind: Kind::Qr,
+                    x: self.x + (self.width - 220.0) / 2.0,
+                    y: self.y,
+                    w: 220.0,
+                    h: 220.0,
+                    title: data.clone(),
+                    ..Default::default()
+                });
+                self.y += 220.0 + GAP;
+            }
+            Block::Code(code) => {
+                self.text(Kind::Code, code, 72.0);
+                self.y += 8.0;
+            }
+            Block::Empty { title, body } => {
+                let centred = self.centred;
+                self.centred = true;
+                self.y += 60.0;
+                self.text(Kind::EmptyTitle, title, 38.0);
+                self.text(Kind::EmptyBody, body, 54.0);
+                self.y += GAP;
+                self.centred = centred;
+            }
+            Block::Loading(shape) => {
+                let (w, h, caption) = shape.size();
+                let columns = ((self.width + GAP) / (w + GAP)).floor().max(1.0) as usize;
+                for i in 0..columns {
+                    self.push(Cell {
+                        kind: Kind::Skeleton,
+                        x: self.x + i as f32 * (w + GAP),
+                        y: self.y,
+                        w,
+                        h,
+                        ..Default::default()
+                    });
+                }
+                self.y += h + caption + 24.0;
+            }
+            Block::Space(height) => self.y += height,
+        }
+    }
+}
+
+/// The cells of a screen's page and side column.
+pub fn layout(screen: &Screen) -> Vec<Cell> {
+    let top = if screen.bar { TOP } else { 48.0 };
+    let (x, width) = if screen.narrow {
+        ((WIDTH - 480.0) / 2.0, 480.0)
+    } else if screen.side.is_empty() {
+        (EDGE, WIDTH - 2.0 * EDGE)
+    } else {
+        (EDGE + 300.0, WIDTH - 2.0 * EDGE - 300.0)
+    };
+    let mut side = Layout {
+        cells: Vec::new(),
+        x: EDGE,
+        width: 268.0,
+        y: top,
+        centred: false,
+    };
+    side.lines(&screen.side, true);
+    let mut page = Layout {
+        cells: side.cells,
+        x,
+        width,
+        y: top,
+        centred: screen.narrow,
+    };
+    for block in &screen.blocks {
+        page.block(block);
+    }
+    page.cells
+}
+
+/// The cells of a menu or dialog, centred over the page.
+pub fn overlay_layout(heading: &str, lines: &[Line]) -> Vec<Cell> {
+    const W: f32 = 460.0;
+    let body: f32 = lines.iter().map(|l| l.height() + 6.0).sum();
+    let height = (body + 100.0).min(HEIGHT - 80.0);
+    let y = (HEIGHT - height) / 2.0;
+    let x = (WIDTH - W) / 2.0;
+    let mut layout = Layout {
+        cells: Vec::new(),
+        x: x + 24.0,
+        width: W - 48.0,
+        y: y + 24.0,
+        centred: false,
+    };
+    layout.push(Cell {
+        kind: Kind::Panel,
+        x,
+        y,
+        w: W,
+        h: height,
+        fixed: true,
+        ..Default::default()
+    });
+    layout.text(Kind::Heading, heading, 40.0);
+    layout.y += 12.0;
+    layout.lines(lines, false);
+    layout.cells
+}
+
+/// Where focus is on a screen and how far it has scrolled to show it.
+#[derive(Debug, Clone, Default)]
+pub struct Focus {
+    pub id: String,
+    pub scroll: f32,
+    /// Each rail's sideways scroll and the card focus last had in it.
+    rails: HashMap<String, (f32, String)>,
+}
+
+impl Focus {
+    pub fn rail_scroll(&self, group: &str) -> f32 {
+        self.rails.get(group).map_or(0.0, |r| r.0)
+    }
+
+    fn centre(&self, cell: &Cell) -> (f32, f32) {
+        let x = cell.x - self.rail_scroll(&cell.group) + cell.w / 2.0;
+        (x, cell.y + cell.h / 2.0)
+    }
+
+    /// Keeps focus on something that exists: the first thing when it doesn't.
+    pub fn settle(&mut self, cells: &[Cell]) {
+        if cells.iter().any(|c| c.id == self.id && !c.id.is_empty()) {
+            return self.follow(cells);
+        }
+        // Content arriving shouldn't leave focus in the side column.
+        let first = cells
+            .iter()
+            .find(|c| !c.id.is_empty() && !c.fixed)
+            .or_else(|| cells.iter().find(|c| !c.id.is_empty()));
+        self.id = first.map(|c| c.id.clone()).unwrap_or_default();
+        self.follow(cells);
+    }
+
+    pub fn set(&mut self, cells: &[Cell], id: &str) {
+        self.id = id.to_owned();
+        self.follow(cells);
+    }
+
+    /// Scrolls so the focused thing is in view.
+    fn follow(&mut self, cells: &[Cell]) {
+        let Some(cell) = cells.iter().find(|c| c.id == self.id) else {
+            self.scroll = 0.0;
+            return;
+        };
+        if !cell.fixed {
+            let first_row = cells
+                .iter()
+                .filter(|c| !c.id.is_empty() && !c.fixed)
+                .all(|c| c.y >= cell.y - 1.0);
+            let (top, bottom) = (cell.y - self.scroll, cell.y + cell.h - self.scroll);
+            if first_row && cell.y + cell.h < HEIGHT - 24.0 {
+                self.scroll = 0.0;
+            } else if bottom > HEIGHT - 32.0 || top < 160.0 {
+                // The focused row sits a third of the way down, its heading with it.
+                self.scroll = (cell.y - 210.0).max(0.0);
+            }
+        }
+        if !cell.group.is_empty() {
+            let start = cells
+                .iter()
+                .filter(|c| c.group == cell.group)
+                .map(|c| c.x)
+                .fold(f32::MAX, f32::min);
+            let entry = self.rails.entry(cell.group.clone()).or_default();
+            entry.1 = cell.id.clone();
+            let (left, right) = (cell.x - entry.0, cell.x + cell.w - entry.0);
+            if left < start {
+                entry.0 = cell.x - start;
+            } else if right > WIDTH - EDGE {
+                entry.0 = cell.x + cell.w - (WIDTH - EDGE);
+            }
+        }
+    }
+
+    /// Moves focus one step. Nothing that way leaves it, and says so.
+    pub fn step(&mut self, cells: &[Cell], direction: Direction) -> bool {
+        let Some(from) = cells.iter().find(|c| c.id == self.id) else {
+            self.settle(cells);
+            return !self.id.is_empty();
+        };
+        let (fx, fy) = self.centre(from);
+        let vertical = matches!(direction, Direction::Up | Direction::Down);
+        let best = cells
+            .iter()
+            .filter(|c| !c.id.is_empty() && c.id != from.id)
+            // Sideways stays within a rail.
+            .filter(|c| vertical || from.group.is_empty() || c.group == from.group)
+            .filter_map(|c| {
+                let (x, y) = self.centre(c);
+                let (ahead, aside) = match direction {
+                    Direction::Up => (from.y - (c.y + c.h), gap(from, c, self, true)),
+                    Direction::Down => (c.y - (from.y + from.h), gap(from, c, self, true)),
+                    Direction::Left => (fx - x, gap(from, c, self, false)),
+                    Direction::Right => (x - fx, gap(from, c, self, false)),
+                };
+                let beyond = if vertical {
+                    ahead > -8.0 && (y - fy).abs() > 4.0
+                } else {
+                    ahead > 4.0 && aside < 4.0
+                };
+                beyond.then(|| {
+                    let off = if vertical { (x - fx).abs() } else { (y - fy).abs() };
+                    (ahead.max(0.0) * 4.0 + aside * 2.0 + off * 0.1, c)
+                })
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((_, to)) = best else {
+            return false;
+        };
+        let mut id = to.id.clone();
+        // A rail is entered where it was left.
+        if vertical && !to.group.is_empty() && to.group != from.group {
+            if let Some((_, last)) = self.rails.get(&to.group) {
+                if cells.iter().any(|c| &c.id == last && c.group == to.group) {
+                    id = last.clone();
+                }
+            } else if let Some(first) = cells.iter().find(|c| c.group == to.group) {
+                id = first.id.clone();
+            }
+        }
+        self.set(cells, &id);
+        true
+    }
+}
+
+/// How far apart two cells are across the direction of travel.
+fn gap(a: &Cell, b: &Cell, focus: &Focus, vertical: bool) -> f32 {
+    let (a0, a1, b0, b1) = if vertical {
+        let (ax, bx) = (
+            a.x - focus.rail_scroll(&a.group),
+            b.x - focus.rail_scroll(&b.group),
+        );
+        (ax, ax + a.w, bx, bx + b.w)
+    } else {
+        (a.y, a.y + a.h, b.y, b.y + b.h)
+    };
+    (b0 - a1).max(a0 - b1).max(0.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rail(key: &str, n: usize) -> Block {
+        Block::Rail {
+            key: key.into(),
+            title: key.into(),
+            shape: Shape::Poster,
+            cards: (0..n)
+                .map(|i| Card {
+                    id: format!("{key}{i}"),
+                    ..Default::default()
+                })
+                .collect(),
+        }
+    }
+
+    fn page() -> Vec<Cell> {
+        layout(&Screen {
+            blocks: vec![
+                Block::Buttons(vec![
+                    Button::new("play", "Play"),
+                    Button::new("fav", "Favourite"),
+                ]),
+                rail("a", 12),
+                rail("b", 3),
+            ],
+            bar: true,
+            ..Default::default()
+        })
+    }
+
+    #[test]
+    fn moves_between_buttons_and_rails_and_remembers_each_rail() {
+        let cells = page();
+        let mut focus = Focus::default();
+        focus.settle(&cells);
+        assert_eq!(focus.id, "play");
+        assert!(focus.step(&cells, Direction::Right));
+        assert_eq!(focus.id, "fav");
+        focus.step(&cells, Direction::Down);
+        assert_eq!(focus.id, "a0");
+        for _ in 0..8 {
+            focus.step(&cells, Direction::Right);
+        }
+        assert_eq!(focus.id, "a8");
+        assert!(focus.rail_scroll("a") > 0.0);
+        focus.step(&cells, Direction::Down);
+        assert_eq!(focus.id, "b0");
+        focus.step(&cells, Direction::Up);
+        assert_eq!(focus.id, "a8");
+    }
+
+    #[test]
+    fn stops_at_the_ends_and_scrolls_to_what_is_focused() {
+        let cells = page();
+        let mut focus = Focus::default();
+        focus.set(&cells, "b2");
+        assert!(focus.scroll > 0.0);
+        assert!(!focus.step(&cells, Direction::Right));
+        assert!(!focus.step(&cells, Direction::Down));
+    }
+
+    #[test]
+    fn the_side_column_is_reached_with_left() {
+        let cells = layout(&Screen {
+            side: vec![Line::new("s0", "Playback"), Line::new("s1", "Theme")],
+            blocks: vec![Block::Lines(vec![Line::new("r", "Row")])],
+            ..Default::default()
+        });
+        let mut focus = Focus::default();
+        focus.settle(&cells);
+        assert_eq!(focus.id, "r");
+        focus.step(&cells, Direction::Left);
+        assert_eq!(focus.id, "s0");
+        focus.step(&cells, Direction::Right);
+        assert_eq!(focus.id, "r");
+    }
+}

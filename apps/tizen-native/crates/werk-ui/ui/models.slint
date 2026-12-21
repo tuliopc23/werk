@@ -82,6 +82,9 @@ export global Router {
     in property <Page> page: Page.home;
     // The page's name, for a page that is not built yet.
     in property <string> name;
+    // Whether the page on top is drawn from cells.
+    in property <bool> block;
+    in property <string> toast;
     // True for the first frame of a page, so it fades in from nothing.
     in property <bool> entering;
 }

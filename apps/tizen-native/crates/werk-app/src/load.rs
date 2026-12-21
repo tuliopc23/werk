@@ -126,6 +126,14 @@ impl Loader {
         &self.client
     }
 
+    /// The same loader for another session.
+    pub fn with_client(&self, client: Client) -> Loader {
+        Loader {
+            client: client.with_cache(Arc::new(Answers(self.store.clone()))),
+            ..self.clone()
+        }
+    }
+
     pub fn store(&self) -> &Arc<WerkStorage> {
         &self.store
     }

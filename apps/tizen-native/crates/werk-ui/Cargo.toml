@@ -8,6 +8,10 @@ license.workspace = true
 # app's state.
 [dependencies]
 jiff.workspace = true
+qrcode.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
 slint = { workspace = true, features = ["compat-1-2", "std"] }
 tokio.workspace = true
 werk-app.workspace = true

@@ -99,6 +99,14 @@ pub trait View {
     /// What happened to a field the page asked the keyboard to fill.
     fn text(&mut self, _cx: &mut Ctx, _field: FieldId, _event: TextEvent) {}
 
+    /// An action the page's own work arrived at, to be carried out.
+    fn take_action(&mut self) -> Option<Action> {
+        None
+    }
+
+    /// The page's deadline has come.
+    fn timed(&mut self, _cx: &mut Ctx, _now: Instant) {}
+
     /// Brings the Slint models up to date with the page's state. Called after
     /// anything that may have changed it, and when the page comes back to the
     /// top, so it must leave a screen another page has drawn over right.

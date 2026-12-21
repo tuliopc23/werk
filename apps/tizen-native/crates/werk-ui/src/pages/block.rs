@@ -1,0 +1,560 @@
+//! Every page but Home and the player: the page says what it holds (`Screen`),
+//! and this keeps focus on it, scrolls, opens menus and draws it.
+
+use std::any::Any;
+use std::marker::PhantomData;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use werk_app::action::{Action, FieldId, TextKind};
+use werk_app::chrome::default_tabs;
+use werk_app::focus::Direction;
+use werk_app::keys::{Input, Key};
+use werk_app::load::{Loader, Msg};
+use werk_app::route::{Route, route_for};
+use werk_app::screen::{Cell, Focus, Kind, Line, Screen, Tail, layout, overlay_layout};
+use werk_core::jellyfin::Client;
+use werk_storage::images::Fit;
+
+use crate::page::{Chrome, Ctx, TextEvent, View, update};
+use crate::{BlockCell, Blocks};
+
+/// What a page asked for while it handled something, carried out after.
+#[derive(Default)]
+struct Asked {
+    menu: Option<(String, Vec<Line>)>,
+    edit: Option<(String, String, TextKind)>,
+    focus: Option<String>,
+}
+
+/// What a page may reach.
+pub struct Cx<'a, P> {
+    pub loader: &'a Loader,
+    token: u64,
+    asked: &'a mut Asked,
+    page: PhantomData<P>,
+}
+
+type Apply<P> = Box<dyn FnOnce(&mut P, &mut Cx<P>) + Send>;
+
+impl<P: 'static> Cx<'_, P> {
+    pub fn client(&self) -> &Client {
+        self.loader.client()
+    }
+
+    /// Runs `work` off the UI thread and gives the page what it returns.
+    pub fn load<T, F>(&self, work: F, apply: impl FnOnce(&mut P, &mut Cx<P>, T) + Send + 'static)
+    where
+        T: Send + 'static,
+        F: Future<Output = T> + Send + 'static,
+    {
+        self.loader.spawn(self.token, async move {
+            let value = work.await;
+            let apply: Apply<P> = Box::new(move |page, cx| apply(page, cx, value));
+            apply
+        });
+    }
+
+    /// Gets `path` for the signed-in user, giving the page the last answer at
+    /// once and the server's when it comes. `Err` carries the message.
+    pub fn get(
+        &self,
+        path: impl Into<String>,
+        query: Vec<(&'static str, String)>,
+        apply: impl Fn(&mut P, &mut Cx<P>, Result<serde_json::Value, String>) + Send + Sync + 'static,
+    ) {
+        let path = path.into();
+        let client = self.client().clone();
+        let apply = std::sync::Arc::new(apply);
+        if let Some(kept) = client.cached::<serde_json::Value>(&path, &query) {
+            let apply = apply.clone();
+            self.load(async move { kept }, move |p, cx, v| apply(p, cx, Ok(v)));
+        }
+        self.load(
+            async move {
+                client
+                    .get::<serde_json::Value>(&path, &query)
+                    .await
+                    .map_err(|e| e.to_string())
+            },
+            move |p, cx, v| apply(p, cx, v),
+        );
+    }
+
+    /// Opens a menu over the page; choosing a row activates its id.
+    pub fn menu(&mut self, heading: impl Into<String>, lines: Vec<Line>) {
+        self.asked.menu = Some((heading.into(), lines));
+    }
+
+    /// Asks the keyboard to fill the field `id`.
+    pub fn edit(&mut self, id: impl Into<String>, value: impl Into<String>, kind: TextKind) {
+        self.asked.edit = Some((id.into(), value.into(), kind));
+    }
+
+    pub fn focus(&mut self, id: impl Into<String>) {
+        self.asked.focus = Some(id.into());
+    }
+}
+
+pub trait Page: Sized + 'static {
+    /// The page has opened: start what it shows loading.
+    fn open(&mut self, _cx: &mut Cx<Self>) {}
+
+    /// What the page holds now.
+    fn screen(&self, loader: &Loader) -> Screen;
+
+    /// Select, on the thing with this id.
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action>;
+
+    /// Select held: a menu for the thing, or nothing.
+    fn hold(&mut self, _cx: &mut Cx<Self>, _id: &str) {}
+
+    /// The field `id` holds `value`; `done` once the keyboard is closed.
+    fn text(&mut self, _cx: &mut Cx<Self>, _id: &str, _value: &str, _done: bool) -> Option<Action> {
+        None
+    }
+
+    /// Back, when the page has something of its own to close first.
+    fn back(&mut self, _cx: &mut Cx<Self>) -> bool {
+        false
+    }
+
+    /// How often `tick` runs while the page is up.
+    fn every(&self) -> Option<Duration> {
+        None
+    }
+
+    fn tick(&mut self, _cx: &mut Cx<Self>) {}
+
+    /// An action the page's own work has arrived at, such as a sign-in.
+    fn action(&mut self) -> Option<Action> {
+        None
+    }
+}
+
+pub struct BlockView<P: Page> {
+    route: Route,
+    page: P,
+    screen: Screen,
+    cells: Vec<Cell>,
+    focus: Focus,
+    /// The top bar's focused tab; past the tabs is the account button.
+    bar: Option<usize>,
+    menu: Option<(String, Vec<Line>)>,
+    menu_focus: Focus,
+    menu_cells: Vec<Cell>,
+    /// The field the keyboard is filling.
+    editing: Option<String>,
+    asked: Asked,
+    model: Rc<VecModel<BlockCell>>,
+    overlay: Rc<VecModel<BlockCell>>,
+    next_tick: Option<Instant>,
+    token: u64,
+    moves: u64,
+    /// An action a page's work asked for, taken on the next input or sync.
+    pending: Option<Action>,
+}
+
+/// Run a page's method with its context.
+macro_rules! with {
+    ($self:ident, $loader:expr, $p:ident, $cx:ident => $body:expr) => {{
+        let mut $cx = Cx {
+            loader: $loader,
+            token: $self.token,
+            asked: &mut $self.asked,
+            page: PhantomData,
+        };
+        let $p = &mut $self.page;
+        $body
+    }};
+}
+
+impl<P: Page> BlockView<P> {
+    pub fn new(route: Route, page: P) -> Self {
+        BlockView {
+            route,
+            page,
+            screen: Screen::default(),
+            cells: Vec::new(),
+            focus: Focus::default(),
+            bar: None,
+            menu: None,
+            menu_focus: Focus::default(),
+            menu_cells: Vec::new(),
+            editing: None,
+            asked: Asked::default(),
+            model: Rc::default(),
+            overlay: Rc::default(),
+            next_tick: None,
+            token: 0,
+            moves: 0,
+            pending: None,
+        }
+    }
+
+    fn rebuild(&mut self, loader: &Loader) {
+        self.screen = self.page.screen(loader);
+        self.cells = layout(&self.screen);
+        self.focus.settle(&self.cells);
+    }
+
+    /// Carries out what the page asked through its context.
+    fn settle(&mut self, loader: &Loader) -> Option<Action> {
+        self.rebuild(loader);
+        if let Some(id) = self.asked.focus.take() {
+            self.focus.set(&self.cells, &id);
+        }
+        if let Some((heading, lines)) = self.asked.menu.take() {
+            self.menu_cells = overlay_layout(&heading, &lines);
+            self.menu_focus = Focus::default();
+            if let Some(chosen) = lines.iter().find(|l| l.selected || l.tail == Tail::Check) {
+                self.menu_focus.set(&self.menu_cells, &chosen.id);
+            }
+            self.menu_focus.settle(&self.menu_cells);
+            self.menu = Some((heading, lines));
+        }
+        if let Some(action) = self.page.action() {
+            return Some(action);
+        }
+        let (id, value, kind) = self.asked.edit.take()?;
+        self.editing = Some(id);
+        Some(Action::EditText {
+            field: FieldId(1),
+            value,
+            kind,
+        })
+    }
+
+    fn close_menu(&mut self) {
+        self.menu = None;
+        self.menu_cells.clear();
+    }
+
+    fn select(&mut self, loader: &Loader) -> Option<Action> {
+        if self.menu.is_some() {
+            let id = self.menu_focus.id.clone();
+            self.close_menu();
+            let action = with!(self, loader, p, cx => p.activate(&mut cx, &id));
+            return action.or_else(|| self.settle(loader));
+        }
+        if let Some(bar) = self.bar {
+            let tabs = default_tabs();
+            return Some(match tabs.get(bar) {
+                Some(tab) => Action::Switch(route_for(*tab)),
+                None => Action::Open(Route::Settings { section: None }),
+            });
+        }
+        let id = self.focus.id.clone();
+        let action = with!(self, loader, p, cx => p.activate(&mut cx, &id));
+        action.or_else(|| self.settle(loader))
+    }
+
+    fn step(&mut self, direction: Direction) {
+        self.moves += 1;
+        if self.menu.is_some() {
+            self.menu_focus.step(&self.menu_cells, direction);
+            return;
+        }
+        let tabs = default_tabs().len();
+        if let Some(bar) = self.bar {
+            match direction {
+                Direction::Left => self.bar = Some(bar.saturating_sub(1)),
+                Direction::Right => self.bar = Some((bar + 1).min(tabs)),
+                Direction::Down => self.bar = None,
+                Direction::Up => {}
+            }
+            return;
+        }
+        if !self.focus.step(&self.cells, direction) {
+            if direction == Direction::Up && self.screen.bar {
+                self.bar = Some(self.screen.tab.unwrap_or(0));
+            } else {
+                self.moves -= 1;
+            }
+        }
+    }
+
+    fn cell(&self, cx: &mut Ctx, cell: &Cell, focus: &Focus, focused: bool) -> BlockCell {
+        let x = cell.x - focus.rail_scroll(&cell.group);
+        let y = if cell.fixed {
+            cell.y
+        } else {
+            cell.y - focus.scroll
+        };
+        let near = y < 960.0 && y + cell.h > -240.0 && x < 1560.0 && x + cell.w > -320.0;
+        let image = match (&cell.image, near) {
+            (Some(url), true) => {
+                let height = match cell.kind {
+                    Kind::Poster => 248.6,
+                    Kind::Wide => 171.0,
+                    Kind::Person => 132.0,
+                    Kind::Channel => 161.0,
+                    _ => cell.h,
+                };
+                let radius = match cell.kind {
+                    Kind::Person => cell.w / 2.0,
+                    Kind::Logo => 0.0,
+                    Kind::Line => 10.0,
+                    _ => 20.0,
+                };
+                let fit = if cell.kind == Kind::Logo {
+                    Fit::Within {
+                        width: cx.px(cell.w),
+                        height: cx.px(cell.h),
+                    }
+                } else {
+                    let (w, h) = match cell.kind {
+                        Kind::Line => (64.0, 40.0),
+                        // Channel logos sit whole inside their card.
+                        Kind::Channel => (0.0, 0.0),
+                        _ => (cell.w, height),
+                    };
+                    if cell.kind == Kind::Channel {
+                        Fit::Within {
+                            width: cx.px(cell.w * 0.6),
+                            height: cx.px(height * 0.6),
+                        }
+                    } else {
+                        Fit::Cover {
+                            width: cx.px(w),
+                            height: cx.px(h),
+                            radius: cx.px(radius),
+                            top: false,
+                        }
+                    }
+                };
+                let loader = cx.loader;
+                cx.pictures
+                    .get(Some(url.clone()), fit, |url, fit| loader.picture(url, fit))
+            }
+            _ if cell.kind == Kind::Qr => qr(&cell.title),
+            _ => Default::default(),
+        };
+        let tail = match cell.tail {
+            Tail::None => 0,
+            Tail::Chevron => 1,
+            Tail::On => 2,
+            Tail::Off => 3,
+            Tail::Check => 4,
+        };
+        let editing = self.editing.as_deref() == Some(cell.id.as_str()) && !cell.id.is_empty();
+        BlockCell {
+            kind: cell.kind as i32,
+            x,
+            y,
+            w: cell.w,
+            h: cell.h,
+            title: cell.title.as_str().into(),
+            detail: cell.detail.as_str().into(),
+            value: cell.value.as_str().into(),
+            icon: SharedString::from(cell.icon),
+            image,
+            tail,
+            progress: cell.progress,
+            watched: cell.watched,
+            unwatched: cell.unwatched as i32,
+            primary: cell.primary,
+            selected: cell.selected || editing,
+            focused,
+            centred: cell.centred,
+            visible: near,
+        }
+    }
+}
+
+fn qr(data: &str) -> slint::Image {
+    let Ok(code) = qrcode::QrCode::new(data.as_bytes()) else {
+        return Default::default();
+    };
+    let side = code.width() + 4;
+    let mut pixels = slint::SharedPixelBuffer::<slint::Rgb8Pixel>::new(side as u32, side as u32);
+    let colors = code.to_colors();
+    for (i, pixel) in pixels.make_mut_slice().iter_mut().enumerate() {
+        let (x, y) = (i % side, i / side);
+        let dark = x >= 2
+            && y >= 2
+            && x < side - 2
+            && y < side - 2
+            && colors[(y - 2) * code.width() + x - 2] == qrcode::Color::Dark;
+        let v = if dark { 20 } else { 243 };
+        *pixel = slint::Rgb8Pixel::new(v, v, v);
+    }
+    slint::Image::from_rgb8(pixels)
+}
+
+impl<P: Page> View for BlockView<P> {
+    fn route(&self) -> &Route {
+        &self.route
+    }
+
+    fn open(&mut self, cx: &mut Ctx) {
+        self.token = cx.token;
+        let loader = cx.loader;
+        with!(self, loader, p, pcx => p.open(&mut pcx));
+        self.next_tick = self.page.every().map(|d| Instant::now() + d);
+        self.pending = self.settle(loader);
+    }
+
+    fn input(&mut self, cx: &mut Ctx, input: Input, _now: Instant) -> Option<Action> {
+        let loader = cx.loader;
+        match input {
+            Input::Hold(Key::Select) => {
+                if self.menu.is_none() && self.bar.is_none() {
+                    let id = self.focus.id.clone();
+                    with!(self, loader, p, pcx => p.hold(&mut pcx, &id));
+                    self.pending = self.settle(loader);
+                }
+                None
+            }
+            Input::Press { key, repeat } => {
+                if let Some(direction) = key.direction() {
+                    self.step(direction);
+                    return None;
+                }
+                match key {
+                    Key::Select if !repeat => self.select(loader),
+                    Key::Back | Key::Exit => {
+                        if self.menu.is_some() {
+                            self.close_menu();
+                            return None;
+                        }
+                        if with!(self, loader, p, pcx => p.back(&mut pcx)) {
+                            return self.settle(loader);
+                        }
+                        Some(Action::Back)
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    fn holdable(&self, key: Key) -> bool {
+        key == Key::Select
+            && self.menu.is_none()
+            && self.bar.is_none()
+            && self.cells.iter().any(|c| {
+                c.id == self.focus.id
+                    && matches!(
+                        c.kind,
+                        Kind::Poster | Kind::Wide | Kind::Channel | Kind::Line | Kind::Person
+                    )
+            })
+    }
+
+    fn tick(&mut self, _now: Instant) {}
+
+    fn deadline(&self) -> Option<Instant> {
+        self.next_tick
+    }
+
+    fn message(&mut self, _cx: &mut Ctx, msg: Msg) -> Option<Msg> {
+        Some(msg)
+    }
+
+    fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        let Ok(apply) = data.downcast::<Apply<P>>() else {
+            return;
+        };
+        let loader = cx.loader;
+        with!(self, loader, p, pcx => apply(p, &mut pcx));
+        if let Some(action) = self.settle(loader) {
+            self.pending = Some(action);
+        }
+    }
+
+    fn text(&mut self, cx: &mut Ctx, _field: FieldId, event: TextEvent) {
+        let Some(id) = self.editing.clone() else {
+            return;
+        };
+        let loader = cx.loader;
+        let (value, done) = match event {
+            TextEvent::Changed(value) => (value, false),
+            TextEvent::Entered(value) => (value, true),
+            TextEvent::Cancelled => {
+                self.editing = None;
+                return;
+            }
+        };
+        if done {
+            self.editing = None;
+        }
+        let action = with!(self, loader, p, pcx => p.text(&mut pcx, &id, &value, done));
+        self.pending = action.or_else(|| self.settle(loader));
+        self.rebuild(loader);
+    }
+
+    fn take_action(&mut self) -> Option<Action> {
+        self.pending.take()
+    }
+
+    fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        if self.next_tick.is_none_or(|at| now < at) {
+            return;
+        }
+        let loader = cx.loader;
+        self.next_tick = self.page.every().map(|d| now + d);
+        with!(self, loader, p, pcx => p.tick(&mut pcx));
+        self.pending = self.settle(loader);
+    }
+
+    fn sync(&mut self, cx: &mut Ctx) {
+        let in_menu = self.menu.is_some();
+        let cells: Vec<BlockCell> = self
+            .cells
+            .iter()
+            .map(|c| {
+                let focused =
+                    !in_menu && self.bar.is_none() && !c.id.is_empty() && c.id == self.focus.id;
+                self.cell(cx, c, &self.focus, focused)
+            })
+            .collect();
+        let overlay: Vec<BlockCell> = self
+            .menu_cells
+            .iter()
+            .map(|c| {
+                let focused = !c.id.is_empty() && c.id == self.menu_focus.id;
+                self.cell(cx, c, &self.menu_focus, focused)
+            })
+            .collect();
+        update(&self.model, cells);
+        update(&self.overlay, overlay);
+        let ui = cx.app.global::<Blocks>();
+        ui.set_cells(ModelRc::from(self.model.clone()));
+        ui.set_overlay(ModelRc::from(self.overlay.clone()));
+        ui.set_bar(self.screen.bar);
+        ui.set_scrolled(self.focus.scroll > 1.0);
+        let backdrop = match &self.screen.backdrop {
+            Some(url) => {
+                let fit = Fit::Cover {
+                    width: 1280,
+                    height: 720,
+                    radius: 0,
+                    top: true,
+                };
+                let loader = cx.loader;
+                cx.pictures.get(Some(url.clone()), fit, |url, fit| {
+                    loader.hero_picture(url, fit)
+                })
+            }
+            None => Default::default(),
+        };
+        ui.set_backdrop(backdrop);
+    }
+
+    fn focus_mark(&self) -> u64 {
+        self.moves
+    }
+
+    fn chrome(&self) -> Chrome {
+        let tabs = default_tabs().len();
+        Chrome {
+            tab: self.bar.filter(|b| *b < tabs),
+            account: self.bar == Some(tabs),
+            current: self.screen.tab,
+            shown: self.screen.bar && (self.bar.is_some() || self.focus.scroll <= 1.0),
+        }
+    }
+}

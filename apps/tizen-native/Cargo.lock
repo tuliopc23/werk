@@ -6084,9 +6084,13 @@ name = "werk-ui"
 version = "0.1.0"
 dependencies = [
  "jiff",
+ "qrcode",
+ "serde",
+ "serde_json",
  "slint",
  "slint-build",
  "tokio",
+ "url",
  "werk-app",
  "werk-core",
  "werk-storage",

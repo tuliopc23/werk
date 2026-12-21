@@ -20,6 +20,7 @@ use werk_storage::images::Fit;
 use crate::page::{Ctx, TextEvent, View};
 use crate::pages;
 use crate::pictures::Pictures;
+use crate::session::{self, Session};
 use crate::{App, Nav as NavUi, Perf, Router, Start};
 
 /// The top-left corner's logo.
@@ -28,6 +29,7 @@ const BRAND_SIZE: (f32, f32) = (174.0, 64.0);
 const INTRO: Duration = Duration::from_millis(2200);
 /// How long a page waits at nothing before it fades in: one frame.
 const FADE_START: Duration = Duration::from_millis(16);
+const TOAST: Duration = Duration::from_secs(4);
 
 /// What the host does with the actions the app can't carry out itself.
 type HostFn = Rc<dyn Fn(&Action)>;
@@ -113,6 +115,7 @@ struct State {
     /// The clock `pace` reads.
     origin: Instant,
     fade: Rc<Timer>,
+    toast: Rc<Timer>,
 }
 
 impl State {
@@ -164,6 +167,10 @@ impl State {
             let top = self.top();
             self.with_entry(top, |view, cx| view.open(cx));
         }
+        if changed && std::env::var_os("WERK_TRACE").is_some() {
+            let paths: Vec<String> = wanted.iter().map(Route::path).collect();
+            eprintln!("pages: {}", paths.join(" > "));
+        }
         if changed && let Some(app) = self.app.upgrade() {
             self.show_page(&app);
         }
@@ -190,6 +197,10 @@ impl State {
     }
 
     fn sync(&mut self) {
+        let top = self.top();
+        if let Some(action) = self.stack.get_mut(top).and_then(|e| e.view.take_action()) {
+            self.perform(action);
+        }
         let Some(app) = self.app.upgrade() else {
             return;
         };
@@ -206,6 +217,13 @@ impl State {
         nav.set_account_focused(chrome.account);
         nav.set_current(chrome.current.map_or(-1, |t| t as i32));
         nav.set_shown(chrome.shown);
+        app.global::<Router>()
+            .set_block(self.stack.get(top).is_some_and(|e| {
+                !matches!(
+                    e.view.route(),
+                    Route::Home | Route::Play { .. } | Route::Trailer { .. }
+                )
+            }));
         let initial: String = self
             .account
             .chars()
@@ -254,6 +272,37 @@ impl State {
         self.intro = Intro::Leaving { until: now + fade };
     }
 
+    /// Starts over for a session, or for none.
+    fn enter(&mut self, session: Option<Session>) {
+        let client = self.loader.client();
+        let (client, root) = match &session {
+            Some(s) => (
+                client.at(s.base.clone()).signed_in(&s.token, &s.user_id),
+                Route::Home,
+            ),
+            None => (client.at(String::new()), Route::Servers),
+        };
+        self.loader = self.loader.with_client(client);
+        self.account = session.map(|s| s.name).unwrap_or_default();
+        self.server_logo = None;
+        self.nav.reset(root);
+        self.stack.clear();
+        self.reconcile();
+    }
+
+    fn toast(&mut self, text: String) {
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        app.global::<Router>().set_toast(text.into());
+        let weak = app.as_weak();
+        self.toast.start(TimerMode::SingleShot, TOAST, move || {
+            if let Some(app) = weak.upgrade() {
+                app.global::<Router>().set_toast(Default::default());
+            }
+        });
+    }
+
     /// What the host does with an action the app can't carry out.
     fn act(&mut self, action: Action) {
         if let Some(host) = &self.host {
@@ -275,6 +324,32 @@ impl State {
                 self.nav.go(route);
                 self.reconcile();
             }
+            Action::Switch(route) => {
+                self.sound(Sound::Confirm);
+                self.nav.reset(Route::Home);
+                self.nav.go(route);
+                self.reconcile();
+            }
+            Action::SignedIn {
+                base,
+                token,
+                user_id,
+                name,
+            } => {
+                let session = Session {
+                    base,
+                    token,
+                    user_id,
+                    name,
+                };
+                session::keep(self.loader.store(), Some(&session));
+                self.enter(Some(session));
+            }
+            Action::SignOut => {
+                session::keep(self.loader.store(), None);
+                self.enter(None);
+            }
+            Action::Toast(text) => self.toast(text),
             Action::Back => match self.nav.back() {
                 BackOutcome::ClosedModal => {}
                 BackOutcome::Popped => {
@@ -446,11 +521,15 @@ impl Shell {
         let state = State {
             app: app.as_weak(),
             keys: KeyTracker::default(),
-            loader,
             prefs,
             ratio,
             pictures: Pictures::default(),
-            nav: Nav::new(Route::Home),
+            nav: Nav::new(if loader.client().token.is_some() {
+                Route::Home
+            } else {
+                Route::Servers
+            }),
+            loader,
             stack: Vec::new(),
             next_token: 0,
             account: String::new(),
@@ -465,6 +544,7 @@ impl Shell {
             pace: Pace::new(0.0),
             origin,
             fade: Rc::new(Timer::default()),
+            toast: Rc::new(Timer::default()),
         };
         Shell {
             state: Rc::new(RefCell::new(state)),
@@ -670,6 +750,7 @@ impl Shell {
                 if let Some(entry) = state.stack.get_mut(top) {
                     entry.view.tick(now);
                 }
+                state.with_entry(top, |view, cx| view.timed(cx, now));
                 state.sync();
             }
             shell.arm();

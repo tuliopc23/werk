@@ -52,6 +52,30 @@ impl Client {
         self
     }
 
+    /// The same device talking to another server, signed out.
+    pub fn at(&self, base: impl Into<String>) -> Client {
+        Client {
+            base: base.into().trim_end_matches('/').to_owned(),
+            token: None,
+            user_id: None,
+            ..self.clone()
+        }
+    }
+
+    /// The connection pool, for requests that aren't the server's.
+    pub fn http(&self) -> &reqwest::Client {
+        &self.http
+    }
+
+    pub fn user(&self) -> String {
+        self.user_id.clone().unwrap_or_default()
+    }
+
+    pub async fn delete(&self, path: &str, query: &[(&str, String)]) -> Result<(), CoreError> {
+        self.send(self.http.delete(self.url(path, query))).await?;
+        Ok(())
+    }
+
     pub fn authorization(&self) -> String {
         let mut value = format!(
             "MediaBrowser Client=\"{CLIENT_NAME}\", Device=\"{}\", DeviceId=\"{}\", Version=\"{}\"",

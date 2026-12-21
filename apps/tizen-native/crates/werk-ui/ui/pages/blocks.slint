@@ -1,0 +1,471 @@
+// Draws a page's cells. Rust lays them out (werk-app/src/screen.rs); this only
+// gives each kind its looks.
+
+import { Theme } from "../theme.slint";
+import { Perf } from "../models.slint";
+
+export struct BlockCell {
+    // werk_app::screen::Kind, in order.
+    kind: int,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    title: string,
+    detail: string,
+    value: string,
+    icon: string,
+    image: image,
+    // 0 none, 1 chevron, 2 on, 3 off, 4 check.
+    tail: int,
+    progress: float,
+    watched: bool,
+    unwatched: int,
+    primary: bool,
+    selected: bool,
+    focused: bool,
+    centred: bool,
+    visible: bool,
+}
+
+export global Blocks {
+    in property <[BlockCell]> cells;
+    in property <[BlockCell]> overlay;
+    in property <image> backdrop;
+    in property <bool> bar;
+    in property <bool> scrolled;
+}
+
+global Icons {
+    pure public function named(name: string) -> image {
+        if name == "play" { return @image-url("../icons/play.svg"); }
+        if name == "pause" { return @image-url("../icons/pause.svg"); }
+        if name == "plus" { return @image-url("../icons/plus.svg"); }
+        if name == "minus" { return @image-url("../icons/minus.svg"); }
+        if name == "heart" { return @image-url("../icons/heart.svg"); }
+        if name == "heart-fill" { return @image-url("../icons/heart-fill.svg"); }
+        if name == "check" { return @image-url("../icons/check.svg"); }
+        if name == "eye" { return @image-url("../icons/eye.svg"); }
+        if name == "info" { return @image-url("../icons/info.svg"); }
+        if name == "list-plus" { return @image-url("../icons/list-plus.svg"); }
+        if name == "retry" { return @image-url("../icons/retry.svg"); }
+        if name == "trash" { return @image-url("../icons/trash.svg"); }
+        if name == "gear" { return @image-url("../icons/gear.svg"); }
+        if name == "bell" { return @image-url("../icons/bell.svg"); }
+        if name == "lock" { return @image-url("../icons/lock.svg"); }
+        if name == "calendar" { return @image-url("../icons/calendar.svg"); }
+        if name == "arrow-left" { return @image-url("../icons/arrow-left.svg"); }
+        if name == "arrow-right" { return @image-url("../icons/arrow-right.svg"); }
+        if name == "warning" { return @image-url("../icons/warning.svg"); }
+        if name == "close" { return @image-url("../icons/close.svg"); }
+        return @image-url("../icons/info.svg");
+    }
+}
+
+component Label inherits Text {
+    color: Theme.ink;
+    font-size: Theme.text-body;
+    overflow: elide;
+    vertical-alignment: center;
+}
+
+// The ring a focused thing stands in.
+component Ring inherits Rectangle {
+    in property <length> radius;
+    in property <length> around-width;
+    in property <length> around-height;
+    x: -5px;
+    y: -5px;
+    width: root.around-width + 10px;
+    height: root.around-height + 10px;
+    border-radius: root.radius + 5px;
+    border-width: 2.5px;
+    border-color: Theme.ring;
+    drop-shadow-blur: Perf.light ? 0px : 24px;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-color: Theme.shadow-mid;
+}
+
+component PictureCell inherits Rectangle {
+    in property <BlockCell> c;
+    private property <bool> person: c.kind == 8;
+    private property <bool> channel: c.kind == 9;
+    private property <length> art: c.kind == 6 ? 248.6px : c.kind == 7 ? 171px : c.kind == 8 ? 132px : 161px;
+    private property <length> radius: person ? 66px : 20px;
+
+    lift := Rectangle {
+        x: 0;
+        y: c.focused ? -4px : 0px;
+        width: root.width;
+        height: root.art;
+        animate y { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+
+        if c.focused: Ring { radius: root.radius; around-width: parent.width; around-height: parent.height; }
+        Rectangle {
+            border-radius: root.radius;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.border;
+        }
+        if c.image.width == 0: Label {
+            x: 8px;
+            width: parent.width - 16px;
+            text: c.title;
+            color: Theme.muted;
+            font-size: Theme.text-small;
+            horizontal-alignment: center;
+        }
+        Image {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: root.channel ? parent.width * 0.6 : parent.width;
+            height: root.channel ? parent.height * 0.6 : parent.height;
+            source: c.image;
+            image-fit: root.channel ? contain : cover;
+        }
+        if c.watched || c.unwatched > 0: Rectangle {
+            x: parent.width - self.width - 8px;
+            y: 8px;
+            width: 28px;
+            height: 24px;
+            border-radius: 12px;
+            background: Theme.signal;
+            Label {
+                text: c.watched ? "✓" : c.unwatched;
+                color: white;
+                font-size: Theme.text-label;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+        }
+        if c.progress > 0: Rectangle {
+            x: 8px;
+            y: parent.height - 14px;
+            width: parent.width - 16px;
+            height: 5.6px;
+            border-radius: 2.8px;
+            background: Theme.scrim-strong;
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(c.progress / 100, 0, 1);
+                border-radius: 2.8px;
+                background: Theme.signal;
+            }
+        }
+    }
+    Label {
+        x: 2px;
+        y: root.art + 8px;
+        width: root.width - 4px;
+        height: 20px;
+        text: c.title;
+        font-family: "Akzidenz-Grotesk Pro Bold";
+        font-size: root.person ? Theme.text-small : Theme.text-card-title;
+        font-weight: 700;
+        horizontal-alignment: root.person ? center : left;
+    }
+    Label {
+        x: 2px;
+        y: root.art + 29px;
+        width: root.width - 4px;
+        height: 18px;
+        text: c.detail;
+        color: Theme.muted;
+        font-size: Theme.text-card-info;
+        horizontal-alignment: root.person ? center : left;
+    }
+    if c.value != "": Label {
+        x: 2px;
+        y: root.art + 47px;
+        width: root.width - 4px;
+        height: 16px;
+        text: c.value;
+        color: c.kind == 9 ? Theme.signal : Theme.muted;
+        font-size: Theme.text-caption;
+    }
+}
+
+component ButtonCell inherits Rectangle {
+    in property <BlockCell> c;
+    border-radius: self.height / 2;
+    background: c.focused ? Theme.ink : c.primary ? Theme.signal : c.selected ? Theme.subtle-highlight : Theme.raised.with-alpha(0.8);
+    border-width: 1px;
+    border-color: c.focused ? transparent : Theme.border;
+    animate background { duration: Perf.light ? 0ms : 140ms; }
+    private property <color> fg: c.focused ? Theme.canvas : c.primary ? Theme.on-signal : Theme.ink;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        if c.icon != "": VerticalLayout {
+            alignment: center;
+            Image {
+                width: 20px;
+                height: 20px;
+                source: Icons.named(c.icon);
+                colorize: root.fg;
+            }
+        }
+        if c.title != "": Label {
+            text: c.title;
+            color: root.fg;
+            font-family: "ABC Diatype Trial Medium";
+            font-weight: 500;
+        }
+    }
+}
+
+component LineCell inherits Rectangle {
+    in property <BlockCell> c;
+    border-radius: 16px;
+    background: c.focused ? Theme.ink : c.selected ? Theme.subtle-highlight : Theme.raised.with-alpha(0.55);
+    animate background { duration: Perf.light ? 0ms : 120ms; }
+    private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
+    private property <color> soft: c.focused ? Theme.canvas.with-alpha(0.7) : Theme.muted;
+    private property <length> text-x: c.image.width > 0 ? 92px : 18px;
+    private property <length> end: c.tail == 2 || c.tail == 3 ? 64px : c.tail != 0 ? 40px : 18px;
+
+    if c.image.width > 0: Image {
+        x: 14px;
+        y: (parent.height - self.height) / 2;
+        width: 64px;
+        height: 40px;
+        source: c.image;
+        image-fit: contain;
+    }
+    Label {
+        x: root.text-x;
+        y: c.detail == "" ? 0 : 12px;
+        width: parent.width - self.x - root.end - (value.text == "" ? 0px : value.width + 12px);
+        height: c.detail == "" ? parent.height : 24px;
+        text: c.title;
+        color: root.fg;
+        font-family: "ABC Diatype Trial Medium";
+        font-weight: 500;
+    }
+    if c.detail != "": Label {
+        x: root.text-x;
+        y: 38px;
+        width: parent.width - self.x - root.end;
+        height: 20px;
+        text: c.detail;
+        color: root.soft;
+        font-size: Theme.text-small;
+    }
+    value := Label {
+        width: min(self.preferred-width, parent.width * 0.4);
+        x: parent.width - root.end - self.width;
+        y: 0;
+        height: parent.height;
+        text: c.value;
+        color: root.soft;
+        font-size: Theme.text-small;
+    }
+    if c.tail == 1: Image {
+        x: parent.width - 32px;
+        y: (parent.height - self.height) / 2;
+        width: 18px;
+        height: 18px;
+        source: @image-url("../icons/arrow-right.svg");
+        colorize: root.soft;
+    }
+    if c.tail == 2 || c.tail == 3: Rectangle {
+        x: parent.width - 60px;
+        y: (parent.height - self.height) / 2;
+        width: 44px;
+        height: 26px;
+        border-radius: 13px;
+        background: c.tail == 2 ? Theme.signal : Theme.hairline;
+        Rectangle {
+            x: c.tail == 2 ? 21px : 3px;
+            y: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: white;
+            animate x { duration: Perf.light ? 0ms : 160ms; easing: ease-out; }
+        }
+    }
+    if c.tail == 4: Image {
+        x: parent.width - 36px;
+        y: (parent.height - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        source: @image-url("../icons/check.svg");
+        colorize: Theme.signal;
+    }
+}
+
+component FieldCell inherits Rectangle {
+    in property <BlockCell> c;
+    if c.focused: Ring { radius: 16px; around-width: root.width; around-height: root.height; }
+    Rectangle {
+        border-radius: 16px;
+        background: Theme.raised;
+        border-width: c.selected ? 2px : 1px;
+        border-color: c.selected ? Theme.signal : Theme.border;
+    }
+    Label {
+        x: 18px;
+        width: parent.width - 36px;
+        height: parent.height;
+        text: c.value == "" ? c.title : c.value + (c.selected ? "▏" : "");
+        color: c.value == "" ? Theme.muted : Theme.ink;
+    }
+}
+
+component CellView inherits Rectangle {
+    in property <BlockCell> c;
+    // Title, heading, text and the other words.
+    if c.kind == 0 || c.kind == 1 || c.kind == 4 || c.kind == 14 || c.kind == 15 || c.kind == 16: Label {
+        width: parent.width;
+        height: parent.height;
+        text: c.title;
+        horizontal-alignment: c.centred ? center : left;
+        color: c.kind == 16 ? Theme.muted : Theme.ink;
+        font-family: c.kind == 16 ? "ABC Diatype Trial" : "Akzidenz-Grotesk Pro Bold";
+        font-size: c.kind == 0 ? 34px : c.kind == 1 ? Theme.text-row-title : c.kind == 4 ? Theme.text-hero-title : c.kind == 14 ? 44px : c.kind == 15 ? 24px : Theme.text-body;
+        font-weight: c.kind == 16 ? 400 : 700;
+        wrap: word-wrap;
+    }
+    if c.kind == 2: Label {
+        width: parent.width;
+        height: parent.height;
+        text: c.title;
+        color: Theme.ink-2;
+        wrap: word-wrap;
+        horizontal-alignment: c.centred ? center : left;
+    }
+    if c.kind == 3: Image {
+        width: parent.width;
+        height: parent.height;
+        source: c.image;
+        image-fit: contain;
+        horizontal-alignment: left;
+    }
+    if c.kind == 5: ButtonCell {
+        width: parent.width;
+        height: parent.height;
+        c: root.c;
+    }
+    if c.kind >= 6 && c.kind <= 9: PictureCell {
+        width: parent.width;
+        height: parent.height;
+        c: root.c;
+    }
+    // A match: the sides and the score on a card.
+    if c.kind == 10: Rectangle {
+        if c.focused: Ring { radius: 20px; around-width: parent.width; around-height: parent.height; }
+        Rectangle {
+            border-radius: 20px;
+            background: Theme.raised;
+            border-width: 1px;
+            border-color: Theme.border;
+        }
+        Label {
+            x: 18px;
+            y: 14px;
+            width: parent.width - 36px;
+            height: 18px;
+            text: c.value;
+            color: c.selected ? Theme.signal : Theme.muted;
+            font-size: Theme.text-small;
+        }
+        Label {
+            x: 18px;
+            y: 44px;
+            width: parent.width - 36px;
+            height: 30px;
+            text: c.title;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: 20px;
+            font-weight: 700;
+        }
+        Label {
+            x: 18px;
+            y: 80px;
+            width: parent.width - 36px;
+            height: 30px;
+            text: c.detail;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: 20px;
+            font-weight: 700;
+        }
+    }
+    if c.kind == 11: LineCell {
+        width: parent.width;
+        height: parent.height;
+        c: root.c;
+    }
+    if c.kind == 12: FieldCell {
+        width: parent.width;
+        height: parent.height;
+        c: root.c;
+    }
+    if c.kind == 13: Rectangle {
+        border-radius: 16px;
+        background: #f3f3f3;
+        Image {
+            x: 8px;
+            y: 8px;
+            width: parent.width - 16px;
+            height: parent.height - 16px;
+            source: c.image;
+            image-rendering: pixelated;
+        }
+    }
+    if c.kind == 17: Rectangle {
+        border-radius: 20px;
+        background: Theme.subtle-highlight;
+    }
+    if c.kind == 18: Rectangle {
+        border-radius: 28px;
+        background: Theme.surface.with-alpha(0.82);
+        border-width: 1px;
+        border-color: Theme.glass-edge;
+        backdrop-blur: Perf.light ? 0px : 28px;
+        drop-shadow-blur: 48px;
+        drop-shadow-offset-y: 24px;
+        drop-shadow-color: Theme.shadow;
+    }
+}
+
+export component BlockPage inherits Rectangle {
+    if Blocks.backdrop.width > 0: Rectangle {
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: Blocks.backdrop;
+            image-fit: cover;
+            opacity: Blocks.scrolled ? 0.25 : 0.55;
+            animate opacity { duration: 250ms; }
+        }
+        Rectangle {
+            background: @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 45%, Theme.canvas.with-alpha(0.1) 100%);
+        }
+        Rectangle {
+            background: @linear-gradient(180deg, Theme.canvas.with-alpha(0) 40%, Theme.canvas 100%);
+        }
+    }
+    for c in Blocks.cells: CellView {
+        x: c.x;
+        y: c.y;
+        width: c.w;
+        height: c.h;
+        visible: c.visible;
+        c: c;
+        animate x, y { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+    }
+}
+
+// The menu or dialog over a page, drawn above the top bar.
+export component BlockOverlay inherits Rectangle {
+    background: Blocks.overlay.length > 0 ? Theme.scrim-strong : transparent;
+    animate background { duration: 150ms; }
+    for c in Blocks.overlay: CellView {
+        x: c.x;
+        y: c.y;
+        width: c.w;
+        height: c.h;
+        c: c;
+    }
+}

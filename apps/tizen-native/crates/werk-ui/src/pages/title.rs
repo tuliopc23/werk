@@ -1,0 +1,608 @@
+//! A title's page and a person's.
+
+use serde_json::{Value, json};
+use werk_app::action::Action;
+use werk_app::load::Loader;
+use werk_app::route::Route;
+use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
+use werk_core::format;
+use werk_core::jellyfin::Item;
+
+use super::block::{Cx, Page};
+use super::common::*;
+
+pub struct ItemPage {
+    id: String,
+    item: Option<Item>,
+    raw: Value,
+    seasons: Vec<Item>,
+    season: Option<String>,
+    episodes: Vec<Item>,
+    next_up: Option<Item>,
+    similar: Vec<Item>,
+    /// The streams on offer: their ids and names.
+    versions: Vec<(String, String)>,
+    version: Option<String>,
+    error: String,
+}
+
+impl ItemPage {
+    pub fn new(id: String) -> Self {
+        ItemPage {
+            id,
+            item: None,
+            raw: Value::Null,
+            seasons: Vec::new(),
+            season: None,
+            episodes: Vec::new(),
+            next_up: None,
+            similar: Vec::new(),
+            versions: Vec::new(),
+            version: None,
+            error: String::new(),
+        }
+    }
+
+    fn fetch(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        cx.get(
+            format!("/Items/{}", self.id),
+            vec![("userId", user)],
+            |p, cx, answer| match answer {
+                Ok(value) => {
+                    let first = p.item.is_none();
+                    p.item = serde_json::from_value(value.clone()).ok();
+                    p.raw = value;
+                    let kind = p.item.as_ref().and_then(|i| i.kind.clone());
+                    if kind.as_deref() == Some("Series") {
+                        p.fetch_show(cx);
+                    } else if first {
+                        p.fetch_versions(cx, p.id.clone());
+                        cx.focus("play");
+                    }
+                }
+                Err(error) => p.error = error,
+            },
+        );
+        let user = cx.client().user();
+        cx.get(
+            format!("/Items/{}/Similar", self.id),
+            vec![("userId", user), ("limit", "12".into())],
+            |p, _, answer| {
+                if let Ok(value) = answer {
+                    p.similar = items(&value);
+                }
+            },
+        );
+    }
+
+    fn fetch_show(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        cx.get(
+            format!("/Shows/{}/Seasons", self.id),
+            vec![("userId", user)],
+            |p, cx, answer| {
+                let Ok(value) = answer else { return };
+                p.seasons = items(&value);
+                if p.season.is_none() {
+                    // The first season still to be watched, past the specials.
+                    let pick = p
+                        .seasons
+                        .iter()
+                        .find(|s| {
+                            s.index_number != Some(0)
+                                && s.user_data.as_ref().is_none_or(|d| !d.played)
+                        })
+                        .or(p.seasons.first())
+                        .map(|s| s.id.clone());
+                    if let Some(season) = pick {
+                        p.open_season(cx, season);
+                    }
+                }
+            },
+        );
+        let user = cx.client().user();
+        cx.get(
+            "/Shows/NextUp",
+            vec![("userId", user), ("seriesId", self.id.clone())],
+            |p, _, answer| {
+                if let Ok(value) = answer {
+                    p.next_up = items(&value).into_iter().next();
+                }
+            },
+        );
+    }
+
+    fn open_season(&mut self, cx: &mut Cx<Self>, season: String) {
+        self.season = Some(season.clone());
+        let user = cx.client().user();
+        cx.get(
+            format!("/Shows/{}/Episodes", self.id),
+            vec![
+                ("userId", user),
+                ("seasonId", season),
+                ("fields", FIELDS.into()),
+            ],
+            |p, _, answer| {
+                if let Ok(value) = answer {
+                    p.episodes = items(&value);
+                }
+            },
+        );
+    }
+
+    fn fetch_versions(&mut self, cx: &mut Cx<Self>, id: String) {
+        let client = cx.client().clone();
+        cx.load(
+            async move {
+                client
+                    .post::<Value>(
+                        &format!("/Items/{id}/PlaybackInfo"),
+                        &json!({ "UserId": client.user() }),
+                    )
+                    .await
+            },
+            |p, _, answer| {
+                let Ok(info) = answer else { return };
+                p.versions = info["MediaSources"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|s| {
+                        Some((
+                            s["Id"].as_str()?.to_owned(),
+                            s["Name"].as_str().unwrap_or("Version").to_owned(),
+                        ))
+                    })
+                    .collect();
+            },
+        );
+    }
+
+    /// The episode or film Play starts, and the button that names it.
+    fn target(&self) -> Option<(&Item, String)> {
+        let item = self.item.as_ref()?;
+        let target = if item.is("Series") {
+            self.next_up.as_ref().or(self.episodes.first())?
+        } else {
+            item
+        };
+        let position = format::ticks_to_ms(
+            target
+                .user_data
+                .as_ref()
+                .and_then(|d| d.playback_position_ticks),
+        );
+        let code = format::episode_code(target.parent_index_number, target.index_number);
+        let label = match (position > 0, code.filter(|_| target.is("Episode"))) {
+            (true, _) => format!("Resume {}", clock(position)),
+            (false, Some(code)) => format!("Play {code}"),
+            (false, None) => "Play".into(),
+        };
+        Some((target, label))
+    }
+
+    fn play(&self, target: &Item, from_start: bool) -> Action {
+        let position = format::ticks_to_ms(
+            target
+                .user_data
+                .as_ref()
+                .and_then(|d| d.playback_position_ticks),
+        );
+        Action::Open(Route::Play {
+            item_id: target.id.clone(),
+            start_ms: (!from_start && position > 0).then_some(position),
+            version: self.version.clone(),
+        })
+    }
+
+    fn known(&self) -> Vec<Item> {
+        self.item
+            .iter()
+            .chain(&self.episodes)
+            .chain(&self.similar)
+            .cloned()
+            .collect()
+    }
+}
+
+/// Such as `41:20` or `1:02:05`.
+pub fn clock(ms: i64) -> String {
+    let s = ms.max(0) / 1000;
+    let (h, m, s) = (s / 3600, s / 60 % 60, s % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m}:{s:02}")
+    }
+}
+
+fn people(raw: &Value, client: &werk_core::jellyfin::Client) -> Vec<Card> {
+    let mut seen = std::collections::HashSet::new();
+    raw["People"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        // One who directs and writes is listed once.
+        .filter(|p| seen.insert(p["Id"].as_str().map(str::to_owned)))
+        .take(20)
+        .filter_map(|p| {
+            let id = p["Id"].as_str()?;
+            let image = p["PrimaryImageTag"].as_str().map(|tag| {
+                client.url(
+                    &format!("/Items/{id}/Images/Primary"),
+                    &[("tag", tag.to_owned()), ("maxWidth", "240".into())],
+                )
+            });
+            Some(Card {
+                id: format!("person:{id}"),
+                title: p["Name"].as_str()?.to_owned(),
+                info: p["Role"]
+                    .as_str()
+                    .or(p["Type"].as_str())
+                    .unwrap_or_default()
+                    .to_owned(),
+                image,
+                ..Default::default()
+            })
+        })
+        .collect()
+}
+
+impl Page for ItemPage {
+    fn open(&mut self, cx: &mut Cx<Self>) {
+        self.fetch(cx);
+    }
+
+    fn screen(&self, loader: &Loader) -> Screen {
+        let client = loader.client();
+        let Some(item) = &self.item else {
+            let blocks = if self.error.is_empty() {
+                vec![Block::Space(300.0), Block::Loading(Shape::Poster)]
+            } else {
+                vec![
+                    Block::Empty {
+                        title: "This title couldn't be loaded".into(),
+                        body: self.error.clone(),
+                    },
+                    Block::Buttons(vec![Button::new("retry", "Try again").icon("retry")]),
+                ]
+            };
+            return Screen {
+                blocks,
+                ..Default::default()
+            };
+        };
+        let data = item.user_data.clone().unwrap_or_default();
+        let mut facts: Vec<String> = Vec::new();
+        facts.extend(item.production_year.map(|y| y.to_string()));
+        let runtime = format::duration(format::ticks_to_ms(item.run_time_ticks));
+        if !runtime.is_empty() {
+            facts.push(runtime);
+        }
+        facts.extend(item.official_rating.clone());
+        if let Some(genres) = &item.genres {
+            facts.push(
+                genres
+                    .iter()
+                    .take(3)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            );
+        }
+        facts.extend(
+            format::scores(item)
+                .iter()
+                .take(3)
+                .map(|s| format!("★ {}", s.text())),
+        );
+        let mut buttons = Vec::new();
+        if let Some((_, label)) = self.target() {
+            buttons.push(Button::new("play", label).icon("play").primary());
+            if data.playback_position_ticks.unwrap_or(0) > 0 {
+                buttons.push(Button::new("restart", "From the start"));
+            }
+        }
+        if self.versions.len() > 1 {
+            buttons.push(Button::new(
+                "versions",
+                format!("Versions · {}", self.versions.len()),
+            ));
+        }
+        if self.raw["RemoteTrailers"]
+            .as_array()
+            .is_some_and(|t| !t.is_empty())
+        {
+            buttons.push(Button::new("trailer", "Trailer"));
+        }
+        buttons.push(
+            Button::new("watched", "")
+                .icon(if data.played { "check" } else { "eye" })
+                .selected(data.played),
+        );
+        buttons.push(
+            Button::new("favourite", "")
+                .icon(if data.is_favorite {
+                    "heart-fill"
+                } else {
+                    "heart"
+                })
+                .selected(data.is_favorite),
+        );
+        buttons.push(Button::new("playlist", "").icon("list-plus"));
+
+        let art = art(client);
+        let mut blocks = vec![
+            Block::Space(24.0),
+            Block::Hero {
+                logo: art.logo(item, 384.0),
+                title: format::title(item),
+                facts: facts.join("  ·  "),
+                overview: item.overview.clone().unwrap_or_default(),
+                buttons,
+            },
+        ];
+        if !self.seasons.is_empty() {
+            blocks.push(Block::Buttons(
+                self.seasons
+                    .iter()
+                    .map(|s| {
+                        Button::new(
+                            format!("season:{}", s.id),
+                            s.name.clone().unwrap_or_default(),
+                        )
+                        .selected(self.season.as_deref() == Some(&s.id))
+                    })
+                    .collect(),
+            ));
+            let episodes = self
+                .episodes
+                .iter()
+                .map(|e| {
+                    let mut card = item_card(client, e, Shape::Wide);
+                    card.id = format!("episode:{}", e.id);
+                    card.title = format!(
+                        "{}. {}",
+                        e.index_number.unwrap_or(0),
+                        e.name.clone().unwrap_or_default()
+                    );
+                    card.info = format::duration(format::ticks_to_ms(e.run_time_ticks));
+                    card
+                })
+                .collect();
+            blocks.push(Block::Rail {
+                key: "episodes".into(),
+                title: "Episodes".into(),
+                shape: Shape::Wide,
+                cards: episodes,
+            });
+        }
+        blocks.push(Block::Rail {
+            key: "cast".into(),
+            title: "Cast".into(),
+            shape: Shape::Person,
+            cards: people(&self.raw, client),
+        });
+        blocks.push(Block::Rail {
+            key: "similar".into(),
+            title: "More like this".into(),
+            shape: Shape::Poster,
+            cards: cards(client, &self.similar, Shape::Poster),
+        });
+        Screen {
+            blocks,
+            backdrop: art.backdrop(item, 1280.0),
+            ..Default::default()
+        }
+    }
+
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if let Some(season) = id.strip_prefix("season:") {
+            self.episodes.clear();
+            self.open_season(cx, season.to_owned());
+            return None;
+        }
+        if let Some(episode) = id.strip_prefix("episode:") {
+            let episode = self.episodes.iter().find(|e| e.id == episode)?;
+            return Some(self.play(episode, false));
+        }
+        if let Some(person) = id.strip_prefix("person:") {
+            return Some(Action::Open(Route::Person { id: person.into() }));
+        }
+        if let Some(version) = id.strip_prefix("version:") {
+            self.version = Some(version.to_owned());
+            let (target, _) = self.target()?;
+            return Some(self.play(target, false));
+        }
+        if let Some(list) = id.strip_prefix("addto:") {
+            let client = cx.client().clone();
+            let path = format!(
+                "/Playlists/{list}/Items?ids={}&userId={}",
+                self.id,
+                client.user()
+            );
+            cx.load(
+                async move { client.post::<Value>(&path, &Value::Null).await.is_ok() },
+                |_, _, _| {},
+            );
+            return Some(Action::Toast("Added to the playlist".into()));
+        }
+        if toggled(cx, id, Self::fetch) {
+            return None;
+        }
+        let item = self.item.clone()?;
+        let data = item.user_data.clone().unwrap_or_default();
+        match id {
+            "retry" => {
+                self.error.clear();
+                self.fetch(cx);
+            }
+            "play" | "restart" => {
+                let (target, _) = self.target()?;
+                return Some(self.play(target, id == "restart"));
+            }
+            "trailer" => {
+                return Some(Action::Open(Route::Trailer { item_id: item.id }));
+            }
+            "watched" => {
+                toggled(
+                    cx,
+                    &format!("watched:{}:{}", !data.played, item.id),
+                    Self::fetch,
+                );
+            }
+            "favourite" => {
+                toggled(
+                    cx,
+                    &format!("favourite:{}:{}", !data.is_favorite, item.id),
+                    Self::fetch,
+                );
+            }
+            "versions" => cx.menu(
+                "Versions",
+                self.versions
+                    .iter()
+                    .take(8)
+                    .map(|(id, name)| {
+                        let (title, detail) = name.split_once('\n').unwrap_or((name, ""));
+                        Line::new(format!("version:{id}"), title)
+                            .detail(detail.replace('\n', " "))
+                            .tail(if self.version.as_deref() == Some(id) {
+                                Tail::Check
+                            } else {
+                                Tail::None
+                            })
+                    })
+                    .collect(),
+            ),
+            "playlist" => {
+                let user = cx.client().user();
+                cx.get(
+                    "/Items",
+                    vec![
+                        ("userId", user),
+                        ("includeItemTypes", "Playlist".into()),
+                        ("recursive", "true".into()),
+                    ],
+                    |_, cx, answer| {
+                        let lines: Vec<Line> = answer
+                            .map(|v| items(&v))
+                            .unwrap_or_default()
+                            .iter()
+                            .take(8)
+                            .map(|p| Line::new(format!("addto:{}", p.id), format::title(p)))
+                            .collect();
+                        if !lines.is_empty() {
+                            cx.menu("Add to playlist", lines);
+                        }
+                    },
+                );
+            }
+            _ => return open_card(&self.similar, id),
+        }
+        None
+    }
+
+    fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
+        let id = id.replace("episode:", "item:");
+        title_menu(cx, &self.known(), &id);
+    }
+}
+
+pub struct PersonPage {
+    id: String,
+    name: String,
+    about: String,
+    image: Option<String>,
+    titles: Vec<Item>,
+    loaded: bool,
+}
+
+impl PersonPage {
+    pub fn new(id: String) -> Self {
+        PersonPage {
+            id,
+            name: String::new(),
+            about: String::new(),
+            image: None,
+            titles: Vec::new(),
+            loaded: false,
+        }
+    }
+
+    fn fetch(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        cx.get(
+            format!("/Items/{}", self.id),
+            vec![("userId", user)],
+            |p, cx, answer| {
+                let Ok(value) = answer else { return };
+                p.name = value["Name"].as_str().unwrap_or_default().to_owned();
+                p.about = value["Overview"].as_str().unwrap_or_default().to_owned();
+                p.image = serde_json::from_value::<Item>(value)
+                    .ok()
+                    .and_then(|item| art(cx.client()).poster(&item, 165.7));
+            },
+        );
+        let user = cx.client().user();
+        cx.get(
+            "/Items",
+            vec![
+                ("userId", user),
+                ("personIds", self.id.clone()),
+                ("recursive", "true".into()),
+                ("includeItemTypes", "Movie,Series".into()),
+                ("sortBy", "PremiereDate".into()),
+                ("sortOrder", "Descending".into()),
+                ("limit", "60".into()),
+            ],
+            |p, _, answer| {
+                p.loaded = true;
+                if let Ok(value) = answer {
+                    p.titles = items(&value);
+                }
+            },
+        );
+    }
+}
+
+impl Page for PersonPage {
+    fn open(&mut self, cx: &mut Cx<Self>) {
+        self.fetch(cx);
+    }
+
+    fn screen(&self, loader: &Loader) -> Screen {
+        let mut blocks = vec![Block::Space(24.0), Block::Title(self.name.clone())];
+        if !self.about.is_empty() {
+            blocks.push(Block::Text(self.about.chars().take(320).collect()));
+        }
+        if !self.loaded {
+            blocks.push(Block::Loading(Shape::Poster));
+        } else if self.titles.is_empty() {
+            blocks.push(Block::Empty {
+                title: "Nothing here yet".into(),
+                body: "None of your catalogs list a title with them.".into(),
+            });
+        }
+        blocks.push(Block::Grid {
+            shape: Shape::Poster,
+            cards: cards(loader.client(), &self.titles, Shape::Poster),
+        });
+        Screen {
+            blocks,
+            ..Default::default()
+        }
+    }
+
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if toggled(cx, id, Self::fetch) {
+            return None;
+        }
+        open_card(&self.titles, id)
+    }
+
+    fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
+        title_menu(cx, &self.titles, id);
+    }
+}

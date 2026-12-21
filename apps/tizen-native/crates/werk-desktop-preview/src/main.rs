@@ -15,7 +15,7 @@ use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
-use werk_ui::{Action, App, Shell, key_from_text};
+use werk_ui::{Action, App, Shell, session};
 
 thread_local! {
     static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
@@ -27,6 +27,8 @@ fn env(name: &str) -> Result<String, String> {
 
 enum Step {
     Wait(u64),
+    /// Text for the field being filled, `+` standing for a space.
+    Type(String),
     Key(Key),
     Shot(PathBuf),
     Quit,
@@ -38,6 +40,7 @@ fn script(text: &str) -> Vec<Step> {
             Some(match word.split_once(':') {
                 Some(("wait", ms)) => Step::Wait(ms.parse().ok()?),
                 Some(("shot", path)) => Step::Shot(path.into()),
+                Some(("type", text)) => Step::Type(text.replace('+', " ")),
                 _ => match word {
                     "Up" => Step::Key(Key::Up),
                     "Down" => Step::Key(Key::Down),
@@ -61,6 +64,7 @@ fn play(shell: Shell, app: slint::Weak<App>, mut steps: std::vec::IntoIter<Step>
     let mut wait = Duration::from_millis(350);
     match step {
         Step::Wait(ms) => wait = Duration::from_millis(ms),
+        Step::Type(text) => shell.text_entered(text),
         Step::Key(key) => {
             shell.key_down(key);
             shell.key_up(key);
@@ -104,16 +108,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         PathBuf::from(&data).join("werk.db"),
         TIZEN_L1_BUDGET_BYTES,
     )?);
-    let client = Client::new(
+    let mut client = Client::new(
         werk_core::build_http_client("Werk-Preview")?,
-        env("WERK_SERVER")?,
+        std::env::var("WERK_SERVER").unwrap_or_default(),
         Device {
             name: "Desktop preview".into(),
             id: "werk-desktop-preview".into(),
             version: env!("CARGO_PKG_VERSION").into(),
         },
     );
-    let client = runtime.block_on(client.sign_in(&env("WERK_USER")?, &env("WERK_PASSWORD")?))?;
+    // A session kept from a sign-in in the app, or one from the environment.
+    if let Ok(user) = env("WERK_USER") {
+        client = runtime.block_on(client.sign_in(&user, &env("WERK_PASSWORD")?))?;
+    } else if let Some(session) = session::current(&store) {
+        client = client
+            .at(session.base)
+            .signed_in(session.token, session.user_id);
+    }
 
     let app = App::new()?;
     let post: Post = Arc::new(|msg: Msg| {
@@ -138,16 +149,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     SHELL.with_borrow_mut(|slot| *slot = Some(shell.clone()));
 
     let keys = shell.clone();
-    app.on_key(move |text, down| {
-        let Some(key) = key_from_text(&text) else {
-            return;
-        };
-        if down {
-            keys.key_down(key);
-        } else {
-            keys.key_up(key);
-        }
-    });
+    app.on_key(move |text, down| keys.raw_key(&text, down));
 
     shell.start();
     let mut args = std::env::args().skip(1);
