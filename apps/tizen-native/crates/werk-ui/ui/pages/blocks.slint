@@ -2,7 +2,7 @@
 // gives each kind its looks.
 
 import { Theme } from "../theme.slint";
-import { Perf } from "../models.slint";
+import { Perf, Router } from "../models.slint";
 import { Glass } from "../components/glass.slint";
 import { Mark } from "../components/mark.slint";
 
@@ -109,7 +109,10 @@ component PictureCell inherits Rectangle {
         y: c.focused ? -4px : 0px;
         width: root.width;
         height: root.art;
+        transform-scale: c.focused && Router.pressed ? 0.97 : 1;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
         animate y { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+        animate transform-scale { duration: Perf.light ? 0ms : 90ms; easing: ease-out; }
 
         if c.focused: Ring { radius: root.radius; around-width: parent.width; around-height: parent.height; }
         Rectangle {
@@ -200,6 +203,9 @@ component ButtonCell inherits Glass {
     in property <BlockCell> c;
     focused: c.focused;
     strong: c.primary || c.selected;
+    transform-scale: c.focused && Router.pressed ? 0.95 : 1;
+    transform-origin: { x: self.width / 2, y: self.height / 2 };
+    animate transform-scale { duration: Perf.light ? 0ms : 90ms; easing: ease-out; }
     private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
     // How far in, along the foot of the pill.
     if c.progress > 0: Rectangle {
@@ -517,11 +523,25 @@ export component BlockPage inherits Rectangle {
 export component BlockOverlay inherits Rectangle {
     background: Blocks.overlay.length > 0 ? Theme.scrim-strong : transparent;
     animate background { duration: 150ms; }
-    for c in Blocks.overlay: CellView {
-        x: c.x;
-        y: c.y;
-        width: c.w;
-        height: c.h;
-        c: c;
+    // A menu or dialog rises into place.
+    if Blocks.overlay.length > 0: Rectangle {
+        property <bool> shown;
+        width: parent.width;
+        height: parent.height;
+        y: self.shown ? 0px : 24px;
+        opacity: self.shown ? 1 : 0;
+        animate y, opacity { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+        Timer {
+            interval: 16ms;
+            running: !parent.shown;
+            triggered => { parent.shown = true; }
+        }
+        for c in Blocks.overlay: CellView {
+            x: c.x;
+            y: c.y;
+            width: c.w;
+            height: c.h;
+            c: c;
+        }
     }
 }

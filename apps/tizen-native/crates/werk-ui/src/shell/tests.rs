@@ -587,3 +587,12 @@ fn a_rest_on_pause_brings_up_the_pause_screen() {
     tv.wait(4_300);
     assert!(tv.app.global::<crate::Player>().get_paused());
 }
+
+#[test]
+fn what_has_focus_gives_while_ok_is_down() {
+    let tv = Tv::new(true);
+    tv.shell.key_down(Key::Select);
+    assert!(tv.app.global::<crate::Router>().get_pressed());
+    tv.shell.key_up(Key::Select);
+    assert!(!tv.app.global::<crate::Router>().get_pressed());
+}

@@ -79,6 +79,8 @@ export enum Page {
 }
 
 export global Router {
+    // OK is being held down: what has focus gives under it.
+    in property <bool> pressed;
     in property <Page> page: Page.home;
     // The page's name, for a page that is not built yet.
     in property <string> name;

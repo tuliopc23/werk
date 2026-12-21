@@ -760,6 +760,11 @@ impl Shell {
                 self.arm();
                 return;
             }
+            if key == Key::Select
+                && let Some(app) = state.app.upgrade()
+            {
+                app.global::<crate::Router>().set_pressed(true);
+            }
             // The host's keyboard is up and takes the keys.
             if state.editing.is_some() && state.host_keyboard {
                 return;
@@ -777,6 +782,11 @@ impl Shell {
     pub fn key_up(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
+            if key == Key::Select
+                && let Some(app) = state.app.upgrade()
+            {
+                app.global::<crate::Router>().set_pressed(false);
+            }
             if let Some(input) = state.keys.up(key) {
                 state.input(input, Instant::now());
                 state.sync();

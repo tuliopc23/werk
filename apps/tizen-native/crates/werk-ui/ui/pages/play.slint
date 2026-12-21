@@ -1,4 +1,5 @@
 import { Theme } from "../theme.slint";
+import { Perf } from "../models.slint";
 import { Glass } from "../components/glass.slint";
 import { Mark } from "../components/mark.slint";
 import { Icons } from "blocks.slint";
@@ -319,6 +320,17 @@ export component PlayScreen inherits Rectangle {
     }
 
     if Player.sheet != "": Glass {
+        // The sheet grows out from the side it lives on.
+        property <bool> shown;
+        opacity: self.shown ? 1 : 0;
+        transform-scale: self.shown ? 1 : 0.96;
+        transform-origin: { x: self.width, y: self.height / 2 };
+        animate opacity, transform-scale { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+        Timer {
+            interval: 16ms;
+            running: !parent.shown;
+            triggered => { parent.shown = true; }
+        }
         x: parent.width - 488px;
         y: 24px;
         width: 464px;
