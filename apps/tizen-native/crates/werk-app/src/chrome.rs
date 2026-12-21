@@ -1,5 +1,7 @@
 //! The top bar every top-level page shares: its tabs and the account button.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use crate::focus::{Entry, Zone, ZoneId};
 use crate::metrics::*;
 
@@ -20,13 +22,24 @@ pub enum Tab {
 
 /// The tabs the bar shows now.
 pub fn default_tabs() -> Vec<Tab> {
-    vec![
+    let mut tabs = vec![
         Tab::Home,
         Tab::Sports,
         Tab::Discover,
         Tab::Search,
         Tab::Library,
-    ]
+    ];
+    if SPORTS_HIDDEN.load(Ordering::Relaxed) {
+        tabs.retain(|t| *t != Tab::Sports);
+    }
+    tabs
+}
+
+static SPORTS_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+/// The account's "Sports: Hidden".
+pub fn hide_sports(hidden: bool) {
+    SPORTS_HIDDEN.store(hidden, Ordering::Relaxed);
 }
 
 /// The bar's band: its tabs, centred, entered on `current`, and the account

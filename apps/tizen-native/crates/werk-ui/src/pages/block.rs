@@ -569,3 +569,20 @@ impl<P: Page> View for BlockView<P> {
         }
     }
 }
+
+/// Runs a page's method as the shell would, for the pages' tests.
+#[cfg(test)]
+pub(crate) fn drive<P: Page, T>(
+    loader: &Loader,
+    page: &mut P,
+    f: impl FnOnce(&mut P, &mut Cx<P>) -> T,
+) -> T {
+    let mut asked = Asked::default();
+    let mut cx = Cx {
+        loader,
+        token: 0,
+        asked: &mut asked,
+        page: PhantomData,
+    };
+    f(page, &mut cx)
+}

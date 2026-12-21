@@ -361,8 +361,10 @@ impl Layout {
     }
 
     fn lines(&mut self, lines: &[Line], fixed: bool) {
+        // The side column can't scroll, so its rows close up to all fit.
+        let (most, gap) = if fixed { (44.0, 4.0) } else { (f32::MAX, 6.0) };
         for line in lines {
-            let h = line.height();
+            let h = line.height().min(most);
             self.push(Cell {
                 kind: Kind::Line,
                 id: line.id.clone(),
@@ -379,7 +381,7 @@ impl Layout {
                 fixed,
                 ..Default::default()
             });
-            self.y += h + 6.0;
+            self.y += h + gap;
         }
     }
 

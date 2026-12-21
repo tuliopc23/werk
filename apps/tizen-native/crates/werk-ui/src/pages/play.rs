@@ -17,6 +17,7 @@ use werk_core::jellyfin::Item;
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::{Command, Event, Fit, Out, Playback, parse_segments, profile, versions};
 
+use crate::languages;
 use crate::page::{Chrome, Ctx, View, update};
 use crate::settings;
 use crate::{Player, PlayerButton, PlayerRow};
@@ -98,7 +99,60 @@ struct Row {
     checked: bool,
 }
 
+/// What the settings ask of the player's screen.
+#[derive(Clone, Default)]
+struct Look {
+    size: f32,
+    color: u32,
+    bold: bool,
+    outline: f32,
+    back: u32,
+    lift: f32,
+    clock: &'static str,
+}
+
+impl Look {
+    fn read(get: impl Fn(&str) -> String) -> Self {
+        let size = match get("subtitleSize").as_str() {
+            "tiny" => 0.6,
+            "small" => 0.8,
+            "large" => 1.4,
+            "huge" => 1.8,
+            _ => 1.0,
+        };
+        let color = get("subtitleColor");
+        let color = u32::from_str_radix(color.trim_start_matches('#'), 16).unwrap_or(0xffffff);
+        let outline = match get("subtitleOutline").as_str() {
+            "none" => 0.0,
+            "thin" => 1.0,
+            "thick" => 4.0,
+            _ => 2.0,
+        };
+        let opacity: u32 = get("subtitleBackgroundOpacity").parse().unwrap_or(0);
+        let clock = match (
+            get("aiostreams-web-controls-clock").as_str(),
+            get("timeFormat").as_str(),
+        ) {
+            ("false", _) => "",
+            (_, "12") => "%-I:%M %p",
+            _ => "%H:%M",
+        };
+        Look {
+            size: 28.0 * size,
+            color: 0xff00_0000 | color,
+            bold: get("subtitleBold") == "true",
+            outline,
+            back: (opacity.min(100) * 255 / 100) << 24,
+            lift: get("subtitlePosition").parse::<f32>().unwrap_or(0.0) / 100.0,
+            clock,
+        }
+    }
+}
+
 pub struct PlayPage {
+    look: Look,
+    /// Where to start once a version is chosen; set while the list asks.
+    ask: Option<i64>,
     route: Route,
     item_id: String,
     start_ms: Option<i64>,
@@ -157,42 +211,6 @@ fn two_lines(text: &str) -> String {
     joined.join("\n")
 }
 
-/// The name of a language a track gives only the code of.
-fn language(name: &str) -> String {
-    let known = match name.to_ascii_lowercase().as_str() {
-        "en" | "eng" => "English",
-        "pt" | "por" => "Portuguese",
-        "es" | "spa" => "Spanish",
-        "fr" | "fre" | "fra" => "French",
-        "de" | "ger" | "deu" => "German",
-        "it" | "ita" => "Italian",
-        "nl" | "dut" | "nld" => "Dutch",
-        "ru" | "rus" => "Russian",
-        "ja" | "jpn" => "Japanese",
-        "ko" | "kor" => "Korean",
-        "zh" | "chi" | "zho" => "Chinese",
-        "ar" | "ara" => "Arabic",
-        "hi" | "hin" => "Hindi",
-        "tr" | "tur" => "Turkish",
-        "pl" | "pol" => "Polish",
-        "sv" | "swe" => "Swedish",
-        "da" | "dan" => "Danish",
-        "no" | "nor" => "Norwegian",
-        "fi" | "fin" => "Finnish",
-        "he" | "heb" => "Hebrew",
-        "el" | "gre" | "ell" => "Greek",
-        "cs" | "cze" | "ces" => "Czech",
-        "hu" | "hun" => "Hungarian",
-        "ro" | "rum" | "ron" => "Romanian",
-        "uk" | "ukr" => "Ukrainian",
-        "th" | "tha" => "Thai",
-        "vi" | "vie" => "Vietnamese",
-        "id" | "ind" => "Indonesian",
-        _ => return name.to_owned(),
-    };
-    known.to_owned()
-}
-
 fn clock(ms: i64) -> String {
     let s = ms.max(0) / 1000;
     if s >= 3600 {
@@ -215,6 +233,8 @@ impl PlayPage {
         };
         let now = Instant::now();
         PlayPage {
+            look: Look::default(),
+            ask: None,
             route,
             item_id,
             start_ms,
@@ -448,6 +468,11 @@ impl PlayPage {
                 .ok()
                 .flatten()
         });
+        // Without "auto-play the first version", a title with a choice asks.
+        let ask = wanted.is_none()
+            && !self.live
+            && list.len() > 1
+            && settings::get(loader.store(), &user, "autoPlayFirst") != "true";
         let current = wanted
             .and_then(|id| list.iter().position(|v| v.id == id))
             .unwrap_or(0);
@@ -482,11 +507,18 @@ impl PlayPage {
                 .actions
                 .insert(kind.into(), settings::get(loader.store(), &user, key));
         }
+        self.look = Look::read(|key| settings::get(loader.store(), &user, key));
         self.fit = Fit::parse(&settings::get(
             loader.store(),
             &user,
             "aiostreams-web-video-fit",
         ));
+        if ask {
+            self.ask = Some(start);
+            self.playback = Some(playback);
+            self.open_sheet(Sheet::Versions);
+            return;
+        }
         let outs = playback.open(start);
         self.playback = Some(playback);
         self.perform(loader, outs);
@@ -601,7 +633,8 @@ impl PlayPage {
             self.out.push_back(Action::Replace(Route::Play {
                 item_id: next,
                 start_ms: Some(0),
-                version: None,
+                // Named, though none has this name: the next one never asks.
+                version: Some(String::new()),
             }));
         } else {
             self.out.push_back(Action::Back);
@@ -665,7 +698,7 @@ impl PlayPage {
                 tracks
                     .iter()
                     .enumerate()
-                    .map(|(i, (name, detail))| row(&language(name), detail, i == on))
+                    .map(|(i, (name, detail))| row(&languages::name(name), detail, i == on))
                     .collect()
             }
             Sheet::Subtitles => {
@@ -673,7 +706,7 @@ impl PlayPage {
                 std::iter::once(("Off".to_owned(), String::new()))
                     .chain(tracks)
                     .enumerate()
-                    .map(|(i, (name, detail))| row(&language(&name), &detail, i == on))
+                    .map(|(i, (name, detail))| row(&languages::name(&name), &detail, i == on))
                     .collect()
             }
             Sheet::Speed => SPEEDS
@@ -725,7 +758,7 @@ impl PlayPage {
                             .map_or("Unknown".into(), |b| format!("{:.1} Mbps", b as f64 / 1e6)),
                         false,
                     ),
-                    row("Audio", &language(audio), false),
+                    row("Audio", &languages::name(audio), false),
                     row(
                         "Position",
                         &format!(
@@ -752,7 +785,13 @@ impl PlayPage {
     fn choose(&mut self, loader: &Loader, sheet: Sheet, row: usize) {
         self.sheet = None;
         match sheet {
-            Sheet::Versions => self.engine(loader, |p| p.choose_version(row)),
+            Sheet::Versions => match self.ask.take() {
+                Some(start) => self.engine(loader, |p| {
+                    p.current = row;
+                    p.open(start)
+                }),
+                None => self.engine(loader, |p| p.choose_version(row)),
+            },
             Sheet::Audio => self.engine(loader, |p| p.choose_audio(row)),
             Sheet::Subtitles => self.engine(loader, |p| p.choose_subtitle(row)),
             Sheet::Speed => {
@@ -862,6 +901,7 @@ impl PlayPage {
                 Key::Up => self.row = self.row.saturating_sub(1),
                 Key::Down => self.row = (self.row + 1).min(count.saturating_sub(1)),
                 Key::Select if !repeat => self.choose(loader, sheet, self.row),
+                Key::Back | Key::Left if self.ask.is_some() => self.leave(),
                 Key::Back | Key::Left if sheet != Sheet::Failed => {
                     self.sheet = None;
                     self.show_osd();
@@ -1160,14 +1200,22 @@ impl View for PlayPage {
             .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
             .map(|t| t.strftime("%H:%M").to_string())
             .unwrap_or_default();
-        ui.set_clock(jiff::Zoned::now().strftime("%H:%M").to_string().into());
+        let clock = match self.look.clock {
+            "" => String::new(),
+            format => jiff::Zoned::now().strftime(format).to_string(),
+        };
+        ui.set_clock(clock.into());
         ui.set_ends(if duration > 0 && !self.live {
             format!("Ends at {ends}").into()
         } else {
             Default::default()
         });
         let paused = p.is_some_and(|p| p.paused);
-        ui.set_buffering(self.sheet != Some(Sheet::Failed) && p.is_none_or(|p| p.buffering));
+        ui.set_buffering(
+            self.ask.is_none()
+                && self.sheet != Some(Sheet::Failed)
+                && p.is_none_or(|p| p.buffering),
+        );
         ui.set_covering(!self.loaded);
         let osd = self.osd();
         ui.set_osd(osd);
@@ -1202,6 +1250,12 @@ impl View for PlayPage {
             .or_else(|| p.map(|p| p.cue.clone()))
             .unwrap_or_default();
         ui.set_cue(cue.into());
+        ui.set_cue_size(self.look.size);
+        ui.set_cue_color(slint::Color::from_argb_encoded(self.look.color));
+        ui.set_cue_bold(self.look.bold);
+        ui.set_cue_outline(self.look.outline);
+        ui.set_cue_back(slint::Color::from_argb_encoded(self.look.back));
+        ui.set_cue_lift(self.look.lift);
         let heading = match self.sheet {
             None => "",
             Some(Sheet::Versions) => "Versions",
@@ -1256,5 +1310,41 @@ fn model<T: Clone + PartialEq + 'static>(
     match held.as_any().downcast_ref::<VecModel<T>>() {
         Some(model) => update(model, next),
         None => set(ModelRc::from(Rc::new(VecModel::from(next)))),
+    }
+}
+
+#[cfg(test)]
+mod look_tests {
+    use super::Look;
+
+    #[test]
+    fn subtitles_follow_the_settings() {
+        let look = Look::read(|key| {
+            match key {
+                "subtitleSize" => "large",
+                "subtitleColor" => "#ffff00",
+                "subtitleBold" => "true",
+                "subtitleOutline" => "none",
+                "subtitleBackgroundOpacity" => "100",
+                "subtitlePosition" => "10",
+                "timeFormat" => "12",
+                _ => "",
+            }
+            .into()
+        });
+        assert_eq!(look.color, 0xffff_ff00);
+        assert!(look.bold && look.size > 28.0);
+        assert_eq!((look.outline, look.back >> 24), (0.0, 255));
+        assert!((look.lift - 0.1).abs() < 1e-6);
+        assert_eq!(look.clock, "%-I:%M %p");
+    }
+
+    #[test]
+    fn the_clock_can_be_turned_off() {
+        let look = Look::read(|key| match key {
+            "aiostreams-web-controls-clock" => "false".into(),
+            _ => String::new(),
+        });
+        assert_eq!(look.clock, "");
     }
 }

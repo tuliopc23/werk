@@ -35,6 +35,13 @@ export global Player {
     in property <string> next;
     in property <int> countdown;
     in property <string> cue;
+    // The subtitle look the settings ask for.
+    in property <length> cue-size: Theme.text-row-title;
+    in property <color> cue-color: Theme.over-video;
+    in property <bool> cue-bold;
+    in property <length> cue-outline: 2px;
+    in property <color> cue-back: transparent;
+    in property <float> cue-lift;
     in property <string> sheet;
     in property <[PlayerRow]> rows;
     // Rows with two lines under the title.
@@ -70,18 +77,24 @@ export component PlayScreen inherits Rectangle {
         background: Theme.video-ink;
     }
 
-    if Player.cue != "": Text {
-        x: 120px;
-        width: parent.width - 240px;
-        y: parent.height - self.height - (Player.osd ? 210px : 56px);
-        text: Player.cue;
-        color: Theme.over-video;
-        stroke: Theme.video-ink;
-        stroke-width: 2px;
-        font-size: Theme.text-row-title;
-        font-weight: 500;
-        wrap: word-wrap;
-        horizontal-alignment: center;
+    if Player.cue != "": Rectangle {
+        width: cue.preferred-width + 24px > parent.width - 240px ? parent.width - 240px : cue.preferred-width + 24px;
+        height: cue.preferred-height + 8px;
+        x: (parent.width - self.width) / 2;
+        y: parent.height - self.height - (Player.osd ? 210px : 56px) - parent.height * Player.cue-lift;
+        background: Player.cue-back;
+        border-radius: 6px;
+        cue := Text {
+            width: parent.width - 24px;
+            text: Player.cue;
+            color: Player.cue-color;
+            stroke: Theme.video-ink;
+            stroke-width: Player.cue-outline;
+            font-size: Player.cue-size;
+            font-weight: Player.cue-bold ? 700 : 500;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
     }
 
     if Player.paused: Rectangle {

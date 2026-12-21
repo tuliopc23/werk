@@ -2,6 +2,7 @@
 //! go to the page's state, loaded data comes back to it, and the Slint models
 //! are updated in place from it.
 
+pub mod languages;
 mod page;
 mod pages;
 mod pictures;

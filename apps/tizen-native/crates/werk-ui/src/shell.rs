@@ -198,6 +198,27 @@ impl State {
         self.act(Action::Player(command));
     }
 
+    /// The account's look and tabs, as the settings have them.
+    fn dress(&self) {
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        let user = self.loader.client().user();
+        let get = |key| crate::settings::get(self.loader.store(), &user, key);
+        let theme = app.global::<crate::Theme>();
+        theme.set_light(get("werk-theme") == "light");
+        let preset = get("werk-preset");
+        if let Some((_, accent, base)) = crate::pages::settings::PRESETS
+            .iter()
+            .find(|p| p.0 == preset)
+        {
+            let colour = |rgb: u32| slint::Color::from_argb_encoded(0xff00_0000 | rgb);
+            theme.set_accent(colour(*accent));
+            theme.set_base(colour(*base));
+        }
+        werk_app::chrome::hide_sports(get("sports") == "off");
+    }
+
     /// Shows the page on top, fading in unless the tier is light.
     fn show_page(&mut self, app: &App) {
         let Some(entry) = self.stack.last() else {
@@ -229,6 +250,12 @@ impl State {
         let Some(app) = self.app.upgrade() else {
             return;
         };
+        if matches!(
+            self.stack.last().map(|e| e.view.route()),
+            Some(Route::Settings { .. })
+        ) {
+            self.dress();
+        }
         self.pictures.next_draw();
         let top = self.top();
         self.with_entry(top, |view, cx| view.sync(cx));

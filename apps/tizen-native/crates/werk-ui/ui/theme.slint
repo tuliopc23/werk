@@ -2,6 +2,9 @@
 
 export global Theme {
     in property <bool> light;
+    // The chosen preset's accent and dark background.
+    in property <color> accent: #e64415;
+    in property <color> base: #141413;
     // A code is read dark on light in either theme.
     out property <color> qr-paper: #f3f3f3;
     // Over the video, whatever the theme.
@@ -12,13 +15,13 @@ export global Theme {
     out property <color> video-scrim: #00000099;
     out property <color> video-track: #ffffff40;
 
-    out property <color> signal: #e64415;
+    out property <color> signal: accent;
     out property <color> on-signal: #141413;
     out property <color> ok: #2e9e62;
     out property <color> warn: #d99b26;
     out property <color> error: #c93b3b;
 
-    out property <color> canvas: light ? #f2f0ea : #141413;
+    out property <color> canvas: light ? #f2f0ea : root.base;
     out property <color> surface: light ? #fbfaf7 : #1b1b19;
     out property <color> raised: light ? #ffffff : #242422;
     out property <color> hairline: light ? #d9d5cb : #34332f;

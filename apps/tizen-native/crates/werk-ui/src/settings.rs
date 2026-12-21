@@ -55,10 +55,16 @@ pub fn get(store: &WerkStorage, user: &str, key: &str) -> String {
         .flatten()
         .filter(|v| !v.is_empty() && v != "~")
         .unwrap_or_else(|| {
-            keys()
-                .get(key)
-                .map(|k| k.default.clone())
-                .unwrap_or_default()
+            keys().get(key).map_or_else(
+                // The TV app's own, which the web keeps elsewhere.
+                || match key {
+                    "werk-theme" => "system".into(),
+                    "werk-preset" => "Werk".into(),
+                    "werk-start-sound" => "true".into(),
+                    _ => String::new(),
+                },
+                |k| k.default.clone(),
+            )
         })
 }
 
@@ -66,12 +72,18 @@ pub fn on(store: &WerkStorage, user: &str, key: &str) -> bool {
     get(store, user, key) == "true"
 }
 
+/// A setting that holds several values. Kept empty, it holds none, not the
+/// default.
 pub fn list(store: &WerkStorage, user: &str, key: &str) -> Vec<String> {
-    get(store, user, key)
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned)
-        .collect()
+    let kept = store.get_setting(&scope(key, user), key).ok().flatten();
+    match kept {
+        Some(value) if value.is_empty() => return Vec::new(),
+        _ => get(store, user, key),
+    }
+    .split(',')
+    .filter(|s| !s.is_empty())
+    .map(str::to_owned)
+    .collect()
 }
 
 pub fn set(store: &WerkStorage, user: &str, key: &str, value: &str) {

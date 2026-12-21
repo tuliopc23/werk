@@ -1,0 +1,1014 @@
+//! Settings: the sections down the left, the chosen one's rows beside them.
+//! The keys, choices and defaults are the web app's, as its TV mode shows
+//! them.
+
+use serde_json::Value;
+use werk_app::action::{Action, TextKind};
+use werk_app::load::Loader;
+use werk_app::screen::{Block, Line, Screen, Tail};
+use werk_storage::CacheCategory;
+
+use crate::languages::LANGUAGES;
+use crate::pages::block::{Cx, Page};
+use crate::settings;
+
+/// Where a row's value is kept.
+#[derive(Clone, Copy, PartialEq)]
+enum At {
+    /// The web app's setting of this key.
+    Key(&'static str),
+    /// A field of the account's configuration on the server.
+    Server(&'static str),
+}
+
+enum Row {
+    Heading(&'static str),
+    Toggle(At, &'static str, &'static str),
+    /// One of the options.
+    Choice(At, &'static str, &'static str, Options),
+    /// Any number of them, in the order chosen.
+    Many(At, &'static str, &'static str, Options),
+    Action(&'static str, &'static str, String),
+    Info(&'static str, String),
+}
+
+type Options = Vec<(String, String)>;
+
+fn options(all: &[(&str, &str)]) -> Options {
+    all.iter()
+        .map(|(value, label)| ((*value).to_owned(), (*label).to_owned()))
+        .collect()
+}
+
+fn languages(first: &[(&str, &str)]) -> Options {
+    let mut all = options(first);
+    all.extend(
+        LANGUAGES
+            .iter()
+            .map(|(code, _, name)| ((*code).to_owned(), (*name).to_owned())),
+    );
+    all
+}
+
+fn seconds(all: &[u32]) -> Options {
+    all.iter()
+        .map(|s| {
+            let label = match s {
+                0..60 => format!("{s} seconds"),
+                60 => "1 minute".to_owned(),
+                s if s % 60 == 0 => format!("{} minutes", s / 60),
+                s => format!("{s} seconds"),
+            };
+            (s.to_string(), label)
+        })
+        .collect()
+}
+
+const SECTIONS: [(&str, &str); 13] = [
+    ("playback", "Playback"),
+    ("player", "Player"),
+    ("audio", "Audio"),
+    ("subtitles", "Subtitles"),
+    ("home", "Home"),
+    ("live", "Live and sports"),
+    ("browsing", "Posters and titles"),
+    ("interface", "Interface"),
+    ("theme", "Theme"),
+    ("account", "Account"),
+    ("cache", "Cache"),
+    ("diagnostics", "TV diagnostics"),
+    ("about", "About"),
+];
+
+const COMPETITIONS: [(&str, &str); 30] = [
+    ("soccer/eng.1", "Premier League"),
+    ("soccer/uefa.champions", "Champions League"),
+    ("soccer/esp.1", "La Liga"),
+    ("soccer/ita.1", "Serie A"),
+    ("soccer/ger.1", "Bundesliga"),
+    ("soccer/fra.1", "Ligue 1"),
+    ("soccer/bra.1", "Brasileirão"),
+    ("soccer/conmebol.libertadores", "Libertadores"),
+    ("basketball/nba", "NBA"),
+    ("racing/f1", "Formula 1"),
+    ("mma/ufc", "UFC"),
+    ("soccer/uefa.europa", "Europa League"),
+    ("soccer/uefa.europa.conf", "Conference League"),
+    ("soccer/eng.fa", "FA Cup"),
+    ("soccer/eng.league_cup", "League Cup"),
+    ("soccer/esp.copa_del_rey", "Copa del Rey"),
+    ("soccer/bra.copa_do_brazil", "Copa do Brasil"),
+    ("soccer/por.1", "Liga Portugal"),
+    ("soccer/ned.1", "Eredivisie"),
+    ("soccer/arg.1", "Liga Argentina"),
+    ("soccer/usa.1", "MLS"),
+    ("soccer/mex.1", "Liga MX"),
+    ("soccer/fifa.world", "World Cup"),
+    ("soccer/uefa.euro", "Euro"),
+    ("soccer/conmebol.america", "Copa América"),
+    ("football/nfl", "NFL"),
+    ("hockey/nhl", "NHL"),
+    ("baseball/mlb", "MLB"),
+    ("tennis/atp", "ATP Tour"),
+    ("tennis/wta", "WTA Tour"),
+];
+
+/// The web app's colour presets: name, accent, dark background.
+pub const PRESETS: [(&str, u32, u32); 9] = [
+    ("Werk", 0xe64415, 0x141413),
+    ("Midnight", 0x5649bb, 0x000000),
+    ("Deep purple", 0x8659c9, 0x0a050d),
+    ("Desert", 0xc08b57, 0x090e11),
+    ("Pink", 0xbb5889, 0x0f060c),
+    ("Sun", 0xc17e21, 0x0b0803),
+    ("Crimson", 0x8c1d1d, 0x0c0d10),
+    ("Rainforest", 0x1d975a, 0x050d0c),
+    ("Ocean", 0x1a72a8, 0x050a0d),
+];
+
+pub struct SettingsPage {
+    section: &'static str,
+    /// The account's configuration on the server, once it has come.
+    configuration: Option<Value>,
+    /// The row whose choices are listed in place of the section.
+    picking: Option<usize>,
+    out: Option<Action>,
+}
+
+impl SettingsPage {
+    pub fn new(section: Option<&str>) -> Self {
+        SettingsPage {
+            section: SECTIONS
+                .iter()
+                .find(|(id, _)| Some(*id) == section)
+                .map_or(SECTIONS[0].0, |s| s.0),
+            configuration: None,
+            picking: None,
+            out: None,
+        }
+    }
+
+    fn value(&self, loader: &Loader, at: At) -> String {
+        match at {
+            At::Key(key) => settings::get(loader.store(), &loader.client().user(), key),
+            At::Server(field) => match self.configuration.as_ref().map(|c| &c[field]) {
+                Some(Value::String(s)) => s.clone(),
+                Some(Value::Bool(b)) => b.to_string(),
+                _ => String::new(),
+            },
+        }
+    }
+
+    fn store(&mut self, cx: &mut Cx<Self>, at: At, value: String) {
+        match at {
+            At::Key(key) => {
+                let client = cx.client().clone();
+                let store = cx.loader.store().clone();
+                settings::set(&store, &client.user(), key, &value);
+                cx.load(
+                    settings::save(client, store, key.to_owned(), value),
+                    |_, _, ()| {},
+                );
+            }
+            At::Server(field) => {
+                let Some(configuration) = &mut self.configuration else {
+                    return;
+                };
+                configuration[field] = match &configuration[field] {
+                    Value::Bool(_) => Value::Bool(value == "true"),
+                    _ => Value::String(value),
+                };
+                let body = configuration.clone();
+                let client = cx.client().clone();
+                cx.load(
+                    async move {
+                        let path = format!("/Users/Configuration?userId={}", client.user());
+                        let url = format!("{}{path}", client.base);
+                        client
+                            .http()
+                            .post(url)
+                            .header("Authorization", client.authorization())
+                            .json(&body)
+                            .send()
+                            .await
+                            .is_ok_and(|r| r.status().is_success())
+                    },
+                    |p, _, saved| {
+                        if !saved {
+                            p.out = Some(Action::Toast("The server did not save that.".into()));
+                        }
+                    },
+                );
+            }
+        }
+    }
+
+    fn rows(&self, loader: &Loader) -> Vec<Row> {
+        use At::{Key, Server};
+        use Row::{Action as Do, Choice, Heading, Info, Many, Toggle};
+        let segment = options(&[
+            ("ask", "Show a skip button"),
+            ("skip", "Skip automatically"),
+            ("none", "Do nothing"),
+        ]);
+        match self.section {
+            "playback" => vec![
+                Heading("Versions"),
+                Toggle(
+                    Key("autoPlayFirst"),
+                    "Auto-play the first version",
+                    "Off, Play lists the versions to choose from. Resuming goes back to the one you watched.",
+                ),
+                Toggle(
+                    Key("preloadVersions"),
+                    "Find versions when a title opens",
+                    "So Play and the version list don't wait.",
+                ),
+                Heading("Next episode"),
+                Toggle(
+                    Server("EnableNextEpisodeAutoPlay"),
+                    "Play it automatically",
+                    "Counts down, then plays the next episode.",
+                ),
+                Choice(
+                    Key("stillWatching"),
+                    "Ask if you are still watching",
+                    "After this many in a row without a key press.",
+                    options(&[
+                        ("0", "Never"),
+                        ("2", "After 2"),
+                        ("3", "After 3"),
+                        ("4", "After 4"),
+                        ("5", "After 5"),
+                        ("8", "After 8"),
+                    ]),
+                ),
+                Toggle(
+                    Key("nextFallbackFirst"),
+                    "Play the first version when none matches",
+                    "Otherwise the next episode's version list opens.",
+                ),
+                Choice(
+                    Key("nextPrompt"),
+                    "Show the prompt",
+                    "",
+                    options(&[
+                        ("credits", "When the credits start"),
+                        ("end", "Before the end"),
+                        ("off", "Never"),
+                    ]),
+                ),
+                Choice(
+                    Key("nextLead"),
+                    "Before the end",
+                    "Used when an episode has no credits marked.",
+                    seconds(&[15, 30, 45, 60, 90, 120]),
+                ),
+                Choice(
+                    Key("nextCountdown"),
+                    "Countdown",
+                    "",
+                    seconds(&[5, 10, 15, 30]),
+                ),
+                Toggle(Key("skipFillers"), "Skip filler episodes", ""),
+                Toggle(Key("skipRecaps"), "Skip recap episodes", ""),
+                Heading("Skipping"),
+                Choice(Key("segmentIntro"), "Intros", "", segment.clone()),
+                Choice(Key("segmentRecap"), "Recaps", "", segment.clone()),
+                Choice(Key("segmentOutro"), "Credits", "", segment.clone()),
+                Choice(Key("segmentPreview"), "Previews", "", segment.clone()),
+                Choice(Key("segmentCommercial"), "Ads", "", segment),
+            ],
+            "player" => vec![
+                Choice(
+                    Key("aiostreams-web-player-quality"),
+                    "Quality",
+                    "Above this the server converts a version down. Original plays it as it is.",
+                    options(&[
+                        ("0", "Original"),
+                        ("20000000", "20 Mbps"),
+                        ("12000000", "12 Mbps"),
+                        ("8000000", "8 Mbps"),
+                        ("4000000", "4 Mbps"),
+                        ("2000000", "2 Mbps"),
+                    ]),
+                ),
+                Choice(
+                    Key("aiostreams-web-video-fit"),
+                    "Picture",
+                    "",
+                    options(&[("fit", "Fit"), ("crop", "Crop"), ("stretch", "Stretch")]),
+                ),
+                Heading("Controls"),
+                Choice(
+                    Key("aiostreams-web-controls-seek-step"),
+                    "Skip length",
+                    "How far Left and Right jump.",
+                    seconds(&[5, 10, 15, 30]),
+                ),
+                Toggle(
+                    Key("aiostreams-web-controls-clock"),
+                    "Show the time",
+                    "The time of day at the top of the player.",
+                ),
+            ],
+            "audio" => vec![
+                Heading("Language"),
+                Choice(
+                    Server("AudioLanguagePreference"),
+                    "Audio language",
+                    "A version plays this when it has it, otherwise its own default.",
+                    languages(&[
+                        ("", "The version's default"),
+                        ("OriginalLanguage", "Original language"),
+                    ]),
+                ),
+                Toggle(
+                    Server("PlayDefaultAudioTrack"),
+                    "Play the version's default track first",
+                    "",
+                ),
+                Toggle(
+                    Server("RememberAudioSelections"),
+                    "Remember picks per show",
+                    "",
+                ),
+            ],
+            "subtitles" => vec![
+                Heading("Language"),
+                Choice(
+                    Server("SubtitleLanguagePreference"),
+                    "Subtitle language",
+                    "",
+                    languages(&[("", "Any")]),
+                ),
+                Choice(
+                    Server("SubtitleMode"),
+                    "Subtitles",
+                    "",
+                    options(&[
+                        ("Default", "Default"),
+                        ("Always", "Always"),
+                        ("Smart", "When the audio is not in my language"),
+                        ("OnlyForced", "Only forced"),
+                        ("None", "Off"),
+                    ]),
+                ),
+                Toggle(
+                    Server("RememberSubtitleSelections"),
+                    "Remember picks per show",
+                    "",
+                ),
+                Heading("Text"),
+                Choice(
+                    Key("subtitleSize"),
+                    "Size",
+                    "",
+                    options(&[
+                        ("tiny", "Tiny"),
+                        ("small", "Small"),
+                        ("normal", "Normal"),
+                        ("large", "Large"),
+                        ("huge", "Huge"),
+                    ]),
+                ),
+                Toggle(Key("subtitleBold"), "Bold", ""),
+                Choice(
+                    Key("subtitleColor"),
+                    "Colour",
+                    "",
+                    options(&[
+                        ("#ffffff", "White"),
+                        ("#ffff00", "Yellow"),
+                        ("#00ffff", "Cyan"),
+                        ("#00ff00", "Green"),
+                        ("#cccccc", "Grey"),
+                    ]),
+                ),
+                Choice(
+                    Key("subtitlePosition"),
+                    "Height",
+                    "How far above the bottom.",
+                    options(&[
+                        ("-5", "Lower"),
+                        ("0", "Usual"),
+                        ("5", "Higher"),
+                        ("10", "Higher still"),
+                        ("20", "Much higher"),
+                    ]),
+                ),
+                Heading("Outline and background"),
+                Choice(
+                    Key("subtitleOutline"),
+                    "Outline",
+                    "",
+                    options(&[
+                        ("none", "None"),
+                        ("thin", "Thin"),
+                        ("normal", "Normal"),
+                        ("thick", "Thick"),
+                    ]),
+                ),
+                Choice(
+                    Key("subtitleBackgroundOpacity"),
+                    "Background",
+                    "",
+                    options(&[
+                        ("0", "None"),
+                        ("25", "25%"),
+                        ("50", "50%"),
+                        ("75", "75%"),
+                        ("100", "Solid"),
+                    ]),
+                ),
+            ],
+            "home" => vec![
+                Choice(
+                    Key("heroMode"),
+                    "Hero",
+                    "",
+                    options(&[
+                        ("rotate", "Rotates through featured titles"),
+                        ("follow", "Follows the selected card"),
+                    ]),
+                ),
+                Choice(
+                    Key("heroSeconds"),
+                    "Time on each title",
+                    "While the hero rotates.",
+                    seconds(&[5, 7, 9, 12, 15, 20, 30]),
+                ),
+                Toggle(
+                    Key("mergeNextUp"),
+                    "Merge continue watching and next up",
+                    "",
+                ),
+                Choice(
+                    Key("liveTv"),
+                    "Live TV",
+                    "Hidden, channels also leave search and favourites.",
+                    options(&[
+                        ("home", "In Live and on home"),
+                        ("nav", "In Live only"),
+                        ("off", "Hidden"),
+                    ]),
+                ),
+            ],
+            "live" => vec![
+                Heading("Live TV"),
+                Toggle(
+                    Key("liveMerge"),
+                    "One entry for each channel",
+                    "A channel listed more than once shows once.",
+                ),
+                Toggle(Key("liveFavouritesFirst"), "Favourites first", ""),
+                Heading("Spoilers"),
+                Toggle(
+                    Key("blurSpoilers"),
+                    "Hide spoilers",
+                    "Episodes you haven't started hide their pictures and descriptions.",
+                ),
+                Heading("Sports"),
+                Choice(
+                    Key("sports"),
+                    "Sports",
+                    "",
+                    options(&[
+                        ("home", "As a tab and on home"),
+                        ("nav", "As a tab only"),
+                        ("off", "Hidden"),
+                    ]),
+                ),
+                Toggle(Key("sportsHideScores"), "Hide scores", ""),
+                Many(Key("sportsLeagues"), "Leagues", "", options(&COMPETITIONS)),
+                Many(
+                    Key("sportsLanguages"),
+                    "Preferred channel languages",
+                    "",
+                    options(&[
+                        ("pt", "Portuguese"),
+                        ("en", "English"),
+                        ("es", "Spanish"),
+                        ("fr", "French"),
+                        ("de", "German"),
+                        ("it", "Italian"),
+                    ]),
+                ),
+                Toggle(
+                    Key("sportsBroadcasters"),
+                    "Match by official broadcaster",
+                    "Also lists channels that hold the rights.",
+                ),
+                Many(
+                    Key("sportsRegions"),
+                    "Broadcaster regions",
+                    "",
+                    options(&[
+                        ("BR", "BR"),
+                        ("UK", "UK"),
+                        ("US", "US"),
+                        ("MENA", "MENA"),
+                        ("EU", "EU"),
+                    ]),
+                ),
+                Choice(
+                    Key("sportsQuality"),
+                    "Least quality for broadcaster channels",
+                    "",
+                    options(&[
+                        ("ANY", "Any"),
+                        ("HD", "HD"),
+                        ("FHD", "Full HD"),
+                        ("4K", "4K"),
+                    ]),
+                ),
+            ],
+            "browsing" => vec![
+                Heading("Posters and grids"),
+                Choice(
+                    Key("posterSize"),
+                    "Poster size",
+                    "",
+                    options(&[("small", "Small"), ("medium", "Medium"), ("large", "Large")]),
+                ),
+                Many(
+                    Key("posterText"),
+                    "Under posters",
+                    "",
+                    options(&[("title", "Title"), ("year", "Year")]),
+                ),
+                Toggle(Key("combineSearch"), "Combine movie and show results", ""),
+                Heading("Trailers"),
+                Many(
+                    Key("trailers"),
+                    "Play by themselves",
+                    "",
+                    options(&[
+                        ("cards", "Cards"),
+                        ("hero", "Hero"),
+                        ("item", "Title pages"),
+                    ]),
+                ),
+                Heading("Episodes"),
+                Toggle(Key("markUnaired"), "Mark unaired episodes", ""),
+            ],
+            "interface" => vec![
+                Heading("Navigation"),
+                Choice(
+                    Key("aiostreams-web-interface-start-page"),
+                    "Start on",
+                    "",
+                    options(&[
+                        ("home", "Home"),
+                        ("discover", "Discover"),
+                        ("livetv", "Live TV"),
+                        ("favourites", "Favourites"),
+                    ]),
+                ),
+                Choice(
+                    Key("aiostreams-web-interface-tab-names"),
+                    "Tab names",
+                    "",
+                    options(&[("shown", "Shown"), ("hidden", "Hidden")]),
+                ),
+                Heading("Time"),
+                Choice(
+                    Key("timeFormat"),
+                    "Time format",
+                    "",
+                    options(&[("auto", "Automatic"), ("12", "12-hour"), ("24", "24-hour")]),
+                ),
+            ],
+            "theme" => vec![
+                Choice(
+                    Key("werk-theme"),
+                    "Theme",
+                    "",
+                    options(&[
+                        ("system", "Match my TV"),
+                        ("light", "Werk Light"),
+                        ("dark", "Werk Dark"),
+                    ]),
+                ),
+                Choice(
+                    Key("werk-preset"),
+                    "Colours",
+                    "Accent and dark background.",
+                    options(&PRESETS.map(|p| (p.0, p.0))),
+                ),
+                Toggle(
+                    Key("werk-start-sound"),
+                    "Start sound",
+                    "A short chime as Werk opens.",
+                ),
+                Choice(
+                    Key("aiostreams-web-theme-glass-surface"),
+                    "Glass surface",
+                    "What the navigation and panels sit on.",
+                    options(&[
+                        ("solid", "Solid"),
+                        ("frosted", "Frosted glass"),
+                        ("liquid", "Liquid glass"),
+                    ]),
+                ),
+            ],
+            "account" => vec![
+                Do(
+                    "quick-connect",
+                    "Quick Connect",
+                    "Sign another device in with the code it shows.".into(),
+                ),
+                Do("sign-out", "Sign out", loader.client().base.clone()),
+            ],
+            "cache" => {
+                let usage = loader.store().cache_usage().unwrap_or_default();
+                let size = |category| {
+                    let bytes = usage.by_category.get(&category).copied().unwrap_or(0);
+                    format!("{:.1} MB", bytes as f64 / 1e6)
+                };
+                let mut rows: Vec<Row> = CacheCategory::ALL
+                    .into_iter()
+                    .map(|c| {
+                        let name = match c.as_str() {
+                            "home" => "Home and libraries",
+                            "titles" => "Title pages",
+                            "history" => "Activity",
+                            "search" => "Searches",
+                            "artwork" => "Artwork",
+                            _ => "Account and server",
+                        };
+                        Info(name, size(c))
+                    })
+                    .collect();
+                rows.push(Do(
+                    "clear-cache",
+                    "Clear everything",
+                    "Pages load from the server again.".into(),
+                ));
+                rows
+            }
+            "diagnostics" => vec![
+                Info("Server", loader.client().base.clone()),
+                Info(
+                    "Player",
+                    match crate::device() {
+                        werk_media::Device::Tizen(major) => format!("Samsung, Tizen {major}"),
+                        werk_media::Device::Any => "This computer".into(),
+                    },
+                ),
+                Info(
+                    "Saved on this device",
+                    format!(
+                        "{:.1} MB",
+                        loader
+                            .store()
+                            .cache_usage()
+                            .unwrap_or_default()
+                            .total_stored_bytes as f64
+                            / 1e6
+                    ),
+                ),
+            ],
+            _ => vec![Info("Werk", env!("CARGO_PKG_VERSION").into())],
+        }
+    }
+
+    /// The chosen values of a row that takes several.
+    fn chosen(&self, loader: &Loader, at: At) -> Vec<String> {
+        match at {
+            At::Key(key) => settings::list(loader.store(), &loader.client().user(), key),
+            At::Server(_) => self
+                .value(loader, at)
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .collect(),
+        }
+    }
+
+    fn line(&self, loader: &Loader, index: usize, row: &Row) -> Option<Line> {
+        let id = format!("row:{index}");
+        let label_of = |options: &Options, value: &str| {
+            options
+                .iter()
+                .find(|(v, _)| v == value)
+                .map_or_else(|| value.to_owned(), |o| o.1.clone())
+        };
+        Some(match row {
+            Row::Heading(_) => return None,
+            Row::Toggle(at, label, help) => {
+                let on = self.value(loader, *at) == "true";
+                Line::new(id, *label)
+                    .detail(*help)
+                    .tail(if on { Tail::On } else { Tail::Off })
+            }
+            Row::Choice(at, label, help, options) => Line::new(id, *label)
+                .detail(*help)
+                .value(label_of(options, &self.value(loader, *at)))
+                .tail(Tail::Chevron),
+            Row::Many(at, label, help, options) => {
+                let chosen = self.chosen(loader, *at);
+                let value = match chosen.as_slice() {
+                    [] => "None".to_owned(),
+                    [one] => label_of(options, one),
+                    [one, rest @ ..] => format!("{} +{}", label_of(options, one), rest.len()),
+                };
+                Line::new(id, *label)
+                    .detail(*help)
+                    .value(value)
+                    .tail(Tail::Chevron)
+            }
+            Row::Action(action, label, help) => Line::new(*action, *label)
+                .detail(help.clone())
+                .tail(Tail::Chevron),
+            Row::Info(label, value) => Line::new(id, *label).value(value.clone()),
+        })
+    }
+}
+
+impl Page for SettingsPage {
+    fn open(&mut self, cx: &mut Cx<Self>) {
+        cx.get("/Users/Me", Vec::new(), |p, _, user| {
+            if let Ok(user) = user {
+                p.configuration = Some(user["Configuration"].clone());
+            }
+        });
+        let client = cx.client().clone();
+        let store = cx.loader.store().clone();
+        cx.load(settings::pull(client, store), |_, _, ()| {});
+    }
+
+    fn screen(&self, loader: &Loader) -> Screen {
+        let side = SECTIONS
+            .iter()
+            .map(|(id, name)| {
+                let mut line = Line::new(format!("section:{id}"), *name);
+                line.selected = *id == self.section;
+                line
+            })
+            .collect();
+        let name = SECTIONS
+            .iter()
+            .find(|s| s.0 == self.section)
+            .map_or("Settings", |s| s.1);
+        let rows = self.rows(loader);
+        let picking = self.picking.and_then(|i| rows.get(i));
+        let blocks = match picking {
+            Some(Row::Choice(at, label, help, options) | Row::Many(at, label, help, options)) => {
+                let many = matches!(picking, Some(Row::Many(..)));
+                let chosen = if many {
+                    self.chosen(loader, *at)
+                } else {
+                    vec![self.value(loader, *at)]
+                };
+                let lines = options
+                    .iter()
+                    .map(|(value, text)| {
+                        let mut line = Line::new(format!("option:{value}"), text.clone());
+                        if chosen.contains(value) {
+                            line = line.tail(Tail::Check);
+                        }
+                        line
+                    })
+                    .collect();
+                let mut blocks = vec![Block::Title((*label).to_owned())];
+                if !help.is_empty() {
+                    blocks.push(Block::Text((*help).to_owned()));
+                }
+                blocks.push(Block::Lines(lines));
+                blocks
+            }
+            _ => {
+                let mut blocks = vec![Block::Title(name.to_owned())];
+                let mut lines = Vec::new();
+                for (index, row) in rows.iter().enumerate() {
+                    if let Row::Heading(text) = row {
+                        if !lines.is_empty() {
+                            blocks.push(Block::Lines(std::mem::take(&mut lines)));
+                        }
+                        blocks.push(Block::Heading((*text).to_owned()));
+                    }
+                    lines.extend(self.line(loader, index, row));
+                }
+                if !lines.is_empty() {
+                    blocks.push(Block::Lines(lines));
+                }
+                blocks
+            }
+        };
+        Screen {
+            side,
+            blocks,
+            ..Default::default()
+        }
+    }
+
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if let Some(section) = id.strip_prefix("section:") {
+            self.section = SECTIONS.iter().find(|s| s.0 == section)?.0;
+            self.picking = None;
+            return None;
+        }
+        let mut rows = self.rows(cx.loader);
+        if let Some(value) = id.strip_prefix("option:") {
+            let index = self.picking?;
+            match rows.get(index)? {
+                Row::Choice(at, ..) => {
+                    self.store(cx, *at, value.to_owned());
+                    self.picking = None;
+                    cx.focus(format!("row:{index}"));
+                }
+                Row::Many(at, ..) => {
+                    let mut chosen = self.chosen(cx.loader, *at);
+                    match chosen.iter().position(|c| c == value) {
+                        Some(i) => {
+                            chosen.remove(i);
+                        }
+                        None => chosen.push(value.to_owned()),
+                    }
+                    self.store(cx, *at, chosen.join(","));
+                }
+                _ => {}
+            }
+            return None;
+        }
+        match id {
+            "sign-out" => return Some(Action::SignOut),
+            "quick-connect" => {
+                cx.edit("quick-connect", "", TextKind::Number);
+                return None;
+            }
+            "clear-cache" => {
+                let cleared = cx.loader.store().remove_all_cache().is_ok();
+                let said = if cleared {
+                    "Cleared"
+                } else {
+                    "Could not clear"
+                };
+                return Some(Action::Toast(said.into()));
+            }
+            _ => {}
+        }
+        let index: usize = id.strip_prefix("row:")?.parse().ok()?;
+        if index >= rows.len() {
+            return None;
+        }
+        match rows.swap_remove(index) {
+            Row::Toggle(at, ..) => {
+                let on = self.value(cx.loader, at) == "true";
+                self.store(cx, at, (!on).to_string());
+            }
+            Row::Choice(..) | Row::Many(..) => self.picking = Some(index),
+            _ => {}
+        }
+        None
+    }
+
+    fn text(&mut self, cx: &mut Cx<Self>, id: &str, value: &str, done: bool) -> Option<Action> {
+        if id != "quick-connect" || !done || value.is_empty() {
+            return None;
+        }
+        let client = cx.client().clone();
+        let code = value.trim().to_owned();
+        cx.load(
+            async move {
+                let url = client.url(
+                    "/QuickConnect/Authorize",
+                    &[("code", code), ("userId", client.user())],
+                );
+                client
+                    .http()
+                    .post(url)
+                    .header("Authorization", client.authorization())
+                    .send()
+                    .await
+                    .is_ok_and(|r| r.status().is_success())
+            },
+            |p, _, approved| {
+                let said = if approved {
+                    "The device is signed in"
+                } else {
+                    "That code did not work"
+                };
+                p.out = Some(Action::Toast(said.into()));
+            },
+        );
+        None
+    }
+
+    fn back(&mut self, cx: &mut Cx<Self>) -> bool {
+        let Some(index) = self.picking.take() else {
+            return false;
+        };
+        cx.focus(format!("row:{index}"));
+        true
+    }
+
+    fn action(&mut self) -> Option<Action> {
+        self.out.take()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use werk_core::jellyfin::{Client, Device};
+    use werk_storage::WerkStorage;
+
+    use super::*;
+    use crate::pages::block::drive;
+
+    fn loader(runtime: &tokio::runtime::Runtime) -> Loader {
+        let device = Device {
+            name: "test".into(),
+            id: "test".into(),
+            version: "0".into(),
+        };
+        // Nothing listens here: what is saved stays on the device.
+        let http = werk_core::build_http_client("test").expect("client");
+        let client = Client::new(http, "http://127.0.0.1:9", device).signed_in("t", "u");
+        let store = Arc::new(WerkStorage::open_in_memory(1 << 20).expect("store"));
+        Loader::new(runtime.handle().clone(), client, store, Arc::new(|_| {}))
+    }
+
+    fn line(screen: &Screen, title: &str) -> Line {
+        screen
+            .blocks
+            .iter()
+            .filter_map(|b| match b {
+                Block::Lines(lines) => Some(lines),
+                _ => None,
+            })
+            .flatten()
+            .find(|l| l.title == title)
+            .cloned()
+            .unwrap_or_else(|| panic!("no row {title}"))
+    }
+
+    fn press(loader: &Loader, page: &mut SettingsPage, id: &str) -> Option<Action> {
+        drive(loader, page, |p, cx| p.activate(cx, id))
+    }
+
+    #[test]
+    fn every_section_has_rows() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        for (id, name) in SECTIONS {
+            let page = SettingsPage::new(Some(id));
+            let screen = page.screen(&loader);
+            assert_eq!(screen.side.len(), SECTIONS.len());
+            assert!(!page.rows(&loader).is_empty(), "{name} is empty");
+        }
+    }
+
+    #[test]
+    fn a_switch_turns_and_is_kept() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = SettingsPage::new(Some("playback"));
+        let row = line(&page.screen(&loader), "Auto-play the first version");
+        assert_eq!(row.tail, Tail::Off);
+        press(&loader, &mut page, &row.id);
+        let row = line(&page.screen(&loader), "Auto-play the first version");
+        assert_eq!(row.tail, Tail::On);
+        assert!(settings::on(loader.store(), "u", "autoPlayFirst"));
+    }
+
+    #[test]
+    fn a_choice_lists_its_options_and_takes_one() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = SettingsPage::new(Some("player"));
+        let row = line(&page.screen(&loader), "Skip length");
+        press(&loader, &mut page, &row.id);
+        let listed = line(&page.screen(&loader), "15 seconds");
+        press(&loader, &mut page, &listed.id);
+        let row = line(&page.screen(&loader), "Skip length");
+        assert_eq!(row.value, "15 seconds");
+    }
+
+    #[test]
+    fn several_can_be_chosen_and_none_stays_none() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = SettingsPage::new(Some("browsing"));
+        let row = line(&page.screen(&loader), "Under posters");
+        press(&loader, &mut page, &row.id);
+        press(&loader, &mut page, "option:title");
+        press(&loader, &mut page, "option:year");
+        assert!(settings::list(loader.store(), "u", "posterText").is_empty());
+        press(&loader, &mut page, "option:year");
+        assert_eq!(settings::list(loader.store(), "u", "posterText"), ["year"]);
+        assert!(drive(&loader, &mut page, |p, cx| p.back(cx)));
+        assert_eq!(line(&page.screen(&loader), "Under posters").value, "Year");
+    }
+
+    #[test]
+    fn sign_out_asks_the_app() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let mut page = SettingsPage::new(Some("account"));
+        assert_eq!(press(&loader, &mut page, "sign-out"), Some(Action::SignOut));
+    }
+}
