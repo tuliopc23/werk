@@ -9,12 +9,7 @@ export type StreamTransport = 'usenet' | 'proxy';
  * went quiet for longer than the session idle timeout); the rest are forced.
  */
 export type StreamEndReason =
-  | 'idle'
-  | 'stopped'
-  | 'banned'
-  | 'limit'
-  | 'error'
-  | 'stale';
+  'idle' | 'stopped' | 'banned' | 'limit' | 'error' | 'stale';
 
 /** A persisted session row (active when `endedAt` is undefined). */
 export interface StreamSessionRow {

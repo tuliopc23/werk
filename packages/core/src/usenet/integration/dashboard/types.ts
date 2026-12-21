@@ -4,11 +4,7 @@ import type { appConfig } from '../../../utils/index.js';
 export type ProviderSetting = (typeof appConfig.usenet.providers)[number];
 
 export type ProviderState =
-  | 'online'
-  | 'connecting'
-  | 'offline'
-  | 'auth_failed'
-  | 'disabled';
+  'online' | 'connecting' | 'offline' | 'auth_failed' | 'disabled';
 
 /** Live per-provider connection info for the dashboard + ordering. */
 export interface ProviderPoolInfo {

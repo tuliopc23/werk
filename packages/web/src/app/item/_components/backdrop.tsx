@@ -81,7 +81,9 @@ export function Backdrop({
         'absolute inset-0 h-full w-full object-cover',
         loaded && arrived.late && 'transition-opacity duration-700',
         // The blur wash is paint the legacy engine cannot spare.
-        wash && !__LEGACY_TV__ ? 'scale-125 blur-3xl saturate-150' : 'object-top',
+        wash && !__LEGACY_TV__
+          ? 'scale-125 blur-3xl saturate-150'
+          : 'object-top',
         !loaded ? 'opacity-0' : wash ? 'opacity-50' : 'opacity-100'
       )}
     />

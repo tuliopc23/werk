@@ -185,13 +185,11 @@ router.get(
               signal
             ),
         },
-        ...fallbacks.map(
-          (f): FailoverAttempt => ({
-            label: describeChainItem(f),
-            rank: f.rank,
-            resolve: resolveTarget(f),
-          })
-        ),
+        ...fallbacks.map((f): FailoverAttempt => ({
+          label: describeChainItem(f),
+          rank: f.rank,
+          resolve: resolveTarget(f),
+        })),
       ];
 
       const runCfg = {

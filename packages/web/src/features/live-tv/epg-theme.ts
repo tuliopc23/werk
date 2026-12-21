@@ -12,19 +12,41 @@ export interface ChannelMeta {
 }
 
 const GENRE_RULES: Array<[RegExp, EpgTone]> = [
-  [/\b(sport|sports|football|soccer|futebol|nba|nfl|f1|formula|ufc|tennis|golf|espn|sky sport|dazn|premier|champions|match|race|racing)\b/i, 0],
-  [/\b(news|notícia|noticia|jornal|info|cnn|bbc news|sky news|bloomberg|cnbc|al jazeera|24h)\b/i, 1],
-  [/\b(movie|movies|film|films|cinema|filme|filmes|hbo|telecine|tcm|amc|showtime|starz)\b/i, 2],
-  [/\b(series|série|serie|drama|thriller|crime|mystery|comedy|comédia|sitcom|fx|syfy|alibi)\b/i, 3],
-  [/\b(kids|children|cartoon|animation|infantil|cbbc|disney|nick|boomerang|family|família)\b/i, 4],
-  [/\b(doc|documentary|documentário|nature|science|history|discovery|nat geo|arte|animal)\b/i, 5],
+  [
+    /\b(sport|sports|football|soccer|futebol|nba|nfl|f1|formula|ufc|tennis|golf|espn|sky sport|dazn|premier|champions|match|race|racing)\b/i,
+    0,
+  ],
+  [
+    /\b(news|notícia|noticia|jornal|info|cnn|bbc news|sky news|bloomberg|cnbc|al jazeera|24h)\b/i,
+    1,
+  ],
+  [
+    /\b(movie|movies|film|films|cinema|filme|filmes|hbo|telecine|tcm|amc|showtime|starz)\b/i,
+    2,
+  ],
+  [
+    /\b(series|série|serie|drama|thriller|crime|mystery|comedy|comédia|sitcom|fx|syfy|alibi)\b/i,
+    3,
+  ],
+  [
+    /\b(kids|children|cartoon|animation|infantil|cbbc|disney|nick|boomerang|family|família)\b/i,
+    4,
+  ],
+  [
+    /\b(doc|documentary|documentário|nature|science|history|discovery|nat geo|arte|animal)\b/i,
+    5,
+  ],
   [/\b(music|música|mtv|concert|arts|culture|opera|jazz|hits)\b/i, 6],
-  [/\b(reality|talk|variety|lifestyle|food|cooking|bake|travel|home|entertainment)\b/i, 7],
+  [
+    /\b(reality|talk|variety|lifestyle|food|cooking|bake|travel|home|entertainment)\b/i,
+    7,
+  ],
   [/\b(live|event|ppv|box office|special)\b/i, 8],
 ];
 
 const REGION_RE = /^(?:\[|\(|)?\s*([A-Z]{2})\s*(?:\]|\)|:|\|)\s+/;
-const QUALITY_RE = /\b(4K|UHD|FHD|HD|SD|RAW|HEVC|H\.?265|MULTI|HDR|DOLBY|50FPS|60FPS|1080P|720P)\b/gi;
+const QUALITY_RE =
+  /\b(4K|UHD|FHD|HD|SD|RAW|HEVC|H\.?265|MULTI|HDR|DOLBY|50FPS|60FPS|1080P|720P)\b/gi;
 const NOISE_SUFFIX_RE = /\s*(?:[-|/:]+)\s*$/;
 
 function hashString(input: string): number {
@@ -112,5 +134,9 @@ export function channelMonogram(rawName?: string | null): string {
     .filter(Boolean);
   if (!words.length) return 'TV';
   if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  return (words[0][0] + (words[1][0] ?? '') + (words[2]?.[0] ?? '')).toUpperCase();
+  return (
+    words[0][0] +
+    (words[1][0] ?? '') +
+    (words[2]?.[0] ?? '')
+  ).toUpperCase();
 }

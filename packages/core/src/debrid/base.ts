@@ -31,10 +31,7 @@ type DebridErrorCode =
   | 'DOWNLOAD_FAILED';
 
 type DebridErrorType =
-  | 'api_error'
-  | 'store_error'
-  | 'unknown_error'
-  | 'upstream_error';
+  'api_error' | 'store_error' | 'unknown_error' | 'upstream_error';
 
 export class DebridError extends Error {
   body?: unknown;

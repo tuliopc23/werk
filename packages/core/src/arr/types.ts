@@ -13,11 +13,7 @@ export interface ArrInstance {
 }
 
 export type ArrRepairState =
-  | 'pending'
-  | 'blocklisted'
-  | 'searched'
-  | 'done'
-  | 'failed';
+  'pending' | 'blocklisted' | 'searched' | 'done' | 'failed';
 
 export interface ArrRepair {
   state: ArrRepairState;

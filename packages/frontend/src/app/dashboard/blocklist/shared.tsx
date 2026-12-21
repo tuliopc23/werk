@@ -96,9 +96,7 @@ export interface Snapshot {
 }
 
 export type PublicExportField =
-  | 'publicExport'
-  | 'publicExportScope'
-  | 'publicExportPassword';
+  'publicExport' | 'publicExportScope' | 'publicExportPassword';
 
 export interface AggregatedEntry {
   key: string;

@@ -7,8 +7,14 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
 gsap.defaults({ ease: 'power3.out', duration: 0.85 });
 
-const $ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
-const $$ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => Array.from(c.querySelectorAll<T>(s));
+const $ = <T extends Element = HTMLElement>(
+  s: string,
+  c: ParentNode = document
+) => c.querySelector<T>(s);
+const $$ = <T extends Element = HTMLElement>(
+  s: string,
+  c: ParentNode = document
+) => Array.from(c.querySelectorAll<T>(s));
 
 export function initMotion() {
   const root = document.documentElement;
@@ -28,8 +34,12 @@ export function initMotion() {
     document.body.style.overflow = open ? 'hidden' : '';
   };
 
-  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-  $$('[data-sheet-link]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  burger?.addEventListener('click', () =>
+    setMenu(burger.getAttribute('aria-expanded') !== 'true')
+  );
+  $$('[data-sheet-link]').forEach((a) =>
+    a.addEventListener('click', () => setMenu(false))
+  );
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') setMenu(false);
   });
@@ -56,8 +66,13 @@ export function initMotion() {
   $$<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const url = new URL(a.href, location.href);
-      if (url.pathname.replace(/\/$/, '') !== location.pathname.replace(/\/$/, '')) return;
-      const target = url.hash ? document.getElementById(url.hash.slice(1)) : null;
+      if (
+        url.pathname.replace(/\/$/, '') !== location.pathname.replace(/\/$/, '')
+      )
+        return;
+      const target = url.hash
+        ? document.getElementById(url.hash.slice(1))
+        : null;
       if (!target) return;
       e.preventDefault();
       lenis?.scrollTo(target, { offset: -86, duration: 1.15 });
@@ -72,19 +87,45 @@ export function initMotion() {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     if (lines.length) {
       const splits = lines.map((el) =>
-        SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'wk-line-mask', aria: 'auto' })
+        SplitText.create(el, {
+          type: 'lines',
+          mask: 'lines',
+          linesClass: 'wk-line-mask',
+          aria: 'auto',
+        })
       );
-      splits.forEach((s, i) => tl.from(s.lines, { yPercent: 112, duration: 1.05, stagger: 0.08 }, 0.06 + i * 0.1));
+      splits.forEach((s, i) =>
+        tl.from(
+          s.lines,
+          { yPercent: 112, duration: 1.05, stagger: 0.08 },
+          0.06 + i * 0.1
+        )
+      );
     }
     const heroItems = $$('[data-hero-item]');
     if (heroItems.length) {
-      tl.from(heroItems, { y: 24, opacity: 0, duration: 0.85, stagger: 0.08, ease: 'power3.out' }, 0.25);
+      tl.from(
+        heroItems,
+        {
+          y: 24,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: 'power3.out',
+        },
+        0.25
+      );
     }
   }
 
   // Scroll-revealed headings
   $$('[data-split]').forEach((el) => {
-    const s = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'wk-line-mask', aria: 'auto' });
+    const s = SplitText.create(el, {
+      type: 'lines',
+      mask: 'lines',
+      linesClass: 'wk-line-mask',
+      aria: 'auto',
+    });
     gsap.from(s.lines, {
       yPercent: 108,
       duration: 0.95,
@@ -113,9 +154,18 @@ export function initMotion() {
     const raw = $('.compare-raw', row);
     const werk = $('.compare-werk', row);
     if (!raw || !werk) return;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 84%', once: true } });
-    tl.fromTo(raw, { '--strike': 0 }, { '--strike': 1, duration: 0.75, ease: 'power3.inOut' })
-      .from(werk, { opacity: 0, x: -10, duration: 0.65, ease: 'power3.out' }, '-=0.35');
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: row, start: 'top 84%', once: true },
+    });
+    tl.fromTo(
+      raw,
+      { '--strike': 0 },
+      { '--strike': 1, duration: 0.75, ease: 'power3.inOut' }
+    ).from(
+      werk,
+      { opacity: 0, x: -10, duration: 0.65, ease: 'power3.out' },
+      '-=0.35'
+    );
   });
 
   // Magnetic pills
@@ -138,18 +188,27 @@ export function initMotion() {
     const cursor = $<HTMLElement>('[data-cursor]');
     const label = cursor ? $('span', cursor) : null;
     if (cursor) {
-      const cx = gsap.quickTo(cursor, 'left', { duration: 0.28, ease: 'power3.out' });
-      const cy = gsap.quickTo(cursor, 'top', { duration: 0.28, ease: 'power3.out' });
+      const cx = gsap.quickTo(cursor, 'left', {
+        duration: 0.28,
+        ease: 'power3.out',
+      });
+      const cy = gsap.quickTo(cursor, 'top', {
+        duration: 0.28,
+        ease: 'power3.out',
+      });
       addEventListener('pointermove', (e) => {
         cursor.classList.add('is-active');
         cx(e.clientX);
         cy(e.clientY);
       });
-      document.addEventListener('pointerleave', () => cursor.classList.remove('is-active'));
+      document.addEventListener('pointerleave', () =>
+        cursor.classList.remove('is-active')
+      );
       $$('[data-cursor-label]').forEach((el) => {
         el.addEventListener('pointerenter', () => {
           cursor.classList.add('is-label');
-          if (label) label.textContent = el.getAttribute('data-cursor-label') ?? '';
+          if (label)
+            label.textContent = el.getAttribute('data-cursor-label') ?? '';
         });
         el.addEventListener('pointerleave', () => {
           cursor.classList.remove('is-label');
@@ -180,7 +239,9 @@ export function initMotion() {
     let current = 0;
     let z = 2;
     chapters.forEach((c, i) => c.classList.toggle('is-active', i === 0));
-    shots.forEach((s, i) => gsap.set(s, { zIndex: i === 0 ? 1 : 0, opacity: i === 0 ? 1 : 0 }));
+    shots.forEach((s, i) =>
+      gsap.set(s, { zIndex: i === 0 ? 1 : 0, opacity: i === 0 ? 1 : 0 })
+    );
     bgs.forEach((b, i) => gsap.set(b, { opacity: i === 0 ? 1 : 0 }));
 
     function show(idx: number, prev: number) {
@@ -195,15 +256,30 @@ export function initMotion() {
         gsap.fromTo(
           inn.querySelectorAll('.chapter__content > *'),
           { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out', overwrite: true }
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            stagger: 0.06,
+            ease: 'power3.out',
+            overwrite: true,
+          }
         );
       }
 
       const shot = shots[idx];
       if (shot && idx !== prev) {
         gsap.killTweensOf(shot);
-        gsap.set(shot, { opacity: 1, zIndex: ++z, clipPath: 'inset(100% 0% 0% 0%)' });
-        gsap.to(shot, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.inOut' });
+        gsap.set(shot, {
+          opacity: 1,
+          zIndex: ++z,
+          clipPath: 'inset(100% 0% 0% 0%)',
+        });
+        gsap.to(shot, {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.8,
+          ease: 'power3.inOut',
+        });
       }
 
       const bg = bgs[idx];
@@ -223,7 +299,12 @@ export function initMotion() {
         const p = self.progress * (count - 1);
         const idx = Math.min(count - 1, Math.round(p));
         ticks.forEach((t, k) => {
-          const fill = k < idx ? 1 : k === idx ? Math.min(1, Math.max(0.2, p - k + 0.5)) : 0;
+          const fill =
+            k < idx
+              ? 1
+              : k === idx
+                ? Math.min(1, Math.max(0.2, p - k + 0.5))
+                : 0;
           t.classList.toggle('is-on', k === idx);
           t.style.setProperty('--p', String(fill));
         });
@@ -258,7 +339,8 @@ export function initMotion() {
     const rail = $('[data-htrack-rail]');
     if (!section || !rail) return;
 
-    const getScrollAmount = () => Math.max(0, rail.scrollWidth - innerWidth + 64);
+    const getScrollAmount = () =>
+      Math.max(0, rail.scrollWidth - innerWidth + 64);
     const tween = gsap.to(rail, {
       x: () => -getScrollAmount(),
       ease: 'none',
@@ -285,7 +367,16 @@ export function initMotion() {
     gsap.fromTo(
       closingMark,
       { scale: 0.78, transformOrigin: '0% 100%' },
-      { scale: 1, ease: 'none', scrollTrigger: { trigger: closingMark, start: 'top 92%', end: 'top 40%', scrub: 0.9 } }
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: closingMark,
+          start: 'top 92%',
+          end: 'top 40%',
+          scrub: 0.9,
+        },
+      }
     );
   }
 

@@ -404,11 +404,10 @@ function TabForm({
         // between two cards; an auto-grouped one follows the schema walk.
         const entries: CardEntry[] = tab.cards
           ? [
-              ...tab.cards.map(
-                (c): CardEntry =>
-                  'editor' in c
-                    ? { editor: c.editor, when: c.visibleWhen }
-                    : { title: c.title, note: c.note, when: c.visibleWhen }
+              ...tab.cards.map((c): CardEntry =>
+                'editor' in c
+                  ? { editor: c.editor, when: c.visibleWhen }
+                  : { title: c.title, note: c.note, when: c.visibleWhen }
               ),
               ...(tab.groups.has('Other') ? [{ title: 'Other' }] : []),
             ]

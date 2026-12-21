@@ -27,8 +27,8 @@ impl SubtitleTrack {
         let mut cues = Vec::new();
         match format {
             SubtitleFormat::Srt => {
-                let file = SRT::parse(raw)
-                    .map_err(|e| CoreError::Subtitle(format!("srt parse: {e}")))?;
+                let file =
+                    SRT::parse(raw).map_err(|e| CoreError::Subtitle(format!("srt parse: {e}")))?;
                 for line in file.lines {
                     let text = clean_cue_text(&line.text);
                     if !text.is_empty() {
@@ -51,8 +51,8 @@ impl SubtitleTrack {
                 }
             }
             SubtitleFormat::Vtt => {
-                let file = VTT::parse(raw)
-                    .map_err(|e| CoreError::Subtitle(format!("vtt parse: {e}")))?;
+                let file =
+                    VTT::parse(raw).map_err(|e| CoreError::Subtitle(format!("vtt parse: {e}")))?;
                 for line in file.lines {
                     let text = clean_cue_text(&line.text);
                     if !text.is_empty() {
@@ -75,8 +75,8 @@ impl SubtitleTrack {
                 }
             }
             SubtitleFormat::Ass => {
-                let file = SSA::parse(raw)
-                    .map_err(|e| CoreError::Subtitle(format!("ass parse: {e}")))?;
+                let file =
+                    SSA::parse(raw).map_err(|e| CoreError::Subtitle(format!("ass parse: {e}")))?;
                 for ev in file.events {
                     let text = clean_ass_text(&ev.text);
                     if !text.is_empty() {

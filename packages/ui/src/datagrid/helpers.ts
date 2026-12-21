@@ -50,11 +50,7 @@ function withEditing<
  * -----------------------------------------------------------------------------------------------*/
 
 export type DataGridFilteringType =
-  | 'select'
-  | 'radio'
-  | 'checkbox'
-  | 'boolean'
-  | 'date-range';
+  'select' | 'radio' | 'checkbox' | 'boolean' | 'date-range';
 
 export interface FilterFns {
   dateRangeFilter: any;
@@ -141,9 +137,7 @@ export function getValueFormatter<T>(column: Column<T>): (value: any) => any {
  * -----------------------------------------------------------------------------------------------*/
 
 export type DataGridHelpers =
-  | 'filteringMeta'
-  | 'editingMeta'
-  | 'valueFormatter';
+  'filteringMeta' | 'editingMeta' | 'valueFormatter';
 
 export type DataGridColumnDefHelpers<T extends Record<string, any>> = {
   withFiltering: typeof withFiltering;

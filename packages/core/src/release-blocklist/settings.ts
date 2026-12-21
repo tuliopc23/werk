@@ -13,9 +13,7 @@ const logger = createLogger('release-blocklist');
 
 /** The public export fields, as the publishing page names them. */
 export type PublicExportLeaf =
-  | 'publicExport'
-  | 'publicExportScope'
-  | 'publicExportPassword';
+  'publicExport' | 'publicExportScope' | 'publicExportPassword';
 
 const dottedKey = (leaf: PublicExportLeaf) =>
   `releaseBlocklist.${leaf}` as const;

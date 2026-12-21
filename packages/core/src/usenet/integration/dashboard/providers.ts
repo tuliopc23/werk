@@ -270,6 +270,11 @@ async function speedTest(
       ...shape,
     };
   } catch (err) {
-    return { ok: false, error: (err as Error).message, code: 'unknown', ...shape };
+    return {
+      ok: false,
+      error: (err as Error).message,
+      code: 'unknown',
+      ...shape,
+    };
   }
 }

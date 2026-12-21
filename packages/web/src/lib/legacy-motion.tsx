@@ -92,20 +92,15 @@ function plain(tag: string): React.ComponentType<AnyProps> {
 }
 
 /** `motion.div` and kin, as plain elements. */
-export const motion: Record<string, React.ComponentType<AnyProps>> =
-  new Proxy(
-    {},
-    {
-      get: (_target, tag: string) => plain(tag),
-    }
-  );
+export const motion: Record<string, React.ComponentType<AnyProps>> = new Proxy(
+  {},
+  {
+    get: (_target, tag: string) => plain(tag),
+  }
+);
 
 /** Children in, children out: exits are instant on a legacy TV. */
-export function AnimatePresence({
-  children,
-}: {
-  children?: React.ReactNode;
-}) {
+export function AnimatePresence({ children }: { children?: React.ReactNode }) {
   return <>{children}</>;
 }
 

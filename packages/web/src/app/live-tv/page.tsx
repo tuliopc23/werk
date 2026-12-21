@@ -37,13 +37,7 @@ import {
 } from '@/features/live-tv/lineup';
 import { setFeedGroups } from '@/features/live-tv/failover';
 import { Button, IconButton } from '@aiostreams/ui/button';
-import {
-  BiMinus,
-  BiPlus,
-  BiSearch,
-  BiTime,
-  BiX,
-} from 'react-icons/bi';
+import { BiMinus, BiPlus, BiSearch, BiTime, BiX } from 'react-icons/bi';
 import { currentHost } from '@/lib/hosts';
 import { airTime, dayLabel } from '@/lib/format';
 import { toast } from 'sonner';
@@ -527,10 +521,7 @@ export function LiveTvPage({
   const header = (
     <header
       data-ui="guide-toolbar"
-      className={cn(
-        'flex flex-none flex-col',
-        guide ? 'gap-2 pb-1' : 'gap-4'
-      )}
+      className={cn('flex flex-none flex-col', guide ? 'gap-2 pb-1' : 'gap-4')}
     >
       {!guide && (
         <>
@@ -675,7 +666,9 @@ export function LiveTvPage({
     const guideChannels = visibleChannels;
     const guideActive = Math.min(active, Math.max(0, guideChannels.length - 1));
     const guideShown = guideChannels[guideActive] ?? shown;
-    const guideShownProgs = guideShown ? schedules.get(guideShown.Id!) : undefined;
+    const guideShownProgs = guideShown
+      ? schedules.get(guideShown.Id!)
+      : undefined;
     const programme = programmeAt(guideShownProgs, at);
     return (
       <div
@@ -801,9 +794,13 @@ export function LiveTvPage({
     )
   );
 
-  const listShown = listChannels[Math.min(active, Math.max(0, listChannels.length - 1))] ?? shown;
+  const listShown =
+    listChannels[Math.min(active, Math.max(0, listChannels.length - 1))] ??
+    shown;
   const listShownProgs = listShown ? schedules.get(listShown.Id!) : undefined;
-  const listCurrent = listShownProgs ? airingAt(listShownProgs, now) : undefined;
+  const listCurrent = listShownProgs
+    ? airingAt(listShownProgs, now)
+    : undefined;
   return (
     <div
       ref={root}

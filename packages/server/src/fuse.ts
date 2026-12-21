@@ -16,12 +16,7 @@ import {
 const logger = createLogger('fuse');
 
 export type FuseMountState =
-  | 'off'
-  | 'unavailable'
-  | 'mounting'
-  | 'mounted'
-  | 'unmounted'
-  | 'error';
+  'off' | 'unavailable' | 'mounting' | 'mounted' | 'unmounted' | 'error';
 
 /** What the status panel shows: runtime state a toggle cannot express. */
 export interface FuseStatus {

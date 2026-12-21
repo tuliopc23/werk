@@ -11,12 +11,7 @@ import { api } from '@/lib/api';
 export type StreamTransport = 'usenet' | 'proxy';
 
 export type StreamEndReason =
-  | 'idle'
-  | 'stopped'
-  | 'banned'
-  | 'limit'
-  | 'error'
-  | 'stale';
+  'idle' | 'stopped' | 'banned' | 'limit' | 'error' | 'stale';
 
 /**
  * What a session is doing. `paused` and `idle` both mean no bytes are moving,

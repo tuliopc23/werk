@@ -197,9 +197,7 @@ function Today({
                   data-ui="sports-pill"
                   aria-pressed={activeLeague === comp.key}
                   onClick={() =>
-                    setLeagueFilter(
-                      activeLeague === comp.key ? null : comp.key
-                    )
+                    setLeagueFilter(activeLeague === comp.key ? null : comp.key)
                   }
                 >
                   {comp.name}

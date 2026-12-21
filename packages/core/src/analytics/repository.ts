@@ -563,9 +563,7 @@ export const AnalyticsRepository = {
     };
     for (const r of rows) {
       const dim = r.dimension.split(':')[1] as
-        | 'service'
-        | 'formatter'
-        | 'preset';
+        'service' | 'formatter' | 'preset';
       const bucket = grouped[dim];
       bucket.set(r.key, (bucket.get(r.key) ?? 0) + n(r.count));
       if (dim === 'service') {

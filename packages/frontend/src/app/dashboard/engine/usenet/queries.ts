@@ -13,11 +13,7 @@ export type UsenetWindow = '24h' | '7d' | '30d' | 'all';
 export const PROVIDER_SECRET_MASK = '__stored__';
 
 export type ProviderState =
-  | 'online'
-  | 'connecting'
-  | 'offline'
-  | 'auth_failed'
-  | 'disabled';
+  'online' | 'connecting' | 'offline' | 'auth_failed' | 'disabled';
 
 export interface LiveTiles {
   activeStreams: number;

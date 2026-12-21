@@ -286,9 +286,7 @@ export function ChannelDetails({
                       type="button"
                       data-ui="live-up-next-bell"
                       data-active={isReminded || undefined}
-                      aria-label={
-                        isReminded ? t`Reminder set` : t`Remind me`
-                      }
+                      aria-label={isReminded ? t`Reminder set` : t`Remind me`}
                       title={isReminded ? t`Reminder set` : t`Remind me`}
                       onClick={() => onRemind(p)}
                       className="flex size-7 flex-none items-center justify-center rounded-full transition-colors"

@@ -78,11 +78,7 @@ export const errorMiddleware = (
       res.json(
         StremioTransformer.createDynamicError(
           resource[1] as
-            | 'stream'
-            | 'meta'
-            | 'addon_catalog'
-            | 'subtitles'
-            | 'catalog',
+            'stream' | 'meta' | 'addon_catalog' | 'subtitles' | 'catalog',
           {
             errorDescription: 'Rate Limit Exceeded',
           }

@@ -119,7 +119,9 @@ export function DiagnosticsSection() {
               {(
                 (window as unknown as { __werkCompatErrors?: string[] })
                   .__werkCompatErrors ?? []
-              ).slice(-4).join(' · ') || t`None`}
+              )
+                .slice(-4)
+                .join(' · ') || t`None`}
             </span>
           </SettingsRow>
         )}

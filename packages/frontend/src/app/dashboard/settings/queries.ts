@@ -25,12 +25,7 @@ export interface SettingsUiHint {
   kind: SettingsUiKind;
   options?: string[];
   mapValueKind?:
-    | 'string'
-    | 'number'
-    | 'boolean'
-    | 'numberOrBool'
-    | 'size'
-    | 'json';
+    'string' | 'number' | 'boolean' | 'numberOrBool' | 'size' | 'json';
   /** Hint for `KeyValueListField` column ratio (default `equal`). */
   mapWidth?: 'equal' | 'wide-key' | 'wide-value';
   /** When `kind === 'string'`, render a textarea instead of single-line input
@@ -171,12 +166,7 @@ export function useImportSettings(invalidate: QueryKey[] = [DASHBOARD_SCOPE]) {
 // --- Shares: the FUSE mount is runtime state, not a setting -----------------
 
 export type FuseMountState =
-  | 'off'
-  | 'unavailable'
-  | 'mounting'
-  | 'mounted'
-  | 'unmounted'
-  | 'error';
+  'off' | 'unavailable' | 'mounting' | 'mounted' | 'unmounted' | 'error';
 
 export interface FuseStatus {
   enabled: boolean;
@@ -277,10 +267,7 @@ export function useTestArrInstance() {
 // --- Queue cleanup rules (the matchers are ours; the choices are the user's) -
 
 export type QueueCleanupAction =
-  | 'remove'
-  | 'blocklist'
-  | 'blocklist_search'
-  | 'import';
+  'remove' | 'blocklist' | 'blocklist_search' | 'import';
 
 export interface QueueCleanupRule {
   id: string;

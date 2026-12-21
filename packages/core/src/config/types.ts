@@ -23,12 +23,7 @@ export interface RuntimeConfigUiOverride {
    * infer it (e.g. a record of env-coerced `number | string` size values).
    */
   mapValueKind?:
-    | 'string'
-    | 'number'
-    | 'boolean'
-    | 'numberOrBool'
-    | 'size'
-    | 'json';
+    'string' | 'number' | 'boolean' | 'numberOrBool' | 'size' | 'json';
   /**
    * Force a specific UI kind, overriding the auto-classifier.
    */
@@ -126,8 +121,7 @@ export interface RuntimeConfigField<T extends ConfigValue = ConfigValue> {
  * subsection of further nodes.
  */
 export type RuntimeConfigNode =
-  | RuntimeConfigField<any>
-  | { [key: string]: RuntimeConfigNode };
+  RuntimeConfigField<any> | { [key: string]: RuntimeConfigNode };
 
 /**
  * A whole runtime config section, written as a tree of subsections and leaf

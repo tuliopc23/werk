@@ -83,13 +83,20 @@ function indexFirst(
 }
 
 /** iso_639_1 code, optionally with a region suffix ("pt-br"), to entry. */
-const CODE_ENTRY_MAP = new Map<string, (typeof FULL_LANGUAGE_MAPPING)[number]>();
+const CODE_ENTRY_MAP = new Map<
+  string,
+  (typeof FULL_LANGUAGE_MAPPING)[number]
+>();
 for (const entry of FULL_LANGUAGE_MAPPING) {
   if (!entry.iso_639_1) continue;
   const lang = entry.iso_639_1.toLowerCase();
   indexFirst(CODE_ENTRY_MAP, lang, entry);
   if (entry.iso_3166_1) {
-    indexFirst(CODE_ENTRY_MAP, `${lang}-${entry.iso_3166_1.toLowerCase()}`, entry);
+    indexFirst(
+      CODE_ENTRY_MAP,
+      `${lang}-${entry.iso_3166_1.toLowerCase()}`,
+      entry
+    );
   }
 }
 

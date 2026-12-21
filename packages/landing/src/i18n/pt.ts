@@ -28,7 +28,10 @@ export const pt: Dict = {
       'Escolha o plano ideal, fale com a gente no WhatsApp e receba tudo pronto para abrir na TV, no celular ou no computador.',
     ],
     terms: ['Termos de uso | Werk', 'Termos de uso do Werk.'],
-    privacy: ['Política de privacidade | Werk', 'Como o Werk trata os seus dados.'],
+    privacy: [
+      'Política de privacidade | Werk',
+      'Como o Werk trata os seus dados.',
+    ],
     notfound: ['Página não encontrada | Werk', 'Esta página não existe.'],
   },
   nav: {
@@ -55,10 +58,12 @@ export const pt: Dict = {
   hero: {
     title: ['Televisão de verdade.', 'Em qualquer tela.'],
     lead: 'O Werk transforma sua lista em um instrumento de imagem e som: esportes ao vivo, filmes com capa e nota, guia rápido e apps desenhados para cada tela.',
-    facts: 'Apple, Android, LG webOS, Samsung Tizen, macOS, Windows, Linux e Web',
+    facts:
+      'Apple, Android, LG webOS, Samsung Tizen, macOS, Windows, Linux e Web',
     primary: 'Começar no WhatsApp',
     secondary: 'Explorar apps',
-    altTv: 'Tela inicial do Werk na TV com destaque principal e fila Continuar assistindo',
+    altTv:
+      'Tela inicial do Werk na TV com destaque principal e fila Continuar assistindo',
     altPhone: 'Werk no celular com acesso rápido aos jogos e biblioteca',
   },
   ecoBar: {
@@ -74,11 +79,21 @@ export const pt: Dict = {
         shot: 'sports',
         layout: 'right',
         title: 'Esportes no centro da sala.',
-        claim: 'O jogo de hoje aparece pronto, com os canais certos e sem estragar o placar.',
+        claim:
+          'O jogo de hoje aparece pronto, com os canais certos e sem estragar o placar.',
         specs: [
-          ['Hoje e ao vivo', 'Partidas ordenadas por horário com o jogo principal no topo'],
-          ['Troca rápida', 'Um toque alterna entre transmissões em HD, FHD ou 4K'],
-          ['Sem spoiler', 'Oculte placares na tela, nos widgets e nas notificações'],
+          [
+            'Hoje e ao vivo',
+            'Partidas ordenadas por horário com o jogo principal no topo',
+          ],
+          [
+            'Troca rápida',
+            'Um toque alterna entre transmissões em HD, FHD ou 4K',
+          ],
+          [
+            'Sem spoiler',
+            'Oculte placares na tela, nos widgets e nas notificações',
+          ],
         ],
       },
       {
@@ -86,11 +101,21 @@ export const pt: Dict = {
         shot: 'film',
         layout: 'left',
         title: 'Cada filme com a página que merece.',
-        claim: 'Sinopse, elenco, classificação e escolha direta de qualidade e idioma.',
+        claim:
+          'Sinopse, elenco, classificação e escolha direta de qualidade e idioma.',
         specs: [
-          ['Cinema em casa', 'HDR10+, Dolby Vision e HLG quando o arquivo suporta'],
-          ['Áudio real', 'Dolby Atmos, TrueHD e som espacial calibrados por dispositivo'],
-          ['Continuidade', 'Retome exatamente do segundo onde parou em outra tela'],
+          [
+            'Cinema em casa',
+            'HDR10+, Dolby Vision e HLG quando o arquivo suporta',
+          ],
+          [
+            'Áudio real',
+            'Dolby Atmos, TrueHD e som espacial calibrados por dispositivo',
+          ],
+          [
+            'Continuidade',
+            'Retome exatamente do segundo onde parou em outra tela',
+          ],
         ],
       },
       {
@@ -98,11 +123,18 @@ export const pt: Dict = {
         shot: 'live',
         layout: 'right',
         title: 'TV ao vivo que não trava no gol.',
-        claim: 'Grade de programação fluida e troca automática se uma fonte cair.',
+        claim:
+          'Grade de programação fluida e troca automática se uma fonte cair.',
         specs: [
           ['Guia 2D', 'Navegação suave no controle remoto e no toque'],
-          ['Resgate rápido', 'Mantém o último quadro enquanto reconecta ou troca o sinal'],
-          ['Canal anterior', 'Volte ao último canal instantaneamente com um botão'],
+          [
+            'Resgate rápido',
+            'Mantém o último quadro enquanto reconecta ou troca o sinal',
+          ],
+          [
+            'Canal anterior',
+            'Volte ao último canal instantaneamente com um botão',
+          ],
         ],
       },
       {
@@ -110,10 +142,17 @@ export const pt: Dict = {
         shot: 'subtitles',
         layout: 'left',
         title: 'Apague a luz. O player some.',
-        claim: 'Pular abertura, legendas duplas, ajuste de sincronia e timer para dormir.',
+        claim:
+          'Pular abertura, legendas duplas, ajuste de sincronia e timer para dormir.',
         specs: [
-          ['Legendas', 'ASS estilizada, PGS, legenda dupla e brilho reduzido em HDR'],
-          ['Capítulos', 'Pular abertura, recapitulação e próximo episódio automático'],
+          [
+            'Legendas',
+            'ASS estilizada, PGS, legenda dupla e brilho reduzido em HDR',
+          ],
+          [
+            'Capítulos',
+            'Pular abertura, recapitulação e próximo episódio automático',
+          ],
           ['Timer', 'Volume reduz suave antes de pausar com opção de desfazer'],
         ],
       },
@@ -152,11 +191,31 @@ export const pt: Dict = {
     raw: 'App de lista comum',
     werk: 'Werk',
     rows: [
-      { label: 'Visual', raw: 'Pastas secas e nomes cortados', werk: 'Capas, notas, elenco e tema claro ou escuro' },
-      { label: 'Esportes', raw: 'Procurar canal por canal na mão', werk: 'Central de jogos com ficha sobre o vídeo e troca de sinal' },
-      { label: 'Reprodução', raw: 'Player básico que engasga em 4K', werk: 'Dolby Vision, Atmos, legendas duplas e failover automático' },
-      { label: 'Configuração', raw: 'Digitar links enormes na TV', werk: 'QR no celular com confirmação segura na tela' },
-      { label: 'Telas', raw: 'Cada aparelho com um app diferente', werk: 'Mesma linguagem na Apple, Android, Smart TV e computador' },
+      {
+        label: 'Visual',
+        raw: 'Pastas secas e nomes cortados',
+        werk: 'Capas, notas, elenco e tema claro ou escuro',
+      },
+      {
+        label: 'Esportes',
+        raw: 'Procurar canal por canal na mão',
+        werk: 'Central de jogos com ficha sobre o vídeo e troca de sinal',
+      },
+      {
+        label: 'Reprodução',
+        raw: 'Player básico que engasga em 4K',
+        werk: 'Dolby Vision, Atmos, legendas duplas e failover automático',
+      },
+      {
+        label: 'Configuração',
+        raw: 'Digitar links enormes na TV',
+        werk: 'QR no celular com confirmação segura na tela',
+      },
+      {
+        label: 'Telas',
+        raw: 'Cada aparelho com um app diferente',
+        werk: 'Mesma linguagem na Apple, Android, Smart TV e computador',
+      },
     ],
   },
   roadmapPreview: {
@@ -174,7 +233,8 @@ export const pt: Dict = {
         tag: 'TV ao vivo e esportes',
         price: '00',
         per: 'R$ por mês',
-        blurb: 'Canais ao vivo em alta qualidade prontos para abrir no guia e na aba de esportes.',
+        blurb:
+          'Canais ao vivo em alta qualidade prontos para abrir no guia e na aba de esportes.',
         specs: [
           ['Canais', 'Ao vivo com guia e reserva automática'],
           ['Esportes', 'Aba dedicada com ficha da partida'],
@@ -187,7 +247,8 @@ export const pt: Dict = {
         tag: 'Filmes e séries',
         price: '00',
         per: 'R$ por mês',
-        blurb: 'Catálogo completo com capa, sinopse, notas e legendas ajustadas para a sua casa.',
+        blurb:
+          'Catálogo completo com capa, sinopse, notas e legendas ajustadas para a sua casa.',
         specs: [
           ['Qualidade', 'HDR, Dolby Vision e Atmos quando disponível'],
           ['Idiomas', 'Áudio e legenda na sua ordem preferida'],
@@ -244,10 +305,22 @@ export const pt: Dict = {
         lead: 'Seu time em primeiro lugar. O jogo de hoje com escalações, estatísticas, tabela e os melhores sinais prontos para abrir.',
         shot: 'sports',
         specs: [
-          ['Ficha sobre o vídeo', 'Abra lances, stats, escalações e tabela sem pausar a partida'],
-          ['Troca de sinal em 1 toque', 'Alterne entre feeds por qualidade, idioma e saúde em tempo real'],
-          ['Cores acessíveis', 'Contraste automático entre os dois clubes para leitura limpa'],
-          ['Modo sem spoiler', 'Oculte placares no app, nos widgets e nas notificações ao vivo'],
+          [
+            'Ficha sobre o vídeo',
+            'Abra lances, stats, escalações e tabela sem pausar a partida',
+          ],
+          [
+            'Troca de sinal em 1 toque',
+            'Alterne entre feeds por qualidade, idioma e saúde em tempo real',
+          ],
+          [
+            'Cores acessíveis',
+            'Contraste automático entre os dois clubes para leitura limpa',
+          ],
+          [
+            'Modo sem spoiler',
+            'Oculte placares no app, nos widgets e nas notificações ao vivo',
+          ],
         ],
       },
       {
@@ -256,9 +329,18 @@ export const pt: Dict = {
         lead: 'Cada título com arte completa, elenco, nota, versões disponíveis e lembretes de estreia ao lado dos jogos do seu time.',
         shot: 'film',
         specs: [
-          ['Retomar inteligente', 'O botão diz exatamente o que toca: Continuar 41:20 ou T2 E5'],
-          ['Calendário unificado', 'Estreias de séries, filmes e jogos em visão de mês ou agenda'],
-          ['Busca instantânea', 'Localiza títulos, canais e times ignorando acentos'],
+          [
+            'Retomar inteligente',
+            'O botão diz exatamente o que toca: Continuar 41:20 ou T2 E5',
+          ],
+          [
+            'Calendário unificado',
+            'Estreias de séries, filmes e jogos em visão de mês ou agenda',
+          ],
+          [
+            'Busca instantânea',
+            'Localiza títulos, canais e times ignorando acentos',
+          ],
         ],
       },
       {
@@ -267,9 +349,18 @@ export const pt: Dict = {
         lead: 'Grade pensada para o controle remoto, com favoritos no topo, canais mesclados e troca automática de sinal morto.',
         shot: 'live',
         specs: [
-          ['Canais mesclados', 'Fontes redundantes agrupadas em um único canal limpo'],
-          ['Atalhos rápidos', 'Voltar ao canal anterior e mostrar o que passa agora'],
-          ['TVs antigas e novas', 'Modo leve dedicado para rodar suave até em TVs 2020'],
+          [
+            'Canais mesclados',
+            'Fontes redundantes agrupadas em um único canal limpo',
+          ],
+          [
+            'Atalhos rápidos',
+            'Voltar ao canal anterior e mostrar o que passa agora',
+          ],
+          [
+            'TVs antigas e novas',
+            'Modo leve dedicado para rodar suave até em TVs 2020',
+          ],
         ],
       },
       {
@@ -278,9 +369,18 @@ export const pt: Dict = {
         lead: 'Controle total sobre idiomas, sincronia, estilo visual e tema do aplicativo em todas as telas.',
         shot: 'subtitles',
         specs: [
-          ['Legenda dupla', 'Dois idiomas na tela ao mesmo tempo para estudo ou conforto'],
-          ['Brilho calibrado', 'Reduz o branco das legendas em HDR e Dolby Vision'],
-          ['Ajustes limpos', 'Tudo agrupado em Assistir, Navegar, Visual e App'],
+          [
+            'Legenda dupla',
+            'Dois idiomas na tela ao mesmo tempo para estudo ou conforto',
+          ],
+          [
+            'Brilho calibrado',
+            'Reduz o branco das legendas em HDR e Dolby Vision',
+          ],
+          [
+            'Ajustes limpos',
+            'Tudo agrupado em Assistir, Navegar, Visual e App',
+          ],
         ],
       },
     ],
@@ -289,27 +389,55 @@ export const pt: Dict = {
     title: 'Imagem de cinema. Resposta ao vivo.',
     lead: 'Motores separados para filmes (fidelidade máxima) e TV ao vivo (troca instantânea e estabilidade).',
     vodTitle: 'Pipeline de cinema (VOD)',
-    vodLead: 'Aproveita cada recurso da sua tela e do seu sistema de som, do OLED 4K à barra Dolby Atmos.',
+    vodLead:
+      'Aproveita cada recurso da sua tela e do seu sistema de som, do OLED 4K à barra Dolby Atmos.',
     vodSpecs: [
-      ['HDR e Dolby Vision', 'HDR10, HDR10+, HLG, Dolby Vision e AV1 10-bit com tone mapping preciso'],
-      ['Áudio espacial', 'Dolby Atmos, áudio de objetos lossless (TrueHD e DTS:X em builds compatíveis) e modo noturno'],
-      ['Legendas avançadas', 'ASS estilizada, PGS, legendas duplas e busca integrada de legendas'],
-      ['Capítulos e pré-carga', 'Pular abertura e próximo episódio pré-carregado 30s antes dos créditos'],
+      [
+        'HDR e Dolby Vision',
+        'HDR10, HDR10+, HLG, Dolby Vision e AV1 10-bit com tone mapping preciso',
+      ],
+      [
+        'Áudio espacial',
+        'Dolby Atmos, áudio de objetos lossless (TrueHD e DTS:X em builds compatíveis) e modo noturno',
+      ],
+      [
+        'Legendas avançadas',
+        'ASS estilizada, PGS, legendas duplas e busca integrada de legendas',
+      ],
+      [
+        'Capítulos e pré-carga',
+        'Pular abertura e próximo episódio pré-carregado 30s antes dos créditos',
+      ],
     ],
     liveTitle: 'Pipeline de TV ao vivo e esportes',
-    liveLead: 'Pensado para não travar no lance decisivo e trocar de sinal sem tela preta.',
+    liveLead:
+      'Pensado para não travar no lance decisivo e trocar de sinal sem tela preta.',
     liveSpecs: [
-      ['Desentrelaçamento', '1080i convertido para 50p/59.94p com nitidez em lances rápidos'],
-      ['Recuperação de atraso', 'Acelera suavemente para alcançar a transmissão ao vivo se oscilar'],
-      ['Buffer adaptativo', 'Abre rápido e estabiliza automaticamente em redes instáveis'],
-      ['Reconexão silenciosa', 'Mantém o último quadro visível enquanto tenta reconectar'],
+      [
+        'Desentrelaçamento',
+        '1080i convertido para 50p/59.94p com nitidez em lances rápidos',
+      ],
+      [
+        'Recuperação de atraso',
+        'Acelera suavemente para alcançar a transmissão ao vivo se oscilar',
+      ],
+      [
+        'Buffer adaptativo',
+        'Abre rápido e estabiliza automaticamente em redes instáveis',
+      ],
+      [
+        'Reconexão silenciosa',
+        'Mantém o último quadro visível enquanto tenta reconectar',
+      ],
     ],
     hudTitle: 'Telemetria para quem gosta de conferir',
-    hudLead: 'Pressione Info no controle ou toque no menu do player para abrir os dados reais em Diatype Mono.',
+    hudLead:
+      'Pressione Info no controle ou toque no menu do player para abrir os dados reais em Diatype Mono.',
     hudToggleShow: 'Mostrar painel',
     hudToggleHide: 'Esconder painel',
     failoverTitle: 'Failover em 3 estágios',
-    failoverLead: 'Clique em cada estágio para ver como o Werk reage quando uma transmissão falha.',
+    failoverLead:
+      'Clique em cada estágio para ver como o Werk reage quando uma transmissão falha.',
     failoverStages: [
       {
         id: '0',
@@ -341,11 +469,21 @@ export const pt: Dict = {
     title: 'Um app. Todas as suas telas.',
     lead: 'Feito para respeitar cada plataforma: Liquid Glass no ecossistema Apple, Material 3 no Android e performance máxima nas Smart TVs.',
     pairTitle: 'Conecte sua TV em segundos',
-    pairLead: 'O celular vira o controle de configuração. Escaneie o QR Code na TV, confirme o nome na tela e pronto.',
+    pairLead:
+      'O celular vira o controle de configuração. Escaneie o QR Code na TV, confirme o nome na tela e pronto.',
     pairSteps: [
-      ['Abra o Werk na TV', 'Aparece um código QR e um código curto de segurança na tela.'],
-      ['Escaneie pelo celular', 'Faça login com segurança e escolha se quer levar tema e preferências.'],
-      ['Confirme e assista', 'A TV mostra seu nome antes de entrar. Um toque e já está pronto.'],
+      [
+        'Abra o Werk na TV',
+        'Aparece um código QR e um código curto de segurança na tela.',
+      ],
+      [
+        'Escaneie pelo celular',
+        'Faça login com segurança e escolha se quer levar tema e preferências.',
+      ],
+      [
+        'Confirme e assista',
+        'A TV mostra seu nome antes de entrar. Um toque e já está pronto.',
+      ],
     ],
     groups: [
       {
@@ -353,11 +491,22 @@ export const pt: Dict = {
         name: 'Apple',
         status: 'App nativo em desenvolvimento (Fase 1)',
         statusTone: 'warn',
-        summary: 'iPhone, iPad, Mac e Apple TV construídos com SwiftUI nativo, Liquid Glass e integração profunda ao sistema.',
+        summary:
+          'iPhone, iPad, Mac e Apple TV construídos com SwiftUI nativo, Liquid Glass e integração profunda ao sistema.',
         marks: ['apple', 'tvos', 'macos'],
         badges: [
-          { mark: 'app-store', sub: 'Em breve na', title: 'App Store', href: '/conectar' },
-          { mark: 'testflight', sub: 'Fase 1', title: 'TestFlight', href: '/roadmap' },
+          {
+            mark: 'app-store',
+            sub: 'Em breve na',
+            title: 'App Store',
+            href: '/conectar',
+          },
+          {
+            mark: 'testflight',
+            sub: 'Fase 1',
+            title: 'TestFlight',
+            href: '/roadmap',
+          },
         ],
         bullets: [
           'Interface com Liquid Glass flutuante sobre o vídeo sem atrapalhar a imagem',
@@ -371,11 +520,22 @@ export const pt: Dict = {
         name: 'Android e Android TV',
         status: 'APK direto disponível · Play Store na Fase 1',
         statusTone: 'ok',
-        summary: 'Celulares, tablets, dobráveis, Android TV, Google TV e NVIDIA Shield com Material 3 Expressive e motor duplo.',
+        summary:
+          'Celulares, tablets, dobráveis, Android TV, Google TV e NVIDIA Shield com Material 3 Expressive e motor duplo.',
         marks: ['android', 'android-tv', 'google-tv'],
         badges: [
-          { mark: 'direct-apk', sub: 'Disponível agora', title: 'APK Direto', href: '/conectar' },
-          { mark: 'google-play', sub: 'Em breve no', title: 'Google Play', href: '/roadmap' },
+          {
+            mark: 'direct-apk',
+            sub: 'Disponível agora',
+            title: 'APK Direto',
+            href: '/conectar',
+          },
+          {
+            mark: 'google-play',
+            sub: 'Em breve no',
+            title: 'Google Play',
+            href: '/roadmap',
+          },
         ],
         bullets: [
           'Motor duplo nativo com troca automática para legendas ASS complexas e arquivos difíceis',
@@ -389,11 +549,22 @@ export const pt: Dict = {
         name: 'Smart TVs',
         status: 'Disponível agora',
         statusTone: 'ok',
-        summary: 'Pacotes dedicados para LG webOS, Samsung Tizen (incluindo modelos 2020) e Fire TV com modo leve de 60fps.',
+        summary:
+          'Pacotes dedicados para LG webOS, Samsung Tizen (incluindo modelos 2020) e Fire TV com modo leve de 60fps.',
         marks: ['webos', 'tizen', 'fire-tv'],
         badges: [
-          { mark: 'webos', sub: 'Pacote .ipk', title: 'LG webOS', href: '/conectar' },
-          { mark: 'tizen', sub: 'Pacote .wgt', title: 'Samsung Tizen', href: '/conectar' },
+          {
+            mark: 'webos',
+            sub: 'Pacote .ipk',
+            title: 'LG webOS',
+            href: '/conectar',
+          },
+          {
+            mark: 'tizen',
+            sub: 'Pacote .wgt',
+            title: 'Samsung Tizen',
+            href: '/conectar',
+          },
         ],
         bullets: [
           'Compatibilidade validada com TVs LG e Samsung a partir de 2020',
@@ -407,10 +578,16 @@ export const pt: Dict = {
         name: 'Desktop e Web',
         status: 'Disponível agora',
         statusTone: 'ok',
-        summary: 'App desktop para macOS, Windows e Linux com decodificação acelerada por hardware, mais app Web/PWA para Safari.',
+        summary:
+          'App desktop para macOS, Windows e Linux com decodificação acelerada por hardware, mais app Web/PWA para Safari.',
         marks: ['macos', 'windows', 'linux', 'web'],
         badges: [
-          { mark: 'web', sub: 'Acesso imediato', title: 'Web e Safari', href: '/conectar' },
+          {
+            mark: 'web',
+            sub: 'Acesso imediato',
+            title: 'Web e Safari',
+            href: '/conectar',
+          },
         ],
         bullets: [
           'macOS com aceleração Metal e upscaling refinado para filmes e animação',
@@ -430,11 +607,26 @@ export const pt: Dict = {
         tone: 'ok',
         title: 'Base multiplataforma',
         items: [
-          { t: 'Player e biblioteca unificados', d: 'Início personalizável, busca, calendário, capas, notas e continuar de onde parou.' },
-          { t: 'Central de Esportes v1', d: 'Aba própria com jogos ao vivo, times seguidos, escalações, tabela e modo sem spoiler.' },
-          { t: 'TV ao vivo com canais mesclados', d: 'Favoritos no topo, canal anterior e troca automática quando um sinal cai.' },
-          { t: 'Web, Desktop, Android, LG e Samsung', d: 'Incluindo builds leves validados para Smart TVs de 2020.' },
-          { t: 'Pareamento por QR Code', d: 'Configure a TV direto pelo celular sem digitar senha.' },
+          {
+            t: 'Player e biblioteca unificados',
+            d: 'Início personalizável, busca, calendário, capas, notas e continuar de onde parou.',
+          },
+          {
+            t: 'Central de Esportes v1',
+            d: 'Aba própria com jogos ao vivo, times seguidos, escalações, tabela e modo sem spoiler.',
+          },
+          {
+            t: 'TV ao vivo com canais mesclados',
+            d: 'Favoritos no topo, canal anterior e troca automática quando um sinal cai.',
+          },
+          {
+            t: 'Web, Desktop, Android, LG e Samsung',
+            d: 'Incluindo builds leves validados para Smart TVs de 2020.',
+          },
+          {
+            t: 'Pareamento por QR Code',
+            d: 'Configure a TV direto pelo celular sem digitar senha.',
+          },
         ],
       },
       {
@@ -442,11 +634,26 @@ export const pt: Dict = {
         tone: 'warn',
         title: 'Apps nativos e performance máxima',
         items: [
-          { t: 'Werk Apple Nativo', d: 'iOS, iPadOS, tvOS e macOS com SwiftUI, Liquid Glass, Live Activities e Top Shelf.' },
-          { t: 'Werk Android & TV Nativo', d: 'Compose + Compose for TV com motor duplo nativo, Watch Next e Google Play.' },
-          { t: 'Guia 2D virtualizado a 60fps', d: 'Rolagem suave com milhares de canais até em TVs antigas.' },
-          { t: 'Failover em 3 estágios', d: 'Erro fatal instantâneo, reconexão segurando o último quadro e rotação automática.' },
-          { t: 'Ficha da partida sobre o vídeo', d: 'Stats, eventos, escalações e troca de sinal em 1 toque sem pausar o jogo.' },
+          {
+            t: 'Werk Apple Nativo',
+            d: 'iOS, iPadOS, tvOS e macOS com SwiftUI, Liquid Glass, Live Activities e Top Shelf.',
+          },
+          {
+            t: 'Werk Android & TV Nativo',
+            d: 'Compose + Compose for TV com motor duplo nativo, Watch Next e Google Play.',
+          },
+          {
+            t: 'Guia 2D virtualizado a 60fps',
+            d: 'Rolagem suave com milhares de canais até em TVs antigas.',
+          },
+          {
+            t: 'Failover em 3 estágios',
+            d: 'Erro fatal instantâneo, reconexão segurando o último quadro e rotação automática.',
+          },
+          {
+            t: 'Ficha da partida sobre o vídeo',
+            d: 'Stats, eventos, escalações e troca de sinal em 1 toque sem pausar o jogo.',
+          },
         ],
       },
       {
@@ -454,12 +661,30 @@ export const pt: Dict = {
         tone: 'signal',
         title: 'Cinema espacial e recursos avançados',
         items: [
-          { t: 'visionOS', d: 'Experiência espacial de cinema dedicada para Apple Vision.' },
-          { t: 'Multiview (2-Up, 1+2 e 2×2)', d: 'Assista até 4 jogos ao mesmo tempo com troca instantânea do áudio em foco.' },
-          { t: 'Downloads offline', d: 'Salve filmes e episódios no iPhone, iPad, Mac, Android e tablet.' },
-          { t: 'DVR companheiro', d: 'Agende gravações automáticas com margem extra para prorrogação em esportes.' },
-          { t: 'Canais virtuais e Watch Party', d: 'Canais 24/7 gerados da sua biblioteca e sessões sincronizadas com amigos.' },
-          { t: 'Busca em linguagem natural', d: 'Encontre títulos descrevendo clima, época ou duração no seu catálogo local.' },
+          {
+            t: 'visionOS',
+            d: 'Experiência espacial de cinema dedicada para Apple Vision.',
+          },
+          {
+            t: 'Multiview (2-Up, 1+2 e 2×2)',
+            d: 'Assista até 4 jogos ao mesmo tempo com troca instantânea do áudio em foco.',
+          },
+          {
+            t: 'Downloads offline',
+            d: 'Salve filmes e episódios no iPhone, iPad, Mac, Android e tablet.',
+          },
+          {
+            t: 'DVR companheiro',
+            d: 'Agende gravações automáticas com margem extra para prorrogação em esportes.',
+          },
+          {
+            t: 'Canais virtuais e Watch Party',
+            d: 'Canais 24/7 gerados da sua biblioteca e sessões sincronizadas com amigos.',
+          },
+          {
+            t: 'Busca em linguagem natural',
+            d: 'Encontre títulos descrevendo clima, época ou duração no seu catálogo local.',
+          },
         ],
       },
     ],
@@ -469,16 +694,26 @@ export const pt: Dict = {
     lead: 'Escolha seu plano, fale com nossa equipe no WhatsApp e receba tudo configurado para abrir na TV, no celular ou no computador.',
     stepsTitle: 'Como funciona',
     steps: [
-      { t: 'Escolha seu plano', d: 'Canais 8K para TV ao vivo e esportes, ou Biblioteca sob medida para filmes e séries.' },
-      { t: 'Fale com a gente', d: 'Tire dúvidas e receba seus dados de acesso diretamente pelo WhatsApp.' },
-      { t: 'Abra e assista', d: 'Use o QR Code pelo celular para entrar na TV em segundos.' },
+      {
+        t: 'Escolha seu plano',
+        d: 'Canais 8K para TV ao vivo e esportes, ou Biblioteca sob medida para filmes e séries.',
+      },
+      {
+        t: 'Fale com a gente',
+        d: 'Tire dúvidas e receba seus dados de acesso diretamente pelo WhatsApp.',
+      },
+      {
+        t: 'Abra e assista',
+        d: 'Use o QR Code pelo celular para entrar na TV em segundos.',
+      },
     ],
     optionsTitle: 'Planos disponíveis',
     devicesTitle: 'Funciona nas suas telas',
     helpCta: 'Falar no WhatsApp',
   },
   legal: {
-    draft: 'Rascunho temporário — o texto jurídico definitivo será publicado antes do lançamento público.',
+    draft:
+      'Rascunho temporário — o texto jurídico definitivo será publicado antes do lançamento público.',
     updated: 'Atualizado em 2026',
     terms: {
       title: 'Termos de uso',
@@ -509,7 +744,7 @@ export const pt: Dict = {
     spoilerTitle: 'Modo sem spoiler',
     spoilerOn: 'Ativar sem spoiler',
     spoilerOff: 'Mostrar placar',
-    spoilerLive: 'AO VIVO · 68\'',
+    spoilerLive: "AO VIVO · 68'",
     spoilerMasked: 'ARS v MCI · Ao vivo',
   },
 };

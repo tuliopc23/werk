@@ -1,9 +1,5 @@
 export type DbErrorKind =
-  | 'unique-violation'
-  | 'fk-violation'
-  | 'not-found'
-  | 'connection'
-  | 'unknown';
+  'unique-violation' | 'fk-violation' | 'not-found' | 'connection' | 'unknown';
 
 export class DbError extends Error {
   readonly kind: DbErrorKind;

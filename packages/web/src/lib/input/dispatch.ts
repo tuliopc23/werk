@@ -350,8 +350,7 @@ function onKey(e: KeyboardEvent, early: boolean): void {
   if (!input) return;
   keys = true;
   if (__LEGACY_TV__) markPointerFocus(false);
-  if (__LEGACY_TV__)
-    setTimeout(() => noteDebugKey(e, early, input), 0);
+  if (__LEGACY_TV__) setTimeout(() => noteDebugKey(e, early, input), 0);
   if (early) {
     inputs++;
     notePace();

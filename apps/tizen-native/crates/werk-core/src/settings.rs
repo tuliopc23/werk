@@ -237,7 +237,9 @@ impl SettingsStore {
         {
             s.accent_hex = accent.to_owned();
         }
-        if let Some(br) = self.read_device("quality").and_then(|v| v.parse::<u64>().ok())
+        if let Some(br) = self
+            .read_device("quality")
+            .and_then(|v| v.parse::<u64>().ok())
             && br > 0
         {
             s.max_streaming_bitrate = br;
@@ -288,9 +290,7 @@ mod tests {
     fn three_tier_inheritance_and_builtin_sentinel_match_web() {
         let mut store = SettingsStore::default();
         // Everyone sets skipIntro = "0" and default device theme = "light".
-        store
-            .everyone_doc
-            .insert("skipIntro".into(), "0".into());
+        store.everyone_doc.insert("skipIntro".into(), "0".into());
         store
             .everyone_doc
             .insert(device_default_key("theme"), "\"light\"".into());

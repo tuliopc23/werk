@@ -92,8 +92,7 @@ export class StreamContext {
   // Episode details for series digital release filter and bitrate calculation
   private _episodeDetails: { airDate?: string; runtime?: number } | undefined;
   private _episodeDetailsPromise:
-    | Promise<{ airDate?: string; runtime?: number } | undefined>
-    | undefined;
+    Promise<{ airDate?: string; runtime?: number } | undefined> | undefined;
 
   // SeaDex data (for anime)
   private _seadex: SeaDexResult | undefined;

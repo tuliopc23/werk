@@ -9,30 +9,26 @@ export const revalidate = false;
 
 function buildSearchApi() {
   return Promise.all(
-    source.getPages().map(
-      async (page): Promise<AdvancedIndex> => ({
-        id: page.url,
-        title: page.data.title,
-        description: page.data.description,
-        url: page.url,
-        breadcrumbs: docsBreadcrumbs(page.url),
-        structuredData: await page.data.structuredData(),
-      })
-    )
+    source.getPages().map(async (page): Promise<AdvancedIndex> => ({
+      id: page.url,
+      title: page.data.title,
+      description: page.data.description,
+      url: page.url,
+      breadcrumbs: docsBreadcrumbs(page.url),
+      structuredData: await page.data.structuredData(),
+    }))
   ).then((docIndexes) =>
     Promise.all(
-      getChangelogEntries().map(
-        async (page): Promise<AdvancedIndex> => ({
-          id: page.url,
-          title: page.data.version
-            ? `${page.data.title} (v${page.data.version})`
-            : page.data.title,
-          description: page.data.description,
-          url: page.url,
-          breadcrumbs: ['Changelog'],
-          structuredData: await page.data.structuredData(),
-        })
-      )
+      getChangelogEntries().map(async (page): Promise<AdvancedIndex> => ({
+        id: page.url,
+        title: page.data.version
+          ? `${page.data.title} (v${page.data.version})`
+          : page.data.title,
+        description: page.data.description,
+        url: page.url,
+        breadcrumbs: ['Changelog'],
+        structuredData: await page.data.structuredData(),
+      }))
     ).then((changelogIndexes) =>
       createSearchAPI('advanced', {
         language: 'english',

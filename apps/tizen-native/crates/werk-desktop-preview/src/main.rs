@@ -26,8 +26,7 @@ impl PlaybackBackend for MockPlaybackBackend {
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
 
@@ -66,10 +65,13 @@ fn main() -> anyhow::Result<()> {
     let run_https_probe = move || {
         let weak = weak_probe.clone();
         rt_probe.spawn(async move {
-            let status = match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app").await {
-                Ok(code) => format!("HTTPS OK (HTTP {code})"),
-                Err(err) => format!("Offline / Err: {err}"),
-            };
+            let status =
+                match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app")
+                    .await
+                {
+                    Ok(code) => format!("HTTPS OK (HTTP {code})"),
+                    Err(err) => format!("Offline / Err: {err}"),
+                };
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(ui) = weak.upgrade() {
                     ui.set_https_status(status.into());
@@ -123,10 +125,13 @@ fn main() -> anyhow::Result<()> {
         }
         let weak = weak_rerun.clone();
         rt_rerun.spawn(async move {
-            let status = match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app").await {
-                Ok(code) => format!("HTTPS OK (HTTP {code})"),
-                Err(err) => format!("Offline / Err: {err}"),
-            };
+            let status =
+                match werk_core::probe_https("https://moderately-enough-quail.edgecompute.app")
+                    .await
+                {
+                    Ok(code) => format!("HTTPS OK (HTTP {code})"),
+                    Err(err) => format!("Offline / Err: {err}"),
+                };
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(ui) = weak.upgrade() {
                     ui.set_https_status(status.into());

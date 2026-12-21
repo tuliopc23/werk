@@ -72,7 +72,10 @@ export function classifyNoStreamable(release: EngineRelease): {
     ) &&
     !release.files.some((f) => f.inner.some((i) => isMedia(i.category)))
   ) {
-    return { reason: ARCHIVE_REASONS.archive_no_video, code: 'archive_no_video' };
+    return {
+      reason: ARCHIVE_REASONS.archive_no_video,
+      code: 'archive_no_video',
+    };
   }
   // Archives exist but none was opened, so there is no inner listing to
   // classify: their volumes never grouped into a set.

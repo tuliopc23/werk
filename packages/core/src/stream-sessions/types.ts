@@ -65,8 +65,7 @@ export interface StreamHandle {
 }
 
 export type StreamOpenResult =
-  | { ok: true; handle: StreamHandle }
-  | { ok: false; verdict: AdmissionVerdict };
+  { ok: true; handle: StreamHandle } | { ok: false; verdict: AdmissionVerdict };
 
 /**
  * What a session is doing. `paused` and `idle` both mean no bytes are moving,

@@ -90,8 +90,7 @@ fn args() -> Args {
 }
 
 fn app_dir(base: Option<PathBuf>) -> PathBuf {
-    base.unwrap_or_else(std::env::temp_dir)
-        .join("Werk")
+    base.unwrap_or_else(std::env::temp_dir).join("Werk")
 }
 
 /// A portable copy's own folder. Velopack runs the app from `<root>/current`,

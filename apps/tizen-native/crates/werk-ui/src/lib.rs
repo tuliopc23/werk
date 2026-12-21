@@ -77,7 +77,10 @@ mod tests {
         app.invoke_toggle_spoiler_mode();
         assert!(app.get_sports_spoiler_mode());
         assert_eq!(
-            storage.get_setting("local", "sports_spoiler_mode").unwrap().as_deref(),
+            storage
+                .get_setting("local", "sports_spoiler_mode")
+                .unwrap()
+                .as_deref(),
             Some("1")
         );
 
@@ -85,7 +88,10 @@ mod tests {
         app.invoke_toggle_theme();
         assert!(app.global::<WerkTokens>().get_light_mode());
         assert_eq!(
-            storage.get_setting("local", "light_mode").unwrap().as_deref(),
+            storage
+                .get_setting("local", "light_mode")
+                .unwrap()
+                .as_deref(),
             Some("1")
         );
 
@@ -114,7 +120,11 @@ mod tests {
         assert!(!app.get_video_hole_active());
 
         let events = player.events.lock().unwrap();
-        assert!(events.iter().any(|e| e.starts_with("open:werk://play/detail")));
+        assert!(
+            events
+                .iter()
+                .any(|e| e.starts_with("open:werk://play/detail"))
+        );
         assert!(events.iter().any(|e| e == "paused:true"));
         assert!(events.iter().any(|e| e == "stop"));
         assert!(!sfx_hits.lock().unwrap().is_empty());

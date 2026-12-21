@@ -10,10 +10,7 @@ import {
   endOf,
   startOf,
 } from '@/features/live-tv/live-tv';
-import {
-  epgToneOf,
-  splitChannelMeta,
-} from '@/features/live-tv/epg-theme';
+import { epgToneOf, splitChannelMeta } from '@/features/live-tv/epg-theme';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { OVERSCAN, useKeyFocus } from '@/features/live-tv/channel-list';
 import { useOpenItemMenu } from '@/components/media/item-menu';
@@ -624,7 +621,10 @@ const GuideRow = React.memo(function GuideRow({
               {p.StartDate && airTime(p.StartDate)}
             </span>
             {airing && (
-              <span data-ui="guide-live-dot" className="size-1.5 rounded-full" />
+              <span
+                data-ui="guide-live-dot"
+                className="size-1.5 rounded-full"
+              />
             )}
             {hasCatchup && (
               <BiReset aria-label={t`From the start`} className="size-3.5" />

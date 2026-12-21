@@ -620,8 +620,7 @@ export class MetadataService {
                     }
                   : undefined;
               let tvdbEp:
-                | { airDate?: string; titles: MetadataTitle[] }
-                | undefined;
+                { airDate?: string; titles: MetadataTitle[] } | undefined;
               if (tvdbEpisodes.status === 'fulfilled' && tvdbEpisodes.value) {
                 const match = tvdbEpisodes.value.find(
                   (e) => e.number === episodeNumber
@@ -640,8 +639,7 @@ export class MetadataService {
                 }
               }
               let skyhookEp:
-                | { airDate?: string; titles: MetadataTitle[] }
-                | undefined;
+                { airDate?: string; titles: MetadataTitle[] } | undefined;
               if (skyhookShow.status === 'fulfilled' && skyhookShow.value) {
                 for (const episode of skyhookShow.value.episodes ?? []) {
                   if (episode.seasonNumber !== seasonNumber) continue;

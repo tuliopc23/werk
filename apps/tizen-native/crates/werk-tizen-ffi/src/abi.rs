@@ -62,7 +62,8 @@ pub struct WerkHostConfig {
 #[derive(Clone, Copy)]
 pub struct WerkHostCallbacks {
     pub user_data: *mut c_void,
-    pub gl_get_proc_address: Option<unsafe extern "C" fn(*mut c_void, *const c_char) -> *const c_void>,
+    pub gl_get_proc_address:
+        Option<unsafe extern "C" fn(*mut c_void, *const c_char) -> *const c_void>,
     pub gl_make_current: Option<unsafe extern "C" fn(*mut c_void) -> bool>,
     pub gl_swap_buffers: Option<unsafe extern "C" fn(*mut c_void) -> bool>,
     pub request_redraw: Option<unsafe extern "C" fn(*mut c_void)>,

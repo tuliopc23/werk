@@ -602,8 +602,7 @@ impl WerkStorage {
             let mut stmt = conn.prepare(
                 "SELECT id, stored_size FROM cache_entries ORDER BY used_at ASC, saved_at ASC",
             )?;
-            let rows =
-                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
+            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
             for row in rows {
                 let (id, size) = row?;
                 let sz = size.max(0) as u64;
@@ -745,7 +744,10 @@ impl WerkStorage {
 
     pub fn clear_search_history(&self, scope: &str) -> Result<(), StorageError> {
         let conn = self.pool.get()?;
-        conn.execute("DELETE FROM search_history WHERE scope = ?1", params![scope])?;
+        conn.execute(
+            "DELETE FROM search_history WHERE scope = ?1",
+            params![scope],
+        )?;
         Ok(())
     }
 
@@ -765,10 +767,7 @@ impl WerkStorage {
             tags: "industrial design".into(),
         }])?;
         let hits = self.query_fts("smoke|", "Atel", 5)?;
-        let matched = hits
-            .first()
-            .map(|h| h.title.as_str())
-            .unwrap_or("none");
+        let matched = hits.first().map(|h| h.title.as_str()).unwrap_or("none");
         Ok(format!("SQLite+FTS5+zstd OK ({stored}B, match={matched})"))
     }
 }

@@ -167,7 +167,9 @@ unsafe fn cstr_to_string(ptr: *const c_char) -> String {
     if ptr.is_null() {
         return String::new();
     }
-    unsafe { CStr::from_ptr(ptr) }.to_string_lossy().into_owned()
+    unsafe { CStr::from_ptr(ptr) }
+        .to_string_lossy()
+        .into_owned()
 }
 
 fn dispatch_slint_key(window: &slint::Window, key: Key) {
@@ -323,7 +325,9 @@ pub unsafe extern "C" fn werk_resize(app: *mut WerkApp, width: u32, height: u32,
     }
     app.surface_valid.set(true);
     let scale = if scale > 0.0 { scale } else { 1.0 };
-    app.adapter.size.set(slint::PhysicalSize::new(width, height));
+    app.adapter
+        .size
+        .set(slint::PhysicalSize::new(width, height));
     app.adapter
         .window
         .dispatch_event(WindowEvent::ScaleFactorChanged {

@@ -669,16 +669,12 @@ export class EasynewsApi {
           : null;
       // ts/timestamp is unix timestamp, "5" is formatted date string
       postedRaw = (obj['ts'] ?? obj['timestamp'] ?? obj['5'] ?? null) as
-        | string
-        | number
-        | null;
+        string | number | null;
       sig = obj['sig'] ? String(obj['sig']) : null;
       displayFn = obj['fn'] ? String(obj['fn']) : null;
       // runtime is in seconds, "14" is formatted string (e.g., "2h:22m:54s")
       durationRaw = (obj['runtime'] ?? obj['14'] ?? null) as
-        | number
-        | string
-        | null;
+        number | string | null;
       const firstNonEmpty = (...vals: unknown[]): string[] => {
         for (const v of vals) {
           const arr = toLangArray(v);

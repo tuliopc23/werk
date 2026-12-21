@@ -4,10 +4,7 @@
  * crosses this boundary in either direction.
  */
 export type ShareErrorCode =
-  | 'NotFound'
-  | 'NotPermitted'
-  | 'Unavailable'
-  | 'IoError';
+  'NotFound' | 'NotPermitted' | 'Unavailable' | 'IoError';
 
 export class ShareError extends Error {
   readonly code: ShareErrorCode;

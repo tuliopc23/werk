@@ -616,10 +616,7 @@ struct Awake {
 /// GTK holds idle off for a window of its application: through Wayland's idle
 /// inhibitor where the compositor has one, else through the desktop session.
 pub fn keep_awake_for(window: &gtk4::Window) {
-    let app = gtk4::Application::new(
-        Some("club.werk.desktop"),
-        gio::ApplicationFlags::NON_UNIQUE,
-    );
+    let app = gtk4::Application::new(Some("club.werk.desktop"), gio::ApplicationFlags::NON_UNIQUE);
     if let Err(e) = app.register(None::<&gio::Cancellable>) {
         return log::warn!("keep awake: {e}");
     }

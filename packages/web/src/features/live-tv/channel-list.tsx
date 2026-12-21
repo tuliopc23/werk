@@ -7,11 +7,7 @@ import { posterUrl } from '@/lib/artwork/urls';
 import { airTime } from '@/lib/format';
 import { move, runAction } from '@/lib/input';
 import { airedShare, airingAt, startOf, useSchedules } from './live-tv';
-import {
-  channelMonogram,
-  channelToneOf,
-  splitChannelMeta,
-} from './epg-theme';
+import { channelMonogram, channelToneOf, splitChannelMeta } from './epg-theme';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
 import { useOpenItemMenu } from '@/components/media/item-menu';

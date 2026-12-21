@@ -55,10 +55,12 @@ export const en: Dict = {
   hero: {
     title: ['Real television.', 'On every screen.'],
     lead: 'Werk turns your list into a precision media instrument: live sports, rich film pages, a snappy guide and apps tailored to every screen.',
-    facts: 'Apple, Android, LG webOS, Samsung Tizen, macOS, Windows, Linux and Web',
+    facts:
+      'Apple, Android, LG webOS, Samsung Tizen, macOS, Windows, Linux and Web',
     primary: 'Start on WhatsApp',
     secondary: 'Explore apps',
-    altTv: 'Werk home screen on TV with featured title and Continue Watching row',
+    altTv:
+      'Werk home screen on TV with featured title and Continue Watching row',
     altPhone: 'Werk on mobile with quick access to live matches and library',
   },
   ecoBar: {
@@ -74,11 +76,21 @@ export const en: Dict = {
         shot: 'sports',
         layout: 'right',
         title: 'Sports front and center.',
-        claim: 'Today’s match surfaces automatically with ranked feeds and zero score spoilers.',
+        claim:
+          'Today’s match surfaces automatically with ranked feeds and zero score spoilers.',
         specs: [
-          ['Live and upcoming', 'Fixtures ordered by kickoff with your lead match pinned on top'],
-          ['One-tap feed swap', 'Switch between HD, FHD and 4K feeds directly inside the player'],
-          ['Spoiler-free', 'Mask scores across the app, widgets, Lock Screen and live alerts'],
+          [
+            'Live and upcoming',
+            'Fixtures ordered by kickoff with your lead match pinned on top',
+          ],
+          [
+            'One-tap feed swap',
+            'Switch between HD, FHD and 4K feeds directly inside the player',
+          ],
+          [
+            'Spoiler-free',
+            'Mask scores across the app, widgets, Lock Screen and live alerts',
+          ],
         ],
       },
       {
@@ -86,10 +98,17 @@ export const en: Dict = {
         shot: 'film',
         layout: 'left',
         title: 'Every film gets its proper page.',
-        claim: 'Synopsis, cast, ratings and direct control over quality and language.',
+        claim:
+          'Synopsis, cast, ratings and direct control over quality and language.',
         specs: [
-          ['Cinema picture', 'HDR10+, Dolby Vision and HLG whenever the source supports it'],
-          ['Real audio', 'Dolby Atmos, TrueHD and spatial output tuned to each device'],
+          [
+            'Cinema picture',
+            'HDR10+, Dolby Vision and HLG whenever the source supports it',
+          ],
+          [
+            'Real audio',
+            'Dolby Atmos, TrueHD and spatial output tuned to each device',
+          ],
           ['Continuity', 'Resume from the exact second on another screen'],
         ],
       },
@@ -98,11 +117,18 @@ export const en: Dict = {
         shot: 'live',
         layout: 'right',
         title: 'Live TV that holds steady.',
-        claim: 'Fluid program guide and automatic backup switching when a feed stalls.',
+        claim:
+          'Fluid program guide and automatic backup switching when a feed stalls.',
         specs: [
           ['2D guide', 'Built for both D-pad remotes and touch navigation'],
-          ['Silent recovery', 'Holds the last decoded frame while reconnecting or switching feeds'],
-          ['Previous channel', 'Jump back to your last channel with a single key'],
+          [
+            'Silent recovery',
+            'Holds the last decoded frame while reconnecting or switching feeds',
+          ],
+          [
+            'Previous channel',
+            'Jump back to your last channel with a single key',
+          ],
         ],
       },
       {
@@ -110,9 +136,13 @@ export const en: Dict = {
         shot: 'subtitles',
         layout: 'left',
         title: 'Lights out. Just the frame.',
-        claim: 'Skip intro, dual subtitles, live sync controls and a gentle sleep timer.',
+        claim:
+          'Skip intro, dual subtitles, live sync controls and a gentle sleep timer.',
         specs: [
-          ['Subtitles', 'Styled ASS, PGS, dual tracks and OLED HDR luminance dimming'],
+          [
+            'Subtitles',
+            'Styled ASS, PGS, dual tracks and OLED HDR luminance dimming',
+          ],
           ['Chapters', 'Skip intro, recap and automatic next episode preload'],
           ['Sleep timer', 'Smooth audio fade-out with one-tap Undo'],
         ],
@@ -152,11 +182,31 @@ export const en: Dict = {
     raw: 'Typical list app',
     werk: 'Werk',
     rows: [
-      { label: 'Presentation', raw: 'Bare folders and cut-off names', werk: 'Covers, ratings, cast and light or dark themes' },
-      { label: 'Sports', raw: 'Hunting channel by channel', werk: 'Dedicated Sports Center with in-player match sheet' },
-      { label: 'Playback', raw: 'Basic player that stutters in 4K', werk: 'Dolby Vision, Atmos, dual subs and automatic failover' },
-      { label: 'Setup', raw: 'Typing long links on a TV', werk: 'Scan a QR code with your phone and confirm' },
-      { label: 'Devices', raw: 'A different clunky app per device', werk: 'One language across Apple, Android, Smart TV and Desktop' },
+      {
+        label: 'Presentation',
+        raw: 'Bare folders and cut-off names',
+        werk: 'Covers, ratings, cast and light or dark themes',
+      },
+      {
+        label: 'Sports',
+        raw: 'Hunting channel by channel',
+        werk: 'Dedicated Sports Center with in-player match sheet',
+      },
+      {
+        label: 'Playback',
+        raw: 'Basic player that stutters in 4K',
+        werk: 'Dolby Vision, Atmos, dual subs and automatic failover',
+      },
+      {
+        label: 'Setup',
+        raw: 'Typing long links on a TV',
+        werk: 'Scan a QR code with your phone and confirm',
+      },
+      {
+        label: 'Devices',
+        raw: 'A different clunky app per device',
+        werk: 'One language across Apple, Android, Smart TV and Desktop',
+      },
     ],
   },
   roadmapPreview: {
@@ -174,7 +224,8 @@ export const en: Dict = {
         tag: 'Live TV and sports',
         price: '00',
         per: 'per month',
-        blurb: 'High-quality live channels ready for the guide and the Sports Center.',
+        blurb:
+          'High-quality live channels ready for the guide and the Sports Center.',
         specs: [
           ['Channels', 'Live feeds with guide and automatic backups'],
           ['Sports', 'Dedicated hub with in-player match sheet'],
@@ -187,7 +238,8 @@ export const en: Dict = {
         tag: 'Films and series',
         price: '00',
         per: 'per month',
-        blurb: 'Films and series with covers, ratings and subtitles set up for your household.',
+        blurb:
+          'Films and series with covers, ratings and subtitles set up for your household.',
         specs: [
           ['Quality', 'HDR, Dolby Vision and Atmos where available'],
           ['Languages', 'Audio and subtitle order tuned to you'],
@@ -244,10 +296,22 @@ export const en: Dict = {
         lead: 'Your teams pinned first. Today’s match with lineups, stats, standings and ranked feeds ready to play.',
         shot: 'sports',
         specs: [
-          ['In-player match sheet', 'Inspect events, stats, lineups and table without pausing the match'],
-          ['One-tap feed switcher', 'Swap feeds by quality, language and live health right from the HUD'],
-          ['Accessible club colors', 'Automatic contrast guard so two teams never blend together'],
-          ['Spoiler Mode', 'Hide scores across the app, widgets and live alerts'],
+          [
+            'In-player match sheet',
+            'Inspect events, stats, lineups and table without pausing the match',
+          ],
+          [
+            'One-tap feed switcher',
+            'Swap feeds by quality, language and live health right from the HUD',
+          ],
+          [
+            'Accessible club colors',
+            'Automatic contrast guard so two teams never blend together',
+          ],
+          [
+            'Spoiler Mode',
+            'Hide scores across the app, widgets and live alerts',
+          ],
         ],
       },
       {
@@ -256,9 +320,18 @@ export const en: Dict = {
         lead: 'Full artwork, cast, ratings, playable versions and release reminders sitting right beside your team’s fixtures.',
         shot: 'film',
         specs: [
-          ['Smart play button', 'Always names what plays next: Resume 41:20 or S2 E5'],
-          ['Unified calendar', 'Film releases, episodes and fixtures in Month and Agenda views'],
-          ['Instant search', 'Finds titles, channels and teams with diacritic-insensitive matching'],
+          [
+            'Smart play button',
+            'Always names what plays next: Resume 41:20 or S2 E5',
+          ],
+          [
+            'Unified calendar',
+            'Film releases, episodes and fixtures in Month and Agenda views',
+          ],
+          [
+            'Instant search',
+            'Finds titles, channels and teams with diacritic-insensitive matching',
+          ],
         ],
       },
       {
@@ -267,9 +340,18 @@ export const en: Dict = {
         lead: 'A guide built for remotes with favorites first, merged duplicate feeds and automatic dead-feed failover.',
         shot: 'live',
         specs: [
-          ['Merged channels', 'Backup feeds grouped under one clean channel entry'],
-          ['Quick shortcuts', 'Jump to previous channel or check what is on now'],
-          ['Legacy TV friendly', 'Lite performance tier keeps 2020 LG and Samsung sets responsive'],
+          [
+            'Merged channels',
+            'Backup feeds grouped under one clean channel entry',
+          ],
+          [
+            'Quick shortcuts',
+            'Jump to previous channel or check what is on now',
+          ],
+          [
+            'Legacy TV friendly',
+            'Lite performance tier keeps 2020 LG and Samsung sets responsive',
+          ],
         ],
       },
       {
@@ -278,9 +360,18 @@ export const en: Dict = {
         lead: 'Fine-grained control over languages, sync timing, appearance and light/dark themes across screens.',
         shot: 'subtitles',
         specs: [
-          ['Dual subtitles', 'Primary and secondary tracks simultaneously for language learning'],
-          ['HDR luminance dimming', 'Caps white subtitle peak so captions never blind you in HDR'],
-          ['Clean settings', 'Organized into Watching, Browsing, Look and feel, and App'],
+          [
+            'Dual subtitles',
+            'Primary and secondary tracks simultaneously for language learning',
+          ],
+          [
+            'HDR luminance dimming',
+            'Caps white subtitle peak so captions never blind you in HDR',
+          ],
+          [
+            'Clean settings',
+            'Organized into Watching, Browsing, Look and feel, and App',
+          ],
         ],
       },
     ],
@@ -289,27 +380,55 @@ export const en: Dict = {
     title: 'Cinema fidelity. Live resilience.',
     lead: 'Separate tuned pipelines for VOD (reference quality) and Live TV (fast zapping and silent recovery).',
     vodTitle: 'Cinema pipeline (VOD)',
-    vodLead: 'Unlocks the ceiling of your display and sound system, from 4K OLED to Dolby Atmos soundbars.',
+    vodLead:
+      'Unlocks the ceiling of your display and sound system, from 4K OLED to Dolby Atmos soundbars.',
     vodSpecs: [
-      ['HDR and Dolby Vision', 'HDR10, HDR10+, HLG, Dolby Vision and AV1 10-bit with accurate tone mapping'],
-      ['Spatial audio', 'Dolby Atmos, lossless object audio (TrueHD and DTS:X on supported builds) and night mode'],
-      ['Advanced subtitles', 'Styled ASS, PGS, dual subtitles and built-in subtitle lookup'],
-      ['Segments and preload', 'Skip intro and next episode pre-warmed 30 seconds before credits'],
+      [
+        'HDR and Dolby Vision',
+        'HDR10, HDR10+, HLG, Dolby Vision and AV1 10-bit with accurate tone mapping',
+      ],
+      [
+        'Spatial audio',
+        'Dolby Atmos, lossless object audio (TrueHD and DTS:X on supported builds) and night mode',
+      ],
+      [
+        'Advanced subtitles',
+        'Styled ASS, PGS, dual subtitles and built-in subtitle lookup',
+      ],
+      [
+        'Segments and preload',
+        'Skip intro and next episode pre-warmed 30 seconds before credits',
+      ],
     ],
     liveTitle: 'Live TV and sports pipeline',
-    liveLead: 'Built to hold steady during live action and switch backups without a black flash.',
+    liveLead:
+      'Built to hold steady during live action and switch backups without a black flash.',
     liveSpecs: [
-      ['Bob deinterlacing', '1080i broadcast converted cleanly to smooth 50p/59.94p sports motion'],
-      ['Drift recovery', 'Silently catches up to the live edge after short network dips'],
-      ['Adaptive buffer', 'Fast initial start that widens automatically when jitter spikes'],
-      ['Silent reconnect', 'Holds the last decoded video frame while re-establishing the stream'],
+      [
+        'Bob deinterlacing',
+        '1080i broadcast converted cleanly to smooth 50p/59.94p sports motion',
+      ],
+      [
+        'Drift recovery',
+        'Silently catches up to the live edge after short network dips',
+      ],
+      [
+        'Adaptive buffer',
+        'Fast initial start that widens automatically when jitter spikes',
+      ],
+      [
+        'Silent reconnect',
+        'Holds the last decoded video frame while re-establishing the stream',
+      ],
     ],
     hudTitle: 'Telemetry when you want it',
-    hudLead: 'Press Info on your remote or toggle the player menu to inspect live playback readouts in Diatype Mono.',
+    hudLead:
+      'Press Info on your remote or toggle the player menu to inspect live playback readouts in Diatype Mono.',
     hudToggleShow: 'Show panel',
     hudToggleHide: 'Hide panel',
     failoverTitle: '3-stage failover',
-    failoverLead: 'Select each stage to see how Werk responds when a live stream degrades.',
+    failoverLead:
+      'Select each stage to see how Werk responds when a live stream degrades.',
     failoverStages: [
       {
         id: '0',
@@ -341,11 +460,21 @@ export const en: Dict = {
     title: 'One app. Every screen.',
     lead: 'Tailored to each platform: Liquid Glass on Apple, Material 3 Expressive on Android and dedicated 60fps builds on Smart TVs.',
     pairTitle: 'Pair your TV in seconds',
-    pairLead: 'Your phone handles setup. Scan the QR code on the TV, confirm your name and start watching.',
+    pairLead:
+      'Your phone handles setup. Scan the QR code on the TV, confirm your name and start watching.',
     pairSteps: [
-      ['Open Werk on TV', 'A QR code and short confirmation code appear on screen.'],
-      ['Scan with your phone', 'Sign in safely and optionally carry over theme and playback settings.'],
-      ['Confirm and watch', 'The TV verifies your name before signing in. One tap and you are in.'],
+      [
+        'Open Werk on TV',
+        'A QR code and short confirmation code appear on screen.',
+      ],
+      [
+        'Scan with your phone',
+        'Sign in safely and optionally carry over theme and playback settings.',
+      ],
+      [
+        'Confirm and watch',
+        'The TV verifies your name before signing in. One tap and you are in.',
+      ],
     ],
     groups: [
       {
@@ -353,11 +482,22 @@ export const en: Dict = {
         name: 'Apple',
         status: 'Native app in development (Phase 1)',
         statusTone: 'warn',
-        summary: 'iPhone, iPad, Mac and Apple TV crafted in native SwiftUI with Liquid Glass and deep OS integrations.',
+        summary:
+          'iPhone, iPad, Mac and Apple TV crafted in native SwiftUI with Liquid Glass and deep OS integrations.',
         marks: ['apple', 'tvos', 'macos'],
         badges: [
-          { mark: 'app-store', sub: 'Coming to', title: 'App Store', href: '/en/connect' },
-          { mark: 'testflight', sub: 'Phase 1', title: 'TestFlight', href: '/en/roadmap' },
+          {
+            mark: 'app-store',
+            sub: 'Coming to',
+            title: 'App Store',
+            href: '/en/connect',
+          },
+          {
+            mark: 'testflight',
+            sub: 'Phase 1',
+            title: 'TestFlight',
+            href: '/en/roadmap',
+          },
         ],
         bullets: [
           'Floating Liquid Glass chrome that keeps 4K HDR video unobstructed',
@@ -371,11 +511,22 @@ export const en: Dict = {
         name: 'Android and Android TV',
         status: 'Direct APK available · Play Store in Phase 1',
         statusTone: 'ok',
-        summary: 'Phones, tablets, foldables, Android TV, Google TV and NVIDIA Shield with Material 3 Expressive and dual playback engines.',
+        summary:
+          'Phones, tablets, foldables, Android TV, Google TV and NVIDIA Shield with Material 3 Expressive and dual playback engines.',
         marks: ['android', 'android-tv', 'google-tv'],
         badges: [
-          { mark: 'direct-apk', sub: 'Available now', title: 'Direct APK', href: '/en/connect' },
-          { mark: 'google-play', sub: 'Coming to', title: 'Google Play', href: '/en/roadmap' },
+          {
+            mark: 'direct-apk',
+            sub: 'Available now',
+            title: 'Direct APK',
+            href: '/en/connect',
+          },
+          {
+            mark: 'google-play',
+            sub: 'Coming to',
+            title: 'Google Play',
+            href: '/en/roadmap',
+          },
         ],
         bullets: [
           'Dual native engine with seamless fallback for complex ASS subtitles and exotic formats',
@@ -389,11 +540,22 @@ export const en: Dict = {
         name: 'Smart TVs',
         status: 'Available now',
         statusTone: 'ok',
-        summary: 'Dedicated builds for LG webOS, Samsung Tizen (including 2020 sets) and Fire TV with a locked 60fps lite mode.',
+        summary:
+          'Dedicated builds for LG webOS, Samsung Tizen (including 2020 sets) and Fire TV with a locked 60fps lite mode.',
         marks: ['webos', 'tizen', 'fire-tv'],
         badges: [
-          { mark: 'webos', sub: '.ipk package', title: 'LG webOS', href: '/en/connect' },
-          { mark: 'tizen', sub: '.wgt package', title: 'Samsung Tizen', href: '/en/connect' },
+          {
+            mark: 'webos',
+            sub: '.ipk package',
+            title: 'LG webOS',
+            href: '/en/connect',
+          },
+          {
+            mark: 'tizen',
+            sub: '.wgt package',
+            title: 'Samsung Tizen',
+            href: '/en/connect',
+          },
         ],
         bullets: [
           'Validated compatibility across LG and Samsung TVs from 2020 onward',
@@ -407,10 +569,16 @@ export const en: Dict = {
         name: 'Desktop and Web',
         status: 'Available now',
         statusTone: 'ok',
-        summary: 'Native desktop shells for macOS, Windows and Linux with hardware decoding, plus Web/PWA for Safari.',
+        summary:
+          'Native desktop shells for macOS, Windows and Linux with hardware decoding, plus Web/PWA for Safari.',
         marks: ['macos', 'windows', 'linux', 'web'],
         badges: [
-          { mark: 'web', sub: 'Instant access', title: 'Web and Safari', href: '/en/connect' },
+          {
+            mark: 'web',
+            sub: 'Instant access',
+            title: 'Web and Safari',
+            href: '/en/connect',
+          },
         ],
         bullets: [
           'macOS Metal hardware playback with refined upscaling for film and animation',
@@ -430,11 +598,26 @@ export const en: Dict = {
         tone: 'ok',
         title: 'Cross-screen foundation',
         items: [
-          { t: 'Unified player and library', d: 'Customizable home rows, search, calendar, artwork, ratings and resume state.' },
-          { t: 'Sports Center v1', d: 'Dedicated tab with live fixtures, pinned teams, lineups, standings and Spoiler Mode.' },
-          { t: 'Live TV with merged channels', d: 'Favorites first, previous channel and automatic backup failover.' },
-          { t: 'Web, Desktop, Android, LG and Samsung', d: 'Including lite builds verified for 2020 Smart TVs.' },
-          { t: 'QR phone pairing', d: 'Sign in on any TV from your phone without typing passwords.' },
+          {
+            t: 'Unified player and library',
+            d: 'Customizable home rows, search, calendar, artwork, ratings and resume state.',
+          },
+          {
+            t: 'Sports Center v1',
+            d: 'Dedicated tab with live fixtures, pinned teams, lineups, standings and Spoiler Mode.',
+          },
+          {
+            t: 'Live TV with merged channels',
+            d: 'Favorites first, previous channel and automatic backup failover.',
+          },
+          {
+            t: 'Web, Desktop, Android, LG and Samsung',
+            d: 'Including lite builds verified for 2020 Smart TVs.',
+          },
+          {
+            t: 'QR phone pairing',
+            d: 'Sign in on any TV from your phone without typing passwords.',
+          },
         ],
       },
       {
@@ -442,11 +625,26 @@ export const en: Dict = {
         tone: 'warn',
         title: 'Native flagships and speed',
         items: [
-          { t: 'Werk Apple Native', d: 'iOS, iPadOS, tvOS and macOS with SwiftUI, Liquid Glass, Live Activities and Top Shelf.' },
-          { t: 'Werk Android & TV Native', d: 'Compose and Compose for TV with dual native engines, Watch Next and Play Store release.' },
-          { t: 'Virtualized 2D EPG at 60fps', d: 'Smooth scrolling across thousands of channels even on legacy TVs.' },
-          { t: '3-stage failover', d: 'Instant hard-error swap, silent last-frame reconnect and backup rotation.' },
-          { t: 'In-player match sheet', d: 'Live stats, events, lineups and one-tap feed swap without pausing video.' },
+          {
+            t: 'Werk Apple Native',
+            d: 'iOS, iPadOS, tvOS and macOS with SwiftUI, Liquid Glass, Live Activities and Top Shelf.',
+          },
+          {
+            t: 'Werk Android & TV Native',
+            d: 'Compose and Compose for TV with dual native engines, Watch Next and Play Store release.',
+          },
+          {
+            t: 'Virtualized 2D EPG at 60fps',
+            d: 'Smooth scrolling across thousands of channels even on legacy TVs.',
+          },
+          {
+            t: '3-stage failover',
+            d: 'Instant hard-error swap, silent last-frame reconnect and backup rotation.',
+          },
+          {
+            t: 'In-player match sheet',
+            d: 'Live stats, events, lineups and one-tap feed swap without pausing video.',
+          },
         ],
       },
       {
@@ -454,12 +652,30 @@ export const en: Dict = {
         tone: 'signal',
         title: 'Spatial cinema and power features',
         items: [
-          { t: 'visionOS', d: 'Dedicated spatial cinema experience for Apple Vision.' },
-          { t: 'Multiview (2-Up, 1+2 and 2×2)', d: 'Watch up to four live matches at once with instant audio focus switching.' },
-          { t: 'Offline downloads', d: 'Save films and episodes on iPhone, iPad, Mac, Android and tablets.' },
-          { t: 'Companion DVR', d: 'Scheduled recordings with automatic overtime padding for live sports.' },
-          { t: 'Virtual channels and Watch Party', d: 'Auto-generated 24/7 channels from your library and synced group sessions.' },
-          { t: 'Natural-language search', d: 'Find films by mood, decade or runtime inside your local library.' },
+          {
+            t: 'visionOS',
+            d: 'Dedicated spatial cinema experience for Apple Vision.',
+          },
+          {
+            t: 'Multiview (2-Up, 1+2 and 2×2)',
+            d: 'Watch up to four live matches at once with instant audio focus switching.',
+          },
+          {
+            t: 'Offline downloads',
+            d: 'Save films and episodes on iPhone, iPad, Mac, Android and tablets.',
+          },
+          {
+            t: 'Companion DVR',
+            d: 'Scheduled recordings with automatic overtime padding for live sports.',
+          },
+          {
+            t: 'Virtual channels and Watch Party',
+            d: 'Auto-generated 24/7 channels from your library and synced group sessions.',
+          },
+          {
+            t: 'Natural-language search',
+            d: 'Find films by mood, decade or runtime inside your local library.',
+          },
         ],
       },
     ],
@@ -469,16 +685,26 @@ export const en: Dict = {
     lead: 'Choose your plan, message our team on WhatsApp and get set up on your TV, phone or computer.',
     stepsTitle: 'How it works',
     steps: [
-      { t: 'Pick your plan', d: '8K Channels for live TV and sports, or Curated Library for films and series.' },
-      { t: 'Message us', d: 'Ask any question and receive your setup details on WhatsApp.' },
-      { t: 'Open and watch', d: 'Scan the QR code from your phone to sign in on your TV in seconds.' },
+      {
+        t: 'Pick your plan',
+        d: '8K Channels for live TV and sports, or Curated Library for films and series.',
+      },
+      {
+        t: 'Message us',
+        d: 'Ask any question and receive your setup details on WhatsApp.',
+      },
+      {
+        t: 'Open and watch',
+        d: 'Scan the QR code from your phone to sign in on your TV in seconds.',
+      },
     ],
     optionsTitle: 'Available plans',
     devicesTitle: 'Works across your screens',
     helpCta: 'Chat on WhatsApp',
   },
   legal: {
-    draft: 'Temporary draft — final legal text will be published prior to public launch.',
+    draft:
+      'Temporary draft — final legal text will be published prior to public launch.',
     updated: 'Updated 2026',
     terms: {
       title: 'Terms of Use',
@@ -509,7 +735,7 @@ export const en: Dict = {
     spoilerTitle: 'Spoiler Mode',
     spoilerOn: 'Enable spoiler-free',
     spoilerOff: 'Reveal score',
-    spoilerLive: 'LIVE · 68\'',
+    spoilerLive: "LIVE · 68'",
     spoilerMasked: 'ARS v MCI · Live',
   },
 };

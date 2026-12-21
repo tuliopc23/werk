@@ -233,11 +233,7 @@ pub async fn report_pairing_result(
     keys: &DerivedCodeKeys,
     ok: bool,
 ) -> Result<(), CoreError> {
-    let url = format!(
-        "{}/v1/{}/result",
-        relay_base.trim_end_matches('/'),
-        keys.id
-    );
+    let url = format!("{}/v1/{}/result", relay_base.trim_end_matches('/'), keys.id);
     let _ = http
         .post(url)
         .json(&serde_json::json!({ "ok": ok }))

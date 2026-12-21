@@ -455,14 +455,14 @@ impl JellyfinClient {
         }
         if let Some(json_body) = body {
             let encoded = serde_json::to_vec(json_body)?;
-            req = req
-                .header("Content-Type", "application/json")
-                .body(encoded);
+            req = req.header("Content-Type", "application/json").body(encoded);
         }
 
         let res = req.send().await.map_err(|e| match e {
             reqwest_middleware::Error::Reqwest(inner) => CoreError::Http(inner),
-            reqwest_middleware::Error::Middleware(inner) => CoreError::Connection(inner.to_string()),
+            reqwest_middleware::Error::Middleware(inner) => {
+                CoreError::Connection(inner.to_string())
+            }
         })?;
 
         let status = res.status().as_u16();
@@ -481,11 +481,7 @@ impl JellyfinClient {
         if !(200..300).contains(&status) {
             let msg = serde_json::from_str::<serde_json::Value>(&text)
                 .ok()
-                .and_then(|v| {
-                    v.get("Message")
-                        .and_then(|m| m.as_str())
-                        .map(str::to_owned)
-                })
+                .and_then(|v| v.get("Message").and_then(|m| m.as_str()).map(str::to_owned))
                 .unwrap_or_else(|| format!("Request failed ({status})"));
             return Err(CoreError::Api {
                 status,
@@ -590,10 +586,7 @@ impl JellyfinClient {
         self.request_json(
             Method::GET,
             "/Shows/Upcoming",
-            &[
-                ("userId", user_id.to_owned()),
-                ("Limit", limit.to_string()),
-            ],
+            &[("userId", user_id.to_owned()), ("Limit", limit.to_string())],
             None,
         )
         .await
@@ -716,10 +709,7 @@ impl JellyfinClient {
         self.request_json(
             Method::GET,
             &format!("/Items/{item_id}/Similar"),
-            &[
-                ("userId", user_id.to_owned()),
-                ("Limit", limit.to_string()),
-            ],
+            &[("userId", user_id.to_owned()), ("Limit", limit.to_string())],
             None,
         )
         .await
@@ -1099,7 +1089,11 @@ mod tests {
         assert_eq!(auth.access_token, "secret-tok");
 
         let authed = client.with_token(auth.access_token);
-        assert!(authed.authorization_header().contains("Token=\"secret-tok\""));
+        assert!(
+            authed
+                .authorization_header()
+                .contains("Token=\"secret-tok\"")
+        );
 
         let item = authed.item_detail(&auth.user.id, "movie-1").await.unwrap();
         assert_eq!(item.name.as_deref(), Some("Dune: Part Two"));

@@ -11,5 +11,8 @@ export function whenDecoded(img: HTMLImageElement, then: () => void): void {
     then();
   };
   if (__LEGACY_TV__) setTimeout(go, 250);
-  img.decode().catch(() => undefined).then(go);
+  img
+    .decode()
+    .catch(() => undefined)
+    .then(go);
 }

@@ -13,13 +13,7 @@ export interface Segment {
 
 /** Every id space a provider might key on. Keys are Stremio's spellings. */
 export type SegmentIdKey =
-  | 'imdb'
-  | 'tmdb'
-  | 'tvdb'
-  | 'mal'
-  | 'kitsu'
-  | 'anilist'
-  | 'anidb';
+  'imdb' | 'tmdb' | 'tvdb' | 'mal' | 'kitsu' | 'anilist' | 'anidb';
 
 export interface SegmentLookup {
   kind: 'movie' | 'episode';

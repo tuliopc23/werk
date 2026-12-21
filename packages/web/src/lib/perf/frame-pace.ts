@@ -71,7 +71,8 @@ export function createFramePaceMonitor({
   shouldSample,
   policy = FRAME_PACE_POLICY,
   now = () => globalThis.performance.now(),
-  requestFrame = (callback) => globalThis.requestAnimationFrame(() => callback()),
+  requestFrame = (callback) =>
+    globalThis.requestAnimationFrame(() => callback()),
 }: FramePaceOptions): FramePace {
   const startedAt = now();
   const samples: number[] = [];
@@ -139,7 +140,8 @@ export function createFramePaceMonitor({
             sampling = false;
             return;
           }
-          if (interval > policy.lateFrameMs) lostMs += interval - policy.frameMs;
+          if (interval > policy.lateFrameMs)
+            lostMs += interval - policy.frameMs;
         }
         if (frameAt - keyAt < policy.windowMs) {
           requestFrame(onFrame);

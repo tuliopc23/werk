@@ -10,9 +10,12 @@ export function initIntro(): Promise<void> {
   const splash = document.querySelector<HTMLElement>('[data-intro-splash]');
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const soundToast = document.querySelector<HTMLButtonElement>('[data-sound-toast]');
-  const soundBtn = document.querySelector<HTMLButtonElement>('[data-intro-sound]');
-  const skipBtn = document.querySelector<HTMLButtonElement>('[data-intro-skip]');
+  const soundToast =
+    document.querySelector<HTMLButtonElement>('[data-sound-toast]');
+  const soundBtn =
+    document.querySelector<HTMLButtonElement>('[data-intro-sound]');
+  const skipBtn =
+    document.querySelector<HTMLButtonElement>('[data-intro-skip]');
 
   if (!splash) return Promise.resolve();
 
@@ -27,7 +30,9 @@ export function initIntro(): Promise<void> {
     soundToast.hidden = false;
     const trigger = () => {
       soundToast.hidden = true;
-      ['pointerdown', 'keydown'].forEach((ev) => removeEventListener(ev, trigger, true));
+      ['pointerdown', 'keydown'].forEach((ev) =>
+        removeEventListener(ev, trigger, true)
+      );
       try {
         const s = new Audio('/sound/werk-stinger.mp3');
         s.volume = 0.72;
@@ -35,7 +40,9 @@ export function initIntro(): Promise<void> {
       } catch {}
     };
     soundToast.addEventListener('click', trigger, { once: true });
-    ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, trigger, true));
+    ['pointerdown', 'keydown'].forEach((ev) =>
+      addEventListener(ev, trigger, true)
+    );
   }
 
   function finish() {
@@ -133,9 +140,11 @@ export function initIntro(): Promise<void> {
     runSequence(true);
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-replay-intro]').forEach((btn) => {
-    btn.addEventListener('click', () => window.__werkReplayIntro?.());
-  });
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-replay-intro]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => window.__werkReplayIntro?.());
+    });
 
   return runSequence(false);
 }

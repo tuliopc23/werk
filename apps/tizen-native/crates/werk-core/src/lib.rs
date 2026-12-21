@@ -70,10 +70,7 @@ impl Resolve for CachedDnsResolver {
         let entries = Arc::clone(&self.entries);
 
         Box::pin(async move {
-            let cached = entries
-                .read()
-                .ok()
-                .and_then(|map| map.get(&host).cloned());
+            let cached = entries.read().ok().and_then(|map| map.get(&host).cloned());
 
             if let Some((saved_at, addrs)) = &cached
                 && saved_at.elapsed() < ttl

@@ -187,7 +187,8 @@ async function applyStanding(
   if (!entry) return;
   const outcome = await applyVerdict(entry, damage);
   if (wasChecking && !busy(damage)) {
-    for (const waiter of waiters.get(nzbHash) ?? []) waiter({ outcome, damage });
+    for (const waiter of waiters.get(nzbHash) ?? [])
+      waiter({ outcome, damage });
     for (const listener of settledListeners) {
       await listener(entry, outcome, damage);
     }

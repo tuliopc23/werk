@@ -255,15 +255,12 @@ fn strip_region_prefix(raw: &str) -> (Option<String>, &str) {
         .trim_start();
 
     for &pfx in KNOWN_PREFIXES {
-        if after_open.len() > pfx.len()
-            && after_open[..pfx.len()].eq_ignore_ascii_case(pfx)
-        {
+        if after_open.len() > pfx.len() && after_open[..pfx.len()].eq_ignore_ascii_case(pfx) {
             let rest = &after_open[pfx.len()..];
             let sep_trimmed = rest.trim_start();
             let first = sep_trimmed.chars().next();
             if matches!(first, Some(']' | ')' | '|' | ':' | '-' | '–')) {
-                let cleaned = sep_trimmed
-                    .trim_start_matches([']', ')', '|', ':', '-', '–', ' ']);
+                let cleaned = sep_trimmed.trim_start_matches([']', ')', '|', ':', '-', '–', ' ']);
                 return (Some(pfx.to_ascii_lowercase()), cleaned);
             }
         }
@@ -279,9 +276,15 @@ pub fn read_channel(name: &str) -> ParsedChannel {
 
     let (quality, mut rank) = if tokens.contains(&"8k") {
         (Some("8K"), 95)
-    } else if tokens.iter().any(|t| matches!(*t, "4k" | "uhd" | "2160" | "2160p")) {
+    } else if tokens
+        .iter()
+        .any(|t| matches!(*t, "4k" | "uhd" | "2160" | "2160p"))
+    {
         (Some("4K"), 90)
-    } else if tokens.iter().any(|t| matches!(*t, "fhd" | "1080" | "1080p")) {
+    } else if tokens
+        .iter()
+        .any(|t| matches!(*t, "fhd" | "1080" | "1080p"))
+    {
         (Some("FHD"), 80)
     } else if tokens.iter().any(|t| matches!(*t, "hd" | "720" | "720p")) {
         (Some("HD"), 65)
@@ -319,8 +322,18 @@ pub fn read_channel(name: &str) -> ParsedChannel {
             let low = normalize(w);
             !matches!(
                 low.as_str(),
-                "8k" | "4k" | "uhd" | "fhd" | "hd" | "sd" | "lq" | "hevc" | "raw" | "h265"
-                    | "50fps" | "60fps" | ""
+                "8k" | "4k"
+                    | "uhd"
+                    | "fhd"
+                    | "hd"
+                    | "sd"
+                    | "lq"
+                    | "hevc"
+                    | "raw"
+                    | "h265"
+                    | "50fps"
+                    | "60fps"
+                    | ""
             )
         })
         .collect();
@@ -432,7 +445,11 @@ pub fn match_channels(
     };
     let mapped: Vec<&'static str> = regions_to_check
         .iter()
-        .flat_map(|r| regional_broadcasters(&fixture.competition, r).iter().copied())
+        .flat_map(|r| {
+            regional_broadcasters(&fixture.competition, r)
+                .iter()
+                .copied()
+        })
         .collect();
 
     let comp_norm = normalize(competition_name);

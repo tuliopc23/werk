@@ -319,8 +319,7 @@ function FieldOverridesModal({
             visibleFields.map((field) => {
               const meta = FIELD_META[field]!;
               const activeOverride = fieldOverrides[field as string] as
-                | MergeStrategy
-                | undefined;
+                MergeStrategy | undefined;
               const groupStrategy = getGroupStrategyForField(field, strategies);
 
               return (
@@ -600,8 +599,7 @@ export function ParentConfig() {
                     const field = fieldStr as keyof typeof FIELD_META;
                     const meta = FIELD_META[field]!;
                     const activeOverride = fieldOverrides[field] as
-                      | MergeStrategy
-                      | undefined;
+                      MergeStrategy | undefined;
                     const groupStrategy = getGroupStrategyForField(
                       field,
                       strategies

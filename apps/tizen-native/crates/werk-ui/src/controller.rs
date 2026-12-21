@@ -2,10 +2,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
-use werk_core::jellyfin::{
-    BaseItemDto, JellyfinClient, MediaSourceInfo, merge_continue_watching,
+use slint::{
+    ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
 };
+use werk_core::jellyfin::{BaseItemDto, JellyfinClient, MediaSourceInfo, merge_continue_watching};
 use werk_core::pairing::{
     PAIR_POLL_INTERVAL, PAIR_TTL, format_code, new_code, pair_keys, pair_link, poll_pairing_once,
     render_qr_matrix, report_pairing_result,
@@ -22,14 +22,7 @@ use crate::{
 /// Platform-agnostic hardware playback backend.
 /// Implemented by `TizenPlaybackBackend` (AVPlay over C# FFI) and `MockPlaybackBackend` (desktop preview).
 pub trait PlaybackBackend: Send + Sync + 'static {
-    fn open(
-        &self,
-        url: &str,
-        user_agent: &str,
-        cookie: &str,
-        start_ms: i32,
-        use_blank_srt: bool,
-    );
+    fn open(&self, url: &str, user_agent: &str, cookie: &str, start_ms: i32, use_blank_srt: bool);
     fn set_paused(&self, paused: bool);
     fn seek(&self, position_ms: i32);
     fn stop(&self);
@@ -148,7 +141,12 @@ pub fn wire_app_controller(
         if let Some(uid) = &active_server.user_id {
             app.set_user_label(uid.clone().into());
         }
-        spawn_jellyfin_hydration(app.as_weak(), Arc::clone(&storage), Arc::clone(&rt), active_server);
+        spawn_jellyfin_hydration(
+            app.as_weak(),
+            Arc::clone(&storage),
+            Arc::clone(&rt),
+            active_server,
+        );
     }
 
     // Navigation
@@ -183,7 +181,12 @@ pub fn wire_app_controller(
             let tokens = ui.global::<WerkTokens>();
             let next = !tokens.get_light_mode();
             tokens.set_light_mode(next);
-            let _ = st.set_setting("local", "light_mode", if next { "1" } else { "0" }, now_secs());
+            let _ = st.set_setting(
+                "local",
+                "light_mode",
+                if next { "1" } else { "0" },
+                now_secs(),
+            );
         }
     });
 
@@ -218,7 +221,12 @@ pub fn wire_app_controller(
         if let Some(ui) = weak.upgrade() {
             let next = !ui.get_startup_chime_enabled();
             ui.set_startup_chime_enabled(next);
-            let _ = st.set_setting("local", "startup_chime", if next { "1" } else { "0" }, now_secs());
+            let _ = st.set_setting(
+                "local",
+                "startup_chime",
+                if next { "1" } else { "0" },
+                now_secs(),
+            );
         }
     });
 
@@ -228,7 +236,12 @@ pub fn wire_app_controller(
         if let Some(ui) = weak.upgrade() {
             let next = !ui.get_prefer_hevc();
             ui.set_prefer_hevc(next);
-            let _ = st.set_setting("local", "prefer_hevc", if next { "1" } else { "0" }, now_secs());
+            let _ = st.set_setting(
+                "local",
+                "prefer_hevc",
+                if next { "1" } else { "0" },
+                now_secs(),
+            );
         }
     });
 
@@ -238,7 +251,12 @@ pub fn wire_app_controller(
         if let Some(ui) = weak.upgrade() {
             let next = !ui.get_auto_play_next();
             ui.set_auto_play_next(next);
-            let _ = st.set_setting("local", "auto_play_next", if next { "1" } else { "0" }, now_secs());
+            let _ = st.set_setting(
+                "local",
+                "auto_play_next",
+                if next { "1" } else { "0" },
+                now_secs(),
+            );
         }
     });
 
@@ -248,7 +266,12 @@ pub fn wire_app_controller(
         if let Some(ui) = weak.upgrade() {
             let next = !ui.get_skip_intro();
             ui.set_skip_intro(next);
-            let _ = st.set_setting("local", "skip_intro", if next { "1" } else { "0" }, now_secs());
+            let _ = st.set_setting(
+                "local",
+                "skip_intro",
+                if next { "1" } else { "0" },
+                now_secs(),
+            );
         }
     });
 
@@ -441,7 +464,13 @@ pub fn wire_app_controller(
             ui.set_player_subtitle(format!("Selected stream · {stream_id}").into());
             ui.set_player_is_playing(true);
             ui.set_video_hole_active(true);
-            pl.open(&format!("werk://stream/{stream_id}"), "WerkTizen/1.0", "", 0, true);
+            pl.open(
+                &format!("werk://stream/{stream_id}"),
+                "WerkTizen/1.0",
+                "",
+                0,
+                true,
+            );
         }
     });
 
@@ -546,7 +575,11 @@ pub fn wire_app_controller(
         if let Some(ui) = weak.upgrade() {
             let target_ms = {
                 let mut guard = pstate.lock().unwrap_or_else(|e| e.into_inner());
-                let dur = if guard.duration_ms > 0 { guard.duration_ms } else { 3_600_000 };
+                let dur = if guard.duration_ms > 0 {
+                    guard.duration_ms
+                } else {
+                    3_600_000
+                };
                 guard.position_ms = (guard.position_ms + delta_sec * 1000).clamp(0, dur);
                 let pct = (guard.position_ms as f32 / dur as f32).clamp(0.0, 1.0);
                 ui.set_player_progress(pct);
@@ -594,7 +627,8 @@ fn restore_persisted_settings(app: &AppWindow, storage: &WerkStorage) {
     }
     if let Ok(Some(v)) = storage.get_setting("local", "visual_effects") {
         app.set_visual_effects_label(v.clone().into());
-        app.global::<WerkTokens>().set_high_gpu_effects(v != "Light");
+        app.global::<WerkTokens>()
+            .set_high_gpu_effects(v != "Light");
     }
     if let Ok(Some(v)) = storage.get_setting("local", "ui_sfx") {
         app.set_ui_sfx_enabled(v == "1");
@@ -641,50 +675,47 @@ fn spawn_pairing_poll(
 
         while started.elapsed() < PAIR_TTL && generation.load(Ordering::SeqCst) == ticket {
             if let Ok(Some(payload)) = poll_pairing_once(&http, relay, &keys).await {
-                let auth_ok = match JellyfinClient::new(
-                    &payload.base,
-                    "werk-tizen-q60t",
-                    "Samsung Q60T",
-                ) {
-                    Ok(client) => match client
-                        .authenticate_by_name(&payload.username, &payload.password)
-                        .await
-                    {
-                        Ok(auth) => {
-                            let rec = ServerRecord {
-                                base: payload.base.clone(),
-                                server_id: auth.server_id.unwrap_or_default(),
-                                name: payload.name.clone(),
-                                token: Some(auth.access_token),
-                                user_id: Some(auth.user.id.clone()),
-                                last_user_id: Some(auth.user.id),
-                                left_user_id: None,
-                                updated_at: now_secs(),
-                            };
-                            let _ = storage.upsert_server(&rec);
-                            let server_name = payload.name.clone();
-                            let user_name = auth.user.name.clone();
-                            let weak_done = weak_ui.clone();
-                            let _ = slint::invoke_from_event_loop(move || {
-                                if let Some(ui) = weak_done.upgrade() {
-                                    ui.set_server_label(server_name.into());
-                                    ui.set_user_label(user_name.into());
-                                    ui.set_pair_status("Signed In".into());
-                                    ui.set_active_route("home".into());
-                                }
-                            });
-                            spawn_jellyfin_hydration(
-                                weak_ui.clone(),
-                                Arc::clone(&storage),
-                                Arc::clone(&rt_hydrate),
-                                rec,
-                            );
-                            true
-                        }
+                let auth_ok =
+                    match JellyfinClient::new(&payload.base, "werk-tizen-q60t", "Samsung Q60T") {
+                        Ok(client) => match client
+                            .authenticate_by_name(&payload.username, &payload.password)
+                            .await
+                        {
+                            Ok(auth) => {
+                                let rec = ServerRecord {
+                                    base: payload.base.clone(),
+                                    server_id: auth.server_id.unwrap_or_default(),
+                                    name: payload.name.clone(),
+                                    token: Some(auth.access_token),
+                                    user_id: Some(auth.user.id.clone()),
+                                    last_user_id: Some(auth.user.id),
+                                    left_user_id: None,
+                                    updated_at: now_secs(),
+                                };
+                                let _ = storage.upsert_server(&rec);
+                                let server_name = payload.name.clone();
+                                let user_name = auth.user.name.clone();
+                                let weak_done = weak_ui.clone();
+                                let _ = slint::invoke_from_event_loop(move || {
+                                    if let Some(ui) = weak_done.upgrade() {
+                                        ui.set_server_label(server_name.into());
+                                        ui.set_user_label(user_name.into());
+                                        ui.set_pair_status("Signed In".into());
+                                        ui.set_active_route("home".into());
+                                    }
+                                });
+                                spawn_jellyfin_hydration(
+                                    weak_ui.clone(),
+                                    Arc::clone(&storage),
+                                    Arc::clone(&rt_hydrate),
+                                    rec,
+                                );
+                                true
+                            }
+                            Err(_) => false,
+                        },
                         Err(_) => false,
-                    },
-                    Err(_) => false,
-                };
+                    };
                 let _ = report_pairing_result(&http, relay, &keys, auth_ok).await;
                 if !auth_ok {
                     let weak_fail = weak_ui.clone();
@@ -755,7 +786,11 @@ fn spawn_jellyfin_hydration(
 }
 
 fn media_item_to_card(item: &BaseItemDto) -> MediaCardModel {
-    let subtitle = match (&item.series_name, item.parent_index_number, item.index_number) {
+    let subtitle = match (
+        &item.series_name,
+        item.parent_index_number,
+        item.index_number,
+    ) {
         (Some(s), Some(season), Some(ep)) => format!("{s} · S{season}E{ep:02}"),
         _ => item
             .production_year
@@ -788,15 +823,57 @@ fn hydrate_initial_models(app: &AppWindow, storage: &WerkStorage) {
     }
 
     let cw = vec![
-        card("sev-s2e4", "Severance", "S2 · E04 · 32m left", "4K HDR10", 0.58, false),
-        card("andor-s2e1", "Andor", "S2 · E01 · 18m left", "4K HEVC", 0.72, false),
-        card("dune-2", "Dune: Part Two", "1h 12m left", "4K HDR10", 0.44, false),
+        card(
+            "sev-s2e4",
+            "Severance",
+            "S2 · E04 · 32m left",
+            "4K HDR10",
+            0.58,
+            false,
+        ),
+        card(
+            "andor-s2e1",
+            "Andor",
+            "S2 · E01 · 18m left",
+            "4K HEVC",
+            0.72,
+            false,
+        ),
+        card(
+            "dune-2",
+            "Dune: Part Two",
+            "1h 12m left",
+            "4K HDR10",
+            0.44,
+            false,
+        ),
     ];
     let movies = vec![
-        card("dune-2", "Dune: Part Two", "2024 · Sci-Fi", "4K", 0.0, false),
-        card("blade-2049", "Blade Runner 2049", "2017 · Sci-Fi", "4K HDR", 0.0, false),
+        card(
+            "dune-2",
+            "Dune: Part Two",
+            "2024 · Sci-Fi",
+            "4K",
+            0.0,
+            false,
+        ),
+        card(
+            "blade-2049",
+            "Blade Runner 2049",
+            "2017 · Sci-Fi",
+            "4K HDR",
+            0.0,
+            false,
+        ),
         card("arrival", "Arrival", "2016 · Drama", "4K", 0.0, false),
-        card("interstellar", "Interstellar", "2014 · Sci-Fi", "4K", 0.0, false),
+        card(
+            "interstellar",
+            "Interstellar",
+            "2014 · Sci-Fi",
+            "4K",
+            0.0,
+            false,
+        ),
         card("heat", "Heat", "1995 · Crime", "4K", 0.0, false),
         card("sicario", "Sicario", "2015 · Thriller", "4K", 0.0, false),
     ];
@@ -804,7 +881,14 @@ fn hydrate_initial_models(app: &AppWindow, storage: &WerkStorage) {
         card("sev", "Severance", "2022 · 2 Seasons", "4K", 0.0, false),
         card("andor", "Andor", "2022 · 2 Seasons", "4K", 0.0, false),
         card("shogun", "Shōgun", "2024 · 1 Season", "4K HDR", 0.0, false),
-        card("slow-horses", "Slow Horses", "2022 · 4 Seasons", "4K", 0.0, false),
+        card(
+            "slow-horses",
+            "Slow Horses",
+            "2022 · 4 Seasons",
+            "4K",
+            0.0,
+            false,
+        ),
         card("silo", "Silo", "2023 · 2 Seasons", "4K", 0.0, false),
     ];
 
@@ -875,10 +959,34 @@ fn hydrate_initial_models(app: &AppWindow, storage: &WerkStorage) {
     app.set_sports_fixtures(ModelRc::new(VecModel::from(fixtures)));
 
     let standings = vec![
-        StandingRowModel { rank: 1, team: "Arsenal".into(), played: 18, diff: "+24".into(), points: 42 },
-        StandingRowModel { rank: 2, team: "Liverpool".into(), played: 18, diff: "+21".into(), points: 40 },
-        StandingRowModel { rank: 3, team: "Manchester City".into(), played: 18, diff: "+18".into(), points: 37 },
-        StandingRowModel { rank: 4, team: "Chelsea".into(), played: 18, diff: "+14".into(), points: 34 },
+        StandingRowModel {
+            rank: 1,
+            team: "Arsenal".into(),
+            played: 18,
+            diff: "+24".into(),
+            points: 42,
+        },
+        StandingRowModel {
+            rank: 2,
+            team: "Liverpool".into(),
+            played: 18,
+            diff: "+21".into(),
+            points: 40,
+        },
+        StandingRowModel {
+            rank: 3,
+            team: "Manchester City".into(),
+            played: 18,
+            diff: "+18".into(),
+            points: 37,
+        },
+        StandingRowModel {
+            rank: 4,
+            team: "Chelsea".into(),
+            played: 18,
+            diff: "+14".into(),
+            points: 34,
+        },
     ];
     app.set_sports_standings(ModelRc::new(VecModel::from(standings)));
 
@@ -933,10 +1041,34 @@ fn populate_detail_view(ui: &AppWindow, id: &str) {
                 .into(),
         );
         let eps = vec![
-            EpisodeRowModel { id: "s2e1".into(), code: "S02E01".into(), title: "Hello, Ms. Cobel".into(), runtime: "52m".into(), watched: true },
-            EpisodeRowModel { id: "s2e2".into(), code: "S02E02".into(), title: "Goodbye, Mrs. Selvig".into(), runtime: "48m".into(), watched: true },
-            EpisodeRowModel { id: "s2e3".into(), code: "S02E03".into(), title: "Who Is Alive?".into(), runtime: "55m".into(), watched: true },
-            EpisodeRowModel { id: "s2e4".into(), code: "S02E04".into(), title: "Woe's Hollow".into(), runtime: "58m".into(), watched: false },
+            EpisodeRowModel {
+                id: "s2e1".into(),
+                code: "S02E01".into(),
+                title: "Hello, Ms. Cobel".into(),
+                runtime: "52m".into(),
+                watched: true,
+            },
+            EpisodeRowModel {
+                id: "s2e2".into(),
+                code: "S02E02".into(),
+                title: "Goodbye, Mrs. Selvig".into(),
+                runtime: "48m".into(),
+                watched: true,
+            },
+            EpisodeRowModel {
+                id: "s2e3".into(),
+                code: "S02E03".into(),
+                title: "Who Is Alive?".into(),
+                runtime: "55m".into(),
+                watched: true,
+            },
+            EpisodeRowModel {
+                id: "s2e4".into(),
+                code: "S02E04".into(),
+                title: "Woe's Hollow".into(),
+                runtime: "58m".into(),
+                watched: false,
+            },
         ];
         ui.set_detail_episodes(ModelRc::new(VecModel::from(eps)));
     } else {
@@ -976,7 +1108,11 @@ fn populate_detail_view(ui: &AppWindow, id: &str) {
             let meta = if r.warnings.is_empty() {
                 format!(
                     "{} · Score {}",
-                    if r.direct_play_compatible { "Direct Play" } else { "Fallback" },
+                    if r.direct_play_compatible {
+                        "Direct Play"
+                    } else {
+                        "Fallback"
+                    },
                     r.score
                 )
             } else {

@@ -186,8 +186,7 @@ export function getTitleLanguagesForUrl(
   addonId?: string
 ): string[] {
   const config = appConfig.builtins.scrape.titleLanguages as
-    | Record<string, string[]>
-    | undefined;
+    Record<string, string[]> | undefined;
 
   let hostname: string;
   try {

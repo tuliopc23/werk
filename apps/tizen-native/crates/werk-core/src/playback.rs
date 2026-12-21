@@ -249,7 +249,8 @@ mod tests {
             ..Default::default()
         };
 
-        let ranked = rank_sources_for_hardware(&[av1, dovi5, hevc], HardwareProfile::samsung_q60t());
+        let ranked =
+            rank_sources_for_hardware(&[av1, dovi5, hevc], HardwareProfile::samsung_q60t());
         assert_eq!(ranked[0].source_id, "hevc");
         assert!(ranked[0].direct_play_compatible);
         assert!(!ranked[1].direct_play_compatible);

@@ -50,12 +50,7 @@ export interface SettingsUiHint {
   orderable?: boolean;
   /** For `map` - the value cell kind. */
   mapValueKind?:
-    | 'string'
-    | 'number'
-    | 'boolean'
-    | 'numberOrBool'
-    | 'size'
-    | 'json';
+    'string' | 'number' | 'boolean' | 'numberOrBool' | 'size' | 'json';
   /** For `map` - column ratio (default `equal`). */
   mapWidth?: 'equal' | 'wide-key' | 'wide-value';
   /** For `string` - render as textarea. */
