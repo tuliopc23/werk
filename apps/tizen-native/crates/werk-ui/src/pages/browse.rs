@@ -7,6 +7,7 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
 use werk_core::format;
 use werk_core::jellyfin::Item;
+use werk_core::links::{self, Link};
 
 use super::block::{Cx, Page};
 use super::common::*;
@@ -361,7 +362,12 @@ impl Page for SearchPage {
                 secret: false,
             },
         ];
-        if self.searching {
+        if let Some(Link::Refused(why)) = links::parse(&self.query) {
+            blocks.push(Block::Empty {
+                title: "That link won't play here".into(),
+                body: why.into(),
+            });
+        } else if self.searching {
             blocks.push(Block::Loading(Shape::Poster));
         } else if self.results.is_empty() && !self.query.is_empty() {
             blocks.push(Block::Empty {
@@ -432,7 +438,11 @@ impl Page for SearchPage {
     fn text(&mut self, cx: &mut Cx<Self>, _id: &str, value: &str, done: bool) -> Option<Action> {
         self.query = value.to_owned();
         if done {
-            self.search(cx);
+            match links::parse(value) {
+                Some(Link::Play(url)) => return Some(Action::Open(Route::PlayLink { url })),
+                Some(Link::Refused(_)) => {}
+                None => self.search(cx),
+            }
         }
         None
     }

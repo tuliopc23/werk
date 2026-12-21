@@ -53,7 +53,10 @@ pub enum Route {
     Trailer {
         item_id: String,
     },
-    PlayLink,
+    /// A pasted address, outside any title.
+    PlayLink {
+        url: String,
+    },
 }
 
 /// The route a top-bar tab opens.
@@ -166,7 +169,7 @@ impl Route {
                 path
             }
             Route::Trailer { item_id } => format!("/play/trailer/{}", encode(item_id)),
-            Route::PlayLink => "/play/link".into(),
+            Route::PlayLink { url } => format!("/play/link/{}", encode(url)),
         }
     }
 
@@ -220,7 +223,7 @@ impl Route {
             },
             ["item", _] => Route::Item { id: part(1)? },
             ["person", _] => Route::Person { id: part(1)? },
-            ["play", "link"] => Route::PlayLink,
+            ["play", "link", _] => Route::PlayLink { url: part(2)? },
             ["play", "trailer", _] => Route::Trailer { item_id: part(2)? },
             ["play", _] => {
                 let mut start_ms = None;
@@ -270,7 +273,7 @@ impl Route {
             Route::Person { .. } => "Person",
             Route::Play { .. } => "Player",
             Route::Trailer { .. } => "Trailer",
-            Route::PlayLink => "Play a link",
+            Route::PlayLink { .. } => "Play a link",
         }
     }
 
@@ -346,7 +349,9 @@ mod tests {
             Route::Trailer {
                 item_id: "i1".into(),
             },
-            Route::PlayLink,
+            Route::PlayLink {
+                url: "https://h/a.mkv?x=1&y=2".into(),
+            },
         ]
     }
 

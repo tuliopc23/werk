@@ -26,6 +26,10 @@ use crate::settings;
 use crate::{Player, PlayerButton, PlayerRow};
 
 /// The controls leave after this long untouched.
+/// One press of the subtitle delay, and as far as it goes.
+const DELAY_STEP: i32 = 250;
+const DELAY_LIMIT: i32 = 60_000;
+
 /// The most room the pause screen gives a title's logo.
 const LOGO: (f32, f32) = (384.0, 160.0);
 const OSD: Duration = Duration::from_secs(4);
@@ -193,6 +197,8 @@ pub struct PlayPage {
     /// Where a held seek has got to, and when it is sent.
     seeking: Option<(i64, Instant)>,
     cues: Option<SubtitleTrack>,
+    /// How much later than written the subtitles show, in milliseconds.
+    delay: i32,
     cue_index: Option<i64>,
     /// When the player last said where it is, for subtitles between reports.
     heard: Instant,
@@ -272,6 +278,7 @@ impl PlayPage {
             row: 0,
             seeking: None,
             cues: None,
+            delay: 0,
             cue_index: None,
             heard: now,
             ticked: now,
@@ -767,11 +774,18 @@ impl PlayPage {
             }
             Sheet::Subtitles => {
                 let (tracks, on) = playback.subtitle_tracks();
-                std::iter::once(("Off".to_owned(), String::new()))
+                let mut rows: Vec<_> = std::iter::once(("Off".to_owned(), String::new()))
                     .chain(tracks)
                     .enumerate()
                     .map(|(i, (name, detail))| row(&languages::name(&name), &detail, i == on))
-                    .collect()
+                    .collect();
+                // Lines the app draws itself can be moved in time.
+                if self.cues.is_some() {
+                    let now = format!("Now {:+.2} s", f64::from(self.delay) / 1000.0);
+                    rows.push(row("Show earlier", &now, false));
+                    rows.push(row("Show later", &now, false));
+                }
+                rows
             }
             Sheet::Speed => SPEEDS
                 .iter()
@@ -862,7 +876,21 @@ impl PlayPage {
                 None => self.engine(loader, |p| p.choose_version(row)),
             },
             Sheet::Audio => self.engine(loader, |p| p.choose_audio(row)),
-            Sheet::Subtitles => self.engine(loader, |p| p.choose_subtitle(row)),
+            Sheet::Subtitles => {
+                let tracks = self
+                    .playback
+                    .as_ref()
+                    .map_or(0, |p| p.subtitle_tracks().0.len());
+                match row.checked_sub(tracks + 1) {
+                    // Stays open, to be pressed again.
+                    Some(step) => {
+                        let by = if step == 0 { -DELAY_STEP } else { DELAY_STEP };
+                        self.delay = (self.delay + by).clamp(-DELAY_LIMIT, DELAY_LIMIT);
+                        self.sheet = Some(sheet);
+                    }
+                    None => self.engine(loader, |p| p.choose_subtitle(row)),
+                }
+            }
             Sheet::Speed => {
                 self.speed = SPEEDS.get(row).copied().unwrap_or(1.0);
                 self.out
@@ -1328,16 +1356,26 @@ impl View for PlayPage {
         ui.set_countdown(next.filter(|_| self.autoplay).map_or(0, |c| {
             c.0.saturating_duration_since(now).as_secs() as i32 + 1
         }));
+        let at = self.position(now);
+        let styled = self
+            .cues
+            .as_ref()
+            .map(|c| c.active_style(at, -self.delay))
+            .unwrap_or_default();
         let cue = self
             .cues
             .as_ref()
-            .and_then(|c| c.active_text(self.position(now), 0))
+            .and_then(|c| c.active_text(at, -self.delay))
             .or_else(|| p.map(|p| p.cue.clone()))
             .unwrap_or_default();
         ui.set_cue(cue.into());
         ui.set_cue_size(self.look.size);
-        ui.set_cue_color(slint::Color::from_argb_encoded(self.look.color));
-        ui.set_cue_bold(self.look.bold);
+        ui.set_cue_color(slint::Color::from_argb_encoded(
+            styled.color.unwrap_or(self.look.color),
+        ));
+        ui.set_cue_italic(styled.italic);
+        ui.set_cue_top(styled.top);
+        ui.set_cue_bold(self.look.bold || styled.bold);
         ui.set_cue_outline(self.look.outline);
         ui.set_cue_back(slint::Color::from_argb_encoded(self.look.back));
         ui.set_cue_lift(self.look.lift);

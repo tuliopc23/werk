@@ -596,3 +596,23 @@ fn what_has_focus_gives_while_ok_is_down() {
     tv.shell.key_up(Key::Select);
     assert!(!tv.app.global::<crate::Router>().get_pressed());
 }
+
+#[test]
+fn a_pasted_address_plays_and_a_magnet_says_why_not() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Search);
+    tv.keys(&[Key::Select]);
+    tv.shell.text_entered("magnet:?xt=urn:btih:abc".into());
+    tv.settle();
+    assert_eq!(tv.route(), Route::Search);
+    tv.keys(&[Key::Select]);
+    let url = "http://127.0.0.1:9/clip.mp4".to_owned();
+    tv.shell.text_entered(url.clone());
+    tv.settle();
+    assert_eq!(tv.route(), Route::PlayLink { url: url.clone() });
+    assert!(tv.actions.borrow().iter().any(
+        |a| matches!(a, Action::Player(werk_media::Command::Load { url: u, .. }) if *u == url)
+    ));
+    tv.keys(&[Key::Back]);
+    assert_eq!(tv.route(), Route::Search);
+}

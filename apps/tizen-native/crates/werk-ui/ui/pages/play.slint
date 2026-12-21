@@ -44,6 +44,8 @@ export global Player {
     in property <length> cue-size: Theme.text-row-title;
     in property <color> cue-color: Theme.over-video;
     in property <bool> cue-bold;
+    in property <bool> cue-italic;
+    in property <bool> cue-top;
     in property <length> cue-outline: 2px;
     in property <color> cue-back: transparent;
     in property <float> cue-lift;
@@ -86,7 +88,8 @@ export component PlayScreen inherits Rectangle {
         width: cue.preferred-width + 24px > parent.width - 240px ? parent.width - 240px : cue.preferred-width + 24px;
         height: cue.preferred-height + 8px;
         x: (parent.width - self.width) / 2;
-        y: parent.height - self.height - (Player.osd ? 196px : 56px) - parent.height * Player.cue-lift;
+        y: Player.cue-top ? (Player.osd ? 180px : 56px)
+            : parent.height - self.height - (Player.osd ? 196px : 56px) - parent.height * Player.cue-lift;
         background: Player.cue-back;
         border-radius: 6px;
         cue := Text {
@@ -97,6 +100,7 @@ export component PlayScreen inherits Rectangle {
             stroke-width: Player.cue-outline;
             font-size: Player.cue-size;
             font-weight: Player.cue-bold ? 700 : 500;
+            font-italic: Player.cue-italic;
             wrap: word-wrap;
             horizontal-alignment: center;
         }

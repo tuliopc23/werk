@@ -319,7 +319,10 @@ impl State {
             .set_block(self.stack.get(top).is_some_and(|e| {
                 !matches!(
                     e.view.route(),
-                    Route::Home | Route::Play { .. } | Route::Trailer { .. }
+                    Route::Home
+                        | Route::Play { .. }
+                        | Route::Trailer { .. }
+                        | Route::PlayLink { .. }
                 )
             }));
         let initial: String = self

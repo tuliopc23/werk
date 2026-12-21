@@ -9,7 +9,6 @@ import { Surface } from "components/glass.slint";
 import { Theme } from "theme.slint";
 import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf } from "models.slint";
 import { HomeScreen } from "home.slint";
-import { Placeholder } from "pages/placeholder.slint";
 import { BlockPage, BlockOverlay, Blocks, BlockCell } from "pages/blocks.slint";
 import { TopBar } from "components/top-bar.slint";
 import { Start, Splash } from "components/splash.slint";
@@ -56,10 +55,6 @@ export component App inherits Window {
                 height: 100%;
             }
             if Router.page == Page.play || Router.page == Page.trailer: PlayScreen {
-                width: 100%;
-                height: 100%;
-            }
-            if !Router.block && Router.page != Page.home && Router.page != Page.play && Router.page != Page.trailer: Placeholder {
                 width: 100%;
                 height: 100%;
             }

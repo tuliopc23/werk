@@ -2,6 +2,7 @@ pub mod format;
 pub mod home;
 pub mod i18n;
 pub mod jellyfin;
+pub mod links;
 pub mod pairing;
 pub mod sports;
 pub mod subtitles;

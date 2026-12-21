@@ -220,6 +220,8 @@ type Apply = Box<dyn FnOnce(&mut TrailerPage) + Send>;
 pub struct TrailerPage {
     route: Route,
     item_id: String,
+    /// A pasted address, in place of a title's trailer.
+    address: Option<String>,
     title: String,
     position_ms: i64,
     duration_ms: i64,
@@ -237,6 +239,7 @@ impl TrailerPage {
         TrailerPage {
             route,
             item_id,
+            address: None,
             title: String::new(),
             position_ms: 0,
             duration_ms: 0,
@@ -250,6 +253,14 @@ impl TrailerPage {
         }
     }
 
+    /// A pasted address played on its own: the trailer's screen, without a
+    /// title to ask the server about.
+    pub fn link(route: Route, url: String) -> Self {
+        let mut page = Self::new(route, String::new());
+        page.address = Some(url);
+        page
+    }
+
     fn command(&mut self, command: Command) {
         self.out.push_back(Action::Player(command));
     }
@@ -257,16 +268,19 @@ impl TrailerPage {
     fn fetch(&self, loader: &Loader, token: u64) {
         let client = loader.client().clone();
         let id = self.item_id.clone();
+        let pasted = self.address.clone();
         loader.spawn(token, async move {
-            let item: Value = client
-                .get(&format!("/Items/{id}"), &[("userId", client.user())])
-                .await
-                .unwrap_or_default();
-            let title = item["Name"].as_str().unwrap_or_default().to_owned();
-            let address = item["RemoteTrailers"][0]["Url"]
-                .as_str()
-                .unwrap_or_default()
-                .to_owned();
+            let (title, address) = match pasted {
+                Some(address) => (name_of(&address).to_owned(), address),
+                None => {
+                    let item: Value = client
+                        .get(&format!("/Items/{id}"), &[("userId", client.user())])
+                        .await
+                        .unwrap_or_default();
+                    let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+                    (text(&item["Name"]), text(&item["RemoteTrailers"][0]["Url"]))
+                }
+            };
             let found = match youtube_id(&address) {
                 Some(id) => resolve(client.http().clone(), id.to_owned())
                     .await
@@ -308,6 +322,14 @@ impl TrailerPage {
             _ => {}
         }
     }
+}
+
+/// The file the address names, else all of it.
+fn name_of(address: &str) -> &str {
+    let path = address.split(['?', '#']).next().unwrap_or(address);
+    path.rsplit('/')
+        .find(|part| !part.is_empty())
+        .unwrap_or(address)
 }
 
 fn clock(ms: i64) -> String {

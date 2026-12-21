@@ -1,5 +1,4 @@
-//! One module per page. A page is a `View` over the state in `werk-app`; a
-//! route with no page built yet gets a `Placeholder`.
+//! One module per page. A page is a `View` over the state in `werk-app`.
 
 pub mod block;
 pub mod browse;
@@ -8,7 +7,6 @@ pub mod entry;
 pub mod home;
 pub mod live;
 pub mod menu;
-pub mod placeholder;
 pub mod play;
 pub mod settings;
 pub mod sports;
@@ -27,6 +25,7 @@ fn view<P: block::Page>(route: &Route, page: P) -> Box<dyn View> {
 /// The page for a route.
 pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
     match route {
+        Route::PlayLink { url } => Box::new(trailer::TrailerPage::link(route.clone(), url.clone())),
         Route::Home => Box::new(home::HomePage::new(prefs.clone())),
         Route::Servers => view(route, entry::ServersPage::default()),
         Route::SignIn => view(route, entry::SignInPage::new()),
@@ -62,7 +61,6 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::Trailer { item_id } => {
             Box::new(trailer::TrailerPage::new(route.clone(), item_id.clone()))
         }
-        other => Box::new(placeholder::Placeholder::new(other.clone())),
     }
 }
 
@@ -89,8 +87,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Item { .. } => Page::Item,
         Route::Person { .. } => Page::Person,
         Route::Play { .. } => Page::Play,
-        Route::Trailer { .. } => Page::Trailer,
-        Route::PlayLink => Page::PlayLink,
+        Route::Trailer { .. } | Route::PlayLink { .. } => Page::Trailer,
     }
 }
 
