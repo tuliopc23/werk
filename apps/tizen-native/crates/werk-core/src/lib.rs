@@ -1,3 +1,4 @@
+pub mod badges;
 pub mod format;
 pub mod home;
 pub mod i18n;

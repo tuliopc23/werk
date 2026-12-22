@@ -44,6 +44,7 @@ const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
 
 use super::guide::clock_time;
 use werk_app::guide::Slot;
+use werk_core::badges::{Badge, QuickFilter};
 
 type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
 
@@ -214,6 +215,11 @@ pub struct PlayPage {
     airing: Vec<Slot>,
     /// Whether another channel was on before this one.
     has_last: bool,
+    /// The user's badges and quick filters, with those of linked packs.
+    badges: Vec<Badge>,
+    filters: Vec<QuickFilter>,
+    /// The quick filter narrowing the version sheet.
+    filter: Option<usize>,
     /// The list's channels, for the sheet: id and name, and what each shows.
     lineup: Vec<[String; 3]>,
     /// How far pauses have left a channel behind its edge.
@@ -291,6 +297,9 @@ impl PlayPage {
             typed: None,
             airing: Vec::new(),
             has_last: false,
+            badges: Vec::new(),
+            filters: Vec::new(),
+            filter: None,
             lineup: Vec::new(),
             behind: Duration::ZERO,
             paused_at: None,
@@ -420,6 +429,7 @@ impl PlayPage {
                 p.autoplay = user["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
             },
         );
+        self.packs(loader);
         let device = crate::device();
         let quality: Option<u64> =
             settings::get(loader.store(), &user, "aiostreams-web-player-quality")
@@ -508,6 +518,48 @@ impl PlayPage {
     }
 
     /// A series has no video of its own: plays the episode that is next.
+    /// Reads the badges and quick filters, then each linked pack's.
+    fn packs(&mut self, loader: &Loader) {
+        let user = loader.client().user();
+        let kept = |key| {
+            let text = settings::get(loader.store(), &user, key);
+            serde_json::from_str::<Value>(&text).unwrap_or_default()
+        };
+        let (marks, narrow) = (kept("versionBadges"), kept("versionFilters"));
+        self.badges = werk_core::badges::badges(&marks["badges"]);
+        self.filters = werk_core::badges::quick_filters(&narrow);
+        for (links, marking) in [
+            (werk_core::badges::links(&marks), true),
+            (werk_core::badges::links(&narrow), false),
+        ] {
+            for link in links {
+                let http = loader.client().http().clone();
+                self.spawn(
+                    loader,
+                    async move { http.get(link).send().await.ok()?.json::<Value>().await.ok() },
+                    move |p, _, pack| match pack {
+                        Some(pack) if marking => {
+                            p.badges.extend(werk_core::badges::badges(&pack));
+                        }
+                        Some(pack) => p.filters.extend(werk_core::badges::quick_filters(&pack)),
+                        None => {}
+                    },
+                );
+            }
+        }
+    }
+
+    /// The versions the sheet lists, as places in the playback's own.
+    fn listed(&self) -> Vec<usize> {
+        let Some(playback) = &self.playback else {
+            return Vec::new();
+        };
+        let filter = self.filter.and_then(|i| self.filters.get(i));
+        (0..playback.versions.len())
+            .filter(|i| filter.is_none_or(|f| f.takes(&playback.versions[*i].about)))
+            .collect()
+    }
+
     fn next_up(&mut self, loader: &Loader) {
         let client = loader.client().clone();
         let user = client.user();
@@ -951,16 +1003,18 @@ impl PlayPage {
         };
         let version = playback.version();
         match sheet {
-            Sheet::Versions => playback
-                .versions
-                .iter()
-                .enumerate()
-                .map(|(i, v)| {
-                    row(
-                        &one_line(&v.name),
-                        &two_lines(&v.detail),
-                        i == playback.current,
-                    )
+            Sheet::Versions => self
+                .listed()
+                .into_iter()
+                .map(|i| {
+                    let v = &playback.versions[i];
+                    let marks = werk_core::badges::matched(&v.about, &self.badges);
+                    let detail = if marks.is_empty() {
+                        two_lines(&v.detail)
+                    } else {
+                        format!("{}\n{}", marks.join("  ·  "), one_line(&v.detail))
+                    };
+                    row(&one_line(&v.name), &detail, i == playback.current)
                 })
                 .collect(),
             Sheet::Audio => {
@@ -1063,6 +1117,11 @@ impl PlayPage {
 
     fn choose(&mut self, loader: &Loader, sheet: Sheet, row: usize) {
         self.sheet = None;
+        // The sheet's rows are the filtered ones.
+        let row = match sheet {
+            Sheet::Versions => self.listed().get(row).copied().unwrap_or(row),
+            _ => row,
+        };
         match sheet {
             Sheet::Still => match (row, self.next.clone()) {
                 (0, Some(next)) => self.go(next),
@@ -1223,6 +1282,12 @@ impl PlayPage {
                 Key::Up => self.row = self.row.saturating_sub(1),
                 Key::Down => self.row = (self.row + 1).min(count.saturating_sub(1)),
                 Key::Select if !repeat => self.choose(loader, sheet, self.row),
+                // Right steps through the quick filters, and back to all.
+                Key::Right if sheet == Sheet::Versions && !self.filters.is_empty() => {
+                    let next = self.filter.map_or(0, |f| f + 1);
+                    self.filter = Some(next).filter(|f| *f < self.filters.len());
+                    self.row = 0;
+                }
                 Key::Back | Key::Left if self.ask.is_some() => self.leave(),
                 Key::Back | Key::Left if sheet == Sheet::Still => self.leave(),
                 Key::Back | Key::Left if sheet != Sheet::Failed => {
@@ -1696,7 +1761,10 @@ impl View for PlayPage {
         ui.set_cue_lift(self.look.lift);
         let heading = match self.sheet {
             None => "",
-            Some(Sheet::Versions) => "Versions",
+            Some(Sheet::Versions) => match self.filter.and_then(|i| self.filters.get(i)) {
+                Some(filter) => &filter.name,
+                None => "Versions",
+            },
             Some(Sheet::Audio) => "Audio",
             Some(Sheet::Subtitles) => "Subtitles",
             Some(Sheet::Speed) => "Speed",

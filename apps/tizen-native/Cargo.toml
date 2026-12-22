@@ -41,6 +41,7 @@ resvg = "0.45"
 # Domain, Time, Subtitles & Crypto
 jiff = { version = "0.2", features = ["serde", "tzdb-bundle-always"] }
 rsubs-lib = "0.3"
+regex-lite = "0.1"
 qrcode = { version = "0.14", default-features = false }
 ring = "0.17"
 base64 = "0.22"

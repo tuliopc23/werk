@@ -23,6 +23,8 @@ pub struct Version {
     pub name: String,
     /// The second line: size, service, how it plays.
     pub detail: String,
+    /// The server's own words about it, which badges and filters match.
+    pub about: Value,
     pub path: String,
     pub headers: Vec<(String, String)>,
     pub transcoding_url: Option<String>,
@@ -93,6 +95,13 @@ fn version(s: &Value) -> Version {
             .to_owned(),
         name: s["Name"].as_str().unwrap_or("Version").to_owned(),
         detail,
+        about: {
+            let mut about = extension.clone();
+            if about["name"].as_str().is_none_or(str::is_empty) {
+                about["name"] = s["Name"].clone();
+            }
+            about
+        },
         path: text(&s["Path"]),
         headers: s["RequiredHttpHeaders"]
             .as_object()
