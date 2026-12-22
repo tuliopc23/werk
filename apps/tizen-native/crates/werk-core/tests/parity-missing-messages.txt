@@ -787,7 +787,6 @@ Search didn’t answer
 Search names, summaries and authors
 Search settings
 Search the lines
-Season {season}
 See the download
 See what changed on the community site
 Seeds

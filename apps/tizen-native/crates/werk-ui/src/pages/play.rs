@@ -68,6 +68,7 @@ enum Sheet {
     Still,
     Channels,
     Chapters,
+    Episodes,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -87,6 +88,7 @@ enum Button {
     GoLive,
     FromStart,
     Chapters,
+    Episodes,
 }
 
 impl Button {
@@ -104,7 +106,7 @@ impl Button {
             Button::Sleep => "moon",
             Button::Stats => "info",
             Button::LastChannel => "rotate-ccw",
-            Button::Channels | Button::Chapters => "list",
+            Button::Channels | Button::Chapters | Button::Episodes => "list",
             Button::GoLive => "skip-forward",
             Button::FromStart => "retry",
         }
@@ -125,8 +127,35 @@ impl Button {
             Button::LastChannel => "Last channel",
             Button::Channels => "Channels",
             Button::Chapters => "Chapters",
+            Button::Episodes => "Episodes",
             Button::GoLive => "Go live",
             Button::FromStart => "From the start",
+        }
+    }
+}
+
+/// One of the show's episodes, for the sheet.
+struct Listed {
+    id: String,
+    season: i64,
+    season_name: String,
+    title: String,
+}
+
+impl Listed {
+    fn read(item: &Value) -> Self {
+        let season = item["ParentIndexNumber"].as_i64().unwrap_or(1);
+        let name = item["Name"].as_str().unwrap_or_default();
+        Listed {
+            id: item["Id"].as_str().unwrap_or_default().to_owned(),
+            season,
+            season_name: item["SeasonName"]
+                .as_str()
+                .map_or_else(|| format!("Season {season}"), str::to_owned),
+            title: match item["IndexNumber"].as_i64() {
+                Some(n) => format!("{n}. {name}"),
+                None => name.to_owned(),
+            },
         }
     }
 }
@@ -239,6 +268,9 @@ pub struct PlayPage {
     previous: Option<String>,
     next: Option<String>,
     next_title: String,
+    /// The show's episodes, and the season the sheet shows.
+    episodes: Vec<Listed>,
+    season: i64,
     live: bool,
     /// The same channel's next feed, for when this one fails.
     fallback: Option<String>,
@@ -400,6 +432,8 @@ impl PlayPage {
             previous: None,
             next: None,
             next_title: String::new(),
+            episodes: Vec::new(),
+            season: 1,
             live: false,
             out: VecDeque::new(),
             osd_until: None,
@@ -926,6 +960,10 @@ impl PlayPage {
             loader,
             async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
             move |p, _, list| {
+                if !p.live {
+                    let all = list["Items"].as_array().into_iter().flatten();
+                    p.episodes = all.map(Listed::read).collect();
+                }
                 let items: Vec<&Value> = list["Items"]
                     .as_array()
                     .into_iter()
@@ -1082,6 +1120,9 @@ impl PlayPage {
         {
             all.push(Button::Subtitles);
         }
+        if !self.episodes.is_empty() {
+            all.push(Button::Episodes);
+        }
         if !self.live && self.chapters().len() > 1 {
             all.push(Button::Chapters);
         }
@@ -1213,8 +1254,33 @@ impl PlayPage {
 
     fn open_sheet(&mut self, sheet: Sheet) {
         self.sheet = Some(sheet);
+        if sheet == Sheet::Episodes
+            && let Some(on) = self.episodes.iter().find(|e| e.id == self.item_id)
+        {
+            self.season = on.season;
+        }
         let rows = self.rows(sheet);
         self.row = rows.iter().position(|r| r.checked).unwrap_or(0);
+    }
+
+    fn shown_season(&self) -> impl Iterator<Item = &Listed> {
+        self.episodes.iter().filter(|e| e.season == self.season)
+    }
+
+    /// Shows the season `by` places along; false at the end of the run.
+    fn turn_season(&mut self, by: isize) -> bool {
+        let mut seasons: Vec<i64> = self.episodes.iter().map(|e| e.season).collect();
+        seasons.dedup();
+        let turned = seasons
+            .iter()
+            .position(|s| *s == self.season)
+            .and_then(|at| at.checked_add_signed(by))
+            .and_then(|at| seasons.get(at));
+        if let Some(season) = turned {
+            self.season = *season;
+            self.row = 0;
+        }
+        turned.is_some()
     }
 
     fn rows(&self, sheet: Sheet) -> Vec<Row> {
@@ -1223,6 +1289,15 @@ impl PlayPage {
             detail: detail.to_owned(),
             checked,
         };
+        if sheet == Sheet::Episodes {
+            return self
+                .shown_season()
+                .map(|e| {
+                    let on = e.id == self.item_id;
+                    row(&e.title, if on { "Playing" } else { "" }, on)
+                })
+                .collect();
+        }
         if sheet == Sheet::Chapters {
             let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
             let chapters = self.chapters();
@@ -1357,7 +1432,7 @@ impl PlayPage {
                     ),
                 ]
             }
-            Sheet::Channels | Sheet::Chapters => Vec::new(),
+            Sheet::Channels | Sheet::Chapters | Sheet::Episodes => Vec::new(),
             Sheet::Still => vec![row("Continue watching", "", false), row("Stop", "", false)],
             Sheet::Failed => std::iter::once(row("Try again", &self.error, false))
                 .chain(
@@ -1442,6 +1517,12 @@ impl PlayPage {
                     && *id != self.item_id
                 {
                     let id = id.clone();
+                    self.go(id);
+                }
+            }
+            Sheet::Episodes => {
+                let picked = self.shown_season().nth(row).map(|e| e.id.clone());
+                if let Some(id) = picked.filter(|id| *id != self.item_id) {
                     self.go(id);
                 }
             }
@@ -1606,6 +1687,10 @@ impl PlayPage {
                     self.filter = Some(next).filter(|f| *f < self.filters.len());
                     self.row = 0;
                 }
+                Key::Right if sheet == Sheet::Episodes => {
+                    self.turn_season(1);
+                }
+                Key::Left if sheet == Sheet::Episodes && self.turn_season(-1) => {}
                 Key::Back | Key::Left if self.ask.is_some() => self.leave(),
                 Key::Back | Key::Left if sheet == Sheet::Still => self.leave(),
                 Key::Back | Key::Left if sheet != Sheet::Failed => {
@@ -1766,6 +1851,7 @@ impl PlayPage {
                 }
                 Some(Button::Channels) => self.open_sheet(Sheet::Channels),
                 Some(Button::Chapters) => self.open_sheet(Sheet::Chapters),
+                Some(Button::Episodes) => self.open_sheet(Sheet::Episodes),
                 Some(Button::GoLive) => {
                     // Opened again, a channel joins at its edge.
                     (self.behind, self.paused_at) = (Duration::ZERO, None);
@@ -2178,6 +2264,10 @@ impl View for PlayPage {
             Some(Sheet::Still) => "Are you still watching?",
             Some(Sheet::Channels) => "Channels",
             Some(Sheet::Chapters) => "Chapters",
+            Some(Sheet::Episodes) => self
+                .shown_season()
+                .next()
+                .map_or("Episodes", |e| &e.season_name),
             Some(Sheet::Failed) => "Playback failed",
         };
         ui.set_sheet(tr(heading).into());
@@ -2268,6 +2358,28 @@ mod look_tests {
             _ => String::new(),
         });
         assert_eq!(look.clock, "");
+    }
+
+    #[test]
+    fn the_episode_sheet_shows_one_season_and_turns_to_the_others() {
+        let mut page = PlayPage::new(Route::Play {
+            item_id: "b".into(),
+            start_ms: None,
+            version: None,
+        });
+        page.episodes = [("a", 1, 1), ("b", 2, 1), ("c", 2, 2)]
+            .map(|(id, season, n)| {
+                super::Listed::read(&serde_json::json!({
+                    "Id": id, "ParentIndexNumber": season, "IndexNumber": n, "Name": id,
+                }))
+            })
+            .into();
+        page.open_sheet(Sheet::Episodes);
+        let rows = page.rows(Sheet::Episodes);
+        assert_eq!((rows.len(), rows[0].title.as_str()), (2, "1. b"));
+        assert!(rows[0].checked && !page.turn_season(1));
+        assert!(page.turn_season(-1));
+        assert_eq!(page.rows(Sheet::Episodes)[0].title, "1. a");
     }
 
     #[test]
