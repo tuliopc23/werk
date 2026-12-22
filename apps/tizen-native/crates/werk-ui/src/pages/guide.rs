@@ -31,7 +31,7 @@ pub struct GuidePage {
 }
 
 /// The programmes of an answer, by channel.
-fn programmes(answer: Value) -> HashMap<String, Vec<Slot>> {
+pub(super) fn programmes(answer: Value) -> HashMap<String, Vec<Slot>> {
     let mut all: HashMap<String, Vec<Slot>> = HashMap::new();
     for item in answer["Items"].as_array().into_iter().flatten() {
         let time = |key: &str| {
@@ -63,7 +63,7 @@ fn now_ms() -> i64 {
     jiff::Timestamp::now().as_millisecond()
 }
 
-fn clock_time(ms: i64) -> String {
+pub(super) fn clock_time(ms: i64) -> String {
     jiff::Timestamp::from_millisecond(ms).map_or_else(
         |_| String::new(),
         |t| {

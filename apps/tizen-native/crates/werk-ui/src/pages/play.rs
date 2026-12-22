@@ -42,6 +42,9 @@ const ROWS: usize = 9;
 const SPEEDS: [f32; 6] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
 
+use super::guide::clock_time;
+use werk_app::guide::Slot;
+
 type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -69,6 +72,7 @@ enum Button {
     Fit,
     Sleep,
     Stats,
+    LastChannel,
 }
 
 impl Button {
@@ -85,6 +89,7 @@ impl Button {
             Button::Fit => "fit",
             Button::Sleep => "moon",
             Button::Stats => "info",
+            Button::LastChannel => "rotate-ccw",
         }
     }
 
@@ -100,6 +105,7 @@ impl Button {
             Button::Fit => "Picture",
             Button::Sleep => "Sleep timer",
             Button::Stats => "Statistics",
+            Button::LastChannel => "Last channel",
         }
     }
 }
@@ -191,6 +197,13 @@ pub struct PlayPage {
     live: bool,
     /// The same channel's next feed, for when this one fails.
     fallback: Option<String>,
+    /// Channel numbers and who holds them, for tuning by number.
+    numbers: Vec<(String, String)>,
+    typed: Option<(String, Instant)>,
+    /// What a channel shows now and after.
+    airing: Vec<Slot>,
+    /// Whether another channel was on before this one.
+    has_last: bool,
     out: VecDeque<Action>,
     osd_until: Option<Instant>,
     /// The focused button, or the seek bar.
@@ -259,6 +272,10 @@ impl PlayPage {
         let now = werk_app::clock::now();
         PlayPage {
             fallback: None,
+            numbers: Vec::new(),
+            typed: None,
+            airing: Vec::new(),
+            has_last: false,
             look: Look::default(),
             ask: None,
             autoplay: true,
@@ -407,6 +424,12 @@ impl PlayPage {
                         }
                         p.live = item.is("TvChannel") || item.is("LiveTvChannel");
                         p.item = Some(item);
+                        if p.live {
+                            loader.tune(&p.item_id);
+                            p.has_last = loader.tuned_before().is_some();
+                            p.airing(loader);
+                            p.show_osd();
+                        }
                         p.neighbours(loader);
                         p.start(loader);
                     }
@@ -626,6 +649,13 @@ impl PlayPage {
                 if backup.is_some() {
                     p.fallback = backup.clone();
                 }
+                p.numbers = items
+                    .iter()
+                    .filter_map(|v| {
+                        let number = v["ChannelNumber"].as_str().or(v["Number"].as_str())?;
+                        Some((number.to_owned(), v["Id"].as_str()?.to_owned()))
+                    })
+                    .collect();
                 let Some(at) = items.iter().position(|v| v["Id"] == id.as_str()) else {
                     return;
                 };
@@ -654,6 +684,48 @@ impl PlayPage {
                 }
             },
         );
+    }
+
+    /// Asks what the channel shows now and next.
+    fn airing(&mut self, loader: &Loader) {
+        let client = loader.client().clone();
+        let id = self.item_id.clone();
+        let user = loader.client().user();
+        let now = jiff::Timestamp::now().to_string();
+        let query = vec![
+            ("userId", user),
+            ("channelIds", id.clone()),
+            ("minEndDate", now),
+            ("sortBy", "StartDate".into()),
+        ];
+        self.spawn(
+            loader,
+            async move {
+                let answer = client.get::<Value>("/LiveTv/Programs", &query).await;
+                super::guide::programmes(answer.unwrap_or_default())
+            },
+            move |p, _, mut found| p.airing = found.remove(&id).unwrap_or_default(),
+        );
+    }
+
+    /// What is on the channel at this moment.
+    fn on_now(&self) -> Option<&Slot> {
+        let now = jiff::Timestamp::now().as_millisecond();
+        self.airing.iter().find(|s| s.start <= now && now < s.end)
+    }
+
+    /// Goes to the channel whose number was typed.
+    fn tune_typed(&mut self) {
+        let Some((typed, _)) = self.typed.take() else {
+            return;
+        };
+        match self.numbers.iter().find(|(number, _)| *number == typed) {
+            Some((_, id)) if *id != self.item_id => self.go(id.clone()),
+            Some(_) => {}
+            None => self
+                .out
+                .push_back(Action::Toast(format!("No channel {typed}"))),
+        }
     }
 
     fn show_osd(&mut self) {
@@ -694,6 +766,9 @@ impl PlayPage {
             all.push(Button::Speed);
         }
         all.extend([Button::Fit, Button::Sleep, Button::Stats]);
+        if self.live && self.has_last {
+            all.push(Button::LastChannel);
+        }
         all
     }
 
@@ -1074,6 +1149,28 @@ impl PlayPage {
             }
             return;
         }
+        if self.live {
+            match key {
+                Key::Digit(digit) => {
+                    let mut typed = self.typed.take().map(|t| t.0).unwrap_or_default();
+                    typed.push(char::from(b'0' + digit));
+                    // Four digits at most, the newest kept.
+                    if typed.len() > 4 {
+                        typed.remove(0);
+                    }
+                    self.typed = Some((typed, werk_app::clock::now()));
+                    return self.show_osd();
+                }
+                Key::PreviousChannel => {
+                    if let Some(before) = loader.tuned_before() {
+                        self.go(before);
+                    }
+                    return;
+                }
+                Key::Select if self.typed.is_some() => return self.tune_typed(),
+                _ => {}
+            }
+        }
         match key {
             Key::Play => self.engine(loader, |p| p.set_paused(false)),
             Key::Pause => self.engine(loader, |p| p.set_paused(true)),
@@ -1181,6 +1278,11 @@ impl PlayPage {
                 Some(Button::Fit) => self.open_sheet(Sheet::Fit),
                 Some(Button::Sleep) => self.open_sheet(Sheet::Sleep),
                 Some(Button::Stats) => self.open_sheet(Sheet::Stats),
+                Some(Button::LastChannel) => {
+                    if let Some(before) = loader.tuned_before() {
+                        self.go(before);
+                    }
+                }
                 None => {}
             },
         }
@@ -1304,6 +1406,13 @@ impl View for PlayPage {
         let step = now.duration_since(self.ticked).as_millis() as u64;
         self.ticked = now;
         self.engine(cx.loader, |p| p.tick(step));
+        if self
+            .typed
+            .as_ref()
+            .is_some_and(|(_, at)| now >= *at + Duration::from_millis(1500))
+        {
+            self.tune_typed();
+        }
         if self.seeking.is_some_and(|s| now >= s.1) {
             self.commit_seek(cx.loader);
         }
@@ -1345,6 +1454,14 @@ impl View for PlayPage {
                     .unwrap_or_default(),
             ),
         };
+        let (title, subtitle) = match &self.typed {
+            Some((typed, _)) => (typed.clone(), "Channel".to_owned()),
+            None if self.live => {
+                let programme = self.on_now().map(|s| s.title.clone());
+                (title, programme.unwrap_or_default())
+            }
+            None => (title, subtitle),
+        };
         ui.set_title(title.into());
         ui.set_subtitle(subtitle.trim().into());
         let logo = item.and_then(|i| {
@@ -1372,6 +1489,15 @@ impl View for PlayPage {
         let duration = p.map_or(0, |p| p.duration_ms);
         let position = self.seeking.map_or_else(|| self.position(now), |s| s.0);
         ui.set_live(self.live);
+        let aired = self.on_now().filter(|_| self.live).map(|s| {
+            let share = (jiff::Timestamp::now().as_millisecond() - s.start) as f32
+                / (s.end - s.start).max(1) as f32;
+            (
+                clock_time(s.start),
+                clock_time(s.end),
+                share.clamp(0.0, 1.0),
+            )
+        });
         ui.set_elapsed(clock(position).into());
         ui.set_remaining(if duration > 0 {
             format!("-{}", clock(duration - position)).into()
@@ -1383,6 +1509,11 @@ impl View for PlayPage {
         } else {
             0.0
         });
+        if let Some((from, to, share)) = aired {
+            ui.set_elapsed(from.into());
+            ui.set_remaining(to.into());
+            ui.set_progress(share);
+        }
         let ends = jiff::Zoned::now()
             .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
             .map(|t| t.strftime("%H:%M").to_string())

@@ -114,6 +114,9 @@ fn answer(path: &str) -> Value {
         ["Shows", ..] => list(&["Episode", "Episode", "Episode"]),
         ["LiveTv", ..] => {
             let mut channels = list(&["TvChannel", "TvChannel", "TvChannel"]);
+            for (i, number) in ["1", "2", "3"].iter().enumerate() {
+                channels["Items"][i]["ChannelNumber"] = json!(number);
+            }
             // The third is another feed of the first.
             let name = channels["Items"][0]["Name"].as_str().unwrap_or_default();
             channels["Items"][2]["Name"] = json!(format!("{name} HD"));
@@ -862,4 +865,27 @@ fn a_match_falls_back_on_its_other_channels_until_the_player_closes() {
     tv.press(Key::Back);
     tv.press(Key::Back);
     assert_eq!(loader.backup_after("tvchannel1"), None);
+}
+
+#[test]
+fn live_tv_tunes_by_number_and_goes_back() {
+    let mut tv = Tv::new(true);
+    let on =
+        |tv: &Tv, id: &str| matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == id);
+    tv.open(Route::Play {
+        item_id: "tvchannel1".into(),
+        start_ms: None,
+        version: Some("v1".into()),
+    });
+    tv.press(Key::Digit(2));
+    tv.wait(1_700);
+    tv.settle();
+    assert!(on(&tv, "tvchannel2"), "{:?}", tv.route());
+    tv.press(Key::PreviousChannel);
+    tv.settle();
+    assert!(on(&tv, "tvchannel1"), "{:?}", tv.route());
+    tv.press(Key::Digit(9));
+    tv.press(Key::Select);
+    tv.settle();
+    assert!(on(&tv, "tvchannel1"), "there is no channel 9");
 }

@@ -166,6 +166,8 @@ pub struct Loader {
     busy: Arc<AtomicUsize>,
     /// Channels showing what is being watched, the chosen one first.
     backups: Arc<Mutex<Vec<String>>>,
+    /// The channel last tuned and the one before it.
+    tuned: Arc<Mutex<[String; 2]>>,
     /// Which session this loader is for, and what it has running.
     session: u64,
     running: Arc<Mutex<Vec<AbortHandle>>>,
@@ -188,6 +190,7 @@ impl Loader {
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             busy: Arc::default(),
             backups: Arc::default(),
+            tuned: Arc::default(),
             session: 0,
             running: Arc::default(),
         }
@@ -213,6 +216,7 @@ impl Loader {
             client: client.with_cache(Arc::new(Answers(self.store.clone()))),
             session: self.session + 1,
             backups: Arc::default(),
+            tuned: Arc::default(),
             pictures: Lane::new(PICTURES_AT_ONCE),
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             ..self.clone()
@@ -242,6 +246,25 @@ impl Loader {
 
     fn backups(&self) -> std::sync::MutexGuard<'_, Vec<String>> {
         self.backups.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Remembers the channel now on. A backup feed counts as the channel it
+    /// stands in for.
+    pub fn tune(&self, id: &str) {
+        let backups = self.backups.lock().unwrap_or_else(PoisonError::into_inner);
+        let listed = |id: &str| backups.iter().any(|b| b == id);
+        let mut tuned = self.tuned.lock().unwrap_or_else(PoisonError::into_inner);
+        if listed(id) && listed(&tuned[0]) {
+            tuned[0] = id.to_owned();
+        } else if tuned[0] != id {
+            tuned[1] = std::mem::replace(&mut tuned[0], id.to_owned());
+        }
+    }
+
+    /// The channel that was on before this one.
+    pub fn tuned_before(&self) -> Option<String> {
+        let tuned = self.tuned.lock().unwrap_or_else(PoisonError::into_inner);
+        Some(tuned[1].clone()).filter(|id| !id.is_empty())
     }
 
     fn running(&self) -> std::sync::MutexGuard<'_, Vec<AbortHandle>> {
