@@ -11,6 +11,8 @@ use werk_core::format;
 use werk_core::jellyfin::Item;
 use werk_core::jellyfin::ItemExt as _;
 
+use werk_api::CollectionExtension;
+
 use super::block::{Cx, Page};
 use super::common::*;
 
@@ -30,6 +32,12 @@ pub struct ItemPage {
     similar: Vec<Item>,
     /// What a collection or playlist holds.
     members: Vec<Item>,
+    /// The sections of a collection made from several lists.
+    sections: Option<CollectionExtension>,
+    /// The section whose tab is picked; none is all of them.
+    part: Option<String>,
+    /// What each section holds, when they are shown as rows.
+    rows: Vec<(String, Vec<Item>)>,
     /// A playlist's entries in its own order, before any shuffle.
     listed: Vec<Item>,
     gone: Option<Action>,
@@ -54,6 +62,9 @@ impl ItemPage {
             next_up: None,
             similar: Vec::new(),
             members: Vec::new(),
+            sections: None,
+            part: None,
+            rows: Vec::new(),
             listed: Vec::new(),
             gone: None,
             versions: Vec::new(),
@@ -72,7 +83,8 @@ impl ItemPage {
                 move |mut answer: Value| details(answer["Items"][0].take(), &client)
             },
             |p, cx, answer| match answer {
-                Ok((item, cast, trailer)) => {
+                Ok((item, cast, trailer, sections)) => {
+                    p.sections = sections;
                     let first = p.item.is_none();
                     p.item = item;
                     p.cast = cast;
@@ -103,12 +115,58 @@ impl ItemPage {
         );
     }
 
+    /// The sections as rows, each asked for on its own.
+    fn fetch_rows(&mut self, cx: &mut Cx<Self>) {
+        let Some(sections) = &self.sections else {
+            return;
+        };
+        for part in sections.sources.clone() {
+            let Some(id) = part.id else { continue };
+            let mut query = vec![
+                ("userId", cx.client().user()),
+                ("parentId", id.clone()),
+                ("limit", "40".into()),
+            ];
+            query.extend(part.genre.map(|g| ("genres", g)));
+            cx.get("/Items", query, items, move |p, _, answer| {
+                p.rows.retain(|(at, _)| at != &id);
+                p.rows.push((id.clone(), answer.unwrap_or_default()));
+            });
+        }
+    }
+
+    fn as_rows(&self) -> bool {
+        let layout = self.sections.as_ref().and_then(|s| s.layout.as_deref());
+        layout == Some("rows")
+    }
+
     fn fetch_members(&mut self, cx: &mut Cx<Self>, playlist: bool) {
+        if !playlist && self.as_rows() {
+            self.fetch_rows(cx);
+            return;
+        }
+        // Without an "All" tab, the first section is what opens.
+        let sections = self.sections.as_ref();
+        if self.part.is_none() && sections.is_some_and(|s| s.show_all == Some(false)) {
+            self.part = sections.and_then(|s| s.sources.first()?.id.clone());
+        }
+        let part = sections.and_then(|s| {
+            s.sources
+                .iter()
+                .find(|p| p.id.is_some() && p.id == self.part)
+                .cloned()
+        });
         let mut query = vec![("userId", cx.client().user())];
         let path = if playlist {
             format!("/Playlists/{}/Items", self.id)
         } else {
-            query.push(("parentId", self.id.clone()));
+            match part {
+                Some(part) => {
+                    query.extend(part.id.map(|id| ("parentId", id)));
+                    query.extend(part.genre.map(|g| ("genres", g)));
+                }
+                None => query.push(("parentId", self.id.clone())),
+            }
             "/Items".into()
         };
         cx.get(path, query, items, move |p, cx, answer| {
@@ -302,6 +360,7 @@ impl ItemPage {
             .chain(&self.episodes)
             .chain(&self.similar)
             .chain(&self.members)
+            .chain(self.rows.iter().flat_map(|(_, held)| held))
             .cloned()
             .collect()
     }
@@ -318,14 +377,17 @@ pub fn clock(ms: i64) -> String {
     }
 }
 
-type Details = (Option<Item>, Vec<Card>, bool);
+type Details = (Option<Item>, Vec<Card>, bool, Option<CollectionExtension>);
 
 /// A title's page: the item, its cast, and whether it has a trailer.
 fn details(value: Value, client: &werk_core::jellyfin::Client) -> Details {
+    let sections = serde_json::from_value::<CollectionExtension>(value["aiostreams"].clone())
+        .ok()
+        .filter(|c| c.sources.len() > 1);
     let item: Option<Item> = serde_json::from_value(value).ok();
     let cast = item.as_ref().map(|i| people(i, client)).unwrap_or_default();
     let trailer = item.as_ref().is_some_and(|i| !i.remote_trailers.is_empty());
-    (item, cast, trailer)
+    (item, cast, trailer, sections)
 }
 
 /// A person's name, life and picture.
@@ -614,6 +676,34 @@ impl Page for ItemPage {
                 Button::new("delete", "Delete playlist"),
             ]));
         }
+        if let Some(sections) = &self.sections {
+            if self.as_rows() {
+                for part in &sections.sources {
+                    let held = self
+                        .rows
+                        .iter()
+                        .find(|(id, _)| Some(id) == part.id.as_ref());
+                    if let Some((id, held)) = held {
+                        blocks.push(Block::Rail {
+                            key: format!("part:{id}"),
+                            title: part.name.clone().unwrap_or_default(),
+                            shape: Shape::Poster,
+                            cards: cards(client, held, Shape::Poster),
+                        });
+                    }
+                }
+            } else {
+                let all = (sections.show_all != Some(false))
+                    .then(|| Button::new("part:", "All").selected(self.part.is_none()));
+                let tabs = sections.sources.iter().filter_map(|part| {
+                    let id = part.id.as_deref()?;
+                    let name = part.name.clone().unwrap_or_default();
+                    let picked = self.part.as_deref() == Some(id);
+                    Some(Button::new(format!("part:{id}"), name).selected(picked))
+                });
+                blocks.push(Block::Buttons(all.into_iter().chain(tabs).collect()));
+            }
+        }
         blocks.push(Block::Rail {
             key: "members".into(),
             title: "In this collection".into(),
@@ -731,6 +821,12 @@ impl Page for ItemPage {
                 },
                 |p, cx, _| p.fetch(cx),
             );
+            return None;
+        }
+        if let Some(part) = id.strip_prefix("part:") {
+            self.part = (!part.is_empty()).then(|| part.to_owned());
+            self.members.clear();
+            self.fetch_members(cx, false);
             return None;
         }
         if toggled(cx, id, Self::fetch) {
@@ -884,7 +980,11 @@ impl Page for ItemPage {
                     },
                 );
             }
-            _ => return open_card(&self.similar, id).or_else(|| open_card(&self.members, id)),
+            _ => {
+                return open_card(&self.similar, id)
+                    .or_else(|| open_card(&self.members, id))
+                    .or_else(|| self.rows.iter().find_map(|(_, held)| open_card(held, id)));
+            }
         }
         None
     }

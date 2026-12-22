@@ -47,13 +47,27 @@ fn scope(key: &str, user: &str) -> String {
     }
 }
 
-/// The value in force: what was chosen, or the web app's default.
+/// Everyone's document, as it was last brought down.
+const EVERYONE: &str = "everyone";
+
+/// The key everyone's document keeps a setting under: a device's is a default.
+fn shared_key(key: &str) -> String {
+    if synced(key) {
+        key.to_owned()
+    } else {
+        format!("d:{key}")
+    }
+}
+
+/// The value in force: what was chosen, everyone's default, or the web app's.
 pub fn get(store: &WerkStorage, user: &str, key: &str) -> String {
-    store
-        .get_setting(&scope(key, user), key)
-        .ok()
-        .flatten()
-        .filter(|v| !v.is_empty() && v != "~")
+    let kept = |scope: &str, key: &str| {
+        let value = store.get_setting(scope, key).ok().flatten();
+        value.filter(|v| !v.is_empty())
+    };
+    kept(&scope(key, user), key)
+        .or_else(|| kept(EVERYONE, &shared_key(key)))
+        .filter(|v| v != "~")
         .unwrap_or_else(|| {
             keys().get(key).map_or_else(
                 // The TV app's own, which the web keeps elsewhere.
@@ -104,6 +118,11 @@ pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: Strin
     let Some(value) = store.get_setting(&scope(&key, &user), &key).ok().flatten() else {
         return;
     };
+    send(&client, user, key, value).await;
+}
+
+/// Writes one key into a user's preferences document, keeping the rest.
+async fn send(client: &Client, user: String, key: String, value: String) {
     let path = format!("/DisplayPreferences/{DOC}");
     let query = [("client", DOC.to_owned()), ("userId", user)];
     let kept: Value = client.get(&path, &query).await.unwrap_or_default();
@@ -122,16 +141,84 @@ pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: Strin
 /// Brings the account's settings down from the server.
 pub async fn pull(client: Client, store: std::sync::Arc<WerkStorage>) {
     let user = client.user();
-    let path = format!("/DisplayPreferences/{DOC}");
-    let query = [("client", DOC.to_owned()), ("userId", user.clone())];
-    let Ok(doc) = client.get::<Value>(&path, &query).await else {
-        return;
-    };
-    for (key, value) in doc["CustomPrefs"].as_object().into_iter().flatten() {
-        if synced(key)
-            && let Some(value) = value.as_str()
-        {
-            set(&store, &user, key, value);
+    for (key, value) in document(&client, &user).await {
+        if synced(&key) {
+            set(&store, &user, &key, &value);
         }
     }
+    let me: Value = client.get("/Users/Me", &[]).await.unwrap_or_default();
+    if let Some(everyone) = me["aiostreams"]["everyone"].as_str() {
+        let now = jiff::Timestamp::now().as_second();
+        for (key, value) in document(&client, everyone).await {
+            let _ = store.set_setting(EVERYONE, &key, &value, now);
+        }
+    }
+}
+
+/// Whether `key` is one a profile can be given, or everyone as a default.
+pub fn layered(key: &str, everyone: bool) -> bool {
+    synced(key) || (everyone && keys().get(key).is_some_and(|k| k.kind == "device"))
+}
+
+/// What another profile's settings (or everyone's) hold for `key`.
+pub fn get_for(store: &WerkStorage, target: &str, everyone: bool, key: &str) -> String {
+    let stored = if everyone {
+        shared_key(key)
+    } else {
+        key.to_owned()
+    };
+    let kept = |scope: &str, key: &str| {
+        let value = store.get_setting(scope, key).ok().flatten();
+        value.filter(|v| !v.is_empty())
+    };
+    kept(&format!("prefs:{target}"), &stored)
+        .or_else(|| {
+            (!everyone)
+                .then(|| kept(EVERYONE, &shared_key(key)))
+                .flatten()
+        })
+        .filter(|v| v != "~")
+        .unwrap_or_else(|| {
+            keys()
+                .get(key)
+                .map_or_else(String::new, |k| k.default.clone())
+        })
+}
+
+/// Keeps a setting of another profile's, or everyone's, and sends it.
+pub async fn save_for(
+    client: Client,
+    store: std::sync::Arc<WerkStorage>,
+    target: String,
+    everyone: bool,
+    key: String,
+    value: String,
+) {
+    let stored = if everyone { shared_key(&key) } else { key };
+    let now = jiff::Timestamp::now().as_second();
+    let _ = store.set_setting(&format!("prefs:{target}"), &stored, &value, now);
+    if everyone {
+        let _ = store.set_setting(EVERYONE, &stored, &value, now);
+    }
+    send(&client, target, stored, value).await;
+}
+
+/// Brings another profile's settings, or everyone's, down.
+pub async fn pull_for(client: Client, store: std::sync::Arc<WerkStorage>, target: String) {
+    let now = jiff::Timestamp::now().as_second();
+    for (key, value) in document(&client, &target).await {
+        let _ = store.set_setting(&format!("prefs:{target}"), &key, &value, now);
+    }
+}
+
+async fn document(client: &Client, user: &str) -> Vec<(String, String)> {
+    let path = format!("/DisplayPreferences/{DOC}");
+    let query = [("client", DOC.to_owned()), ("userId", user.to_owned())];
+    let doc: Value = client.get(&path, &query).await.unwrap_or_default();
+    doc["CustomPrefs"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
+        .collect()
 }

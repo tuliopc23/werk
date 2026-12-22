@@ -506,29 +506,73 @@ pub fn day(iso: &str) -> String {
         .unwrap_or_default()
 }
 
+/// The first day of the month `offset` months from `today`'s.
+fn month_of(today: jiff::civil::Date, offset: i32) -> jiff::civil::Date {
+    let first = today.first_of_month();
+    first
+        .checked_add(jiff::Span::new().months(offset))
+        .unwrap_or(first)
+}
+
 #[derive(Default)]
 pub struct CalendarPage {
     titles: Vec<Item>,
     loaded: bool,
+    /// Months from this one.
+    offset: i32,
+}
+
+impl CalendarPage {
+    fn month(&self) -> jiff::civil::Date {
+        month_of(jiff::Zoned::now().date(), self.offset)
+    }
+
+    /// Everything airing in the month shown, aired titles included.
+    fn fetch(&mut self, cx: &mut Cx<Self>) {
+        let first = self.month();
+        // A day either side, for dates that arrive as midnight UTC.
+        let from = first.yesterday().unwrap_or(first);
+        let until = first.last_of_month().tomorrow().unwrap_or(first);
+        let asked = self.offset;
+        cx.get(
+            "/Items",
+            vec![
+                ("userId", cx.client().user()),
+                ("includeItemTypes", "Episode,Movie".into()),
+                ("recursive", "true".into()),
+                ("MinPremiereDate", format!("{from}T00:00:00Z")),
+                ("MaxPremiereDate", format!("{until}T23:59:59Z")),
+                ("sortBy", "PremiereDate".into()),
+                ("limit", "500".into()),
+            ],
+            items,
+            move |p, _, answer| {
+                // Another month has been chosen since.
+                if p.offset == asked {
+                    p.loaded = true;
+                    p.titles = answer.unwrap_or_default();
+                }
+            },
+        );
+    }
 }
 
 impl Page for CalendarPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
-        let user = cx.client().user();
-        cx.get(
-            "/Shows/Upcoming",
-            vec![("userId", user), ("limit", "60".into())],
-            items,
-            |p, _, answer| {
-                p.loaded = true;
-                p.titles = answer.unwrap_or_default();
-            },
-        );
+        self.fetch(cx);
     }
 
     fn screen(&self, loader: &Loader) -> Screen {
         let art = art(loader.client());
-        let mut blocks = vec![Block::Title("Calendar".into())];
+        let mut blocks = vec![
+            Block::Title("Calendar".into()),
+            Block::Heading(self.month().strftime("%B %Y").to_string()),
+            Block::Buttons(vec![
+                Button::new("month:-1", "Previous month"),
+                Button::new("month:0", "Today"),
+                Button::new("month:1", "Next month"),
+            ]),
+        ];
         if !self.loaded {
             blocks.push(Block::Loading(Shape::Wide));
         } else if self.titles.is_empty() {
@@ -562,7 +606,15 @@ impl Page for CalendarPage {
         }
     }
 
-    fn activate(&mut self, _cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if let Some(step) = id.strip_prefix("month:") {
+            let step: i32 = step.parse().ok()?;
+            self.offset = if step == 0 { 0 } else { self.offset + step };
+            self.loaded = false;
+            self.titles.clear();
+            self.fetch(cx);
+            return None;
+        }
         open_card(&self.titles, id)
     }
 }

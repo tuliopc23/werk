@@ -275,7 +275,6 @@ Move {title} down
 Move {title} up
 New episodes of the shows you follow or keep on your watchlist appear here.
 Next channel
-Next month
 Next trailer
 Night mode
 Nightly
@@ -387,7 +386,6 @@ Preview the card you rest on
 Previous channel
 Previous day
 Previous episode
-Previous month
 Previous trailer
 Profile
 QR code
@@ -451,7 +449,6 @@ Sent. Waiting for your screen…
 Serif
 Set up a screen
 Setting up a screen from a phone isn't available here.
-Settings for
 Shaders
 Share the invite
 Share yours on the community site
@@ -664,7 +661,6 @@ Who you are signed in as
 Who's watching
 Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}.
 Yes
-You
 You can change this later in Settings, under About.
 You can close this page.
 You choose a version when you press Play

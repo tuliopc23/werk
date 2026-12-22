@@ -7,7 +7,7 @@ use werk_app::action::{Action, TextKind};
 use werk_app::diagnose::{self, Server, Speed, State};
 use werk_app::load::Loader;
 use werk_app::route::Route;
-use werk_app::screen::{Block, Line, Screen, Tail};
+use werk_app::screen::{Block, Button, Line, Screen, Tail};
 use werk_core::home::layout::{self, Change};
 use werk_core::home::{Prefs, RowSource, RowSpec, ServerInfo, rows as home_rows};
 use werk_core::i18n::current::{tr, trn, trp};
@@ -156,8 +156,22 @@ const ON_UNLESS_OFF: [&str; 4] = [
     "ListPreferredSubtitlesOnly",
 ];
 
+/// Another profile's settings, or everyone's, being changed.
+#[derive(Debug, Clone, PartialEq)]
+struct Target {
+    id: String,
+    everyone: bool,
+}
+
 pub struct SettingsPage {
     section: &'static str,
+    /// Whose settings these are; none for the signed-in profile.
+    target: Option<Target>,
+    /// Who can be picked, by id and name. Only the owner has any.
+    whose: Vec<(String, String)>,
+    everyone: String,
+    /// The server keeps this account from changing its configuration.
+    locked: bool,
     /// What the server says it can do, which decides some home rows.
     server: ServerInfo,
     /// The account's configuration on the server, once it has come.
@@ -183,6 +197,10 @@ impl SettingsPage {
     pub fn new(section: Option<&str>) -> Self {
         SettingsPage {
             server: ServerInfo::default(),
+            target: None,
+            whose: Vec::new(),
+            everyone: String::new(),
+            locked: false,
             section: SECTIONS
                 .iter()
                 .find(|(id, _)| Some(*id) == section)
@@ -199,9 +217,84 @@ impl SettingsPage {
         }
     }
 
+    /// A stored setting of whoever is being changed.
+    fn kept(&self, loader: &Loader, key: &str) -> String {
+        match &self.target {
+            Some(t) => settings::get_for(loader.store(), &t.id, t.everyone, key),
+            None => settings::get(loader.store(), &loader.client().user(), key),
+        }
+    }
+
+    /// The profiles that share the owner's history also share its settings.
+    fn fetch_profiles(&mut self, cx: &mut Cx<Self>) {
+        cx.get(
+            "/AIOStreams/Activity",
+            Vec::new(),
+            |v| {
+                let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+                v["users"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|u| u["historyOf"] == u["user"]["Id"])
+                    .map(|u| (text(&u["user"]["Id"]), text(&u["user"]["Name"])))
+                    .collect::<Vec<_>>()
+            },
+            |p, cx, found| {
+                let me = cx.client().user();
+                let mut others = found.unwrap_or_default();
+                others.retain(|(id, _)| id != &me);
+                if !others.is_empty() {
+                    p.whose = [
+                        (me, "You".to_owned()),
+                        (p.everyone.clone(), "Everyone".into()),
+                    ]
+                    .into_iter()
+                    .chain(others)
+                    .collect();
+                }
+            },
+        );
+    }
+
+    fn choose(&mut self, cx: &mut Cx<Self>, who: &str) {
+        let me = cx.client().user();
+        self.target = (who != me).then(|| Target {
+            id: who.to_owned(),
+            everyone: who == self.everyone,
+        });
+        self.configuration = None;
+        self.picking = None;
+        let path = self.target.as_ref().map_or_else(
+            || "/Users/Me".to_owned(),
+            |t| format!("/Users/{}/Configuration", t.id),
+        );
+        let own = self.target.is_none();
+        let asked = self.target.clone();
+        cx.get(
+            path,
+            Vec::new(),
+            move |mut v| {
+                if own { v["Configuration"].take() } else { v }
+            },
+            move |p, _, answer| {
+                if p.target == asked {
+                    p.configuration = answer.ok();
+                }
+            },
+        );
+        if let Some(t) = &self.target {
+            let (client, store) = (cx.client().clone(), cx.loader.store().clone());
+            cx.load(
+                settings::pull_for(client, store, t.id.clone()),
+                |_, _, ()| {},
+            );
+        }
+    }
+
     fn value(&self, loader: &Loader, at: At) -> String {
         match at {
-            At::Key(key) => settings::get(loader.store(), &loader.client().user(), key),
+            At::Key(key) => self.kept(loader, key),
             At::Server(field) => match self.configuration.as_ref().map(|c| &c[field]) {
                 Some(Value::String(s)) => s.clone(),
                 Some(Value::Bool(b)) => b.to_string(),
@@ -222,6 +315,13 @@ impl SettingsPage {
             At::Key(key) => {
                 let client = cx.client().clone();
                 let store = cx.loader.store().clone();
+                if let Some(t) = self.target.clone() {
+                    cx.load(
+                        settings::save_for(client, store, t.id, t.everyone, key.to_owned(), value),
+                        |_, _, ()| {},
+                    );
+                    return;
+                }
                 settings::set(&store, &client.user(), key, &value);
                 // What is no longer to be kept goes at once.
                 if value == "false"
@@ -235,6 +335,14 @@ impl SettingsPage {
                 cx.load(settings::save(client, store, key.to_owned()), |_, _, ()| {});
             }
             At::Server(field) => {
+                if self.locked && self.target.is_none() {
+                    self.out = Some(Action::Toast("The server did not save that.".into()));
+                    return;
+                }
+                let path = self.target.as_ref().map_or_else(
+                    || format!("/Users/Configuration?userId={}", cx.client().user()),
+                    |t| format!("/Users/{}/Configuration", t.id),
+                );
                 let Some(configuration) = &mut self.configuration else {
                     return;
                 };
@@ -254,7 +362,6 @@ impl SettingsPage {
                 let client = cx.client().clone();
                 cx.load(
                     async move {
-                        let path = format!("/Users/Configuration?userId={}", client.user());
                         let url = format!("{}{path}", client.base);
                         client
                             .http()
@@ -308,7 +415,23 @@ impl SettingsPage {
             .is_some_and(|c| c[field].is_array())
     }
 
+    /// The section's rows, less what the profile being changed can't hold.
     fn rows(&self, loader: &Loader) -> Vec<Row> {
+        let mut rows = self.all_rows(loader);
+        if let Some(t) = &self.target {
+            rows.retain(|row| match row {
+                Row::Toggle(at, ..) | Row::Choice(at, ..) | Row::Many(at, ..) => match at {
+                    At::Server(_) => true,
+                    At::Key(key) => settings::layered(key, t.everyone),
+                },
+                Row::Heading(_) => true,
+                _ => false,
+            });
+        }
+        rows
+    }
+
+    fn all_rows(&self, loader: &Loader) -> Vec<Row> {
         use At::{Key, Server};
         use Row::{Action as Do, Choice, Heading, Info, Many, Toggle};
         let segment = options(&[
@@ -1093,7 +1216,7 @@ impl SettingsPage {
             Row::Toggle(at, ..) | Row::Choice(at, ..) | Row::Many(at, ..) => *at,
             _ => return true,
         };
-        let kept = |key| settings::get(loader.store(), &loader.client().user(), key);
+        let kept = |key| self.kept(loader, key);
         let autoplay = self
             .configuration
             .as_ref()
@@ -1131,6 +1254,12 @@ impl SettingsPage {
     /// The chosen values of a row that takes several.
     fn chosen(&self, loader: &Loader, at: At) -> Vec<String> {
         match at {
+            At::Key(key) if self.target.is_some() => self
+                .kept(loader, key)
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .collect(),
             At::Key(key) => settings::list(loader.store(), &loader.client().user(), key),
             At::Server(_) => self
                 .value(loader, at)
@@ -1254,12 +1383,25 @@ impl Page for SettingsPage {
         );
         let account = |mut user: Value| {
             let converts = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
-            (user["Configuration"].take(), converts)
+            let locked = user["Policy"]["EnableUserPreferenceAccess"] == false;
+            // Only the owner changes what others have.
+            let extension = &user["aiostreams"];
+            let owns = !extension["owner"].is_null() && extension["owner"] != false;
+            let everyone = extension["everyone"].as_str().filter(|_| owns);
+            let everyone = everyone.map(str::to_owned);
+            (user["Configuration"].take(), converts, locked, everyone)
         };
-        cx.get("/Users/Me", Vec::new(), account, |p, _, user| {
-            if let Ok((configuration, converts)) = user {
-                p.configuration = Some(configuration);
+        cx.get("/Users/Me", Vec::new(), account, |p, cx, user| {
+            if let Ok((configuration, converts, locked, sharing)) = user {
+                if p.target.is_none() {
+                    p.configuration = Some(configuration);
+                }
                 p.converts = converts;
+                p.locked = locked;
+                if let Some(everyone) = sharing {
+                    p.everyone = everyone;
+                    p.fetch_profiles(cx);
+                }
             }
         });
         let has_live = |views: Value| {
@@ -1319,6 +1461,20 @@ impl Page for SettingsPage {
             }
             _ => {
                 let mut blocks = vec![Block::Title(name.to_owned())];
+                if !self.whose.is_empty() {
+                    let me = loader.client().user();
+                    let picked = self.target.as_ref().map_or(me.as_str(), |t| t.id.as_str());
+                    blocks.push(Block::Text("Settings for".into()));
+                    blocks.push(Block::Buttons(
+                        self.whose
+                            .iter()
+                            .map(|(id, name)| {
+                                Button::new(format!("whose:{id}"), name.clone())
+                                    .selected(id == picked)
+                            })
+                            .collect(),
+                    ));
+                }
                 let mut lines = Vec::new();
                 for (index, row) in rows.iter().enumerate() {
                     if let Row::Heading(text) = row {
@@ -1403,6 +1559,10 @@ impl Page for SettingsPage {
         if let Some(cap) = id.strip_prefix("use-quality:") {
             self.store(cx, At::Key("aiostreams-web-player-quality"), cap.to_owned());
             self.run_check(cx);
+            return None;
+        }
+        if let Some(who) = id.strip_prefix("whose:") {
+            self.choose(cx, who);
             return None;
         }
         if id.starts_with("check:") {
