@@ -490,6 +490,8 @@ pub struct PlayPage {
     inside: Option<Inside>,
     /// The picture subtitle that is up, by its place in the index.
     picture: Option<usize>,
+    /// Its decoded frame, until the screen has it.
+    decoded: Option<Option<Frame>>,
     /// When the player last said where it is, for subtitles between reports.
     heard: Instant,
     ticked: Instant,
@@ -641,6 +643,7 @@ impl PlayPage {
             inside_of: None,
             inside: None,
             picture: None,
+            decoded: None,
             heard: now,
             ticked: now,
             speed: 1.0,
@@ -3158,7 +3161,22 @@ impl View for PlayPage {
         let number = read.and_then(|r| r.picture);
         if number != self.picture {
             self.picture = number;
-            let frame = number.and_then(|n| self.inside.as_ref()?.frame(n));
+            let sets = number.and_then(|n| Some(self.inside.as_ref()?.sets(n)));
+            match sets {
+                Some(sets) => self.spawn(
+                    cx.loader,
+                    async move { inside::picture(&sets) },
+                    move |p, _, frame| {
+                        // A later one may have taken its place.
+                        if p.picture == number {
+                            p.decoded = Some(frame);
+                        }
+                    },
+                ),
+                None => self.decoded = Some(None),
+            }
+        }
+        if let Some(frame) = self.decoded.take() {
             show_picture(&ui, frame);
         }
         // libass says it all, its own way.

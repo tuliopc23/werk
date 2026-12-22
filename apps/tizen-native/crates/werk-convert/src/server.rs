@@ -344,12 +344,7 @@ impl Converter {
     /// first DTS or TrueHD one; `headers` are `Name: value` lines. This waits
     /// on the network, so call it off the UI thread.
     pub fn open(&self, url: &str, headers: &str, audio: i32) -> Result<Stream, String> {
-        self.close();
-        let number = {
-            let mut sessions = lock(&self.sessions);
-            *sessions += 1;
-            *sessions
-        };
+        let number = self.close_and_count();
         let remux = Arc::new(Remux::probe(url, headers, audio)?);
         let info = remux.info()?;
         // Guessing the address must be harder than counting.
@@ -380,6 +375,11 @@ impl Converter {
             slots: Mutex::new(slots),
             freed: Condvar::new(),
         };
+        // Probing can take long: one asked for since, or a close, wins.
+        let sessions = lock(&self.sessions);
+        if *sessions != number {
+            return Err("superseded".into());
+        }
         *lock(&self.current) = Some(Arc::new(session));
         Ok(stream)
     }
@@ -397,10 +397,21 @@ impl Converter {
         (format!("{url}?t={seconds:.3}"), starts)
     }
 
+    /// Ends the conversion. Returns at once: stopping it can wait on a read,
+    /// which the screen thread must not.
     pub fn close(&self) {
-        let ended = lock(&self.current).take();
+        self.close_and_count();
+    }
+
+    fn close_and_count(&self) -> u32 {
+        let (number, ended) = {
+            let mut sessions = lock(&self.sessions);
+            *sessions += 1;
+            (*sessions, lock(&self.current).take())
+        };
         if let Some(session) = ended {
-            session.end();
+            std::thread::spawn(move || session.end());
         }
+        number
     }
 }

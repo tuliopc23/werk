@@ -15,6 +15,8 @@ const BLOCK_BYTES: u64 = 4096;
 const MOST: u64 = 16 << 20;
 const BEHIND_MS: i64 = 10_000;
 const AHEAD_MS: i64 = 60_000;
+/// How often a block is asked for before it is given up.
+const TRIES: u8 = 3;
 /// Blocks asked for at once.
 const BATCH: usize = 8;
 /// How long a line with no duration stays, at most.
@@ -22,6 +24,11 @@ const UNTIMED_MS: i64 = 5000;
 
 /// A font by name.
 pub type Font = (String, Vec<u8>);
+
+/// The picture the last of these sets shows, decoded.
+pub fn picture(sets: &[DisplaySet]) -> Option<Frame> {
+    pgs::shown(sets, sets.len().checked_sub(1)?)
+}
 
 /// A file and where one of its subtitle tracks' lines are.
 pub struct Index {
@@ -201,11 +208,9 @@ impl Index {
 
     /// Reads these entries; those that fail are left out.
     pub async fn read(self: Arc<Self>, numbers: Vec<usize>) -> Vec<Line> {
-        let mut lines = Vec::new();
-        for number in numbers {
-            lines.extend(self.line(number).await);
-        }
-        lines
+        let reads = numbers.into_iter().map(|number| self.line(number));
+        let read = futures_util::future::join_all(reads).await;
+        read.into_iter().flatten().collect()
     }
 }
 
@@ -233,6 +238,9 @@ pub struct Inside {
     read: BTreeMap<usize, Line>,
     asked: BTreeSet<usize>,
     reading: bool,
+    /// The batch being read, and how often each entry has failed.
+    batch: Vec<usize>,
+    failed: BTreeMap<usize, u8>,
     /// The styled lines already handed on.
     handed: BTreeSet<usize>,
 }
@@ -252,6 +260,8 @@ impl Inside {
             read: BTreeMap::new(),
             asked: BTreeSet::new(),
             reading: false,
+            batch: Vec::new(),
+            failed: BTreeMap::new(),
             handed: BTreeSet::new(),
         }
     }
@@ -276,6 +286,7 @@ impl Inside {
             .take(BATCH)
             .collect();
         self.asked.extend(&numbers);
+        self.batch.clone_from(&numbers);
         self.reading = !numbers.is_empty();
         numbers
     }
@@ -288,6 +299,17 @@ impl Inside {
 
     pub fn take(&mut self, lines: Vec<Line>) {
         self.reading = false;
+        for number in std::mem::take(&mut self.batch) {
+            if lines.iter().any(|line| line.number == number) {
+                continue;
+            }
+            // Asked for again, a few times; a read can fail in passing.
+            let times = self.failed.entry(number).or_default();
+            *times += 1;
+            if *times < TRIES {
+                self.asked.remove(&number);
+            }
+        }
         self.read
             .extend(lines.into_iter().map(|line| (line.number, line)));
     }
@@ -327,14 +349,13 @@ impl Inside {
         }
     }
 
-    /// The picture entry `number` shows, decoded.
-    pub fn frame(&self, number: usize) -> Option<Frame> {
+    /// What entry `number`'s picture is made of, for `picture` to decode
+    /// away from the screen thread.
+    pub fn sets(&self, number: usize) -> Vec<DisplaySet> {
         let from = number.saturating_sub(64);
-        let sets: Vec<DisplaySet> = self
-            .read
+        self.read
             .range(from..=number)
             .filter_map(|(_, line)| line.picture.clone())
-            .collect();
-        pgs::shown(&sets, sets.len().checked_sub(1)?)
+            .collect()
     }
 }
