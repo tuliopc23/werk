@@ -925,6 +925,8 @@ impl PlayPage {
             self.live,
         );
         playback.converts = device != werk_media::Device::Any;
+        playback.failover =
+            settings::get(loader.store(), &user, "aiostreams-web-failover") != "false";
         if let Some(segments) = &self.segments {
             playback.segments = parse_segments(segments);
         }

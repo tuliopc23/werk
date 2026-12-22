@@ -275,6 +275,9 @@ impl WerkStorage {
         raw: &[u8],
         now_secs: i64,
     ) -> Result<usize, StorageError> {
+        if !self.saves(category.as_str()) {
+            return Ok(0);
+        }
         let compressed = zstd::bulk::compress(raw, 3)?;
         let stored_len = compressed.len();
         let conn = self.pool.get()?;
@@ -296,11 +299,29 @@ impl WerkStorage {
         )?;
         drop(conn);
         let added = stored_len as u64;
-        if self.stored.fetch_add(added, Ordering::Relaxed) + added > self.budget {
-            let report = self.prune_l2(self.budget)?;
+        let budget = self
+            .chosen("aiostreams-web-cache-size")
+            .map_or(self.budget, |mb| mb * 1_000_000);
+        if self.stored.fetch_add(added, Ordering::Relaxed) + added > budget {
+            let report = self.prune_l2(budget)?;
             self.stored.store(report.remaining_bytes, Ordering::Relaxed);
         }
         Ok(stored_len)
+    }
+
+    fn chosen(&self, key: &str) -> Option<u64> {
+        self.get_setting("device", key).ok()??.parse().ok()
+    }
+
+    /// Whether the settings keep this category.
+    fn saves(&self, category: &str) -> bool {
+        let off = |key: &str| {
+            self.get_setting("device", key)
+                .ok()
+                .flatten()
+                .is_some_and(|v| v == "false")
+        };
+        !off("aiostreams-web-cache") && !off(&format!("aiostreams-web-cache-{category}"))
     }
 
     pub fn get_l2_entry(
@@ -311,7 +332,7 @@ impl WerkStorage {
         let conn = self.pool.get()?;
         let row = conn
             .query_row(
-                "SELECT raw_size, saved_at, used_at, content_type, etag, payload_zstd
+                "SELECT raw_size, saved_at, used_at, content_type, etag, payload_zstd, category
                  FROM cache_entries WHERE id = ?1",
                 params![id],
                 |r| {
@@ -322,18 +343,26 @@ impl WerkStorage {
                         r.get::<_, String>(3)?,
                         r.get::<_, Option<String>>(4)?,
                         r.get::<_, Vec<u8>>(5)?,
+                        r.get::<_, String>(6)?,
                     ))
                 },
             )
             .optional()?;
 
-        let Some((raw_size, saved_at, used_at, content_type, etag, blob)) = row else {
+        let Some((raw_size, saved_at, used_at, content_type, etag, blob, category)) = row else {
             return Ok(None);
         };
+        // The settings are read over a connection of their own.
+        drop(conn);
+        // What isn't to be kept, or has aged past what may be shown.
+        let days = self.chosen("aiostreams-web-cache-max-stale").unwrap_or(0);
+        if !self.saves(&category) || (days > 0 && now_secs - saved_at > days as i64 * 86_400) {
+            return Ok(None);
+        }
 
         // 6-hour touch throttle matching `TOUCH_MS`.
         if now_secs - used_at >= TOUCH_THROTTLE_SECS {
-            let _ = conn.execute(
+            let _ = self.pool.get()?.execute(
                 "UPDATE cache_entries SET used_at = ?1 WHERE id = ?2",
                 params![now_secs, id],
             );
@@ -461,6 +490,26 @@ impl WerkStorage {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_cache_settings_decide_what_is_kept_and_shown() {
+        let store = super::WerkStorage::open_in_memory().expect("store");
+        let put = || {
+            store
+                .put_l2_zstd_with_etag("k", super::CacheCategory::Home, "u", "t", None, b"x", 0)
+                .expect("put")
+        };
+        let set = |key, value| store.set_setting("device", key, value, 0).expect("set");
+        assert!(put() > 0);
+        let week = 7 * 86_400;
+        set("aiostreams-web-cache-max-stale", "1");
+        assert!(store.get_l2_entry("k", week).expect("get").is_none());
+        set("aiostreams-web-cache-max-stale", "0");
+        assert!(store.get_l2_entry("k", week).expect("get").is_some());
+        set("aiostreams-web-cache-home", "false");
+        assert!(store.get_l2_entry("k", 0).expect("get").is_none());
+        assert_eq!(put(), 0);
+    }
+
     use super::*;
 
     /// Bytes that don't compress, so what is stored is predictable.

@@ -194,6 +194,15 @@ impl SettingsPage {
                 let client = cx.client().clone();
                 let store = cx.loader.store().clone();
                 settings::set(&store, &client.user(), key, &value);
+                // What is no longer to be kept goes at once.
+                if value == "false"
+                    && let Some(kept) = key.strip_prefix("aiostreams-web-cache")
+                {
+                    let _ = match CacheCategory::from_str_name(kept.trim_start_matches('-')) {
+                        Some(category) => store.remove_category(category).map(drop),
+                        None => store.remove_all_cache(),
+                    };
+                }
                 cx.load(settings::save(client, store, key.to_owned()), |_, _, ()| {});
             }
             At::Server(field) => {
@@ -332,6 +341,13 @@ impl SettingsPage {
                 Choice(Key("segmentCommercial"), "Ads", "", segment),
             ],
             "player" => vec![
+                Heading("Starting playback"),
+                Toggle(
+                    Key("aiostreams-web-failover"),
+                    "Try the next version when one doesn't start",
+                    "A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point.",
+                ),
+                Heading("Player"),
                 Choice(
                     Key("aiostreams-web-player-quality"),
                     "Quality",
@@ -698,20 +714,85 @@ impl SettingsPage {
                     let bytes = usage.by_category.get(&category).copied().unwrap_or(0);
                     format!("{:.1} MB", bytes as f64 / 1e6)
                 };
-                let mut rows: Vec<Row> = CacheCategory::ALL
-                    .into_iter()
-                    .map(|c| {
-                        let name = match c.as_str() {
-                            "home" => "Home and libraries",
-                            "titles" => "Title pages",
-                            "history" => "Activity",
-                            "search" => "Searches",
-                            "artwork" => "Artwork",
-                            _ => "Account and server",
-                        };
-                        Info(name, size(c))
-                    })
-                    .collect();
+                let mut rows = vec![
+                    Toggle(
+                        Key("aiostreams-web-cache"),
+                        "Save what you browse",
+                        "Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed.",
+                    ),
+                    Choice(
+                        Key("aiostreams-web-cache-max-stale"),
+                        "Show saved pages for up to",
+                        "Older ones wait for the server instead. Without a connection, everything saved is shown.",
+                        options(&[
+                            ("1", "A day"),
+                            ("3", "Three days"),
+                            ("7", "A week"),
+                            ("14", "Two weeks"),
+                            ("30", "A month"),
+                            ("0", "No limit"),
+                        ]),
+                    ),
+                    Choice(
+                        Key("aiostreams-web-cache-size"),
+                        "Space to use",
+                        "Past this, what was used longest ago goes first.",
+                        options(&[
+                            ("50", "50 MB"),
+                            ("100", "100 MB"),
+                            ("250", "250 MB"),
+                            ("500", "500 MB"),
+                            ("1000", "1 GB"),
+                        ]),
+                    ),
+                    Heading("What to save"),
+                ];
+                for (key, label, help) in [
+                    (
+                        "aiostreams-web-cache-home",
+                        "Save home and libraries",
+                        "Rows, catalogs and the calendar.",
+                    ),
+                    (
+                        "aiostreams-web-cache-titles",
+                        "Save title pages",
+                        "Details, seasons and episodes of what you open.",
+                    ),
+                    (
+                        "aiostreams-web-cache-history",
+                        "Save activity",
+                        "Your watch history and totals.",
+                    ),
+                    (
+                        "aiostreams-web-cache-search",
+                        "Save searches",
+                        "Results of what you searched for.",
+                    ),
+                    (
+                        "aiostreams-web-cache-artwork",
+                        "Save artwork",
+                        "Posters, backdrops, logos and photos.",
+                    ),
+                    (
+                        "aiostreams-web-cache-account",
+                        "Save account and server",
+                        "Who you are signed in as and the server’s details, which opening without a connection needs.",
+                    ),
+                ] {
+                    rows.push(Toggle(Key(key), label, help));
+                }
+                rows.push(Heading("On this TV"));
+                rows.extend(CacheCategory::ALL.into_iter().map(|c| {
+                    let name = match c.as_str() {
+                        "home" => "Home and libraries",
+                        "titles" => "Title pages",
+                        "history" => "Activity",
+                        "search" => "Searches",
+                        "artwork" => "Artwork",
+                        _ => "Account and server",
+                    };
+                    Info(name, size(c))
+                }));
                 rows.push(Do(
                     "clear-cache",
                     "Clear everything",

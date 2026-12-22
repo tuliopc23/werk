@@ -48,6 +48,15 @@ const KEYS_NOT_ON_TV: &[&str] = &[
     "aiostreams-web-video-super-resolution",
     "aiostreams-web-video-gpu-subtitles",
     "aiostreams-web-vpn",
+    // The owner's rule: a setting that means nothing in a native build is
+    // skipped. The web offers audio output only in the desktop and phone apps.
+    "aiostreams-web-audio-",
+    // Starting versions side by side needs the desktop app's own engine.
+    "aiostreams-web-failover-",
+    // A web page's style sheets have nothing to style here.
+    "cssItems",
+    "customCss",
+    "serverCss",
 ];
 
 fn root() -> PathBuf {

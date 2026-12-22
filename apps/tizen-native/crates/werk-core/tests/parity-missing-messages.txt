@@ -8,9 +8,7 @@
 A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it.
 A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over.
 A code is looked up on the relay picked above.
-A day
 A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it.
-A month
 A new app for LG TVs
 A new app for Samsung TVs
 A new major version can change how it looks a lot.
@@ -21,8 +19,6 @@ A set time before the end.
 A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top.
 A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win.
 A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in.
-A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point.
-A week
 About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more.
 About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more. {suggested} plays smoothly at this speed.
 About {mbps} Mbps from the server, and your setting allows {cap}. Even the lowest quality may stutter at this speed.
@@ -243,7 +239,6 @@ Delete playlist
 Delete {name}
 Desktop app
 Details
-Details, seasons and episodes of what you open.
 Device
 Diagnostics copied
 Dialog
@@ -503,7 +498,6 @@ No details for this title
 No device is waiting with that code.
 No favourite channels yet
 No favourites yet
-No limit
 No line matches.
 No live TV here
 No messages yet. Say hello.
@@ -557,11 +551,9 @@ Number {place}
 Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it.
 Off, a trailer still plays with sound once you open it whole.
 Off, the video jumps instead.
-Older ones wait for the server instead. Without a connection, everything saved is shown.
 On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details.
 On this server
 On wide screens
-On {channel}
 Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept.
 Once you rest on a title for a moment. In the hero, only one you went to.
 One at a time
@@ -612,13 +604,11 @@ PIN or password
 Pack address
 Packs
 Page names
-Pages and artwork open straight away from this device, then refresh. Without a connection, whatever was saved can still be browsed.
 Pages and artwork saved on this device
 Pages and panels take their shades from it. Dark colours read best.
 Pages load from the server again until they are saved anew.
 Pass surround audio through
 Password
-Past this, what was used longest ago goes first.
 Paste badges as JSON to add them to yours, or paste a pack's address to link it.
 Paste quick filters as JSON to add them to yours, or paste a pack's address to link it.
 Paste the .conf file your VPN service gives out, or import it. It stays on this device.
@@ -679,7 +669,6 @@ Plays <0>{title}</0> for everyone who joins.
 Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision.
 Plays a little faster or slower to catch up with the party. Off, the video jumps instead.
 Plays the video.
-Posters, backdrops, logos and photos.
 Posters, trailers and episodes
 Presets
 Press Up for playback controls
@@ -745,13 +734,11 @@ Reset {name}'s history
 Resize observer
 Restart
 Restart to switch
-Results of what you searched for.
 Resume
 Resume from {resumeAt}
 Retimed and synced automatically
 Retry
 Rotten Tomatoes audience
-Rows, catalogs and the calendar.
 Running
 Running short of data
 Runs at a different speed to the video
@@ -761,14 +748,7 @@ SDH, with sounds described
 Samsung TV app
 Sans serif
 Save
-Save account and server
-Save activity
-Save artwork
-Save home and libraries
 Save report
-Save searches
-Save title pages
-Save what you browse
 Saved
 Saved to this profile, on every device it signs in on.
 Saved to your account, so it follows you to every device.
@@ -820,7 +800,6 @@ Show everything
 Show messages over the video
 Show on the profile picker
 Show reactions over the video
-Show saved pages for up to
 Show scores and other spoilers
 Show subtitles earlier
 Show subtitles later
@@ -865,7 +844,6 @@ Something this device cannot read
 Sound
 Source
 Source code
-Space to use
 Specials
 Speed {shown}×
 Speed, artwork and recent errors on this TV
@@ -873,7 +851,6 @@ Stable
 Start a party
 Start the next after
 Starting
-Starting playback
 Starting…
 Starts without subtitles.
 State
@@ -1060,7 +1037,6 @@ This version is no longer available.
 This video didn't load.
 This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux.
 Those were too far apart to be one line. Try another line.
-Three days
 Timing
 Titles, synopses and version names stay in the language the server sends.
 Tizen version
@@ -1076,7 +1052,6 @@ Troubleshooting
 Try another spelling, or fewer words.
 Try another word, like subtitles, theme or remote.
 Try starting the party again.
-Try the next version when one doesn't start
 Try them
 Tunneled playback
 Turn off
@@ -1084,7 +1059,6 @@ Turn on
 Turn on Play torrent versions in settings to play torrents.
 Turn other surround sound into Dolby Digital
 Turning one off also clears it.
-Two weeks
 Type a release name to see the badges it gets.
 Typewriter
 UUID or alias
@@ -1163,7 +1137,6 @@ What the app did each day, kept for a week.
 What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device.
 What the others say shows here.
 What the people you watch with say shows for a few seconds. It always stays in the party's chat.
-What to save
 What you can send from a party's chat.
 What you watch shows here, day by day.
 What your Discord profile shows.
@@ -1185,7 +1158,6 @@ Whether the rail names each page only while you're in it, or all the time.
 Whether the rail names each page under its icon.
 While you're in it
 Who you are signed in as
-Who you are signed in as and the server’s details, which opening without a connection needs.
 Who's watching
 Why won't it play?
 WireGuard file
@@ -1220,7 +1192,6 @@ Your screen could not sign in
 Your screen is signed in
 Your screen is signing in…
 Your server: <0>{server}</0>
-Your watch history and totals.
 Zoom in
 Zoom out
 just now

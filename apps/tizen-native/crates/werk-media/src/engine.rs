@@ -58,6 +58,8 @@ pub struct Playback {
     audio_nth: usize,
     /// The host converts the sound the TV's player can't decode.
     pub converts: bool,
+    /// Whether a version that fails is opened again, then passed over.
+    pub failover: bool,
     /// Converting this version failed, so its file is opened as it is.
     unconverted: bool,
     pub segments: Vec<Segment>,
@@ -105,6 +107,7 @@ impl Playback {
             player_subtitles: Vec::new(),
             audio_nth: 0,
             converts: false,
+            failover: true,
             unconverted: false,
             segments: Vec::new(),
             actions: HashMap::new(),
@@ -614,7 +617,14 @@ impl Playback {
     /// else the next one not yet tried.
     fn fail(&mut self, error: String) -> Vec<Out> {
         let at = self.position_ms;
-        if self.started && !self.reopened {
+        // Converting is how such a file plays at all, so its own file is
+        // still tried with failover off.
+        if !self.failover && !self.converting() {
+            let mut out = self.stop();
+            out.push(Out::Failed(error));
+            return out;
+        }
+        if self.failover && self.started && !self.reopened {
             self.reopened = true;
             return self.open(at);
         }
