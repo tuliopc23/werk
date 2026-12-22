@@ -24,7 +24,7 @@ test:
 # rises; the target is 85% of lines and 80% of regions. The TV's window, loop
 # and bridge and the desktop window need their host, so they are left out.
 coverage:
-    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log)\.rs|werk-desktop-preview|target/)' --fail-under-lines 77 --fail-under-regions 76
+    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log)\.rs|werk-desktop-preview|target/)' --fail-under-lines 79 --fail-under-regions 78
 
 # Known holes and crates the TV can't take.
 deny:
