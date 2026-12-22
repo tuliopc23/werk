@@ -111,6 +111,8 @@ pub struct Station {
     pub name: String,
     pub number: String,
     pub logo: Option<String>,
+    /// Region and feed words, under the name.
+    pub tags: String,
 }
 
 /// A channel in the list: who it is, what is on and what follows.
@@ -140,20 +142,37 @@ pub struct Channels {
 pub struct Span {
     pub id: String,
     pub title: String,
+    pub time: String,
+    /// The overview, where the block is wide enough for it.
+    pub detail: String,
     pub x: f32,
     pub w: f32,
-    pub reminder: bool,
+    /// How far what is on has aired, in percent.
+    pub progress: f32,
+    /// Over, and not kept to be played.
+    pub past: bool,
+    /// The icon of what sets it apart: a reminder, or kept from the start.
+    pub icon: &'static str,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Guide {
-    /// What is focused: its name, then its channel and hours.
+    /// What is focused: its picture, channel, name, hours and overview.
+    pub art: Option<String>,
+    /// The picture is the programme's own, not the channel's logo.
+    pub art_fills: bool,
+    pub channel: String,
+    /// The channel's name, whose letters stand in for a missing picture.
+    pub name: String,
     pub title: String,
     pub facts: String,
-    /// The ruler's times, evenly across.
-    pub times: Vec<String>,
-    /// Where now falls across the time shown.
-    pub now: Option<f32>,
+    pub overview: String,
+    pub progress: f32,
+    pub buttons: Vec<Button>,
+    /// The ruler's times, and where each falls across the time shown.
+    pub times: Vec<(f32, String)>,
+    /// Where now falls across the time shown, and the time.
+    pub now: Option<(f32, String)>,
     pub rows: Vec<(Station, Vec<Span>)>,
 }
 
@@ -370,6 +389,12 @@ pub enum Kind {
     Programme,
     NowLine,
     Row,
+    /// The picture of what the guide is on.
+    Art,
+    /// How far something has aired.
+    Bar,
+    /// The time now, over the guide's ruler.
+    NowPill,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -511,18 +536,49 @@ impl Layout {
         const NAMES: f32 = 232.0;
         const ROW: f32 = 64.0;
         const GAP: f32 = 4.0;
-        self.text(Kind::Heading, &guide.title, 40.0);
-        self.text(Kind::Text, &guide.facts, 28.0);
-        self.y += 8.0;
-        let left = self.x + NAMES + 8.0;
-        let across = self.width - NAMES - 8.0;
-        let each = across / guide.times.len().max(1) as f32;
-        for (i, time) in guide.times.iter().enumerate() {
+        const ART: (f32, f32) = (224.0, 126.0);
+        const ACTIONS: f32 = 344.0;
+        let (x, width, top) = (self.x, self.width, self.y);
+        self.push(Cell {
+            kind: Kind::Art,
+            x,
+            y: top,
+            w: ART.0,
+            h: ART.1,
+            image: guide.art.clone(),
+            primary: guide.art_fills,
+            badges: [Badge::new("", &guide.name, None), Badge::default()],
+            ..Default::default()
+        });
+        self.x = x + ART.0 + 16.0;
+        self.width = width - ART.0 - ACTIONS - 32.0;
+        self.text(Kind::Text, &guide.channel, 22.0);
+        self.text(Kind::Heading, &guide.title, 32.0);
+        self.text(Kind::Text, &guide.facts, 22.0);
+        if guide.progress > 0.0 {
+            self.push(Cell {
+                kind: Kind::Bar,
+                x: self.x,
+                y: self.y + 3.0,
+                w: self.width.min(320.0),
+                h: 4.0,
+                progress: guide.progress,
+                ..Default::default()
+            });
+            self.y += 12.0;
+        }
+        self.text(Kind::Text, &guide.overview, 22.0);
+        (self.x, self.width, self.y) = (x + width - ACTIONS, ACTIONS, top + 8.0);
+        self.buttons(&guide.buttons);
+        (self.x, self.width, self.y) = (x, width, top + ART.1 + 12.0);
+        let left = x + NAMES + 8.0;
+        let across = width - NAMES - 8.0;
+        for (at, time) in &guide.times {
             self.push(Cell {
                 kind: Kind::Text,
-                x: left + each * i as f32,
+                x: left + across * at,
                 y: self.y,
-                w: each,
+                w: (across * (1.0 - at)).min(96.0),
                 h: 24.0,
                 title: time.clone(),
                 ..Default::default()
@@ -533,12 +589,13 @@ impl Layout {
         for (station, spans) in &guide.rows {
             self.push(Cell {
                 kind: Kind::Station,
-                x: self.x,
+                x,
                 y: self.y,
                 w: NAMES,
                 h: ROW,
                 title: station.name.clone(),
                 value: station.number.clone(),
+                detail: station.tags.clone(),
                 image: station.logo.clone(),
                 badges: [Badge::new("", &station.name, None), Badge::default()],
                 ..Default::default()
@@ -552,19 +609,33 @@ impl Layout {
                     w: (across * span.w - GAP).max(2.0),
                     h: ROW,
                     title: span.title.clone(),
-                    selected: span.reminder,
+                    value: span.time.clone(),
+                    detail: span.detail.clone(),
+                    icon: span.icon,
+                    progress: span.progress,
+                    watched: span.past,
                     ..Default::default()
                 });
             }
             self.y += ROW + GAP;
         }
-        if let Some(now) = guide.now {
+        if let Some((now, time)) = &guide.now {
+            let at = left + across * now;
             self.push(Cell {
                 kind: Kind::NowLine,
-                x: left + across * now,
+                x: at,
                 y: top,
                 w: 2.0,
                 h: self.y - top - GAP,
+                ..Default::default()
+            });
+            self.push(Cell {
+                kind: Kind::NowPill,
+                x: at - 28.0,
+                y: top - 26.0,
+                w: 56.0,
+                h: 22.0,
+                title: time.clone(),
                 ..Default::default()
             });
         }

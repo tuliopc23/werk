@@ -4,20 +4,26 @@
 use std::ops::Range;
 
 /// Channels shown at once.
-pub const ROWS: usize = 6;
+pub const ROWS: usize = 5;
 const MINUTE: i64 = 60_000;
-/// Time across the screen.
-pub const WINDOW: i64 = 180 * MINUTE;
+/// Time across the screen at each zoom, widest first: the web app's three.
+pub const ZOOMS: [i64; 3] = [300 * MINUTE, 180 * MINUTE, 120 * MINUTE];
 /// The window moves and the ruler is marked in these.
 pub const STEP: i64 = 30 * MINUTE;
-/// How far ahead the guide goes.
-pub const AHEAD: i64 = 24 * 60 * MINUTE;
+/// The days ahead the guide offers, where the server does not say.
+pub const DAYS: i64 = 7;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Slot {
     pub start: i64,
     pub end: i64,
     pub title: String,
+    pub id: String,
+    pub overview: String,
+    /// The tag of the programme's own picture.
+    pub art: Option<String>,
+    /// Plays from its start, as its channel keeps it.
+    pub catchup: bool,
 }
 
 /// A channel's programmes from `from` to `to`, with the holes filled so that
@@ -26,7 +32,7 @@ pub fn filled(slots: &[Slot], from: i64, to: i64) -> Vec<Slot> {
     let gap = |start, end| Slot {
         start,
         end,
-        title: String::new(),
+        ..Default::default()
     };
     let mut all = Vec::new();
     let mut at = from;
@@ -40,7 +46,7 @@ pub fn filled(slots: &[Slot], from: i64, to: i64) -> Vec<Slot> {
             all.push(Slot {
                 start,
                 end: slot.end,
-                title: slot.title.clone(),
+                ..slot.clone()
             });
             at = slot.end;
         }
@@ -63,21 +69,49 @@ pub struct Cursor {
     /// The moment focus stands on, and the first one shown.
     pub at: i64,
     pub from: i64,
+    /// The day shown.
+    pub start: i64,
+    pub end: i64,
+    /// Time across the screen.
+    pub window: i64,
 }
 
 impl Cursor {
-    pub fn new(now: i64) -> Self {
-        Cursor {
-            top: 0,
-            row: 0,
-            at: now,
-            from: floor(now),
-        }
+    pub fn new(at: i64, start: i64, end: i64, window: i64) -> Self {
+        let mut cursor = Cursor {
+            start,
+            end,
+            window,
+            ..Default::default()
+        };
+        cursor.go(at);
+        cursor
+    }
+
+    fn keep(&self, from: i64) -> i64 {
+        from.min(self.end - self.window).max(self.start)
+    }
+
+    /// Stands on a moment, shown a little in from the left.
+    pub fn go(&mut self, at: i64) {
+        self.at = at.clamp(self.start, self.end - 1);
+        self.from = self.keep(floor(self.at - STEP));
+    }
+
+    pub fn zoom(&mut self, window: i64) {
+        self.window = window;
+        self.go(self.at);
     }
 
     /// The channels on screen.
     pub fn shown(&self, channels: usize) -> Range<usize> {
         self.top.min(channels)..(self.top + ROWS).min(channels)
+    }
+
+    /// Puts focus on a channel, scrolled to keep it in view.
+    pub fn place(&mut self, row: usize, channels: usize) {
+        self.row = row.min(channels.saturating_sub(1));
+        self.top = self.top.clamp(self.row.saturating_sub(ROWS - 1), self.row);
     }
 
     /// The programme focus is on, among a channel's filled slots.
@@ -91,49 +125,42 @@ impl Cursor {
         if channels == 0 || (by < 0 && self.row == 0) {
             return false;
         }
-        self.row = self.row.saturating_add_signed(by).min(channels - 1);
-        self.top = self.top.clamp(self.row.saturating_sub(ROWS - 1), self.row);
+        self.place(self.row.saturating_add_signed(by), channels);
         true
     }
 
-    /// To the programme after the focused one.
-    pub fn later(&mut self, slots: &[Slot], now: i64) {
+    /// To the programme after the focused one, within the day.
+    pub fn later(&mut self, slots: &[Slot]) {
         let Some(slot) = self.slot(slots) else {
             return;
         };
-        if slot.end >= floor(now) + AHEAD {
+        if slot.end >= self.end {
             return;
         }
         self.at = slot.end;
         // Keep the newly focused moment clear of the right edge.
-        if self.at >= self.from + WINDOW - STEP {
-            self.from = floor(self.at) - (WINDOW - 2 * STEP);
+        if self.at >= self.from + self.window - STEP {
+            self.from = self.keep(floor(self.at) - (self.window - 2 * STEP));
         }
     }
 
-    /// To the programme before, no further back than what is on now.
-    pub fn earlier(&mut self, slots: &[Slot], now: i64) {
+    /// To the programme before, within the day.
+    pub fn earlier(&mut self, slots: &[Slot]) {
         let Some(slot) = self.slot(slots) else {
             return;
         };
-        if slot.start <= now {
+        if slot.start <= self.start {
             return;
         }
         let before = slot.start - 1;
-        let start = slots
+        self.at = slots
             .iter()
             .find(|s| s.start <= before && before < s.end)
-            .map_or(before, |s| s.start);
-        self.at = start.max(now);
+            .map_or(before, |s| s.start)
+            .max(self.start);
         if self.at < self.from {
-            self.from = floor(self.at);
+            self.from = self.keep(floor(self.at));
         }
-    }
-
-    /// Time passes: what has ended leaves the window.
-    pub fn tick(&mut self, now: i64) {
-        self.from = self.from.max(floor(now));
-        self.at = self.at.max(now);
     }
 }
 
@@ -141,11 +168,14 @@ impl Cursor {
 mod tests {
     use super::*;
 
+    const DAY: i64 = 24 * 60 * MINUTE;
+
     fn slot(start: i64, end: i64) -> Slot {
         Slot {
             start: start * MINUTE,
             end: end * MINUTE,
             title: format!("{start}"),
+            ..Default::default()
         }
     }
 
@@ -174,7 +204,7 @@ mod tests {
 
     #[test]
     fn channels_scroll_to_keep_focus_in_view_and_up_leaves_from_the_first() {
-        let mut c = Cursor::new(0);
+        let mut c = Cursor::new(0, 0, DAY, ZOOMS[1]);
         assert!(!c.channel(-1, 100));
         for _ in 0..ROWS {
             assert!(c.channel(1, 100));
@@ -184,36 +214,30 @@ mod tests {
         assert_eq!(c.top, 1);
         assert!(c.channel(1000, 100));
         assert_eq!((c.row, c.shown(100)), (99, 100 - ROWS..100));
-        assert!(!Cursor::new(0).channel(1, 0));
+        assert!(!c.channel(1, 0));
     }
 
     #[test]
-    fn time_moves_by_programmes_and_never_before_now() {
-        let now = 45 * MINUTE;
-        let slots = filled(
-            &[slot(0, 60), slot(60, 200), slot(200, 260)],
-            0,
-            AHEAD + 60 * MINUTE,
-        );
-        let mut c = Cursor::new(now);
-        assert_eq!(c.from, 30 * MINUTE);
-        c.earlier(&slots, now);
-        assert_eq!(c.at, now, "what is on now is the earliest");
-        c.later(&slots, now);
-        assert_eq!((c.at, c.from), (60 * MINUTE, 30 * MINUTE));
-        c.later(&slots, now);
+    fn time_moves_by_programmes_within_the_day() {
+        let slots = filled(&[slot(0, 60), slot(60, 200), slot(200, 260)], 0, DAY);
+        let mut c = Cursor::new(100 * MINUTE, 0, DAY, ZOOMS[1]);
+        assert_eq!(c.from, 60 * MINUTE);
+        c.earlier(&slots);
+        assert_eq!((c.at, c.from), (0, 0), "what has passed can be read");
+        c.earlier(&slots);
+        assert_eq!(c.at, 0, "the day starts here");
+        c.later(&slots);
+        c.later(&slots);
         assert_eq!(c.at, 200 * MINUTE);
-        assert!(c.from <= c.at && c.at < c.from + WINDOW);
-        c.earlier(&slots, now);
-        assert_eq!(c.at, 60 * MINUTE);
-        c.earlier(&slots, now);
-        assert_eq!(c.at, now);
-        // The filler after the last programme reaches the end; stop there.
+        assert!(c.from <= c.at && c.at < c.from + c.window);
+        // The filler after the last programme reaches the end of the day.
         for _ in 0..5 {
-            c.later(&slots, now);
+            c.later(&slots);
         }
         assert_eq!(c.at, 260 * MINUTE);
-        c.tick(300 * MINUTE);
-        assert_eq!((c.at, c.from), (300 * MINUTE, 300 * MINUTE));
+        c.go(DAY * 2);
+        assert_eq!(c.from, DAY - ZOOMS[1]);
+        c.zoom(ZOOMS[0]);
+        assert_eq!(c.from, DAY - ZOOMS[0]);
     }
 }

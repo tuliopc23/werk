@@ -462,6 +462,17 @@ impl State {
 
     /// Carries out what a page asked.
     fn perform(&mut self, action: Action) {
+        // Live TV opens as it was left: the list, or the guide.
+        let guide = || {
+            let user = self.loader.client().user();
+            crate::settings::get(self.loader.store(), &user, crate::pages::guide::VIEW_KEY)
+                == "guide"
+        };
+        let action = match action {
+            Action::Open(Route::Live) if guide() => Action::Open(Route::Guide),
+            Action::Switch(Route::Live) if guide() => Action::Switch(Route::Guide),
+            other => other,
+        };
         match action {
             Action::Open(route) => {
                 self.sound(Sound::Confirm);

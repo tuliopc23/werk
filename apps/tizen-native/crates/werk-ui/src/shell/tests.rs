@@ -904,3 +904,27 @@ fn live_tv_opens_on_its_first_channel_and_moves_down_the_list() {
         tv.route()
     );
 }
+
+#[test]
+fn live_tv_reopens_on_the_view_it_was_left_in() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Live);
+    tv.settle();
+    // From the first channel up to the header, along to Guide.
+    tv.keys(&[Key::Up]);
+    for _ in 0..8 {
+        if tv.focused() == ["Guide"] {
+            break;
+        }
+        tv.keys(&[Key::Right]);
+    }
+    tv.keys(&[Key::Select]);
+    assert_eq!(tv.route(), Route::Guide);
+    tv.open(Route::Home);
+    tv.settle();
+    // As the tab and the links open it, not straight onto the stack.
+    let open = werk_app::action::Action::Open(Route::Live);
+    tv.shell.state.borrow_mut().perform(open);
+    tv.settle();
+    assert_eq!(tv.route(), Route::Guide);
+}

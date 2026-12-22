@@ -26,7 +26,7 @@ pub fn note_played(loader: &Loader, channel: &str) {
     settings::set(loader.store(), &user, RECENT_KEY, &list.join(","));
 }
 
-fn recent(loader: &Loader) -> Vec<String> {
+pub fn recent(loader: &Loader) -> Vec<String> {
     let user = loader.client().user();
     let kept = settings::get(loader.store(), &user, RECENT_KEY);
     kept.split(',')

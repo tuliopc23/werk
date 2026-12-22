@@ -1,21 +1,22 @@
 //! Live TV as the web app lists it: channels with what is on, and the focused
 //! one's programmes beside them.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde_json::Value;
-use werk_app::action::Action;
+use werk_app::action::{Action, TextKind};
 use werk_app::focus::Direction;
 use werk_app::guide::Slot;
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Channels, Line, Row, Screen, Shape, Station, Tail};
 use werk_core::jellyfin::Item;
+use werk_core::live::channel_meta;
 
 use super::block::{Cx, Page};
 use super::common::*;
-use super::groups::Groups;
-use super::guide::{Schedules, clock_time};
+use super::groups::{self, ALL, Groups};
+use super::guide::{Schedules, Typed, VIEW_KEY, clock_time, search_label};
 use crate::{reminders, settings};
 
 #[derive(Default, Clone)]
@@ -44,6 +45,8 @@ pub(super) struct Channel {
     pub(super) item: Item,
     pub(super) number: String,
     now: Option<Programme>,
+    /// Its place in the list as read.
+    order: usize,
 }
 
 impl Channel {
@@ -86,6 +89,9 @@ pub(super) fn lineup(answer: Value, merged: bool, favourites_first: bool) -> Vec
     if merged {
         merge(&mut all);
     }
+    for (order, channel) in all.iter_mut().enumerate() {
+        channel.order = order;
+    }
     all
 }
 
@@ -107,6 +113,7 @@ pub(super) fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
                     .get("CurrentProgram")
                     .filter(|p| !p.is_null())
                     .map(Programme::read),
+                order: 0,
             })
         })
         .collect();
@@ -121,16 +128,23 @@ const SHOWN: usize = 5;
 /// Programmes to come shown beside the list.
 const LATER: usize = 4;
 
+/// How far ahead the list reads programmes.
+const AHEAD_MS: i64 = 6 * 3_600_000;
+
 #[derive(Default)]
 pub struct LivePage {
     groups: Groups,
+    /// The group's channels, and those of them the search leaves out.
     channels: Vec<Channel>,
+    rest: Vec<Channel>,
+    query: String,
     schedules: Schedules,
     /// The channel the list is on, and the first one drawn.
     row: usize,
     top: usize,
-    /// Channel number being typed, and when the last digit came.
-    typed: Option<(String, Instant)>,
+    typed: Typed,
+    /// A typed number to go to once the channels are read.
+    seeking: Option<String>,
     loaded: bool,
     error: String,
 }
@@ -151,10 +165,25 @@ impl LivePage {
                     Ok(channels) => {
                         let began = p.channels.is_empty();
                         p.channels = channels;
+                        p.rest.clear();
+                        p.search();
                         p.error.clear();
-                        p.place(p.row);
+                        let mut row = p.row;
+                        let sought = p.seeking.take();
+                        if let Some(number) = &sought {
+                            row = p.numbered(number).unwrap_or(row);
+                        } else if began {
+                            // It opens on the channel last watched.
+                            let last = groups::recent(cx.loader).into_iter().next();
+                            row = p
+                                .channels
+                                .iter()
+                                .position(|c| Some(&c.item.id) == last.as_ref())
+                                .unwrap_or(0);
+                        }
+                        p.place(row);
                         p.ask(cx);
-                        if began {
+                        if began || sought.is_some() {
                             p.point(cx);
                         }
                     }
@@ -162,6 +191,33 @@ impl LivePage {
                 }
             },
         );
+    }
+
+    fn numbered(&self, number: &str) -> Option<usize> {
+        self.channels.iter().position(|c| c.number == number)
+    }
+
+    /// Leaves in the list the channels the search finds.
+    fn search(&mut self) {
+        self.channels.append(&mut self.rest);
+        self.channels.sort_by_key(|c| c.order);
+        let query = self.query.trim().to_lowercase();
+        if query.is_empty() {
+            return;
+        }
+        let has = |text: &str| text.to_lowercase().contains(&query);
+        let (found, rest) = std::mem::take(&mut self.channels)
+            .into_iter()
+            .partition(|c| {
+                has(c.item.name.as_deref().unwrap_or_default())
+                    || has(&c.number)
+                    || self
+                        .schedules
+                        .listed
+                        .get(&c.item.id)
+                        .is_some_and(|slots| slots.iter().any(|s| has(&s.title)))
+            });
+        (self.channels, self.rest) = (found, rest);
     }
 
     /// Puts the list on a channel, scrolled to keep it inside.
@@ -180,9 +236,18 @@ impl LivePage {
     }
 
     fn ask(&mut self, cx: &mut Cx<Self>) {
-        let shown = self.top..(self.top + SHOWN).min(self.channels.len());
+        let shown = SHOWN.min(self.channels.len().saturating_sub(self.top));
+        let ids = self
+            .channels
+            .iter()
+            .skip(self.top)
+            .take(24)
+            .map(|c| c.item.id.as_str())
+            .collect();
         let of: fn(&mut Self) -> &mut Schedules = |p| &mut p.schedules;
-        self.schedules.ask(cx, &self.channels, shown, of, |_, _| {});
+        let now = jiff::Timestamp::now().as_millisecond();
+        let ahead = (now, now + AHEAD_MS);
+        self.schedules.ask(cx, ids, shown, ahead, of, |_, _| {});
     }
 
     /// What is on a channel now, and what follows.
@@ -197,6 +262,7 @@ impl LivePage {
                 start: p.start_ms()?,
                 end: p.end?.as_millisecond(),
                 title: p.title.clone(),
+                ..Default::default()
             })
         });
         let later = slots.iter().filter(|s| s.start > now).take(LATER);
@@ -204,7 +270,7 @@ impl LivePage {
     }
 
     fn row(&self, loader: &Loader, c: &Channel) -> Row {
-        let name = c.item.name.clone().unwrap_or_default();
+        let (name, tags) = channel_meta(c.item.name.as_deref().unwrap_or_default());
         let (current, later) = self.airing(c);
         let now = jiff::Timestamp::now().as_millisecond();
         Row {
@@ -221,6 +287,7 @@ impl LivePage {
                 .unwrap_or_default(),
             station: Station {
                 name,
+                tags,
                 number: c.number.clone(),
                 logo: item_card(loader.client(), &c.item, Shape::Channel).image,
             },
@@ -245,7 +312,7 @@ impl LivePage {
         let favourite = c.favourite();
         Channels {
             rows,
-            name: c.item.name.clone().unwrap_or_default(),
+            name: channel_meta(c.item.name.as_deref().unwrap_or_default()).0,
             title: current
                 .as_ref()
                 .map(|s| s.title.clone())
@@ -304,18 +371,27 @@ impl Page for LivePage {
     fn screen(&self, loader: &Loader) -> Screen {
         let mut header = self.groups.block(loader);
         if let Block::Buttons(buttons) = &mut header {
-            buttons.push(Button::new("grid", "Guide").icon("calendar"));
+            buttons.push(Button::new("view:guide", "Guide"));
+            buttons.push(Button::new("view:list", "Channels").selected(true));
+            buttons.push(Button::new("search", search_label(&self.query)));
+            if !self.query.is_empty() {
+                buttons.push(Button::new("clear", "").icon("close"));
+            }
         }
         let mut blocks = vec![Block::Title("Live TV".into()), header];
-        if let Some((typed, _)) = &self.typed {
-            blocks.push(Block::Code(typed.clone()));
-        }
+        blocks.extend(self.typed.shown());
         if !self.loaded {
             blocks.push(Block::Loading(Shape::Channel));
         } else if self.channels.is_empty() {
             blocks.push(Block::Empty {
-                title: "No channels".into(),
-                body: if self.error.is_empty() {
+                title: if self.query.is_empty() {
+                    "No channels".into()
+                } else {
+                    "Nothing matches".into()
+                },
+                body: if !self.query.is_empty() {
+                    String::new()
+                } else if self.error.is_empty() {
                     "Add a live TV catalog on your server to watch channels here.".into()
                 } else {
                     self.error.clone()
@@ -341,7 +417,8 @@ impl Page for LivePage {
         }
         if !on.starts_with("row:") {
             // Down from the group buttons goes to where the list was left.
-            let down = direction == Direction::Down && (on.starts_with("group") || on == "grid");
+            let header = on.starts_with("group") || on.starts_with("view:") || on == "search";
+            let down = direction == Direction::Down && header;
             if down {
                 self.point(cx);
             }
@@ -370,19 +447,38 @@ impl Page for LivePage {
         if let Some(group) = id.strip_prefix("group:") {
             Groups::pick(cx.loader, group);
             (self.loaded, self.channels) = (false, Vec::new());
+            self.rest.clear();
             (self.row, self.top) = (0, 0);
-            self.schedules.asked.clear();
             self.fetch(cx);
             return None;
         }
         match id {
             "groups" => cx.menu("Groups", self.groups.lines(cx.loader)),
-            "grid" => return Some(Action::Open(Route::Guide)),
+            "view:guide" => {
+                let user = cx.client().user();
+                settings::set(cx.loader.store(), &user, VIEW_KEY, "guide");
+                return Some(Action::Replace(Route::Guide));
+            }
+            "search" => cx.edit("search", self.query.clone(), TextKind::Text),
+            "clear" => {
+                self.query.clear();
+                self.search();
+                self.place(0);
+                self.ask(cx);
+            }
             "retry" => self.fetch(cx),
             _ => {
                 toggled(cx, id, Self::fetch);
             }
         }
+        None
+    }
+
+    fn text(&mut self, cx: &mut Cx<Self>, _id: &str, value: &str, _done: bool) -> Option<Action> {
+        self.query = value.to_owned();
+        self.search();
+        self.place(0);
+        self.ask(cx);
         None
     }
 
@@ -409,27 +505,26 @@ impl Page for LivePage {
     }
 
     fn tick(&mut self, cx: &mut Cx<Self>) {
-        // A typed channel number is gone to a moment after its last digit.
-        if let Some((typed, at)) = &self.typed
-            && at.elapsed() > Duration::from_millis(1500)
-        {
-            if let Some(row) = self.channels.iter().position(|c| &c.number == typed) {
+        if let Some(number) = self.typed.due() {
+            if let Some(row) = self.numbered(&number) {
                 self.place(row);
                 self.ask(cx);
                 self.point(cx);
+            } else if self.groups.current(cx.loader) != ALL {
+                // Numbers run through the whole lineup.
+                Groups::pick(cx.loader, ALL);
+                self.seeking = Some(number);
+                self.fetch(cx);
             }
-            self.typed = None;
         }
         if jiff::Timestamp::now().as_second() % 60 == 0 {
-            self.schedules.asked.clear();
+            self.schedules.stale();
             self.ask(cx);
         }
     }
 
     fn digit(&mut self, digit: u8) -> bool {
-        let mut typed = self.typed.take().map(|t| t.0).unwrap_or_default();
-        typed.push(char::from(b'0' + digit));
-        self.typed = Some((typed, werk_app::clock::now()));
+        self.typed.push(digit);
         true
     }
 }
@@ -464,7 +559,7 @@ mod speed {
         (0..5)
             .map(|_| {
                 let value = value.clone();
-                let began = Instant::now();
+                let began = std::time::Instant::now();
                 let page = LivePage {
                     channels: channels(value, true),
                     loaded: true,

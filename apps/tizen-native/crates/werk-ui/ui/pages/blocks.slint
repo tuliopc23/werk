@@ -549,44 +549,87 @@ component CellView inherits Rectangle {
     if c.kind == 20: Rectangle {
         border-radius: 12px;
         background: Theme.raised;
+        Label {
+            x: 6px;
+            width: 30px;
+            height: parent.height;
+            text: c.value;
+            color: Theme.muted;
+            font-size: Theme.text-small;
+        }
         Crest {
-            x: 18px;
+            x: 40px;
             y: 12px;
-            width: 40px;
+            width: 52px;
             height: 40px;
             source: c.image;
             letters: c.mark;
             tint: c.tint;
         }
         Label {
-            x: 74px;
-            y: 10px;
-            width: parent.width - 82px;
+            x: 100px;
+            y: c.detail == "" ? 20px : 10px;
+            width: parent.width - 108px;
             height: 24px;
             text: c.title;
         }
-        Label {
-            x: 74px;
+        if c.detail != "": Label {
+            x: 100px;
             y: 34px;
-            width: parent.width - 82px;
+            width: parent.width - 108px;
             height: 20px;
-            text: c.value;
+            text: c.detail;
             color: Theme.muted;
             font-size: Theme.text-small;
         }
     }
     if c.kind == 21: Rectangle {
+        property <color> ink: c.focused ? Theme.video-ink : c.title == "" || c.watched ? Theme.muted : Theme.ink;
+        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
         border-radius: 12px;
         background: c.focused ? Theme.ink : Theme.raised;
-        border-width: c.selected ? 2px : 0px;
-        border-color: Theme.signal;
+        opacity: c.watched && !c.focused ? 0.55 : 1;
         clip: true;
+        if parent.width > 64px && c.value != "": Label {
+            x: 10px;
+            y: 8px;
+            width: parent.width - 34px;
+            height: 18px;
+            text: c.value;
+            color: parent.soft;
+            font-size: Theme.text-small;
+        }
+        if c.icon != "" && parent.width > 64px: Image {
+            x: parent.width - 22px;
+            y: 10px;
+            width: 14px;
+            height: 14px;
+            source: Icons.named(c.icon);
+            colorize: parent.ink;
+        }
         if parent.width > 40px: Label {
-            x: 12px;
-            width: parent.width - 20px;
-            height: parent.height;
+            x: 10px;
+            y: c.value == "" ? 20px : 26px;
+            width: parent.width - 16px;
+            height: 22px;
             text: c.title == "" ? "No information" : c.title;
-            color: c.focused ? Theme.video-ink : c.title == "" ? Theme.muted : Theme.ink;
+            color: parent.ink;
+        }
+        if c.detail != "" && parent.width >= 280px: Label {
+            x: 10px;
+            y: 45px;
+            width: parent.width - 20px;
+            height: 16px;
+            text: c.detail;
+            color: parent.soft;
+            font-size: Theme.text-small;
+        }
+        if c.progress > 0: Rectangle {
+            x: 0px;
+            y: parent.height - 3px;
+            width: parent.width * c.progress / 100;
+            height: 3px;
+            background: Theme.signal;
         }
     }
     if c.kind == 23: Rectangle {
@@ -647,6 +690,48 @@ component CellView inherits Rectangle {
     }
     if c.kind == 22: Rectangle {
         background: Theme.signal;
+    }
+    if c.kind == 24: Rectangle {
+        border-radius: 12px;
+        background: Theme.raised;
+        clip: true;
+        if c.primary: Image {
+            width: parent.width;
+            height: parent.height;
+            source: c.image;
+            image-fit: cover;
+        }
+        if !c.primary: Crest {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 120px;
+            height: 80px;
+            source: c.image;
+            letters: c.mark;
+            tint: c.tint;
+        }
+    }
+    if c.kind == 25: Rectangle {
+        border-radius: 2px;
+        background: Theme.raised;
+        Rectangle {
+            x: 0px;
+            width: parent.width * c.progress / 100;
+            height: parent.height;
+            background: Theme.signal;
+        }
+    }
+    if c.kind == 26: Rectangle {
+        border-radius: 11px;
+        background: Theme.signal;
+        Label {
+            width: parent.width;
+            height: parent.height;
+            text: c.title;
+            color: Theme.video-ink;
+            font-size: Theme.text-small;
+            horizontal-alignment: center;
+        }
     }
     if c.kind == 11: LineCell {
         width: parent.width;
