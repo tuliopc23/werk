@@ -37,7 +37,7 @@ zstd = "0.13"
 
 # Image & Asset Pipeline (strict downscale before GLES2 upload)
 zune-jpeg = "0.5"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 fast_image_resize = { version = "5", features = ["image"] }
 resvg = "0.45"
 

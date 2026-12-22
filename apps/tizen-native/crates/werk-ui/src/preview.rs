@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use werk_core::format;
 use werk_core::jellyfin::{Artwork, Item, ItemExt as _};
 use werk_storage::WerkStorage;
+use werk_storage::images::{DecodedRgba, frames};
 
 const REST: Duration = Duration::from_millis(1200);
 
@@ -46,6 +47,103 @@ impl Preview {
     pub fn open(&self) -> Option<&str> {
         self.id.as_deref().filter(|_| self.open)
     }
+}
+
+/// The most a moving poster may weigh.
+const MOST_BYTES: usize = 8 << 20;
+
+/// The animated poster of the card focus is on, played over its still one.
+#[derive(Default)]
+pub struct Motion {
+    url: Option<String>,
+    frames: Vec<(slint::Image, u32)>,
+    at: usize,
+    due: Option<Instant>,
+}
+
+/// Frames as they are decoded, for the card that asked.
+pub struct Frames(pub String, pub Vec<(DecodedRgba, u32)>);
+
+impl Motion {
+    /// Where focus is now; returns an address newly worth fetching.
+    pub fn focus(&mut self, url: Option<String>) -> Option<String> {
+        if self.url == url {
+            return None;
+        }
+        *self = Motion {
+            url: url.clone(),
+            ..Motion::default()
+        };
+        url
+    }
+
+    pub fn take(&mut self, found: Frames) {
+        if self.url.as_ref() != Some(&found.0) {
+            return;
+        }
+        self.frames = found
+            .1
+            .iter()
+            .map(|(picture, ms)| {
+                let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                    &picture.pixels,
+                    picture.width,
+                    picture.height,
+                );
+                (slint::Image::from_rgba8(buffer), *ms)
+            })
+            .collect();
+        self.at = 0;
+        self.due = self.wait(werk_app::clock::now());
+    }
+
+    fn wait(&self, from: Instant) -> Option<Instant> {
+        let (_, ms) = self.frames.get(self.at)?;
+        Some(from + Duration::from_millis(u64::from(*ms)))
+    }
+
+    pub fn deadline(&self) -> Option<Instant> {
+        self.due
+    }
+
+    pub fn step(&mut self, now: Instant) {
+        if self.due.is_none_or(|at| at > now) {
+            return;
+        }
+        self.at = (self.at + 1) % self.frames.len().max(1);
+        self.due = self.wait(now);
+    }
+
+    /// The frame to show in place of the card's own picture.
+    pub fn frame(&self) -> Option<slint::Image> {
+        self.frames.get(self.at).map(|f| f.0.clone())
+    }
+}
+
+pub async fn moving(http: reqwest::Client, url: String, size: (u32, u32, u32)) -> Frames {
+    let read = async {
+        let response = http.get(&url).send().await.ok()?.error_for_status().ok()?;
+        if response
+            .content_length()
+            .is_some_and(|n| n > MOST_BYTES as u64)
+        {
+            return None;
+        }
+        let bytes = response.bytes().await.ok()?;
+        (bytes.len() <= MOST_BYTES).then(|| frames(&bytes, size.0, size.1, size.2))
+    };
+    let found = read.await.unwrap_or_default();
+    Frames(url, found)
+}
+
+/// Where a title's animated poster is, if it has one.
+pub fn animated(base: &str, item: &Item) -> Option<String> {
+    let url = item.extras().animated_poster.as_ref()?.as_str()?;
+    Some(if url.starts_with("http") {
+        url.to_owned()
+    } else {
+        format!("{base}{url}")
+    })
 }
 
 /// What an open card says: its name, then the facts under it.

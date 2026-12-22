@@ -245,6 +245,8 @@ pub struct Card {
     pub watched: bool,
     pub unwatched: u32,
     pub badge: String,
+    /// A moving picture played over the poster while focus is on it.
+    pub motion: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -500,6 +502,7 @@ pub struct Cell {
     /// Stays put while the page scrolls.
     pub fixed: bool,
     pub centred: bool,
+    pub motion: Option<String>,
 }
 
 struct Layout {
@@ -597,6 +600,7 @@ impl Layout {
             },
             image: card.image.clone(),
             image2: card.image2.clone(),
+            motion: card.motion.clone(),
             badges: card.badges.clone(),
             progress: card.progress,
             watched: card.watched,

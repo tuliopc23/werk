@@ -171,6 +171,50 @@ fn decode_jpeg_fast(bytes: &[u8]) -> Result<DynamicImage, StorageError> {
     Ok(DynamicImage::ImageRgba8(img))
 }
 
+/// A moving picture's frames at `width` by `height` with rounded corners, and
+/// how long each shows in milliseconds. Empty for a still one.
+pub fn frames(bytes: &[u8], width: u32, height: u32, radius: u32) -> Vec<(DecodedRgba, u32)> {
+    use image::AnimationDecoder;
+    use std::io::Cursor;
+    let decoded = match image::guess_format(bytes) {
+        Ok(ImageFormat::Gif) => {
+            image::codecs::gif::GifDecoder::new(Cursor::new(bytes)).map(|d| d.into_frames())
+        }
+        Ok(ImageFormat::WebP) => {
+            image::codecs::webp::WebPDecoder::new(Cursor::new(bytes)).map(|d| d.into_frames())
+        }
+        _ => return Vec::new(),
+    };
+    let Ok(frames) = decoded else {
+        return Vec::new();
+    };
+    let frames: Vec<_> = frames
+        .take(MOST_FRAMES)
+        .map_while(Result::ok)
+        .map(|frame| {
+            let (ms, per) = frame.delay().numer_denom_ms();
+            // Browsers slow down what asks for no time at all.
+            let ms = match ms / per.max(1) {
+                0..=10 => 100,
+                ms => ms,
+            };
+            let still = DynamicImage::ImageRgba8(frame.into_buffer());
+            let still = still.resize_to_fill(width, height, image::imageops::Nearest);
+            let mut pixels = DecodedRgba {
+                width: still.width(),
+                height: still.height(),
+                pixels: still.into_rgba8().into_raw(),
+            };
+            round_corners(&mut pixels, radius);
+            (pixels, ms)
+        })
+        .collect();
+    if frames.len() > 1 { frames } else { Vec::new() }
+}
+
+/// What one card may hold of a moving picture.
+const MOST_FRAMES: usize = 60;
+
 /// Decodes JPEG (via `zune-jpeg`), PNG/WebP (via `image`), or SVG (via `resvg`)
 /// and prepares it as `fit` asks, using `fast_image_resize`.
 pub fn decode(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
@@ -327,5 +371,29 @@ mod tests {
             },
         );
         assert!(said.is_err(), "{said:?}");
+    }
+
+    #[test]
+    fn a_moving_picture_gives_its_frames_and_a_still_one_none() {
+        let mut gif = Vec::new();
+        {
+            let mut encoder = image::codecs::gif::GifEncoder::new(&mut gif);
+            for shade in [0_u8, 200] {
+                let frame = image::RgbaImage::from_pixel(4, 6, image::Rgba([shade, 0, 0, 255]));
+                let delay = image::Delay::from_numer_denom_ms(40, 1);
+                assert!(
+                    encoder
+                        .encode_frame(image::Frame::from_parts(frame, 0, 0, delay))
+                        .is_ok()
+                );
+            }
+        }
+        let found = frames(&gif, 2, 3, 0);
+        assert_eq!(found.len(), 2);
+        assert_eq!(
+            (found[0].0.width, found[0].0.height, found[0].1),
+            (2, 3, 40)
+        );
+        assert!(frames(b"not a picture", 2, 3, 0).is_empty());
     }
 }

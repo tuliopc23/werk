@@ -13,7 +13,7 @@ use werk_app::chrome::default_tabs;
 use werk_app::focus::Direction;
 use werk_core::jellyfin::{Artwork, Item};
 
-use crate::preview::Preview;
+use crate::preview::{Frames, Motion, Preview};
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::metrics::{HEIGHT, WIDTH};
@@ -184,6 +184,7 @@ pub struct BlockView<P: Page> {
     preview: Preview,
     /// The title the preview is on, once it has arrived.
     previewed: Option<Item>,
+    motion: Motion,
     /// The top bar's focused tab; past the tabs is the account button.
     bar: Option<usize>,
     menu: Option<(String, Vec<Line>)>,
@@ -237,6 +238,7 @@ impl<P: Page> BlockView<P> {
             focus: Focus::default(),
             preview: Preview::default(),
             previewed: None,
+            motion: Motion::default(),
             bar: None,
             menu: None,
             menu_focus: Focus::default(),
@@ -365,6 +367,27 @@ impl<P: Page> BlockView<P> {
             } else {
                 self.moves -= 1;
             }
+        }
+    }
+
+    /// Plays the focused poster where it moves.
+    fn animate(&mut self, cx: &mut Ctx, cells: &mut [BlockCell]) {
+        let focused = self
+            .cells
+            .iter()
+            .find(|c| c.id == self.focus.id && c.kind == Kind::Poster)
+            .filter(|_| self.menu.is_none() && self.bar.is_none());
+        let url = focused.and_then(|c| c.motion.clone());
+        if let Some((url, cell)) = self.motion.focus(url).zip(focused) {
+            let size = (cx.px(cell.w), cx.px(cell.w * 1.5), cx.px(20.0));
+            let http = cx.loader.client().http().clone();
+            cx.loader
+                .spawn(self.token, crate::preview::moving(http, url, size));
+        }
+        if let Some(frame) = self.motion.frame()
+            && let Some(cell) = cells.iter_mut().find(|c| c.focused)
+        {
+            cell.image = frame;
         }
     }
 
@@ -675,10 +698,14 @@ impl<P: Page> View for BlockView<P> {
     fn tick(&mut self, _now: Instant) {}
 
     fn deadline(&self) -> Option<Instant> {
-        [self.next_tick, self.preview.deadline()]
-            .into_iter()
-            .flatten()
-            .min()
+        [
+            self.next_tick,
+            self.preview.deadline(),
+            self.motion.deadline(),
+        ]
+        .into_iter()
+        .flatten()
+        .min()
     }
 
     fn message(&mut self, _cx: &mut Ctx, msg: Msg) -> Option<Msg> {
@@ -686,6 +713,10 @@ impl<P: Page> View for BlockView<P> {
     }
 
     fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        let data = match data.downcast::<Frames>() {
+            Ok(found) => return self.motion.take(*found),
+            Err(data) => data,
+        };
         let data = match data.downcast::<Previewed>() {
             Ok(found) => {
                 self.previewed = found.0;
@@ -729,6 +760,7 @@ impl<P: Page> View for BlockView<P> {
     }
 
     fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        self.motion.step(now);
         if let Some(id) = self.preview.due(now)
             && let Some(id) = id.strip_prefix("item:").map(str::to_owned)
         {
@@ -766,6 +798,7 @@ impl<P: Page> View for BlockView<P> {
                 self.cell(cx, c, &self.focus, focused)
             })
             .collect();
+        self.animate(cx, &mut cells);
         self.widen(cx, &mut cells);
         let overlay: Vec<BlockCell> = self
             .menu_cells

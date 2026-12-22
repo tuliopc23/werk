@@ -162,6 +162,9 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
             .map_or(0, |n| n.max(0) as u32),
         badge: String::new(),
         badges: Default::default(),
+        motion: matches!(shape, Shape::Poster)
+            .then(|| crate::preview::animated(&client.base, item))
+            .flatten(),
     };
     let look = LOOK.read().map(|l| *l);
     if let Ok(look) = look {

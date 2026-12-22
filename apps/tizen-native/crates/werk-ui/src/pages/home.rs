@@ -22,7 +22,7 @@ use werk_storage::images::Fit;
 use crate::page::{Chrome, Ctx, TextEvent, View, update};
 use crate::pages::held::{self, Held, Request};
 use crate::pages::menu::{Chosen, Menu};
-use crate::preview::Preview;
+use crate::preview::{Frames, Motion, Preview};
 use crate::{Blocks, CardData, HeroData, Home as HomeUi, RowData};
 
 type Apply = Box<dyn FnOnce(&Loader) + Send>;
@@ -58,6 +58,7 @@ pub struct HomePage {
     /// The page's number, for asking the loader.
     token: u64,
     preview: Preview,
+    motion: Motion,
 }
 
 impl HomePage {
@@ -80,6 +81,7 @@ impl HomePage {
             menu: None,
             token: 0,
             preview: Preview::default(),
+            motion: Motion::default(),
         }
     }
 
@@ -327,6 +329,35 @@ impl HomePage {
         ui.set_preview_open(true);
     }
 
+    /// Plays the focused poster where it moves.
+    fn sync_motion(&mut self, cx: &mut Ctx) {
+        let focused = match self.home.focused() {
+            Focused::Card { row, index } => {
+                let row = self.home.rows().get(row).filter(|r| !r.wide());
+                row.and_then(|r| Some((r.spec.id.clone(), index, r.items.get(index)?)))
+            }
+            _ => None,
+        };
+        let url = focused
+            .as_ref()
+            .and_then(|f| crate::preview::animated(&cx.loader.client().base, f.2));
+        if let Some(url) = self.motion.focus(url) {
+            let size = (cx.px(POSTER_WIDTH), cx.px(POSTER_HEIGHT), cx.px(RADIUS));
+            let http = cx.loader.client().http().clone();
+            cx.loader
+                .spawn(self.token, crate::preview::moving(http, url, size));
+        }
+        let (Some((row, index, _)), Some(frame)) = (focused, self.motion.frame()) else {
+            return;
+        };
+        if let Some(model) = self.models.cards.get(&row)
+            && let Some(mut card) = model.row_data(index)
+        {
+            card.image = frame;
+            model.set_row_data(index, card);
+        }
+    }
+
     /// The hero's art, which doesn't wait behind the cards'.
     fn hero_picture(cx: &mut Ctx, url: Option<String>, fit: Fit) -> slint::Image {
         let loader = cx.loader;
@@ -479,13 +510,14 @@ impl View for HomePage {
     fn deadline(&self) -> Option<Instant> {
         let next = { self.home.deadline() };
         let retry = self.retry.map(|r| r.0).filter(|_| self.offline);
-        [next, retry, self.preview.deadline()]
+        [next, retry, self.preview.deadline(), self.motion.deadline()]
             .into_iter()
             .flatten()
             .min()
     }
 
     fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        self.motion.step(now);
         if let Some(id) = self.preview.due(now)
             && !self.details.contains_key(&id)
         {
@@ -502,6 +534,10 @@ impl View for HomePage {
     }
 
     fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        let data = match data.downcast::<Frames>() {
+            Ok(found) => return self.motion.take(*found),
+            Err(data) => data,
+        };
         if let Ok(apply) = data.downcast::<Apply>() {
             apply(cx.loader);
         }
@@ -539,6 +575,7 @@ impl View for HomePage {
         let ui = app.global::<HomeUi>();
         self.sync_rows(cx, &ui);
         self.sync_preview(cx, &ui);
+        self.sync_motion(cx);
         self.sync_hero(cx, &ui);
         let held = self.menu.as_ref().map(Menu::cells).unwrap_or_default();
         cx.app
