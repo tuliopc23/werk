@@ -58,6 +58,7 @@ enum Sheet {
     Stats,
     Failed,
     Still,
+    Channels,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -73,6 +74,9 @@ enum Button {
     Sleep,
     Stats,
     LastChannel,
+    Channels,
+    GoLive,
+    FromStart,
 }
 
 impl Button {
@@ -90,6 +94,9 @@ impl Button {
             Button::Sleep => "moon",
             Button::Stats => "info",
             Button::LastChannel => "rotate-ccw",
+            Button::Channels => "list",
+            Button::GoLive => "skip-forward",
+            Button::FromStart => "retry",
         }
     }
 
@@ -106,6 +113,9 @@ impl Button {
             Button::Sleep => "Sleep timer",
             Button::Stats => "Statistics",
             Button::LastChannel => "Last channel",
+            Button::Channels => "Channels",
+            Button::GoLive => "Go live",
+            Button::FromStart => "From the start",
         }
     }
 }
@@ -204,6 +214,11 @@ pub struct PlayPage {
     airing: Vec<Slot>,
     /// Whether another channel was on before this one.
     has_last: bool,
+    /// The list's channels, for the sheet: id and name, and what each shows.
+    lineup: Vec<[String; 3]>,
+    /// How far pauses have left a channel behind its edge.
+    behind: Duration,
+    paused_at: Option<Instant>,
     out: VecDeque<Action>,
     osd_until: Option<Instant>,
     /// The focused button, or the seek bar.
@@ -276,6 +291,9 @@ impl PlayPage {
             typed: None,
             airing: Vec::new(),
             has_last: false,
+            lineup: Vec::new(),
+            behind: Duration::ZERO,
+            paused_at: None,
             look: Look::default(),
             ask: None,
             autoplay: true,
@@ -367,6 +385,7 @@ impl PlayPage {
         };
         let outs = f(playback);
         self.perform(loader, outs);
+        self.note_pause(werk_app::clock::now());
     }
 
     fn remember(&self, loader: &Loader) {
@@ -601,7 +620,8 @@ impl PlayPage {
         };
         let user = loader.client().user();
         let (path, query) = if self.live {
-            ("/LiveTv/Channels".to_owned(), vec![("userId", user)])
+            let query = vec![("userId", user), ("addCurrentProgram", "true".into())];
+            ("/LiveTv/Channels".to_owned(), query)
         } else if let Some(series) = &item.series_id {
             (format!("/Shows/{series}/Episodes"), vec![("userId", user)])
         } else {
@@ -649,6 +669,19 @@ impl PlayPage {
                 };
                 if backup.is_some() {
                     p.fallback = backup.clone();
+                }
+                if wrap {
+                    let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+                    p.lineup = items
+                        .iter()
+                        .map(|v| {
+                            [
+                                text(&v["Id"]),
+                                text(&v["Name"]),
+                                text(&v["CurrentProgram"]["Name"]),
+                            ]
+                        })
+                        .collect();
                 }
                 p.numbers = items
                     .iter()
@@ -767,10 +800,42 @@ impl PlayPage {
             all.push(Button::Speed);
         }
         all.extend([Button::Fit, Button::Sleep, Button::Stats]);
-        if self.live && self.has_last {
-            all.push(Button::LastChannel);
+        if self.live {
+            if self.lineup.len() > 1 {
+                all.push(Button::Channels);
+            }
+            if self.has_last {
+                all.push(Button::LastChannel);
+            }
+            if self.behind_by(werk_app::clock::now()) >= Duration::from_secs(1) {
+                all.push(Button::GoLive);
+            }
+            if self.on_now().is_some_and(|s| s.catchup) {
+                all.push(Button::FromStart);
+            }
         }
         all
+    }
+
+    /// How far a channel is behind, a pause still running counted.
+    fn behind_by(&self, now: Instant) -> Duration {
+        let pausing = self
+            .paused_at
+            .map_or(Duration::ZERO, |at| now.saturating_duration_since(at));
+        self.behind + pausing
+    }
+
+    /// Keeps count of the time a channel spends paused.
+    fn note_pause(&mut self, now: Instant) {
+        let paused = self.live && self.playback.as_ref().is_some_and(|p| p.paused);
+        match self.paused_at {
+            None if paused => self.paused_at = Some(now),
+            Some(at) if !paused => {
+                self.behind += now.saturating_duration_since(at);
+                self.paused_at = None;
+            }
+            _ => {}
+        }
     }
 
     /// Another feed of a channel that would not play.
@@ -867,6 +932,16 @@ impl PlayPage {
             detail: detail.to_owned(),
             checked,
         };
+        if sheet == Sheet::Channels {
+            return self
+                .lineup
+                .iter()
+                .map(|[id, name, now]| {
+                    let (name, _) = werk_core::live::channel_meta(name);
+                    row(&name, now, *id == self.item_id)
+                })
+                .collect();
+        }
         let Some(playback) = &self.playback else {
             return if sheet == Sheet::Failed {
                 vec![row("Try again", "", false), row("Back", "", false)]
@@ -972,6 +1047,7 @@ impl PlayPage {
                     ),
                 ]
             }
+            Sheet::Channels => Vec::new(),
             Sheet::Still => vec![row("Continue watching", "", false), row("Stop", "", false)],
             Sheet::Failed => std::iter::once(row("Try again", &self.error, false))
                 .chain(
@@ -1032,6 +1108,14 @@ impl PlayPage {
                     .map(|m| werk_app::clock::now() + Duration::from_secs(m * 60));
             }
             Sheet::Stats => {}
+            Sheet::Channels => {
+                if let Some([id, ..]) = self.lineup.get(row)
+                    && *id != self.item_id
+                {
+                    let id = id.clone();
+                    self.go(id);
+                }
+            }
             Sheet::Failed => {
                 let count = self.playback.as_ref().map_or(0, |p| p.versions.len());
                 if row == 0 {
@@ -1284,6 +1368,25 @@ impl PlayPage {
                         self.go(before);
                     }
                 }
+                Some(Button::Channels) => self.open_sheet(Sheet::Channels),
+                Some(Button::GoLive) => {
+                    // Opened again, a channel joins at its edge.
+                    (self.behind, self.paused_at) = (Duration::ZERO, None);
+                    self.engine(loader, |p| {
+                        let mut out = p.set_paused(false);
+                        out.extend(p.choose_version(p.current));
+                        out
+                    });
+                }
+                Some(Button::FromStart) => {
+                    if let Some(programme) = self.on_now().map(|s| s.id.clone()) {
+                        self.out.push_back(Action::Replace(Route::Play {
+                            item_id: programme,
+                            start_ms: Some(0),
+                            version: None,
+                        }));
+                    }
+                }
                 None => {}
             },
         }
@@ -1458,8 +1561,14 @@ impl View for PlayPage {
         let (title, subtitle) = match &self.typed {
             Some((typed, _)) => (typed.clone(), "Channel".to_owned()),
             None if self.live => {
-                let programme = self.on_now().map(|s| s.title.clone());
-                (title, programme.unwrap_or_default())
+                let programme = self.on_now().map(|s| s.title.clone()).unwrap_or_default();
+                let behind = self.behind_by(now).as_secs();
+                if behind == 0 {
+                    (title, programme)
+                } else {
+                    let behind = clock(behind as i64 * 1000);
+                    (title, format!("{behind} behind  {programme}"))
+                }
             }
             None => (title, subtitle),
         };
@@ -1595,12 +1704,16 @@ impl View for PlayPage {
             Some(Sheet::Sleep) => "Sleep timer",
             Some(Sheet::Stats) => "Statistics",
             Some(Sheet::Still) => "Are you still watching?",
+            Some(Sheet::Channels) => "Channels",
             Some(Sheet::Failed) => "Playback failed",
         };
         ui.set_sheet(heading.into());
         let rows = self.sheet.map(|s| self.rows(s)).unwrap_or_default();
         // Versions say more about themselves, so fewer fit.
-        let tall = matches!(self.sheet, Some(Sheet::Versions | Sheet::Failed));
+        let tall = matches!(
+            self.sheet,
+            Some(Sheet::Versions | Sheet::Failed | Sheet::Channels)
+        );
         let fit = if tall { ROWS * 2 / 3 } else { ROWS };
         ui.set_tall(tall);
         let first = self
@@ -1645,6 +1758,12 @@ fn model<T: Clone + PartialEq + 'static>(
 
 #[cfg(test)]
 mod look_tests {
+    use std::time::{Duration, Instant};
+
+    use werk_app::route::Route;
+
+    use super::{PlayPage, Sheet};
+
     use super::Look;
 
     #[test]
@@ -1676,5 +1795,30 @@ mod look_tests {
             _ => String::new(),
         });
         assert_eq!(look.clock, "");
+    }
+
+    #[test]
+    fn a_paused_channel_falls_behind_and_stays_there_on_resume() {
+        let mut page = PlayPage::new(Route::Play {
+            item_id: "c1".into(),
+            start_ms: None,
+            version: None,
+        });
+        page.live = true;
+        let start = Instant::now();
+        page.paused_at = Some(start);
+        let later = start + Duration::from_secs(12);
+        assert_eq!(page.behind_by(later), Duration::from_secs(12));
+        page.note_pause(later);
+        assert_eq!(page.behind_by(later + Duration::from_secs(5)).as_secs(), 12);
+        page.lineup = vec![
+            ["c1".into(), "UK: One FHD".into(), "News".into()],
+            ["c2".into(), "Two".into(), String::new()],
+        ];
+        let rows = page.rows(Sheet::Channels);
+        assert_eq!(
+            (rows[0].title.as_str(), rows[0].checked, rows[1].checked),
+            ("One", true, false)
+        );
     }
 }
