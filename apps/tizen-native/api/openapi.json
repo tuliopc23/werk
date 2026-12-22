@@ -1,0 +1,6836 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "What the Werk web app asks of its servers",
+  "version": "1"
+ },
+ "paths": {
+  "/Items/{playlist}": {
+   "delete": {
+    "operationId": "deleteItemsByplaylist",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:246"
+    ]
+   }
+  },
+  "/Playlists/{playlist}/Items": {
+   "delete": {
+    "operationId": "deletePlaylistsByplaylistItems",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "entryIds",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:218"
+    ]
+   },
+   "get": {
+    "operationId": "getPlaylistsByplaylistItems",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:112"
+    ]
+   },
+   "post": {
+    "operationId": "postPlaylistsByplaylistItems",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "position",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:206"
+    ]
+   }
+  },
+  "/UserFavoriteItems/{itemId}": {
+   "delete": {
+    "operationId": "deleteUserFavoriteItemsByitemId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:269"
+    ]
+   },
+   "post": {
+    "operationId": "postUserFavoriteItemsByitemId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:268"
+    ]
+   }
+  },
+  "/UserItems/{itemId}/Rating": {
+   "delete": {
+    "operationId": "deleteUserItemsByitemIdRating",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:298"
+    ]
+   },
+   "post": {
+    "operationId": "postUserItemsByitemIdRating",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Likes",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:282"
+    ]
+   }
+  },
+  "/UserPlayedItems/{itemId}": {
+   "delete": {
+    "operationId": "deleteUserPlayedItemsByitemId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:121"
+    ]
+   },
+   "post": {
+    "operationId": "postUserPlayedItemsByitemId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:120",
+     "lib/jellyfin/watch-state.ts:244",
+     "lib/playback/external-return.ts:67"
+    ]
+   }
+  },
+  "/Videos/ActiveEncodings": {
+   "delete": {
+    "operationId": "deleteVideosActiveEncodings",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "deviceId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "playSessionId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/transcoding.ts:79"
+    ]
+   }
+  },
+  "/AIOStreams/Activity": {
+   "get": {
+    "operationId": "getAIOStreamsActivity",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WebActivity"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/history.ts:38",
+     "app/settings/page.tsx:682"
+    ]
+   }
+  },
+  "/AIOStreams/History": {
+   "get": {
+    "operationId": "getAIOStreamsHistory",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "local"
+       ]
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HistoryPage"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/history.ts:55"
+    ]
+   }
+  },
+  "/AIOStreams/History/Export": {
+   "get": {
+    "operationId": "getAIOStreamsHistoryExport",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "app/history/page.tsx:720"
+    ]
+   }
+  },
+  "/AIOStreams/Users": {
+   "get": {
+    "operationId": "getAIOStreamsUsers",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PickableUser"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/session.tsx:226",
+     "lib/jellyfin/session.tsx:237",
+     "lib/jellyfin/session.tsx:396",
+     "lib/jellyfin/history.ts:22",
+     "lib/profiles.ts:33"
+    ]
+   }
+  },
+  "/DisplayPreferences/aiostreams-web": {
+   "get": {
+    "operationId": "getDisplayPreferencesAiostreamsweb",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "client",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "aiostreams-web"
+       ]
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "CustomPrefs": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string",
+            "nullable": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/settings/store.ts:139"
+    ]
+   },
+   "post": {
+    "operationId": "postDisplayPreferencesAiostreamsweb",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "client",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "aiostreams-web"
+       ]
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Id": {
+          "type": "string"
+         },
+         "Client": {
+          "type": "string"
+         },
+         "CustomPrefs": {
+          "type": "object",
+          "properties": {
+           "saved": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "saved"
+          ]
+         }
+        },
+        "required": [
+         "Id",
+         "Client",
+         "CustomPrefs"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/settings/store.ts:172"
+    ]
+   }
+  },
+  "/DisplayPreferences/aiostreams-web-tracks": {
+   "get": {
+    "operationId": "getDisplayPreferencesAiostreamswebtracks",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "client",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "aiostreams-web-tracks"
+       ]
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "CustomPrefs": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string",
+            "nullable": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/playback/show-tracks.ts:69"
+    ]
+   },
+   "post": {
+    "operationId": "postDisplayPreferencesAiostreamswebtracks",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "client",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "aiostreams-web-tracks"
+       ]
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Id": {
+          "type": "string"
+         },
+         "Client": {
+          "type": "string"
+         },
+         "CustomPrefs": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "Id",
+         "Client",
+         "CustomPrefs"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/show-tracks.ts:164"
+    ]
+   }
+  },
+  "/Genres": {
+   "get": {
+    "operationId": "getGenres",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ParentId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:356"
+    ]
+   }
+  },
+  "/Items": {
+   "get": {
+    "operationId": "getItems",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ParentId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "StartIndex",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        30
+       ]
+      }
+     },
+     {
+      "name": "IncludeItemTypes",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "TvChannel"
+       ]
+      }
+     },
+     {
+      "name": "GenreIds",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Genres",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Recursive",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "Filters",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "IsFavorite"
+       ]
+      }
+     },
+     {
+      "name": "SortBy",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "DatePlayed"
+       ]
+      }
+     },
+     {
+      "name": "SortOrder",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Descending"
+       ]
+      }
+     },
+     {
+      "name": "EnableTotalRecordCount",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "PersonIds",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "MinPremiereDate",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "MaxPremiereDate",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "SearchTerm",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Ids",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Fields",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ChildCount"
+       ]
+      }
+     },
+     {
+      "name": "MediaTypes",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Video"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:201",
+     "lib/jellyfin/queries.ts:269",
+     "lib/jellyfin/queries.ts:295",
+     "lib/jellyfin/queries.ts:335",
+     "lib/jellyfin/queries.ts:397",
+     "lib/jellyfin/queries.ts:459",
+     "lib/playlists.ts:97",
+     "lib/jellyfin/history.ts:128",
+     "lib/jellyfin/history.ts:183",
+     "components/media/random-pick.tsx:87",
+     "features/live-tv/live-tv.ts:204",
+     "features/live-tv/live-tv.ts:315",
+     "lib/party/follow.ts:77",
+     "lib/sports/data.ts:233"
+    ]
+   }
+  },
+  "/Items/{itemId}/Images/Backdrop/0": {
+   "get": {
+    "operationId": "getItemsByitemIdImagesBackdrop0",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxWidth",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        90,
+        75
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/artwork/urls.ts:98"
+    ]
+   }
+  },
+  "/Items/{itemId}/Images/Logo": {
+   "get": {
+    "operationId": "getItemsByitemIdImagesLogo",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxWidth",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        90,
+        75
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/artwork/urls.ts:98"
+    ]
+   }
+  },
+  "/Items/{itemId}/Images/Primary": {
+   "get": {
+    "operationId": "getItemsByitemIdImagesPrimary",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxWidth",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        90,
+        75
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/artwork/urls.ts:98"
+    ]
+   }
+  },
+  "/Items/{itemId}/Images/Thumb": {
+   "get": {
+    "operationId": "getItemsByitemIdImagesThumb",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxWidth",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        90,
+        75
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/artwork/urls.ts:98"
+    ]
+   }
+  },
+  "/Items/{itemId}/Similar": {
+   "get": {
+    "operationId": "getItemsByitemIdSimilar",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        20
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:635"
+    ]
+   }
+  },
+  "/LiveTv/Channels": {
+   "get": {
+    "operationId": "getLiveTvChannels",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "StartIndex",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        500
+       ]
+      }
+     },
+     {
+      "name": "IsFavorite",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "GenreIds",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "AddCurrentProgram",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "EnableTotalRecordCount",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "features/live-tv/live-tv.ts:217",
+     "lib/sports/data.ts:173"
+    ]
+   }
+  },
+  "/LiveTv/GuideInfo": {
+   "get": {
+    "operationId": "getLiveTvGuideInfo",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "StartDate": {
+           "type": "string"
+          },
+          "EndDate": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "features/live-tv/live-tv.ts:339"
+    ]
+   }
+  },
+  "/MediaSegments/{itemId}": {
+   "get": {
+    "operationId": "getMediaSegmentsByitemId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MediaSegmentDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/playback-info.ts:281"
+    ]
+   }
+  },
+  "/party/party/v1/parties": {
+   "get": {
+    "operationId": "getPartyV1Parties",
+    "tags": [
+     "party"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "x-web": [
+     "features/party/not-in-party.tsx"
+    ]
+   }
+  },
+  "/Playback/BitrateTest": {
+   "get": {
+    "operationId": "getPlaybackBitrateTest",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "Size",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "features/playback-check/use-playback-check.ts:86"
+    ]
+   }
+  },
+  "/Playlists/{playlist}": {
+   "get": {
+    "operationId": "getPlaylistsByplaylist",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ItemIds": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:199"
+    ]
+   },
+   "post": {
+    "operationId": "postPlaylistsByplaylist",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "Name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:242"
+    ]
+   }
+  },
+  "/QuickConnect/Connect": {
+   "get": {
+    "operationId": "getQuickConnectConnect",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "secret",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuickConnectResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "app/sign-in/page.tsx:421"
+    ]
+   }
+  },
+  "/QuickConnect/Enabled": {
+   "get": {
+    "operationId": "getQuickConnectEnabled",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "app/settings/account.tsx:43",
+     "app/sign-in/page.tsx:526"
+    ]
+   }
+  },
+  "/Search/Hints": {
+   "get": {
+    "operationId": "getSearchHints",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "SearchTerm",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "IncludeItemTypes",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Movie,Series"
+       ]
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchHintResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:418"
+    ]
+   }
+  },
+  "/Sessions": {
+   "get": {
+    "operationId": "getSessions",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "ActiveWithinSeconds",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        960
+       ]
+      }
+     },
+     {
+      "name": "ControllableByUserId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SessionInfoDto"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/history.ts:70",
+     "lib/jellyfin/history.ts:84"
+    ]
+   }
+  },
+  "/Shows/{seriesId}/Episodes": {
+   "get": {
+    "operationId": "getShowsByseriesIdEpisodes",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "seriesId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "SeasonId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "AdjacentTo",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "StartItemId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:554",
+     "lib/jellyfin/queries.ts:685",
+     "lib/jellyfin/queries.ts:721",
+     "lib/jellyfin/watch-state.ts:209",
+     "components/media/random-pick.tsx:100",
+     "lib/party/follow.ts:93"
+    ]
+   }
+  },
+  "/Shows/{seriesId}/Seasons": {
+   "get": {
+    "operationId": "getShowsByseriesIdSeasons",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "seriesId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:545"
+    ]
+   }
+  },
+  "/Shows/NextUp": {
+   "get": {
+    "operationId": "getShowsNextUp",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        1
+       ]
+      }
+     },
+     {
+      "name": "EnableResumable",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "SeriesId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:115",
+     "lib/jellyfin/queries.ts:564"
+    ]
+   }
+  },
+  "/Shows/Upcoming": {
+   "get": {
+    "operationId": "getShowsUpcoming",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        24
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:320"
+    ]
+   }
+  },
+  "/System/Info": {
+   "get": {
+    "operationId": "getSystemInfo",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "features/playback-check/use-playback-check.ts:61"
+    ]
+   }
+  },
+  "/System/Info/Public": {
+   "get": {
+    "operationId": "getSystemInfoPublic",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/PublicSystemInfo"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "ServerName": {
+             "type": "string"
+            },
+            "Version": {
+             "type": "string"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/server-info.ts:110",
+     "lib/jellyfin/servers.ts:149",
+     "app/settings/about.tsx:58"
+    ]
+   }
+  },
+  "/UserItems/Resume": {
+   "get": {
+    "operationId": "getUserItemsResume",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "Limit",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        0
+       ]
+      }
+     },
+     {
+      "name": "MediaTypes",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Video"
+       ]
+      }
+     },
+     {
+      "name": "EnableTotalRecordCount",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "Filters",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "IsFavorite"
+       ]
+      }
+     },
+     {
+      "name": "IncludeItemTypes",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Movie,Series"
+       ]
+      }
+     },
+     {
+      "name": "Recursive",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:100",
+     "lib/jellyfin/history.ts:183"
+    ]
+   }
+  },
+  "/Users/{target}/Configuration": {
+   "get": {
+    "operationId": "getUsersBytargetConfiguration",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserConfiguration"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/user-config.ts:60"
+    ]
+   },
+   "post": {
+    "operationId": "postUsersBytargetConfiguration",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserConfiguration"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/user-config.ts:67"
+    ]
+   }
+  },
+  "/Users/{userId}/Images/Primary": {
+   "get": {
+    "operationId": "getUsersByuserIdImagesPrimary",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxWidth",
+      "in": "query",
+      "schema": {
+       "type": "number",
+       "enum": [
+        256
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "app/sign-in/page.tsx:385"
+    ]
+   }
+  },
+  "/Users/Me": {
+   "get": {
+    "operationId": "getUsersMe",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserDto"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/user-config.ts:61",
+     "lib/jellyfin/session.tsx:284",
+     "lib/jellyfin/servers.ts:150",
+     "lib/profiles.ts:43"
+    ]
+   }
+  },
+  "/Users/Public": {
+   "get": {
+    "operationId": "getUsersPublic",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/UserDto"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "app/sign-in/page.tsx:520"
+    ]
+   }
+  },
+  "/UserViews": {
+   "get": {
+    "operationId": "getUserViews",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/queries.ts:60"
+    ]
+   }
+  },
+  "/pairing/v1/{id}": {
+   "get": {
+    "operationId": "getV1Byid",
+    "tags": [
+     "pairing"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PairPayload"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/pairing/client.ts"
+    ]
+   },
+   "put": {
+    "operationId": "putV1Byid",
+    "tags": [
+     "pairing"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/pairing/client.ts"
+    ]
+   }
+  },
+  "/pairing/v1/{id}/status": {
+   "get": {
+    "operationId": "getV1ByidStatus",
+    "tags": [
+     "pairing"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "string",
+         "enum": [
+          "waiting",
+          "failed",
+          "taken",
+          "signed-in",
+          "empty"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/pairing/client.ts"
+    ]
+   }
+  },
+  "/community/v1/items": {
+   "get": {
+    "operationId": "getV1Items",
+    "tags": [
+     "community"
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compat",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/CommunityCard"
+           }
+          }
+         },
+         "required": [
+          "items"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/community/index.ts"
+    ]
+   }
+  },
+  "/community/v1/payloads/{sha}": {
+   "get": {
+    "operationId": "getV1PayloadsBysha",
+    "tags": [
+     "community"
+    ],
+    "parameters": [
+     {
+      "name": "sha",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/community/index.ts"
+    ]
+   }
+  },
+  "/Videos/{itemId}/stream": {
+   "get": {
+    "operationId": "getVideosByitemIdStream",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "static",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "MediaSourceId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ApiKey",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/playback/stream.ts:15"
+    ]
+   }
+  },
+  "/Videos/{itemId}/Trickplay/{width}/{at}.jpg": {
+   "get": {
+    "operationId": "getVideosByitemIdTrickplayBywidthByatjp",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "width",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "at",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "MediaSourceId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ApiKey",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A file or stream"
+     }
+    },
+    "x-web": [
+     "lib/playback/trickplay.ts:63",
+     "lib/playback/trickplay.ts:89"
+    ]
+   }
+  },
+  "/Werk/Sports/Catalog": {
+   "get": {
+    "operationId": "getWerkSportsCatalog",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "competitions": {
+           "type": "array",
+           "items": {}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:64"
+    ]
+   }
+  },
+  "/Werk/Sports/Competitions/{key}/Matches": {
+   "get": {
+    "operationId": "getWerkSportsCompetitionsBykeyMatches",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "month",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Fixture"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:49"
+    ]
+   }
+  },
+  "/Werk/Sports/Competitions/{key}/Standings": {
+   "get": {
+    "operationId": "getWerkSportsCompetitionsBykeyStandings",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/StandingGroup"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:50"
+    ]
+   }
+  },
+  "/Werk/Sports/Competitions/{key}/Teams": {
+   "get": {
+    "operationId": "getWerkSportsCompetitionsBykeyTeams",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Team"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:51"
+    ]
+   }
+  },
+  "/Werk/Sports/Hub": {
+   "get": {
+    "operationId": "getWerkSportsHub",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "leagues",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tz",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Hub"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:47"
+    ]
+   }
+  },
+  "/Werk/Sports/Matches/{key}/{id}": {
+   "get": {
+    "operationId": "getWerkSportsMatchesBykeyByid",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MatchDetail"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:55"
+    ]
+   }
+  },
+  "/Werk/Sports/Teams/{key}/{id}": {
+   "get": {
+    "operationId": "getWerkSportsTeamsBykeyByid",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TeamDetail"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/sports/data.ts:53"
+    ]
+   }
+  },
+  "/AIOStreams/History/Clear": {
+   "post": {
+    "operationId": "postAIOStreamsHistoryClear",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "userId": {
+          "type": "string"
+         },
+         "itemKeys": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "userId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "cleared": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "cleared"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:314"
+    ]
+   }
+  },
+  "/AIOStreams/PlayedUpTo/{episodeId}": {
+   "post": {
+    "operationId": "postAIOStreamsPlayedUpToByepisodeId",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:208"
+    ]
+   }
+  },
+  "/AIOStreams/Reports": {
+   "post": {
+    "operationId": "postAIOStreamsReports",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "details": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         },
+         "appVersion": {
+          "type": "string"
+         },
+         "device": {
+          "type": "string"
+         },
+         "forward": {
+          "type": "boolean"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "report",
+           "crash"
+          ]
+         },
+         "summary": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "details",
+         "note",
+         "platform",
+         "appVersion",
+         "device",
+         "forward",
+         "kind",
+         "summary"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sent"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "components/send-report.tsx:96"
+    ]
+   }
+  },
+  "/AIOStreams/Token": {
+   "post": {
+    "operationId": "postAIOStreamsToken",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Pw": {
+          "type": "string"
+         },
+         "UserId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "UserId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/session.tsx:99",
+     "lib/jellyfin/session.tsx:189",
+     "lib/jellyfin/session.tsx:487"
+    ]
+   }
+  },
+  "/Items/{itemId}/ChooseFile": {
+   "post": {
+    "operationId": "postItemsByitemIdChooseFile",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "MediaSourceId": {
+          "type": "string",
+          "nullable": true
+         },
+         "Files": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "Name": {
+             "type": "string"
+            },
+            "Size": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "Name",
+            "Size"
+           ]
+          }
+         }
+        },
+        "required": [
+         "MediaSourceId",
+         "Files"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "Index": {
+           "type": "number",
+           "nullable": true
+          }
+         },
+         "required": [
+          "Index"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/playback/start.ts:67"
+    ]
+   }
+  },
+  "/Items/{itemId}/PlaybackInfo": {
+   "post": {
+    "operationId": "postItemsByitemIdPlaybackInfo",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "MediaSourceFields",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "EnableUsenet": {
+            "type": "boolean"
+           },
+           "EnableTorrents": {
+            "type": "boolean"
+           },
+           "EnableYouTube": {
+            "type": "boolean"
+           },
+           "EnableRequiredHttpHeaders": {
+            "type": "boolean"
+           },
+           "AllVersions": {
+            "type": "boolean"
+           },
+           "Refresh": {
+            "type": "boolean"
+           },
+           "SkipSubtitles": {
+            "type": "boolean"
+           },
+           "MaxStreamingBitrate": {
+            "type": "number"
+           },
+           "UserId": {
+            "type": "string"
+           },
+           "DeviceProfile": {
+            "type": "object"
+           }
+          },
+          "required": [
+           "AllVersions",
+           "UserId",
+           "DeviceProfile"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "EnableUsenet": {
+            "type": "boolean"
+           },
+           "EnableTorrents": {
+            "type": "boolean"
+           },
+           "EnableYouTube": {
+            "type": "boolean"
+           },
+           "EnableRequiredHttpHeaders": {
+            "type": "boolean"
+           },
+           "AllVersions": {
+            "type": "boolean"
+           },
+           "Refresh": {
+            "type": "boolean"
+           },
+           "SkipSubtitles": {
+            "type": "boolean"
+           },
+           "MediaSourceId": {
+            "type": "string"
+           },
+           "MaxStreamingBitrate": {
+            "type": "number"
+           },
+           "UserId": {
+            "type": "string"
+           },
+           "DeviceProfile": {
+            "type": "object"
+           }
+          },
+          "required": [
+           "AllVersions",
+           "MediaSourceId",
+           "UserId",
+           "DeviceProfile"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "EnableUsenet": {
+            "type": "boolean"
+           },
+           "EnableTorrents": {
+            "type": "boolean"
+           },
+           "EnableYouTube": {
+            "type": "boolean"
+           },
+           "EnableRequiredHttpHeaders": {
+            "type": "boolean"
+           },
+           "AllVersions": {
+            "type": "boolean"
+           },
+           "Refresh": {
+            "type": "boolean"
+           },
+           "SkipSubtitles": {
+            "type": "boolean"
+           },
+           "Fresh": {
+            "type": "boolean"
+           },
+           "MaxStreamingBitrate": {
+            "type": "number"
+           },
+           "UserId": {
+            "type": "string"
+           },
+           "DeviceProfile": {
+            "type": "object"
+           }
+          },
+          "required": [
+           "AllVersions",
+           "Fresh",
+           "UserId",
+           "DeviceProfile"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaybackInfoResponse"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/playback-info.ts:100",
+     "lib/playback/transcoding.ts:52"
+    ]
+   }
+  },
+  "/LiveStreams/Close": {
+   "post": {
+    "operationId": "postLiveStreamsClose",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "liveStreamId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/transcoding.ts:88"
+    ]
+   }
+  },
+  "/LiveTv/Programs": {
+   "post": {
+    "operationId": "postLiveTvPrograms",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "UserId": {
+          "type": "string"
+         },
+         "ChannelIds": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "MinEndDate": {
+          "type": "string"
+         },
+         "MaxStartDate": {
+          "type": "string"
+         },
+         "SortBy": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "Fields": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "UserId",
+         "ChannelIds",
+         "MinEndDate",
+         "MaxStartDate",
+         "SortBy",
+         "Fields"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BaseItemDtoQueryResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "features/live-tv/live-tv.ts:384",
+     "lib/sports/data.ts:222"
+    ]
+   }
+  },
+  "/Playlists": {
+   "post": {
+    "operationId": "postPlaylists",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Name": {
+          "type": "string"
+         },
+         "Ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "UserId": {
+          "type": "string"
+         },
+         "MediaType": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "Name",
+         "Ids",
+         "UserId",
+         "MediaType"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "Id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "Id"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:185"
+    ]
+   }
+  },
+  "/Playlists/{playlist}/Items/{PlaylistItemId}/Move/{index}": {
+   "post": {
+    "operationId": "postPlaylistsByplaylistItemsByPlaylistItemIdMoveByindex",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "PlaylistItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "index",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playlists.ts:232"
+    ]
+   }
+  },
+  "/QuickConnect/Authorize": {
+   "post": {
+    "operationId": "postQuickConnectAuthorize",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "app/settings/account.tsx:171"
+    ]
+   }
+  },
+  "/QuickConnect/Initiate": {
+   "post": {
+    "operationId": "postQuickConnectInitiate",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuickConnectResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "app/sign-in/page.tsx:413"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Command": {
+   "post": {
+    "operationId": "postSessionsBysessionIdCommand",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Name": {
+          "type": "string"
+         },
+         "Arguments": {
+          "type": "object",
+          "properties": {
+           "Index": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "Index"
+          ]
+         }
+        },
+        "required": [
+         "Name",
+         "Arguments"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:59"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlaying",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "playCommand",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "PlayNow"
+       ]
+      }
+     },
+     {
+      "name": "itemIds",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "startPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "mediaSourceId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:46"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/FastForward": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingFastForward",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/NextTrack": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingNextTrack",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/Pause": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingPause",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/PreviousTrack": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingPreviousTrack",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/Rewind": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingRewind",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/Seek": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingSeek",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/Stop": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingStop",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/{sessionId}/Playing/Unpause": {
+   "post": {
+    "operationId": "postSessionsBysessionIdPlayingUnpause",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "sessionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seekPositionTicks",
+      "in": "query",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/remote/control.ts:53"
+    ]
+   }
+  },
+  "/Sessions/Capabilities/Full": {
+   "post": {
+    "operationId": "postSessionsCapabilitiesFull",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "PlayableMediaTypes": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportedCommands": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportsMediaControl": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "PlayableMediaTypes",
+         "SupportedCommands",
+         "SupportsMediaControl"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "features/remote/server-events.ts:90"
+    ]
+   }
+  },
+  "/Sessions/Logout": {
+   "post": {
+    "operationId": "postSessionsLogout",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/session.tsx:122",
+     "features/pairing/pair-phone.tsx:79"
+    ]
+   }
+  },
+  "/Sessions/Playing": {
+   "post": {
+    "operationId": "postSessionsPlaying",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string"
+         },
+         "MediaSourceId": {
+          "type": "string"
+         },
+         "PlaySessionId": {
+          "type": "string"
+         },
+         "PositionTicks": {
+          "type": "number"
+         },
+         "RunTimeTicks": {
+          "type": "number"
+         },
+         "IsPaused": {
+          "type": "boolean"
+         },
+         "AudioStreamIndex": {
+          "type": "number"
+         },
+         "SubtitleStreamIndex": {
+          "type": "number"
+         },
+         "CanSeek": {
+          "type": "boolean"
+         },
+         "PlayMethod": {
+          "type": "string"
+         },
+         "LiveStreamId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "ItemId",
+         "MediaSourceId",
+         "PlaySessionId",
+         "PositionTicks",
+         "RunTimeTicks",
+         "IsPaused",
+         "AudioStreamIndex",
+         "SubtitleStreamIndex",
+         "CanSeek",
+         "PlayMethod",
+         "LiveStreamId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/reporter.ts:78"
+    ]
+   }
+  },
+  "/Sessions/Playing/Progress": {
+   "post": {
+    "operationId": "postSessionsPlayingProgress",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string"
+         },
+         "MediaSourceId": {
+          "type": "string"
+         },
+         "PlaySessionId": {
+          "type": "string"
+         },
+         "PositionTicks": {
+          "type": "number"
+         },
+         "RunTimeTicks": {
+          "type": "number"
+         },
+         "IsPaused": {
+          "type": "boolean"
+         },
+         "AudioStreamIndex": {
+          "type": "number"
+         },
+         "SubtitleStreamIndex": {
+          "type": "number"
+         },
+         "CanSeek": {
+          "type": "boolean"
+         },
+         "PlayMethod": {
+          "type": "string"
+         },
+         "LiveStreamId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "ItemId",
+         "MediaSourceId",
+         "PlaySessionId",
+         "PositionTicks",
+         "RunTimeTicks",
+         "IsPaused",
+         "AudioStreamIndex",
+         "SubtitleStreamIndex",
+         "CanSeek",
+         "PlayMethod",
+         "LiveStreamId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/reporter.ts:96"
+    ]
+   }
+  },
+  "/Sessions/Playing/Stopped": {
+   "post": {
+    "operationId": "postSessionsPlayingStopped",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string"
+         },
+         "MediaSourceId": {
+          "type": "string"
+         },
+         "PlaySessionId": {
+          "type": "string"
+         },
+         "PositionTicks": {
+          "type": "number"
+         },
+         "RunTimeTicks": {
+          "type": "number"
+         },
+         "IsPaused": {
+          "type": "boolean"
+         },
+         "AudioStreamIndex": {
+          "type": "number"
+         },
+         "SubtitleStreamIndex": {
+          "type": "number"
+         },
+         "CanSeek": {
+          "type": "boolean"
+         },
+         "PlayMethod": {
+          "type": "string"
+         },
+         "LiveStreamId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "ItemId",
+         "MediaSourceId",
+         "PlaySessionId",
+         "PositionTicks",
+         "RunTimeTicks",
+         "IsPaused",
+         "AudioStreamIndex",
+         "SubtitleStreamIndex",
+         "CanSeek",
+         "PlayMethod",
+         "LiveStreamId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/playback/reporter.ts:114"
+    ]
+   }
+  },
+  "/UserItems/{itemId}/UserData": {
+   "post": {
+    "operationId": "postUserItemsByitemIdUserData",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "PlaybackPositionTicks": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "PlaybackPositionTicks"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/watch-state.ts:147",
+     "lib/jellyfin/watch-state.ts:179",
+     "lib/jellyfin/watch-state.ts:299",
+     "lib/playback/reporter.ts:161"
+    ]
+   }
+  },
+  "/Users/AuthenticateByName": {
+   "post": {
+    "operationId": "postUsersAuthenticateByName",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Username": {
+          "type": "string"
+         },
+         "Pw": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "Username",
+         "Pw"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/session.tsx:365",
+     "features/pairing/pair-phone.tsx:65"
+    ]
+   }
+  },
+  "/Users/AuthenticateWithQuickConnect": {
+   "post": {
+    "operationId": "postUsersAuthenticateWithQuickConnect",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Secret": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "Secret"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/session.tsx:382"
+    ]
+   }
+  },
+  "/Users/Configuration": {
+   "post": {
+    "operationId": "postUsersConfiguration",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserConfiguration"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/jellyfin/user-config.ts:68"
+    ]
+   }
+  },
+  "/pairing/v1/{id}/result": {
+   "post": {
+    "operationId": "postV1ByidResult",
+    "tags": [
+     "pairing"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/pairing/client.ts"
+    ]
+   }
+  },
+  "/community/v1/items/{id}/installs": {
+   "post": {
+    "operationId": "postV1ItemsByidInstalls",
+    "tags": [
+     "community"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "lib/community/index.ts"
+    ]
+   }
+  },
+  "/community/v1/items/check": {
+   "post": {
+    "operationId": "postV1ItemsCheck",
+    "tags": [
+     "community"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckResult"
+        }
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/community/index.ts"
+    ]
+   }
+  },
+  "/party/party/v1": {
+   "ws": {
+    "operationId": "wsPartyV1",
+    "tags": [
+     "party"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {}
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "x-web": [
+     "lib/party/relay.ts"
+    ],
+    "x-websocket": true
+   }
+  },
+  "/socket": {
+   "ws": {
+    "operationId": "wsSocket",
+    "tags": [
+     "jellyfin"
+    ],
+    "parameters": [
+     {
+      "name": "ApiKey",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "deviceId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nothing read"
+     }
+    },
+    "x-web": [
+     "features/remote/server-events.ts"
+    ],
+    "x-websocket": true
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AuthenticationResult": {
+    "type": "object",
+    "properties": {
+     "User": {
+      "$ref": "#/components/schemas/UserDto"
+     },
+     "AccessToken": {
+      "type": "string",
+      "nullable": true
+     },
+     "ServerId": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "BaseItemDto": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     },
+     "Id": {
+      "type": "string"
+     },
+     "PlaylistItemId": {
+      "type": "string",
+      "nullable": true
+     },
+     "PremiereDate": {
+      "type": "string",
+      "nullable": true
+     },
+     "ExternalUrls": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ExternalUrl"
+      },
+      "nullable": true
+     },
+     "CriticRating": {
+      "type": "number",
+      "nullable": true
+     },
+     "ProductionLocations": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "OfficialRating": {
+      "type": "string",
+      "nullable": true
+     },
+     "ChannelId": {
+      "type": "string",
+      "nullable": true
+     },
+     "ChannelName": {
+      "type": "string",
+      "nullable": true
+     },
+     "Overview": {
+      "type": "string",
+      "nullable": true
+     },
+     "Genres": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "CommunityRating": {
+      "type": "number",
+      "nullable": true
+     },
+     "RunTimeTicks": {
+      "type": "number",
+      "nullable": true
+     },
+     "ProductionYear": {
+      "type": "number",
+      "nullable": true
+     },
+     "ChannelNumber": {
+      "type": "string",
+      "nullable": true
+     },
+     "IndexNumber": {
+      "type": "number",
+      "nullable": true
+     },
+     "IndexNumberEnd": {
+      "type": "number",
+      "nullable": true
+     },
+     "ParentIndexNumber": {
+      "type": "number",
+      "nullable": true
+     },
+     "RemoteTrailers": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MediaUrl"
+      },
+      "nullable": true
+     },
+     "ProviderIds": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "nullable": true
+      },
+      "nullable": true
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "AggregateFolder",
+       "AudioBook",
+       "BasePluginFolder",
+       "Book",
+       "BoxSet",
+       "Channel",
+       "ChannelFolderItem",
+       "CollectionFolder",
+       "Episode",
+       "Folder",
+       "Genre",
+       "ManualPlaylistsFolder",
+       "Movie",
+       "LiveTvChannel",
+       "LiveTvProgram",
+       "MusicAlbum",
+       "MusicArtist",
+       "MusicGenre",
+       "MusicVideo",
+       "Person",
+       "Photo",
+       "PhotoAlbum",
+       "Playlist",
+       "PlaylistsFolder",
+       "Program",
+       "Recording",
+       "Season",
+       "Series",
+       "Studio",
+       "Trailer",
+       "TvChannel",
+       "TvProgram",
+       "UserRootFolder",
+       "UserView",
+       "Year"
+      ]
+     },
+     "People": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BaseItemPerson"
+      },
+      "nullable": true
+     },
+     "Studios": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NameGuidPair"
+      },
+      "nullable": true
+     },
+     "ParentLogoItemId": {
+      "type": "string",
+      "nullable": true
+     },
+     "ParentBackdropItemId": {
+      "type": "string",
+      "nullable": true
+     },
+     "ParentBackdropImageTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "UserData": {
+      "$ref": "#/components/schemas/UserItemDataDto"
+     },
+     "ChildCount": {
+      "type": "number",
+      "nullable": true
+     },
+     "SeriesName": {
+      "type": "string",
+      "nullable": true
+     },
+     "SeriesId": {
+      "type": "string",
+      "nullable": true
+     },
+     "SeasonId": {
+      "type": "string",
+      "nullable": true
+     },
+     "Status": {
+      "type": "string",
+      "nullable": true
+     },
+     "AirTime": {
+      "type": "string",
+      "nullable": true
+     },
+     "AirDays": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+       ]
+      },
+      "nullable": true
+     },
+     "Tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "PrimaryImageAspectRatio": {
+      "type": "number",
+      "nullable": true
+     },
+     "CollectionType": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "movies",
+       "tvshows",
+       "music",
+       "musicvideos",
+       "trailers",
+       "homevideos",
+       "boxsets",
+       "books",
+       "photos",
+       "livetv",
+       "playlists",
+       "folders"
+      ]
+     },
+     "SeriesPrimaryImageTag": {
+      "type": "string",
+      "nullable": true
+     },
+     "MediaStreams": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MediaStream"
+      },
+      "nullable": true
+     },
+     "ImageTags": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "nullable": true
+      },
+      "nullable": true
+     },
+     "BackdropImageTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "nullable": true
+     },
+     "ParentLogoImageTag": {
+      "type": "string",
+      "nullable": true
+     },
+     "ParentThumbItemId": {
+      "type": "string",
+      "nullable": true
+     },
+     "ParentThumbImageTag": {
+      "type": "string",
+      "nullable": true
+     },
+     "Chapters": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChapterInfo"
+      },
+      "nullable": true
+     },
+     "Trickplay": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": {
+        "$ref": "#/components/schemas/TrickplayInfoDto"
+       },
+       "nullable": true
+      },
+      "nullable": true
+     },
+     "LocationType": {
+      "type": "string",
+      "enum": [
+       "FileSystem",
+       "Remote",
+       "Virtual",
+       "Offline"
+      ]
+     },
+     "EndDate": {
+      "type": "string",
+      "nullable": true
+     },
+     "StartDate": {
+      "type": "string",
+      "nullable": true
+     },
+     "IsSports": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "IsSeries": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "IsLive": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "CurrentProgram": {
+      "$ref": "#/components/schemas/BaseItemDto"
+     }
+    }
+   },
+   "BaseItemDtoQueryResult": {
+    "type": "object",
+    "properties": {
+     "Items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BaseItemDto"
+      }
+     },
+     "TotalRecordCount": {
+      "type": "number"
+     }
+    }
+   },
+   "BaseItemPerson": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     },
+     "Id": {
+      "type": "string"
+     },
+     "Role": {
+      "type": "string",
+      "nullable": true
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Unknown",
+       "Actor",
+       "GuestStar",
+       "Director",
+       "Composer",
+       "Writer",
+       "Producer",
+       "Conductor",
+       "Lyricist",
+       "Arranger",
+       "Engineer",
+       "Mixer",
+       "Remixer",
+       "Creator",
+       "Artist",
+       "AlbumArtist",
+       "Author",
+       "Illustrator",
+       "Penciller",
+       "Inker",
+       "Colorist",
+       "Letterer",
+       "CoverArtist",
+       "Editor",
+       "Translator",
+       "Narrator"
+      ]
+     }
+    }
+   },
+   "Bout": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "fighters": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Entrant"
+      }
+     }
+    },
+    "required": [
+     "label",
+     "fighters"
+    ]
+   },
+   "ChapterInfo": {
+    "type": "object",
+    "properties": {
+     "StartPositionTicks": {
+      "type": "number"
+     },
+     "Name": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "CheckResult": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "removed",
+       "current",
+       "missing",
+       "update",
+       "incompatible"
+      ]
+     },
+     "major": {
+      "type": "boolean"
+     },
+     "latest": {
+      "type": "object",
+      "properties": {
+       "version": {
+        "type": "string"
+       },
+       "payload": {
+        "type": "string"
+       },
+       "changelog": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "version",
+       "payload",
+       "changelog"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "status"
+    ]
+   },
+   "CodecProfile": {
+    "type": "object",
+    "properties": {
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "VideoAudio"
+      ]
+     },
+     "Conditions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProfileCondition"
+      }
+     },
+     "ApplyConditions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProfileCondition"
+      }
+     },
+     "Codec": {
+      "type": "string",
+      "nullable": true
+     },
+     "Container": {
+      "type": "string",
+      "nullable": true
+     },
+     "SubContainer": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "CommunityCard": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "author": {
+      "type": "object",
+      "properties": {
+       "handle": {
+        "type": "string"
+       },
+       "displayName": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "handle",
+       "displayName"
+      ],
+      "nullable": true
+     },
+     "likes": {
+      "type": "number"
+     },
+     "screenshot": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "summary",
+     "author",
+     "likes",
+     "screenshot"
+    ]
+   },
+   "Competition": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "sport": {
+      "type": "string",
+      "enum": [
+       "soccer",
+       "basketball",
+       "football",
+       "hockey",
+       "baseball",
+       "racing",
+       "tennis",
+       "mma"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "logo": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "sport",
+     "name"
+    ]
+   },
+   "ContainerProfile": {
+    "type": "object",
+    "properties": {
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "Subtitle",
+       "Lyric",
+       "Photo"
+      ]
+     },
+     "Conditions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProfileCondition"
+      }
+     },
+     "Container": {
+      "type": "string",
+      "nullable": true
+     },
+     "SubContainer": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "DeviceProfile": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     },
+     "Id": {
+      "type": "string",
+      "nullable": true
+     },
+     "MaxStreamingBitrate": {
+      "type": "number",
+      "nullable": true
+     },
+     "MaxStaticBitrate": {
+      "type": "number",
+      "nullable": true
+     },
+     "MusicStreamingTranscodingBitrate": {
+      "type": "number",
+      "nullable": true
+     },
+     "MaxStaticMusicBitrate": {
+      "type": "number",
+      "nullable": true
+     },
+     "DirectPlayProfiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DirectPlayProfile"
+      }
+     },
+     "TranscodingProfiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TranscodingProfile"
+      }
+     },
+     "ContainerProfiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ContainerProfile"
+      }
+     },
+     "CodecProfiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CodecProfile"
+      }
+     },
+     "SubtitleProfiles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SubtitleProfile"
+      }
+     }
+    }
+   },
+   "DirectPlayProfile": {
+    "type": "object",
+    "properties": {
+     "Container": {
+      "type": "string"
+     },
+     "AudioCodec": {
+      "type": "string",
+      "nullable": true
+     },
+     "VideoCodec": {
+      "type": "string",
+      "nullable": true
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "Subtitle",
+       "Lyric",
+       "Photo"
+      ]
+     }
+    }
+   },
+   "Entrant": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "flag": {
+      "type": "string"
+     },
+     "winner": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "ExternalUrl": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "Fixture": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "competition": {
+      "type": "string"
+     },
+     "start": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "live",
+       "scheduled",
+       "halftime",
+       "finished",
+       "postponed",
+       "cancelled"
+      ]
+     },
+     "clock": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "subtitle": {
+      "type": "string"
+     },
+     "home": {
+      "$ref": "#/components/schemas/Team"
+     },
+     "away": {
+      "$ref": "#/components/schemas/Team"
+     },
+     "homeScore": {
+      "type": "string"
+     },
+     "awayScore": {
+      "type": "string"
+     },
+     "winner": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ]
+     },
+     "venue": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "broadcasts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "goals": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/GoalSummary"
+      }
+     },
+     "entrants": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Entrant"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "competition",
+     "start",
+     "status",
+     "title",
+     "broadcasts",
+     "goals"
+    ]
+   },
+   "GoalSummary": {
+    "type": "object",
+    "properties": {
+     "side": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ]
+     },
+     "player": {
+      "type": "string"
+     },
+     "minute": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string",
+      "enum": [
+       "penalty",
+       "own-goal"
+      ]
+     }
+    },
+    "required": [
+     "side",
+     "player",
+     "minute"
+    ]
+   },
+   "HistoryCounts": {
+    "type": "object",
+    "properties": {
+     "played": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "played"
+    ]
+   },
+   "HistoryEntry": {
+    "type": "object",
+    "properties": {
+     "userId": {
+      "type": "string"
+     },
+     "itemKey": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "episode",
+       "series",
+       "movie"
+      ]
+     },
+     "played": {
+      "type": "boolean"
+     },
+     "playCount": {
+      "type": "number"
+     },
+     "positionMs": {
+      "type": "number"
+     },
+     "durationMs": {
+      "type": "number"
+     },
+     "lastPlayedAt": {
+      "type": "number",
+      "nullable": true
+     },
+     "sortAt": {
+      "type": "number"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "local",
+       "import"
+      ],
+      "nullable": true
+     },
+     "tracker": {
+      "type": "string",
+      "nullable": true
+     },
+     "item": {
+      "$ref": "#/components/schemas/BaseItemDto"
+     }
+    },
+    "required": [
+     "userId",
+     "itemKey",
+     "kind",
+     "played",
+     "playCount",
+     "positionMs",
+     "durationMs",
+     "lastPlayedAt",
+     "sortAt",
+     "origin",
+     "tracker",
+     "item"
+    ]
+   },
+   "HistoryPage": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/HistoryEntry"
+      }
+     },
+     "cursor": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "items",
+     "cursor"
+    ]
+   },
+   "Hub": {
+    "type": "object",
+    "properties": {
+     "groups": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/HubGroup"
+      }
+     },
+     "latest": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Fixture"
+      }
+     },
+     "live": {
+      "type": "number"
+     },
+     "partial": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "groups",
+     "latest",
+     "live",
+     "partial"
+    ]
+   },
+   "HubGroup": {
+    "type": "object",
+    "properties": {
+     "competition": {
+      "$ref": "#/components/schemas/Competition"
+     },
+     "fixtures": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Fixture"
+      }
+     }
+    },
+    "required": [
+     "competition",
+     "fixtures"
+    ]
+   },
+   "LineupPlayer": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "jersey": {
+      "type": "string"
+     },
+     "position": {
+      "type": "string"
+     },
+     "starter": {
+      "type": "boolean"
+     },
+     "subbedIn": {
+      "type": "boolean"
+     },
+     "subbedOut": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "starter",
+     "subbedIn",
+     "subbedOut"
+    ]
+   },
+   "MatchDetail": {
+    "type": "object",
+    "properties": {
+     "fixture": {
+      "$ref": "#/components/schemas/Fixture"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MatchEvent"
+      }
+     },
+     "stats": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MatchStat"
+      }
+     },
+     "lineups": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TeamLineup"
+      }
+     },
+     "bouts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Bout"
+      }
+     },
+     "attendance": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "fixture",
+     "events",
+     "stats",
+     "lineups",
+     "bouts"
+    ]
+   },
+   "MatchEvent": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "var",
+       "halftime",
+       "kickoff",
+       "fulltime",
+       "goal",
+       "own_goal",
+       "penalty_goal",
+       "penalty_missed",
+       "yellow_card",
+       "second_yellow",
+       "red_card",
+       "substitution"
+      ]
+     },
+     "minute": {
+      "type": "string"
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ]
+     },
+     "players": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "minute",
+     "players"
+    ]
+   },
+   "MatchStat": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "homeValue": {
+      "type": "number"
+     },
+     "awayValue": {
+      "type": "number"
+     },
+     "homeDisplay": {
+      "type": "string"
+     },
+     "awayDisplay": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "homeValue",
+     "awayValue",
+     "homeDisplay",
+     "awayDisplay"
+    ]
+   },
+   "MediaSegmentDto": {
+    "type": "object",
+    "properties": {
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Intro",
+       "Recap",
+       "Outro",
+       "Preview",
+       "Commercial",
+       "Unknown"
+      ]
+     },
+     "StartTicks": {
+      "type": "number"
+     },
+     "EndTicks": {
+      "type": "number"
+     }
+    }
+   },
+   "MediaSegmentDtoQueryResult": {
+    "type": "object",
+    "properties": {
+     "Items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MediaSegmentDto"
+      }
+     }
+    }
+   },
+   "MediaSourceInfo": {
+    "type": "object",
+    "properties": {
+     "Id": {
+      "type": "string",
+      "nullable": true
+     },
+     "Path": {
+      "type": "string",
+      "nullable": true
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "Grouping",
+       "Placeholder"
+      ]
+     },
+     "Container": {
+      "type": "string",
+      "nullable": true
+     },
+     "Size": {
+      "type": "number",
+      "nullable": true
+     },
+     "Name": {
+      "type": "string",
+      "nullable": true
+     },
+     "RunTimeTicks": {
+      "type": "number",
+      "nullable": true
+     },
+     "SupportsTranscoding": {
+      "type": "boolean"
+     },
+     "SupportsDirectPlay": {
+      "type": "boolean"
+     },
+     "IsInfiniteStream": {
+      "type": "boolean"
+     },
+     "RequiresOpening": {
+      "type": "boolean"
+     },
+     "LiveStreamId": {
+      "type": "string",
+      "nullable": true
+     },
+     "MediaStreams": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MediaStream"
+      },
+      "nullable": true
+     },
+     "Bitrate": {
+      "type": "number",
+      "nullable": true
+     },
+     "RequiredHttpHeaders": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "nullable": true
+      },
+      "nullable": true
+     },
+     "TranscodingUrl": {
+      "type": "string",
+      "nullable": true
+     },
+     "TranscodingContainer": {
+      "type": "string",
+      "nullable": true
+     },
+     "DefaultAudioStreamIndex": {
+      "type": "number",
+      "nullable": true
+     },
+     "DefaultSubtitleStreamIndex": {
+      "type": "number",
+      "nullable": true
+     }
+    }
+   },
+   "MediaStream": {
+    "type": "object",
+    "properties": {
+     "Codec": {
+      "type": "string",
+      "nullable": true
+     },
+     "Language": {
+      "type": "string",
+      "nullable": true
+     },
+     "Title": {
+      "type": "string",
+      "nullable": true
+     },
+     "VideoRange": {
+      "type": "string",
+      "enum": [
+       "Unknown",
+       "SDR",
+       "HDR"
+      ]
+     },
+     "DisplayTitle": {
+      "type": "string",
+      "nullable": true
+     },
+     "IsDefault": {
+      "type": "boolean"
+     },
+     "IsForced": {
+      "type": "boolean"
+     },
+     "IsHearingImpaired": {
+      "type": "boolean"
+     },
+     "Height": {
+      "type": "number",
+      "nullable": true
+     },
+     "Width": {
+      "type": "number",
+      "nullable": true
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "Subtitle",
+       "EmbeddedImage",
+       "Data",
+       "Lyric"
+      ]
+     },
+     "Index": {
+      "type": "number"
+     },
+     "IsExternal": {
+      "type": "boolean"
+     },
+     "DeliveryMethod": {
+      "type": "string",
+      "enum": [
+       "Encode",
+       "Embed",
+       "External",
+       "Hls",
+       "Drop"
+      ]
+     },
+     "DeliveryUrl": {
+      "type": "string",
+      "nullable": true
+     },
+     "IsTextSubtitleStream": {
+      "type": "boolean"
+     }
+    }
+   },
+   "MediaUrl": {
+    "type": "object",
+    "properties": {
+     "Url": {
+      "type": "string",
+      "nullable": true
+     },
+     "Name": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "NameGuidPair": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "PairPayload": {
+    "type": "object",
+    "properties": {
+     "v": {
+      "type": "number",
+      "enum": [
+       1
+      ]
+     },
+     "base": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "username": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/PairSettings"
+     }
+    },
+    "required": [
+     "v",
+     "base",
+     "name",
+     "username",
+     "password"
+    ]
+   },
+   "PairSettings": {
+    "type": "object",
+    "properties": {
+     "theme": {
+      "type": "string",
+      "enum": [
+       "system",
+       "light",
+       "dark"
+      ]
+     },
+     "sound": {
+      "type": "boolean"
+     },
+     "quality": {
+      "type": "number"
+     },
+     "back": {
+      "type": "string",
+      "enum": [
+       "stop",
+       "minimise"
+      ]
+     },
+     "dialogueBoost": {
+      "type": "number"
+     },
+     "nightMode": {
+      "type": "boolean"
+     }
+    }
+   },
+   "PickableUser": {
+    "type": "object",
+    "properties": {
+     "user": {
+      "$ref": "#/components/schemas/UserDto"
+     },
+     "avatar": {
+      "type": "string",
+      "nullable": true
+     },
+     "needs": {
+      "type": "string",
+      "enum": [
+       "pin",
+       "password",
+       "password-pin"
+      ],
+      "nullable": true
+     }
+    },
+    "required": [
+     "user",
+     "avatar",
+     "needs"
+    ]
+   },
+   "PlaybackInfoResponse": {
+    "type": "object",
+    "properties": {
+     "MediaSources": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MediaSourceInfo"
+      }
+     },
+     "PlaySessionId": {
+      "type": "string",
+      "nullable": true
+     },
+     "ErrorCode": {
+      "type": "string",
+      "enum": [
+       "NotAllowed",
+       "NoCompatibleStream",
+       "RateLimitExceeded"
+      ]
+     }
+    }
+   },
+   "PlayerStateInfo": {
+    "type": "object",
+    "properties": {
+     "PositionTicks": {
+      "type": "number",
+      "nullable": true
+     },
+     "IsPaused": {
+      "type": "boolean"
+     },
+     "AudioStreamIndex": {
+      "type": "number",
+      "nullable": true
+     },
+     "SubtitleStreamIndex": {
+      "type": "number",
+      "nullable": true
+     }
+    }
+   },
+   "ProfileCondition": {
+    "type": "object",
+    "properties": {
+     "Condition": {
+      "type": "string",
+      "enum": [
+       "Equals",
+       "NotEquals",
+       "LessThanEqual",
+       "GreaterThanEqual",
+       "EqualsAny"
+      ]
+     },
+     "Property": {
+      "type": "string",
+      "enum": [
+       "Width",
+       "Height",
+       "AudioChannels",
+       "AudioBitrate",
+       "AudioProfile",
+       "Has64BitOffsets",
+       "PacketLength",
+       "VideoBitDepth",
+       "VideoBitrate",
+       "VideoFramerate",
+       "VideoLevel",
+       "VideoProfile",
+       "VideoTimestamp",
+       "IsAnamorphic",
+       "RefFrames",
+       "NumAudioStreams",
+       "NumVideoStreams",
+       "IsSecondaryAudio",
+       "VideoCodecTag",
+       "IsAvc",
+       "IsInterlaced",
+       "AudioSampleRate",
+       "AudioBitDepth",
+       "VideoRangeType",
+       "NumStreams",
+       "VideoRotation"
+      ]
+     },
+     "Value": {
+      "type": "string",
+      "nullable": true
+     },
+     "IsRequired": {
+      "type": "boolean"
+     }
+    }
+   },
+   "PublicSystemInfo": {
+    "type": "object",
+    "properties": {
+     "ServerName": {
+      "type": "string"
+     },
+     "aiostreams": {
+      "type": "object",
+      "properties": {
+       "logo": {
+        "type": "string",
+        "nullable": true
+       },
+       "configureUrl": {
+        "type": "string",
+        "nullable": true
+       },
+       "pinSignIn": {
+        "type": "boolean"
+       },
+       "personal": {
+        "type": "boolean"
+       },
+       "features": {
+        "type": "object",
+        "properties": {
+         "history": {
+          "type": "number"
+         },
+         "configSignIn": {
+          "type": "number"
+         },
+         "users": {
+          "type": "number"
+         },
+         "playedUpTo": {
+          "type": "number"
+         },
+         "dropped": {
+          "type": "number"
+         },
+         "refreshVersions": {
+          "type": "number"
+         },
+         "versions": {
+          "type": "number"
+         },
+         "genreRequired": {
+          "type": "number"
+         },
+         "fillers": {
+          "type": "number"
+         },
+         "parties": {
+          "type": "number"
+         },
+         "reports": {
+          "type": "number"
+         },
+         "clientHints": {
+          "type": "number"
+         }
+        }
+       },
+       "css": {
+        "type": "string",
+        "nullable": true
+       },
+       "community": {
+        "type": "string",
+        "nullable": true
+       },
+       "parties": {
+        "type": "object",
+        "properties": {
+         "relay": {},
+         "defaultRelay": {
+          "type": "string",
+          "nullable": true
+         }
+        },
+        "required": [
+         "relay",
+         "defaultRelay"
+        ],
+        "nullable": true
+       },
+       "reports": {
+        "type": "object",
+        "properties": {
+         "forward": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "forward"
+        ],
+        "nullable": true
+       },
+       "version": {
+        "type": "object",
+        "properties": {
+         "tag": {
+          "type": "string"
+         },
+         "channel": {
+          "type": "string"
+         },
+         "commit": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "QuickConnectResult": {
+    "type": "object",
+    "properties": {
+     "Authenticated": {
+      "type": "boolean"
+     },
+     "Secret": {
+      "type": "string"
+     },
+     "Code": {
+      "type": "string"
+     }
+    }
+   },
+   "SearchHint": {
+    "type": "object",
+    "properties": {
+     "Id": {
+      "type": "string"
+     },
+     "Name": {
+      "type": "string"
+     },
+     "ProductionYear": {
+      "type": "number",
+      "nullable": true
+     }
+    }
+   },
+   "SearchHintResult": {
+    "type": "object",
+    "properties": {
+     "SearchHints": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SearchHint"
+      }
+     }
+    }
+   },
+   "Sent": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "forwarded": {
+      "type": "string",
+      "nullable": true
+     },
+     "forwardError": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "code",
+     "forwarded",
+     "forwardError"
+    ]
+   },
+   "SessionInfoDto": {
+    "type": "object",
+    "properties": {
+     "PlayState": {
+      "$ref": "#/components/schemas/PlayerStateInfo"
+     },
+     "PlayableMediaTypes": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "Unknown",
+        "Audio",
+        "Video",
+        "Book",
+        "Photo"
+       ]
+      }
+     },
+     "Id": {
+      "type": "string",
+      "nullable": true
+     },
+     "UserId": {
+      "type": "string"
+     },
+     "UserName": {
+      "type": "string",
+      "nullable": true
+     },
+     "Client": {
+      "type": "string",
+      "nullable": true
+     },
+     "LastPlaybackCheckIn": {
+      "type": "string"
+     },
+     "DeviceName": {
+      "type": "string",
+      "nullable": true
+     },
+     "NowPlayingItem": {
+      "$ref": "#/components/schemas/BaseItemDto"
+     },
+     "DeviceId": {
+      "type": "string",
+      "nullable": true
+     },
+     "SupportsMediaControl": {
+      "type": "boolean"
+     },
+     "SupportsRemoteControl": {
+      "type": "boolean"
+     },
+     "SupportedCommands": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "Back",
+        "PageDown",
+        "ChannelDown",
+        "PageUp",
+        "ChannelUp",
+        "SetAudioStreamIndex",
+        "SetSubtitleStreamIndex",
+        "MoveUp",
+        "MoveDown",
+        "MoveLeft",
+        "MoveRight",
+        "PreviousLetter",
+        "NextLetter",
+        "ToggleOsd",
+        "ToggleContextMenu",
+        "Select",
+        "TakeScreenshot",
+        "SendKey",
+        "SendString",
+        "GoHome",
+        "GoToSettings",
+        "VolumeUp",
+        "VolumeDown",
+        "Mute",
+        "Unmute",
+        "ToggleMute",
+        "SetVolume",
+        "ToggleFullscreen",
+        "DisplayContent",
+        "GoToSearch",
+        "DisplayMessage",
+        "SetRepeatMode",
+        "Guide",
+        "ToggleStats",
+        "PlayMediaSource",
+        "PlayTrailers",
+        "SetShuffleQueue",
+        "PlayState",
+        "PlayNext",
+        "ToggleOsdMenu",
+        "Play",
+        "SetMaxStreamingBitrate",
+        "SetPlaybackOrder"
+       ]
+      }
+     }
+    }
+   },
+   "StandingGroup": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/StandingRow"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "rows"
+    ]
+   },
+   "StandingRow": {
+    "type": "object",
+    "properties": {
+     "rank": {
+      "type": "number"
+     },
+     "team": {
+      "$ref": "#/components/schemas/Team"
+     },
+     "played": {
+      "type": "number"
+     },
+     "wins": {
+      "type": "number"
+     },
+     "draws": {
+      "type": "number"
+     },
+     "losses": {
+      "type": "number"
+     },
+     "difference": {
+      "type": "string"
+     },
+     "points": {
+      "type": "number"
+     },
+     "percent": {
+      "type": "string"
+     },
+     "zone": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "colorHex": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "colorHex"
+      ]
+     }
+    },
+    "required": [
+     "rank",
+     "team"
+    ]
+   },
+   "SubtitleProfile": {
+    "type": "object",
+    "properties": {
+     "Format": {
+      "type": "string",
+      "nullable": true
+     },
+     "Method": {
+      "type": "string",
+      "enum": [
+       "Encode",
+       "Embed",
+       "External",
+       "Hls",
+       "Drop"
+      ]
+     },
+     "DidlMode": {
+      "type": "string",
+      "nullable": true
+     },
+     "Language": {
+      "type": "string",
+      "nullable": true
+     },
+     "Container": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "Team": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "shortName": {
+      "type": "string"
+     },
+     "abbr": {
+      "type": "string"
+     },
+     "logo": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "form": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "L",
+        "W",
+        "D"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "shortName",
+     "abbr"
+    ]
+   },
+   "TeamDetail": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "$ref": "#/components/schemas/Team"
+     },
+     "upcoming": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Fixture"
+      }
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Fixture"
+      }
+     },
+     "standings": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/StandingRow"
+      }
+     }
+    },
+    "required": [
+     "team",
+     "upcoming",
+     "results",
+     "standings"
+    ]
+   },
+   "TeamLineup": {
+    "type": "object",
+    "properties": {
+     "side": {
+      "type": "string",
+      "enum": [
+       "home",
+       "away"
+      ]
+     },
+     "formation": {
+      "type": "string"
+     },
+     "players": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LineupPlayer"
+      }
+     }
+    },
+    "required": [
+     "side",
+     "players"
+    ]
+   },
+   "TranscodingProfile": {
+    "type": "object",
+    "properties": {
+     "Container": {
+      "type": "string"
+     },
+     "Type": {
+      "type": "string",
+      "enum": [
+       "Audio",
+       "Video",
+       "Subtitle",
+       "Lyric",
+       "Photo"
+      ]
+     },
+     "VideoCodec": {
+      "type": "string"
+     },
+     "AudioCodec": {
+      "type": "string"
+     },
+     "Protocol": {
+      "type": "string",
+      "enum": [
+       "hls",
+       "http"
+      ]
+     },
+     "EstimateContentLength": {
+      "type": "boolean"
+     },
+     "EnableMpegtsM2TsMode": {
+      "type": "boolean"
+     },
+     "TranscodeSeekInfo": {
+      "type": "string",
+      "enum": [
+       "Auto",
+       "Bytes"
+      ]
+     },
+     "CopyTimestamps": {
+      "type": "boolean"
+     },
+     "Context": {
+      "type": "string",
+      "enum": [
+       "Streaming",
+       "Static"
+      ]
+     },
+     "EnableSubtitlesInManifest": {
+      "type": "boolean"
+     },
+     "MaxAudioChannels": {
+      "type": "string",
+      "nullable": true
+     },
+     "MinSegments": {
+      "type": "number"
+     },
+     "SegmentLength": {
+      "type": "number"
+     },
+     "BreakOnNonKeyFrames": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "Conditions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProfileCondition"
+      }
+     },
+     "EnableAudioVbrEncoding": {
+      "type": "boolean"
+     }
+    }
+   },
+   "TrickplayInfoDto": {
+    "type": "object",
+    "properties": {
+     "Width": {
+      "type": "number"
+     },
+     "Height": {
+      "type": "number"
+     },
+     "TileWidth": {
+      "type": "number"
+     },
+     "TileHeight": {
+      "type": "number"
+     },
+     "ThumbnailCount": {
+      "type": "number"
+     },
+     "Interval": {
+      "type": "number"
+     },
+     "Bandwidth": {
+      "type": "number"
+     }
+    }
+   },
+   "UserConfiguration": {
+    "type": "object",
+    "properties": {
+     "AudioLanguagePreference": {
+      "type": "string",
+      "nullable": true
+     },
+     "PlayDefaultAudioTrack": {
+      "type": "boolean"
+     },
+     "SubtitleLanguagePreference": {
+      "type": "string",
+      "nullable": true
+     },
+     "DisplayMissingEpisodes": {
+      "type": "boolean"
+     },
+     "GroupedFolders": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "SubtitleMode": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "Always",
+       "OnlyForced",
+       "None",
+       "Smart"
+      ]
+     },
+     "DisplayCollectionsView": {
+      "type": "boolean"
+     },
+     "EnableLocalPassword": {
+      "type": "boolean"
+     },
+     "OrderedViews": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "LatestItemsExcludes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "MyMediaExcludes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "HidePlayedInLatest": {
+      "type": "boolean"
+     },
+     "RememberAudioSelections": {
+      "type": "boolean"
+     },
+     "RememberSubtitleSelections": {
+      "type": "boolean"
+     },
+     "EnableNextEpisodeAutoPlay": {
+      "type": "boolean"
+     },
+     "CastReceiverId": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "UserDto": {
+    "type": "object",
+    "properties": {
+     "Name": {
+      "type": "string",
+      "nullable": true
+     },
+     "Id": {
+      "type": "string"
+     },
+     "PrimaryImageTag": {
+      "type": "string",
+      "nullable": true
+     },
+     "HasPassword": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "Configuration": {
+      "$ref": "#/components/schemas/UserConfiguration"
+     },
+     "Policy": {
+      "$ref": "#/components/schemas/UserPolicy"
+     }
+    }
+   },
+   "UserItemDataDto": {
+    "type": "object",
+    "properties": {
+     "Rating": {
+      "type": "number",
+      "nullable": true
+     },
+     "PlayedPercentage": {
+      "type": "number",
+      "nullable": true
+     },
+     "UnplayedItemCount": {
+      "type": "number",
+      "nullable": true
+     },
+     "PlaybackPositionTicks": {
+      "type": "number"
+     },
+     "PlayCount": {
+      "type": "number"
+     },
+     "IsFavorite": {
+      "type": "boolean"
+     },
+     "Likes": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "LastPlayedDate": {
+      "type": "string",
+      "nullable": true
+     },
+     "Played": {
+      "type": "boolean"
+     }
+    }
+   },
+   "UserPolicy": {
+    "type": "object",
+    "properties": {
+     "EnableUserPreferenceAccess": {
+      "type": "boolean"
+     },
+     "EnableVideoPlaybackTranscoding": {
+      "type": "boolean"
+     }
+    }
+   },
+   "WebActivity": {
+    "type": "object",
+    "properties": {
+     "users": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WebUser"
+      }
+     },
+     "sessions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SessionInfoDto"
+      }
+     }
+    },
+    "required": [
+     "users",
+     "sessions"
+    ]
+   },
+   "WebUser": {
+    "type": "object",
+    "properties": {
+     "user": {
+      "$ref": "#/components/schemas/UserDto"
+     },
+     "avatar": {
+      "type": "string",
+      "nullable": true
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "historyOf": {
+      "type": "string"
+     },
+     "counts": {
+      "$ref": "#/components/schemas/HistoryCounts",
+      "nullable": true
+     }
+    },
+    "required": [
+     "user",
+     "avatar",
+     "locked",
+     "historyOf",
+     "counts"
+    ]
+   }
+  }
+ }
+}

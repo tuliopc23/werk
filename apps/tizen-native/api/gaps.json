@@ -1,0 +1,2751 @@
+{
+ "operations": [
+  {
+   "operation": "deleteItemsByplaylist",
+   "method": "DELETE",
+   "path": "/Items/{playlist}",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/playlists.ts:246"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "deletePlaylistsByplaylistItems",
+   "method": "DELETE",
+   "path": "/Playlists/{playlist}/Items",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:218"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "deleteUserFavoriteItemsByitemId",
+   "method": "DELETE",
+   "path": "/UserFavoriteItems/{itemId}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:269"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "deleteUserItemsByitemIdRating",
+   "method": "DELETE",
+   "path": "/UserItems/{itemId}/Rating",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:298"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "deleteUserPlayedItemsByitemId",
+   "method": "DELETE",
+   "path": "/UserPlayedItems/{itemId}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:121"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "deleteVideosActiveEncodings",
+   "method": "DELETE",
+   "path": "/Videos/ActiveEncodings",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/transcoding.ts:79"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getAIOStreamsActivity",
+   "method": "GET",
+   "path": "/AIOStreams/Activity",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/history.ts:38",
+    "app/settings/page.tsx:682"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "CastReceiverId",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "ExternalUrls",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "LastPlaybackCheckIn",
+     "LatestItemsExcludes",
+     "Likes",
+     "LocationType",
+     "MyMediaExcludes",
+     "OrderedViews",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange",
+     "historyOf"
+    ],
+    "fieldsRead": 98,
+    "fieldsTotal": 132
+   }
+  },
+  {
+   "operation": "getAIOStreamsHistory",
+   "method": "GET",
+   "path": "/AIOStreams/History",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/history.ts:55"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 78,
+    "fieldsTotal": 100
+   }
+  },
+  {
+   "operation": "getAIOStreamsHistoryExport",
+   "method": "GET",
+   "path": "/AIOStreams/History/Export",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "app/history/page.tsx:720"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getAIOStreamsUsers",
+   "method": "GET",
+   "path": "/AIOStreams/Users",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/session.tsx:226",
+    "lib/jellyfin/session.tsx:237",
+    "lib/jellyfin/session.tsx:396",
+    "lib/jellyfin/history.ts:22",
+    "lib/profiles.ts:33"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsRead": 17,
+    "fieldsTotal": 27
+   }
+  },
+  {
+   "operation": "getDisplayPreferencesAiostreamsweb",
+   "method": "GET",
+   "path": "/DisplayPreferences/aiostreams-web",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/settings/store.ts:139"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "client",
+     "userId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "getDisplayPreferencesAiostreamswebtracks",
+   "method": "GET",
+   "path": "/DisplayPreferences/aiostreams-web-tracks",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/playback/show-tracks.ts:69"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "client",
+     "userId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "getGenres",
+   "method": "GET",
+   "path": "/Genres",
+   "server": "jellyfin",
+   "page": "Search and discover",
+   "web": [
+    "lib/jellyfin/queries.ts:356"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "ParentId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getItems",
+   "method": "GET",
+   "path": "/Items",
+   "server": "jellyfin",
+   "page": "Home and browse",
+   "web": [
+    "lib/jellyfin/queries.ts:201",
+    "lib/jellyfin/queries.ts:269",
+    "lib/jellyfin/queries.ts:295",
+    "lib/jellyfin/queries.ts:335",
+    "lib/jellyfin/queries.ts:397",
+    "lib/jellyfin/queries.ts:459",
+    "lib/playlists.ts:97",
+    "lib/jellyfin/history.ts:128",
+    "lib/jellyfin/history.ts:183",
+    "components/media/random-pick.tsx:87",
+    "features/live-tv/live-tv.ts:204",
+    "features/live-tv/live-tv.ts:315",
+    "lib/party/follow.ts:77",
+    "lib/sports/data.ts:233"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "GenreIds",
+     "Genres",
+     "Filters",
+     "PersonIds",
+     "MinPremiereDate",
+     "MaxPremiereDate",
+     "Fields"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getItemsByitemIdImagesBackdrop0",
+   "method": "GET",
+   "path": "/Items/{itemId}/Images/Backdrop/0",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/artwork/urls.ts:98"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getItemsByitemIdImagesLogo",
+   "method": "GET",
+   "path": "/Items/{itemId}/Images/Logo",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/artwork/urls.ts:98"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "tag",
+     "maxWidth",
+     "quality"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getItemsByitemIdImagesPrimary",
+   "method": "GET",
+   "path": "/Items/{itemId}/Images/Primary",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/artwork/urls.ts:98"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "quality"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getItemsByitemIdImagesThumb",
+   "method": "GET",
+   "path": "/Items/{itemId}/Images/Thumb",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/artwork/urls.ts:98"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "tag",
+     "maxWidth",
+     "quality"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getItemsByitemIdSimilar",
+   "method": "GET",
+   "path": "/Items/{itemId}/Similar",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/jellyfin/queries.ts:635"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "Limit"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getLiveTvChannels",
+   "method": "GET",
+   "path": "/LiveTv/Channels",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "features/live-tv/live-tv.ts:217",
+    "lib/sports/data.ts:173"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "IsFavorite",
+     "GenreIds",
+     "AddCurrentProgram"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getLiveTvGuideInfo",
+   "method": "GET",
+   "path": "/LiveTv/GuideInfo",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "features/live-tv/live-tv.ts:339"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 2,
+    "fieldsTotal": 2
+   }
+  },
+  {
+   "operation": "getMediaSegmentsByitemId",
+   "method": "GET",
+   "path": "/MediaSegments/{itemId}",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/jellyfin/playback-info.ts:281"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 4,
+    "fieldsTotal": 4
+   }
+  },
+  {
+   "operation": "getPartyV1Parties",
+   "method": "GET",
+   "path": "/party/v1/parties",
+   "server": "party",
+   "page": "Devices and party",
+   "web": [
+    "features/party/not-in-party.tsx"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getPlaybackBitrateTest",
+   "method": "GET",
+   "path": "/Playback/BitrateTest",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "features/playback-check/use-playback-check.ts:86"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getPlaylistsByplaylist",
+   "method": "GET",
+   "path": "/Playlists/{playlist}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:199"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "getPlaylistsByplaylistItems",
+   "method": "GET",
+   "path": "/Playlists/{playlist}/Items",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:112"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getQuickConnectConnect",
+   "method": "GET",
+   "path": "/QuickConnect/Connect",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/sign-in/page.tsx:421"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 3,
+    "fieldsTotal": 3
+   }
+  },
+  {
+   "operation": "getQuickConnectEnabled",
+   "method": "GET",
+   "path": "/QuickConnect/Enabled",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/settings/account.tsx:43",
+    "app/sign-in/page.tsx:526"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getSearchHints",
+   "method": "GET",
+   "path": "/Search/Hints",
+   "server": "jellyfin",
+   "page": "Search and discover",
+   "web": [
+    "lib/jellyfin/queries.ts:418"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 4,
+    "fieldsTotal": 4
+   }
+  },
+  {
+   "operation": "getSessions",
+   "method": "GET",
+   "path": "/Sessions",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/history.ts:70",
+    "lib/jellyfin/history.ts:84"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "ActiveWithinSeconds"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "LastPlaybackCheckIn",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 79,
+    "fieldsTotal": 102
+   }
+  },
+  {
+   "operation": "getShowsByseriesIdEpisodes",
+   "method": "GET",
+   "path": "/Shows/{seriesId}/Episodes",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/jellyfin/queries.ts:554",
+    "lib/jellyfin/queries.ts:685",
+    "lib/jellyfin/queries.ts:721",
+    "lib/jellyfin/watch-state.ts:209",
+    "components/media/random-pick.tsx:100",
+    "lib/party/follow.ts:93"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "SeasonId",
+     "AdjacentTo",
+     "StartItemId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getShowsByseriesIdSeasons",
+   "method": "GET",
+   "path": "/Shows/{seriesId}/Seasons",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/jellyfin/queries.ts:545"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getShowsNextUp",
+   "method": "GET",
+   "path": "/Shows/NextUp",
+   "server": "jellyfin",
+   "page": "Home and browse",
+   "web": [
+    "lib/jellyfin/queries.ts:115",
+    "lib/jellyfin/queries.ts:564"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "SeriesId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getShowsUpcoming",
+   "method": "GET",
+   "path": "/Shows/Upcoming",
+   "server": "jellyfin",
+   "page": "Home and browse",
+   "web": [
+    "lib/jellyfin/queries.ts:320"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getSystemInfo",
+   "method": "GET",
+   "path": "/System/Info",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "features/playback-check/use-playback-check.ts:61"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getSystemInfoPublic",
+   "method": "GET",
+   "path": "/System/Info/Public",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/server-info.ts:110",
+    "lib/jellyfin/servers.ts:149",
+    "app/settings/about.tsx:58"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "clientHints",
+     "fillers",
+     "playedUpTo",
+     "refreshVersions"
+    ],
+    "fieldsRead": 25,
+    "fieldsTotal": 29
+   }
+  },
+  {
+   "operation": "getUserItemsResume",
+   "method": "GET",
+   "path": "/UserItems/Resume",
+   "server": "jellyfin",
+   "page": "Home and browse",
+   "web": [
+    "lib/jellyfin/queries.ts:100",
+    "lib/jellyfin/history.ts:183"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "Filters"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getUsersBytargetConfiguration",
+   "method": "GET",
+   "path": "/Users/{target}/Configuration",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/user-config.ts:60"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsRead": 7,
+    "fieldsTotal": 16
+   }
+  },
+  {
+   "operation": "getUsersByuserIdImagesPrimary",
+   "method": "GET",
+   "path": "/Users/{userId}/Images/Primary",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/sign-in/page.tsx:385"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getUsersMe",
+   "method": "GET",
+   "path": "/Users/Me",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/user-config.ts:61",
+    "lib/jellyfin/session.tsx:284",
+    "lib/jellyfin/servers.ts:150",
+    "lib/profiles.ts:43"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsRead": 14,
+    "fieldsTotal": 24
+   }
+  },
+  {
+   "operation": "getUsersPublic",
+   "method": "GET",
+   "path": "/Users/Public",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/sign-in/page.tsx:520"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsRead": 14,
+    "fieldsTotal": 24
+   }
+  },
+  {
+   "operation": "getUserViews",
+   "method": "GET",
+   "path": "/UserViews",
+   "server": "jellyfin",
+   "page": "Home and browse",
+   "web": [
+    "lib/jellyfin/queries.ts:60"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "getV1Byid",
+   "method": "GET",
+   "path": "/v1/{id}",
+   "server": "pairing",
+   "page": "Devices and party",
+   "web": [
+    "lib/pairing/client.ts"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "dialogueBoost",
+     "nightMode"
+    ],
+    "fieldsRead": 10,
+    "fieldsTotal": 12
+   }
+  },
+  {
+   "operation": "getV1ByidStatus",
+   "method": "GET",
+   "path": "/v1/{id}/status",
+   "server": "pairing",
+   "page": "Devices and party",
+   "web": [
+    "lib/pairing/client.ts"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getV1Items",
+   "method": "GET",
+   "path": "/v1/items",
+   "server": "community",
+   "page": "Account and settings",
+   "web": [
+    "lib/community/index.ts"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "kind",
+     "cursor",
+     "q",
+     "compat"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "author",
+     "displayName",
+     "screenshot"
+    ],
+    "fieldsRead": 6,
+    "fieldsTotal": 9
+   }
+  },
+  {
+   "operation": "getV1PayloadsBysha",
+   "method": "GET",
+   "path": "/v1/payloads/{sha}",
+   "server": "community",
+   "page": "Account and settings",
+   "web": [
+    "lib/community/index.ts"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getVideosByitemIdStream",
+   "method": "GET",
+   "path": "/Videos/{itemId}/stream",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/stream.ts:15"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getVideosByitemIdTrickplayBywidthByatjp",
+   "method": "GET",
+   "path": "/Videos/{itemId}/Trickplay/{width}/{at}.jpg",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/trickplay.ts:63",
+    "lib/playback/trickplay.ts:89"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "ApiKey"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "getWerkSportsCatalog",
+   "method": "GET",
+   "path": "/Werk/Sports/Catalog",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:64"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "getWerkSportsCompetitionsBykeyMatches",
+   "method": "GET",
+   "path": "/Werk/Sports/Competitions/{key}/Matches",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:49"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "entrants",
+     "flag"
+    ],
+    "fieldsRead": 26,
+    "fieldsTotal": 28
+   }
+  },
+  {
+   "operation": "getWerkSportsCompetitionsBykeyStandings",
+   "method": "GET",
+   "path": "/Werk/Sports/Competitions/{key}/Standings",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:50"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 20,
+    "fieldsTotal": 20
+   }
+  },
+  {
+   "operation": "getWerkSportsCompetitionsBykeyTeams",
+   "method": "GET",
+   "path": "/Werk/Sports/Competitions/{key}/Teams",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:51"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 7,
+    "fieldsTotal": 7
+   }
+  },
+  {
+   "operation": "getWerkSportsHub",
+   "method": "GET",
+   "path": "/Werk/Sports/Hub",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:47"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "entrants",
+     "flag"
+    ],
+    "fieldsRead": 33,
+    "fieldsTotal": 35
+   }
+  },
+  {
+   "operation": "getWerkSportsMatchesBykeyByid",
+   "method": "GET",
+   "path": "/Werk/Sports/Matches/{key}/{id}",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:55"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "entrants",
+     "flag"
+    ],
+    "fieldsRead": 48,
+    "fieldsTotal": 50
+   }
+  },
+  {
+   "operation": "getWerkSportsTeamsBykeyByid",
+   "method": "GET",
+   "path": "/Werk/Sports/Teams/{key}/{id}",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "lib/sports/data.ts:53"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "entrants",
+     "flag"
+    ],
+    "fieldsRead": 41,
+    "fieldsTotal": 43
+   }
+  },
+  {
+   "operation": "postAIOStreamsHistoryClear",
+   "method": "POST",
+   "path": "/AIOStreams/History/Clear",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:314"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "postAIOStreamsPlayedUpToByepisodeId",
+   "method": "POST",
+   "path": "/AIOStreams/PlayedUpTo/{episodeId}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:208"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postAIOStreamsReports",
+   "method": "POST",
+   "path": "/AIOStreams/Reports",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "components/send-report.tsx:96"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 3,
+    "fieldsTotal": 3
+   }
+  },
+  {
+   "operation": "postAIOStreamsToken",
+   "method": "POST",
+   "path": "/AIOStreams/Token",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/session.tsx:99",
+    "lib/jellyfin/session.tsx:189",
+    "lib/jellyfin/session.tsx:487"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews",
+     "ServerId"
+    ],
+    "fieldsRead": 16,
+    "fieldsTotal": 27
+   }
+  },
+  {
+   "operation": "postDisplayPreferencesAiostreamsweb",
+   "method": "POST",
+   "path": "/DisplayPreferences/aiostreams-web",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/settings/store.ts:172"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "client",
+     "userId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postDisplayPreferencesAiostreamswebtracks",
+   "method": "POST",
+   "path": "/DisplayPreferences/aiostreams-web-tracks",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/playback/show-tracks.ts:164"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "client",
+     "userId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postItemsByitemIdChooseFile",
+   "method": "POST",
+   "path": "/Items/{itemId}/ChooseFile",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/start.ts:67"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "postItemsByitemIdPlaybackInfo",
+   "method": "POST",
+   "path": "/Items/{itemId}/PlaybackInfo",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/jellyfin/playback-info.ts:100",
+    "lib/playback/transcoding.ts:52"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "MediaSourceFields"
+    ],
+    "bodyMissing": [
+     "EnableRequiredHttpHeaders",
+     "EnableTorrents",
+     "EnableUsenet",
+     "EnableYouTube",
+     "Refresh"
+    ],
+    "fieldsMissing": [
+     "DeliveryMethod",
+     "ErrorCode",
+     "IsInfiniteStream",
+     "IsTextSubtitleStream",
+     "LiveStreamId",
+     "RequiresOpening",
+     "TranscodingContainer",
+     "VideoRange"
+    ],
+    "fieldsRead": 29,
+    "fieldsTotal": 37
+   }
+  },
+  {
+   "operation": "postLiveStreamsClose",
+   "method": "POST",
+   "path": "/LiveStreams/Close",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/transcoding.ts:88"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "liveStreamId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postLiveTvPrograms",
+   "method": "POST",
+   "path": "/LiveTv/Programs",
+   "server": "jellyfin",
+   "page": "Live and sports",
+   "web": [
+    "features/live-tv/live-tv.ts:384",
+    "lib/sports/data.ts:222"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [
+     "ChannelIds",
+     "MaxStartDate",
+     "MinEndDate"
+    ],
+    "fieldsMissing": [
+     "AirDays",
+     "AirTime",
+     "Bandwidth",
+     "ChannelName",
+     "ChildCount",
+     "DeliveryMethod",
+     "ExternalUrls",
+     "IndexNumberEnd",
+     "IsLive",
+     "IsSeries",
+     "IsSports",
+     "IsTextSubtitleStream",
+     "Likes",
+     "LocationType",
+     "ParentLogoImageTag",
+     "ParentLogoItemId",
+     "PrimaryImageAspectRatio",
+     "ProductionLocations",
+     "ProviderIds",
+     "SeasonId",
+     "Studios",
+     "VideoRange"
+    ],
+    "fieldsRead": 66,
+    "fieldsTotal": 88
+   }
+  },
+  {
+   "operation": "postPlaylists",
+   "method": "POST",
+   "path": "/Playlists",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:185"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 1,
+    "fieldsTotal": 1
+   }
+  },
+  {
+   "operation": "postPlaylistsByplaylist",
+   "method": "POST",
+   "path": "/Playlists/{playlist}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:242"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postPlaylistsByplaylistItems",
+   "method": "POST",
+   "path": "/Playlists/{playlist}/Items",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:206"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "position"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postPlaylistsByplaylistItemsByPlaylistItemIdMoveByindex",
+   "method": "POST",
+   "path": "/Playlists/{playlist}/Items/{PlaylistItemId}/Move/{index}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/playlists.ts:232"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postQuickConnectAuthorize",
+   "method": "POST",
+   "path": "/QuickConnect/Authorize",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/settings/account.tsx:171"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postQuickConnectInitiate",
+   "method": "POST",
+   "path": "/QuickConnect/Initiate",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "app/sign-in/page.tsx:413"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 3,
+    "fieldsTotal": 3
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdCommand",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Command",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:59"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlaying",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:46"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "mediaSourceId"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingFastForward",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/FastForward",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingNextTrack",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/NextTrack",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingPause",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/Pause",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingPreviousTrack",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/PreviousTrack",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingRewind",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/Rewind",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingSeek",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/Seek",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingStop",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/Stop",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsBysessionIdPlayingUnpause",
+   "method": "POST",
+   "path": "/Sessions/{sessionId}/Playing/Unpause",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "lib/remote/control.ts:53"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [
+     "seekPositionTicks"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsCapabilitiesFull",
+   "method": "POST",
+   "path": "/Sessions/Capabilities/Full",
+   "server": "jellyfin",
+   "page": "Devices and party",
+   "web": [
+    "features/remote/server-events.ts:90"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsLogout",
+   "method": "POST",
+   "path": "/Sessions/Logout",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/session.tsx:122",
+    "features/pairing/pair-phone.tsx:79"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsPlaying",
+   "method": "POST",
+   "path": "/Sessions/Playing",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/reporter.ts:78"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [
+     "LiveStreamId"
+    ],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsPlayingProgress",
+   "method": "POST",
+   "path": "/Sessions/Playing/Progress",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/reporter.ts:96"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [
+     "LiveStreamId"
+    ],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postSessionsPlayingStopped",
+   "method": "POST",
+   "path": "/Sessions/Playing/Stopped",
+   "server": "jellyfin",
+   "page": "Playback",
+   "web": [
+    "lib/playback/reporter.ts:114"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [
+     "LiveStreamId"
+    ],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUserFavoriteItemsByitemId",
+   "method": "POST",
+   "path": "/UserFavoriteItems/{itemId}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:268"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUserItemsByitemIdRating",
+   "method": "POST",
+   "path": "/UserItems/{itemId}/Rating",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:282"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [
+     "Likes"
+    ],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUserItemsByitemIdUserData",
+   "method": "POST",
+   "path": "/UserItems/{itemId}/UserData",
+   "server": "jellyfin",
+   "page": "Title and people",
+   "web": [
+    "lib/jellyfin/watch-state.ts:147",
+    "lib/jellyfin/watch-state.ts:179",
+    "lib/jellyfin/watch-state.ts:299",
+    "lib/playback/reporter.ts:161"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUserPlayedItemsByitemId",
+   "method": "POST",
+   "path": "/UserPlayedItems/{itemId}",
+   "server": "jellyfin",
+   "page": "History and playlists",
+   "web": [
+    "lib/jellyfin/watch-state.ts:120",
+    "lib/jellyfin/watch-state.ts:244",
+    "lib/playback/external-return.ts:67"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUsersAuthenticateByName",
+   "method": "POST",
+   "path": "/Users/AuthenticateByName",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/session.tsx:365",
+    "features/pairing/pair-phone.tsx:65"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews",
+     "ServerId"
+    ],
+    "fieldsRead": 16,
+    "fieldsTotal": 27
+   }
+  },
+  {
+   "operation": "postUsersAuthenticateWithQuickConnect",
+   "method": "POST",
+   "path": "/Users/AuthenticateWithQuickConnect",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/session.tsx:382"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "EnableUserPreferenceAccess",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews",
+     "ServerId"
+    ],
+    "fieldsRead": 16,
+    "fieldsTotal": 27
+   }
+  },
+  {
+   "operation": "postUsersBytargetConfiguration",
+   "method": "POST",
+   "path": "/Users/{target}/Configuration",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/user-config.ts:67"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postUsersConfiguration",
+   "method": "POST",
+   "path": "/Users/Configuration",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "lib/jellyfin/user-config.ts:68"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [
+     "CastReceiverId",
+     "DisplayCollectionsView",
+     "DisplayMissingEpisodes",
+     "EnableLocalPassword",
+     "GroupedFolders",
+     "HidePlayedInLatest",
+     "LatestItemsExcludes",
+     "MyMediaExcludes",
+     "OrderedViews"
+    ],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postV1ByidResult",
+   "method": "POST",
+   "path": "/v1/{id}/result",
+   "server": "pairing",
+   "page": "Devices and party",
+   "web": [
+    "lib/pairing/client.ts"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postV1ItemsByidInstalls",
+   "method": "POST",
+   "path": "/v1/items/{id}/installs",
+   "server": "community",
+   "page": "Account and settings",
+   "web": [
+    "lib/community/index.ts"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "postV1ItemsCheck",
+   "method": "POST",
+   "path": "/v1/items/check",
+   "server": "community",
+   "page": "Account and settings",
+   "web": [
+    "lib/community/index.ts"
+   ],
+   "native": {
+    "called": false,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [
+     "changelog",
+     "major"
+    ],
+    "fieldsRead": 6,
+    "fieldsTotal": 8
+   }
+  },
+  {
+   "operation": "putV1Byid",
+   "method": "PUT",
+   "path": "/v1/{id}",
+   "server": "pairing",
+   "page": "Devices and party",
+   "web": [
+    "lib/pairing/client.ts"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "wsPartyV1",
+   "method": "WS",
+   "path": "/party/v1",
+   "server": "party",
+   "page": "Devices and party",
+   "web": [
+    "lib/party/relay.ts"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  },
+  {
+   "operation": "wsSocket",
+   "method": "WS",
+   "path": "/socket",
+   "server": "jellyfin",
+   "page": "Account and settings",
+   "web": [
+    "features/remote/server-events.ts"
+   ],
+   "native": {
+    "called": true,
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 0,
+    "fieldsTotal": 0
+   }
+  }
+ ],
+ "types": [
+  {
+   "type": "UserPolicy",
+   "missing": [
+    {
+     "field": "EnableUserPreferenceAccess",
+     "web": [
+      "lib/jellyfin/user-config.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "BaseItemDto",
+   "missing": [
+    {
+     "field": "ExternalUrls",
+     "web": [
+      "app/item/_components/header.tsx",
+      "app/person/page.tsx"
+     ]
+    },
+    {
+     "field": "ProductionLocations",
+     "web": [
+      "app/item/_components/details.tsx",
+      "app/person/page.tsx"
+     ]
+    },
+    {
+     "field": "ChannelName",
+     "web": [
+      "lib/format.ts",
+      "features/live-tv/live-tv.ts"
+     ]
+    },
+    {
+     "field": "IndexNumberEnd",
+     "web": [
+      "components/media/episodes.tsx"
+     ]
+    },
+    {
+     "field": "ProviderIds",
+     "web": [
+      "lib/playback/upscaling.ts",
+      "lib/playback/now-playing.ts"
+     ]
+    },
+    {
+     "field": "Studios",
+     "web": [
+      "app/item/_components/details.tsx"
+     ]
+    },
+    {
+     "field": "ParentLogoItemId",
+     "web": [
+      "lib/artwork/urls.ts"
+     ]
+    },
+    {
+     "field": "ChildCount",
+     "web": [
+      "features/playlists/playlists.tsx"
+     ]
+    },
+    {
+     "field": "SeasonId",
+     "web": [
+      "lib/playback/upscaling.ts",
+      "lib/paths.ts",
+      "lib/jellyfin/watch-state.ts",
+      "features/player/episodes.tsx"
+     ]
+    },
+    {
+     "field": "AirTime",
+     "web": [
+      "app/item/_components/details.tsx"
+     ]
+    },
+    {
+     "field": "AirDays",
+     "web": [
+      "app/item/_components/details.tsx"
+     ]
+    },
+    {
+     "field": "PrimaryImageAspectRatio",
+     "web": [
+      "lib/artwork/urls.ts"
+     ]
+    },
+    {
+     "field": "ParentLogoImageTag",
+     "web": [
+      "lib/artwork/urls.ts"
+     ]
+    },
+    {
+     "field": "LocationType",
+     "web": [
+      "lib/format.ts",
+      "lib/playlists.ts",
+      "components/media/hero.tsx",
+      "app/item/_components/actions.tsx"
+     ]
+    },
+    {
+     "field": "IsSports",
+     "web": [
+      "lib/spoilers/replay.ts"
+     ]
+    },
+    {
+     "field": "IsSeries",
+     "web": [
+      "app/live-tv/_components/channel-details.tsx"
+     ]
+    },
+    {
+     "field": "IsLive",
+     "web": [
+      "lib/spoilers/replay.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "UserItemDataDto",
+   "missing": [
+    {
+     "field": "Likes",
+     "web": [
+      "app/item/_components/actions.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "MediaStream",
+   "missing": [
+    {
+     "field": "VideoRange",
+     "web": [
+      "lib/playback/play-summary.ts",
+      "app/player/page.tsx"
+     ]
+    },
+    {
+     "field": "DeliveryMethod",
+     "web": [
+      "lib/subtitles/tracks.ts",
+      "lib/hosts/jellyfin-desktop.ts"
+     ]
+    },
+    {
+     "field": "IsTextSubtitleStream",
+     "web": [
+      "lib/playback/transcoding.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "AuthenticationResult",
+   "missing": [
+    {
+     "field": "ServerId",
+     "web": [
+      "lib/jellyfin/session.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "PlaybackInfoResponse",
+   "missing": [
+    {
+     "field": "ErrorCode",
+     "web": [
+      "lib/playback/transcoding.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "MediaSourceInfo",
+   "missing": [
+    {
+     "field": "IsInfiniteStream",
+     "web": [
+      "lib/subtitles/embedded/index.ts",
+      "lib/hosts/tizen/player.ts",
+      "lib/playback/use-player.ts",
+      "lib/playback/video.ts",
+      "lib/playback/webgpu.ts",
+      "app/player/page.tsx"
+     ]
+    },
+    {
+     "field": "RequiresOpening",
+     "web": [
+      "lib/playback/transcoding.ts"
+     ]
+    },
+    {
+     "field": "LiveStreamId",
+     "web": [
+      "lib/playback/transcoding.ts"
+     ]
+    },
+    {
+     "field": "TranscodingContainer",
+     "web": [
+      "lib/playback/transcoding.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "WebUser",
+   "missing": [
+    {
+     "field": "historyOf",
+     "web": [
+      "app/history/page.tsx",
+      "app/settings/page.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "SessionInfoDto",
+   "missing": [
+    {
+     "field": "LastPlaybackCheckIn",
+     "web": [
+      "features/remote/remote-sheet.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Fixture",
+   "missing": [
+    {
+     "field": "entrants",
+     "web": [
+      "features/sports/parts.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Entrant",
+   "missing": [
+    {
+     "field": "flag",
+     "web": [
+      "app/sports/match/page.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "CommunityCard",
+   "missing": [
+    {
+     "field": "author",
+     "web": [
+      "features/community/browser.tsx"
+     ]
+    },
+    {
+     "field": "screenshot",
+     "web": [
+      "features/community/browser.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "CheckResult",
+   "missing": [
+    {
+     "field": "major",
+     "web": [
+      "lib/css-items/index.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "PairSettings",
+   "missing": [
+    {
+     "field": "dialogueBoost",
+     "web": [
+      "lib/pairing/settings.ts"
+     ]
+    },
+    {
+     "field": "nightMode",
+     "web": [
+      "lib/pairing/settings.ts"
+     ]
+    }
+   ]
+  }
+ ]
+}

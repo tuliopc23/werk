@@ -101,3 +101,7 @@ translate *tags:
 # The app links its library itself on TVs that refuse to load it.
 test-loader: build-tizen
     sh scripts/loader-test/run.sh
+
+# The server API as the web app uses it, and what the native app lacks of it.
+api:
+    ../../packages/web/node_modules/.bin/tsx api/extract.ts
