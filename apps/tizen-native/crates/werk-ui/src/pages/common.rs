@@ -110,6 +110,7 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
         watched: data.is_some_and(|d| d.played),
         unwatched: data.and_then(|d| d.unplayed_item_count).unwrap_or(0),
         badge: String::new(),
+        badges: Default::default(),
     };
     let look = LOOK.read().map(|l| *l);
     if let Ok(look) = look {

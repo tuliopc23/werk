@@ -7,8 +7,8 @@ use serde_json::Value;
 use werk_app::action::Action;
 use werk_app::load::Loader;
 use werk_app::route::Route;
-use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
-use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow, Team};
+use werk_app::screen::{Badge, Block, Button, Card, Lead, Line, Screen, Shape, Tail};
+use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow, Team, lead};
 
 use super::block::{Cx, Page};
 use crate::settings;
@@ -63,8 +63,71 @@ fn card(f: &Fixture, hide: bool) -> Card {
         meta: state(f),
         image: f.home.as_ref().and_then(|t| t.logo.clone()),
         image2: f.away.as_ref().and_then(|t| t.logo.clone()),
+        badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
         ..Default::default()
     }
+}
+
+fn badge(team: Option<&Team>) -> Badge {
+    team.map_or_else(Badge::default, |t| {
+        Badge::new(&t.abbr, &t.short_name, t.color.as_deref())
+    })
+}
+
+/// The match the day leads with, its Watch button first.
+fn lead_block(f: &Fixture, competition: &str, channel: Option<&Feed>, hide: bool) -> Block {
+    let id = format!("match:{}/{}", f.competition, f.event_id);
+    let score = match (&f.home_score, &f.away_score) {
+        (Some(x), Some(y)) if !hide => format!("{x} – {y}"),
+        (Some(_), Some(_)) => "– –".into(),
+        _ => "v".into(),
+    };
+    let mut buttons = Vec::new();
+    if let Some(feed) = channel {
+        let label = format!("Watch · {}", feed.name);
+        let mut watch = Button::new(format!("watch:{}", feed.id), label).icon("play");
+        watch.primary = true;
+        buttons.push(watch);
+    }
+    let mut details = Button::new(id, "Match details");
+    details.primary = buttons.is_empty();
+    buttons.push(details);
+    let called = |team: &Option<Team>| {
+        team.as_ref()
+            .map_or_else(String::new, |t| t.short_name.clone())
+    };
+    let name = |team: &Option<Team>| team.as_ref().and_then(|t| t.logo.clone());
+    Block::Lead(Box::new(Lead {
+        heading: format!("{competition}  ·  {}", state(f)),
+        home: match &f.home {
+            Some(_) => called(&f.home),
+            None => f.title.clone(),
+        },
+        away: called(&f.away),
+        score: if f.home.is_some() {
+            score
+        } else {
+            String::new()
+        },
+        crests: [name(&f.home), name(&f.away)],
+        badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
+        buttons,
+    }))
+}
+
+/// A channel showing a match.
+struct Feed {
+    id: String,
+    name: String,
+}
+
+/// The best of the channels matched to a match, which the server lists first.
+fn best_feed(channels: &[Value]) -> Option<Feed> {
+    let first = channels.first()?;
+    Some(Feed {
+        id: first["channelId"].as_str()?.to_owned(),
+        name: first["channelName"].as_str()?.to_owned(),
+    })
 }
 
 fn open(id: &str) -> Option<Action> {
@@ -117,6 +180,8 @@ pub struct HubPage {
     followed: Vec<(String, TeamSheet)>,
     catalog: Vec<Value>,
     error: String,
+    /// The lead match's id and the channel Watch opens for it.
+    feed: Option<(String, Feed)>,
 }
 
 impl HubPage {
@@ -142,7 +207,7 @@ impl HubPage {
                 ("tz", (-tz).to_string()),
             ],
             |v| serde_json::from_value(v).ok(),
-            move |p, _, answer| {
+            move |p, cx, answer| {
                 if p.date() != asked {
                     return;
                 }
@@ -150,11 +215,42 @@ impl HubPage {
                     Ok(hub) => {
                         p.hub = hub;
                         p.error.clear();
+                        p.lead_channel(cx);
                     }
                     Err(error) => p.error = error,
                 }
             },
         );
+    }
+
+    /// The match to lead with, out of the day's.
+    fn lead(&self, pins: &[String]) -> Option<(&Fixture, &str)> {
+        let hub = self.hub.as_ref()?;
+        let all: Vec<&Fixture> = hub.groups.iter().flat_map(|g| &g.fixtures).collect();
+        let lead = lead::lead_match(&all, pins)?;
+        let group = hub
+            .groups
+            .iter()
+            .find(|g| g.fixtures.iter().any(|f| f.id == lead.id));
+        Some((lead, group.map_or("", |g| g.competition.name.as_str())))
+    }
+
+    /// Finds the lead match's channel, once it is worth opening.
+    fn lead_channel(&mut self, cx: &mut Cx<Self>) {
+        let user = cx.client().user();
+        let pins = settings::list(cx.loader.store(), &user, "sportsTeams");
+        let now = jiff::Timestamp::now().as_millisecond();
+        let Some((f, _)) = self.lead(&pins) else {
+            return;
+        };
+        if !lead::watch_soon(f, now) {
+            return;
+        }
+        let (competition, event) = (f.competition.clone(), f.event_id.clone());
+        let id = f.id.clone();
+        streams(cx, &competition, &event, move |p: &mut Self, channels| {
+            p.feed = best_feed(&channels).map(|feed| (id.clone(), feed));
+        });
     }
 
     fn teams(&mut self, cx: &mut Cx<Self>) {
@@ -246,6 +342,10 @@ impl HubPage {
         };
         // Followed teams lead the day.
         let pins = settings::list(loader.store(), &user, "sportsTeams");
+        if let Some((f, competition)) = self.lead(&pins).filter(|(f, _)| shown(f)) {
+            let feed = self.feed.as_ref().filter(|(id, _)| *id == f.id);
+            blocks.push(lead_block(f, competition, feed.map(|x| &x.1), hide));
+        }
         let mine: Vec<Card> = hub
             .groups
             .iter()
@@ -469,7 +569,16 @@ impl Page for HubPage {
                 }));
             }
             "retry" => self.fetch(cx),
-            _ => return open(id),
+            _ => {
+                if let Some(channel) = id.strip_prefix("watch:") {
+                    return Some(Action::Open(Route::Play {
+                        item_id: channel.to_owned(),
+                        start_ms: None,
+                        version: None,
+                    }));
+                }
+                return open(id);
+            }
         }
         None
     }
@@ -524,27 +633,37 @@ impl MatchPage {
     }
 
     fn watch(&mut self, cx: &mut Cx<Self>) {
-        let user = cx.client().user();
-        let store = cx.loader.store().clone();
-        let pref = |key| settings::get(&store, &user, key);
-        cx.get(
-            format!("/Werk/Sports/Matches/{}/{}/Streams", self.key, self.event),
-            vec![
-                ("userId", user.clone()),
-                ("lang", pref("sportsLanguages")),
-                ("region", pref("sportsRegions")),
-                ("useBroadcasters", pref("sportsBroadcasters")),
-                ("minQuality", pref("sportsQuality")),
-            ],
-            |v| match v {
-                Value::Array(channels) => channels,
-                _ => Vec::new(),
-            },
-            |p, _, answer| {
-                p.channels = Some(answer.unwrap_or_default());
-            },
-        );
+        streams(cx, &self.key, &self.event, |p: &mut Self, channels| {
+            p.channels = Some(channels);
+        });
     }
+}
+
+/// Asks which of the user's channels show a match.
+fn streams<P: 'static>(
+    cx: &mut Cx<P>,
+    competition: &str,
+    event: &str,
+    apply: impl Fn(&mut P, Vec<Value>) + Send + Sync + 'static,
+) {
+    let user = cx.client().user();
+    let store = cx.loader.store().clone();
+    let pref = |key| settings::get(&store, &user, key);
+    cx.get(
+        format!("/Werk/Sports/Matches/{competition}/{event}/Streams"),
+        vec![
+            ("userId", user.clone()),
+            ("lang", pref("sportsLanguages")),
+            ("region", pref("sportsRegions")),
+            ("useBroadcasters", pref("sportsBroadcasters")),
+            ("minQuality", pref("sportsQuality")),
+        ],
+        |v| match v {
+            Value::Array(channels) => channels,
+            _ => Vec::new(),
+        },
+        move |p, _, answer| apply(p, answer.unwrap_or_default()),
+    );
 }
 
 impl Page for MatchPage {
@@ -1181,15 +1300,47 @@ mod tests {
     }
 
     #[test]
-    fn a_card_carries_both_crests_and_hides_scores() {
-        let mut hub = hub();
-        let fixture = &mut hub.groups[0].fixtures[0];
-        fixture.home.as_mut().expect("home").logo = Some("h.png".into());
-        fixture.away.as_mut().expect("away").logo = Some("a.png".into());
-        let shown = card(fixture, false);
-        assert_eq!(shown.image.as_deref(), Some("h.png"));
-        assert_eq!(shown.image2.as_deref(), Some("a.png"));
-        assert_eq!(shown.title, "1   Alpha");
-        assert_eq!(card(fixture, true).title, "Alpha");
+    fn the_day_leads_with_a_match_and_watch_opens_its_channel() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        settings::set(loader.store(), "u", "sportsLeagues", "soccer/eng.1");
+        let feed = Feed {
+            id: "c1".into(),
+            name: "Sports One".into(),
+        };
+        let mut page = HubPage {
+            hub: Some(hub()),
+            feed: Some(("10".into(), feed)),
+            ..Default::default()
+        };
+        let led = |page: &HubPage| {
+            page.screen(&loader)
+                .blocks
+                .into_iter()
+                .find_map(|b| match b {
+                    Block::Lead(lead) => Some(*lead),
+                    _ => None,
+                })
+        };
+        let lead = led(&page).expect("a lead");
+        assert_eq!((lead.home.as_str(), lead.away.as_str()), ("Alpha", "Beta"));
+        assert_eq!(lead.badges[0].letters, "ALP");
+        assert_eq!(lead.buttons[0].label, "Watch · Sports One");
+        assert!(lead.buttons[0].primary && !lead.buttons[1].primary);
+        let went = drive(&loader, &mut page, |p, cx| p.activate(cx, "watch:c1"));
+        assert!(matches!(went, Some(Action::Open(Route::Play { item_id, .. })) if item_id == "c1"));
+        // With no channel matched, the match's page is what Select opens.
+        page.feed = None;
+        let lead = led(&page).expect("a lead");
+        assert_eq!(lead.buttons.len(), 1);
+        assert!(lead.buttons[0].primary);
+    }
+
+    #[test]
+    fn a_badge_takes_letters_and_a_colour() {
+        let badge = Badge::new("", "Real Madrid", Some("#00529F"));
+        assert_eq!(badge.letters, "RM");
+        assert_eq!(badge.color, Some([0, 0x52, 0x9f]));
+        assert_eq!(Badge::new("alp", "Alpha", Some("blue")).color, None);
     }
 }

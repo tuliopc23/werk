@@ -14,7 +14,9 @@ use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::metrics::{HEIGHT, WIDTH};
 use werk_app::route::{Route, route_for};
-use werk_app::screen::{Cell, Focus, Kind, Line, Screen, Tail, given, layout, overlay_layout};
+use werk_app::screen::{
+    Badge, Cell, Focus, Kind, Line, Screen, Tail, given, layout, overlay_layout,
+};
 use werk_core::jellyfin::Client;
 use werk_storage::images::Fit;
 
@@ -331,7 +333,12 @@ impl<P: Page> BlockView<P> {
                     Kind::Line => 10.0,
                     _ => 20.0,
                 };
-                let fit = if cell.kind == Kind::Match {
+                let fit = if cell.kind == Kind::Lead {
+                    Fit::Within {
+                        width: cx.px(88.0),
+                        height: cx.px(88.0),
+                    }
+                } else if cell.kind == Kind::Match {
                     Fit::Within {
                         width: cx.px(28.0),
                         height: cx.px(28.0),
@@ -371,7 +378,7 @@ impl<P: Page> BlockView<P> {
         };
         let image2 = match &cell.image2 {
             Some(url) => {
-                let side = cx.px(28.0);
+                let side = cx.px(if cell.kind == Kind::Lead { 88.0 } else { 28.0 });
                 let fit = Fit::Within {
                     width: side,
                     height: side,
@@ -411,8 +418,20 @@ impl<P: Page> BlockView<P> {
             focused,
             centred: cell.centred,
             visible: true,
+            score: cell.score.as_str().into(),
+            mark: cell.badges[0].letters.as_str().into(),
+            mark2: cell.badges[1].letters.as_str().into(),
+            tint: tint(&cell.badges[0]),
+            tint2: tint(&cell.badges[1]),
         }
     }
+}
+
+/// A badge's colour; clear when the team has none.
+fn tint(badge: &Badge) -> slint::Color {
+    badge.color.map_or_else(Default::default, |[r, g, b]| {
+        slint::Color::from_rgb_u8(r, g, b)
+    })
 }
 
 fn qr(data: &str) -> slint::Image {

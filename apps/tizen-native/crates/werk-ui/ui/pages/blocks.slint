@@ -29,6 +29,43 @@ export struct BlockCell {
     focused: bool,
     centred: bool,
     visible: bool,
+    score: string,
+    // A team's letters and colour, where a crest is missing.
+    mark: string,
+    mark2: string,
+    tint: color,
+    tint2: color,
+}
+
+// A crest, or the team's letters on its colour until there is one.
+component Crest inherits Rectangle {
+    in property <image> source;
+    in property <string> letters;
+    in property <color> tint;
+    private property <bool> none: source.width == 0 && letters != "";
+    // Dark letters on a light colour, light on a dark one.
+    private property <bool> pale: tint.alpha > 0 && tint.to-hsv().value > 0.65 && tint.to-hsv().saturation < 0.5;
+    if none: Rectangle {
+        border-radius: self.width / 2;
+        background: root.tint.alpha > 0 ? root.tint : Theme.raised;
+        border-width: 1px;
+        border-color: Theme.border;
+        Text {
+            text: root.letters;
+            color: root.tint.alpha == 0 ? Theme.ink : root.pale ? Theme.video-ink : Theme.over-video;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: root.height * 0.34;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.source;
+        image-fit: contain;
+    }
 }
 
 export global Blocks {
@@ -406,24 +443,26 @@ component CellView inherits Rectangle {
             color: c.selected ? Theme.signal : Theme.muted;
             font-size: Theme.text-small;
         }
-        Image {
+        Crest {
             x: 18px;
             y: 45px;
             width: 28px;
             height: 28px;
             source: c.image;
-            image-fit: contain;
+            letters: c.mark;
+            tint: c.tint;
         }
-        Image {
+        Crest {
             x: 18px;
             y: 81px;
             width: 28px;
             height: 28px;
             source: c.image2;
-            image-fit: contain;
+            letters: c.mark2;
+            tint: c.tint2;
         }
         Label {
-            x: c.image.width > 0 ? 56px : 18px;
+            x: c.image.width > 0 || c.mark != "" ? 56px : 18px;
             y: 44px;
             width: parent.width - self.x - 18px;
             height: 30px;
@@ -433,13 +472,77 @@ component CellView inherits Rectangle {
             font-weight: 700;
         }
         Label {
-            x: c.image2.width > 0 ? 56px : 18px;
+            x: c.image2.width > 0 || c.mark2 != "" ? 56px : 18px;
             y: 80px;
             width: parent.width - self.x - 18px;
             height: 30px;
             text: c.detail;
             font-family: "Akzidenz-Grotesk Pro Bold";
             font-size: Theme.text-card-title;
+            font-weight: 700;
+        }
+    }
+    if c.kind == 19: Rectangle {
+        border-radius: 28px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.border;
+        Label {
+            y: 16px;
+            width: parent.width;
+            height: 20px;
+            text: c.value;
+            color: Theme.muted;
+            horizontal-alignment: center;
+        }
+        Label {
+            x: parent.width / 2 - 100px;
+            y: 68px;
+            width: 200px;
+            height: 56px;
+            text: c.score;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-hero-title;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+        Crest {
+            x: parent.width / 2 - 208px;
+            y: 52px;
+            width: 88px;
+            height: 88px;
+            source: c.image;
+            letters: c.mark;
+            tint: c.tint;
+        }
+        Crest {
+            x: parent.width / 2 + 120px;
+            y: 52px;
+            width: 88px;
+            height: 88px;
+            source: c.image2;
+            letters: c.mark2;
+            tint: c.tint2;
+        }
+        Label {
+            x: 24px;
+            y: 78px;
+            width: parent.width / 2 - 256px;
+            height: 36px;
+            text: c.title;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-row-title;
+            font-weight: 700;
+            horizontal-alignment: right;
+        }
+        Label {
+            x: parent.width / 2 + 232px;
+            y: 78px;
+            width: parent.width / 2 - 256px;
+            height: 36px;
+            text: c.detail;
+            font-family: "Akzidenz-Grotesk Pro Bold";
+            font-size: Theme.text-row-title;
             font-weight: 700;
         }
     }

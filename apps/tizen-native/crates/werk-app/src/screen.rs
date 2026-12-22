@@ -25,6 +25,9 @@ pub enum Shape {
     Match,
 }
 
+/// How tall a lead match stands.
+const LEAD_HEIGHT: f32 = 184.0;
+
 static GRID_PERCENT: AtomicU32 = AtomicU32::new(100);
 
 /// The account's poster size, for grids.
@@ -55,6 +58,53 @@ impl Shape {
     }
 }
 
+/// Stands where a crest would, until it comes or for good: a team's letters
+/// on its colour.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Badge {
+    pub letters: String,
+    pub color: Option<[u8; 3]>,
+}
+
+impl Badge {
+    /// From a team's abbreviation, else its name's initials, and its colour
+    /// as `ff0000` or `#ff0000`.
+    pub fn new(abbr: &str, name: &str, color: Option<&str>) -> Self {
+        let initials = || name.split_whitespace().filter_map(|w| w.chars().next());
+        let letters = if abbr.is_empty() {
+            initials().take(3).collect()
+        } else {
+            abbr.chars().take(3).collect::<String>()
+        };
+        let color = color.and_then(|text| {
+            let hex = text.trim_start_matches('#');
+            let all = u32::from_str_radix(hex, 16)
+                .ok()
+                .filter(|_| hex.len() == 6)?;
+            let [_, r, g, b] = all.to_be_bytes();
+            Some([r, g, b])
+        });
+        Badge {
+            letters: letters.to_uppercase(),
+            color,
+        }
+    }
+}
+
+/// The one match a screen leads with, drawn large.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Lead {
+    /// The competition and when or how far along.
+    pub heading: String,
+    pub home: String,
+    pub away: String,
+    /// The score, or what stands between the two before there is one.
+    pub score: String,
+    pub crests: [Option<String>; 2],
+    pub badges: [Badge; 2],
+    pub buttons: Vec<Button>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Card {
     pub id: String,
@@ -64,6 +114,8 @@ pub struct Card {
     pub image: Option<String>,
     /// A match's second crest, the first being `image`.
     pub image2: Option<String>,
+    /// What stands for each crest while there is none.
+    pub badges: [Badge; 2],
     /// 0 to 100; 0 draws no bar.
     pub progress: f32,
     pub watched: bool,
@@ -203,6 +255,7 @@ pub enum Block {
         cards: Vec<Card>,
     },
     Lines(Vec<Line>),
+    Lead(Box<Lead>),
     Field {
         id: String,
         label: String,
@@ -258,6 +311,7 @@ pub enum Kind {
     EmptyBody,
     Skeleton,
     Panel,
+    Lead,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -275,6 +329,9 @@ pub struct Cell {
     pub icon: &'static str,
     pub image: Option<String>,
     pub image2: Option<String>,
+    pub badges: [Badge; 2],
+    /// A lead match's score.
+    pub score: String,
     pub tail: Tail,
     pub progress: f32,
     pub watched: bool,
@@ -383,6 +440,7 @@ impl Layout {
             },
             image: card.image.clone(),
             image2: card.image2.clone(),
+            badges: card.badges.clone(),
             progress: card.progress,
             watched: card.watched,
             unwatched: card.unwatched,
@@ -418,6 +476,25 @@ impl Layout {
 
     fn block(&mut self, block: &Block) {
         match block {
+            Block::Lead(lead) => {
+                self.push(Cell {
+                    kind: Kind::Lead,
+                    x: self.x,
+                    y: self.y,
+                    w: self.width,
+                    h: LEAD_HEIGHT,
+                    title: lead.home.clone(),
+                    detail: lead.away.clone(),
+                    value: lead.heading.clone(),
+                    score: lead.score.clone(),
+                    image: lead.crests[0].clone(),
+                    image2: lead.crests[1].clone(),
+                    badges: lead.badges.clone(),
+                    ..Default::default()
+                });
+                self.y += LEAD_HEIGHT + 12.0;
+                self.block(&Block::Buttons(lead.buttons.clone()));
+            }
             Block::Title(text) => {
                 self.text(Kind::Title, text, 44.0);
                 self.y += GAP;
