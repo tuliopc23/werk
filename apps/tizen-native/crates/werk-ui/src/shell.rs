@@ -827,6 +827,9 @@ impl Shell {
             };
             match playing {
                 Some(on) if on == due.channel_id => return,
+                Some(_) if due.channel.is_empty() => {
+                    state.toast(format!("{} is kicking off", due.title));
+                }
                 Some(_) => state.toast(format!("{} is starting on {}", due.title, due.channel)),
                 None => state.perform(Action::Open(Route::Reminder {
                     channel_id: due.channel_id,

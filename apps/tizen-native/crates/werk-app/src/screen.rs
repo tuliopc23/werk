@@ -102,7 +102,60 @@ pub struct Lead {
     pub score: String,
     pub crests: [Option<String>; 2],
     pub badges: [Badge; 2],
+    /// Each side's last results, "W", "D" or "L".
+    pub form: [Vec<String>; 2],
+    /// Who has scored for each side.
+    pub goals: [Vec<String>; 2],
     pub buttons: Vec<Button>,
+}
+
+/// A match as one row: its state, then the two sides either side of the score.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MatchRow {
+    pub id: String,
+    pub state: String,
+    pub home: String,
+    /// Empty for an event without two sides, which `home` then names.
+    pub away: String,
+    pub score: String,
+    pub crests: [Option<String>; 2],
+    pub badges: [Badge; 2],
+    pub live: bool,
+}
+
+/// A team's line of a league table.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Standing {
+    pub id: String,
+    pub rank: String,
+    pub name: String,
+    pub crest: Option<String>,
+    pub badge: Badge,
+    /// The numbers, under the table's columns.
+    pub columns: Vec<String>,
+    /// The colour of the zone it stands in.
+    pub zone: Badge,
+    pub current: bool,
+}
+
+/// One number of a match, both sides against each other.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Stat {
+    pub id: String,
+    pub label: String,
+    pub home: String,
+    pub away: String,
+    /// The home side's part of the two, in percent.
+    pub share: f32,
+    pub colours: [Badge; 2],
+}
+
+/// A side set out on the pitch, forwards at the top.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Pitch {
+    pub title: String,
+    /// Rows of players: their id, shirt number and name.
+    pub rows: Vec<Vec<[String; 3]>>,
 }
 
 /// A channel's name and picture, at the start of its row in the guide.
@@ -327,6 +380,14 @@ pub enum Block {
     },
     Lines(Vec<Line>),
     Lead(Box<Lead>),
+    Matches(Vec<MatchRow>),
+    Table {
+        head: Vec<String>,
+        rows: Vec<Standing>,
+    },
+    Stats(Vec<Stat>),
+    /// Two line-ups side by side.
+    Pitches(Vec<Pitch>),
     Guide(Box<Guide>),
     Channels(Box<Channels>),
     Field {
@@ -395,6 +456,17 @@ pub enum Kind {
     Bar,
     /// The time now, over the guide's ruler.
     NowPill,
+    /// A match as a row.
+    Fixture,
+    Standing,
+    /// A number or heading in a table's column.
+    Column,
+    Stat,
+    /// The grass a line-up stands on.
+    Pitch,
+    Player,
+    /// One result of a side's form.
+    Dot,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -677,6 +749,178 @@ impl Layout {
         (self.x, self.width, self.y) = (x, width, self.y.max(bottom));
     }
 
+    fn matches(&mut self, rows: &[MatchRow]) {
+        for row in rows {
+            self.push(Cell {
+                kind: Kind::Fixture,
+                id: row.id.clone(),
+                x: self.x,
+                y: self.y,
+                w: self.width,
+                h: 56.0,
+                title: row.home.clone(),
+                detail: row.away.clone(),
+                value: row.state.clone(),
+                score: row.score.clone(),
+                image: row.crests[0].clone(),
+                image2: row.crests[1].clone(),
+                badges: row.badges.clone(),
+                selected: row.live,
+                ..Default::default()
+            });
+            self.y += 60.0;
+        }
+        self.y += 8.0;
+    }
+
+    /// Columns are right-aligned at the row's end, one width each.
+    fn table(&mut self, head: &[String], rows: &[Standing]) {
+        const COLUMN: f32 = 64.0;
+        let columns = |layout: &mut Layout, texts: &[String], h: f32| {
+            let left = layout.x + layout.width - COLUMN * texts.len() as f32 - 12.0;
+            for (i, text) in texts.iter().enumerate() {
+                layout.push(Cell {
+                    kind: Kind::Column,
+                    x: left + COLUMN * i as f32,
+                    y: layout.y,
+                    w: COLUMN,
+                    h,
+                    title: text.clone(),
+                    ..Default::default()
+                });
+            }
+        };
+        columns(self, head, 24.0);
+        self.y += 28.0;
+        for row in rows {
+            self.push(Cell {
+                kind: Kind::Standing,
+                id: row.id.clone(),
+                x: self.x,
+                y: self.y,
+                w: self.width,
+                h: 44.0,
+                title: row.name.clone(),
+                value: row.rank.clone(),
+                image: row.crest.clone(),
+                badges: [row.badge.clone(), row.zone.clone()],
+                selected: row.current,
+                ..Default::default()
+            });
+            columns(self, &row.columns, 44.0);
+            self.y += 48.0;
+        }
+        self.y += 12.0;
+    }
+
+    fn stats(&mut self, stats: &[Stat]) {
+        for stat in stats {
+            self.push(Cell {
+                kind: Kind::Stat,
+                id: stat.id.clone(),
+                x: self.x,
+                y: self.y,
+                w: self.width,
+                h: 52.0,
+                title: stat.label.clone(),
+                value: stat.home.clone(),
+                score: stat.away.clone(),
+                progress: stat.share,
+                badges: stat.colours.clone(),
+                ..Default::default()
+            });
+            self.y += 56.0;
+        }
+        self.y += 8.0;
+    }
+
+    fn pitches(&mut self, pitches: &[Pitch]) {
+        const APART: f32 = 24.0;
+        const ROW: f32 = 72.0;
+        let across = (self.width - APART) / 2.0;
+        let deepest = pitches.iter().map(|p| p.rows.len()).max().unwrap_or(0);
+        let height = ROW * deepest as f32 + 16.0;
+        for (i, pitch) in pitches.iter().take(2).enumerate() {
+            let x = self.x + (across + APART) * i as f32;
+            self.push(Cell {
+                kind: Kind::Text,
+                x,
+                y: self.y,
+                w: across,
+                h: 32.0,
+                title: pitch.title.clone(),
+                ..Default::default()
+            });
+            self.push(Cell {
+                kind: Kind::Pitch,
+                x,
+                y: self.y + 36.0,
+                w: across,
+                h: height,
+                ..Default::default()
+            });
+            for (line, row) in pitch.rows.iter().enumerate() {
+                let each = across / row.len().max(1) as f32;
+                for (place, [id, number, name]) in row.iter().enumerate() {
+                    self.push(Cell {
+                        kind: Kind::Player,
+                        id: id.clone(),
+                        x: x + each * place as f32 + 3.0,
+                        y: self.y + 44.0 + ROW * line as f32,
+                        w: each - 6.0,
+                        h: ROW - 8.0,
+                        title: name.clone(),
+                        value: number.clone(),
+                        ..Default::default()
+                    });
+                }
+            }
+        }
+        self.y += 36.0 + height + 12.0;
+    }
+
+    /// The form under each side of a lead match, then who scored.
+    fn lead_foot(&mut self, lead: &Lead) {
+        let middle = self.x + self.width / 2.0;
+        let top = self.y - LEAD_HEIGHT - 12.0;
+        for (side, form) in lead.form.iter().enumerate() {
+            for (i, result) in form.iter().rev().take(5).enumerate() {
+                let out = 232.0 + 14.0 * i as f32;
+                self.push(Cell {
+                    kind: Kind::Dot,
+                    x: if side == 0 {
+                        middle - out - 10.0
+                    } else {
+                        middle + out
+                    },
+                    y: top + 122.0,
+                    w: 10.0,
+                    h: 10.0,
+                    value: result.clone(),
+                    ..Default::default()
+                });
+            }
+        }
+        let rows = lead.goals[0].len().max(lead.goals[1].len());
+        for (side, goals) in lead.goals.iter().enumerate() {
+            for (i, goal) in goals.iter().enumerate() {
+                self.push(Cell {
+                    kind: Kind::Text,
+                    x: self.x + (self.width / 2.0 + 24.0) * side as f32,
+                    y: self.y + 24.0 * i as f32,
+                    w: self.width / 2.0 - 24.0,
+                    h: 24.0,
+                    title: goal.clone(),
+                    centred: true,
+                    ..Default::default()
+                });
+            }
+        }
+        if rows > 0 {
+            self.y += 24.0 * rows as f32 + 12.0;
+        }
+    }
+
     fn lines(&mut self, lines: &[Line], fixed: bool) {
         // The side column can't scroll, so its rows close up to all fit.
         let (most, gap) = if fixed { (44.0, 4.0) } else { (f32::MAX, 6.0) };
@@ -721,9 +965,14 @@ impl Layout {
                     ..Default::default()
                 });
                 self.y += LEAD_HEIGHT + 12.0;
+                self.lead_foot(lead);
                 self.block(&Block::Buttons(lead.buttons.clone()));
             }
             Block::Guide(guide) => self.guide(guide),
+            Block::Matches(rows) => self.matches(rows),
+            Block::Table { head, rows } => self.table(head, rows),
+            Block::Stats(stats) => self.stats(stats),
+            Block::Pitches(pitches) => self.pitches(pitches),
             Block::Channels(list) => self.channels(list),
             Block::Title(text) => {
                 self.text(Kind::Title, text, 44.0);

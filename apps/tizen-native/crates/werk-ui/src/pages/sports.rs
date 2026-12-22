@@ -7,12 +7,18 @@ use serde_json::Value;
 use werk_app::action::Action;
 use werk_app::load::Loader;
 use werk_app::route::Route;
-use werk_app::screen::{Badge, Block, Button, Card, Lead, Line, Screen, Shape, Tail};
-use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow, Team, lead};
+use werk_app::screen::{
+    Badge, Block, Button, Card, Lead, Line, MatchRow, Pitch, Screen, Shape, Standing, Stat, Tail,
+};
+use werk_core::sports::detail::{bar_colour, pitch_rows};
+use werk_core::sports::{
+    Fixture, Hub, MatchDetail, MatchEvent, MatchStatus, StandingRow, Team, TeamLineup, lead,
+};
 
 use super::block::{Cx, Page};
-use super::live::play;
-use crate::settings;
+use super::common::item_card;
+use super::live::{Channel, lineup, play};
+use crate::{reminders, settings};
 
 fn live(status: MatchStatus) -> bool {
     matches!(status, MatchStatus::Live | MatchStatus::Halftime)
@@ -29,15 +35,24 @@ fn kickoff(start: &str, format: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The line over a match: its clock while live, its day and time before.
+/// A match's state as the web app words it.
 fn state(f: &Fixture) -> String {
-    if live(f.status) {
-        format!("● {}", f.clock.clone().unwrap_or(f.status_text.clone()))
-    } else if f.status == MatchStatus::Scheduled {
-        kickoff(&f.start, "%a %H:%M")
-    } else {
-        f.status_text.clone()
+    match f.status {
+        MatchStatus::Halftime => "Half-time".into(),
+        MatchStatus::Live => f
+            .clock
+            .clone()
+            .filter(|c| !c.is_empty() && c != "0.0")
+            .unwrap_or_else(|| "Live".into()),
+        MatchStatus::Postponed => "Postponed".into(),
+        MatchStatus::Cancelled => "Cancelled".into(),
+        MatchStatus::Finished => "Full time".into(),
+        MatchStatus::Scheduled => kickoff(&f.start, "%H:%M"),
     }
+}
+
+fn day_of(start: &str) -> String {
+    kickoff(start, "%a %-d %b")
 }
 
 fn side(name: Option<&str>, score: Option<&str>, hide: bool) -> String {
@@ -46,6 +61,48 @@ fn side(name: Option<&str>, score: Option<&str>, hide: bool) -> String {
         (Some(name), _) => name.to_owned(),
         _ => String::new(),
     }
+}
+
+/// A match as a row of a list; `note` goes beside its state.
+fn match_row(f: &Fixture, hide: bool, note: &str) -> MatchRow {
+    let two = f.home.is_some() && f.away.is_some();
+    let called = |team: &Option<Team>| {
+        team.as_ref()
+            .map_or_else(String::new, |t| t.short_name.clone())
+    };
+    let score = match (&f.home_score, &f.away_score) {
+        (Some(x), Some(y)) if two && !hide => format!("{x} – {y}"),
+        (Some(_), Some(_)) if two => "– –".into(),
+        _ if two => "–".into(),
+        _ => String::new(),
+    };
+    let event = || {
+        let parts = [Some(f.title.as_str()), f.subtitle.as_deref()];
+        parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
+    };
+    MatchRow {
+        id: format!("match:{}/{}", f.competition, f.event_id),
+        state: [state(f).as_str(), note]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · "),
+        home: if two { called(&f.home) } else { event() },
+        away: if two { called(&f.away) } else { String::new() },
+        score,
+        crests: [
+            f.home.as_ref().and_then(|t| t.logo.clone()),
+            f.away.as_ref().and_then(|t| t.logo.clone()),
+        ],
+        badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
+        live: live(f.status),
+    }
+}
+
+/// Rows with each one's day beside its state.
+fn dated(fixtures: &[Fixture], hide: bool) -> Block {
+    let row = |f: &Fixture| match_row(f, hide, &day_of(&f.start));
+    Block::Matches(fixtures.iter().map(row).collect())
 }
 
 /// A match as a card; its id carries the way to its page.
@@ -61,7 +118,11 @@ fn card(f: &Fixture, hide: bool) -> Card {
         id: format!("match:{}/{}", f.competition, f.event_id),
         title,
         info,
-        meta: state(f),
+        meta: if f.status == MatchStatus::Scheduled {
+            day_of(&f.start)
+        } else {
+            state(f)
+        },
         image: f.home.as_ref().and_then(|t| t.logo.clone()),
         image2: f.away.as_ref().and_then(|t| t.logo.clone()),
         badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
@@ -118,6 +179,7 @@ fn scoreboard(f: &Fixture, heading: String, hide: bool, buttons: Vec<Button>) ->
         crests: [crest(&f.home), crest(&f.away)],
         badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
         buttons,
+        ..Default::default()
     }))
 }
 
@@ -144,7 +206,7 @@ fn matched(channels: &[Value]) -> Vec<String> {
     ids.map(str::to_owned).collect()
 }
 
-fn open(id: &str) -> Option<Action> {
+pub(super) fn open(id: &str) -> Option<Action> {
     let (kind, rest) = id.split_once(':')?;
     let mut parts = rest.split('/');
     let (sport, league) = (parts.next()?.to_owned(), parts.next()?.to_owned());
@@ -164,8 +226,47 @@ fn open(id: &str) -> Option<Action> {
     }))
 }
 
+/// The web app's one spoiler switch.
 fn hide_scores(loader: &Loader) -> bool {
-    settings::on(loader.store(), &loader.client().user(), "sportsHideScores")
+    settings::on(loader.store(), &loader.client().user(), "blurSpoilers")
+}
+
+fn spoiler_button(hide: bool) -> Button {
+    let label = if hide {
+        "Spoilers hidden"
+    } else {
+        "Hide spoilers"
+    };
+    Button::new("spoilers", label).icon("eye").selected(hide)
+}
+
+/// Keeps a setting here and sends it to the server.
+fn keep<P: Page + 'static>(cx: &mut Cx<P>, key: &str, value: &str) {
+    let user = cx.client().user();
+    settings::set(cx.loader.store(), &user, key, value);
+    let save = settings::save(cx.client().clone(), cx.loader.store().clone(), key.into());
+    cx.load(save, |_, _, _| {});
+}
+
+fn flip_spoilers<P: Page + 'static>(cx: &mut Cx<P>) {
+    let value = if hide_scores(cx.loader) {
+        "false"
+    } else {
+        "true"
+    };
+    keep(cx, "blurSpoilers", value);
+}
+
+/// Adds to or takes from a list setting.
+fn flip_pin<P: Page + 'static>(cx: &mut Cx<P>, key: &str, id: &str) {
+    let user = cx.client().user();
+    let mut list = settings::list(cx.loader.store(), &user, key);
+    if list.iter().any(|x| x == id) {
+        list.retain(|x| x != id);
+    } else {
+        list.push(id.to_owned());
+    }
+    keep(cx, key, &list.join(","));
 }
 
 fn failed(title: &str, error: &str) -> Vec<Block> {
@@ -186,7 +287,6 @@ pub struct HubPage {
     tab: usize,
     /// Days from today.
     day: i32,
-    reveal: bool,
     live_only: bool,
     /// The one league Today is narrowed to.
     league: Option<String>,
@@ -286,18 +386,19 @@ impl HubPage {
     }
 
     fn today(&self, loader: &Loader, blocks: &mut Vec<Block>) {
-        let hide = hide_scores(loader) && !self.reveal;
+        let hide = hide_scores(loader);
         let user = loader.client().user();
         let label = match self.day {
             0 => "Today".to_owned(),
             -1 => "Yesterday".into(),
             1 => "Tomorrow".into(),
-            _ => kickoff(&format!("{}T12:00:00Z", self.date()), "%a %-d %b"),
+            _ => day_of(&format!("{}T12:00:00Z", self.date())),
         };
         let mut buttons = vec![
             Button::new("earlier", "").icon("arrow-left"),
             Button::new("today", label),
             Button::new("later", "").icon("arrow-right"),
+            spoiler_button(hide),
         ];
         let live_count = self.hub.as_ref().map_or(0, |h| h.live);
         if live_count > 0 || self.live_only {
@@ -305,41 +406,13 @@ impl HubPage {
                 Button::new("live", format!("Live now ({live_count})")).selected(self.live_only),
             );
         }
-        let playing: Vec<_> = self
-            .hub
-            .iter()
-            .flat_map(|h| &h.groups)
-            .filter(|g| !g.fixtures.is_empty())
-            .map(|g| &g.competition)
-            .collect();
-        if playing.len() > 1 || self.league.is_some() {
-            let name = playing
-                .iter()
-                .find(|c| Some(&c.key) == self.league.as_ref())
-                .map_or("All leagues", |c| c.name.as_str());
-            buttons.push(Button::new("league", name));
-        }
-        buttons.push(
-            Button::new(
-                "spoilers",
-                if hide {
-                    "Scores hidden"
-                } else {
-                    "Scores shown"
-                },
-            )
-            .icon("eye"),
-        );
         blocks.push(Block::Buttons(buttons));
         if settings::list(loader.store(), &user, "sportsLeagues").is_empty() {
             blocks.push(Block::Empty {
                 title: "Pick your leagues".into(),
                 body: "Today shows the matches of the leagues you choose.".into(),
             });
-            blocks.push(Block::Buttons(vec![Button::new(
-                "leagues",
-                "Choose leagues",
-            )]));
+            blocks.push(Block::Buttons(vec![Button::new("tab:2", "Choose leagues")]));
             return;
         }
         let Some(hub) = &self.hub else {
@@ -356,55 +429,58 @@ impl HubPage {
         };
         // Followed teams lead the day.
         let pins = settings::list(loader.store(), &user, "sportsTeams");
-        if let Some((f, competition)) = self.lead(&pins).filter(|(f, _)| shown(f)) {
+        let lead = self.lead(&pins).filter(|_| !self.live_only);
+        if let Some((f, competition)) = lead {
             let feed = self.feed.as_ref().filter(|(id, _)| *id == f.id);
             blocks.push(lead_block(f, competition, feed.map(|x| &x.1), hide));
         }
-        let mine: Vec<Card> = hub
+        let playing: Vec<_> = hub
             .groups
             .iter()
-            .flat_map(|g| &g.fixtures)
-            .filter(shown)
-            .filter(|f| {
-                [&f.home, &f.away]
-                    .into_iter()
-                    .flatten()
-                    .any(|t| pins.contains(&format!("{}/{}", f.competition, t.id)))
-            })
-            .map(|f| card(f, hide))
+            .filter(|g| !g.fixtures.is_empty())
+            .map(|g| &g.competition)
             .collect();
-        blocks.push(Block::Rail {
-            key: "mine".into(),
-            title: "Your teams".into(),
-            shape: Shape::Match,
-            cards: mine,
-        });
+        if playing.len() > 1 {
+            let pill = |id: &str, name: &str, on: bool| Button::new(id, name).selected(on);
+            let mut pills = vec![pill("league:", "All leagues", self.league.is_none())];
+            pills.extend(playing.iter().map(|c| {
+                let on = self.league.as_ref() == Some(&c.key);
+                pill(&format!("league:{}", c.key), &c.name, on)
+            }));
+            blocks.push(Block::Buttons(pills));
+        }
         let mut any = false;
         for group in &hub.groups {
-            let cards: Vec<Card> = group
+            let rows: Vec<MatchRow> = group
                 .fixtures
                 .iter()
                 .filter(shown)
-                .map(|f| card(f, hide))
+                .map(|f| match_row(f, hide, ""))
                 .collect();
-            any |= !cards.is_empty();
-            blocks.push(Block::Rail {
-                key: group.competition.key.clone(),
-                title: group.competition.name.clone(),
-                shape: Shape::Match,
-                cards,
-            });
+            if rows.is_empty() {
+                continue;
+            }
+            any = true;
+            let competition = &group.competition;
+            blocks.push(Block::Buttons(vec![Button::new(
+                format!("competition:{}", competition.key),
+                &competition.name,
+            )]));
+            blocks.push(Block::Matches(rows));
         }
         if !any {
-            blocks.push(Block::Empty {
-                title: if self.live_only {
-                    "Nothing is live right now."
-                } else {
-                    "No matches"
-                }
-                .into(),
-                body: "No matches in your leagues on this day.".into(),
-            });
+            if self.live_only {
+                blocks.push(Block::Text("Nothing is live right now.".into()));
+                blocks.push(Block::Buttons(vec![Button::new(
+                    "live",
+                    "Show every match",
+                )]));
+            } else {
+                blocks.push(Block::Text(
+                    "No matches in your leagues on this day.".into(),
+                ));
+                blocks.push(Block::Buttons(vec![Button::new("later", "Next day")]));
+            }
         }
         if hub.partial {
             blocks.push(Block::Buttons(vec![
@@ -428,8 +504,11 @@ impl HubPage {
         if pins.is_empty() {
             blocks.push(Block::Empty {
                 title: "No teams followed yet".into(),
-                body: "Open a team from its competition and choose Follow.".into(),
+                body: "Open a team from its competition and choose Follow. Its next match and \
+                       latest result show here."
+                    .into(),
             });
+            blocks.push(Block::Buttons(vec![Button::new("tab:2", "Find a team")]));
             return;
         }
         for pin in pins {
@@ -437,35 +516,42 @@ impl HubPage {
                 blocks.push(Block::Loading(Shape::Match));
                 continue;
             };
-            let cards: Vec<Card> = team
-                .upcoming
-                .first()
-                .into_iter()
-                .chain(team.results.first())
-                .map(|f| card(f, hide))
-                .collect();
             let name = if team.name.is_empty() {
                 "Team"
             } else {
                 &team.name
             };
-            blocks.push(Block::Heading(name.into()));
             blocks.push(Block::Buttons(vec![Button::new(
                 format!("team:{pin}"),
-                "Team page",
+                name,
             )]));
-            if cards.is_empty() {
+            let fixtures: Vec<Fixture> = team
+                .upcoming
+                .first()
+                .into_iter()
+                .chain(team.results.first())
+                .cloned()
+                .collect();
+            if fixtures.is_empty() {
                 blocks.push(Block::Text("No matches to show for this team.".into()));
             } else {
-                blocks.push(Block::Grid {
-                    shape: Shape::Match,
-                    cards,
-                });
+                blocks.push(dated(&fixtures, hide));
             }
         }
     }
 
     fn competitions(&self, loader: &Loader, blocks: &mut Vec<Block>) {
+        /// The sports in the order the web app lists them.
+        const SPORTS: [(&str, &str); 8] = [
+            ("soccer", "Football"),
+            ("basketball", "Basketball"),
+            ("football", "American football"),
+            ("racing", "Motor racing"),
+            ("mma", "Fighting"),
+            ("tennis", "Tennis"),
+            ("hockey", "Ice hockey"),
+            ("baseball", "Baseball"),
+        ];
         let user = loader.client().user();
         let mine = settings::list(loader.store(), &user, "sportsLeagues");
         let row = |c: &Value| {
@@ -478,21 +564,37 @@ impl HubPage {
                 .map(str::to_owned);
             Some(line)
         };
-        let (chosen, rest): (Vec<_>, Vec<_>) = self
-            .catalog
-            .iter()
-            .partition(|c| mine.iter().any(|k| c["key"] == k.as_str()));
+        blocks.push(Block::Heading("Your leagues".into()));
         blocks.push(Block::Buttons(vec![Button::new(
             "leagues",
             "Choose leagues",
         )]));
         if self.catalog.is_empty() {
             blocks.push(Block::Loading(Shape::Match));
+            return;
         }
-        for (title, list) in [("Your leagues", chosen), ("More competitions", rest)] {
+        let chosen: Vec<Line> = mine
+            .iter()
+            .filter_map(|k| self.catalog.iter().find(|c| c["key"] == k.as_str()))
+            .filter_map(row)
+            .collect();
+        if chosen.is_empty() {
+            blocks.push(Block::Text(
+                "No leagues chosen. Their matches fill the Today page once you pick some.".into(),
+            ));
+        } else {
+            blocks.push(Block::Lines(chosen));
+        }
+        for (sport, name) in SPORTS {
+            let list: Vec<Line> = self
+                .catalog
+                .iter()
+                .filter(|c| c["sport"] == sport)
+                .filter_map(row)
+                .collect();
             if !list.is_empty() {
-                blocks.push(Block::Heading(title.into()));
-                blocks.push(Block::Lines(list.into_iter().filter_map(row).collect()));
+                blocks.push(Block::Heading(name.into()));
+                blocks.push(Block::Lines(list));
             }
         }
     }
@@ -557,26 +659,8 @@ impl Page for HubPage {
                 self.league = None;
                 self.fetch(cx);
             }
-            "spoilers" => self.reveal = !self.reveal,
+            "spoilers" => flip_spoilers(cx),
             "live" => self.live_only = !self.live_only,
-            "league" => {
-                let keys: Vec<&String> = self
-                    .hub
-                    .iter()
-                    .flat_map(|h| &h.groups)
-                    .filter(|g| !g.fixtures.is_empty())
-                    .map(|g| &g.competition.key)
-                    .collect();
-                // Each in turn, then all of them again.
-                let next = match &self.league {
-                    None => 0,
-                    Some(l) => keys
-                        .iter()
-                        .position(|k| *k == l)
-                        .map_or(keys.len(), |i| i + 1),
-                };
-                self.league = keys.get(next).map(|k| (*k).clone());
-            }
             "leagues" => {
                 return Some(Action::Open(Route::Settings {
                     section: Some("live".into()),
@@ -584,6 +668,10 @@ impl Page for HubPage {
             }
             "retry" => self.fetch(cx),
             _ => {
+                if let Some(league) = id.strip_prefix("league:") {
+                    self.league = Some(league.to_owned()).filter(|l| !l.is_empty());
+                    return None;
+                }
                 if let Some(channel) = id.strip_prefix("watch:") {
                     let all = self.feed.as_ref().map(|(_, f)| f.all.as_slice());
                     cx.loader.set_backups(channel, all.unwrap_or_default());
@@ -611,6 +699,10 @@ pub struct MatchPage {
     event: String,
     detail: Option<MatchDetail>,
     channels: Option<Vec<Value>>,
+    /// The matched channels themselves, for their logos.
+    found: Vec<Channel>,
+    /// The channel language listed, empty for all.
+    language: String,
     reveal: bool,
     tab: &'static str,
     error: String,
@@ -623,6 +715,8 @@ impl MatchPage {
             event: event.into(),
             detail: None,
             channels: None,
+            found: Vec::new(),
+            language: String::new(),
             reveal: false,
             tab: "watch",
             error: String::new(),
@@ -648,6 +742,251 @@ impl MatchPage {
         streams(cx, &self.key, &self.event, |p: &mut Self, channels| {
             p.channels = Some(channels);
         });
+    }
+
+    /// Reads the matched channels, once.
+    fn logos(&mut self, cx: &mut Cx<Self>) {
+        let ids = matched(self.channels.as_deref().unwrap_or_default());
+        if ids.is_empty() || !self.found.is_empty() {
+            return;
+        }
+        let user = cx.client().user();
+        cx.get(
+            "/Items",
+            vec![("userId", user), ("ids", ids.join(","))],
+            |answer| lineup(answer, false, false),
+            |p, _, answer| p.found = answer.unwrap_or_default(),
+        );
+    }
+
+    fn reminder_id(&self) -> String {
+        format!("match:{}/{}", self.key, self.event)
+    }
+
+    fn reminded(&self, loader: &Loader) -> bool {
+        let id = self.reminder_id();
+        reminders::list(loader.store(), &loader.client().user())
+            .iter()
+            .any(|r| r.channel_id == id)
+    }
+
+    /// The channels carrying the match, best first, in the language picked.
+    fn feeds(&self, loader: &Loader, f: &Fixture, blocks: &mut Vec<Block>) {
+        let Some(list) = &self.channels else {
+            blocks.push(Block::Text("Checking your guide…".into()));
+            return;
+        };
+        if list.is_empty() {
+            let listed = f.broadcasts.join(", ");
+            blocks.push(Block::Text(if listed.is_empty() {
+                "None of your channels carries this yet.".into()
+            } else {
+                format!("None of your channels carries this yet. Listed broadcasters: {listed}.")
+            }));
+            return;
+        }
+        let mut languages: Vec<&str> = list.iter().filter_map(|c| c["language"].as_str()).collect();
+        languages.sort_unstable();
+        languages.dedup();
+        if languages.len() > 1 {
+            let mut pills = vec![Button::new("lang:", "All").selected(self.language.is_empty())];
+            pills.extend(languages.iter().map(|l| {
+                Button::new(format!("lang:{l}"), l.to_uppercase()).selected(self.language == *l)
+            }));
+            blocks.push(Block::Buttons(pills));
+        }
+        let lines = list
+            .iter()
+            .filter(|c| {
+                self.language.is_empty() || c["language"].as_str() == Some(self.language.as_str())
+            })
+            .take(12)
+            .filter_map(|c| {
+                let id = c["channelId"].as_str()?;
+                let reason = match c["source"].as_str() {
+                    Some("guide") => "In your TV guide",
+                    Some("event") => "Live event channel",
+                    Some("search") => "Found by your addons",
+                    _ => "Official broadcaster",
+                };
+                let detail = [Some(reason), c["programme"].as_str(), c["badge"].as_str()]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                let quality = c["qualityBadges"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                let logo = self
+                    .found
+                    .iter()
+                    .find(|x| x.item.id == id)
+                    .and_then(|x| item_card(loader.client(), &x.item, Shape::Channel).image);
+                Some(
+                    Line::new(format!("channel:{id}"), c["channelName"].as_str()?)
+                        .detail(detail)
+                        .value(quality)
+                        .image(logo),
+                )
+            })
+            .collect();
+        blocks.push(Block::Lines(lines));
+    }
+}
+
+fn goals(f: &Fixture, side: &str) -> Vec<String> {
+    let of = f.goals.iter().filter(|g| g.side == side);
+    of.map(|g| {
+        let note = match g.note.as_deref() {
+            Some("penalty") => " (pen)",
+            Some("own-goal") => " (og)",
+            _ => "",
+        };
+        format!("{} {}{note}", g.player, g.minute)
+    })
+    .collect()
+}
+
+/// What happened, in words: the TV's fonts have no emoji for it.
+fn event_line(i: usize, e: &MatchEvent) -> Option<Line> {
+    let kind = match e.kind.as_str() {
+        "kickoff" | "halftime" | "fulltime" => return None,
+        "goal" => "Goal",
+        "penalty_goal" => "Penalty",
+        "own_goal" => "Own goal",
+        "penalty_missed" => "Penalty missed",
+        "substitution" => "Substitution",
+        "var" => "VAR",
+        "yellow_card" => "Yellow card",
+        "red_card" => "Red card",
+        "second_yellow" => "Second yellow",
+        _ => "",
+    };
+    let between = if e.kind == "substitution" {
+        " ← "
+    } else {
+        ", "
+    };
+    let who = if e.players.is_empty() {
+        e.text.clone().unwrap_or_default()
+    } else {
+        e.players.join(between)
+    };
+    let title = format!("{}  {who}", e.minute).trim().to_owned();
+    let side = e.side.as_deref().unwrap_or_default();
+    let value = if side == "away" {
+        format!("{kind} · Away")
+    } else {
+        kind.to_owned()
+    };
+    Some(Line::new(format!("event:{i}"), title).value(value))
+}
+
+fn stats(detail: &MatchDetail) -> Vec<Stat> {
+    let f = &detail.fixture;
+    let colours = |t: &Option<Team>, taken: Option<&str>| {
+        let t = t.as_ref();
+        bar_colour(
+            &[
+                t.and_then(|t| t.color.as_deref()),
+                t.and_then(|t| t.alt_color.as_deref()),
+            ],
+            taken,
+        )
+        .map(str::to_owned)
+    };
+    let home = colours(&f.home, None);
+    let away = colours(&f.away, home.as_deref());
+    let tint = |c: &Option<String>| Badge::new("", "", c.as_deref());
+    detail
+        .stats
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            let both = s.home_value + s.away_value;
+            Stat {
+                id: format!("stat:{i}"),
+                label: s.label.clone(),
+                home: s.home_display.clone(),
+                away: s.away_display.clone(),
+                share: if both > 0.0 {
+                    (s.home_value / both * 100.0) as f32
+                } else {
+                    50.0
+                },
+                colours: [tint(&home), tint(&away)],
+            }
+        })
+        .collect()
+}
+
+/// Each side's starters on a pitch where the formation can be told, then
+/// whoever else is named.
+fn lineups(f: &Fixture, sides: &[TeamLineup], blocks: &mut Vec<Block>) {
+    let name = |l: &TeamLineup| {
+        let team = if l.side == "home" { &f.home } else { &f.away };
+        team.as_ref()
+            .map_or_else(String::new, |t| t.short_name.clone())
+    };
+    let pitches: Vec<Pitch> = sides
+        .iter()
+        .filter_map(|l| {
+            let rows = pitch_rows(l)?;
+            let formation = l.formation.clone().unwrap_or_default();
+            Some(Pitch {
+                title: format!("{}  {formation}", name(l)),
+                // Forwards at the top.
+                rows: rows
+                    .iter()
+                    .rev()
+                    .map(|row| {
+                        row.iter()
+                            .map(|p| {
+                                let off = match (p.subbed_out, p.subbed_in) {
+                                    (true, _) => " ↓",
+                                    (_, true) => " ↑",
+                                    _ => "",
+                                };
+                                let short = p.name.rsplit(' ').next().unwrap_or(&p.name);
+                                [
+                                    format!("player:{}:{}", l.side, p.id),
+                                    p.jersey.clone().unwrap_or_default(),
+                                    format!("{short}{off}"),
+                                ]
+                            })
+                            .collect()
+                    })
+                    .collect(),
+            })
+        })
+        .collect();
+    let drawn = pitches.len();
+    if !pitches.is_empty() {
+        blocks.push(Block::Pitches(pitches));
+    }
+    for l in sides {
+        let placed = drawn > 0 && pitch_rows(l).is_some();
+        let lines: Vec<Line> = l
+            .players
+            .iter()
+            .filter(|p| !placed || !p.starter)
+            .map(|p| {
+                Line::new(
+                    format!("player:{}:{}", l.side, p.id),
+                    format!("{}  {}", p.jersey.clone().unwrap_or_default(), p.name),
+                )
+                .value(p.position.clone().unwrap_or_default())
+            })
+            .collect();
+        if !lines.is_empty() {
+            let what = if placed { "substitutes" } else { "line-up" };
+            blocks.push(Block::Heading(format!("{} {what}", name(l))));
+            blocks.push(Block::Lines(lines));
+        }
     }
 }
 
@@ -699,49 +1038,58 @@ impl Page for MatchPage {
         };
         let f = &detail.fixture;
         let facts = [
-            Some(state(f)),
+            (f.status != MatchStatus::Scheduled).then(|| state(f)),
             Some(kickoff(&f.start, "%a %-d %b, %H:%M")),
             f.venue.clone(),
             f.city.clone(),
+            detail.attendance.map(|n| format!("{n} in the ground")),
         ]
         .into_iter()
         .flatten()
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>()
         .join("  ·  ");
-        let goals = if hide {
-            String::new()
-        } else {
-            f.goals
-                .iter()
-                .map(|g| format!("{} {}", g.player, g.minute))
-                .collect::<Vec<_>>()
-                .join(", ")
-        };
+        let soon = lead::watch_soon(f, jiff::Timestamp::now().as_millisecond());
         let mut buttons: Vec<Button> = self
             .channels
             .as_deref()
+            .filter(|_| soon)
             .and_then(best_feed)
             .iter()
             .map(watch_button)
             .collect();
-        for (team, side) in [(&f.home, "home"), (&f.away, "away")] {
-            if let Some(team) = team {
-                buttons.push(Button::new(
-                    format!("team:{}/{}", self.key, team.id),
-                    format!("{} ({side})", team.short_name),
-                ));
+        if f.status == MatchStatus::Scheduled {
+            let set = self.reminded(loader);
+            let label = if set { "Reminder set" } else { "Remind me" };
+            buttons.push(Button::new("remind", label).icon("bell").selected(set));
+        }
+        for team in [&f.home, &f.away].into_iter().flatten() {
+            buttons.push(Button::new(
+                format!("team:{}/{}", self.key, team.id),
+                &team.short_name,
+            ));
+        }
+        buttons.push(spoiler_button(hide_scores(loader)));
+        if hide && f.home_score.is_some() {
+            buttons.push(Button::new("reveal", "Reveal score"));
+        }
+        let mut hero = scoreboard(f, facts, hide, buttons);
+        if let Block::Lead(lead) = &mut hero {
+            let form = |t: &Option<Team>| t.as_ref().map(|t| t.form.clone()).unwrap_or_default();
+            lead.form = [form(&f.home), form(&f.away)];
+            if !hide {
+                lead.goals = [goals(f, "home"), goals(f, "away")];
             }
         }
-        if hide {
-            buttons.push(Button::new("reveal", "Show the score").icon("eye"));
-        }
-        let mut blocks = vec![Block::Space(16.0), scoreboard(f, facts, hide, buttons)];
-        if !goals.is_empty() {
-            blocks.push(Block::Text(goals));
-        }
+        let mut blocks = vec![Block::Space(16.0), hero];
+        let events: Vec<Line> = detail
+            .events
+            .iter()
+            .enumerate()
+            .filter_map(|(i, e)| event_line(i, e))
+            .collect();
         let mut tabs = vec![("watch", "Watch")];
-        if !detail.events.is_empty() {
+        if !events.is_empty() {
             tabs.push(("actions", "Actions"));
         }
         if !detail.stats.is_empty() {
@@ -751,7 +1099,12 @@ impl Page for MatchPage {
             tabs.push(("lineups", "Line-ups"));
         }
         if !detail.bouts.is_empty() {
-            tabs.push(("card", "Fight card"));
+            let name = if self.key.starts_with("mma") {
+                "Fight card"
+            } else {
+                "Order"
+            };
+            tabs.push(("card", name));
         }
         if tabs.len() > 1 {
             blocks.push(Block::Buttons(
@@ -762,124 +1115,29 @@ impl Page for MatchPage {
                     .collect(),
             ));
         }
-        if hide && matches!(self.tab, "actions" | "stats") {
-            blocks.push(Block::Text(
+        match self.tab {
+            "actions" | "stats" | "card" if hide => blocks.push(Block::Text(
                 "Hidden while scores are hidden. Reveal the score to see it.".into(),
-            ));
-        }
-        match &self.channels {
-            _ if self.tab != "watch" => {}
-            None => blocks.push(Block::Text("Finding channels…".into())),
-            Some(list) if list.is_empty() => {
-                let listed = f.broadcasts.join(", ");
-                blocks.push(Block::Text(if listed.is_empty() {
-                    "Add a live TV catalog on your server to watch matches here.".into()
-                } else {
-                    format!("None of your channels matched. Broadcasters: {listed}.")
-                }));
-            }
-            Some(list) => blocks.push(Block::Lines(
-                list.iter()
-                    .take(12)
-                    .filter_map(|c| {
-                        Some(
-                            Line::new(
-                                format!("channel:{}", c["channelId"].as_str()?),
-                                c["channelName"].as_str()?,
-                            )
-                            .value(
-                                [c["language"].as_str(), c["badge"].as_str()]
-                                    .into_iter()
-                                    .flatten()
-                                    .collect::<Vec<_>>()
-                                    .join("  ·  "),
-                            )
-                            .tail(Tail::Chevron),
-                        )
+            )),
+            "actions" => blocks.push(Block::Lines(events)),
+            "stats" => blocks.push(Block::Stats(stats(detail))),
+            "lineups" => lineups(f, &detail.lineups, &mut blocks),
+            "card" => blocks.push(Block::Lines(
+                detail
+                    .bouts
+                    .iter()
+                    .enumerate()
+                    .map(|(i, bout)| {
+                        let fighters: Vec<&str> =
+                            bout.fighters.iter().map(|f| f.name.as_str()).collect();
+                        let winner = bout.fighters.iter().find(|f| f.winner == Some(true));
+                        Line::new(format!("bout:{i}"), fighters.join("  v  "))
+                            .detail(&bout.label)
+                            .value(winner.map(|w| w.name.clone()).unwrap_or_default())
                     })
                     .collect(),
             )),
-        }
-        if !hide {
-            if self.tab == "actions" {
-                blocks.push(Block::Lines(
-                    detail
-                        .events
-                        .iter()
-                        .enumerate()
-                        .map(|(i, e)| {
-                            let who = if e.players.is_empty() {
-                                e.text.clone().unwrap_or_default()
-                            } else {
-                                e.players.join(", ")
-                            };
-                            let kind = e.kind.replace('-', " ");
-                            let title = format!("{}  {who}", e.minute).trim().to_owned();
-                            if title.is_empty() {
-                                Line::new(format!("event:{i}"), kind)
-                            } else {
-                                Line::new(format!("event:{i}"), title).value(kind)
-                            }
-                        })
-                        .collect(),
-                ));
-            }
-            if self.tab == "stats" {
-                blocks.push(Block::Lines(
-                    detail
-                        .stats
-                        .iter()
-                        .enumerate()
-                        .map(|(i, s)| {
-                            Line::new(format!("stat:{i}"), &s.label)
-                                .value(format!("{}  –  {}", s.home_display, s.away_display))
-                        })
-                        .collect(),
-                ));
-            }
-        }
-        for lineup in detail.lineups.iter().filter(|_| self.tab == "lineups") {
-            blocks.push(Block::Heading(format!(
-                "{} line-up {}",
-                if lineup.side == "home" {
-                    "Home"
-                } else {
-                    "Away"
-                },
-                lineup.formation.clone().unwrap_or_default()
-            )));
-            blocks.push(Block::Lines(
-                lineup
-                    .players
-                    .iter()
-                    .filter(|p| p.starter)
-                    .map(|p| {
-                        Line::new(
-                            format!("player:{}", p.id),
-                            format!("{}  {}", p.jersey.clone().unwrap_or_default(), p.name),
-                        )
-                        .value(p.position.clone().unwrap_or_default())
-                    })
-                    .collect(),
-            ));
-        }
-        for (i, bout) in detail
-            .bouts
-            .iter()
-            .enumerate()
-            .filter(|_| self.tab == "card")
-        {
-            blocks.push(Block::Lines(vec![
-                Line::new(
-                    format!("bout:{i}"),
-                    bout.fighters
-                        .iter()
-                        .map(|f| f.name.clone())
-                        .collect::<Vec<_>>()
-                        .join("  v  "),
-                )
-                .detail(&bout.label),
-            ]));
+            _ => self.feeds(loader, f, &mut blocks),
         }
         Screen {
             blocks,
@@ -902,63 +1160,112 @@ impl Page for MatchPage {
                 .find(|t| *t == tab)?;
             return None;
         }
-        match id {
-            "reveal" => {
-                self.reveal = true;
-                None
-            }
-            "retry" => {
-                self.fetch(cx);
-                None
-            }
-            _ => open(id),
+        if let Some(language) = id.strip_prefix("lang:") {
+            language.clone_into(&mut self.language);
+            return None;
         }
+        match id {
+            "reveal" => self.reveal = true,
+            "spoilers" => {
+                self.reveal = false;
+                flip_spoilers(cx);
+            }
+            "retry" => self.fetch(cx),
+            "remind" => {
+                let f = &self.detail.as_ref()?.fixture;
+                let reminder = reminders::Reminder {
+                    channel_id: self.reminder_id(),
+                    channel: String::new(),
+                    title: f.title.clone(),
+                    start_ms: f.start.parse::<jiff::Timestamp>().ok()?.as_millisecond(),
+                };
+                let user = cx.client().user();
+                let set = reminders::toggle(cx.loader.store(), &user, reminder);
+                let said = if set {
+                    "You'll be asked at kickoff, while the app is open."
+                } else {
+                    "Reminder removed"
+                };
+                return Some(Action::Toast(said.into()));
+            }
+            _ => return open(id),
+        }
+        None
     }
 
     fn every(&self) -> Option<Duration> {
-        Some(Duration::from_secs(30))
+        Some(Duration::from_secs(1))
     }
 
     fn tick(&mut self, cx: &mut Cx<Self>) {
-        if self.detail.as_ref().is_some_and(|d| live(d.fixture.status)) {
+        self.logos(cx);
+        if jiff::Timestamp::now().as_second() % 30 == 0
+            && self.detail.as_ref().is_some_and(|d| live(d.fixture.status))
+        {
             self.fetch(cx);
         }
     }
 }
 
-fn table(key: &str, rows: &[StandingRow]) -> Block {
-    Block::Lines(
-        rows.iter()
+fn table(key: &str, rows: &[StandingRow], current: &str) -> Block {
+    let points = rows.iter().any(|r| r.points.is_some() && r.draws.is_some());
+    let head: &[&str] = if points {
+        &["P", "W", "D", "L", "GD", "Pts"]
+    } else {
+        &["P", "W", "L", "Win %"]
+    };
+    let n = |v: Option<u32>| v.map_or_else(|| "–".to_owned(), |v| v.to_string());
+    Block::Table {
+        head: head.iter().map(|s| (*s).to_owned()).collect(),
+        rows: rows
+            .iter()
             .map(|r| {
-                let value = match (r.points, &r.percent) {
-                    (Some(points), _) => format!("{points} pts"),
-                    (None, Some(percent)) => percent.clone(),
-                    _ => String::new(),
+                let played = r
+                    .played
+                    .or_else(|| Some(r.wins.unwrap_or(0) + r.losses.unwrap_or(0)));
+                let columns = if points {
+                    vec![
+                        n(played),
+                        n(r.wins),
+                        n(r.draws),
+                        n(r.losses),
+                        r.difference.clone().unwrap_or_default(),
+                        n(r.points),
+                    ]
+                } else {
+                    vec![
+                        n(played),
+                        n(r.wins),
+                        n(r.losses),
+                        r.percent.clone().unwrap_or_default(),
+                    ]
                 };
-                let n = |v: Option<u32>| v.map_or("–".into(), |v| v.to_string());
-                Line::new(
-                    format!("team:{key}/{}", r.team.id),
-                    format!("{}.  {}", r.rank, r.team.name),
-                )
-                .detail(format!(
-                    "P {}  W {}  D {}  L {}",
-                    n(r.played),
-                    n(r.wins),
-                    n(r.draws),
-                    n(r.losses)
-                ))
-                .value(value)
+                Standing {
+                    id: format!("team:{key}/{}", r.team.id),
+                    rank: r.rank.to_string(),
+                    name: r.team.short_name.clone(),
+                    crest: r.team.logo.clone(),
+                    badge: badge(Some(&r.team)),
+                    columns,
+                    zone: Badge::new("", "", r.zone.as_ref().map(|z| z.color_hex.as_str())),
+                    current: r.team.id == current,
+                }
             })
             .collect(),
-    )
+    }
 }
+
+const COMPETITION_TABS: [&str; 3] = ["Matches", "Standings", "Teams"];
 
 pub struct CompetitionPage {
     key: String,
     name: String,
     tab: usize,
+    /// Months from this one.
+    month: i32,
     fixtures: Vec<Fixture>,
     groups: Vec<werk_core::sports::StandingGroup>,
+    teams: Option<Vec<Team>>,
     loaded: bool,
 }
 
@@ -968,9 +1275,67 @@ impl CompetitionPage {
             key: format!("{sport}/{league}"),
             name: String::new(),
             tab: 0,
+            month: 0,
             fixtures: Vec::new(),
             groups: Vec::new(),
+            teams: None,
             loaded: false,
+        }
+    }
+
+    fn month(&self) -> jiff::civil::Date {
+        let first = jiff::Zoned::now().date().first_of_month();
+        first
+            .checked_add(jiff::Span::new().months(self.month))
+            .unwrap_or(first)
+    }
+
+    fn matches(&mut self, cx: &mut Cx<Self>) {
+        let asked = self.month;
+        cx.get(
+            format!("/Werk/Sports/Competitions/{}/Matches", self.key),
+            vec![("month", self.month().strftime("%Y-%m").to_string())],
+            |v| listed(&v, "fixtures"),
+            move |p, _, answer| {
+                if p.month != asked {
+                    return;
+                }
+                p.loaded = true;
+                if let Ok(fixtures) = answer {
+                    p.fixtures = fixtures;
+                }
+            },
+        );
+    }
+
+    fn month_of_matches(&self, hide: bool, blocks: &mut Vec<Block>) {
+        blocks.push(Block::Buttons(vec![
+            Button::new("month:-1", "").icon("arrow-left"),
+            Button::new("month:0", self.month().strftime("%B %Y").to_string()),
+            Button::new("month:1", "").icon("arrow-right"),
+        ]));
+        if !self.loaded {
+            blocks.push(Block::Loading(Shape::Match));
+            return;
+        }
+        if self.fixtures.is_empty() {
+            blocks.push(Block::Text("No matches this month.".into()));
+        }
+        let mut day = String::new();
+        let mut rows = Vec::new();
+        for f in &self.fixtures {
+            let on = day_of(&f.start);
+            if on != day {
+                if !rows.is_empty() {
+                    blocks.push(Block::Matches(std::mem::take(&mut rows)));
+                }
+                day = on;
+                blocks.push(Block::Heading(day.clone()));
+            }
+            rows.push(match_row(f, hide, ""));
+        }
+        if !rows.is_empty() {
+            blocks.push(Block::Matches(rows));
         }
     }
 }
@@ -1023,18 +1388,7 @@ impl Page for CompetitionPage {
                 }
             },
         );
-        let month = jiff::Zoned::now().strftime("%Y-%m").to_string();
-        cx.get(
-            format!("/Werk/Sports/Competitions/{}/Matches", self.key),
-            vec![("month", month)],
-            |v| listed(&v, "fixtures"),
-            |p, _, answer| {
-                p.loaded = true;
-                if let Ok(fixtures) = answer {
-                    p.fixtures = fixtures;
-                }
-            },
-        );
+        self.matches(cx);
         cx.get(
             format!("/Werk/Sports/Competitions/{}/Standings", self.key),
             Vec::new(),
@@ -1049,34 +1403,53 @@ impl Page for CompetitionPage {
 
     fn screen(&self, loader: &Loader) -> Screen {
         let hide = hide_scores(loader);
+        let user = loader.client().user();
+        let pinned = settings::list(loader.store(), &user, "sportsLeagues").contains(&self.key);
         let mut blocks = vec![
             Block::Title(self.name.clone()),
+            Block::Buttons(vec![
+                Button::new("pin", if pinned { "Pinned" } else { "Pin" })
+                    .icon(if pinned { "heart-fill" } else { "heart" })
+                    .selected(pinned),
+                spoiler_button(hide),
+            ]),
             Block::Buttons(
-                ["Matches", "Standings"]
+                COMPETITION_TABS
                     .iter()
                     .enumerate()
                     .map(|(i, name)| Button::new(format!("tab:{i}"), *name).selected(i == self.tab))
                     .collect(),
             ),
         ];
-        if !self.loaded {
-            blocks.push(Block::Loading(Shape::Match));
-        } else if self.tab == 0 {
-            blocks.push(Block::Grid {
-                shape: Shape::Match,
-                cards: self.fixtures.iter().map(|f| card(f, hide)).collect(),
-            });
-            if self.fixtures.is_empty() {
-                blocks.push(Block::Text("No matches this month.".into()));
+        match self.tab {
+            1 => {
+                for group in &self.groups {
+                    if self.groups.len() > 1 {
+                        blocks.push(Block::Heading(group.name.clone()));
+                    }
+                    blocks.push(table(&self.key, &group.rows, ""));
+                }
+                if self.groups.is_empty() {
+                    blocks.push(Block::Text("No table for this competition.".into()));
+                }
             }
-        } else {
-            for group in &self.groups {
-                blocks.push(Block::Heading(group.name.clone()));
-                blocks.push(table(&self.key, &group.rows));
-            }
-            if self.groups.is_empty() {
-                blocks.push(Block::Text("This competition has no table.".into()));
-            }
+            2 => match &self.teams {
+                None => blocks.push(Block::Loading(Shape::Match)),
+                Some(teams) if teams.is_empty() => {
+                    blocks.push(Block::Text("No teams listed.".into()));
+                }
+                Some(teams) => blocks.push(Block::Lines(
+                    teams
+                        .iter()
+                        .map(|t| {
+                            Line::new(format!("team:{}/{}", self.key, t.id), &t.short_name)
+                                .image(t.logo.clone())
+                                .tail(Tail::Chevron)
+                        })
+                        .collect(),
+                )),
+            },
+            _ => self.month_of_matches(hide, &mut blocks),
         }
         Screen {
             blocks,
@@ -1084,12 +1457,30 @@ impl Page for CompetitionPage {
         }
     }
 
-    fn activate(&mut self, _cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         if let Some(tab) = id.strip_prefix("tab:") {
             self.tab = tab.parse().unwrap_or(0);
-            return None;
+            if self.tab == 2 && self.teams.is_none() {
+                cx.get(
+                    format!("/Werk/Sports/Competitions/{}/Teams", self.key),
+                    Vec::new(),
+                    |v| listed(&v, "teams"),
+                    |p, _, answer| p.teams = Some(answer.unwrap_or_default()),
+                );
+            }
+        } else if let Some(by) = id.strip_prefix("month:") {
+            let by: i32 = by.parse().ok()?;
+            self.month = if by == 0 { 0 } else { self.month + by };
+            (self.loaded, self.fixtures) = (false, Vec::new());
+            self.matches(cx);
+        } else if id == "pin" {
+            flip_pin(cx, "sportsLeagues", &self.key);
+        } else if id == "spoilers" {
+            flip_spoilers(cx);
+        } else {
+            return open(id);
         }
-        open(id)
+        None
     }
 }
 
@@ -1106,6 +1497,21 @@ impl TeamPage {
             id: id.into(),
             team: None,
         }
+    }
+
+    /// The last five results, oldest first.
+    fn form(&self, results: &[Fixture]) -> Vec<&'static str> {
+        let last = results.iter().take(5).rev();
+        last.filter(|f| f.home_score.is_some())
+            .map(|f| {
+                let home = f.home.as_ref().is_some_and(|t| t.id == self.id);
+                match f.winner.as_deref() {
+                    None => "D",
+                    Some(w) if (w == "home") == home => "W",
+                    Some(_) => "L",
+                }
+            })
+            .collect()
     }
 }
 
@@ -1130,32 +1536,38 @@ impl Page for TeamPage {
             .contains(&format!("{}/{}", self.key, self.id));
         let none = TeamSheet::default();
         let team = self.team.as_ref().unwrap_or(&none);
-        let name = team.name.as_str();
         let mut blocks = vec![
-            Block::Title(name.into()),
+            Block::Title(team.name.clone()),
             Block::Buttons(vec![
                 Button::new("follow", if followed { "Following" } else { "Follow" })
                     .icon(if followed { "heart-fill" } else { "heart" })
                     .selected(followed),
+                spoiler_button(hide),
             ]),
         ];
         if self.team.is_none() {
             blocks.push(Block::Loading(Shape::Match));
         }
-        for (field, title, fixtures) in [
-            ("upcoming", "Coming up", &team.upcoming),
-            ("results", "Results", &team.results),
-        ] {
-            blocks.push(Block::Rail {
-                key: field.into(),
-                title: title.into(),
-                shape: Shape::Match,
-                cards: fixtures.iter().map(|f| card(f, hide)).collect(),
-            });
+        let form = self.form(&team.results);
+        if !hide && !form.is_empty() {
+            blocks.push(Block::Text(format!("Form  {}", form.join("  "))));
+        }
+        if let Some(next) = team.upcoming.first() {
+            blocks.push(Block::Heading("Next match".into()));
+            blocks.push(dated(std::slice::from_ref(next), hide));
         }
         if !team.standings.is_empty() {
-            blocks.push(Block::Heading("Standings".into()));
-            blocks.push(table(&self.key, &team.standings));
+            blocks.push(Block::Heading("Table".into()));
+            blocks.push(table(&self.key, &team.standings, &self.id));
+        }
+        for (title, fixtures) in [
+            ("Recent results", team.results.as_slice()),
+            ("Coming up", team.upcoming.get(1..).unwrap_or_default()),
+        ] {
+            if !fixtures.is_empty() {
+                blocks.push(Block::Heading(title.into()));
+                blocks.push(dated(fixtures, hide));
+            }
         }
         Screen {
             blocks,
@@ -1164,24 +1576,11 @@ impl Page for TeamPage {
     }
 
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
-        if id != "follow" {
-            return open(id);
+        match id {
+            "follow" => flip_pin(cx, "sportsTeams", &format!("{}/{}", self.key, self.id)),
+            "spoilers" => flip_spoilers(cx),
+            _ => return open(id),
         }
-        let user = cx.client().user();
-        let mut teams = settings::list(cx.loader.store(), &user, "sportsTeams");
-        let team = format!("{}/{}", self.key, self.id);
-        if teams.contains(&team) {
-            teams.retain(|t| *t != team);
-        } else {
-            teams.push(team);
-        }
-        settings::set(cx.loader.store(), &user, "sportsTeams", &teams.join(","));
-        let save = settings::save(
-            cx.client().clone(),
-            cx.loader.store().clone(),
-            "sportsTeams".into(),
-        );
-        cx.load(save, |_, _, _| {});
         None
     }
 }
@@ -1224,14 +1623,13 @@ mod tests {
         .expect("hub")
     }
 
-    fn rails(screen: &Screen) -> Vec<(String, usize)> {
+    /// The match rows shown, list by list.
+    fn lists(screen: &Screen) -> Vec<Vec<String>> {
         screen
             .blocks
             .iter()
             .filter_map(|b| match b {
-                Block::Rail { key, cards, .. } if !cards.is_empty() => {
-                    Some((key.clone(), cards.len()))
-                }
+                Block::Matches(rows) => Some(rows.iter().map(|r| r.id.clone()).collect()),
                 _ => None,
             })
             .collect()
@@ -1245,33 +1643,59 @@ mod tests {
             hub: Some(hub()),
             ..Default::default()
         };
-        assert_eq!(rails(&page.screen(&loader)).len(), 2);
+        let premier = "match:soccer/eng.1/10".to_owned();
+        let liga = "match:soccer/esp.1/11".to_owned();
+        assert_eq!(lists(&page.screen(&loader)).len(), 2);
         drive(&loader, &mut page, |p, cx| p.activate(cx, "live"));
-        assert_eq!(
-            rails(&page.screen(&loader)),
-            [("soccer/eng.1".to_owned(), 1)]
-        );
+        assert_eq!(lists(&page.screen(&loader)), [vec![premier]]);
         drive(&loader, &mut page, |p, cx| p.activate(cx, "live"));
-        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
-        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
-        assert_eq!(
-            rails(&page.screen(&loader)),
-            [("soccer/esp.1".to_owned(), 1)]
-        );
-        drive(&loader, &mut page, |p, cx| p.activate(cx, "league"));
-        assert_eq!(rails(&page.screen(&loader)).len(), 2);
+        drive(&loader, &mut page, |p, cx| {
+            p.activate(cx, "league:soccer/esp.1")
+        });
+        assert_eq!(lists(&page.screen(&loader)), [vec![liga]]);
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "league:"));
+        assert_eq!(lists(&page.screen(&loader)).len(), 2);
     }
 
     #[test]
-    fn followed_teams_lead_the_day() {
+    fn a_followed_teams_match_leads_the_day() {
         let runtime = tokio::runtime::Runtime::new().expect("runtime");
         let loader = loader(&runtime);
+        settings::set(loader.store(), "u", "sportsLeagues", "soccer/eng.1");
         settings::set(loader.store(), "u", "sportsTeams", "soccer/esp.1/2");
         let page = HubPage {
             hub: Some(hub()),
             ..Default::default()
         };
-        assert_eq!(rails(&page.screen(&loader))[0], ("mine".to_owned(), 1));
+        let lead = page
+            .screen(&loader)
+            .blocks
+            .into_iter()
+            .find_map(|b| match b {
+                Block::Lead(lead) => Some(lead.heading),
+                _ => None,
+            });
+        assert!(lead.is_some_and(|h| h.starts_with("La Liga")));
+    }
+
+    #[test]
+    fn a_table_lines_up_points_or_percentages() {
+        let row = |points: Option<u32>| {
+            serde_json::from_value::<StandingRow>(json!({
+                "rank": 1, "points": points, "draws": points, "wins": 2, "losses": 1,
+                "percent": ".667", "difference": "+3",
+                "team": {"id": "1", "name": "Alpha", "shortName": "Alpha", "abbr": "ALP"},
+            }))
+            .expect("row")
+        };
+        let head = |block: Block| match block {
+            Block::Table { head, rows } => (head.len(), rows[0].columns.clone(), rows[0].current),
+            other => panic!("{other:?}"),
+        };
+        let (width, columns, current) = head(table("soccer/x", &[row(Some(6))], "1"));
+        assert_eq!((width, columns[0].as_str(), current), (6, "3", true));
+        let (width, columns, _) = head(table("nba/x", &[row(None)], ""));
+        assert_eq!((width, columns[3].as_str()), (4, ".667"));
     }
 
     #[test]

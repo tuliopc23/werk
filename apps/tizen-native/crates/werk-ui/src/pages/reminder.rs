@@ -19,7 +19,11 @@ impl Page for ReminderPage {
             blocks: vec![
                 Block::Space(160.0),
                 Block::Title(self.title.clone()),
-                Block::Text(format!("Starting now on {}", self.channel)),
+                Block::Text(if self.channel.is_empty() {
+                    "Kicking off now".into()
+                } else {
+                    format!("Starting now on {}", self.channel)
+                }),
                 Block::Buttons(vec![
                     Button::new("watch", "Watch").icon("play").primary(),
                     Button::new("dismiss", "Dismiss"),
@@ -31,11 +35,15 @@ impl Page for ReminderPage {
 
     fn activate(&mut self, _cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         match id {
-            "watch" => Some(Action::Replace(Route::Play {
-                item_id: self.channel_id.clone(),
-                start_ms: None,
-                version: None,
-            })),
+            // A match's reminder leads to its page, which finds the channel.
+            "watch" => match super::sports::open(&self.channel_id) {
+                Some(Action::Open(page)) => Some(Action::Replace(page)),
+                _ => Some(Action::Replace(Route::Play {
+                    item_id: self.channel_id.clone(),
+                    start_ms: None,
+                    version: None,
+                })),
+            },
             "dismiss" => Some(Action::Back),
             _ => None,
         }

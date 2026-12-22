@@ -344,6 +344,11 @@ impl<P: Page> BlockView<P> {
                         width: cx.px(88.0),
                         height: cx.px(88.0),
                     }
+                } else if matches!(cell.kind, Kind::Fixture | Kind::Standing) {
+                    Fit::Within {
+                        width: cx.px(28.0),
+                        height: cx.px(28.0),
+                    }
                 } else if matches!(cell.kind, Kind::Station | Kind::Row) {
                     Fit::Within {
                         width: cx.px(40.0),

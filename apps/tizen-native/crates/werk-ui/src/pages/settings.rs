@@ -511,7 +511,6 @@ impl SettingsPage {
                     "",
                     options(&[("home", "Shown"), ("off", "Hidden")]),
                 ),
-                Toggle(Key("sportsHideScores"), "Hide scores", ""),
                 Many(Key("sportsLeagues"), "Leagues", "", options(&COMPETITIONS)),
                 Many(
                     Key("sportsLanguages"),
@@ -745,8 +744,9 @@ impl SettingsPage {
             "nextFallbackFirst" => autoplay,
             "heroSeconds" => kept("heroMode") == "rotate",
             "liveTv" | "liveMerge" | "liveFavouritesFirst" => self.live,
-            "sportsHideScores" | "sportsLeagues" | "sportsLanguages" | "sportsBroadcasters"
-            | "sportsQuality" => kept("sports") != "off",
+            "sportsLeagues" | "sportsLanguages" | "sportsBroadcasters" | "sportsQuality" => {
+                kept("sports") != "off"
+            }
             "sportsRegions" => kept("sports") != "off" && kept("sportsBroadcasters") == "true",
             "aiostreams-web-player-quality" => self.converts,
             _ => true,

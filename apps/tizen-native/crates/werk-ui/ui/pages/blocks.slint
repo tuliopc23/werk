@@ -688,6 +688,224 @@ component CellView inherits Rectangle {
             font-size: Theme.text-small;
         }
     }
+    if c.kind == 27: fx := Rectangle {
+        property <color> ink: c.focused ? Theme.video-ink : Theme.ink;
+        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
+        property <length> middle: self.width / 2 + 40px;
+        border-radius: 12px;
+        background: c.focused ? Theme.ink : Theme.raised;
+        Rectangle {
+            x: 12px;
+            y: (parent.height - self.height) / 2;
+            width: c.selected ? 8px : 0px;
+            height: 8px;
+            border-radius: 4px;
+            background: Theme.signal;
+        }
+        Label {
+            x: c.selected ? 28px : 16px;
+            width: 150px;
+            height: parent.height;
+            text: c.value;
+            color: c.selected && !c.focused ? Theme.signal : parent.soft;
+            font-size: Theme.text-small;
+        }
+        if c.detail == "" && c.score == "": Label {
+            x: 184px;
+            width: parent.width - 200px;
+            height: parent.height;
+            text: c.title;
+            color: parent.ink;
+        }
+        if c.detail != "" || c.score != "": Rectangle {
+            Label {
+                x: 184px;
+                width: fx.middle - 48px - 40px - 184px;
+                height: parent.height;
+                text: c.title;
+                color: fx.ink;
+                horizontal-alignment: right;
+            }
+            Crest {
+                x: fx.middle - 48px - 32px;
+                y: 14px;
+                width: 28px;
+                height: 28px;
+                source: c.image;
+                letters: c.mark;
+                tint: c.tint;
+            }
+            Label {
+                x: fx.middle - 48px;
+                width: 96px;
+                height: parent.height;
+                text: c.score;
+                color: fx.ink;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            Crest {
+                x: fx.middle + 52px;
+                y: 14px;
+                width: 28px;
+                height: 28px;
+                source: c.image2;
+                letters: c.mark2;
+                tint: c.tint2;
+            }
+            Label {
+                x: fx.middle + 92px;
+                width: fx.width - fx.middle - 108px;
+                height: parent.height;
+                text: c.detail;
+                color: fx.ink;
+            }
+        }
+    }
+    if c.kind == 28: Rectangle {
+        border-radius: 10px;
+        background: c.selected ? Theme.raised.brighter(20%) : Theme.raised;
+        border-width: c.focused ? 2.5px : 0px;
+        border-color: Theme.ring;
+        Rectangle {
+            x: 0px;
+            y: 8px;
+            width: 3px;
+            height: parent.height - 16px;
+            background: c.tint2;
+        }
+        Label {
+            x: 14px;
+            width: 32px;
+            height: parent.height;
+            text: c.value;
+            color: Theme.muted;
+        }
+        Crest {
+            x: 52px;
+            y: 8px;
+            width: 28px;
+            height: 28px;
+            source: c.image;
+            letters: c.mark;
+            tint: c.tint;
+        }
+        Label {
+            x: 92px;
+            width: parent.width / 2 - 92px;
+            height: parent.height;
+            text: c.title;
+        }
+    }
+    if c.kind == 29: Label {
+        width: parent.width;
+        height: parent.height;
+        text: c.title;
+        horizontal-alignment: right;
+    }
+    if c.kind == 30: Rectangle {
+        border-radius: 10px;
+        background: Theme.raised;
+        border-width: c.focused ? 2.5px : 0px;
+        border-color: Theme.ring;
+        Label {
+            x: 16px;
+            y: 6px;
+            width: 100px;
+            height: 24px;
+            text: c.value;
+            font-weight: 700;
+        }
+        Label {
+            x: 120px;
+            y: 6px;
+            width: parent.width - 240px;
+            height: 24px;
+            text: c.title;
+            color: Theme.muted;
+            horizontal-alignment: center;
+        }
+        Label {
+            x: parent.width - 116px;
+            y: 6px;
+            width: 100px;
+            height: 24px;
+            text: c.score;
+            font-weight: 700;
+            horizontal-alignment: right;
+        }
+        Rectangle {
+            x: 16px;
+            y: 36px;
+            width: (parent.width - 36px) * c.progress / 100;
+            height: 6px;
+            border-radius: 3px;
+            background: c.tint.alpha > 0 ? c.tint : Theme.signal;
+        }
+        Rectangle {
+            x: 20px + (parent.width - 36px) * c.progress / 100;
+            y: 36px;
+            width: (parent.width - 36px) * (100 - c.progress) / 100;
+            height: 6px;
+            border-radius: 3px;
+            background: c.tint2.alpha > 0 ? c.tint2 : Theme.muted;
+        }
+    }
+    if c.kind == 31: Rectangle {
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Theme.muted.with-alpha(0.25);
+        background: Theme.raised;
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 96px;
+            height: 96px;
+            border-radius: 48px;
+            border-width: 1px;
+            border-color: Theme.muted.with-alpha(0.25);
+        }
+        Rectangle {
+            y: parent.height / 2;
+            height: 1px;
+            background: Theme.muted.with-alpha(0.25);
+        }
+    }
+    if c.kind == 32: Rectangle {
+        border-radius: 10px;
+        border-width: c.focused ? 2.5px : 0px;
+        border-color: Theme.ring;
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: 4px;
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            background: c.focused ? Theme.ink : Theme.canvas;
+            Label {
+                width: parent.width;
+                height: parent.height;
+                text: c.value;
+                color: c.focused ? Theme.video-ink : Theme.ink;
+                font-size: Theme.text-small;
+                horizontal-alignment: center;
+            }
+        }
+        Label {
+            y: 40px;
+            width: parent.width;
+            height: 20px;
+            text: c.title;
+            font-size: Theme.text-small;
+            horizontal-alignment: center;
+        }
+    }
+    if c.kind == 33: Rectangle {
+        border-radius: 5px;
+        background: c.value == "W" ? Theme.signal : c.value == "D" ? Theme.muted : Theme.raised;
+        border-width: c.value == "L" ? 1px : 0px;
+        border-color: Theme.muted;
+    }
     if c.kind == 22: Rectangle {
         background: Theme.signal;
     }
