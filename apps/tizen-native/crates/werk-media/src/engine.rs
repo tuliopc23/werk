@@ -5,8 +5,12 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{Value, json};
 
-use crate::{Command, Event, STALL_MS, START_MS, Segment, StallWatch, Version};
+use crate::source::decodes;
+use crate::{Command, Event, STALL_MS, START_MS, Segment, StallWatch, Track, Version};
 
+/// How far short of its length a title may end and still have finished.
+const CUT_SHORT_MS: i64 = 30_000;
+const LIVE_AGENT: &str = "VLC/3.0.24 LibVLC/3.0.24";
 const PROGRESS_EVERY_MS: u64 = 10_000;
 /// A version that has played this long may be reopened again.
 const HEALTHY_MS: u64 = 60_000;
@@ -146,6 +150,17 @@ impl Playback {
                 "This TV can't play DTS or TrueHD sound. Choose another version.".into(),
             )];
         }
+        // A channel is joined where it is now, never where it was left.
+        let start_ms = if self.live { 0 } else { start_ms };
+        let mut headers = version.headers.clone();
+        // IPTV panels can refuse a player library's own user agent.
+        if self.live
+            && !headers
+                .iter()
+                .any(|(name, _)| name.eq_ignore_ascii_case("user-agent"))
+        {
+            headers.push(("User-Agent".into(), LIVE_AGENT.into()));
+        }
         self.position_ms = start_ms;
         self.started = false;
         self.buffering = true;
@@ -153,7 +168,7 @@ impl Playback {
         self.watch = StallWatch::new(START_MS, None);
         vec![Out::Do(Command::Load {
             url: version.url(&self.base, &self.token, &self.item_id),
-            headers: version.headers.clone(),
+            headers,
             start_ms,
         })]
     }
@@ -181,7 +196,10 @@ impl Playback {
             server
                 .iter()
                 .map(|t| {
-                    let detail = format!("{} {}", t.codec.to_uppercase(), t.layout);
+                    let mut detail = format!("{} {}", t.codec.to_uppercase(), t.layout);
+                    if !decodes(t) {
+                        detail = format!("{} · Not playable here", detail.trim());
+                    }
                     (t.label.clone(), detail.trim().to_owned())
                 })
                 .collect()
@@ -190,7 +208,11 @@ impl Playback {
     }
 
     pub fn choose_audio(&mut self, nth: usize) -> Vec<Out> {
-        if nth >= self.audio_tracks().0.len() {
+        let unplayable = self
+            .version()
+            .and_then(|v| v.audio.get(nth))
+            .is_some_and(|t| !decodes(t));
+        if unplayable || nth >= self.audio_tracks().0.len() {
             return Vec::new();
         }
         self.audio_nth = nth;
@@ -249,6 +271,31 @@ impl Playback {
         let mut out = vec![Out::Do(Command::Subtitle(self.embedded))];
         out.extend(self.progress("SubtitleTrackChange"));
         out
+    }
+
+    /// Takes the subtitle files a version has gained since it was listed.
+    pub fn add_subtitles(&mut self, version: &str, tracks: Vec<Track>) {
+        let Some(v) = self.versions.iter_mut().find(|v| v.id == version) else {
+            return;
+        };
+        let have = v.subtitles.iter().filter(|t| t.url.is_some()).count();
+        let mut index = v
+            .audio
+            .iter()
+            .chain(&v.subtitles)
+            .map(|t| t.index)
+            .max()
+            .unwrap_or(-1);
+        let added: Vec<Track> = tracks
+            .into_iter()
+            .filter(|t| t.url.is_some())
+            .skip(have)
+            .map(|t| {
+                index += 1;
+                Track { index, ..t }
+            })
+            .collect();
+        v.subtitles.extend(added);
     }
 
     pub fn toggle(&mut self) -> Vec<Out> {
@@ -356,6 +403,16 @@ impl Playback {
                         .collect()
                 }
             }
+            // A channel has no end, and a title that stops well short of
+            // its own was cut off.
+            Event::Ended
+                if self.live
+                    || (self.duration_ms > 0
+                        && self.position_ms > 0
+                        && self.duration_ms - self.position_ms > CUT_SHORT_MS) =>
+            {
+                self.fail("The stream ended early.".into())
+            }
             Event::Ended => {
                 if !self.live && self.duration_ms > 0 {
                     self.position_ms = self.duration_ms;
@@ -425,7 +482,8 @@ impl Playback {
             return self.open(at);
         }
         self.failed.insert(self.current);
-        let next = (self.current + 1..self.versions.len()).find(|i| !self.failed.contains(i));
+        let next = (self.current + 1..self.versions.len())
+            .find(|i| !self.failed.contains(i) && !self.versions[*i].silent);
         let mut out = self.stop();
         match next {
             Some(next) => {
@@ -494,7 +552,6 @@ impl Playback {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Track;
 
     fn playback() -> Playback {
         let version = |id: &str| Version {
@@ -549,6 +606,42 @@ mod tests {
         p.open(0);
         loaded(&mut p);
         p
+    }
+
+    #[test]
+    fn a_title_cut_off_is_opened_again_not_marked_watched() {
+        let mut p = playback();
+        p.open(0);
+        loaded(&mut p);
+        p.event(Event::Position {
+            ms: 20_000,
+            duration_ms: 100_000,
+        });
+        let out = p.event(Event::Ended);
+        assert!(url(&out).is_some());
+        assert!(!out.contains(&Out::Finished));
+    }
+
+    #[test]
+    fn a_channel_that_ends_is_joined_again_at_its_edge() {
+        let mut p = playback();
+        p.live = true;
+        p.open(0);
+        loaded(&mut p);
+        p.event(Event::Position {
+            ms: 20_000,
+            duration_ms: 0,
+        });
+        let out = p.event(Event::Ended);
+        let load = out.iter().find_map(|o| match o {
+            Out::Do(Command::Load {
+                start_ms, headers, ..
+            }) => Some((*start_ms, headers.clone())),
+            _ => None,
+        });
+        let (start_ms, headers) = load.expect("reopened");
+        assert_eq!(start_ms, 0);
+        assert_eq!(headers[0].0, "User-Agent");
     }
 
     #[test]

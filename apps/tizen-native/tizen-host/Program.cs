@@ -65,6 +65,7 @@ namespace WerkTizen
         {
             base.OnResume();
             _native?.Resume();
+            _player?.Resume();
         }
 
         protected override void OnPause()

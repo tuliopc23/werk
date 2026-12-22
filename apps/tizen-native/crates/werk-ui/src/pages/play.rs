@@ -39,6 +39,7 @@ const OSD: Duration = Duration::from_secs(4);
 /// A held seek is sent this long after its last step.
 const SEEK_SETTLE: Duration = Duration::from_millis(400);
 const FRAME: Duration = Duration::from_millis(100);
+const CREDITS_TAIL_MS: i64 = 30_000;
 /// Sheet rows on screen at once.
 const ROWS: usize = 9;
 const SPEEDS: [f32; 6] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
@@ -224,6 +225,8 @@ pub struct PlayPage {
     item: Option<Item>,
     playback: Option<Playback>,
     info: Option<Value>,
+    /// The versions whose addon subtitles have been asked for.
+    subtitled: std::collections::HashSet<String>,
     segments: Option<Value>,
     /// The episodes or channels either side of this one.
     previous: Option<String>,
@@ -338,6 +341,7 @@ impl PlayPage {
             item: None,
             playback: None,
             info: None,
+            subtitled: Default::default(),
             segments: None,
             previous: None,
             next: None,
@@ -504,7 +508,6 @@ impl PlayPage {
                         "SkipSubtitles": true,
                         "AllVersions": true,
                         "Fresh": true,
-                        "EnableRequiredHttpHeaders": true,
                     });
                     if let Some(bitrate) = quality {
                         body["MaxStreamingBitrate"] = bitrate.into();
@@ -630,6 +633,56 @@ impl PlayPage {
             |p, _, id| match id {
                 Some(id) => p.go(id),
                 None => p.leave(),
+            },
+        );
+    }
+
+    /// Addons' subtitles are slow to gather, so they are asked for after the
+    /// stream is already on its way.
+    fn later_subtitles(&mut self, loader: &Loader) {
+        let Some(version) = self
+            .playback
+            .as_ref()
+            .filter(|p| p.started)
+            .and_then(Playback::version)
+        else {
+            return;
+        };
+        if self.subtitled.contains(&version.id) {
+            return;
+        }
+        let (version_id, source_id) = (version.id.clone(), version.source_id.clone());
+        self.subtitled.insert(version_id.clone());
+        let client = loader.client().clone();
+        let id = self.item_id.clone();
+        let user = client.user();
+        let device = crate::device();
+        let quality: Option<u64> =
+            settings::get(loader.store(), &user, "aiostreams-web-player-quality")
+                .parse()
+                .ok()
+                .filter(|n| *n > 0);
+        self.spawn(
+            loader,
+            async move {
+                let body = json!({
+                    "UserId": user,
+                    "DeviceProfile": profile(device, quality),
+                    "MediaSourceId": source_id,
+                    "AllVersions": true,
+                });
+                client
+                    .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
+                    .await
+                    .unwrap_or_default()
+            },
+            move |p, _, info| {
+                let found = versions(&info, false)
+                    .into_iter()
+                    .find(|v| v.id == version_id);
+                if let (Some(found), Some(playback)) = (found, &mut p.playback) {
+                    playback.add_subtitles(&version_id, found.subtitles);
+                }
             },
         );
     }
@@ -909,7 +962,8 @@ impl PlayPage {
         if !self.live && self.chapters().len() > 1 {
             all.push(Button::Chapters);
         }
-        if !self.live {
+        // The TV's player has no dependable speed control, as the web finds.
+        if !self.live && crate::device() == werk_media::Device::Any {
             all.push(Button::Speed);
         }
         all.extend([Button::Fit, Button::Sleep, Button::Stats]);
@@ -1428,8 +1482,21 @@ impl PlayPage {
                 }
             }
             Key::Info => self.open_sheet(Sheet::Stats),
+            // With the controls away, up and down change channel.
+            Key::Up if self.live && !self.osd() => {
+                if let Some(previous) = self.previous.clone() {
+                    self.go(previous);
+                }
+            }
+            Key::Down if self.live && !self.osd() => {
+                if let Some(next) = self.next.clone() {
+                    self.go(next);
+                }
+            }
             Key::Back => {
-                if self.countdown.is_some_and(|c| !c.1) {
+                if self.seeking.take().is_some() {
+                    self.show_osd();
+                } else if self.countdown.is_some_and(|c| !c.1) {
                     self.countdown = self.countdown.map(|c| (c.0, true));
                 } else if self.osd() {
                     self.osd_until = None;
@@ -1567,7 +1634,12 @@ impl PlayPage {
         let credits = playback
             .segments
             .iter()
-            .find(|s| s.kind == "Outro")
+            // Credits in the middle of an episode don't end it.
+            .find(|s| {
+                s.kind == "Outro"
+                    && s.end_ms * 10 >= playback.duration_ms * 9
+                    && playback.duration_ms - s.end_ms <= CREDITS_TAIL_MS
+            })
             .map(|s| s.start_ms)
             .filter(|_| prompt == "credits");
         let at = credits.unwrap_or(playback.duration_ms - number("nextLead") * 1000);
@@ -1707,6 +1779,7 @@ impl View for PlayPage {
     }
 
     fn sync(&mut self, cx: &mut Ctx) {
+        self.later_subtitles(cx.loader);
         self.subtitles(cx.loader);
         let ui = cx.app.global::<Player>();
         let now = werk_app::clock::now();

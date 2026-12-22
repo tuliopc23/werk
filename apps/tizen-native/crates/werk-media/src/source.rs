@@ -208,7 +208,7 @@ impl Version {
     }
 }
 
-fn decodes(track: &Track) -> bool {
+pub(crate) fn decodes(track: &Track) -> bool {
     !matches!(track.codec.as_str(), "dts" | "truehd")
 }
 

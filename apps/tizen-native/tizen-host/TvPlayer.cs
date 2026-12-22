@@ -36,6 +36,8 @@ namespace WerkTizen
         private bool _polling;
         private bool _seeking;
         private long? _nextSeek;
+        private string _source;
+        private long _position;
         private int? _audio;
         private float _speed = 1f;
         private float _volume = 1f;
@@ -56,7 +58,12 @@ namespace WerkTizen
         {
             switch (kind)
             {
-                case 0: _ = LoadAsync(text, number); break;
+                case 0:
+                    _source = text;
+                    _position = number;
+                    _nextSeek = null;
+                    _ = LoadAsync(text, number);
+                    break;
                 case 1: SetPaused(number != 0); break;
                 case 2: _ = SeekAsync(number); break;
                 case 3: _speed = Math.Clamp(number / 100f, 0.5f, 2f); Apply("speed", p => p.SetPlaybackRate(_speed)); break;
@@ -87,6 +94,19 @@ namespace WerkTizen
             if (_player == null) return;
             SetPaused(true);
             Raise(Paused, 1);
+        }
+
+        /// Back on the screen: the TV may have taken the decoder away while the
+        /// app was off it, and then the stream is opened again where it was.
+        public void Resume()
+        {
+            var player = _player;
+            if (player == null || !_ready || _source == null) return;
+            bool lost = true;
+            Try("state", () => lost = player.State == PlayerState.Idle);
+            if (!lost) return;
+            _ = LoadAsync(_source, _position);
+            _paused = true;
         }
 
         private async Task LoadAsync(string text, long startMs)
@@ -142,6 +162,8 @@ namespace WerkTizen
                 if (startMs > 0) Raise(Position, startMs, duration);
                 Raise(Buffering, 0);
                 Raise(Paused, _paused ? 1 : 0);
+                // A seek asked for while the video was still loading.
+                if (_nextSeek is long asked) _ = SeekAsync(asked);
                 // Some containers and playlists list their tracks only once
                 // playback has begun: read them once more.
                 await Task.Delay(2000);
@@ -223,7 +245,9 @@ namespace WerkTizen
                 EcoreMainloop.PostAndWakeUp(() =>
                 {
                     _polling = false;
-                    if (session == _session && !_seeking && position >= 0) Raise(Position, position, duration);
+                    if (session != _session || _seeking || position < 0) return;
+                    _position = position;
+                    Raise(Position, position, duration);
                 });
             });
         }
