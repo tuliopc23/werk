@@ -16,6 +16,8 @@ pub struct StallWatch {
     loaded: Option<i64>,
     quiet: u64,
     waited: u64,
+    /// The limit holds even where nothing can be measured.
+    exact: bool,
 }
 
 impl StallWatch {
@@ -25,6 +27,15 @@ impl StallWatch {
             loaded,
             quiet: 0,
             waited: 0,
+            exact: false,
+        }
+    }
+
+    /// A channel's: a short wait is already an outage.
+    pub fn exact(limit_ms: u64) -> Self {
+        StallWatch {
+            exact: true,
+            ..StallWatch::new(limit_ms, None)
         }
     }
 
@@ -38,7 +49,7 @@ impl StallWatch {
         };
         self.waited += step_ms;
         self.loaded = now;
-        let limit = if now.is_none() {
+        let limit = if now.is_none() && !self.exact {
             self.limit.max(UNMEASURED_STALL_MS)
         } else {
             self.limit

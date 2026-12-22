@@ -14,6 +14,13 @@ const LIVE_AGENT: &str = "VLC/3.0.24 LibVLC/3.0.24";
 const PROGRESS_EVERY_MS: u64 = 10_000;
 /// A version that has played this long may be reopened again.
 const HEALTHY_MS: u64 = 60_000;
+/// A channel is joined again after these waits
+/// (`lib/playback/live-recovery.ts`), fewer times when it never played.
+const LIVE_WAITS: [u64; 4] = [0, 1_000, 3_000, 5_000];
+const LIVE_UNPLAYED_TRIES: usize = 2;
+const LIVE_HEALTHY_MS: u64 = 15_000;
+const LIVE_START_MS: u64 = 20_000;
+const LIVE_STALL_MS: u64 = 10_000;
 /// A skip button shows while this much of its segment is left.
 const SKIP_MARGIN_MS: i64 = 1_000;
 
@@ -48,6 +55,11 @@ pub struct Playback {
     pub buffering: bool,
     pub started: bool,
     reopened: bool,
+    /// Times this channel has been joined again since it last played well.
+    live_tries: usize,
+    live_played: bool,
+    /// Milliseconds until it is joined again.
+    reopen_in: Option<u64>,
     pub audio: Option<i64>,
     pub subtitle: Option<i64>,
     /// The subtitle track inside the file being shown, and its line.
@@ -99,6 +111,9 @@ impl Playback {
             buffering: true,
             started: false,
             reopened: false,
+            live_tries: 0,
+            live_played: false,
+            reopen_in: None,
             audio: None,
             subtitle: None,
             embedded: None,
@@ -175,7 +190,12 @@ impl Playback {
         self.started = false;
         self.buffering = true;
         self.over = false;
-        self.watch = StallWatch::new(START_MS, None);
+        self.reopen_in = None;
+        self.watch = if self.live {
+            StallWatch::exact(LIVE_START_MS)
+        } else {
+            StallWatch::new(START_MS, None)
+        };
         vec![Out::Do(Command::Load {
             url: version.url(&self.base, &self.token, &self.item_id),
             headers,
@@ -530,7 +550,13 @@ impl Playback {
             }
             Event::Buffering(buffering) => {
                 if buffering && !self.buffering {
-                    self.watch = StallWatch::new(STALL_MS, None);
+                    self.watch = if !self.live {
+                        StallWatch::new(STALL_MS, None)
+                    } else if self.started {
+                        StallWatch::exact(LIVE_STALL_MS)
+                    } else {
+                        StallWatch::exact(LIVE_START_MS)
+                    };
                 }
                 self.buffering = buffering;
                 Vec::new()
@@ -590,6 +616,13 @@ impl Playback {
                 self.cue.clear();
             }
         }
+        if let Some(left) = self.reopen_in {
+            if left > step_ms {
+                self.reopen_in = Some(left - step_ms);
+                return Vec::new();
+            }
+            return self.open(0);
+        }
         if self.buffering && !self.paused {
             self.healthy = 0;
             if self.watch.over(None, step_ms) {
@@ -607,6 +640,10 @@ impl Playback {
             if self.healthy >= HEALTHY_MS {
                 self.reopened = false;
             }
+            self.live_played = true;
+            if self.live && self.healthy >= LIVE_HEALTHY_MS {
+                self.live_tries = 0;
+            }
         }
         self.since_report += step_ms;
         if self.started && self.since_report >= PROGRESS_EVERY_MS {
@@ -619,6 +656,26 @@ impl Playback {
     /// else the next one not yet tried.
     fn fail(&mut self, error: String) -> Vec<Out> {
         let at = self.position_ms;
+        if self.live {
+            let most = if self.live_played {
+                LIVE_WAITS.len()
+            } else {
+                LIVE_UNPLAYED_TRIES
+            };
+            if let Some(wait) = LIVE_WAITS
+                .get(self.live_tries)
+                .filter(|_| self.live_tries < most)
+            {
+                self.live_tries += 1;
+                if *wait == 0 {
+                    return self.open(at);
+                }
+                self.reopen_in = Some(*wait);
+                return Vec::new();
+            }
+            self.live_tries = 0;
+            self.live_played = false;
+        }
         // Converting is how such a file plays at all, so its own file is
         // still tried with failover off.
         if !self.failover && !self.converting() {
@@ -795,6 +852,20 @@ mod tests {
         let (start_ms, headers) = load.expect("reopened");
         assert_eq!(start_ms, 0);
         assert_eq!(headers[0].0, "User-Agent");
+    }
+
+    #[test]
+    fn a_dead_channel_is_tried_again_with_waits_before_it_is_given_up() {
+        let mut p = playback();
+        p.live = true;
+        p.failover = false;
+        p.open(0);
+        let fail = |p: &mut Playback| p.event(Event::Error("gone".into()));
+        assert_eq!(loads(&fail(&mut p)).len(), 1);
+        assert!(fail(&mut p).is_empty());
+        assert!(p.tick(500).is_empty());
+        assert_eq!(loads(&p.tick(500)).len(), 1);
+        assert!(fail(&mut p).contains(&Out::Failed("gone".into())));
     }
 
     fn loads(out: &[Out]) -> Vec<Option<usize>> {

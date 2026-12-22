@@ -986,8 +986,11 @@ fn a_channel_that_fails_moves_to_its_other_feed() {
         version: Some("v1".into()),
     });
     // Every version of the first feed, then the page takes the other one.
-    for _ in 0..4 {
+    // A dead channel is tried again, after a wait, before it is given up.
+    for _ in 0..8 {
         tv.shell.player_event(Event::Error("gone".into()));
+        tv.settle();
+        tv.wait(1_500);
         tv.settle();
         if matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == "tvchannel3") {
             return;
@@ -1052,8 +1055,10 @@ fn a_match_falls_back_on_its_other_channels_until_the_player_closes() {
     });
     let on_second =
         |tv: &Tv| matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == "tvchannel2");
-    for _ in 0..4 {
+    for _ in 0..8 {
         tv.shell.player_event(Event::Error("gone".into()));
+        tv.settle();
+        tv.wait(1_500);
         tv.settle();
         if on_second(&tv) {
             break;
