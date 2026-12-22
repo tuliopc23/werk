@@ -135,7 +135,6 @@
      "HidePlayedInLatest",
      "IsSeries",
      "IsTextSubtitleStream",
-     "LastPlaybackCheckIn",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
@@ -151,7 +150,7 @@
      "profile",
      "showAll"
     ],
-    "fieldsRead": 134,
+    "fieldsRead": 135,
     "fieldsTotal": 163
    }
   },
@@ -667,7 +666,6 @@
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
-     "LastPlaybackCheckIn",
      "PrimaryImageAspectRatio",
      "SeasonId",
      "VideoRange",
@@ -676,7 +674,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 110,
+    "fieldsRead": 111,
     "fieldsTotal": 125
    }
   },
@@ -1638,9 +1636,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "mediaSourceId"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1658,9 +1654,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1678,9 +1672,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1698,9 +1690,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1718,9 +1708,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1738,9 +1726,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1757,10 +1743,8 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1778,9 +1762,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1798,9 +1780,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "seekPositionTicks"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -2390,17 +2370,6 @@
      "web": [
       "app/history/page.tsx",
       "app/settings/page.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "SessionInfoDto",
-   "missing": [
-    {
-     "field": "LastPlaybackCheckIn",
-     "web": [
-      "features/remote/remote-sheet.tsx"
      ]
     }
    ]

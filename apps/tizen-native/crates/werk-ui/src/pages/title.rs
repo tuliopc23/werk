@@ -21,6 +21,8 @@ pub struct ItemPage {
     trailer: bool,
     /// Whether the server lets a show be dropped from what's next.
     can_drop: bool,
+    /// Whether another device is signed in and can be given this to play.
+    others: bool,
     seasons: Vec<Item>,
     season: Option<String>,
     episodes: Vec<Item>,
@@ -45,6 +47,7 @@ impl ItemPage {
             cast: Vec::new(),
             trailer: false,
             can_drop: false,
+            others: false,
             seasons: Vec::new(),
             season: None,
             episodes: Vec::new(),
@@ -415,6 +418,15 @@ impl Page for ItemPage {
         self.fetch(cx);
         let client = cx.client().clone();
         cx.load(
+            async move {
+                let asked = [("ControllableByUserId", client.user())];
+                let sessions = client.get::<Value>("/Sessions", &asked).await;
+                super::cast::any_other(&sessions.unwrap_or_default(), client.device_id())
+            },
+            |p, _, others| p.others = others,
+        );
+        let client = cx.client().clone();
+        cx.load(
             async move { client.call(&werk_api::get_system_info_public()).await.ok() },
             |p, _, info| {
                 p.can_drop = info.and_then(|i| i.aiostreams?.features?.dropped).is_some();
@@ -500,6 +512,9 @@ impl Page for ItemPage {
                 .selected(data.is_favorite),
         );
         buttons.push(Button::new("playlist", "").icon("list-plus"));
+        if self.others && self.target().is_some() {
+            buttons.push(Button::new("cast", "Play on another device"));
+        }
         if item.is("Movie") || item.is("Series") {
             buttons.push(Button::new(
                 "rate",
@@ -835,6 +850,13 @@ impl Page for ItemPage {
             "versions" => {
                 let id = self.target()?.0.id.clone();
                 self.fetch_versions(cx, id, true);
+            }
+            "cast" => {
+                let (target, _) = self.target()?;
+                return Some(Action::Open(Route::Cast {
+                    item_id: Some(target.id.clone()),
+                    start_ms: resume_ms(target),
+                }));
             }
             "playlist" => {
                 let user = cx.client().user();

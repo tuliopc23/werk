@@ -10,9 +10,14 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
 use werk_core::i18n::current::{tr, tr1};
 
+use werk_app::focus::Direction;
+use werk_core::jellyfin::Item;
+
 use super::block::{Cx, Page};
+use super::common::hides_length;
 
 const POLL: Duration = Duration::from_secs(5);
+const SEEK_STEP_MS: i64 = 10_000;
 const UNREACHABLE: &str = "The other device could not be reached";
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -32,6 +37,10 @@ struct Device {
     playing: Option<(String, String, String)>,
     position_ms: i64,
     duration_ms: i64,
+    /// When the device last reported, to move the position on from.
+    reported_at: Option<i64>,
+    /// A replay with spoilers hidden gets no position or times.
+    hides_length: bool,
     paused: bool,
     controls: bool,
     audio: Vec<Track>,
@@ -86,6 +95,12 @@ fn devices(sessions: &Value, own: &str) -> Vec<Device> {
                 playing,
                 position_ms: s["PlayState"]["PositionTicks"].as_i64().unwrap_or(0) / 10_000,
                 duration_ms: item["RunTimeTicks"].as_i64().unwrap_or(0) / 10_000,
+                reported_at: s["LastPlaybackCheckIn"]
+                    .as_str()
+                    .and_then(|d| d.parse::<jiff::Timestamp>().ok())
+                    .map(|t| t.as_millisecond()),
+                hides_length: serde_json::from_value::<Item>(item.clone())
+                    .is_ok_and(|i| hides_length(&i)),
                 paused: s["PlayState"]["IsPaused"] == true,
                 controls: s["SupportsMediaControl"] == true,
                 audio: tracks("Audio"),
@@ -101,6 +116,27 @@ fn devices(sessions: &Value, own: &str) -> Vec<Device> {
             }
         })
         .collect()
+}
+
+impl Device {
+    /// Where its player is now: the last report, moved on while it plays.
+    fn position(&self, now: i64) -> i64 {
+        let moved = self
+            .reported_at
+            .filter(|_| !self.paused)
+            .map_or(0, |at| (now - at).max(0));
+        let at = self.position_ms + moved;
+        if self.duration_ms > 0 {
+            at.min(self.duration_ms)
+        } else {
+            at
+        }
+    }
+}
+
+/// Whether there is another device to give something to.
+pub fn any_other(sessions: &Value, own: &str) -> bool {
+    !devices(sessions, own).is_empty()
 }
 
 fn clock(ms: i64) -> String {
@@ -123,6 +159,8 @@ pub struct CastPage {
     /// A title was just sent, which takes a while to start.
     starting: bool,
     said: Option<Action>,
+    /// Seconds ticked, so the position moves between the server's answers.
+    ticks: u64,
 }
 
 impl CastPage {
@@ -240,12 +278,17 @@ impl CastPage {
                 .tail(Tail::Chevron),
         ]));
         if device.controls {
-            if device.duration_ms > 0 {
-                blocks.push(Block::Text(format!(
+            if device.duration_ms > 0 && !device.hides_length {
+                let now = jiff::Timestamp::now().as_millisecond();
+                let times = format!(
                     "{} / {}",
-                    clock(device.position_ms),
+                    clock(device.position(now)),
                     clock(device.duration_ms)
-                )));
+                );
+                // Left and right on it move the other player.
+                blocks.push(Block::Lines(vec![
+                    Line::new("seek", "Position").value(times),
+                ]));
             }
             let (play, icon) = if device.paused {
                 ("Play", "play")
@@ -325,11 +368,17 @@ impl Page for CastPage {
             self.device = Some(chosen.to_owned());
             if let Some((item, start)) = self.item.take() {
                 self.starting = true;
-                let query = vec![
+                // The version last played here plays there.
+                let key = format!("last-version:{}:{item}", cx.client().user());
+                let version = cx.loader.store().get_setting("device", &key);
+                let mut query = vec![
                     ("playCommand", "PlayNow".to_owned()),
                     ("itemIds", item),
                     ("startPositionTicks", (start * 10_000).to_string()),
                 ];
+                if let Ok(Some(version)) = version {
+                    query.push(("mediaSourceId", version));
+                }
                 let path = format!("/Sessions/{chosen}/Playing");
                 self.send(cx, path, query, Value::Null);
             }
@@ -376,12 +425,41 @@ impl Page for CastPage {
         self.device.take().is_some()
     }
 
+    fn steer(&mut self, cx: &mut Cx<Self>, direction: Direction, on: &str) -> bool {
+        let step = match direction {
+            Direction::Left => -SEEK_STEP_MS,
+            Direction::Right => SEEK_STEP_MS,
+            _ => return false,
+        };
+        let now = jiff::Timestamp::now().as_millisecond();
+        let chosen = self.device.clone();
+        let Some(device) = self
+            .devices
+            .iter_mut()
+            .find(|d| Some(&d.id) == chosen.as_ref())
+            .filter(|_| on == "seek")
+        else {
+            return false;
+        };
+        let to = (device.position(now) + step).clamp(0, device.duration_ms);
+        // Shown at once, so the next press counts from here.
+        device.position_ms = to;
+        device.reported_at = Some(now);
+        let path = format!("/Sessions/{}/Playing/Seek", device.id);
+        let query = vec![("seekPositionTicks", (to * 10_000).to_string())];
+        self.send(cx, path, query, Value::Null);
+        true
+    }
+
     fn every(&self) -> Option<Duration> {
-        Some(POLL)
+        Some(Duration::from_secs(1))
     }
 
     fn tick(&mut self, cx: &mut Cx<Self>) {
-        self.fetch(cx);
+        self.ticks += 1;
+        if self.ticks.is_multiple_of(POLL.as_secs()) {
+            self.fetch(cx);
+        }
     }
 
     fn action(&mut self) -> Option<Action> {
@@ -409,5 +487,19 @@ mod tests {
         );
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].id, "a");
+    }
+
+    #[test]
+    fn the_position_moves_on_from_the_last_report_until_paused() {
+        let mut device = Device {
+            position_ms: 5_000,
+            duration_ms: 60_000,
+            reported_at: Some(1_000),
+            ..Default::default()
+        };
+        assert_eq!(device.position(11_000), 15_000);
+        assert_eq!(device.position(1_000_000), 60_000);
+        device.paused = true;
+        assert_eq!(device.position(11_000), 5_000);
     }
 }
