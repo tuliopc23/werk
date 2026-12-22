@@ -1,7 +1,9 @@
 //! A title's page and a person's.
 
+use crate::queue;
 use serde_json::{Value, json};
 use werk_app::action::Action;
+use werk_app::action::TextKind;
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
@@ -23,6 +25,9 @@ pub struct ItemPage {
     similar: Vec<Item>,
     /// What a collection or playlist holds.
     members: Vec<Item>,
+    /// A playlist's entries in its own order, before any shuffle.
+    listed: Vec<Item>,
+    gone: Option<Action>,
     /// The streams on offer: their ids and names.
     versions: Vec<(String, String)>,
     version: Option<String>,
@@ -42,6 +47,8 @@ impl ItemPage {
             next_up: None,
             similar: Vec::new(),
             members: Vec::new(),
+            listed: Vec::new(),
+            gone: None,
             versions: Vec::new(),
             version: None,
             error: String::new(),
@@ -95,12 +102,37 @@ impl ItemPage {
             query.push(("parentId", self.id.clone()));
             "/Items".into()
         };
-        cx.get(path, query, items, |p, cx, answer| {
+        cx.get(path, query, items, move |p, cx, answer| {
             if let Ok(found) = answer {
-                p.members = found;
+                if playlist {
+                    p.listed = found;
+                    p.arrange(cx.loader);
+                } else {
+                    p.members = found;
+                }
                 cx.focus("play");
             }
         });
+    }
+
+    /// How this playlist is played: the shuffle's seed, and whether it goes
+    /// round.
+    fn order(&self, loader: &Loader) -> (Option<u64>, bool) {
+        let user = loader.client().user();
+        let key = format!("werk-playlist-order:{user}:{}", self.id);
+        let kept = loader.store().get_setting("device", &key).ok().flatten();
+        let kept: Value = kept
+            .and_then(|k| serde_json::from_str(&k).ok())
+            .unwrap_or_default();
+        (kept["seed"].as_u64(), kept["repeat"] == true)
+    }
+
+    /// Puts the entries in the order they play in.
+    fn arrange(&mut self, loader: &Loader) {
+        self.members = self.listed.clone();
+        if let (Some(seed), _) = self.order(loader) {
+            self.members.sort_by_key(|m| queue::rank(seed, &m.id));
+        }
     }
 
     fn fetch_show(&mut self, cx: &mut Cx<Self>) {
@@ -476,6 +508,22 @@ impl Page for ItemPage {
                 });
             }
         }
+        if item.is("Playlist") {
+            let (shuffled, repeat) = self.order(loader);
+            let tick = |label: &str, on| {
+                let mut button = Button::new(label.to_lowercase(), label);
+                if on {
+                    button = button.icon("check");
+                }
+                button
+            };
+            blocks.push(Block::Buttons(vec![
+                tick("Shuffle", shuffled.is_some()),
+                tick("Repeat", repeat),
+                Button::new("rename", "Rename"),
+                Button::new("delete", "Delete playlist"),
+            ]));
+        }
         blocks.push(Block::Rail {
             key: "members".into(),
             title: "In this collection".into(),
@@ -532,6 +580,29 @@ impl Page for ItemPage {
             );
             return Some(Action::Toast("Added to the playlist".into()));
         }
+        if let Some(entry) = id.strip_prefix("entry:") {
+            let mut parts = entry.splitn(3, ':');
+            let (what, entry, to) = (parts.next()?, parts.next()?, parts.next()?);
+            let client = cx.client().clone();
+            let list = format!("/Playlists/{}/Items", self.id);
+            let (path, removing) = if what == "move" {
+                (format!("{list}/{entry}/Move/{to}"), false)
+            } else {
+                (list, true)
+            };
+            let entry = entry.to_owned();
+            cx.load(
+                async move {
+                    if removing {
+                        client.delete(&path, &[("entryIds", entry)]).await.is_ok()
+                    } else {
+                        client.post::<Value>(&path, &Value::Null).await.is_ok()
+                    }
+                },
+                |p, cx, _| p.fetch(cx),
+            );
+            return None;
+        }
         if toggled(cx, id, Self::fetch) {
             return None;
         }
@@ -542,8 +613,49 @@ impl Page for ItemPage {
                 self.error.clear();
                 self.fetch(cx);
             }
+            "shuffle" | "repeat" => {
+                let user = cx.client().user();
+                let key = format!("werk-playlist-order:{user}:{}", item.id);
+                let (mut shuffled, mut repeat) = self.order(cx.loader);
+                if id == "shuffle" {
+                    let now = jiff::Timestamp::now().as_millisecond().unsigned_abs();
+                    shuffled = shuffled.is_none().then_some(now);
+                } else {
+                    repeat = !repeat;
+                }
+                let kept = json!({ "seed": shuffled, "repeat": repeat }).to_string();
+                let _ = cx.loader.store().set_setting("device", &key, &kept, 0);
+                self.arrange(cx.loader);
+            }
+            "rename" => {
+                let name = item.name.clone().unwrap_or_default();
+                cx.edit("rename", name, TextKind::Text);
+            }
+            "delete" => cx.menu(
+                "The playlist goes; the titles in it stay.",
+                vec![
+                    Line::new("delete-yes", "Delete playlist"),
+                    Line::new("delete-no", "Cancel"),
+                ],
+            ),
+            "delete-yes" => {
+                let client = cx.client().clone();
+                let path = format!("/Items/{}", item.id);
+                cx.load(
+                    async move { client.delete(&path, &[]).await.is_ok() },
+                    |p, _, gone| p.gone = gone.then_some(Action::Back),
+                );
+            }
+            "delete-no" => {}
             "play" | "restart" => {
                 let (target, _) = self.target()?;
+                if item.is("Playlist") {
+                    let titles = self
+                        .members
+                        .iter()
+                        .map(|m| (m.id.clone(), format::title(m)));
+                    queue::set(&item.id, self.order(cx.loader).1, titles.collect());
+                }
                 return Some(self.play(target, id == "restart"));
             }
             "trailer" => {
@@ -598,7 +710,53 @@ impl Page for ItemPage {
 
     fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
         let id = id.replace("episode:", "item:");
-        title_menu(cx, &self.known(), &id);
+        let entry = id.strip_prefix("item:").and_then(|id| {
+            let at = self.listed.iter().position(|m| m.id == id)?;
+            Some((at, self.listed[at].playlist_item_id.clone()?))
+        });
+        let Some((at, entry)) = entry else {
+            title_menu(cx, &self.known(), &id);
+            return;
+        };
+        let mut lines = vec![Line::new(
+            format!("entry:remove:{entry}:0"),
+            "Remove from playlist",
+        )];
+        if at > 0 {
+            lines.push(Line::new(
+                format!("entry:move:{entry}:{}", at - 1),
+                "Move earlier",
+            ));
+        }
+        if at + 1 < self.listed.len() {
+            lines.push(Line::new(
+                format!("entry:move:{entry}:{}", at + 1),
+                "Move later",
+            ));
+        }
+        cx.menu(format::title(&self.listed[at]), lines);
+    }
+
+    fn text(&mut self, cx: &mut Cx<Self>, _id: &str, value: &str, done: bool) -> Option<Action> {
+        let name = value.trim().to_owned();
+        if done && !name.is_empty() {
+            let client = cx.client().clone();
+            let path = format!("/Playlists/{}", self.id);
+            cx.load(
+                async move {
+                    client
+                        .post::<Value>(&path, &json!({ "Name": name }))
+                        .await
+                        .is_ok()
+                },
+                |p, cx, _| p.fetch(cx),
+            );
+        }
+        None
+    }
+
+    fn action(&mut self) -> Option<Action> {
+        self.gone.take()
     }
 }
 

@@ -6,9 +6,11 @@ pub mod common;
 pub mod entry;
 pub(crate) mod groups;
 pub mod guide;
+pub mod held;
 pub mod home;
 pub mod live;
 pub mod menu;
+pub mod pick;
 pub mod play;
 pub mod reminder;
 pub mod settings;
@@ -35,6 +37,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::Pair => view(route, entry::PairPage::new()),
         Route::Item { id } => view(route, title::ItemPage::new(id.clone())),
         Route::Person { id } => view(route, title::PersonPage::new(id.clone())),
+        Route::Pick { what, item_id } => view(route, pick::PickPage::new(what, item_id)),
         Route::Discover { view_id } => view(route, browse::CatalogPage::new(true, view_id.clone())),
         Route::Library { view_id } => view(
             route,
@@ -100,7 +103,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Favourites => Page::Favourites,
         Route::History => Page::History,
         Route::Settings { .. } => Page::Settings,
-        Route::Item { .. } => Page::Item,
+        Route::Item { .. } | Route::Pick { .. } => Page::Item,
         Route::Person { .. } => Page::Person,
         Route::Play { .. } => Page::Play,
         Route::Trailer { .. } | Route::PlayLink { .. } => Page::Trailer,

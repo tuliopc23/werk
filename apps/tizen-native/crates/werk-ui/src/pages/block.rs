@@ -6,6 +6,7 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use crate::pages::held::{self, Held};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use werk_app::action::{Action, FieldId, TextKind};
 use werk_app::chrome::default_tabs;
@@ -290,6 +291,22 @@ impl<P: Page> BlockView<P> {
         if self.menu.is_some() {
             let id = given(&self.menu_focus.id).to_owned();
             self.close_menu();
+            match held::choose(&id) {
+                Some(Held::Go(action)) => return Some(action),
+                Some(Held::Send(request)) => {
+                    let client = loader.client().clone();
+                    // What the page shows is read again once the server has it.
+                    let cx: Cx<P> = Cx {
+                        loader,
+                        token: self.token,
+                        asked: &mut self.asked,
+                        page: PhantomData,
+                    };
+                    cx.load(held::send(client, request), |p, cx, _| p.open(cx));
+                    return self.settle(loader);
+                }
+                None => {}
+            }
             let action = with!(self, loader, p, cx => p.activate(&mut cx, &id));
             return action.or_else(|| self.settle(loader));
         }

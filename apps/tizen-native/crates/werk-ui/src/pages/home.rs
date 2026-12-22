@@ -6,7 +6,6 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use serde_json::Value;
 use slint::Model as _;
 use slint::{ComponentHandle, ModelRc, VecModel};
 use werk_app::action::Action;
@@ -21,6 +20,7 @@ use werk_core::jellyfin::{Artwork, Item};
 use werk_storage::images::Fit;
 
 use crate::page::{Chrome, Ctx, TextEvent, View, update};
+use crate::pages::held::{self, Held, Request};
 use crate::pages::menu::{Chosen, Menu};
 use crate::{Blocks, CardData, HeroData, Home as HomeUi, RowData};
 
@@ -80,34 +80,14 @@ impl HomePage {
         }
     }
 
-    /// Marks a title on the server, then reads the rows again.
-    fn mark(&self, loader: &Loader, path: String, on: bool) {
+    /// Sends what the menu asked, then reads the rows again.
+    fn send(&self, loader: &Loader, request: Request) {
         let client = loader.client().clone();
         let again = self.prefs.clone();
         loader.spawn(self.token, async move {
-            let done = if on {
-                client.post::<Value>(&path, &Value::Null).await.map(|_| ())
-            } else {
-                client.delete(&path, &[]).await
-            };
+            let done = held::send(client, request).await;
             let apply: Apply = Box::new(move |loader| {
-                if done.is_ok() {
-                    loader.home(again);
-                }
-            });
-            apply
-        });
-    }
-
-    /// Takes a title off Continue watching.
-    fn clear_resume(&self, loader: &Loader, path: String) {
-        let client = loader.client().clone();
-        let again = self.prefs.clone();
-        loader.spawn(self.token, async move {
-            let body = serde_json::json!({ "PlaybackPositionTicks": 0 });
-            let done = client.post::<Value>(&path, &body).await;
-            let apply: Apply = Box::new(move |loader| {
-                if done.is_ok() {
+                if done {
                     loader.home(again);
                 }
             });
@@ -421,13 +401,13 @@ impl View for HomePage {
                 match menu.key(key) {
                     Chosen::Nothing => {}
                     Chosen::Close => self.menu = None,
-                    Chosen::Clear(path) => {
+                    Chosen::Held(Held::Go(action)) => {
                         self.menu = None;
-                        self.clear_resume(cx.loader, path);
+                        return Some(action);
                     }
-                    Chosen::Toggle(path, on) => {
+                    Chosen::Held(Held::Send(request)) => {
                         self.menu = None;
-                        self.mark(cx.loader, path, on);
+                        self.send(cx.loader, request);
                     }
                 }
             }

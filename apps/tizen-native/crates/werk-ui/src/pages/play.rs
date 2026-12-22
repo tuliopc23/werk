@@ -8,6 +8,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
+use crate::queue;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use werk_app::action::Action;
@@ -2266,6 +2267,12 @@ impl View for PlayPage {
                 let volume = left.as_secs_f32() / 10.0;
                 self.out.push_back(Action::Player(Command::Volume(volume)));
             }
+        }
+        if let Some(around) = queue::around(&self.item_id) {
+            self.previous = around.previous;
+            let (next, title) = around.next.unzip();
+            self.next = next;
+            self.next_title = title.unwrap_or_default();
         }
         self.offer_next(cx.loader, now);
     }

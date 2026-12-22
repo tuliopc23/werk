@@ -61,6 +61,11 @@ pub enum Route {
     Trailer {
         item_id: String,
     },
+    /// A choice about one title: a version, a playlist, a random episode.
+    Pick {
+        what: String,
+        item_id: String,
+    },
     /// A pasted address, outside any title.
     PlayLink {
         url: String,
@@ -168,6 +173,9 @@ impl Route {
             } => format!("/settings#{}", encode(section)),
             Route::Item { id } => format!("/item/{}", encode(id)),
             Route::Person { id } => format!("/person/{}", encode(id)),
+            Route::Pick { what, item_id } => {
+                format!("/pick/{}/{}", encode(what), encode(item_id))
+            }
             Route::Play {
                 item_id,
                 start_ms,
@@ -246,6 +254,10 @@ impl Route {
                     None => None,
                 },
             },
+            ["pick", _, _] => Route::Pick {
+                what: part(1)?,
+                item_id: part(2)?,
+            },
             ["item", _] => Route::Item { id: part(1)? },
             ["person", _] => Route::Person { id: part(1)? },
             ["play", "link", _] => Route::PlayLink { url: part(2)? },
@@ -297,6 +309,7 @@ impl Route {
             Route::History => "History",
             Route::Settings { .. } => "Settings",
             Route::Item { .. } => "Title",
+            Route::Pick { .. } => "Choose",
             Route::Person { .. } => "Person",
             Route::Play { .. } => "Player",
             Route::Trailer { .. } => "Trailer",

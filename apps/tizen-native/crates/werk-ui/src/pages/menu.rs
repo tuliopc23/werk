@@ -2,51 +2,32 @@
 
 use werk_app::focus::Direction;
 use werk_app::keys::Key;
-use werk_app::screen::{Cell, Focus, Line, Tail, overlay_layout};
+use werk_app::screen::{Cell, Focus, Tail, overlay_layout};
 use werk_core::jellyfin::Item;
 
 use crate::BlockCell;
+use crate::pages::held::{self, Held};
 
 /// What a key did to the menu.
 #[derive(Debug, PartialEq)]
 pub enum Chosen {
     Nothing,
     Close,
-    /// Mark or unmark: the request's path, and whether to add or take away.
-    Toggle(String, bool),
-    /// Take it off Continue watching: the request's path.
-    Clear(String),
+    Held(Held),
 }
 
 pub struct Menu {
-    item: String,
-    played: bool,
-    favourite: bool,
     cells: Vec<Cell>,
     focus: Focus,
 }
 
 impl Menu {
     pub fn new(item: &Item) -> Self {
-        let data = item.user_data.clone().unwrap_or_default();
-        let tick = |on| if on { Tail::Check } else { Tail::None };
-        let mut lines = vec![
-            Line::new("watched", "Watched").tail(tick(data.played)),
-            Line::new("favourite", "Favourite").tail(tick(data.is_favorite)),
-        ];
-        if data.playback_position_ticks.unwrap_or(0) > 0 {
-            lines.push(Line::new("resume", "Remove from continue watching"));
-        }
+        let lines = held::lines(item, true);
         let cells = overlay_layout(item.name.as_deref().unwrap_or_default(), &lines);
         let mut focus = Focus::default();
         focus.settle(&cells);
-        Menu {
-            item: item.id.clone(),
-            played: data.played,
-            favourite: data.is_favorite,
-            cells,
-            focus,
-        }
+        Menu { cells, focus }
     }
 
     pub fn key(&mut self, key: Key) -> Chosen {
@@ -60,16 +41,7 @@ impl Menu {
                 Chosen::Nothing
             }
             Key::Back | Key::Left => Chosen::Close,
-            Key::Select => match self.focus.id.as_str() {
-                "watched" => {
-                    Chosen::Toggle(format!("/UserPlayedItems/{}", self.item), !self.played)
-                }
-                "favourite" => {
-                    Chosen::Toggle(format!("/UserFavoriteItems/{}", self.item), !self.favourite)
-                }
-                "resume" => Chosen::Clear(format!("/UserItems/{}/UserData", self.item)),
-                _ => Chosen::Close,
-            },
+            Key::Select => held::choose(&self.focus.id).map_or(Chosen::Close, Chosen::Held),
             _ => Chosen::Nothing,
         }
     }
@@ -98,22 +70,21 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::pages::held::Request;
 
     #[test]
     fn a_held_title_can_be_marked() {
         let item: Item = serde_json::from_value(json!({
-            "Id": "a", "Name": "A", "UserData": {"Played": true},
+            "Id": "a", "Name": "A", "Type": "Movie", "UserData": {"Played": true},
         }))
         .expect("item");
         let mut menu = Menu::new(&item);
+        for _ in 0..4 {
+            menu.key(Key::Down);
+        }
         assert_eq!(
             menu.key(Key::Select),
-            Chosen::Toggle("/UserPlayedItems/a".into(), false)
-        );
-        menu.key(Key::Down);
-        assert_eq!(
-            menu.key(Key::Select),
-            Chosen::Toggle("/UserFavoriteItems/a".into(), true)
+            Chosen::Held(Held::Send(Request::Played("a".into(), false)))
         );
         assert_eq!(menu.key(Key::Back), Chosen::Close);
     }

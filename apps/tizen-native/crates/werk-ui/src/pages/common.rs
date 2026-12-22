@@ -3,10 +3,11 @@
 
 use std::sync::RwLock;
 
+use crate::pages::held;
 use serde_json::Value;
 use werk_app::action::Action;
 use werk_app::route::Route;
-use werk_app::screen::{Card, Line, Shape, Tail};
+use werk_app::screen::{Card, Shape};
 use werk_core::format;
 use werk_core::jellyfin::{Artwork, Client, Item};
 
@@ -148,24 +149,7 @@ pub fn title_menu<P: Page>(cx: &mut Cx<P>, list: &[Item], id: &str) {
     else {
         return;
     };
-    let data = item.user_data.clone().unwrap_or_default();
-    let tick = |on| if on { Tail::Check } else { Tail::None };
-    let mut lines = vec![
-        Line::new(format!("watched:{}:{}", !data.played, item.id), "Watched")
-            .tail(tick(data.played)),
-        Line::new(
-            format!("favourite:{}:{}", !data.is_favorite, item.id),
-            "Favourite",
-        )
-        .tail(tick(data.is_favorite)),
-    ];
-    if data.playback_position_ticks.unwrap_or(0) > 0 {
-        lines.push(Line::new(
-            format!("resume:true:{}", item.id),
-            "Remove from continue watching",
-        ));
-    }
-    cx.menu(format::title(item), lines);
+    cx.menu(format::title(item), held::lines(item, false));
 }
 
 /// Carries out a `watched:` or `favourite:` id, then runs `after`.
@@ -174,18 +158,6 @@ pub fn toggled<P: Page>(cx: &mut Cx<P>, id: &str, after: fn(&mut P, &mut Cx<P>))
     let (Some(what), Some(on), Some(item)) = (parts.next(), parts.next(), parts.next()) else {
         return false;
     };
-    if what == "resume" {
-        let path = format!("/UserItems/{item}/UserData");
-        let client = cx.client().clone();
-        cx.load(
-            async move {
-                let body = serde_json::json!({ "PlaybackPositionTicks": 0 });
-                client.post::<Value>(&path, &body).await.map(|_| ())
-            },
-            move |page, cx, _| after(page, cx),
-        );
-        return true;
-    }
     let path = match what {
         "watched" => format!("/UserPlayedItems/{item}"),
         "favourite" => format!("/UserFavoriteItems/{item}"),

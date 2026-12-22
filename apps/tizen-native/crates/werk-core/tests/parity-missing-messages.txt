@@ -31,7 +31,6 @@ Add a server
 Add a shader
 Add another language
 Add catalogs to your configuration, then refresh.
-Add favourite
 Add from Continue watching
 Add to this playlist
 Added
@@ -116,7 +115,6 @@ CSS from the community or an address
 Cache size
 Can't reach the server
 Can't reach the setup service. Check your connection and try again.
-Cancel
 Can’t reach
 Can’t reach the server
 Cards
@@ -133,12 +131,10 @@ Check now
 Check the server, name and password, then show a new code on your screen and try again.
 Checking…
 Checks the server, what this device decodes, the connection and the last video that failed.
-Choose
 Choose Add favourite on a channel in Live TV and it is kept here.
 Choose Add favourite on any film or show and it is kept here.
 Choose a file
 Choose a network
-Choose a version
 Clear
 Clear all
 Clear filters
@@ -214,10 +210,7 @@ Decodes what mpv plays.
 Delay
 Delay: {delayLabel}
 Delete
-Delete playlist
-Delete {name}
 Desktop app
-Details
 Device
 Diagnostics copied
 Dialog
@@ -242,7 +235,6 @@ Draw subtitles on the graphics card
 Drawer
 Draws the app with its own renderer instead of the system's web view, which makes it faster throughout. The app restarts when you change this.
 Drop
-Drop show
 Drop to add subtitles
 Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters.
 Edit
@@ -409,9 +401,6 @@ Magenta
 Manage servers
 Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default.
 Mark as watched
-Mark unwatched
-Mark watched
-Mark watched up to here
 Marked as watched
 Marked unwatched
 Match my device
@@ -439,7 +428,6 @@ Needed to switch to this profile.
 Network
 New code
 New episodes of the shows you follow or keep on your watchlist appear here.
-New playlist
 Next channel
 Next month
 Next trailer
@@ -523,7 +511,6 @@ Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD nee
 Only {names} files can be added
 Oops!
 Opacity: {backgroundOpacity}%
-Open
 Open Live TV
 Open a team from its competition and choose Follow. Its next match and latest result show here, and its matches lead the Today page.
 Open folder
@@ -641,7 +628,6 @@ Quick Connect is unavailable: {message}
 Quick filters
 Quick filters from the community
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
-Random episode
 Random favourite
 Random pick
 Rate
@@ -663,16 +649,12 @@ Relay address
 Released
 Reload
 Remove
-Remove favourite
 Remove from history
-Remove from playlist
 Remove server
 Remove {targetName} from this device? You will need to add it and sign in again.
 Removed from history
 Removed {title} from Continue watching
-Rename
 Reorder, pin or hide the rows on home.
-Repeat
 Replace
 Report a problem
 Report copied
@@ -685,7 +667,6 @@ Reset {name}'s history
 Resize observer
 Restart
 Restart to switch
-Resume
 Resume from {resumeAt}
 Retimed and synced automatically
 Retry
@@ -761,7 +742,6 @@ Shows search results in one grid instead of a row each for movies and shows.
 Shows subtitles in your language unless the audio already is.
 Shows the time of day at the top of the player with the controls.
 Shrinks artwork to the size it is drawn at.
-Shuffle
 Side rail
 Side rail runs down the side of the screen; Top tabs sit along the top of each page.
 Sidebar
@@ -894,7 +874,6 @@ The party is full
 The party is watching <0>{title}</0>
 The player and its controls
 The player, its controls and video
-The playlist goes; the titles in it stay.
 The relay could not read that.
 The same for episodes marked as a recap.
 The scores service did not answer. Check the connection and try again.
@@ -1047,6 +1026,7 @@ Watch as someone else on this configuration. A profile with a PIN needs it again
 Watch parties
 Watch party
 Watch together
+Watched
 Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs.
 Watched ×{playCount}
 Watching

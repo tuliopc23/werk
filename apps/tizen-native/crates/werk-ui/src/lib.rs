@@ -6,6 +6,7 @@ pub mod languages;
 mod page;
 mod pages;
 mod pictures;
+mod queue;
 mod reminders;
 pub mod session;
 pub mod settings;

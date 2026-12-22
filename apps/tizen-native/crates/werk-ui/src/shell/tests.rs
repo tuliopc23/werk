@@ -431,11 +431,14 @@ fn holding_ok_on_a_card_marks_it() {
     // A title's card; "Live now" further down holds channels, without a menu.
     tv.keys(&[Key::Down, Key::Down]);
     tv.hold(Key::Select);
-    tv.keys(&[Key::Select]);
+    // Past resume, the versions, playlists and the title's page.
+    tv.keys(&[Key::Down, Key::Down, Key::Down, Key::Down, Key::Select]);
     assert_eq!(tv.route(), Route::Home);
     assert!(tv.requests("/UserPlayedItems/") > 0, "marked on the server");
     tv.hold(Key::Select);
-    tv.keys(&[Key::Down, Key::Select]);
+    // The favourite row is the last.
+    tv.keys(&[Key::Down; 7]);
+    tv.keys(&[Key::Select]);
     assert!(tv.requests("/UserFavoriteItems/") > 0);
     tv.hold(Key::Select);
     tv.keys(&[Key::Back]);

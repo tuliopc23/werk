@@ -3,6 +3,7 @@
 //! one on top, carries out what they ask of the app, and makes the sounds.
 //! Each page keeps its own Slint models in step (`pages/`).
 
+use crate::queue;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
@@ -172,6 +173,11 @@ impl State {
     /// ones opened.
     fn reconcile(&mut self) {
         let wanted = self.nav.stack().to_vec();
+        match wanted.last() {
+            Some(Route::Play { .. }) | None => {}
+            Some(Route::Item { id }) => queue::keep_for(Some(id)),
+            Some(_) => queue::keep_for(None),
+        }
         // What a match could fall back on goes when its player does.
         if !matches!(wanted.last(), Some(Route::Play { .. })) {
             self.loader.set_backups("", &[]);

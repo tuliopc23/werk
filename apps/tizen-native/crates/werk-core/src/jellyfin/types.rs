@@ -13,6 +13,8 @@ pub struct Item {
     pub kind: Option<String>,
     pub collection_type: Option<String>,
     pub location_type: Option<String>,
+    /// Which entry of a playlist this is.
+    pub playlist_item_id: Option<String>,
 
     pub series_id: Option<String>,
     pub series_name: Option<String>,
