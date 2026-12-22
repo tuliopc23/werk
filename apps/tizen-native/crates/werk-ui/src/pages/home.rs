@@ -98,6 +98,22 @@ impl HomePage {
         });
     }
 
+    /// Takes a title off Continue watching.
+    fn clear_resume(&self, loader: &Loader, path: String) {
+        let client = loader.client().clone();
+        let again = self.prefs.clone();
+        loader.spawn(self.token, async move {
+            let body = serde_json::json!({ "PlaybackPositionTicks": 0 });
+            let done = client.post::<Value>(&path, &body).await;
+            let apply: Apply = Box::new(move |loader| {
+                if done.is_ok() {
+                    loader.home(again);
+                }
+            });
+            apply
+        });
+    }
+
     fn card_fit(cx: &Ctx, wide: bool) -> Fit {
         let (w, h) = if wide {
             (WIDE_WIDTH, WIDE_HEIGHT)
@@ -383,6 +399,10 @@ impl View for HomePage {
                 match menu.key(key) {
                     Chosen::Nothing => {}
                     Chosen::Close => self.menu = None,
+                    Chosen::Clear(path) => {
+                        self.menu = None;
+                        self.clear_resume(cx.loader, path);
+                    }
                     Chosen::Toggle(path, on) => {
                         self.menu = None;
                         self.mark(cx.loader, path, on);

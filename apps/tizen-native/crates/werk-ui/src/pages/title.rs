@@ -21,6 +21,8 @@ pub struct ItemPage {
     episodes: Vec<Item>,
     next_up: Option<Item>,
     similar: Vec<Item>,
+    /// What a collection or playlist holds.
+    members: Vec<Item>,
     /// The streams on offer: their ids and names.
     versions: Vec<(String, String)>,
     version: Option<String>,
@@ -39,6 +41,7 @@ impl ItemPage {
             episodes: Vec::new(),
             next_up: None,
             similar: Vec::new(),
+            members: Vec::new(),
             versions: Vec::new(),
             version: None,
             error: String::new(),
@@ -61,6 +64,8 @@ impl ItemPage {
                     let kind = p.item.as_ref().and_then(|i| i.kind.clone());
                     if kind.as_deref() == Some("Series") {
                         p.fetch_show(cx);
+                    } else if matches!(kind.as_deref(), Some("BoxSet" | "Playlist")) {
+                        p.fetch_members(cx, kind.as_deref() == Some("Playlist"));
                     } else if first {
                         p.fetch_versions(cx, p.id.clone(), false);
                         cx.focus("play");
@@ -80,6 +85,22 @@ impl ItemPage {
                 }
             },
         );
+    }
+
+    fn fetch_members(&mut self, cx: &mut Cx<Self>, playlist: bool) {
+        let mut query = vec![("userId", cx.client().user())];
+        let path = if playlist {
+            format!("/Playlists/{}/Items", self.id)
+        } else {
+            query.push(("parentId", self.id.clone()));
+            "/Items".into()
+        };
+        cx.get(path, query, items, |p, cx, answer| {
+            if let Ok(found) = answer {
+                p.members = found;
+                cx.focus("play");
+            }
+        });
     }
 
     fn fetch_show(&mut self, cx: &mut Cx<Self>) {
@@ -197,6 +218,12 @@ impl ItemPage {
         let item = self.item.as_ref()?;
         let target = if item.is("Series") {
             self.next_up.as_ref().or(self.episodes.first())?
+        } else if item.is("BoxSet") || item.is("Playlist") {
+            // The first still to be watched.
+            self.members
+                .iter()
+                .find(|m| !m.user_data.as_ref().is_some_and(|d| d.played))
+                .or(self.members.first())?
         } else {
             item
         };
@@ -234,6 +261,7 @@ impl ItemPage {
             .iter()
             .chain(&self.episodes)
             .chain(&self.similar)
+            .chain(&self.members)
             .cloned()
             .collect()
     }
@@ -433,6 +461,12 @@ impl Page for ItemPage {
             });
         }
         blocks.push(Block::Rail {
+            key: "members".into(),
+            title: "In this collection".into(),
+            shape: Shape::Poster,
+            cards: cards(client, &self.members, Shape::Poster),
+        });
+        blocks.push(Block::Rail {
             key: "cast".into(),
             title: "Cast".into(),
             shape: Shape::Person,
@@ -541,7 +575,7 @@ impl Page for ItemPage {
                     },
                 );
             }
-            _ => return open_card(&self.similar, id),
+            _ => return open_card(&self.similar, id).or_else(|| open_card(&self.members, id)),
         }
         None
     }

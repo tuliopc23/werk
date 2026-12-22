@@ -14,6 +14,8 @@ pub enum Chosen {
     Close,
     /// Mark or unmark: the request's path, and whether to add or take away.
     Toggle(String, bool),
+    /// Take it off Continue watching: the request's path.
+    Clear(String),
 }
 
 pub struct Menu {
@@ -28,13 +30,14 @@ impl Menu {
     pub fn new(item: &Item) -> Self {
         let data = item.user_data.clone().unwrap_or_default();
         let tick = |on| if on { Tail::Check } else { Tail::None };
-        let cells = overlay_layout(
-            item.name.as_deref().unwrap_or_default(),
-            &[
-                Line::new("watched", "Watched").tail(tick(data.played)),
-                Line::new("favourite", "Favourite").tail(tick(data.is_favorite)),
-            ],
-        );
+        let mut lines = vec![
+            Line::new("watched", "Watched").tail(tick(data.played)),
+            Line::new("favourite", "Favourite").tail(tick(data.is_favorite)),
+        ];
+        if data.playback_position_ticks.unwrap_or(0) > 0 {
+            lines.push(Line::new("resume", "Remove from continue watching"));
+        }
+        let cells = overlay_layout(item.name.as_deref().unwrap_or_default(), &lines);
         let mut focus = Focus::default();
         focus.settle(&cells);
         Menu {
@@ -64,6 +67,7 @@ impl Menu {
                 "favourite" => {
                     Chosen::Toggle(format!("/UserFavoriteItems/{}", self.item), !self.favourite)
                 }
+                "resume" => Chosen::Clear(format!("/UserItems/{}/UserData", self.item)),
                 _ => Chosen::Close,
             },
             _ => Chosen::Nothing,

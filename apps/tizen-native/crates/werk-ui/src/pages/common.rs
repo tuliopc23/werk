@@ -150,18 +150,22 @@ pub fn title_menu<P: Page>(cx: &mut Cx<P>, list: &[Item], id: &str) {
     };
     let data = item.user_data.clone().unwrap_or_default();
     let tick = |on| if on { Tail::Check } else { Tail::None };
-    cx.menu(
-        format::title(item),
-        vec![
-            Line::new(format!("watched:{}:{}", !data.played, item.id), "Watched")
-                .tail(tick(data.played)),
-            Line::new(
-                format!("favourite:{}:{}", !data.is_favorite, item.id),
-                "Favourite",
-            )
-            .tail(tick(data.is_favorite)),
-        ],
-    );
+    let mut lines = vec![
+        Line::new(format!("watched:{}:{}", !data.played, item.id), "Watched")
+            .tail(tick(data.played)),
+        Line::new(
+            format!("favourite:{}:{}", !data.is_favorite, item.id),
+            "Favourite",
+        )
+        .tail(tick(data.is_favorite)),
+    ];
+    if data.playback_position_ticks.unwrap_or(0) > 0 {
+        lines.push(Line::new(
+            format!("resume:true:{}", item.id),
+            "Remove from continue watching",
+        ));
+    }
+    cx.menu(format::title(item), lines);
 }
 
 /// Carries out a `watched:` or `favourite:` id, then runs `after`.
@@ -170,6 +174,18 @@ pub fn toggled<P: Page>(cx: &mut Cx<P>, id: &str, after: fn(&mut P, &mut Cx<P>))
     let (Some(what), Some(on), Some(item)) = (parts.next(), parts.next(), parts.next()) else {
         return false;
     };
+    if what == "resume" {
+        let path = format!("/UserItems/{item}/UserData");
+        let client = cx.client().clone();
+        cx.load(
+            async move {
+                let body = serde_json::json!({ "PlaybackPositionTicks": 0 });
+                client.post::<Value>(&path, &body).await.map(|_| ())
+            },
+            move |page, cx, _| after(page, cx),
+        );
+        return true;
+    }
     let path = match what {
         "watched" => format!("/UserPlayedItems/{item}"),
         "favourite" => format!("/UserFavoriteItems/{item}"),
