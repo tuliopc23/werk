@@ -45,6 +45,7 @@ export global Player {
     in property <length> styled-y;
     in property <length> styled-width;
     in property <length> styled-height;
+    in property <string> cue-font: "ABC Diatype Trial";
     in property <string> cue;
     // The subtitle look the settings ask for.
     in property <length> cue-size: Theme.text-row-title;
@@ -132,6 +133,7 @@ export component PlayScreen inherits Rectangle {
             width: parent.width - 24px;
             text: Player.cue;
             color: Player.cue-edge;
+            font-family: Player.cue-font;
             font-size: Player.cue-size;
             font-weight: Player.cue-bold ? 700 : 500;
             font-italic: Player.cue-italic;
@@ -144,6 +146,7 @@ export component PlayScreen inherits Rectangle {
             color: Player.cue-color;
             stroke: Player.cue-edge;
             stroke-width: Player.cue-outline;
+            font-family: Player.cue-font;
             font-size: Player.cue-size;
             font-weight: Player.cue-bold ? 700 : 500;
             font-italic: Player.cue-italic;

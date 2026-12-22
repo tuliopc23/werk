@@ -306,9 +306,28 @@ fn dimmed(argb: u32, percent: u32) -> u32 {
     (argb & 0xff00_0000) | channel(16) << 16 | channel(8) << 8 | channel(0)
 }
 
+/// The family and file behind each choice of subtitle font.
+fn subtitle_font(choice: &str) -> (&'static str, &'static [u8]) {
+    macro_rules! file {
+        ($name:literal) => {
+            include_bytes!(concat!("../../../../assets/fonts/", $name, ".ttf"))
+        };
+    }
+    match choice {
+        "serif" => ("PT Serif", file!("subtitle-serif")),
+        "serif-monospace" => ("Courier Prime", file!("subtitle-serif-mono")),
+        "monospace" => ("ABC Diatype Mono Trial", file!("diatype-mono-400")),
+        "casual" => ("Comic Neue", file!("subtitle-casual")),
+        "cursive" => ("Sacramento", file!("subtitle-cursive")),
+        _ => ("ABC Diatype Trial", file!("diatype-400")),
+    }
+}
+
 /// What the settings ask of the player's screen.
 #[derive(Clone, Default)]
 struct Look {
+    /// The family subtitles are set in, and its file for libass.
+    font: (&'static str, &'static [u8]),
     /// Percent, for subtitles over HDR video.
     hdr_brightness: u32,
     size: f32,
@@ -354,6 +373,7 @@ impl Look {
             u32::from_str_radix(text.trim_start_matches('#'), 16).unwrap_or(0)
         };
         Look {
+            font: subtitle_font(&get("subtitleFont")),
             edge: 0xff00_0000 | rgb("subtitleOutlineColor"),
             time_left: get("aiostreams-web-controls-time-left") == "true",
             thumbnails: get("aiostreams-web-controls-thumbnails") != "false",
@@ -2355,8 +2375,8 @@ impl PlayPage {
         if settings::on(loader.store(), &user, "subtitleOverrideStyled") {
             return;
         }
-        let font = include_bytes!("../../../../assets/fonts/diatype-400.ttf");
-        if let Some(mut styled) = Styled::new(1280, 720, "ABC Diatype Trial", font) {
+        let (family, font) = subtitle_font(&settings::get(loader.store(), &user, "subtitleFont"));
+        if let Some(mut styled) = Styled::new(1280, 720, family, font) {
             feed(&mut styled);
             self.styled = Some(Arc::new(Mutex::new(styled)));
         }
@@ -3176,6 +3196,9 @@ impl View for PlayPage {
             None => {}
         }
         ui.set_cue(cue.into());
+        if !self.look.font.0.is_empty() {
+            ui.set_cue_font(self.look.font.0.into());
+        }
         ui.set_cue_size(self.look.size);
         ui.set_cue_color(slint::Color::from_argb_encoded(dimmed(
             styled.color.unwrap_or(self.look.color),

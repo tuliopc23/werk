@@ -785,6 +785,19 @@ impl SettingsPage {
                 ),
                 Heading("Text"),
                 Choice(
+                    Key("subtitleFont"),
+                    "Font",
+                    "",
+                    options(&[
+                        ("default", "Default"),
+                        ("serif", "Serif"),
+                        ("monospace", "Monospace"),
+                        ("serif-monospace", "Typewriter"),
+                        ("casual", "Casual"),
+                        ("cursive", "Cursive"),
+                    ]),
+                ),
+                Choice(
                     Key("subtitleSize"),
                     "Size",
                     "",

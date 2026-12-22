@@ -80,7 +80,6 @@ CSS from the community or an address
 Can't reach the setup service. Check your connection and try again.
 Can’t reach
 Cards
-Casual
 Change shortcuts
 Channels show here once your setup has an addon with live TV.
 Channels, leagues and spoilers
@@ -134,7 +133,6 @@ Couldn't read CSS from that address. Its host has to allow other sites to read t
 Create
 Creator
 Crew
-Cursive
 Custom CSS
 Custom CSS applied
 Custom CSS undone
@@ -184,7 +182,6 @@ Finding versions
 Finding versions of {name}…
 Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating.
 Follows the selected card, in the corner
-Font
 Font file
 For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise.
 For clocks and times of day, such as the player's clock and the TV guide.
@@ -256,7 +253,6 @@ Marked as watched
 Match my device
 Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing.
 Mini player
-Monospace
 Month
 More
 More can be sent once the party is back.
@@ -438,7 +434,6 @@ Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them
 Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them.
 Sends once the party is back
 Sent. Waiting for your screen…
-Serif
 Set up a screen
 Setting up a screen from a phone isn't available here.
 Shaders
@@ -603,7 +598,6 @@ Turn off
 Turn on Play torrent versions in settings to play torrents.
 Turn other surround sound into Dolby Digital
 Turning one off also clears it.
-Typewriter
 Undo
 Unknown language
 Unnamed

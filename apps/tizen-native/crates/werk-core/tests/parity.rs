@@ -34,6 +34,8 @@ const NOT_ON_TV: &[&str] = &[
 
 /// Settings only those screens, or a desktop or phone app, have.
 const KEYS_NOT_ON_TV: &[&str] = &[
+    // The app's own panels are glass already, styled by the surface setting.
+    "aiostreams-web-theme-art-glass",
     "aiostreams-web-app-",
     "aiostreams-web-downloads",
     "aiostreams-web-controls-gesture-",
@@ -276,6 +278,8 @@ fn every_web_setting_is_read() {
 
 /// Calls a TV has no use for.
 const API_NOT_ON_TV: &[&str] = &[
+    // The web code's import path for its invite module, not a call.
+    "/party/invite",
     // Saving a file, which a TV has nowhere to put.
     "/AIOStreams/History/Export",
     "/Items/{}/Download",
