@@ -5,6 +5,7 @@
 //! `--script "wait:4000 Down Down shot:home.png quit"`.
 
 mod mpv;
+mod perf;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -82,8 +83,9 @@ fn play(shell: Shell, app: slint::Weak<App>, mut steps: std::vec::IntoIter<Step>
         Step::Press => shell.key_down(Key::Select),
         Step::Release => shell.key_up(Key::Select),
         Step::Key(key) => {
-            shell.key_down(key);
-            shell.key_up(key);
+            perf::pressed();
+            perf::step(|| shell.key_down(key));
+            perf::step(|| shell.key_up(key));
         }
         Step::Shot(path) => {
             if let Some(app) = app.upgrade() {
@@ -144,7 +146,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = slint::invoke_from_event_loop(move || {
             SHELL.with_borrow(|shell| {
                 if let Some(shell) = shell {
-                    shell.receive(msg);
+                    perf::step(|| shell.receive(msg));
                 }
             });
         });
@@ -188,5 +190,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         play(shell, app.as_weak(), steps);
     }
     app.run()?;
+    perf::report();
     Ok(())
 }

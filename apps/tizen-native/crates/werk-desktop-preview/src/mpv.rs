@@ -71,7 +71,12 @@ impl Player {
                         Err(e) => eprintln!("player: {e}"),
                     }
                 }
-                RenderingState::BeforeRendering if playing.get() => {
+                RenderingState::AfterRendering => crate::perf::frame_done(),
+                RenderingState::BeforeRendering => {
+                    crate::perf::frame_begins();
+                    if !playing.get() {
+                        return;
+                    }
                     let (Some(app), Some(context)) = (weak.upgrade(), &*render.borrow()) else {
                         return;
                     };
