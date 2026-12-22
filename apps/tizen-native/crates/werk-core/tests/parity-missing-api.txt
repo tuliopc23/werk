@@ -1,8 +1,5 @@
 /AIOStreams/Reports
 /Items/{}/ChooseFile
-/Sessions/{}/Command
-/Sessions/{}/Playing
-/Sessions/{}/Playing/{}
 /Users/{}/Configuration
 /Werk/Sports/Competitions/{}
 /party

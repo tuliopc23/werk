@@ -202,6 +202,8 @@ fn answer(path: &str) -> Value {
             {"Type": "Outro", "StartTicks": 35_000_000_000_i64, "EndTicks": 36_000_000_000_i64},
         ]}),
         ["Persons"] => list(&["Person"]),
+        ["Sessions"] => json!([{"Id": "s1", "DeviceId": "other", "DeviceName": "Phone",
+            "SupportsRemoteControl": true, "PlayableMediaTypes": ["Video"]}]),
         ["Search", "Hints"] => json!({"SearchHints": [{"Name": "Dune", "ProductionYear": 2021}]}),
         ["Genres"] => list(&["Genre", "Genre"]),
         _ => list(&["Movie", "Series", "Movie", "Series", "Movie"]),
@@ -537,12 +539,19 @@ fn holding_ok_on_a_card_marks_it() {
     tv.keys(&[Key::Down, Key::Down]);
     tv.hold(Key::Select);
     // Past resume, the versions, playlists and the title's page.
-    tv.keys(&[Key::Down, Key::Down, Key::Down, Key::Down, Key::Select]);
+    tv.keys(&[
+        Key::Down,
+        Key::Down,
+        Key::Down,
+        Key::Down,
+        Key::Down,
+        Key::Select,
+    ]);
     assert_eq!(tv.route(), Route::Home);
     assert!(tv.requests("/UserPlayedItems/") > 0, "marked on the server");
     tv.hold(Key::Select);
     // The favourite row is the last.
-    tv.keys(&[Key::Down; 7]);
+    tv.keys(&[Key::Down; 8]);
     tv.keys(&[Key::Select]);
     assert!(tv.requests("/UserFavoriteItems/") > 0);
     tv.hold(Key::Select);
@@ -1215,4 +1224,17 @@ fn signing_in_lists_who_the_server_has() {
     assert!(tv.requests("/Users/Public") > 0);
     assert!(tv.requests("/QuickConnect/Enabled") > 0);
     roam(&mut tv, 7, 60);
+}
+
+#[test]
+fn a_title_can_be_sent_to_another_device() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Cast {
+        item_id: Some("movie1".into()),
+        start_ms: 0,
+    });
+    assert!(tv.requests("GET /Sessions") > 0);
+    tv.keys(&[Key::Select]);
+    assert!(tv.requests("POST /Sessions/s1/Playing") > 0, "told to play");
+    roam(&mut tv, 11, 60);
 }

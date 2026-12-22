@@ -2,6 +2,7 @@
 
 pub mod block;
 pub mod browse;
+pub mod cast;
 pub mod common;
 pub mod entry;
 pub(crate) mod groups;
@@ -39,6 +40,9 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::SignIn => view(route, entry::SignInPage::new()),
         Route::Pair => view(route, entry::PairPage::new()),
         Route::Who => view(route, who::WhoPage::default()),
+        Route::Cast { item_id, start_ms } => {
+            view(route, cast::CastPage::new(item_id.as_deref(), *start_ms))
+        }
         Route::Item { id } => view(route, title::ItemPage::new(id.clone())),
         Route::Person { id } => view(route, title::PersonPage::new(id.clone())),
         Route::Pick { what, item_id } => view(route, pick::PickPage::new(what, item_id)),
@@ -95,6 +99,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::SignIn => Page::SignIn,
         Route::Pair => Page::Pair,
         Route::Who => Page::SignIn,
+        Route::Cast { .. } => Page::Settings,
         Route::Home => Page::Home,
         Route::Sports => Page::Sports,
         Route::Competition { .. } => Page::Competition,

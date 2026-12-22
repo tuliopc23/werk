@@ -11,6 +11,11 @@ pub enum Route {
     Pair,
     /// Moving to another profile of this configuration.
     Who,
+    /// Play on another device; with a title, what picking one plays there.
+    Cast {
+        item_id: Option<String>,
+        start_ms: i64,
+    },
     Home,
     Sports,
     Competition {
@@ -124,6 +129,9 @@ impl Route {
             Route::SignIn => "/sign-in".into(),
             Route::Pair => "/pair".into(),
             Route::Who => "/who".into(),
+            Route::Cast { item_id, start_ms } => item_id
+                .as_ref()
+                .map_or_else(|| "/cast".into(), |id| format!("/cast/{id}/{start_ms}")),
             Route::Home => "/".into(),
             Route::Sports => "/sports".into(),
             Route::Competition { sport, league } => {
@@ -221,6 +229,14 @@ impl Route {
             ["sign-in"] => Route::SignIn,
             ["pair"] => Route::Pair,
             ["who"] => Route::Who,
+            ["cast"] => Route::Cast {
+                item_id: None,
+                start_ms: 0,
+            },
+            ["cast", id, start] => Route::Cast {
+                item_id: Some((*id).to_owned()),
+                start_ms: start.parse().unwrap_or(0),
+            },
             ["sports"] => Route::Sports,
             ["sports", _, _] => Route::Competition {
                 sport: part(1)?,
@@ -298,6 +314,7 @@ impl Route {
             Route::SignIn => "Sign in",
             Route::Pair => "Phone setup",
             Route::Who => "Who's watching?",
+            Route::Cast { .. } => "Play on another device",
             Route::Home => "Home",
             Route::Sports => "Sports",
             Route::Competition { .. } => "Competition",
@@ -346,6 +363,10 @@ mod tests {
             Route::SignIn,
             Route::Pair,
             Route::Who,
+            Route::Cast {
+                item_id: Some("a".into()),
+                start_ms: 5000,
+            },
             Route::Home,
             Route::Sports,
             Route::Competition {

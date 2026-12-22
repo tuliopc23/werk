@@ -39,6 +39,7 @@ pub fn lines(item: &Item, resting: bool) -> Vec<Line> {
     }
     if playable && !channel {
         lines.push(line("pick", "version", "Choose a version"));
+        lines.push(line("cast", &resume.to_string(), "Play on another device"));
         lines.push(line("pick", "playlist", "Add to playlist"));
     }
     if item.is("Series") {
@@ -96,6 +97,10 @@ pub fn choose(id: &str) -> Option<Held> {
             item_id: item,
         }),
         "open" => go(Route::Item { id: item }),
+        "cast" => go(Route::Cast {
+            item_id: Some(item),
+            start_ms: arg.parse().ok()?,
+        }),
         "watched" => Some(Held::Send(Request::Played(item, arg == "true"))),
         "upto" => Some(Held::Send(Request::PlayedUpTo(item))),
         "resume" => Some(Held::Send(Request::ClearResume(item))),
@@ -190,6 +195,7 @@ mod tests {
             [
                 "Resume",
                 "Choose a version",
+                "Play on another device",
                 "Add to playlist",
                 "Details",
                 "Mark watched",

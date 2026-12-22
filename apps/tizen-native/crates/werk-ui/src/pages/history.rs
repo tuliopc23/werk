@@ -541,8 +541,13 @@ impl Page for HistoryPage {
                 blocks.push(Block::Text(totals));
             }
         }
-        for session in &self.sessions {
-            blocks.push(Block::Text(session.clone()));
+        if !self.sessions.is_empty() {
+            blocks.push(Block::Lines(
+                self.sessions
+                    .iter()
+                    .map(|s| Line::new("cast", s.clone()).tail(Tail::Chevron))
+                    .collect(),
+            ));
         }
         let tick = |id: String, label: String, on: bool| {
             let button = Button::new(id, label);
@@ -682,6 +687,12 @@ impl Page for HistoryPage {
                 self.remove(cx, &picked);
             }
             "discover" => return Some(Action::Switch(Route::Discover { view_id: None })),
+            "cast" => {
+                return Some(Action::Open(Route::Cast {
+                    item_id: None,
+                    start_ms: 0,
+                }));
+            }
             "reset" => {
                 let name = self.name_of(self.user.as_deref().unwrap_or_default());
                 let title = tr1("Reset {name}'s history", "name", name);

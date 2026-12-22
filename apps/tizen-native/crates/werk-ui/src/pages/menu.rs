@@ -79,7 +79,7 @@ mod tests {
         }))
         .expect("item");
         let mut menu = Menu::new(&item);
-        for _ in 0..4 {
+        for _ in 0..5 {
             menu.key(Key::Down);
         }
         assert_eq!(

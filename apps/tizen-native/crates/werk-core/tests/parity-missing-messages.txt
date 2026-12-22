@@ -244,7 +244,6 @@ Exit full screen
 ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for.
 Export
 Failed
-Fast forward
 Featured on home
 Fields
 Filler
@@ -418,7 +417,6 @@ No favourites yet
 No line matches.
 No live TV here
 No messages yet. Say hello.
-No other device is ready. Open the app on another device signed in here, and it shows up.
 No party has that code on {relay}.
 No peer has the part being played
 No peer sent the torrent's details
@@ -446,7 +444,6 @@ Nothing here runs on this version of the app yet.
 Nothing here yet. Add titles from their menu, or from the suggestions below.
 Nothing here.
 Nothing in this catalog matches these filters.
-Nothing is playing there.
 Nothing marked as a favourite yet.
 Nothing matches.
 Nothing of theirs here yet
@@ -500,7 +497,6 @@ Options for {name}
 Or open {shortPage}/#/pair on your phone and enter
 Or type one
 Other app
-Other devices
 Other pages, such as settings
 Other versions
 Otherwise the next episode's version list opens when it has more than one.
@@ -548,7 +544,6 @@ Play in {seconds}s
 Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming.
 Play now
 Play on
-Play on another device
 Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead.
 Play straight away
 Play the first version
@@ -567,7 +562,6 @@ Playing in picture-in-picture
 Playing in your player
 Playing in {launchedName}
 Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself.
-Playing on {name}
 Plays <0>{title}</0> for everyone who joins.
 Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision.
 Plays a little faster or slower to catch up with the party. Off, the video jumps instead.
@@ -725,7 +719,6 @@ Stable
 Start a party
 Start the next after
 Starting
-Starting…
 Starts without subtitles.
 State
 Status
@@ -801,7 +794,6 @@ The movie or show whose page is open.
 The next update replaces this app with a faster one. It keeps nothing this app saved on the TV, so you'll add your server and sign in again. Your profile's settings come back once you do.
 The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours.
 The open-source software in this app, and the licence of each.
-The other device could not be reached
 The page restarted unexpectedly
 The page the app opens on. A link still opens what it points to.
 The party ended after a long time with nothing playing.
