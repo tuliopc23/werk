@@ -35,7 +35,8 @@ impl Nav {
     }
 
     pub fn current(&self) -> &Route {
-        self.stack.last().expect("the stack never empties")
+        // The stack never empties.
+        &self.stack[self.stack.len() - 1]
     }
 
     pub fn root(&self) -> &Route {
@@ -79,7 +80,8 @@ impl Nav {
     /// asked for it.
     pub fn replace(&mut self, route: Route) {
         self.modal = None;
-        *self.stack.last_mut().expect("the stack never empties") = route;
+        let top = self.stack.len() - 1;
+        self.stack[top] = route;
     }
 
     /// Starts over from `root`, as when the account changes.

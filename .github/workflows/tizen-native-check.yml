@@ -1,0 +1,55 @@
+name: Tizen Native Check
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/tizen-native/**', '.github/workflows/tizen-native-check.yml']
+  pull_request:
+    paths: ['apps/tizen-native/**', '.github/workflows/tizen-native-check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tizen-native-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/tizen-native
+    env:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libmpv-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+          targets: armv7-unknown-linux-gnueabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/tizen-native
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-llvm-cov,cargo-deny,cargo-zigbuild,slint-viewer
+      - uses: mlugg/setup-zig@v2
+      - run: just verify
+      - run: just coverage
+      - run: just deny
+      - run: just build-tizen
+      - name: Host
+        run: |
+          mkdir -p tizen-host/lib
+          cp target/armv7-unknown-linux-gnueabi/release/libwerk_tizen.so tizen-host/lib/
+          dotnet build tizen-host/WerkTizen.csproj -c Release

@@ -228,14 +228,13 @@ impl Screen {
                     return false;
                 };
                 let from = zone.centre(index, self.scroll(zone.id));
-                let to = *self.bands[next]
-                    .iter()
-                    .min_by(|a, b| {
-                        let da = (a.x + a.view_width / 2.0 - from).abs();
-                        let db = (b.x + b.view_width / 2.0 - from).abs();
-                        da.total_cmp(&db)
-                    })
-                    .expect("bands are never empty");
+                let Some(&to) = self.bands[next].iter().min_by(|a, b| {
+                    let da = (a.x + a.view_width / 2.0 - from).abs();
+                    let db = (b.x + b.view_width / 2.0 - from).abs();
+                    da.total_cmp(&db)
+                }) else {
+                    return false;
+                };
                 self.enter(to, from);
             }
         }

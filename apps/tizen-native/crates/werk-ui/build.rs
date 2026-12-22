@@ -1,3 +1,5 @@
+// A build that can't compile the interface must stop.
+#[allow(clippy::expect_used)]
 fn main() {
     // Where phone setup meets, as the web build reads it from `werk.json`.
     println!("cargo:rerun-if-changed=../../../../werk.json");

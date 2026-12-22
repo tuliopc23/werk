@@ -337,7 +337,9 @@ impl Home {
             Some((at, _)) if *at <= now => {}
             _ => return false,
         }
-        let (_, item) = self.follow.take().expect("checked above");
+        let Some((_, item)) = self.follow.take() else {
+            return false;
+        };
         self.picked = Some(item);
         true
     }

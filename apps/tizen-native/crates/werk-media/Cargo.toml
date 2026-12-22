@@ -9,3 +9,6 @@ license.workspace = true
 # commands.
 [dependencies]
 serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -22,3 +22,6 @@ werk-core.workspace = true
 werk-media.workspace = true
 werk-storage.workspace = true
 werk-ui.workspace = true
+
+[lints]
+workspace = true

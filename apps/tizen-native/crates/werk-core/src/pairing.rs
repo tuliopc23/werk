@@ -122,7 +122,7 @@ pub fn pair_link(pair_page_url: &str, code: &str) -> String {
 /// Byte-for-byte compatible with `codeKeys()` in `packages/web/src/lib/party/crypto.ts`.
 pub fn derive_code_keys(code: &str, salt: &[u8], iterations: u32) -> DerivedCodeKeys {
     let mut bits = [0u8; 48];
-    let iters = NonZeroU32::new(iterations.max(1)).expect("non-zero iterations");
+    let iters = NonZeroU32::new(iterations).unwrap_or(NonZeroU32::MIN);
     pbkdf2::derive(
         pbkdf2::PBKDF2_HMAC_SHA256,
         iters,

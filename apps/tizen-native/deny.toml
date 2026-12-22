@@ -1,0 +1,26 @@
+# What the TV can't take, and what must not ship with a known hole.
+[graph]
+exclude = ["werk-desktop-preview"]
+targets = ["armv7-unknown-linux-gnueabi"]
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# Slint under its GPL option, as this app is.
+allow = [
+    "GPL-3.0-only", "GPL-3.0-or-later", "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "BSL-1.0", "CC0-1.0",
+    "CDLA-Permissive-2.0", "MPL-2.0", "0BSD", "Unlicense", "OFL-1.1",
+]
+
+[bans]
+multiple-versions = "allow"
+# Neither builds for the TV's kernel and C library.
+deny = [{ crate = "aws-lc-sys" }, { crate = "io-uring" }]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

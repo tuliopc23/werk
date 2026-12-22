@@ -6,6 +6,7 @@ mod profile;
 mod segments;
 mod source;
 mod stall;
+pub mod wire;
 
 pub use engine::{Out, Playback};
 pub use profile::{Device, profile};

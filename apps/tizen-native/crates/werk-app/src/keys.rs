@@ -128,6 +128,44 @@ impl KeyTracker {
     }
 }
 
+/// The key the TV's remote, or a keyboard on it, calls by this name.
+pub fn from_tizen(name: &str) -> Option<Key> {
+    Some(match name {
+        "Up" => Key::Up,
+        "Down" => Key::Down,
+        "Left" => Key::Left,
+        "Right" => Key::Right,
+        "Return" | "KP_Enter" => Key::Select,
+        "XF86Back" | "Escape" => Key::Back,
+        "XF86AudioPlay" => Key::Play,
+        "XF86AudioPause" => Key::Pause,
+        "XF86PlayBack" | "XF86AudioPlayPause" => Key::PlayPause,
+        "XF86AudioStop" => Key::Stop,
+        "XF86AudioRewind" => Key::Rewind,
+        "XF86AudioForward" => Key::FastForward,
+        "XF86AudioNext" => Key::Next,
+        "XF86AudioPrev" => Key::Previous,
+        "XF86RaiseChannel" => Key::ChannelUp,
+        "XF86LowerChannel" => Key::ChannelDown,
+        "XF86PreviousChannel" => Key::PreviousChannel,
+        "XF86Info" => Key::Info,
+        "XF86ChannelGuide" | "XF86ChannelList" => Key::Guide,
+        "XF86Red" => Key::Red,
+        "XF86Green" => Key::Green,
+        "XF86Yellow" => Key::Yellow,
+        "XF86Blue" => Key::Blue,
+        "XF86Exit" => Key::Exit,
+        _ => {
+            let digit = name.strip_prefix("KP_").unwrap_or(name);
+            let mut chars = digit.chars();
+            match (chars.next().and_then(|c| c.to_digit(10)), chars.next()) {
+                (Some(d), None) => Key::Digit(d as u8),
+                _ => return None,
+            }
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,5 +222,20 @@ mod tests {
                 repeat: false
             })
         );
+    }
+
+    #[test]
+    fn the_tvs_key_names_are_known() {
+        for (name, key) in [
+            ("Return", Key::Select),
+            ("XF86Back", Key::Back),
+            ("XF86PlayBack", Key::PlayPause),
+            ("XF86RaiseChannel", Key::ChannelUp),
+            ("XF86ChannelGuide", Key::Guide),
+            ("7", Key::Digit(7)),
+        ] {
+            assert_eq!(from_tizen(name), Some(key), "{name}");
+        }
+        assert_eq!(from_tizen("XF86Nothing"), None);
     }
 }

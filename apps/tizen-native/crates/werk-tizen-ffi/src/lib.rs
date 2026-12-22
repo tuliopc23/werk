@@ -21,7 +21,7 @@ use werk_app::keys::Key;
 use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
-use werk_media::{Command, Event};
+use werk_media::Command;
 use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
 use werk_ui::{Action, App, Shell, Start, session};
 
@@ -96,34 +96,12 @@ pub(crate) fn drawing_idle() {
     }
 }
 
-/// Puts a command as the host takes it: a number for what to do, one for
-/// how much, and the address with its headers, a line each, for a load.
+/// Sends the host's player a command.
 fn command(command: &Command) {
     let Some(host) = HOST.get() else {
         return;
     };
-    let (kind, number, text) = match command {
-        Command::Load {
-            url,
-            headers,
-            start_ms,
-        } => {
-            let mut text = url.clone();
-            for (name, value) in headers {
-                text.push('\n');
-                text.push_str(&format!("{name}: {value}"));
-            }
-            (0, *start_ms, text)
-        }
-        Command::Pause(paused) => (1, i64::from(*paused), String::new()),
-        Command::Seek(ms) => (2, *ms, String::new()),
-        Command::Speed(speed) => (3, (speed * 100.0) as i64, String::new()),
-        Command::Fit(fit) => (4, *fit as i64, String::new()),
-        Command::Audio(nth) => (5, *nth as i64, String::new()),
-        Command::Volume(volume) => (6, (volume * 100.0) as i64, String::new()),
-        Command::Stop => (7, 0, String::new()),
-        Command::Subtitle(nth) => (8, nth.map_or(-1, |n| n as i64), String::new()),
-    };
+    let (kind, number, text) = werk_media::wire::command(command);
     let text = std::ffi::CString::new(text).unwrap_or_default();
     (host.player)(kind, number, text.as_ptr());
 }
@@ -298,7 +276,7 @@ unsafe fn pressed(event: sys::Ptr) -> Option<Key> {
     // SAFETY: the caller's contract.
     let event = unsafe { (event as *const sys::KeyEvent).as_ref() }?;
     let name = text(event.keyname);
-    let key = keys::from_name(&name);
+    let key = werk_app::keys::from_tizen(&name);
     if key.is_none() {
         log::line(&format!("unknown key: {name}"));
     }
@@ -343,48 +321,18 @@ pub extern "C" fn werk_resume() {
     runloop::wake();
 }
 
-/// What the player saw: 0 loaded (`a` the length), 1 position (`a` of `b`),
-/// 2 buffering, 3 paused, 4 ended, 5 failed (`text` says why), 6 tracks
-/// (`text` is the audio names then the subtitle names, a line each, tabs
-/// between), 7 a subtitle line that stays `a` milliseconds.
+/// What the player saw, numbered as `werk_media::wire` reads it.
 ///
 /// # Safety
 /// `text` is null or a NUL-terminated string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn werk_player_event(kind: c_int, a: i64, b: i64, detail: *const c_char) {
-    let event = match kind {
-        0 => Event::Loaded { duration_ms: a },
-        1 => Event::Position {
-            ms: a,
-            duration_ms: b,
-        },
-        2 => Event::Buffering(a != 0),
-        3 => Event::Paused(a != 0),
-        4 => Event::Ended,
-        5 => {
-            let error = text(detail);
-            log::line(&format!("video: {error}"));
-            Event::Error(error)
-        }
-        6 => {
-            let detail = text(detail);
-            let (audio, subtitles) = detail.split_once('\n').unwrap_or((&detail, ""));
-            let names = |line: &str| {
-                line.split('\t')
-                    .filter(|n| !n.is_empty())
-                    .map(str::to_owned)
-                    .collect()
-            };
-            Event::Tracks {
-                audio: names(audio),
-                subtitles: names(subtitles),
-            }
-        }
-        7 => Event::Cue {
-            text: text(detail),
-            ms: a,
-        },
-        _ => return,
+    let detail = text(detail);
+    if kind == 5 {
+        log::line(&format!("video: {detail}"));
+    }
+    let Some(event) = werk_media::wire::event(kind, a, b, detail) else {
+        return;
     };
     if let Some(shell) = shell() {
         shell.player_event(event);

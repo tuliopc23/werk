@@ -22,7 +22,12 @@ pub(crate) fn device() -> werk_media::Device {
 }
 mod shell;
 
-slint::include_modules!();
+/// The interface as Slint compiles it; its own code keeps its own rules.
+mod generated {
+    #![allow(clippy::all, clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+    slint::include_modules!();
+}
+pub use generated::*;
 
 pub use shell::{Shell, key_from_text};
 pub use werk_app::action::Action;
