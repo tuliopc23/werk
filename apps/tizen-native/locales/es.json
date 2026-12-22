@@ -353,6 +353,7 @@
  "The server did not answer. Check the connection and try again.": "El servidor no respondió. Comprueba la conexión e inténtalo de nuevo.",
  "The server did not save that.": "El servidor no lo ha guardado.",
  "The server didn't answer in time": "El servidor no respondió a tiempo",
+ "The server didn't answer.": "El servidor no respondió.",
  "The server is slow to answer": "El servidor tarda en responder",
  "The server isn't answering": "El servidor no responde",
  "The server no longer knows this device": "El servidor ya no reconoce este dispositivo",
