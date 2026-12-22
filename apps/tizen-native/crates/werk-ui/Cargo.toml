@@ -25,6 +25,7 @@ werk-storage.workspace = true
 [dev-dependencies]
 futures-util.workspace = true
 i-slint-backend-testing = "=1.19.1"
+image.workspace = true
 tokio-tungstenite.workspace = true
 
 [build-dependencies]

@@ -69,6 +69,13 @@ pub enum TextEvent {
 pub trait View {
     fn route(&self) -> &Route;
 
+    /// Puts focus on the `at`th thing that takes it, of the open menu or
+    /// else the page; false past the last.
+    #[cfg(test)]
+    fn focus_nth(&mut self, _at: usize) -> bool {
+        false
+    }
+
     /// The page has opened: start what it shows loading.
     fn open(&mut self, cx: &mut Ctx);
 

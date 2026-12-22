@@ -6352,6 +6352,7 @@ version = "0.1.0"
 dependencies = [
  "futures-util",
  "i-slint-backend-testing",
+ "image",
  "jiff",
  "qrcode",
  "reqwest",

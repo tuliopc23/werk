@@ -450,6 +450,34 @@ impl View for TrailerPage {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_master_playlist_is_cut_to_a_size_every_tv_plays() {
+        let master = "#EXTM3U\n\
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"sound.m3u8\"\n\
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"b\",URI=\"other.m3u8\"\n\
+            #EXT-X-STREAM-INF:CODECS=\"avc1\",RESOLUTION=640x360,AUDIO=\"b\"\nsmall.m3u8\n\
+            #EXT-X-STREAM-INF:CODECS=\"avc1\",RESOLUTION=1280x720,AUDIO=\"a\",SUBTITLES=\"vtt\"\nfit.m3u8\n\
+            #EXT-X-STREAM-INF:CODECS=\"avc1\",RESOLUTION=3840x2160\nbig.m3u8\n";
+        let cut = super::trim(master).unwrap_or_default();
+        assert!(cut.contains("fit.m3u8") && cut.contains("sound.m3u8"));
+        assert!(!cut.contains("big.m3u8") && !cut.contains("other.m3u8"));
+        assert!(!cut.contains("SUBTITLES"));
+        assert_eq!(super::trim("#EXTM3U\n"), None);
+        // The TV reads it back from this device.
+        let url = super::serve(cut.clone()).unwrap_or_default();
+        let at = url.trim_start_matches("http://");
+        let (host, path) = at.split_once('/').unwrap_or_default();
+        let mut stream = std::net::TcpStream::connect(host).ok();
+        let mut answer = String::new();
+        if let Some(stream) = &mut stream {
+            use std::io::{Read as _, Write as _};
+            // Sent in one piece: the server reads it in one.
+            let _ = stream.write_all(format!("GET /{path} HTTP/1.1\r\n\r\n").as_bytes());
+            let _ = stream.read_to_string(&mut answer);
+        }
+        assert!(answer.ends_with(&cut), "{answer}");
+    }
+
     use super::*;
 
     #[test]

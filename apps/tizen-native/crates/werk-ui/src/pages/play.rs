@@ -3418,3 +3418,31 @@ mod look_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_choice_of_subtitle_font_has_its_own_family() {
+        let choices = [
+            "default",
+            "serif",
+            "serif-monospace",
+            "monospace",
+            "casual",
+            "cursive",
+        ];
+        let mut families: Vec<&str> = choices.iter().map(|c| subtitle_font(c).0).collect();
+        families.sort_unstable();
+        families.dedup();
+        assert_eq!(families.len(), choices.len());
+        assert!(choices.iter().all(|c| !subtitle_font(c).1.is_empty()));
+    }
+
+    #[test]
+    fn dimming_keeps_the_alpha() {
+        assert_eq!(dimmed(0x80ff_8040, 50), 0x807f_4020);
+        assert_eq!(dimmed(0xffff_ffff, 100), 0xffff_ffff);
+    }
+}

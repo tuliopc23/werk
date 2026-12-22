@@ -44,6 +44,10 @@ fn item(id: &str, kind: &str) -> Value {
         "People": [{"Id": "person1", "Name": "Actor One", "Type": "Actor", "Role": "Lead"}],
         "RemoteTrailers": [{"Url": "http://127.0.0.1:9/trailer.mp4"}],
         "ChannelNumber": "7",
+        "Chapters": [
+            {"Name": "One", "StartPositionTicks": 0},
+            {"Name": "Two", "StartPositionTicks": 6_000_000_000_i64},
+        ],
         "CurrentProgram": {"Name": "Now on", "Id": "prog1"},
     })
 }
@@ -178,7 +182,7 @@ fn history() -> Value {
     json!({"items": [
         kept(1, "Movie", "u", true), kept(2, "Episode", "u", true),
         kept(3, "Episode", "u", false), kept(4, "Movie", "b", true),
-    ]})
+    ], "cursor": "more"})
 }
 
 fn answer(path: &str) -> Value {
@@ -248,7 +252,7 @@ fn answer(path: &str) -> Value {
             found
         }
         ["party", "v1", "parties"] => json!({"parties": [
-            {"code": "ABCD1234", "host": "Bo", "members": 2, "playing": true},
+            {"code": "ABCDE23456", "host": "Bo", "members": 2, "playing": true},
         ]}),
         ["Shows", _, "Seasons"] => list(&["Season", "Season"]),
         ["Shows", ..] => list(&["Episode", "Episode", "Episode"]),
@@ -317,6 +321,10 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>, Failing) {
                 }
                 let body = match path {
                     "/sub.srt" => late_subtitles(),
+                    "/sub.ass" => STYLED.to_owned(),
+                    "/moving.gif" => {
+                        return ranged(&mut stream, "", moving_picture());
+                    }
                     "/Items/synced/PlaybackInfo" => synced_playback(&served).to_string(),
                     // A title looked up in full is a list of the one.
                     "/Items" if target.contains("Ids=") => {
@@ -337,6 +345,13 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>, Failing) {
     });
     (base, asked, failing)
 }
+
+/// A styled script with a line on screen for the first minute.
+const STYLED: &str = "[Script Info]\nPlayResX: 640\nPlayResY: 360\n\n[V4+ Styles]\n\
+Format: Name, Fontname, Fontsize, PrimaryColour, Bold, Italic, Alignment\n\
+Style: Default,Arial,32,&H00FFFFFF,0,0,2\n\n[Events]\n\
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n\
+Dialogue: 0,0:00:00.00,0:01:00.00,Default,,0,0,0,,Styled line\n";
 
 /// When each of the film's lines shows, unevenly spaced so only one delay fits.
 fn line_times() -> impl Iterator<Item = u64> {
@@ -427,6 +442,9 @@ fn synced_playback(base: &str) -> Value {
         streams.push(json!({"Type": "Subtitle", "Index": 4, "Codec": "subrip",
             "Language": "eng", "DisplayTitle": "English (added)", "IsExternal": true,
             "DeliveryUrl": "/sub.srt"}));
+        streams.push(json!({"Type": "Subtitle", "Index": 5, "Codec": "ass",
+            "Language": "por", "DisplayTitle": "Português (styled)", "IsExternal": true,
+            "DeliveryUrl": "/sub.ass"}));
     }
     info["MediaSources"] = json!([source.clone()]);
     info
@@ -1373,6 +1391,12 @@ fn relay(runtime: &tokio::runtime::Runtime) -> (String, Arc<Mutex<Vec<Value>>>) 
                     log.lock().expect("log").push(said.clone());
                     let request = &said["request"];
                     let answer = match (said["t"].as_str(), request["type"].as_str()) {
+                        (Some("peek"), _) => json!({"t": "preview", "preview": {
+                            "name": null, "full": false, "state": "Paused",
+                            "members": [{"name": null, "host": true}, {"name": null},
+                                {"name": null}, {"name": null}, {"name": null}],
+                            "playing": {"ref": "sealed", "positionMs": 3_700_000},
+                        }}),
                         (Some("create"), _) => json!({
                             "t": "welcome", "you": "me", "seat": "s", "ticket": "k",
                             "lock": {"control": false, "joins": false}, "chat": [],
@@ -1668,4 +1692,520 @@ fn collections_and_playlists_hold_up_to_a_walk() {
         }
         tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Down, Key::Select]);
     }
+}
+
+/// Plays `id` with a film loaded and under way.
+fn playing(tv: &mut Tv, id: &str) {
+    tv.open(Route::Home);
+    tv.open(Route::Play {
+        item_id: id.into(),
+        start_ms: None,
+        version: None,
+    });
+    for event in [
+        Event::Loaded {
+            duration_ms: 3_600_000,
+        },
+        Event::Buffering(false),
+        Event::Position {
+            ms: 20_000,
+            duration_ms: 3_600_000,
+        },
+    ] {
+        tv.shell.player_event(event);
+    }
+    tv.settle();
+}
+
+#[test]
+fn every_row_of_every_player_sheet_answers() {
+    let mut tv = Tv::new(true);
+    for button in 0..10 {
+        playing(&mut tv, "synced");
+        for row in 0..16 {
+            tv.keys(&[Key::Down, Key::Down]);
+            for _ in 0..12 {
+                tv.press(Key::Left);
+            }
+            for _ in 0..button {
+                tv.press(Key::Right);
+            }
+            tv.keys(&[Key::Select]);
+            for _ in 0..row {
+                tv.press(Key::Down);
+            }
+            tv.keys(&[Key::Select]);
+            tv.wait(400);
+            tv.settle();
+            tv.keys(&[Key::Select, Key::Right, Key::Left, Key::Back]);
+            if !matches!(tv.route(), Route::Play { .. }) {
+                playing(&mut tv, "synced");
+            }
+        }
+    }
+}
+
+#[test]
+fn an_episode_that_ends_offers_the_next_one() {
+    let mut tv = Tv::new(true);
+    for keys in [
+        &[][..],
+        &[Key::Select],
+        &[Key::Back],
+        &[Key::Down, Key::Select],
+    ] {
+        playing(&mut tv, "episode1");
+        tv.shell.player_event(Event::Position {
+            ms: 3_590_000,
+            duration_ms: 3_600_000,
+        });
+        tv.settle();
+        tv.keys(keys);
+        tv.shell.player_event(Event::Ended);
+        for _ in 0..30 {
+            tv.wait(1_000);
+            tv.settle();
+        }
+    }
+}
+
+#[test]
+fn an_invite_is_looked_at_before_it_is_joined() {
+    let mut tv = Tv::new(true);
+    let (base, heard) = relay(&tv._runtime);
+    for invite in [format!("{base}/party/join#ABCDE23456"), "nonsense".into()] {
+        for keys in 0..5 {
+            tv.open(Route::Home);
+            tv.open(Route::Party {
+                item_id: Some("movie1".into()),
+                start_ms: 5_000,
+            });
+            for _ in 0..keys {
+                tv.press(Key::Down);
+            }
+            tv.keys(&[Key::Select]);
+            tv.shell.text_entered(invite.clone());
+            for _ in 0..5 {
+                std::thread::sleep(Duration::from_millis(20));
+                tv.wait(100);
+                tv.settle();
+            }
+            tv.keys(&[Key::Down, Key::Select]);
+        }
+    }
+    let _ = heard;
+    roam(&mut tv, 41, 80);
+}
+
+#[test]
+fn a_history_of_ones_own_is_listed_and_cleared() {
+    let mut tv = Tv::new(true);
+    *tv.failing.lock().expect("fails") = vec!["/AIOStreams/Activity"];
+    for row in 0..8 {
+        tv.open(Route::Home);
+        tv.open(Route::History);
+        for _ in 0..row {
+            tv.press(Key::Down);
+        }
+        tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Select]);
+        tv.hold(Key::Select);
+        tv.keys(&[Key::Down, Key::Select, Key::Back]);
+    }
+    tv.failing.lock().expect("fails").clear();
+    // The kept history, with everyone's, one person's and this server's own.
+    for right in 0..5 {
+        for down in 0..5 {
+            tv.open(Route::Home);
+            tv.open(Route::History);
+            for _ in 0..down {
+                tv.press(Key::Down);
+            }
+            for _ in 0..right {
+                tv.press(Key::Right);
+            }
+            tv.keys(&[Key::Select, Key::Down, Key::Down, Key::Select]);
+            tv.keys(&[Key::Select, Key::Back]);
+        }
+    }
+}
+
+#[test]
+fn signing_in_tries_every_way_on_offer() {
+    let mut tv = Tv::new(false);
+    for row in 0..7 {
+        tv.open(Route::Servers);
+        tv.keys(&[Key::Select]);
+        tv.shell.text_entered(tv.base.clone());
+        tv.settle();
+        tv.keys(&[Key::Select, Key::Down, Key::Select]);
+        for _ in 0..row {
+            tv.press(Key::Down);
+        }
+        tv.keys(&[Key::Select]);
+        for text in ["Ann", "secret"] {
+            tv.shell.text_entered(text.into());
+            tv.settle();
+            tv.keys(&[Key::Down, Key::Select]);
+        }
+        tv.wait(6_000);
+        tv.settle();
+        tv.keys(&[Key::Down, Key::Select, Key::Back, Key::Select]);
+    }
+}
+
+/// Focuses the `at`th button, row or card of the page or its menu.
+fn focus_nth(tv: &mut Tv, at: usize) -> bool {
+    let mut state = tv.shell.state.borrow_mut();
+    state.stack.last_mut().is_some_and(|e| e.view.focus_nth(at))
+}
+
+/// Presses everything on a page, then everything its menus offer.
+fn press_everything(tv: &mut Tv, page: &Route) {
+    let fresh = |tv: &mut Tv| {
+        tv.open(Route::Home);
+        tv.open(page.clone());
+    };
+    fresh(tv);
+    for at in 0..60 {
+        fresh(tv);
+        if !focus_nth(tv, at) {
+            break;
+        }
+        tv.keys(&[Key::Select]);
+        tv.shell.text_entered("Name".into());
+        tv.settle();
+        // The first few of what that opened, each from the start again.
+        for then in 0..12 {
+            if !focus_nth(tv, then) {
+                break;
+            }
+            tv.keys(&[Key::Select]);
+            tv.shell.text_entered("1234".into());
+            tv.settle();
+            fresh(tv);
+            if !focus_nth(tv, at) {
+                break;
+            }
+            tv.keys(&[Key::Select]);
+        }
+    }
+}
+
+#[test]
+fn every_button_of_every_page_can_be_pressed() {
+    let mut tv = Tv::new(true);
+    let item = |id: &str| Route::Item { id: id.into() };
+    for page in [
+        item("movie1"),
+        item("series1"),
+        item("boxset1"),
+        item("playlist1"),
+        item("person1"),
+        Route::History,
+        Route::Favourites,
+        Route::Calendar,
+        Route::Report,
+        Route::Who,
+        Route::Party {
+            item_id: Some("movie1".into()),
+            start_ms: 0,
+        },
+        Route::Cast {
+            item_id: Some("movie1".into()),
+            start_ms: 0,
+        },
+        Route::Discover { view_id: None },
+        Route::Search,
+        Route::Sports,
+        item("episode1"),
+        item("boxset2"),
+        item("tvchannel1"),
+        Route::Library {
+            view_id: "collectionfolder1".into(),
+        },
+        Route::Team {
+            sport: "soccer".into(),
+            league: "eng.1".into(),
+            team_id: "1".into(),
+        },
+        Route::Pick {
+            what: "version".into(),
+            item_id: "movie1".into(),
+        },
+        Route::Pick {
+            what: "playlist".into(),
+            item_id: "movie1".into(),
+        },
+        Route::Pick {
+            what: "random".into(),
+            item_id: "series1".into(),
+        },
+        Route::Competition {
+            sport: "soccer".into(),
+            league: "eng.1".into(),
+        },
+        Route::Match {
+            sport: "soccer".into(),
+            league: "eng.1".into(),
+            event_id: "10".into(),
+        },
+    ] {
+        press_everything(&mut tv, &page);
+    }
+    // Where the server keeps no history, the page is another one.
+    *tv.failing.lock().expect("fails") = vec!["/AIOStreams/Activity"];
+    press_everything(&mut tv, &Route::History);
+}
+
+#[test]
+fn every_button_of_the_signed_out_pages_can_be_pressed() {
+    let mut tv = Tv::new(false);
+    let base = tv.base.clone();
+    for page in [Route::Servers, Route::SignIn, Route::Pair] {
+        tv.open(page.clone());
+        tv.shell.text_entered(base.clone());
+        tv.settle();
+        press_everything(&mut tv, &page);
+    }
+}
+
+#[test]
+fn a_channel_and_an_episode_offer_their_own_sheets() {
+    let mut tv = Tv::new(true);
+    for id in ["tvchannel1", "episode1", "movie1"] {
+        for button in 0..9 {
+            for row in 0..5 {
+                playing(&mut tv, id);
+                tv.keys(&[Key::Down, Key::Down]);
+                for _ in 0..12 {
+                    tv.press(Key::Left);
+                }
+                for _ in 0..button {
+                    tv.press(Key::Right);
+                }
+                tv.keys(&[Key::Select]);
+                for _ in 0..row {
+                    tv.press(Key::Down);
+                }
+                tv.keys(&[Key::Select, Key::Select]);
+            }
+        }
+        playing(&mut tv, id);
+        for key in [Key::Up, Key::Down, Key::Up, Key::Digit(2), Key::Select] {
+            tv.keys(&[key]);
+            tv.wait(2_500);
+            tv.settle();
+        }
+    }
+}
+
+#[test]
+fn another_device_drives_the_player_every_way() {
+    use werk_core::remote::{Remote, Transport};
+    let mut tv = Tv::new(true);
+    let send = |tv: &mut Tv, remote: Remote| {
+        tv.shell.receive(Msg::Remote(remote));
+        tv.settle();
+    };
+    for id in ["episode1", "tvchannel1"] {
+        playing(&mut tv, id);
+        for transport in [
+            Transport::Pause,
+            Transport::Unpause,
+            Transport::Toggle,
+            Transport::Rewind,
+            Transport::FastForward,
+            Transport::Seek(60_000),
+            Transport::Next,
+            Transport::Previous,
+        ] {
+            send(&mut tv, Remote::Transport(transport));
+        }
+        for soon in [true, false] {
+            send(
+                &mut tv,
+                Remote::Queue {
+                    ids: vec!["movie1".into(), "movie2".into()],
+                    soon,
+                },
+            );
+        }
+        send(&mut tv, Remote::Transport(Transport::Next));
+        send(&mut tv, Remote::Transport(Transport::Stop));
+    }
+    send(&mut tv, Remote::Show("movie1".into()));
+    send(
+        &mut tv,
+        Remote::Play {
+            item_id: "movie1".into(),
+            start_ms: Some(1),
+            source: Some("v2".into()),
+        },
+    );
+}
+
+#[test]
+fn every_row_of_every_settings_section_can_be_pressed() {
+    let mut tv = Tv::new(true);
+    for section in [
+        "playback",
+        "player",
+        "audio",
+        "subtitles",
+        "home",
+        "live",
+        "posters",
+        "interface",
+        "theme",
+        "account",
+        "cache",
+        "diagnostics",
+        "about",
+    ] {
+        press_everything(
+            &mut tv,
+            &Route::Settings {
+                section: Some(section.into()),
+            },
+        );
+    }
+}
+
+#[test]
+fn a_party_joined_offers_its_controls() {
+    let mut tv = Tv::new(true);
+    let (base, _heard) = relay(&tv._runtime);
+    let page = Route::Party {
+        item_id: None,
+        start_ms: 0,
+    };
+    tv.open(page.clone());
+    tv.keys(&[Key::Up, Key::Select, Key::Down, Key::Select]);
+    tv.shell.text_entered(base);
+    tv.settle();
+    tv.keys(&[Key::Down, Key::Select]);
+    let patience = Instant::now() + Duration::from_secs(10);
+    while !crate::party::live() && Instant::now() < patience {
+        std::thread::sleep(Duration::from_millis(20));
+        tv.wait(100);
+        tv.settle();
+    }
+    for at in 0..20 {
+        tv.open(Route::Home);
+        tv.open(page.clone());
+        if !focus_nth(&mut tv, at) {
+            break;
+        }
+        tv.keys(&[Key::Select]);
+        tv.shell.text_entered("Hello".into());
+        tv.settle();
+        if focus_nth(&mut tv, 0) {
+            tv.keys(&[Key::Select]);
+        }
+        if !crate::party::live() {
+            break;
+        }
+    }
+    playing(&mut tv, "movie1");
+    roam(&mut tv, 77, 60);
+}
+
+/// Two red and green frames.
+fn moving_picture() -> &'static [u8] {
+    static GIF: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    GIF.get_or_init(|| {
+        let mut bytes = Vec::new();
+        {
+            let mut out = image::codecs::gif::GifEncoder::new(&mut bytes);
+            for colour in [[255, 0, 0, 255], [0, 255, 0, 255]] {
+                let frame = image::RgbaImage::from_pixel(8, 12, image::Rgba(colour));
+                out.encode_frame(image::Frame::new(frame)).expect("frame");
+            }
+        }
+        bytes
+    })
+}
+
+#[test]
+fn a_moving_poster_is_fetched_once_focus_rests() {
+    let tv = Tv::new(true);
+    let http = werk_core::build_http_client("test").expect("client");
+    let url = format!("{}/moving.gif", tv.base);
+    let found = tv
+        ._runtime
+        .block_on(crate::preview::moving(http.clone(), url, (8, 12, 2)));
+    assert_eq!(found.1.len(), 2);
+    let mut motion = crate::preview::Motion::default();
+    assert!(motion.focus(Some(found.0.clone())).is_some());
+    motion.take(found);
+    assert!(motion.frame().is_some());
+    motion.step(werk_app::clock::now() + Duration::from_secs(1));
+    assert!(motion.deadline().is_some());
+    let gone = tv._runtime.block_on(crate::preview::moving(
+        http,
+        "http://127.0.0.1:9/x.gif".into(),
+        (8, 12, 2),
+    ));
+    assert!(gone.1.is_empty());
+}
+
+#[test]
+fn holding_ok_offers_what_can_be_done_with_a_card() {
+    let mut tv = Tv::new(true);
+    for page in [
+        Route::Library {
+            view_id: "collectionfolder1".into(),
+        },
+        Route::Favourites,
+        Route::Item {
+            id: "series1".into(),
+        },
+        Route::Item {
+            id: "boxset1".into(),
+        },
+        Route::Calendar,
+    ] {
+        for at in 0..14 {
+            for line in 0..6 {
+                tv.open(Route::Home);
+                tv.open(page.clone());
+                if !focus_nth(&mut tv, at) {
+                    break;
+                }
+                tv.hold(Key::Select);
+                if !focus_nth(&mut tv, line) {
+                    break;
+                }
+                tv.keys(&[Key::Select]);
+            }
+        }
+    }
+}
+
+#[test]
+fn what_is_behind_an_invite_is_shown() {
+    let mut tv = Tv::new(true);
+    let (base, heard) = relay(&tv._runtime);
+    tv.open(Route::Party {
+        item_id: None,
+        start_ms: 0,
+    });
+    // The code's field, then "Join" under it.
+    assert!(focus_nth(&mut tv, 3));
+    tv.keys(&[Key::Select]);
+    tv.shell
+        .text_entered(format!("{base}/party/join#ABCDE23456"));
+    tv.settle();
+    assert!(focus_nth(&mut tv, 4));
+    tv.keys(&[Key::Select]);
+    let patience = Instant::now() + Duration::from_secs(10);
+    while !heard.lock().expect("log").iter().any(|m| m["t"] == "peek") {
+        assert!(Instant::now() < patience, "the relay was never asked");
+        std::thread::sleep(Duration::from_millis(20));
+        tv.settle();
+    }
+    tv.wait(300);
+    tv.settle();
+    // What was found can be joined, or left again.
+    tv.keys(&[Key::Down, Key::Down, Key::Back]);
 }

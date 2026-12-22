@@ -616,6 +616,24 @@ fn qr(data: &str) -> slint::Image {
 }
 
 impl<P: Page> View for BlockView<P> {
+    #[cfg(test)]
+    fn focus_nth(&mut self, at: usize) -> bool {
+        let menu = self.menu.is_some();
+        let cells = if menu { &self.menu_cells } else { &self.cells };
+        let Some(id) = cells.iter().filter(|c| !c.id.is_empty()).nth(at) else {
+            return false;
+        };
+        let id = id.id.clone();
+        self.bar = None;
+        self.moves += 1;
+        if menu {
+            self.menu_focus.set(&self.menu_cells, &id);
+        } else {
+            self.focus.set(&self.cells, &id);
+        }
+        true
+    }
+
     fn route(&self) -> &Route {
         &self.route
     }
