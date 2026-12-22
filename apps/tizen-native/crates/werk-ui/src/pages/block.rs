@@ -12,6 +12,7 @@ use werk_app::chrome::default_tabs;
 use werk_app::focus::Direction;
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
+use werk_app::metrics::{HEIGHT, WIDTH};
 use werk_app::route::{Route, route_for};
 use werk_app::screen::{Cell, Focus, Kind, Line, Screen, Tail, given, layout, overlay_layout};
 use werk_core::jellyfin::Client;
@@ -161,6 +162,18 @@ pub struct BlockView<P: Page> {
     pending: Option<Action>,
 }
 
+/// Whether a cell is on the screen or about to be: a long list has thousands,
+/// and only these are built and have their pictures fetched.
+fn near(cell: &Cell, focus: &Focus) -> bool {
+    let x = cell.x - focus.rail_scroll(&cell.group);
+    let y = if cell.fixed {
+        cell.y
+    } else {
+        cell.y - focus.scroll
+    };
+    y < HEIGHT + 240.0 && y + cell.h > -240.0 && x < WIDTH + 280.0 && x + cell.w > -320.0
+}
+
 /// Run a page's method with its context.
 macro_rules! with {
     ($self:ident, $loader:expr, $p:ident, $cx:ident => $body:expr) => {{
@@ -295,9 +308,8 @@ impl<P: Page> BlockView<P> {
         } else {
             cell.y - focus.scroll
         };
-        let near = y < 960.0 && y + cell.h > -240.0 && x < 1560.0 && x + cell.w > -320.0;
-        let image = match (&cell.image, near) {
-            (Some(url), true) => {
+        let image = match &cell.image {
+            Some(url) => {
                 let height = match cell.kind {
                     Kind::Poster => cell.w * 1.5,
                     Kind::Wide => 171.0,
@@ -350,7 +362,7 @@ impl<P: Page> BlockView<P> {
             _ => Default::default(),
         };
         let image2 = match &cell.image2 {
-            Some(url) if near => {
+            Some(url) => {
                 let side = cx.px(28.0);
                 let fit = Fit::Within {
                     width: side,
@@ -390,7 +402,7 @@ impl<P: Page> BlockView<P> {
             selected: cell.selected || editing,
             focused,
             centred: cell.centred,
-            visible: near,
+            visible: true,
         }
     }
 }
@@ -543,6 +555,7 @@ impl<P: Page> View for BlockView<P> {
         let cells: Vec<BlockCell> = self
             .cells
             .iter()
+            .filter(|c| near(c, &self.focus))
             .map(|c| {
                 let focused =
                     !in_menu && self.bar.is_none() && !c.id.is_empty() && c.id == self.focus.id;
@@ -552,6 +565,7 @@ impl<P: Page> View for BlockView<P> {
         let overlay: Vec<BlockCell> = self
             .menu_cells
             .iter()
+            .filter(|c| near(c, &self.menu_focus))
             .map(|c| {
                 let focused = !c.id.is_empty() && c.id == self.menu_focus.id;
                 self.cell(cx, c, &self.menu_focus, focused)
@@ -612,4 +626,34 @@ pub(crate) fn drive<P: Page, T>(
         page: PhantomData,
     };
     f(page, &mut cx)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_thousand_channels_build_only_those_near_the_screen() {
+        let screen = Screen {
+            blocks: vec![werk_app::screen::Block::Grid {
+                shape: werk_app::screen::Shape::Channel,
+                cards: (0..1000)
+                    .map(|i| werk_app::screen::Card {
+                        id: format!("channel:{i}"),
+                        ..Default::default()
+                    })
+                    .collect(),
+            }],
+            ..Default::default()
+        };
+        let cells = layout(&screen);
+        let mut focus = Focus::default();
+        focus.settle(&cells);
+        for _ in 0..3 {
+            let built = cells.iter().filter(|c| near(c, &focus)).count();
+            assert!(built > 0 && built < 80, "{built}");
+            let id = cells[cells.len() / 2].id.clone();
+            focus.set(&cells, &id);
+        }
+    }
 }

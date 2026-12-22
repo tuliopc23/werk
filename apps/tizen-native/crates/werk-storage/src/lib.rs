@@ -492,6 +492,26 @@ mod tests {
     }
 
     #[test]
+    fn settings_outlive_the_app_and_a_cleared_cache() {
+        let dir = std::env::temp_dir().join(format!("werk-settings-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let path = dir.join("werk.db");
+        {
+            let s = WerkStorage::open(&path).expect("first launch");
+            s.set_setting("device", "theme", "dark", 1).expect("set");
+            s.set_setting("prefs:u", "language", "pt", 1).expect("set");
+            s.remove_all_cache().expect("clear");
+            s.remove_scope("u").expect("sign out");
+        }
+        let again = WerkStorage::open(&path).expect("next launch");
+        let read = |scope, key| again.get_setting(scope, key).expect("get");
+        assert_eq!(read("device", "theme"), Some("dark".to_owned()));
+        assert_eq!(read("prefs:u", "language"), Some("pt".to_owned()));
+        drop(again);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn the_cache_stays_within_its_budget_as_it_is_written() {
         let s = WerkStorage::open_in_memory()
             .expect("db")
