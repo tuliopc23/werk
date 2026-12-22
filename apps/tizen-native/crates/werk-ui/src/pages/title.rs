@@ -621,12 +621,8 @@ impl Page for ItemPage {
                     .join(", "),
             );
         }
-        facts.extend(
-            format::scores(item)
-                .iter()
-                .take(3)
-                .map(|s| format!("★ {}", s.text())),
-        );
+        let scores = format::scores(item);
+        let scores = scores.iter().map(|s| (s.icon(), s.text())).collect();
         let mut buttons = Vec::new();
         if let Some((target, label)) = self.target() {
             let mut play = Button::new("play", label).icon("play").primary();
@@ -691,6 +687,7 @@ impl Page for ItemPage {
                 logo: art.logo(item, 384.0),
                 title: format::title(item),
                 facts: facts.join("  ·  "),
+                scores,
                 overview: item.overview.clone().unwrap_or_default(),
                 buttons,
             },

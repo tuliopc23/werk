@@ -132,6 +132,26 @@ pub fn scores(item: &Item) -> Vec<Score> {
 
 impl Score {
     /// The text beside its icon, on the source's own scale.
+    /// The site's logo, as the web app draws it beside the score.
+    pub fn icon(&self) -> &'static str {
+        // Rotten Tomatoes' line between fresh and rotten.
+        let fresh = self.scale > 0.0 && self.value / self.scale >= 0.6;
+        match self.source.as_str() {
+            "imdb" => "score-imdb",
+            "tomatoes" if fresh => "score-tomato",
+            "tomatoes" => "score-tomato-rotten",
+            "tomatoesAudience" if fresh => "score-popcorn",
+            "tomatoesAudience" => "score-popcorn-spilled",
+            "metacritic" => "score-metacritic",
+            "letterboxd" => "score-letterboxd",
+            "rogerebert" => "score-ebert",
+            "trakt" => "score-trakt",
+            "tmdb" => "score-tmdb",
+            "mal" => "score-mal",
+            _ => "star",
+        }
+    }
+
     pub fn text(&self) -> String {
         let share = if self.scale > 0.0 {
             self.value / self.scale

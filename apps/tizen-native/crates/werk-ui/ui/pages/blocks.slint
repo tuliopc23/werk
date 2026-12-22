@@ -82,6 +82,17 @@ export global Blocks {
 export global Icons {
     pure public function named(name: string) -> image {
         if name == "play" { return @image-url("../icons/play.svg"); }
+        if name == "score-imdb" { return @image-url("../icons/score-imdb.svg"); }
+        if name == "score-tomato" { return @image-url("../icons/score-tomato.svg"); }
+        if name == "score-tomato-rotten" { return @image-url("../icons/score-tomato-rotten.svg"); }
+        if name == "score-popcorn" { return @image-url("../icons/score-popcorn.svg"); }
+        if name == "score-popcorn-spilled" { return @image-url("../icons/score-popcorn-spilled.svg"); }
+        if name == "score-metacritic" { return @image-url("../icons/score-metacritic.svg"); }
+        if name == "score-letterboxd" { return @image-url("../icons/score-letterboxd.svg"); }
+        if name == "score-ebert" { return @image-url("../icons/score-ebert.svg"); }
+        if name == "score-trakt" { return @image-url("../icons/score-trakt.svg"); }
+        if name == "score-mal" { return @image-url("../icons/score-mal.svg"); }
+        if name == "score-tmdb" { return @image-url("../icons/score-tmdb.svg"); }
         if name == "pause" { return @image-url("../icons/pause.svg"); }
         if name == "plus" { return @image-url("../icons/plus.svg"); }
         if name == "minus" { return @image-url("../icons/minus.svg"); }
@@ -404,6 +415,31 @@ component CellView inherits Rectangle {
         font-size: c.kind == 0 ? 34px : c.kind == 1 ? Theme.text-row-title : c.kind == 4 ? Theme.text-hero-title : c.kind == 14 ? 44px : c.kind == 15 ? 24px : Theme.text-body;
         font-weight: c.kind == 16 ? 400 : 700;
         wrap: word-wrap;
+    }
+    if c.kind == 34: Rectangle {
+        private property <image> logo: Icons.named(c.icon);
+        private property <bool> star: c.icon == "star";
+        width: parent.width;
+        height: parent.height;
+        mark := Image {
+            x: 0;
+            y: (parent.height - self.height) / 2;
+            height: 18px;
+            width: c.icon == "score-imdb" || c.icon == "score-mal" ? 36px : c.icon == "score-letterboxd" ? 46px : c.icon == "score-tmdb" ? 42px : 18px;
+            image-fit: contain;
+            source: logo;
+            colorize: star ? Theme.signal : transparent;
+        }
+        Text {
+            x: mark.width + 8px;
+            height: parent.height;
+            vertical-alignment: center;
+            text: c.title;
+            color: Theme.ink;
+            font-family: "ABC Diatype Trial Medium";
+            font-size: Theme.text-body;
+            font-weight: 500;
+        }
     }
     if c.kind == 2: Label {
         width: parent.width;

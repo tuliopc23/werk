@@ -396,10 +396,9 @@ impl HomePage {
             height: cx.px(LOGO_SIZE.1),
         };
         let logo = Self::hero_picture(cx, logo_url, fit);
-        let score = format::scores(&item)
-            .first()
-            .map(format::Score::text)
-            .unwrap_or_default();
+        let scores = format::scores(&item);
+        let score = scores.first().map(format::Score::text).unwrap_or_default();
+        let score_icon = scores.first().map_or("star", format::Score::icon);
         ui.set_hero(HeroData {
             logo,
             title: format::title(&item).into(),
@@ -409,6 +408,7 @@ impl HomePage {
                 .unwrap_or_default()
                 .into(),
             score: score.into(),
+            score_icon: score_icon.into(),
             genres: item
                 .genres
                 .iter()

@@ -1,3 +1,4 @@
+import { Icons } from "../pages/blocks.slint";
 import { Perf } from "../models.slint";
 import { Theme } from "../theme.slint";
 import { Home, Wash } from "../models.slint";
@@ -91,10 +92,11 @@ export component HeroText inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 Image {
-                    width: 19.2px;
                     height: 19.2px;
-                    source: @image-url("../icons/star.svg");
-                    colorize: Theme.signal;
+                    width: Home.hero.score-icon == "score-imdb" || Home.hero.score-icon == "score-mal" ? 38px : Home.hero.score-icon == "score-letterboxd" ? 49px : Home.hero.score-icon == "score-tmdb" ? 44px : 19.2px;
+                    image-fit: contain;
+                    source: Icons.named(Home.hero.score-icon);
+                    colorize: Home.hero.score-icon == "star" ? Theme.signal : transparent;
                 }
             }
             Fact { text: Home.hero.score; }

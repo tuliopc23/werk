@@ -369,6 +369,8 @@ pub enum Block {
         logo: Option<String>,
         title: String,
         facts: String,
+        /// Each site's logo, by icon name, and its score.
+        scores: Vec<(&'static str, String)>,
         overview: String,
         buttons: Vec<Button>,
     },
@@ -428,6 +430,16 @@ pub struct Screen {
     pub overlay: Option<(String, Vec<Line>)>,
 }
 
+/// How wide a site's logo is drawn, eighteen high.
+fn score_icon_width(icon: &str) -> f32 {
+    match icon {
+        "score-imdb" | "score-mal" => 36.0,
+        "score-letterboxd" => 46.0,
+        "score-tmdb" => 42.0,
+        _ => 18.0,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Kind {
     #[default]
@@ -472,6 +484,8 @@ pub enum Kind {
     Player,
     /// One result of a side's form.
     Dot,
+    /// A site's logo and the score it gave.
+    Score,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -999,6 +1013,7 @@ impl Layout {
                 logo,
                 title,
                 facts,
+                scores,
                 overview,
                 buttons,
             } => {
@@ -1019,6 +1034,27 @@ impl Layout {
                     self.text(Kind::Big, title, 62.0);
                 }
                 self.text(Kind::Text, facts, 30.0);
+                if !scores.is_empty() {
+                    let mut x = self.x;
+                    for (icon, score) in scores {
+                        let w = score_icon_width(icon) + 8.0 + score.chars().count() as f32 * 10.0;
+                        if x + w > self.x + self.width {
+                            break;
+                        }
+                        self.push(Cell {
+                            kind: Kind::Score,
+                            x,
+                            y: self.y,
+                            w,
+                            h: 24.0,
+                            title: score.clone(),
+                            icon,
+                            ..Default::default()
+                        });
+                        x += w + 20.0;
+                    }
+                    self.y += 30.0;
+                }
                 if !overview.is_empty() {
                     let shown: String = if overview.chars().count() > 230 {
                         overview.chars().take(227).chain("...".chars()).collect()
