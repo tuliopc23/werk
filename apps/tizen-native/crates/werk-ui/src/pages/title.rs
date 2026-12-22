@@ -586,7 +586,10 @@ impl Page for ItemPage {
             let client = cx.client().clone();
             let list = format!("/Playlists/{}/Items", self.id);
             let (path, removing) = if what == "move" {
-                (format!("{list}/{entry}/Move/{to}"), false)
+                (
+                    format!("/Playlists/{}/Items/{entry}/Move/{to}", self.id),
+                    false,
+                )
             } else {
                 (list, true)
             };

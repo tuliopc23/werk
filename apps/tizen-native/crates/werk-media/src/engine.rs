@@ -25,6 +25,8 @@ pub enum Out {
         path: &'static str,
         body: Value,
     },
+    /// A conversion under this play session is no longer wanted.
+    Converted(String),
     /// Every version has failed.
     Failed(String),
     /// Played to the end.
@@ -654,6 +656,9 @@ impl Playback {
         }
         self.over = true;
         let mut out = vec![Out::Do(Command::Stop)];
+        if self.converting() {
+            out.extend(self.session.clone().map(Out::Converted));
+        }
         if self.started {
             out.push(Out::Report {
                 path: "/Sessions/Playing/Stopped",

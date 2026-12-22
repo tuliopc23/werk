@@ -263,7 +263,9 @@ async fn reference_lines(
                     same_language: !language.is_empty()
                         && languages::name(&track.language) == languages::name(&language),
                     pictures: track.codec.contains("pgs"),
-                    described: label.contains("sdh") || label.contains("hearing"),
+                    described: track.hearing_impaired
+                        || label.contains("sdh")
+                        || label.contains("hearing"),
                 }
             })
         })
@@ -635,6 +637,21 @@ impl PlayPage {
                         loader,
                         async move {
                             let _ = client.post::<Value>(path, &body).await;
+                        },
+                        |_, _, ()| {},
+                    );
+                }
+                // The server stops converting what nobody watches.
+                Out::Converted(session) => {
+                    let client = loader.client().clone();
+                    self.spawn(
+                        loader,
+                        async move {
+                            let query = [
+                                ("deviceId", client.device_id().to_owned()),
+                                ("playSessionId", session),
+                            ];
+                            let _ = client.delete("/Videos/ActiveEncodings", &query).await;
                         },
                         |_, _, ()| {},
                     );

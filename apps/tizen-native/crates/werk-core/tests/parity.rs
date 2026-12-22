@@ -262,10 +262,29 @@ const API_NOT_ON_TV: &[&str] = &[
 
 /// What the server answers to: paths under these.
 const ROOTS: &[&str] = &[
-    "AIOStreams", "Werk", "Items", "Users", "UserItems", "Shows", "Videos", "Sessions",
-    "Playlists", "LiveTv", "System", "Playback", "QuickConnect", "MediaSegments", "UserViews",
-    "UserPlayedItems", "UserFavoriteItems", "DisplayPreferences", "Search", "Genres", "Persons",
-    "SyncPlay", "party",
+    "AIOStreams",
+    "Werk",
+    "Items",
+    "Users",
+    "UserItems",
+    "Shows",
+    "Videos",
+    "Sessions",
+    "Playlists",
+    "LiveTv",
+    "System",
+    "Playback",
+    "QuickConnect",
+    "MediaSegments",
+    "UserViews",
+    "UserPlayedItems",
+    "UserFavoriteItems",
+    "DisplayPreferences",
+    "Search",
+    "Genres",
+    "Persons",
+    "SyncPlay",
+    "party",
 ];
 
 /// `text` with each `${…}` or `{…}` as `{}`, up to any query.

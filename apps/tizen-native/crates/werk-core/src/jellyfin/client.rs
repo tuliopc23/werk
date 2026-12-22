@@ -164,6 +164,8 @@ impl Client {
             .header(reqwest::header::AUTHORIZATION, self.authorization())
             .header("X-AIOStreams-Client", CLIENT_NAME)
             .header("X-AIOStreams-Platform", "tizen")
+            // Latin-1 only, as a header carries.
+            .header("X-AIOStreams-Device", "Samsung%20TV")
             .send()
             .await
             .map_err(|e| CoreError::Connection(e.without_url().to_string()))?;

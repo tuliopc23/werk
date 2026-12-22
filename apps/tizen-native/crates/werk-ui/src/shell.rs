@@ -547,6 +547,14 @@ impl State {
                 self.enter(Some(session));
             }
             Action::SignOut => {
+                // The server forgets the token too.
+                let client = self.loader.client().clone();
+                self.loader.runtime().spawn(async move {
+                    let path = "/Sessions/Logout";
+                    let _ = client
+                        .post::<serde_json::Value>(path, &serde_json::Value::Null)
+                        .await;
+                });
                 // Nothing of theirs stays on the TV.
                 let _ = self
                     .loader
