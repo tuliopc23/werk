@@ -823,3 +823,16 @@ fn every_screen_opens_with_one_thing_in_focus() {
         assert_eq!(focused.len(), 1, "{route:?}: {focused:?}");
     }
 }
+
+#[test]
+fn a_server_that_is_down_is_said_and_tried_again() {
+    let mut tv = Tv::new(true);
+    let before = tv.requests("/System/Info/Public");
+    tv.shell.receive(Msg::Offline("down".into()));
+    tv.settle();
+    let toast = tv.app.global::<Router>().get_toast();
+    assert_eq!(toast, "Can't reach the server. Trying again.");
+    tv.wait(5_500);
+    tv.settle();
+    assert!(tv.requests("/System/Info/Public") > before);
+}

@@ -31,6 +31,7 @@ const BRAND_SIZE: (f32, f32) = (174.0, 64.0);
 const INTRO: Duration = Duration::from_millis(2200);
 /// How long a page waits at nothing before it fades in: one frame.
 const FADE_START: Duration = Duration::from_millis(16);
+const FRAME: Duration = Duration::from_millis(16);
 const TOAST: Duration = Duration::from_secs(4);
 
 /// What the host does with the actions the app can't carry out itself.
@@ -107,6 +108,8 @@ struct State {
     stale_home: bool,
     /// The socket other devices reach this one through.
     remote: Option<tokio::task::AbortHandle>,
+    /// A redraw for pictures that have arrived is on its way.
+    redrawing: bool,
     /// What the host has yet to be told, in order.
     outbox: VecDeque<Action>,
     flushing: bool,
@@ -726,6 +729,7 @@ impl Shell {
             sounds: true,
             stale_home: false,
             remote: None,
+            redrawing: false,
             outbox: VecDeque::new(),
             flushing: false,
             hero: String::new(),
@@ -950,7 +954,22 @@ impl Shell {
     pub fn receive(&self, msg: Msg) {
         {
             let mut state = self.state.borrow_mut();
+            let picture = matches!(&msg, Msg::Of(_, m) if matches!(**m, Msg::Picture { .. }));
             state.receive(msg);
+            // Pictures come in bursts: one redraw for all that land in a frame.
+            if picture {
+                if !std::mem::replace(&mut state.redrawing, true) {
+                    let shell = self.clone();
+                    Timer::single_shot(FRAME, move || {
+                        let mut state = shell.state.borrow_mut();
+                        state.redrawing = false;
+                        state.sync();
+                        drop(state);
+                        shell.arm();
+                    });
+                }
+                return;
+            }
             state.sync();
         }
         self.arm();

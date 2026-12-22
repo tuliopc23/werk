@@ -173,6 +173,9 @@ pub fn decode(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     Ok(image)
 }
 
+/// Twice a 4K picture.
+const MOST_PIXELS: u64 = 2 * 3840 * 2160;
+
 fn scaled(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     if bytes.is_empty() {
         return Err(StorageError::Image("empty image payload".into()));
@@ -180,6 +183,16 @@ fn scaled(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
 
     if looks_like_svg(bytes) {
         return rasterize_svg(bytes, fit);
+    }
+
+    // A picture this large would take the TV's memory with it.
+    let size = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()?
+        .into_dimensions();
+    if let Ok((width, height)) = size
+        && u64::from(width) * u64::from(height) > MOST_PIXELS
+    {
+        return Err(StorageError::Image(format!("too large: {width}x{height}")));
     }
 
     let dyn_img = if looks_like_jpeg(bytes) {
@@ -280,5 +293,22 @@ mod tests {
     fn never_upscales_small_image() {
         assert_eq!(fit_within(120, 180, 260, 390), (120, 180));
         assert_eq!(fit_within(1920, 1080, 1280, 720), (1280, 720));
+    }
+
+    #[test]
+    fn a_huge_picture_is_refused_from_its_header() {
+        // A PNG header that claims 20000 by 20000, and nothing else.
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+        png.extend(20_000u32.to_be_bytes());
+        png.extend(20_000u32.to_be_bytes());
+        png.extend([8, 6, 0, 0, 0, 0xd9, 0x8f, 0x0e, 0x6e]);
+        let said = decode(
+            &png,
+            Fit::Within {
+                width: 10,
+                height: 10,
+            },
+        );
+        assert!(said.is_err(), "{said:?}");
     }
 }

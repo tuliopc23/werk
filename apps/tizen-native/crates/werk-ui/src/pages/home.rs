@@ -49,6 +49,9 @@ pub struct HomePage {
     /// Set when the server can't be reached, so the start motion doesn't wait
     /// on it.
     offline: bool,
+    /// When to try the server again, and how often it has been tried.
+    retry: Option<(Instant, u32)>,
+    said: Option<Action>,
     menu: Option<Menu>,
     /// The page's number, for asking the loader.
     token: u64,
@@ -69,6 +72,8 @@ impl HomePage {
             backdrop: None,
             over: false,
             offline: false,
+            retry: None,
+            said: None,
             menu: None,
             token: 0,
         }
@@ -313,6 +318,9 @@ impl HomePage {
     }
 }
 
+/// How long after a failed load the next is tried, and the ones after.
+const RETRY_S: [u64; 3] = [5, 15, 60];
+
 impl View for HomePage {
     fn route(&self) -> &Route {
         &self.route
@@ -368,7 +376,20 @@ impl View for HomePage {
     }
 
     fn deadline(&self) -> Option<Instant> {
-        self.home.deadline()
+        let next = { self.home.deadline() };
+        let retry = self.retry.map(|r| r.0).filter(|_| self.offline);
+        [next, retry].into_iter().flatten().min()
+    }
+
+    fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        if self.offline && self.retry.is_some_and(|(at, _)| at <= now) {
+            self.offline = false;
+            cx.loader.home(self.prefs.clone());
+        }
+    }
+
+    fn take_action(&mut self) -> Option<Action> {
+        self.said.take()
     }
 
     fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
@@ -388,6 +409,14 @@ impl View for HomePage {
             Msg::Offline(error) => {
                 self.offline = true;
                 eprintln!("server: {error}");
+                let tried = self.retry.map_or(0, |r| r.1);
+                if tried == 0 {
+                    let said = "Can't reach the server. Trying again.";
+                    self.said = Some(Action::Toast(said.into()));
+                }
+                let wait = RETRY_S[(tried as usize).min(RETRY_S.len() - 1)];
+                let at = werk_app::clock::now() + Duration::from_secs(wait);
+                self.retry = Some((at, tried + 1));
             }
             other => return Some(other),
         }

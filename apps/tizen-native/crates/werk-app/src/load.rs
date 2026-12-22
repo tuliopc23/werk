@@ -282,6 +282,32 @@ impl Loader {
         });
     }
 
+    /// As `spawn`, but first with what `kept` reads from disk, if anything.
+    /// One task, so the kept answer can never arrive after the fresh one.
+    pub fn spawn_kept<T, F>(
+        &self,
+        token: u64,
+        kept: impl FnOnce() -> Option<T> + Send + 'static,
+        fresh: F,
+    ) where
+        T: Send + 'static,
+        F: Future<Output = T> + Send + 'static,
+    {
+        let this = self.clone();
+        self.task(async move {
+            let post = |data: T| {
+                this.send(Msg::Page {
+                    token,
+                    data: Box::new(data),
+                });
+            };
+            if let Ok(Some(data)) = tokio::task::spawn_blocking(kept).await {
+                post(data);
+            }
+            post(fresh.await);
+        });
+    }
+
     /// Hands a message to the UI thread from work of a page's own.
     pub fn poster(&self) -> Post {
         self.post.clone()

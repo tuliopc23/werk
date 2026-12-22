@@ -68,18 +68,20 @@ impl<P: 'static> Cx<'_, P> {
         let path = path.into();
         let client = self.client().clone();
         let apply = std::sync::Arc::new(apply);
-        if let Some(kept) = client.cached::<serde_json::Value>(&path, &query) {
+        let done = move |answer: Result<serde_json::Value, String>| {
             let apply = apply.clone();
-            self.load(async move { kept }, move |p, cx, v| apply(p, cx, Ok(v)));
-        }
-        self.load(
+            let run: Apply<P> = Box::new(move |page, cx| apply(page, cx, answer));
+            run
+        };
+        let (reader, at, asked) = (client.clone(), path.clone(), query.clone());
+        let kept = done.clone();
+        self.loader.spawn_kept(
+            self.token,
+            move || reader.cached(&at, &asked).map(|v| kept(Ok(v))),
             async move {
-                client
-                    .get::<serde_json::Value>(&path, &query)
-                    .await
-                    .map_err(|e| e.to_string())
+                let answer = client.get(&path, &query).await;
+                done(answer.map_err(|e| e.to_string()))
             },
-            move |p, cx, v| apply(p, cx, v),
         );
     }
 

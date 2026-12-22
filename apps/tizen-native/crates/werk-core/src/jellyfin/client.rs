@@ -5,6 +5,9 @@ use serde_json::Value;
 
 use crate::{CoreError, ResponseCache};
 
+/// The most one answer or picture may weigh.
+const MOST_BYTES: usize = 16 * 1024 * 1024;
+
 /// How the server lists this device.
 #[derive(Debug, Clone)]
 pub struct Device {
@@ -175,7 +178,14 @@ impl Client {
             .get(reqwest::header::RETRY_AFTER)
             .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
             .map(|seconds| seconds * 1000);
-        let body = response.bytes().await?.to_vec();
+        let mut response = response;
+        let mut body = Vec::new();
+        while let Some(chunk) = response.chunk().await? {
+            if body.len() + chunk.len() > MOST_BYTES {
+                return Err(CoreError::Connection("the answer is too large".into()));
+            }
+            body.extend_from_slice(&chunk);
+        }
         if status.is_success() {
             return Ok(body);
         }
