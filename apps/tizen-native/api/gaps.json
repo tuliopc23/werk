@@ -123,8 +123,6 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "CastReceiverId",
      "ChannelName",
@@ -134,27 +132,21 @@
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
      "EnableUserPreferenceAccess",
-     "ExternalUrls",
      "GroupedFolders",
      "HidePlayedInLatest",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
      "LastPlaybackCheckIn",
      "LatestItemsExcludes",
-     "Likes",
      "LocationType",
      "MyMediaExcludes",
      "OrderedViews",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
@@ -165,7 +157,7 @@
      "profile",
      "showAll"
     ],
-    "fieldsRead": 122,
+    "fieldsRead": 128,
     "fieldsTotal": 163
    }
   },
@@ -183,34 +175,26 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 103,
     "fieldsTotal": 123
    }
   },
@@ -326,34 +310,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -392,34 +368,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -475,6 +443,7 @@
    "native": {
     "called": true,
     "queryMissing": [
+     "tag",
      "quality"
     ],
     "bodyMissing": [],
@@ -521,34 +490,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -571,34 +532,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -706,34 +659,26 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -809,35 +754,27 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
      "LastPlaybackCheckIn",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 104,
     "fieldsTotal": 125
    }
   },
@@ -864,34 +801,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -909,34 +838,26 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -957,34 +878,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -1002,34 +915,26 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -1093,34 +998,26 @@
     ],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -1251,34 +1148,26 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -1708,11 +1597,28 @@
      "MediaSourceFields"
     ],
     "bodyMissing": [
-     "EnableRequiredHttpHeaders",
-     "EnableTorrents",
-     "EnableUsenet",
-     "EnableYouTube",
-     "Refresh"
+     "ApplyConditions",
+     "AutoOpenLiveStream",
+     "CodecProfiles",
+     "Condition",
+     "Conditions",
+     "ContainerProfiles",
+     "CopyTimestamps",
+     "DidlMode",
+     "EnableAudioVbrEncoding",
+     "EnableDirectPlay",
+     "EnableDirectStream",
+     "EnableMpegtsM2TsMode",
+     "EnableSubtitlesInManifest",
+     "EstimateContentLength",
+     "IsRequired",
+     "MaxStaticBitrate",
+     "MaxStaticMusicBitrate",
+     "MusicStreamingTranscodingBitrate",
+     "Property",
+     "SegmentLength",
+     "SubContainer",
+     "TranscodeSeekInfo"
     ],
     "fieldsMissing": [
      "DeliveryMethod",
@@ -1777,34 +1683,26 @@
      "MinEndDate"
     ],
     "fieldsMissing": [
-     "AirDays",
-     "AirTime",
      "Bandwidth",
      "ChannelName",
      "ChildCount",
      "DeliveryMethod",
-     "ExternalUrls",
-     "IndexNumberEnd",
      "IsLive",
      "IsSeries",
      "IsSports",
      "IsTextSubtitleStream",
-     "Likes",
      "LocationType",
      "ParentLogoImageTag",
      "ParentLogoItemId",
      "PrimaryImageAspectRatio",
-     "ProductionLocations",
-     "ProviderIds",
      "SeasonId",
-     "Studios",
      "VideoRange",
      "animatedPoster",
      "backgroundVideo",
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 85,
+    "fieldsRead": 91,
     "fieldsTotal": 111
    }
   },
@@ -2549,43 +2447,10 @@
    "type": "BaseItemDto",
    "missing": [
     {
-     "field": "ExternalUrls",
-     "web": [
-      "app/item/_components/header.tsx",
-      "app/person/page.tsx"
-     ]
-    },
-    {
-     "field": "ProductionLocations",
-     "web": [
-      "app/item/_components/details.tsx",
-      "app/person/page.tsx"
-     ]
-    },
-    {
      "field": "ChannelName",
      "web": [
       "lib/format.ts",
       "features/live-tv/live-tv.ts"
-     ]
-    },
-    {
-     "field": "IndexNumberEnd",
-     "web": [
-      "components/media/episodes.tsx"
-     ]
-    },
-    {
-     "field": "ProviderIds",
-     "web": [
-      "lib/playback/upscaling.ts",
-      "lib/playback/now-playing.ts"
-     ]
-    },
-    {
-     "field": "Studios",
-     "web": [
-      "app/item/_components/details.tsx"
      ]
     },
     {
@@ -2607,18 +2472,6 @@
       "lib/paths.ts",
       "lib/jellyfin/watch-state.ts",
       "features/player/episodes.tsx"
-     ]
-    },
-    {
-     "field": "AirTime",
-     "web": [
-      "app/item/_components/details.tsx"
-     ]
-    },
-    {
-     "field": "AirDays",
-     "web": [
-      "app/item/_components/details.tsx"
      ]
     },
     {
@@ -2658,17 +2511,6 @@
      "field": "IsLive",
      "web": [
       "lib/spoilers/replay.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "UserItemDataDto",
-   "missing": [
-    {
-     "field": "Likes",
-     "web": [
-      "app/item/_components/actions.tsx"
      ]
     }
    ]

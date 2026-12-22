@@ -554,7 +554,12 @@ function add(
   }
   op.address &&= call.address;
   Object.assign(op.query, query);
-  if (body) op.body ??= body;
+  // Each caller sends its own fields; the call can carry any of them.
+  if (body && op.body && JSON.stringify(body) !== JSON.stringify(op.body)) {
+    const object = (r: Schema) => (r.$ref ? components[r.$ref.split('/').at(-1)!]! : r);
+    const both = { ...object(op.body).properties, ...object(body).properties };
+    if (Object.keys(both).length) op.body = { type: 'object', properties: both };
+  } else if (body) op.body = body;
   if (response && !op.responses.some((r) => JSON.stringify(r) === JSON.stringify(response)))
     op.responses.push(response);
   if (!op.web.includes(call.from)) op.web.push(call.from);
@@ -603,8 +608,18 @@ const openapi = {
 };
 for (const op of ordered) {
   const key = op.server === 'jellyfin' ? op.path : `/${op.server}${op.path}`;
+  // Callers that each name the part they read: together they are the answer.
+  const object = (r: Schema) => (r.$ref ? components[r.$ref.split('/').at(-1)!]! : r);
+  const names = (r: Schema) => Object.keys(object(r).properties ?? {});
+  const fullest = [...op.responses].sort((a, b) => names(b).length - names(a).length)[0];
+  const objects = op.responses.every((r) => names(r).length);
+  if (fullest && objects)
+    for (const r of op.responses)
+      for (const [name, field] of Object.entries(object(r).properties!))
+        object(fullest).properties![name] ??= field;
   const response =
-    op.responses.length > 1 ? { anyOf: op.responses } : (op.responses[0] ?? null);
+    op.responses.length > 1 && !objects ? { anyOf: op.responses } : (fullest ?? null);
+  if (response) op.responses = [response];
   openapi.paths[key] ??= {};
   openapi.paths[key][op.method] = {
     operationId: op.operationId,
@@ -683,6 +698,9 @@ write('routes.json', {
 });
 
 // ------------------------------------------------------------------ gap map
+
+/** `Type.Field` the web reads only for something a TV doesn't do, and why. */
+const NOT_ON_TV: Record<string, string> = JSON.parse(readFileSync(join(here, 'not-on-tv.json'), 'utf8'));
 
 const native = join(here, '..', 'crates');
 const rust: string[] = [];
@@ -765,7 +783,9 @@ const gaps = ordered.map((op) => {
       called: files.length > 0,
       queryMissing: files.length ? Object.keys(op.query).filter((k) => !says(here, k)) : Object.keys(op.query),
       bodyMissing: [...sent].filter((f) => !shows(f)).sort(),
-      fieldsMissing: [...wanted].filter((f) => !shows(f)).sort(),
+      fieldsMissing: [...wanted]
+        .filter((f) => !shows(f) && !Object.keys(NOT_ON_TV).some((key) => key.endsWith(`.${f}`)))
+        .sort(),
       fieldsRead: [...wanted].filter(shows).length,
       fieldsTotal: wanted.size,
     },
@@ -775,7 +795,9 @@ const types = Object.entries(components)
   .map(([name, s]) => ({
     type: name,
     missing: Object.keys(s.properties ?? {})
-      .filter((f) => !shows(f) && (readers.get(name)?.get(f)?.length ?? 1))
+      .filter(
+        (f) => !shows(f) && !NOT_ON_TV[`${name}.${f}`] && (readers.get(name)?.get(f)?.length ?? 1)
+      )
       .map((f) => ({ field: f, web: readers.get(name)?.get(f) ?? [] })),
   }))
   .filter((t) => t.missing.length);

@@ -1894,22 +1894,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "anyOf": [
-          {
-           "$ref": "#/components/schemas/PublicSystemInfo"
-          },
-          {
-           "type": "object",
-           "properties": {
-            "ServerName": {
-             "type": "string"
-            },
-            "Version": {
-             "type": "string"
-            }
-           }
-          }
-         ]
+         "$ref": "#/components/schemas/PublicSystemInfo"
         }
        }
       }
@@ -2951,10 +2936,7 @@
          "UserId": {
           "type": "string"
          }
-        },
-        "required": [
-         "UserId"
-        ]
+        }
        }
       }
      }
@@ -3091,136 +3073,37 @@
      "content": {
       "application/json": {
        "schema": {
-        "anyOf": [
-         {
-          "type": "object",
-          "properties": {
-           "EnableUsenet": {
-            "type": "boolean"
-           },
-           "EnableTorrents": {
-            "type": "boolean"
-           },
-           "EnableYouTube": {
-            "type": "boolean"
-           },
-           "EnableRequiredHttpHeaders": {
-            "type": "boolean"
-           },
-           "AllVersions": {
-            "type": "boolean"
-           },
-           "Refresh": {
-            "type": "boolean"
-           },
-           "SkipSubtitles": {
-            "type": "boolean"
-           },
-           "MaxStreamingBitrate": {
-            "type": "number"
-           },
-           "UserId": {
-            "type": "string"
-           },
-           "DeviceProfile": {
-            "type": "object"
-           }
-          },
-          "required": [
-           "AllVersions",
-           "UserId",
-           "DeviceProfile"
-          ]
+        "type": "object",
+        "properties": {
+         "EnableDirectPlay": {
+          "type": "boolean"
          },
-         {
-          "type": "object",
-          "properties": {
-           "EnableUsenet": {
-            "type": "boolean"
-           },
-           "EnableTorrents": {
-            "type": "boolean"
-           },
-           "EnableYouTube": {
-            "type": "boolean"
-           },
-           "EnableRequiredHttpHeaders": {
-            "type": "boolean"
-           },
-           "AllVersions": {
-            "type": "boolean"
-           },
-           "Refresh": {
-            "type": "boolean"
-           },
-           "SkipSubtitles": {
-            "type": "boolean"
-           },
-           "MediaSourceId": {
-            "type": "string"
-           },
-           "MaxStreamingBitrate": {
-            "type": "number"
-           },
-           "UserId": {
-            "type": "string"
-           },
-           "DeviceProfile": {
-            "type": "object"
-           }
-          },
-          "required": [
-           "AllVersions",
-           "MediaSourceId",
-           "UserId",
-           "DeviceProfile"
-          ]
+         "EnableDirectStream": {
+          "type": "boolean"
          },
-         {
-          "type": "object",
-          "properties": {
-           "EnableUsenet": {
-            "type": "boolean"
-           },
-           "EnableTorrents": {
-            "type": "boolean"
-           },
-           "EnableYouTube": {
-            "type": "boolean"
-           },
-           "EnableRequiredHttpHeaders": {
-            "type": "boolean"
-           },
-           "AllVersions": {
-            "type": "boolean"
-           },
-           "Refresh": {
-            "type": "boolean"
-           },
-           "SkipSubtitles": {
-            "type": "boolean"
-           },
-           "Fresh": {
-            "type": "boolean"
-           },
-           "MaxStreamingBitrate": {
-            "type": "number"
-           },
-           "UserId": {
-            "type": "string"
-           },
-           "DeviceProfile": {
-            "type": "object"
-           }
-          },
-          "required": [
-           "AllVersions",
-           "Fresh",
-           "UserId",
-           "DeviceProfile"
-          ]
+         "AutoOpenLiveStream": {
+          "type": "boolean"
+         },
+         "MaxStreamingBitrate": {
+          "type": "number"
+         },
+         "UserId": {
+          "type": "string"
+         },
+         "DeviceProfile": {
+          "$ref": "#/components/schemas/DeviceProfile"
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "nullable": true
+         },
+         "AudioStreamIndex": {
+          "type": "number"
+         },
+         "SubtitleStreamIndex": {
+          "type": "number"
          }
-        ]
+        }
        }
       }
      }
@@ -3308,15 +3191,7 @@
            "type": "string"
           }
          }
-        },
-        "required": [
-         "UserId",
-         "ChannelIds",
-         "MinEndDate",
-         "MaxStartDate",
-         "SortBy",
-         "Fields"
-        ]
+        }
        }
       }
      }
@@ -4196,11 +4071,17 @@
         "properties": {
          "PlaybackPositionTicks": {
           "type": "number"
+         },
+         "Rating": {
+          "type": "number"
+         },
+         "RunTimeTicks": {
+          "type": "number"
+         },
+         "LastPlayedDate": {
+          "type": "string"
          }
-        },
-        "required": [
-         "PlaybackPositionTicks"
-        ]
+        }
        }
       }
      }
@@ -7861,6 +7742,9 @@
         }
        }
       }
+     },
+     "Version": {
+      "type": "string"
      }
     }
    },

@@ -8,6 +8,7 @@ license.workspace = true
 # app's state.
 [dependencies]
 jiff.workspace = true
+werk-api.workspace = true
 qrcode.workspace = true
 reqwest.workspace = true
 serde.workspace = true

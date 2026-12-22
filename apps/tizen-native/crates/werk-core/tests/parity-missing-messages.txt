@@ -30,7 +30,6 @@ Address of a CSS file
 Adds a .ttf or .otf font of your own to the fonts above.
 Advanced
 Agenda
-Airs
 Airs {day} · {until}
 All episodes
 All playlists
@@ -96,7 +95,6 @@ Choose Add favourite on any film or show and it is kept here.
 Choose a file
 Clear
 Clear filters
-Clear rating
 Code copied
 Code on your screen
 Code or invite link
@@ -136,7 +134,6 @@ Couldn't add it. Try again in a moment.
 Couldn't fetch the update. Try again in a moment.
 Couldn't open {title}.
 Couldn't read CSS from that address. Its host has to allow other sites to read the file.
-Country
 Create
 Creator
 Crew
@@ -178,8 +175,6 @@ Episode details
 Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong.
 Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are.
 Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through.
-Every {list}
-Every {list} at {time}
 Exit full screen
 Export
 Featured on home
@@ -191,7 +186,6 @@ Finding a channel
 Finding a version…
 Finding versions
 Finding versions of {name}…
-First aired
 Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating.
 Follows the selected card, in the corner
 Font
@@ -405,7 +399,6 @@ Quality set to {capLabel}
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
 Random favourite
 Random pick
-Rate
 Rate season
 React with {emoji}
 Reads the counts again.
@@ -415,7 +408,6 @@ Reconnecting…
 Red
 Refresh
 Relay
-Released
 Reload
 Remove server
 Remove {targetName} from this device? You will need to add it and sign in again.
@@ -626,7 +618,6 @@ Turn other surround sound into Dolby Digital
 Turning one off also clears it.
 Typewriter
 Undo
-Undrop show
 Unknown language
 Unnamed
 Unpin {title}
@@ -691,7 +682,6 @@ Your phone's theme and playback settings come with it.
 Your player can't follow a watch party. Pick the app's player in settings to watch along.
 Your player does not report back, so mark it as watched once you finish.
 Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along.
-Your rating
 Your screen could not sign in
 Your screen is signed in
 Your screen is signing in…

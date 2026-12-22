@@ -1,0 +1,4 @@
+{
+  "BaseItemDto.ExternalUrls": "components/media/external-links.tsx: shownLinks returns [] when currentHost().tv",
+  "BaseItemDto.ProviderIds": "lib/playback/upscaling.ts and now-playing.ts: the shell hosts' upscaling and now-playing card"
+}

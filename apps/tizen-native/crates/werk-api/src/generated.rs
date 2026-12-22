@@ -350,10 +350,10 @@ pub struct CheckResultLatest {
 pub struct CodecProfile {
     #[serde(rename = "Type", skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
-    #[serde(rename = "Conditions", deserialize_with = "or_default")]
-    pub conditions: Vec<ProfileCondition>,
-    #[serde(rename = "ApplyConditions", deserialize_with = "or_default")]
-    pub apply_conditions: Vec<ProfileCondition>,
+    #[serde(rename = "Conditions", skip_serializing_if = "Option::is_none")]
+    pub conditions: Option<Vec<ProfileCondition>>,
+    #[serde(rename = "ApplyConditions", skip_serializing_if = "Option::is_none")]
+    pub apply_conditions: Option<Vec<ProfileCondition>>,
     #[serde(rename = "Codec", skip_serializing_if = "Option::is_none")]
     pub codec: Option<String>,
     #[serde(rename = "Container", skip_serializing_if = "Option::is_none")]
@@ -430,8 +430,8 @@ pub struct Competition {
 pub struct ContainerProfile {
     #[serde(rename = "Type", skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
-    #[serde(rename = "Conditions", deserialize_with = "or_default")]
-    pub conditions: Vec<ProfileCondition>,
+    #[serde(rename = "Conditions", skip_serializing_if = "Option::is_none")]
+    pub conditions: Option<Vec<ProfileCondition>>,
     #[serde(rename = "Container", skip_serializing_if = "Option::is_none")]
     pub container: Option<String>,
     #[serde(rename = "SubContainer", skip_serializing_if = "Option::is_none")]
@@ -462,16 +462,19 @@ pub struct DeviceProfile {
         skip_serializing_if = "Option::is_none"
     )]
     pub max_static_music_bitrate: Option<f64>,
-    #[serde(rename = "DirectPlayProfiles", deserialize_with = "or_default")]
-    pub direct_play_profiles: Vec<DirectPlayProfile>,
-    #[serde(rename = "TranscodingProfiles", deserialize_with = "or_default")]
-    pub transcoding_profiles: Vec<TranscodingProfile>,
-    #[serde(rename = "ContainerProfiles", deserialize_with = "or_default")]
-    pub container_profiles: Vec<ContainerProfile>,
-    #[serde(rename = "CodecProfiles", deserialize_with = "or_default")]
-    pub codec_profiles: Vec<CodecProfile>,
-    #[serde(rename = "SubtitleProfiles", deserialize_with = "or_default")]
-    pub subtitle_profiles: Vec<SubtitleProfile>,
+    #[serde(rename = "DirectPlayProfiles", skip_serializing_if = "Option::is_none")]
+    pub direct_play_profiles: Option<Vec<DirectPlayProfile>>,
+    #[serde(
+        rename = "TranscodingProfiles",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub transcoding_profiles: Option<Vec<TranscodingProfile>>,
+    #[serde(rename = "ContainerProfiles", skip_serializing_if = "Option::is_none")]
+    pub container_profiles: Option<Vec<ContainerProfile>>,
+    #[serde(rename = "CodecProfiles", skip_serializing_if = "Option::is_none")]
+    pub codec_profiles: Option<Vec<CodecProfile>>,
+    #[serde(rename = "SubtitleProfiles", skip_serializing_if = "Option::is_none")]
+    pub subtitle_profiles: Option<Vec<SubtitleProfile>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1138,6 +1141,8 @@ pub struct PublicSystemInfo {
     pub server_name: Option<String>,
     #[serde(rename = "aiostreams", skip_serializing_if = "Option::is_none")]
     pub aiostreams: Option<PublicSystemInfoAiostreams>,
+    #[serde(rename = "Version", skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1482,8 +1487,8 @@ pub struct TranscodingProfile {
         skip_serializing_if = "Option::is_none"
     )]
     pub break_on_non_key_frames: Option<bool>,
-    #[serde(rename = "Conditions", deserialize_with = "or_default")]
-    pub conditions: Vec<ProfileCondition>,
+    #[serde(rename = "Conditions", skip_serializing_if = "Option::is_none")]
+    pub conditions: Option<Vec<ProfileCondition>>,
     #[serde(
         rename = "EnableAudioVbrEncoding",
         skip_serializing_if = "Option::is_none"
@@ -2686,6 +2691,35 @@ pub struct PostItemsByItemIdChooseFileBodyFiles {
     pub size: Option<i64>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PostItemsByItemIdPlaybackInfoBody {
+    #[serde(rename = "EnableDirectPlay", skip_serializing_if = "Option::is_none")]
+    pub enable_direct_play: Option<bool>,
+    #[serde(rename = "EnableDirectStream", skip_serializing_if = "Option::is_none")]
+    pub enable_direct_stream: Option<bool>,
+    #[serde(rename = "AutoOpenLiveStream", skip_serializing_if = "Option::is_none")]
+    pub auto_open_live_stream: Option<bool>,
+    #[serde(
+        rename = "MaxStreamingBitrate",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max_streaming_bitrate: Option<f64>,
+    #[serde(rename = "UserId", skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+    #[serde(rename = "DeviceProfile", skip_serializing_if = "Option::is_none")]
+    pub device_profile: Option<DeviceProfile>,
+    #[serde(rename = "MediaSourceId", skip_serializing_if = "Option::is_none")]
+    pub media_source_id: Option<String>,
+    #[serde(rename = "AudioStreamIndex", skip_serializing_if = "Option::is_none")]
+    pub audio_stream_index: Option<i64>,
+    #[serde(
+        rename = "SubtitleStreamIndex",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub subtitle_stream_index: Option<i64>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PostItemsByItemIdPlaybackInfoQuery {
     pub user_id: Option<String>,
@@ -3047,6 +3081,12 @@ pub struct PostUserItemsByItemIdUserDataBody {
         skip_serializing_if = "Option::is_none"
     )]
     pub playback_position_ticks: Option<i64>,
+    #[serde(rename = "Rating", skip_serializing_if = "Option::is_none")]
+    pub rating: Option<f64>,
+    #[serde(rename = "RunTimeTicks", skip_serializing_if = "Option::is_none")]
+    pub run_time_ticks: Option<i64>,
+    #[serde(rename = "LastPlayedDate", skip_serializing_if = "Option::is_none")]
+    pub last_played_date: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -3539,7 +3579,7 @@ pub fn get_system_info() -> Request<()> {
 }
 
 /// `GET /System/Info/Public`
-pub fn get_system_info_public() -> Request<Value> {
+pub fn get_system_info_public() -> Request<PublicSystemInfo> {
     Request::new(
         Method::Get,
         "/System/Info/Public".to_owned(),
@@ -3775,7 +3815,7 @@ pub fn post_items_by_item_id_choose_file(
 pub fn post_items_by_item_id_playback_info(
     item_id: &str,
     query: &PostItemsByItemIdPlaybackInfoQuery,
-    body: &Value,
+    body: &PostItemsByItemIdPlaybackInfoBody,
 ) -> Request<PlaybackInfoResponse> {
     Request::new(
         Method::Post,

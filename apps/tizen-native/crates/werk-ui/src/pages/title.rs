@@ -19,6 +19,8 @@ pub struct ItemPage {
     item: Option<Item>,
     cast: Vec<Card>,
     trailer: bool,
+    /// Whether the server lets a show be dropped from what's next.
+    can_drop: bool,
     seasons: Vec<Item>,
     season: Option<String>,
     episodes: Vec<Item>,
@@ -42,6 +44,7 @@ impl ItemPage {
             item: None,
             cast: Vec::new(),
             trailer: false,
+            can_drop: false,
             seasons: Vec::new(),
             season: None,
             episodes: Vec::new(),
@@ -310,11 +313,10 @@ type Details = (Option<Item>, Vec<Card>, bool);
 
 /// A title's page: the item, its cast, and whether it has a trailer.
 fn details(value: Value, client: &werk_core::jellyfin::Client) -> Details {
-    let cast = people(&value, client);
-    let trailer = value["RemoteTrailers"]
-        .as_array()
-        .is_some_and(|t| !t.is_empty());
-    (serde_json::from_value(value).ok(), cast, trailer)
+    let item: Option<Item> = serde_json::from_value(value).ok();
+    let cast = item.as_ref().map(|i| people(i, client)).unwrap_or_default();
+    let trailer = item.as_ref().is_some_and(|i| !i.remote_trailers.is_empty());
+    (item, cast, trailer)
 }
 
 /// A person's name, life and picture.
@@ -327,41 +329,91 @@ fn person(value: Value, client: &werk_core::jellyfin::Client) -> (String, String
     (name, about, image)
 }
 
-fn people(raw: &Value, client: &werk_core::jellyfin::Client) -> Vec<Card> {
+fn people(item: &Item, client: &werk_core::jellyfin::Client) -> Vec<Card> {
     let mut seen = std::collections::HashSet::new();
-    raw["People"]
-        .as_array()
-        .into_iter()
-        .flatten()
+    item.people
+        .iter()
         // One who directs and writes is listed once.
-        .filter(|p| seen.insert(p["Id"].as_str().map(str::to_owned)))
+        .filter(|p| seen.insert(p.id.as_deref()))
         .take(20)
         .filter_map(|p| {
-            let id = p["Id"].as_str()?;
-            let image = p["PrimaryImageTag"].as_str().map(|tag| {
-                client.url(
-                    &format!("/Items/{id}/Images/Primary"),
-                    &[("tag", tag.to_owned()), ("maxWidth", "240".into())],
-                )
-            });
+            // The picture is asked for by id; one without answers nothing.
+            let id = p.id.as_deref()?;
+            let image = client.url(
+                &format!("/Items/{id}/Images/Primary"),
+                &[("maxWidth", "240".into())],
+            );
             Some(Card {
                 id: format!("person:{id}"),
-                title: p["Name"].as_str()?.to_owned(),
-                info: p["Role"]
-                    .as_str()
-                    .or(p["Type"].as_str())
-                    .unwrap_or_default()
-                    .to_owned(),
-                image,
+                title: p.name.clone()?,
+                info: p.role.clone().or(p.kind.clone()).unwrap_or_default(),
+                image: Some(image),
                 ..Default::default()
             })
         })
         .collect()
 }
 
+/// Studios, release, air times and country, as the page ends with them.
+fn about(item: &Item) -> Vec<Line> {
+    use werk_core::i18n::current::{tr, trn};
+    let studios = item
+        .studios
+        .iter()
+        .filter_map(|s| s.name.as_deref())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let released = item
+        .premiere_date
+        .as_deref()
+        .and_then(|d| d.parse::<jiff::Timestamp>().ok())
+        .map(|t| t.strftime("%-d %B %Y").to_string());
+    let airing = item.is("Series") && item.status.as_deref() == Some("Continuing");
+    let airs = (airing && !item.air_days.is_empty()).then(|| {
+        let days = item
+            .air_days
+            .iter()
+            .map(|d| tr(d))
+            .collect::<Vec<_>>()
+            .join(", ");
+        match item.air_time.as_deref() {
+            Some(time) => trn("Every {list} at {time}", &[("list", &days), ("time", time)]),
+            None => trn("Every {list}", &[("list", &days)]),
+        }
+    });
+    let released_label = if item.is("Series") {
+        "First aired"
+    } else {
+        "Released"
+    };
+    [
+        ("studios", "Studios", Some(studios)),
+        ("released", released_label, released),
+        ("airs", "Airs", airs),
+        (
+            "country",
+            "Country",
+            Some(item.production_locations.join(", ")),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(id, label, value)| {
+        let value = value.filter(|v| !v.is_empty())?;
+        Some(Line::new(format!("about:{id}"), label).value(value))
+    })
+    .collect()
+}
+
 impl Page for ItemPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
         self.fetch(cx);
+        let client = cx.client().clone();
+        cx.load(
+            async move { client.call(&werk_api::get_system_info_public()).await.ok() },
+            |p, _, info| {
+                p.can_drop = info.and_then(|i| i.aiostreams?.features?.dropped).is_some();
+            },
+        );
     }
 
     fn screen(&self, loader: &Loader) -> Screen {
@@ -442,6 +494,22 @@ impl Page for ItemPage {
                 .selected(data.is_favorite),
         );
         buttons.push(Button::new("playlist", "").icon("list-plus"));
+        if item.is("Movie") || item.is("Series") {
+            buttons.push(Button::new(
+                "rate",
+                data.rating.map_or_else(
+                    || "Rate".to_owned(),
+                    |r| format!("{} · {r}", werk_core::i18n::current::tr("Your rating")),
+                ),
+            ));
+        }
+        if self.can_drop && item.is("Series") {
+            let dropped = data.likes == Some(false);
+            buttons.push(
+                Button::new("drop", if dropped { "Undrop show" } else { "Drop show" })
+                    .selected(dropped),
+            );
+        }
         if self.target().is_some() {
             buttons.push(Button::new("party", party_label()));
         }
@@ -476,11 +544,12 @@ impl Page for ItemPage {
                 .map(|e| {
                     let mut card = item_card(client, e, Shape::Wide);
                     card.id = format!("episode:{}", e.id);
-                    card.title = format!(
-                        "{}. {}",
-                        e.index_number.unwrap_or(0),
-                        e.name.clone().unwrap_or_default()
-                    );
+                    let from = e.index_number.unwrap_or(0);
+                    let number = match e.index_number_end.map(|n| n as i64) {
+                        Some(to) if to > from => format!("{from}–{to}"),
+                        _ => from.to_string(),
+                    };
+                    card.title = format!("{}. {}", number, e.name.clone().unwrap_or_default());
                     card.info = format::duration(format::ticks_to_ms(e.run_time_ticks));
                     card
                 })
@@ -542,6 +611,11 @@ impl Page for ItemPage {
             shape: Shape::Poster,
             cards: cards(client, &self.similar, Shape::Poster),
         });
+        let about = about(item);
+        if !about.is_empty() {
+            blocks.push(Block::Heading("Details".into()));
+            blocks.push(Block::Lines(about));
+        }
         Screen {
             blocks,
             backdrop: art.backdrop(item, 1280.0),
@@ -566,6 +640,38 @@ impl Page for ItemPage {
             self.version = Some(version.to_owned());
             let (target, _) = self.target()?;
             return Some(self.play(target, false));
+        }
+        if let Some(stars) = id.strip_prefix("rate:") {
+            let client = cx.client().clone();
+            let item = self.id.clone();
+            let user = Some(client.user());
+            match stars.parse::<f64>() {
+                Ok(rating) => {
+                    let request = werk_api::post_user_items_by_item_id_user_data(
+                        &item,
+                        &werk_api::PostUserItemsByItemIdUserDataQuery { user_id: user },
+                        &werk_api::PostUserItemsByItemIdUserDataBody {
+                            rating: Some(rating),
+                            ..Default::default()
+                        },
+                    );
+                    cx.load(
+                        async move { client.call(&request).await.is_ok() },
+                        |p, cx, _| p.fetch(cx),
+                    );
+                }
+                Err(_) => {
+                    let request = werk_api::delete_user_items_by_item_id_rating(
+                        &item,
+                        &werk_api::DeleteUserItemsByItemIdRatingQuery { user_id: user },
+                    );
+                    cx.load(
+                        async move { client.call(&request).await.is_ok() },
+                        |p, cx, _| p.fetch(cx),
+                    );
+                }
+            }
+            return None;
         }
         if let Some(list) = id.strip_prefix("addto:") {
             let client = cx.client().clone();
@@ -650,6 +756,39 @@ impl Page for ItemPage {
                 );
             }
             "delete-no" => {}
+            "rate" => {
+                let mut lines: Vec<Line> = (1..=20)
+                    .rev()
+                    .map(|half| {
+                        let stars = f64::from(half) / 2.0;
+                        let tail = if data.rating == Some(stars) {
+                            Tail::Check
+                        } else {
+                            Tail::None
+                        };
+                        Line::new(format!("rate:{stars}"), format!("★ {stars}")).tail(tail)
+                    })
+                    .collect();
+                if data.rating.is_some() {
+                    lines.push(Line::new("rate:clear", "Clear rating"));
+                }
+                cx.menu("Rate", lines);
+            }
+            "drop" => {
+                let client = cx.client().clone();
+                let request = werk_api::post_user_items_by_item_id_rating(
+                    &item.id,
+                    &werk_api::PostUserItemsByItemIdRatingQuery {
+                        user_id: Some(client.user()),
+                        // A like undrops, where clearing would clear a numeric rating too.
+                        likes: Some(data.likes == Some(false)),
+                    },
+                );
+                cx.load(
+                    async move { client.call(&request).await.is_ok() },
+                    |p, cx, _| p.fetch(cx),
+                );
+            }
             "play" | "restart" => {
                 let (target, _) = self.target()?;
                 if item.is("Playlist") {
@@ -884,5 +1023,36 @@ fn party_label() -> &'static str {
         "Watch party"
     } else {
         "Watch together"
+    }
+}
+
+#[cfg(test)]
+mod details_tests {
+    use super::*;
+
+    #[test]
+    fn a_show_ends_with_who_made_it_and_when_it_airs() {
+        let show: Item = serde_json::from_value(json!({
+            "Id": "s", "Type": "Series", "Status": "Continuing",
+            "Studios": [{ "Name": "A24" }, { "Name": "HBO" }],
+            "PremiereDate": "2024-03-03T21:00:00Z",
+            "AirDays": ["Sunday"], "AirTime": "21:00",
+            "ProductionLocations": ["Brazil"],
+        }))
+        .unwrap_or_default();
+        let said: Vec<(String, String)> = about(&show)
+            .into_iter()
+            .map(|line| (line.title, line.value))
+            .collect();
+        assert_eq!(
+            said,
+            [
+                ("Studios".into(), "A24, HBO".into()),
+                ("First aired".into(), "3 March 2024".into()),
+                ("Airs".into(), "Every Sunday at 21:00".into()),
+                ("Country".into(), "Brazil".into()),
+            ]
+        );
+        assert!(about(&Item::default()).is_empty());
     }
 }

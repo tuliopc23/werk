@@ -6356,6 +6356,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "url",
+ "werk-api",
  "werk-app",
  "werk-core",
  "werk-media",
