@@ -8,6 +8,100 @@ use serde_json::Value;
 use crate::{Method, Request, json, segment};
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiostreamsSourceExtension {
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(rename = "addon", skip_serializing_if = "Option::is_none")]
+    pub addon: Option<String>,
+    #[serde(rename = "service", skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
+    #[serde(rename = "release", skip_serializing_if = "Option::is_none")]
+    pub release: Option<String>,
+    #[serde(rename = "cached", skip_serializing_if = "Option::is_none")]
+    pub cached: Option<bool>,
+    #[serde(rename = "proxied", skip_serializing_if = "Option::is_none")]
+    pub proxied: Option<bool>,
+    #[serde(rename = "resolution", skip_serializing_if = "Option::is_none")]
+    pub resolution: Option<String>,
+    #[serde(rename = "quality", skip_serializing_if = "Option::is_none")]
+    pub quality: Option<String>,
+    #[serde(rename = "encode", skip_serializing_if = "Option::is_none")]
+    pub encode: Option<String>,
+    #[serde(rename = "visualTags", skip_serializing_if = "Option::is_none")]
+    pub visual_tags: Option<Vec<String>>,
+    #[serde(rename = "audioTags", skip_serializing_if = "Option::is_none")]
+    pub audio_tags: Option<Vec<String>>,
+    #[serde(rename = "audioChannels", skip_serializing_if = "Option::is_none")]
+    pub audio_channels: Option<Vec<String>>,
+    #[serde(rename = "languages", skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
+    #[serde(rename = "size", skip_serializing_if = "Option::is_none")]
+    pub size: Option<i64>,
+    #[serde(rename = "seeders", skip_serializing_if = "Option::is_none")]
+    pub seeders: Option<f64>,
+    #[serde(rename = "age", skip_serializing_if = "Option::is_none")]
+    pub age: Option<i64>,
+    #[serde(rename = "releaseGroup", skip_serializing_if = "Option::is_none")]
+    pub release_group: Option<String>,
+    #[serde(rename = "indexer", skip_serializing_if = "Option::is_none")]
+    pub indexer: Option<String>,
+    #[serde(rename = "mediaInfoQuality", skip_serializing_if = "Option::is_none")]
+    pub media_info_quality: Option<String>,
+    #[serde(rename = "filename", skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+    #[serde(rename = "folderName", skip_serializing_if = "Option::is_none")]
+    pub folder_name: Option<String>,
+    #[serde(rename = "editions", skip_serializing_if = "Option::is_none")]
+    pub editions: Option<Vec<String>>,
+    #[serde(rename = "seMatched", skip_serializing_if = "Option::is_none")]
+    pub se_matched: Option<String>,
+    #[serde(rename = "rseMatched", skip_serializing_if = "Option::is_none")]
+    pub rse_matched: Option<Vec<String>>,
+    #[serde(rename = "regexMatched", skip_serializing_if = "Option::is_none")]
+    pub regex_matched: Option<String>,
+    #[serde(rename = "rankedRegexMatched", skip_serializing_if = "Option::is_none")]
+    pub ranked_regex_matched: Option<Vec<String>>,
+    #[serde(rename = "seadex", skip_serializing_if = "Option::is_none")]
+    pub seadex: Option<String>,
+    #[serde(rename = "externalUrl", skip_serializing_if = "Option::is_none")]
+    pub external_url: Option<String>,
+    #[serde(rename = "ytId", skip_serializing_if = "Option::is_none")]
+    pub yt_id: Option<String>,
+    #[serde(rename = "torrent", skip_serializing_if = "Option::is_none")]
+    pub torrent: Option<AiostreamsSourceExtensionTorrent>,
+    #[serde(rename = "usenet", skip_serializing_if = "Option::is_none")]
+    pub usenet: Option<AiostreamsSourceExtensionUsenet>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    #[serde(rename = "bingeGroup", skip_serializing_if = "Option::is_none")]
+    pub binge_group: Option<String>,
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(rename = "index", skip_serializing_if = "Option::is_none")]
+    pub index: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiostreamsSourceExtensionTorrent {
+    #[serde(rename = "infoHash", skip_serializing_if = "Option::is_none")]
+    pub info_hash: Option<String>,
+    #[serde(rename = "fileIdx", skip_serializing_if = "Option::is_none")]
+    pub file_idx: Option<f64>,
+    #[serde(rename = "sources", skip_serializing_if = "Option::is_none")]
+    pub sources: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiostreamsSourceExtensionUsenet {
+    #[serde(rename = "nzbUrl", skip_serializing_if = "Option::is_none")]
+    pub nzb_url: Option<String>,
+    #[serde(rename = "servers", skip_serializing_if = "Option::is_none")]
+    pub servers: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AuthenticationResult {
     #[serde(rename = "User", skip_serializing_if = "Option::is_none")]
     pub user: Option<UserDto>,
@@ -145,6 +239,42 @@ pub struct BaseItemDto {
     pub is_live: Option<bool>,
     #[serde(rename = "CurrentProgram", skip_serializing_if = "Option::is_none")]
     pub current_program: Option<Box<BaseItemDto>>,
+    #[serde(rename = "aiostreams", skip_serializing_if = "Option::is_none")]
+    pub aiostreams: Option<BaseItemDtoAiostreams>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct BaseItemDtoAiostreams {
+    #[serde(rename = "noMeta", skip_serializing_if = "Option::is_none")]
+    pub no_meta: Option<bool>,
+    #[serde(rename = "filler", skip_serializing_if = "Option::is_none")]
+    pub filler: Option<bool>,
+    #[serde(rename = "recap", skip_serializing_if = "Option::is_none")]
+    pub recap: Option<bool>,
+    #[serde(rename = "backgroundVideo", skip_serializing_if = "Option::is_none")]
+    pub background_video: Option<Value>,
+    #[serde(rename = "animatedPoster", skip_serializing_if = "Option::is_none")]
+    pub animated_poster: Option<Value>,
+    #[serde(rename = "showWatchedAt", skip_serializing_if = "Option::is_none")]
+    pub show_watched_at: Option<Value>,
+    #[serde(rename = "genreRequired", skip_serializing_if = "Option::is_none")]
+    pub genre_required: Option<bool>,
+    #[serde(rename = "sharedId", skip_serializing_if = "Option::is_none")]
+    pub shared_id: Option<String>,
+    #[serde(rename = "ratings", skip_serializing_if = "Option::is_none")]
+    pub ratings: Option<Vec<Score>>,
+    #[serde(rename = "groups", skip_serializing_if = "Option::is_none")]
+    pub groups: Option<bool>,
+    #[serde(rename = "catchup", skip_serializing_if = "Option::is_none")]
+    pub catchup: Option<bool>,
+    #[serde(rename = "layout", skip_serializing_if = "Option::is_none")]
+    pub layout: Option<String>,
+    #[serde(rename = "showAll", skip_serializing_if = "Option::is_none")]
+    pub show_all: Option<bool>,
+    #[serde(rename = "sources", skip_serializing_if = "Option::is_none")]
+    pub sources: Option<Vec<CollectionPart>>,
+    #[serde(rename = "guide", skip_serializing_if = "Option::is_none")]
+    pub guide: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -221,6 +351,28 @@ pub struct CodecProfile {
     pub container: Option<String>,
     #[serde(rename = "SubContainer", skip_serializing_if = "Option::is_none")]
     pub sub_container: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct CollectionExtension {
+    #[serde(rename = "layout", skip_serializing_if = "Option::is_none")]
+    pub layout: Option<String>,
+    #[serde(rename = "showAll", skip_serializing_if = "Option::is_none")]
+    pub show_all: Option<bool>,
+    #[serde(rename = "sources", skip_serializing_if = "Option::is_none")]
+    pub sources: Option<Vec<CollectionPart>>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct CollectionPart {
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "genre", skip_serializing_if = "Option::is_none")]
+    pub genre: Option<String>,
+    #[serde(rename = "collectionType", skip_serializing_if = "Option::is_none")]
+    pub collection_type: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -385,6 +537,18 @@ pub struct GoalSummary {
     pub minute: Option<String>,
     #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GroupCommand {
+    #[serde(rename = "playlistItemId", skip_serializing_if = "Option::is_none")]
+    pub playlist_item_id: Option<String>,
+    #[serde(rename = "when", skip_serializing_if = "Option::is_none")]
+    pub when: Option<f64>,
+    #[serde(rename = "positionMs", skip_serializing_if = "Option::is_none")]
+    pub position_ms: Option<i64>,
+    #[serde(rename = "command", skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -584,6 +748,102 @@ pub struct MediaSourceInfo {
         skip_serializing_if = "Option::is_none"
     )]
     pub default_subtitle_stream_index: Option<i64>,
+    #[serde(rename = "aiostreams", skip_serializing_if = "Option::is_none")]
+    pub aiostreams: Option<MediaSourceInfoAiostreams>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MediaSourceInfoAiostreams {
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(rename = "addon", skip_serializing_if = "Option::is_none")]
+    pub addon: Option<String>,
+    #[serde(rename = "service", skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
+    #[serde(rename = "release", skip_serializing_if = "Option::is_none")]
+    pub release: Option<String>,
+    #[serde(rename = "cached", skip_serializing_if = "Option::is_none")]
+    pub cached: Option<bool>,
+    #[serde(rename = "proxied", skip_serializing_if = "Option::is_none")]
+    pub proxied: Option<bool>,
+    #[serde(rename = "resolution", skip_serializing_if = "Option::is_none")]
+    pub resolution: Option<String>,
+    #[serde(rename = "quality", skip_serializing_if = "Option::is_none")]
+    pub quality: Option<String>,
+    #[serde(rename = "encode", skip_serializing_if = "Option::is_none")]
+    pub encode: Option<String>,
+    #[serde(rename = "visualTags", skip_serializing_if = "Option::is_none")]
+    pub visual_tags: Option<Vec<String>>,
+    #[serde(rename = "audioTags", skip_serializing_if = "Option::is_none")]
+    pub audio_tags: Option<Vec<String>>,
+    #[serde(rename = "audioChannels", skip_serializing_if = "Option::is_none")]
+    pub audio_channels: Option<Vec<String>>,
+    #[serde(rename = "languages", skip_serializing_if = "Option::is_none")]
+    pub languages: Option<Vec<String>>,
+    #[serde(rename = "size", skip_serializing_if = "Option::is_none")]
+    pub size: Option<i64>,
+    #[serde(rename = "seeders", skip_serializing_if = "Option::is_none")]
+    pub seeders: Option<f64>,
+    #[serde(rename = "age", skip_serializing_if = "Option::is_none")]
+    pub age: Option<i64>,
+    #[serde(rename = "releaseGroup", skip_serializing_if = "Option::is_none")]
+    pub release_group: Option<String>,
+    #[serde(rename = "indexer", skip_serializing_if = "Option::is_none")]
+    pub indexer: Option<String>,
+    #[serde(rename = "mediaInfoQuality", skip_serializing_if = "Option::is_none")]
+    pub media_info_quality: Option<String>,
+    #[serde(rename = "filename", skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+    #[serde(rename = "folderName", skip_serializing_if = "Option::is_none")]
+    pub folder_name: Option<String>,
+    #[serde(rename = "editions", skip_serializing_if = "Option::is_none")]
+    pub editions: Option<Vec<String>>,
+    #[serde(rename = "seMatched", skip_serializing_if = "Option::is_none")]
+    pub se_matched: Option<String>,
+    #[serde(rename = "rseMatched", skip_serializing_if = "Option::is_none")]
+    pub rse_matched: Option<Vec<String>>,
+    #[serde(rename = "regexMatched", skip_serializing_if = "Option::is_none")]
+    pub regex_matched: Option<String>,
+    #[serde(rename = "rankedRegexMatched", skip_serializing_if = "Option::is_none")]
+    pub ranked_regex_matched: Option<Vec<String>>,
+    #[serde(rename = "seadex", skip_serializing_if = "Option::is_none")]
+    pub seadex: Option<String>,
+    #[serde(rename = "externalUrl", skip_serializing_if = "Option::is_none")]
+    pub external_url: Option<String>,
+    #[serde(rename = "ytId", skip_serializing_if = "Option::is_none")]
+    pub yt_id: Option<String>,
+    #[serde(rename = "torrent", skip_serializing_if = "Option::is_none")]
+    pub torrent: Option<MediaSourceInfoAiostreamsTorrent>,
+    #[serde(rename = "usenet", skip_serializing_if = "Option::is_none")]
+    pub usenet: Option<MediaSourceInfoAiostreamsUsenet>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    #[serde(rename = "bingeGroup", skip_serializing_if = "Option::is_none")]
+    pub binge_group: Option<String>,
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(rename = "index", skip_serializing_if = "Option::is_none")]
+    pub index: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MediaSourceInfoAiostreamsTorrent {
+    #[serde(rename = "infoHash", skip_serializing_if = "Option::is_none")]
+    pub info_hash: Option<String>,
+    #[serde(rename = "fileIdx", skip_serializing_if = "Option::is_none")]
+    pub file_idx: Option<f64>,
+    #[serde(rename = "sources", skip_serializing_if = "Option::is_none")]
+    pub sources: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MediaSourceInfoAiostreamsUsenet {
+    #[serde(rename = "nzbUrl", skip_serializing_if = "Option::is_none")]
+    pub nzb_url: Option<String>,
+    #[serde(rename = "servers", skip_serializing_if = "Option::is_none")]
+    pub servers: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -672,6 +932,100 @@ pub struct PairSettings {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyChat {
+    #[serde(rename = "from", skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    #[serde(rename = "text", skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[serde(rename = "at", skip_serializing_if = "Option::is_none")]
+    pub at: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyListing {
+    #[serde(rename = "party", skip_serializing_if = "Option::is_none")]
+    pub party: Option<String>,
+    #[serde(rename = "code", skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    #[serde(rename = "host", skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    #[serde(rename = "avatar", skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
+    #[serde(rename = "members", skip_serializing_if = "Option::is_none")]
+    pub members: Option<f64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyLock {
+    #[serde(rename = "control", skip_serializing_if = "Option::is_none")]
+    pub control: Option<bool>,
+    #[serde(rename = "joins", skip_serializing_if = "Option::is_none")]
+    pub joins: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyMemberInfo {
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "avatar", skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
+    #[serde(rename = "host", skip_serializing_if = "Option::is_none")]
+    pub host: Option<bool>,
+    #[serde(rename = "away", skip_serializing_if = "Option::is_none")]
+    pub away: Option<bool>,
+    #[serde(rename = "buffering", skip_serializing_if = "Option::is_none")]
+    pub buffering: Option<bool>,
+    #[serde(rename = "offsetMs", skip_serializing_if = "Option::is_none")]
+    pub offset_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyPreview {
+    #[serde(rename = "members", skip_serializing_if = "Option::is_none")]
+    pub members: Option<Vec<PartyPreviewMembers>>,
+    #[serde(rename = "state", skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    #[serde(rename = "playing", skip_serializing_if = "Option::is_none")]
+    pub playing: Option<PartyPreviewPlaying>,
+    #[serde(rename = "full", skip_serializing_if = "Option::is_none")]
+    pub full: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyPreviewMembers {
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "host", skip_serializing_if = "Option::is_none")]
+    pub host: Option<bool>,
+    #[serde(rename = "avatar", skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
+    #[serde(rename = "away", skip_serializing_if = "Option::is_none")]
+    pub away: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyPreviewPlaying {
+    #[serde(rename = "ref", skip_serializing_if = "Option::is_none")]
+    pub r#ref: Option<String>,
+    #[serde(rename = "positionMs", skip_serializing_if = "Option::is_none")]
+    pub position_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PartyResumeState {
+    #[serde(rename = "items", skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<QueueItem>>,
+    #[serde(rename = "index", skip_serializing_if = "Option::is_none")]
+    pub index: Option<i64>,
+    #[serde(rename = "positionMs", skip_serializing_if = "Option::is_none")]
+    pub position_ms: Option<i64>,
+    #[serde(rename = "playing", skip_serializing_if = "Option::is_none")]
+    pub playing: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PickableUser {
     #[serde(rename = "user", skip_serializing_if = "Option::is_none")]
     pub user: Option<UserDto>,
@@ -704,6 +1058,16 @@ pub struct PlayerStateInfo {
         skip_serializing_if = "Option::is_none"
     )]
     pub subtitle_stream_index: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PlaylistItem {
+    #[serde(rename = "playlistItemId", skip_serializing_if = "Option::is_none")]
+    pub playlist_item_id: Option<String>,
+    #[serde(rename = "ref", skip_serializing_if = "Option::is_none")]
+    pub r#ref: Option<String>,
+    #[serde(rename = "runtimeMs", skip_serializing_if = "Option::is_none")]
+    pub runtime_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -781,7 +1145,7 @@ pub struct PublicSystemInfoAiostreamsFeatures {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PublicSystemInfoAiostreamsParties {
     #[serde(rename = "relay", skip_serializing_if = "Option::is_none")]
-    pub relay: Option<Value>,
+    pub relay: Option<String>,
     #[serde(rename = "defaultRelay", skip_serializing_if = "Option::is_none")]
     pub default_relay: Option<String>,
 }
@@ -803,6 +1167,28 @@ pub struct PublicSystemInfoAiostreamsVersion {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct QueueItem {
+    #[serde(rename = "ref", skip_serializing_if = "Option::is_none")]
+    pub r#ref: Option<String>,
+    #[serde(rename = "runtimeMs", skip_serializing_if = "Option::is_none")]
+    pub runtime_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct QueueSnapshot {
+    #[serde(rename = "reason", skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(rename = "playlist", skip_serializing_if = "Option::is_none")]
+    pub playlist: Option<Vec<PlaylistItem>>,
+    #[serde(rename = "playingIndex", skip_serializing_if = "Option::is_none")]
+    pub playing_index: Option<i64>,
+    #[serde(rename = "startPositionMs", skip_serializing_if = "Option::is_none")]
+    pub start_position_ms: Option<i64>,
+    #[serde(rename = "isPlaying", skip_serializing_if = "Option::is_none")]
+    pub is_playing: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct QuickConnectResult {
     #[serde(rename = "Authenticated", skip_serializing_if = "Option::is_none")]
     pub authenticated: Option<bool>,
@@ -810,6 +1196,16 @@ pub struct QuickConnectResult {
     pub secret: Option<String>,
     #[serde(rename = "Code", skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Score {
+    #[serde(rename = "source", skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(rename = "scale", skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1106,6 +1502,19 @@ pub struct UserConfiguration {
     pub enable_next_episode_auto_play: Option<bool>,
     #[serde(rename = "CastReceiverId", skip_serializing_if = "Option::is_none")]
     pub cast_receiver_id: Option<String>,
+    #[serde(rename = "AudioLanguages", skip_serializing_if = "Option::is_none")]
+    pub audio_languages: Option<Vec<String>>,
+    #[serde(rename = "AudioTypes", skip_serializing_if = "Option::is_none")]
+    pub audio_types: Option<Vec<String>>,
+    #[serde(rename = "SubtitleLanguages", skip_serializing_if = "Option::is_none")]
+    pub subtitle_languages: Option<Vec<String>>,
+    #[serde(rename = "SubtitleTypes", skip_serializing_if = "Option::is_none")]
+    pub subtitle_types: Option<Vec<String>>,
+    #[serde(
+        rename = "ListPreferredSubtitlesOnly",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub list_preferred_subtitles_only: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1122,6 +1531,18 @@ pub struct UserDto {
     pub configuration: Option<UserConfiguration>,
     #[serde(rename = "Policy", skip_serializing_if = "Option::is_none")]
     pub policy: Option<UserPolicy>,
+    #[serde(rename = "aiostreams", skip_serializing_if = "Option::is_none")]
+    pub aiostreams: Option<UserDtoAiostreams>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct UserDtoAiostreams {
+    #[serde(rename = "profile", skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    #[serde(rename = "owner", skip_serializing_if = "Option::is_none")]
+    pub owner: Option<bool>,
+    #[serde(rename = "everyone", skip_serializing_if = "Option::is_none")]
+    pub everyone: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

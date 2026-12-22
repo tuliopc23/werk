@@ -156,10 +156,17 @@
      "SeasonId",
      "Studios",
      "VideoRange",
-     "historyOf"
+     "animatedPoster",
+     "backgroundVideo",
+     "everyone",
+     "historyOf",
+     "noMeta",
+     "owner",
+     "profile",
+     "showAll"
     ],
-    "fieldsRead": 98,
-    "fieldsTotal": 132
+    "fieldsRead": 122,
+    "fieldsTotal": 163
    }
   },
   {
@@ -197,10 +204,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 78,
-    "fieldsTotal": 100
+    "fieldsRead": 97,
+    "fieldsTotal": 123
    }
   },
   {
@@ -248,10 +259,13 @@
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
-     "OrderedViews"
+     "OrderedViews",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 17,
-    "fieldsTotal": 27
+    "fieldsRead": 23,
+    "fieldsTotal": 36
    }
   },
   {
@@ -333,10 +347,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -395,10 +413,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -520,10 +542,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -566,10 +592,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -622,8 +652,8 @@
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
+    "fieldsRead": 5,
+    "fieldsTotal": 5
    }
   },
   {
@@ -697,10 +727,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -797,10 +831,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 79,
-    "fieldsTotal": 102
+    "fieldsRead": 98,
+    "fieldsTotal": 125
    }
   },
   {
@@ -847,10 +885,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -888,10 +930,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -932,10 +978,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -973,10 +1023,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -1060,10 +1114,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -1090,8 +1148,8 @@
      "MyMediaExcludes",
      "OrderedViews"
     ],
-    "fieldsRead": 7,
-    "fieldsTotal": 16
+    "fieldsRead": 12,
+    "fieldsTotal": 21
    }
   },
   {
@@ -1138,10 +1196,13 @@
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
-     "OrderedViews"
+     "OrderedViews",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 14,
-    "fieldsTotal": 24
+    "fieldsRead": 20,
+    "fieldsTotal": 33
    }
   },
   {
@@ -1167,10 +1228,13 @@
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
-     "OrderedViews"
+     "OrderedViews",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 14,
-    "fieldsTotal": 24
+    "fieldsRead": 20,
+    "fieldsTotal": 33
    }
   },
   {
@@ -1208,10 +1272,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -1555,10 +1623,13 @@
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId"
+     "ServerId",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 16,
-    "fieldsTotal": 27
+    "fieldsRead": 22,
+    "fieldsTotal": 36
    }
   },
   {
@@ -1651,10 +1722,20 @@
      "LiveStreamId",
      "RequiresOpening",
      "TranscodingContainer",
-     "VideoRange"
+     "VideoRange",
+     "age",
+     "externalUrl",
+     "fileIdx",
+     "infoHash",
+     "mediaInfoQuality",
+     "nzbUrl",
+     "proxied",
+     "seeders",
+     "usenet",
+     "ytId"
     ],
-    "fieldsRead": 29,
-    "fieldsTotal": 37
+    "fieldsRead": 61,
+    "fieldsTotal": 79
    }
   },
   {
@@ -1717,10 +1798,14 @@
      "ProviderIds",
      "SeasonId",
      "Studios",
-     "VideoRange"
+     "VideoRange",
+     "animatedPoster",
+     "backgroundVideo",
+     "noMeta",
+     "showAll"
     ],
-    "fieldsRead": 66,
-    "fieldsTotal": 88
+    "fieldsRead": 85,
+    "fieldsTotal": 111
    }
   },
   {
@@ -2232,10 +2317,13 @@
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId"
+     "ServerId",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 16,
-    "fieldsTotal": 27
+    "fieldsRead": 22,
+    "fieldsTotal": 36
    }
   },
   {
@@ -2262,10 +2350,13 @@
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId"
+     "ServerId",
+     "everyone",
+     "owner",
+     "profile"
     ],
-    "fieldsRead": 16,
-    "fieldsTotal": 27
+    "fieldsRead": 22,
+    "fieldsTotal": 36
    }
   },
   {
@@ -2411,10 +2502,16 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [],
+    "bodyMissing": [
+     "clearPlayingItem",
+     "clearPlaylist",
+     "mode",
+     "newIndex",
+     "playlistItemIds"
+    ],
     "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
+    "fieldsRead": 44,
+    "fieldsTotal": 44
    }
   },
   {
@@ -2602,6 +2699,17 @@
    ]
   },
   {
+   "type": "CollectionExtension",
+   "missing": [
+    {
+     "field": "showAll",
+     "web": [
+      "app/item/_components/collection.tsx"
+     ]
+    }
+   ]
+  },
+  {
    "type": "AuthenticationResult",
    "missing": [
     {
@@ -2653,6 +2761,30 @@
      "field": "TranscodingContainer",
      "web": [
       "lib/playback/transcoding.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "AiostreamsSourceExtension",
+   "missing": [
+    {
+     "field": "externalUrl",
+     "web": [
+      "features/versions/version-list.tsx"
+     ]
+    },
+    {
+     "field": "ytId",
+     "web": [
+      "lib/playback/stream.ts",
+      "app/player/page.tsx"
+     ]
+    },
+    {
+     "field": "usenet",
+     "web": [
+      "lib/playback/start.ts"
      ]
     }
    ]

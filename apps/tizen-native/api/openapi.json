@@ -1374,7 +1374,9 @@
       "description": "OK",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PartyListing"
+        }
        }
       }
      }
@@ -2891,8 +2893,8 @@
          "kind": {
           "type": "string",
           "enum": [
-           "report",
-           "crash"
+           "crash",
+           "report"
           ]
          },
          "summary": {
@@ -4423,7 +4425,623 @@
     "requestBody": {
      "content": {
       "application/json": {
-       "schema": {}
+       "schema": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "create"
+            ]
+           },
+           "v": {
+            "type": "number"
+           },
+           "party": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "avatar": {
+            "type": "string"
+           },
+           "token": {
+            "type": "string"
+           },
+           "code": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "v",
+           "party",
+           "name"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "join"
+            ]
+           },
+           "v": {
+            "type": "number"
+           },
+           "party": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "avatar": {
+            "type": "string"
+           },
+           "seat": {
+            "type": "string"
+           },
+           "token": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "v",
+           "party",
+           "name"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "resume"
+            ]
+           },
+           "v": {
+            "type": "number"
+           },
+           "party": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "avatar": {
+            "type": "string"
+           },
+           "ticket": {
+            "type": "string"
+           },
+           "state": {
+            "$ref": "#/components/schemas/PartyResumeState"
+           },
+           "token": {
+            "type": "string"
+           },
+           "host": {
+            "type": "object",
+            "properties": {
+             "ticket": {
+              "type": "string"
+             },
+             "lock": {
+              "$ref": "#/components/schemas/PartyLock"
+             }
+            },
+            "required": [
+             "ticket",
+             "lock"
+            ]
+           }
+          },
+          "required": [
+           "t",
+           "v",
+           "party",
+           "name",
+           "ticket",
+           "state"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "peek"
+            ]
+           },
+           "v": {
+            "type": "number"
+           },
+           "party": {
+            "type": "string"
+           },
+           "token": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "v",
+           "party"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "ping"
+            ]
+           },
+           "t0": {
+            "type": "number"
+           },
+           "rtt": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "t",
+           "t0"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "request"
+            ]
+           },
+           "request": {
+            "anyOf": [
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Play"
+                ]
+               },
+               "items": {
+                "type": "array",
+                "items": {
+                 "$ref": "#/components/schemas/QueueItem"
+                }
+               },
+               "index": {
+                "type": "number"
+               },
+               "startMs": {
+                "type": "number"
+               }
+              },
+              "required": [
+               "type",
+               "items",
+               "index",
+               "startMs"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "SetPlaylistItem"
+                ]
+               },
+               "playlistItemId": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "type",
+               "playlistItemId"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "RemoveFromPlaylist"
+                ]
+               },
+               "playlistItemIds": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               },
+               "clearPlaylist": {
+                "type": "boolean"
+               },
+               "clearPlayingItem": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "type",
+               "playlistItemIds",
+               "clearPlaylist",
+               "clearPlayingItem"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "MovePlaylistItem"
+                ]
+               },
+               "playlistItemId": {
+                "type": "string"
+               },
+               "newIndex": {
+                "type": "number"
+               }
+              },
+              "required": [
+               "type",
+               "playlistItemId",
+               "newIndex"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Queue"
+                ]
+               },
+               "items": {
+                "type": "array",
+                "items": {
+                 "$ref": "#/components/schemas/QueueItem"
+                }
+               },
+               "mode": {
+                "type": "string",
+                "enum": [
+                 "Queue",
+                 "QueueNext"
+                ]
+               }
+              },
+              "required": [
+               "type",
+               "items",
+               "mode"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Unpause"
+                ]
+               }
+              },
+              "required": [
+               "type"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Pause"
+                ]
+               }
+              },
+              "required": [
+               "type"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Stop"
+                ]
+               }
+              },
+              "required": [
+               "type"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Seek"
+                ]
+               },
+               "positionMs": {
+                "type": "number"
+               }
+              },
+              "required": [
+               "type",
+               "positionMs"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "Buffer",
+                 "Ready"
+                ]
+               },
+               "when": {
+                "type": "number"
+               },
+               "positionMs": {
+                "type": "number"
+               },
+               "isPlaying": {
+                "type": "boolean"
+               },
+               "playlistItemId": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "type",
+               "when",
+               "positionMs",
+               "isPlaying",
+               "playlistItemId"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "NextItem",
+                 "PreviousItem"
+                ]
+               },
+               "playlistItemId": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "type",
+               "playlistItemId"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "SetRepeatMode"
+                ]
+               },
+               "mode": {
+                "type": "string",
+                "enum": [
+                 "RepeatOne",
+                 "RepeatAll",
+                 "RepeatNone"
+                ]
+               }
+              },
+              "required": [
+               "type",
+               "mode"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "SetShuffleMode"
+                ]
+               },
+               "mode": {
+                "type": "string",
+                "enum": [
+                 "Sorted",
+                 "Shuffle"
+                ]
+               }
+              },
+              "required": [
+               "type",
+               "mode"
+              ]
+             },
+             {
+              "type": "object",
+              "properties": {
+               "type": {
+                "type": "string",
+                "enum": [
+                 "IgnoreWait"
+                ]
+               },
+               "ignoreWait": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "type",
+               "ignoreWait"
+              ]
+             }
+            ]
+           }
+          },
+          "required": [
+           "t",
+           "request"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "offset"
+            ]
+           },
+           "offsetMs": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "t"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "chat"
+            ]
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "text"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "react"
+            ]
+           },
+           "emoji": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "emoji"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "name"
+            ]
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "name"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "kick"
+            ]
+           },
+           "member": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "t",
+           "member"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "lock"
+            ]
+           },
+           "control": {
+            "type": "boolean"
+           },
+           "joins": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "t"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "leave"
+            ]
+           }
+          },
+          "required": [
+           "t"
+          ]
+         }
+        ]
+       }
       }
      }
     },
@@ -4432,7 +5050,401 @@
       "description": "OK",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "welcome"
+             ]
+            },
+            "you": {
+             "type": "string"
+            },
+            "seat": {
+             "type": "string"
+            },
+            "ticket": {
+             "type": "string"
+            },
+            "host": {
+             "type": "string"
+            },
+            "state": {
+             "type": "string",
+             "enum": [
+              "Idle",
+              "Waiting",
+              "Paused",
+              "Playing"
+             ]
+            },
+            "lock": {
+             "$ref": "#/components/schemas/PartyLock"
+            },
+            "members": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/PartyMemberInfo"
+             }
+            },
+            "chat": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/PartyChat"
+             }
+            }
+           },
+           "required": [
+            "t",
+            "you",
+            "seat",
+            "ticket",
+            "state",
+            "lock",
+            "members",
+            "chat"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "preview"
+             ]
+            },
+            "preview": {
+             "$ref": "#/components/schemas/PartyPreview"
+            }
+           },
+           "required": [
+            "t",
+            "preview"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "pong"
+             ]
+            },
+            "t0": {
+             "type": "number"
+            },
+            "t1": {
+             "type": "number"
+            },
+            "t2": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "t",
+            "t0",
+            "t1",
+            "t2"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "command"
+             ]
+            },
+            "command": {
+             "$ref": "#/components/schemas/GroupCommand"
+            }
+           },
+           "required": [
+            "t",
+            "command"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "queue"
+             ]
+            },
+            "queue": {
+             "$ref": "#/components/schemas/QueueSnapshot"
+            },
+            "by": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "t",
+            "queue"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "state"
+             ]
+            },
+            "state": {
+             "type": "string",
+             "enum": [
+              "Idle",
+              "Waiting",
+              "Paused",
+              "Playing"
+             ]
+            },
+            "reason": {
+             "type": "string",
+             "enum": [
+              "Play",
+              "SetPlaylistItem",
+              "RemoveFromPlaylist",
+              "MovePlaylistItem",
+              "Queue",
+              "Unpause",
+              "Pause",
+              "Stop",
+              "Seek",
+              "Buffer",
+              "Ready",
+              "NextItem",
+              "PreviousItem",
+              "SetRepeatMode",
+              "SetShuffleMode",
+              "Ping",
+              "IgnoreWait"
+             ]
+            },
+            "by": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "t",
+            "state",
+            "reason"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "members"
+             ]
+            },
+            "members": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/PartyMemberInfo"
+             }
+            },
+            "joined": {
+             "type": "string"
+            },
+            "left": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "t",
+            "members"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "status"
+             ]
+            },
+            "members": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "host": {
+                "type": "boolean"
+               },
+               "away": {
+                "type": "boolean"
+               },
+               "buffering": {
+                "type": "boolean"
+               },
+               "offsetMs": {
+                "type": "number"
+               }
+              },
+              "required": [
+               "id",
+               "host",
+               "away",
+               "buffering"
+              ]
+             }
+            }
+           },
+           "required": [
+            "t",
+            "members"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "chat"
+             ]
+            },
+            "message": {
+             "$ref": "#/components/schemas/PartyChat"
+            }
+           },
+           "required": [
+            "t",
+            "message"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "react"
+             ]
+            },
+            "from": {
+             "type": "string"
+            },
+            "emoji": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "t",
+            "from",
+            "emoji"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "lock"
+             ]
+            },
+            "lock": {
+             "$ref": "#/components/schemas/PartyLock"
+            }
+           },
+           "required": [
+            "t",
+            "lock"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "host"
+             ]
+            },
+            "ticket": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "t",
+            "ticket"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "error"
+             ]
+            },
+            "code": {
+             "type": "string",
+             "enum": [
+              "full",
+              "version",
+              "invalid",
+              "rate",
+              "not-found",
+              "exists",
+              "locked",
+              "denied",
+              "busy",
+              "control"
+             ]
+            }
+           },
+           "required": [
+            "t",
+            "code"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "t": {
+             "type": "string",
+             "enum": [
+              "closed"
+             ]
+            },
+            "reason": {
+             "type": "string",
+             "enum": [
+              "removed",
+              "idle",
+              "ended",
+              "left"
+             ]
+            }
+           },
+           "required": [
+            "t",
+            "reason"
+           ]
+          }
+         ]
+        }
        }
       }
      }
@@ -4479,6 +5491,186 @@
  },
  "components": {
   "schemas": {
+   "AiostreamsSourceExtension": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "addon": {
+      "type": "string"
+     },
+     "service": {
+      "type": "string"
+     },
+     "release": {
+      "type": "string"
+     },
+     "cached": {
+      "type": "boolean"
+     },
+     "proxied": {
+      "type": "boolean"
+     },
+     "resolution": {
+      "type": "string"
+     },
+     "quality": {
+      "type": "string"
+     },
+     "encode": {
+      "type": "string"
+     },
+     "visualTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "audioTags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "audioChannels": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "languages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "size": {
+      "type": "number"
+     },
+     "seeders": {
+      "type": "number"
+     },
+     "age": {
+      "type": "number"
+     },
+     "releaseGroup": {
+      "type": "string"
+     },
+     "indexer": {
+      "type": "string"
+     },
+     "mediaInfoQuality": {
+      "type": "string"
+     },
+     "filename": {
+      "type": "string"
+     },
+     "folderName": {
+      "type": "string"
+     },
+     "editions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "seMatched": {
+      "type": "string"
+     },
+     "rseMatched": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "regexMatched": {
+      "type": "string"
+     },
+     "rankedRegexMatched": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "seadex": {
+      "type": "string",
+      "enum": [
+       "best",
+       "alt"
+      ]
+     },
+     "externalUrl": {
+      "type": "string"
+     },
+     "ytId": {
+      "type": "string"
+     },
+     "torrent": {
+      "type": "object",
+      "properties": {
+       "infoHash": {
+        "type": "string"
+       },
+       "fileIdx": {
+        "type": "number"
+       },
+       "sources": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "infoHash"
+      ]
+     },
+     "usenet": {
+      "type": "object",
+      "properties": {
+       "nzbUrl": {
+        "type": "string"
+       },
+       "servers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "nzbUrl",
+       "servers"
+      ]
+     },
+     "type": {
+      "type": "string"
+     },
+     "bingeGroup": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "index": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "description",
+     "addon",
+     "visualTags",
+     "audioTags",
+     "audioChannels",
+     "languages",
+     "type"
+    ]
+   },
    "AuthenticationResult": {
     "type": "object",
     "properties": {
@@ -4827,6 +6019,56 @@
      },
      "CurrentProgram": {
       "$ref": "#/components/schemas/BaseItemDto"
+     },
+     "aiostreams": {
+      "type": "object",
+      "properties": {
+       "noMeta": {
+        "type": "boolean"
+       },
+       "filler": {
+        "type": "boolean"
+       },
+       "recap": {
+        "type": "boolean"
+       },
+       "backgroundVideo": {},
+       "animatedPoster": {},
+       "showWatchedAt": {},
+       "genreRequired": {
+        "type": "boolean"
+       },
+       "sharedId": {
+        "type": "string"
+       },
+       "ratings": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Score"
+        }
+       },
+       "groups": {
+        "type": "boolean"
+       },
+       "catchup": {
+        "type": "boolean"
+       },
+       "layout": {
+        "type": "string"
+       },
+       "showAll": {
+        "type": "boolean"
+       },
+       "sources": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CollectionPart"
+        }
+       },
+       "guide": {
+        "type": "boolean"
+       }
+      }
      }
     }
    },
@@ -4862,21 +6104,21 @@
       "type": "string",
       "enum": [
        "Unknown",
+       "AlbumArtist",
        "Actor",
        "GuestStar",
        "Director",
-       "Composer",
        "Writer",
        "Producer",
+       "Composer",
+       "Creator",
        "Conductor",
        "Lyricist",
        "Arranger",
        "Engineer",
        "Mixer",
        "Remixer",
-       "Creator",
        "Artist",
-       "AlbumArtist",
        "Author",
        "Illustrator",
        "Penciller",
@@ -4933,11 +6175,11 @@
      "status": {
       "type": "string",
       "enum": [
-       "removed",
        "current",
-       "missing",
+       "removed",
        "update",
-       "incompatible"
+       "incompatible",
+       "missing"
       ]
      },
      "major": {
@@ -5004,6 +6246,59 @@
       "nullable": true
      }
     }
+   },
+   "CollectionExtension": {
+    "type": "object",
+    "properties": {
+     "layout": {
+      "type": "string"
+     },
+     "showAll": {
+      "type": "boolean"
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CollectionPart"
+      }
+     }
+    }
+   },
+   "CollectionPart": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "genre": {
+      "type": "string"
+     },
+     "collectionType": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "movies",
+       "tvshows",
+       "music",
+       "musicvideos",
+       "trailers",
+       "homevideos",
+       "boxsets",
+       "books",
+       "photos",
+       "livetv",
+       "playlists",
+       "folders"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
    },
    "CommunityCard": {
     "type": "object",
@@ -5238,9 +6533,9 @@
       "type": "string",
       "enum": [
        "live",
+       "finished",
        "scheduled",
        "halftime",
-       "finished",
        "postponed",
        "cancelled"
       ]
@@ -5338,6 +6633,35 @@
      "minute"
     ]
    },
+   "GroupCommand": {
+    "type": "object",
+    "properties": {
+     "playlistItemId": {
+      "type": "string"
+     },
+     "when": {
+      "type": "number"
+     },
+     "positionMs": {
+      "type": "number"
+     },
+     "command": {
+      "type": "string",
+      "enum": [
+       "Unpause",
+       "Pause",
+       "Stop",
+       "Seek"
+      ]
+     }
+    },
+    "required": [
+     "playlistItemId",
+     "when",
+     "positionMs",
+     "command"
+    ]
+   },
    "HistoryCounts": {
     "type": "object",
     "properties": {
@@ -5361,9 +6685,9 @@
      "kind": {
       "type": "string",
       "enum": [
-       "episode",
+       "movie",
        "series",
-       "movie"
+       "episode"
       ]
      },
      "played": {
@@ -5566,7 +6890,6 @@
        "var",
        "halftime",
        "kickoff",
-       "fulltime",
        "goal",
        "own_goal",
        "penalty_goal",
@@ -5574,7 +6897,8 @@
        "yellow_card",
        "second_yellow",
        "red_card",
-       "substitution"
+       "substitution",
+       "fulltime"
       ]
      },
      "minute": {
@@ -5640,12 +6964,12 @@
      "Type": {
       "type": "string",
       "enum": [
+       "Unknown",
        "Intro",
        "Recap",
        "Outro",
        "Preview",
-       "Commercial",
-       "Unknown"
+       "Commercial"
       ]
      },
      "StartTicks": {
@@ -5752,6 +7076,176 @@
      "DefaultSubtitleStreamIndex": {
       "type": "number",
       "nullable": true
+     },
+     "aiostreams": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "addon": {
+        "type": "string"
+       },
+       "service": {
+        "type": "string"
+       },
+       "release": {
+        "type": "string"
+       },
+       "cached": {
+        "type": "boolean"
+       },
+       "proxied": {
+        "type": "boolean"
+       },
+       "resolution": {
+        "type": "string"
+       },
+       "quality": {
+        "type": "string"
+       },
+       "encode": {
+        "type": "string"
+       },
+       "visualTags": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "audioTags": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "audioChannels": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "languages": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "size": {
+        "type": "number"
+       },
+       "seeders": {
+        "type": "number"
+       },
+       "age": {
+        "type": "number"
+       },
+       "releaseGroup": {
+        "type": "string"
+       },
+       "indexer": {
+        "type": "string"
+       },
+       "mediaInfoQuality": {
+        "type": "string"
+       },
+       "filename": {
+        "type": "string"
+       },
+       "folderName": {
+        "type": "string"
+       },
+       "editions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "seMatched": {
+        "type": "string"
+       },
+       "rseMatched": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "regexMatched": {
+        "type": "string"
+       },
+       "rankedRegexMatched": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "seadex": {
+        "type": "string",
+        "enum": [
+         "best",
+         "alt"
+        ]
+       },
+       "externalUrl": {
+        "type": "string"
+       },
+       "ytId": {
+        "type": "string"
+       },
+       "torrent": {
+        "type": "object",
+        "properties": {
+         "infoHash": {
+          "type": "string"
+         },
+         "fileIdx": {
+          "type": "number"
+         },
+         "sources": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "infoHash"
+        ]
+       },
+       "usenet": {
+        "type": "object",
+        "properties": {
+         "nzbUrl": {
+          "type": "string"
+         },
+         "servers": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "nzbUrl",
+         "servers"
+        ]
+       },
+       "type": {
+        "type": "string"
+       },
+       "bingeGroup": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "index": {
+        "type": "number"
+       }
+      }
      }
     }
    },
@@ -5897,8 +7391,8 @@
       "type": "string",
       "enum": [
        "system",
-       "light",
-       "dark"
+       "dark",
+       "light"
       ]
      },
      "sound": {
@@ -5921,6 +7415,189 @@
       "type": "boolean"
      }
     }
+   },
+   "PartyChat": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "at": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "from",
+     "text",
+     "at"
+    ]
+   },
+   "PartyListing": {
+    "type": "object",
+    "properties": {
+     "party": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     },
+     "host": {
+      "type": "string"
+     },
+     "avatar": {
+      "type": "string"
+     },
+     "members": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "party",
+     "code",
+     "host",
+     "members"
+    ]
+   },
+   "PartyLock": {
+    "type": "object",
+    "properties": {
+     "control": {
+      "type": "boolean"
+     },
+     "joins": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "control",
+     "joins"
+    ]
+   },
+   "PartyMemberInfo": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "avatar": {
+      "type": "string"
+     },
+     "host": {
+      "type": "boolean"
+     },
+     "away": {
+      "type": "boolean"
+     },
+     "buffering": {
+      "type": "boolean"
+     },
+     "offsetMs": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "host",
+     "away",
+     "buffering"
+    ]
+   },
+   "PartyPreview": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "host": {
+         "type": "boolean"
+        },
+        "avatar": {
+         "type": "string"
+        },
+        "away": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "name",
+        "host",
+        "away"
+       ]
+      }
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "Idle",
+       "Waiting",
+       "Paused",
+       "Playing"
+      ]
+     },
+     "playing": {
+      "type": "object",
+      "properties": {
+       "ref": {
+        "type": "string"
+       },
+       "positionMs": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "ref",
+       "positionMs"
+      ],
+      "nullable": true
+     },
+     "full": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "members",
+     "state",
+     "playing",
+     "full"
+    ]
+   },
+   "PartyResumeState": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/QueueItem"
+      }
+     },
+     "index": {
+      "type": "number"
+     },
+     "positionMs": {
+      "type": "number"
+     },
+     "playing": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "items",
+     "index",
+     "positionMs",
+     "playing"
+    ]
    },
    "PickableUser": {
     "type": "object",
@@ -5991,6 +7668,25 @@
      }
     }
    },
+   "PlaylistItem": {
+    "type": "object",
+    "properties": {
+     "playlistItemId": {
+      "type": "string"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "runtimeMs": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "playlistItemId",
+     "ref",
+     "runtimeMs"
+    ]
+   },
    "ProfileCondition": {
     "type": "object",
     "properties": {
@@ -6007,30 +7703,30 @@
      "Property": {
       "type": "string",
       "enum": [
-       "Width",
+       "VideoRangeType",
+       "IsInterlaced",
+       "RefFrames",
+       "PacketLength",
        "Height",
+       "Width",
+       "IsAnamorphic",
        "AudioChannels",
        "AudioBitrate",
        "AudioProfile",
        "Has64BitOffsets",
-       "PacketLength",
        "VideoBitDepth",
        "VideoBitrate",
        "VideoFramerate",
        "VideoLevel",
        "VideoProfile",
        "VideoTimestamp",
-       "IsAnamorphic",
-       "RefFrames",
        "NumAudioStreams",
        "NumVideoStreams",
        "IsSecondaryAudio",
        "VideoCodecTag",
        "IsAvc",
-       "IsInterlaced",
        "AudioSampleRate",
        "AudioBitDepth",
-       "VideoRangeType",
        "NumStreams",
        "VideoRotation"
       ]
@@ -6119,7 +7815,14 @@
        "parties": {
         "type": "object",
         "properties": {
-         "relay": {},
+         "relay": {
+          "type": "string",
+          "enum": [
+           "users",
+           "off",
+           "public"
+          ]
+         },
          "defaultRelay": {
           "type": "string",
           "nullable": true
@@ -6161,6 +7864,63 @@
      }
     }
    },
+   "QueueItem": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "runtimeMs": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "ref",
+     "runtimeMs"
+    ]
+   },
+   "QueueSnapshot": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "enum": [
+       "Queue",
+       "NextItem",
+       "PreviousItem",
+       "NewPlaylist",
+       "SetCurrentItem",
+       "RemoveItems",
+       "MoveItem",
+       "QueueNext",
+       "RepeatMode",
+       "ShuffleMode"
+      ]
+     },
+     "playlist": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PlaylistItem"
+      }
+     },
+     "playingIndex": {
+      "type": "number"
+     },
+     "startPositionMs": {
+      "type": "number"
+     },
+     "isPlaying": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "reason",
+     "playlist",
+     "playingIndex",
+     "startPositionMs",
+     "isPlaying"
+    ]
+   },
    "QuickConnectResult": {
     "type": "object",
     "properties": {
@@ -6174,6 +7934,25 @@
       "type": "string"
      }
     }
+   },
+   "Score": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "value": {
+      "type": "number"
+     },
+     "scale": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "source",
+     "value",
+     "scale"
+    ]
    },
    "SearchHint": {
     "type": "object",
@@ -6281,13 +8060,17 @@
       "items": {
        "type": "string",
        "enum": [
+        "Select",
         "Back",
         "PageDown",
         "ChannelDown",
         "PageUp",
         "ChannelUp",
+        "DisplayContent",
         "SetAudioStreamIndex",
         "SetSubtitleStreamIndex",
+        "Play",
+        "SetRepeatMode",
         "MoveUp",
         "MoveDown",
         "MoveLeft",
@@ -6296,7 +8079,6 @@
         "NextLetter",
         "ToggleOsd",
         "ToggleContextMenu",
-        "Select",
         "TakeScreenshot",
         "SendKey",
         "SendString",
@@ -6309,10 +8091,8 @@
         "ToggleMute",
         "SetVolume",
         "ToggleFullscreen",
-        "DisplayContent",
         "GoToSearch",
         "DisplayMessage",
-        "SetRepeatMode",
         "Guide",
         "ToggleStats",
         "PlayMediaSource",
@@ -6321,7 +8101,6 @@
         "PlayState",
         "PlayNext",
         "ToggleOsdMenu",
-        "Play",
         "SetMaxStreamingBitrate",
         "SetPlaybackOrder"
        ]
@@ -6704,6 +8483,33 @@
      "CastReceiverId": {
       "type": "string",
       "nullable": true
+     },
+     "AudioLanguages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "AudioTypes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "SubtitleLanguages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "SubtitleTypes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "ListPreferredSubtitlesOnly": {
+      "type": "boolean"
      }
     }
    },
@@ -6730,6 +8536,20 @@
      },
      "Policy": {
       "$ref": "#/components/schemas/UserPolicy"
+     },
+     "aiostreams": {
+      "type": "object",
+      "properties": {
+       "profile": {
+        "type": "string"
+       },
+       "owner": {
+        "type": "boolean"
+       },
+       "everyone": {
+        "type": "string"
+       }
+      }
      }
     }
    },

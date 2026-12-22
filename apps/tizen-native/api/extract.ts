@@ -16,7 +16,13 @@ const ts: typeof Ts = createRequire(join(web, 'package.json'))('typescript');
 
 const config = ts.readConfigFile(join(web, 'tsconfig.json'), ts.sys.readFile);
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, web);
-const program = ts.createProgram(parsed.fileNames, parsed.options);
+// The engine's source, so its types are there whether or not it is built.
+const program = ts.createProgram(parsed.fileNames, {
+  ...parsed.options,
+  baseUrl: web,
+  ignoreDeprecations: '6.0',
+  paths: { ...parsed.options.paths, '@aiostreams/core': ['../core/src/index.ts'] },
+});
 const checker = program.getTypeChecker();
 const parity = readFileSync(join(here, '../crates/werk-core/tests/parity.rs'), 'utf8');
 const hidden = [...parity.split('const NOT_ON_TV')[1].split('];')[0].matchAll(/^\s*"src\/([^"]+)"/gm)].map(
@@ -42,6 +48,12 @@ function walk(node: Ts.Node, visit: (n: Ts.Node) => void) {
   visit(node);
   node.forEachChild((c) => walk(c, visit));
 }
+
+// A type that didn't resolve would read as `any` and lose its fields.
+for (const file of sources)
+  for (const d of program.getSemanticDiagnostics(file))
+    if (d.code === 2307 || d.code === 2305)
+      problems.push(`${short(file)}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
 
 // ---------------------------------------------------------------- field reads
 
@@ -70,6 +82,36 @@ for (const file of sources)
       const key = node.propertyName ?? node.name;
       if (ts.isIdentifier(key) || ts.isStringLiteral(key))
         note(checker.getTypeAtLocation(node.parent), key.text, short(file));
+    }
+  });
+
+// ---------------------------------------------------------------- extensions
+
+/** Fields the server adds to a type, declared where the web reads them: `x as { … }`. */
+const extensions = new Map<Ts.Symbol, Map<string, Ts.Type[]>>();
+
+/** The type itself, past `null` and lists. */
+function element(type: Ts.Type): Ts.Type {
+  const real = checker.getNonNullableType(type);
+  return checker.isArrayType(real)
+    ? element(checker.getTypeArguments(real as Ts.TypeReference)[0]!)
+    : real;
+}
+
+for (const file of sources)
+  walk(file, (node) => {
+    if (!ts.isAsExpression(node)) return;
+    const from = element(checker.getTypeAtLocation(node.expression));
+    const symbol = from.aliasSymbol ?? from.getSymbol();
+    if (!symbol || symbol.getName().startsWith('__')) return;
+    // Only casts of what a server sends: the SDK's types and the web's own.
+    if (!symbol.declarations?.some((d) => /jellyfin|\/src\/lib\//.test(d.getSourceFile().fileName))) return;
+    for (const property of checker.getPropertiesOfType(element(checker.getTypeAtLocation(node)))) {
+      if (checker.getPropertyOfType(from, property.getName())) continue;
+      const added = extensions.get(symbol) ?? new Map<string, Ts.Type[]>();
+      extensions.set(symbol, added);
+      const types = added.get(property.getName()) ?? [];
+      added.set(property.getName(), [...types, checker.getTypeOfSymbol(property)]);
     }
   });
 
@@ -170,6 +212,18 @@ function object(type: Ts.Type, properties: Ts.Symbol[], prune: boolean, seen: nu
     const declared = checker.getTypeOfSymbol(p);
     out.properties![p.getName()] = schema(declared, prune, seen);
     if (!(p.flags & ts.SymbolFlags.Optional)) required.push(p.getName());
+  }
+  const symbol = type.aliasSymbol ?? type.getSymbol();
+  for (const [name, types] of (symbol && extensions.get(symbol)) || []) {
+    const all = types.map((t) => {
+      const s = schema(checker.getNonNullableType(t), false, seen);
+      return s.$ref && types.length > 1 ? components[s.$ref.split('/').at(-1)!]! : s;
+    });
+    // Each cast names the part it reads; together they are the whole.
+    out.properties![name] =
+      all.length > 1 && all.every((a) => a.properties)
+        ? { type: 'object', properties: Object.assign({}, ...all.map((a) => a.properties)) }
+        : all[0]!;
   }
   if (required.length) out.required = required;
   return out;
@@ -721,8 +775,8 @@ const types = Object.entries(components)
   .map(([name, s]) => ({
     type: name,
     missing: Object.keys(s.properties ?? {})
-      .filter((f) => !shows(f) && readers.get(name)?.get(f)?.length)
-      .map((f) => ({ field: f, web: readers.get(name)!.get(f)! })),
+      .filter((f) => !shows(f) && (readers.get(name)?.get(f)?.length ?? 1))
+      .map((f) => ({ field: f, web: readers.get(name)?.get(f) ?? [] })),
   }))
   .filter((t) => t.missing.length);
 write('gaps.json', { operations: gaps, types });
@@ -745,7 +799,8 @@ const lines = [
 lines.push('', '# Fields the web reads and native does not, by type');
 for (const t of types) {
   lines.push('', `## ${t.type}`, '');
-  for (const f of t.missing) lines.push(`- \`${f.field}\` — ${f.web.slice(0, 3).join(', ')}`);
+  for (const f of t.missing)
+    lines.push(`- \`${f.field}\` — ${f.web.slice(0, 3).join(', ') || "the server's extension"}`);
 }
 lines.push('', '# Calls, by page');
 for (const name of [...new Set(open.map((g) => g.page))].sort()) {
