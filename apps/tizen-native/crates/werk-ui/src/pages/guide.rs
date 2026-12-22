@@ -12,7 +12,8 @@ use werk_app::screen::{Block, Guide, Screen, Shape, Span, Station};
 
 use super::block::{Cx, Page};
 use super::common::item_card;
-use super::live::{Channel, channels, play};
+use super::groups::Groups;
+use super::live::{Channel, lineup, play};
 use crate::{reminders, settings};
 
 /// Programmes are asked for this many channels at a time.
@@ -20,6 +21,7 @@ const BATCH: usize = 24;
 
 #[derive(Default)]
 pub struct GuidePage {
+    groups: Groups,
     channels: Vec<Channel>,
     /// Programmes by channel id.
     listed: HashMap<String, Vec<Slot>>,
@@ -86,16 +88,11 @@ impl GuidePage {
         let user = cx.client().user();
         let merged = settings::get(cx.loader.store(), &user, "liveMerge") != "false";
         let first = settings::on(cx.loader.store(), &user, "liveFavouritesFirst");
+        let (path, query) = self.groups.request(cx.loader);
         cx.get(
-            "/LiveTv/Channels",
-            vec![("userId", user)],
-            move |answer| {
-                let mut all = channels(answer, merged);
-                if first {
-                    all.sort_by_key(|c| !c.favourite());
-                }
-                all
-            },
+            path,
+            query,
+            move |answer| lineup(answer, merged, first),
             |p, cx, answer| {
                 p.loaded = true;
                 match answer {
@@ -284,6 +281,7 @@ impl GuidePage {
 
 impl Page for GuidePage {
     fn open(&mut self, cx: &mut Cx<Self>) {
+        Groups::fetch(cx, |p: &mut Self| &mut p.groups);
         self.fetch(cx);
     }
 
@@ -296,12 +294,18 @@ impl Page for GuidePage {
             } else {
                 self.error.clone()
             };
-            vec![Block::Empty {
-                title: "No channels".into(),
-                body,
-            }]
+            vec![
+                self.groups.block(loader),
+                Block::Empty {
+                    title: "No channels".into(),
+                    body,
+                },
+            ]
         } else {
-            vec![Block::Guide(Box::new(self.view(loader)))]
+            vec![
+                self.groups.block(loader),
+                Block::Guide(Box::new(self.view(loader))),
+            ]
         };
         Screen {
             blocks,
@@ -311,10 +315,18 @@ impl Page for GuidePage {
         }
     }
 
-    fn steer(&mut self, cx: &mut Cx<Self>, direction: Direction) -> bool {
+    fn steer(&mut self, cx: &mut Cx<Self>, direction: Direction, on: &str) -> bool {
         let count = self.channels.len();
         if count == 0 {
             return false;
+        }
+        // Down from the group buttons goes to where the guide was left.
+        if !on.starts_with("slot:") {
+            let down = direction == Direction::Down && on.starts_with("group");
+            if down {
+                self.point(cx);
+            }
+            return down;
         }
         match direction {
             Direction::Up => {
@@ -342,6 +354,15 @@ impl Page for GuidePage {
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         if id.starts_with("slot:") {
             return self.choose(cx);
+        }
+        if let Some(group) = id.strip_prefix("group:") {
+            Groups::pick(cx.loader, group);
+            (self.loaded, self.channels) = (false, Vec::new());
+            self.asked.clear();
+            self.cursor = Cursor::new(now_ms());
+            self.fetch(cx);
+        } else if id == "groups" {
+            cx.menu("Groups", self.groups.lines(cx.loader));
         }
         None
     }
@@ -390,7 +411,7 @@ mod tests {
             })
             .collect();
         GuidePage {
-            channels: channels(json!({ "Items": items }), false),
+            channels: lineup(json!({ "Items": items }), false, false),
             listed: programmes(json!({ "Items": shows })),
             loaded: true,
             ..GuidePage::new()
@@ -398,7 +419,7 @@ mod tests {
     }
 
     fn guide(page: &GuidePage, loader: &Loader) -> Guide {
-        let block = page.screen(loader).blocks.into_iter().next();
+        let block = page.screen(loader).blocks.into_iter().nth(1);
         match block {
             Some(Block::Guide(guide)) => *guide,
             other => panic!("{other:?}"),
@@ -412,7 +433,11 @@ mod tests {
         let mut page = page(1000);
         assert_eq!(guide(&page, &loader).rows.len(), ROWS);
         for _ in 0..10 {
-            assert!(drive(&loader, &mut page, |p, cx| p.steer(cx, Direction::Down)));
+            assert!(drive(&loader, &mut page, |p, cx| p.steer(
+                cx,
+                Direction::Down,
+                "slot:0"
+            )));
         }
         let view = guide(&page, &loader);
         assert_eq!(view.rows.last().map(|r| r.0.name.as_str()), Some("Ch 10"));
@@ -427,13 +452,19 @@ mod tests {
         let mut page = page(2);
         let chosen = drive(&loader, &mut page, |p, cx| p.activate(cx, "slot:x"));
         assert_eq!(chosen, Some(play("c0")));
-        drive(&loader, &mut page, |p, cx| p.steer(cx, Direction::Right));
+        drive(&loader, &mut page, |p, cx| {
+            p.steer(cx, Direction::Right, "slot:0")
+        });
         assert_eq!(guide(&page, &loader).title, "Next");
         let chosen = drive(&loader, &mut page, |p, cx| p.activate(cx, "slot:x"));
         assert_eq!(chosen, Some(Action::Toast("Reminder set".into())));
         let spans = &guide(&page, &loader).rows[0].1;
         assert!(spans.iter().any(|s| s.title == "Next" && s.reminder));
         // Up from the first channel leaves the guide for the top bar.
-        assert!(!drive(&loader, &mut page, |p, cx| p.steer(cx, Direction::Up)));
+        assert!(!drive(&loader, &mut page, |p, cx| p.steer(
+            cx,
+            Direction::Up,
+            "slot:0"
+        )));
     }
 }

@@ -426,6 +426,7 @@ impl PlayPage {
                         p.item = Some(item);
                         if p.live {
                             loader.tune(&p.item_id);
+                            super::groups::note_played(loader, &p.item_id);
                             p.has_last = loader.tuned_before().is_some();
                             p.airing(loader);
                             p.show_osd();

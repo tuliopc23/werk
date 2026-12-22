@@ -13,6 +13,7 @@ use werk_core::jellyfin::Item;
 
 use super::block::{Cx, Page};
 use super::common::*;
+use super::groups::Groups;
 use crate::{reminders, settings};
 
 #[derive(Default, Clone)]
@@ -100,6 +101,17 @@ fn merge(channels: &mut Vec<Channel>) {
     });
 }
 
+pub(super) fn lineup(answer: Value, merged: bool, favourites_first: bool) -> Vec<Channel> {
+    let mut all = channels(answer, false);
+    if favourites_first {
+        all.sort_by_key(|c| !c.favourite());
+    }
+    if merged {
+        merge(&mut all);
+    }
+    all
+}
+
 pub(super) fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
     let list = answer["Items"].take();
     let mut channels: Vec<Channel> = list
@@ -134,6 +146,7 @@ fn programmes(answer: Value) -> Vec<Programme> {
 
 #[derive(Default)]
 pub struct LivePage {
+    groups: Groups,
     channels: Vec<Channel>,
     guide: HashMap<String, Vec<Programme>>,
     /// The channel whose guide is shown.
@@ -148,14 +161,12 @@ impl LivePage {
     fn fetch(&mut self, cx: &mut Cx<Self>) {
         let user = cx.client().user();
         let merged = settings::get(cx.loader.store(), &user, "liveMerge") != "false";
+        let first = settings::on(cx.loader.store(), &user, "liveFavouritesFirst");
+        let (path, query) = self.groups.request(cx.loader);
         cx.get(
-            "/LiveTv/Channels",
-            vec![
-                ("userId", user),
-                ("addCurrentProgram", "true".into()),
-                ("limit", "400".into()),
-            ],
-            move |answer| channels(answer, merged),
+            path,
+            query,
+            move |answer| lineup(answer, merged, first),
             |p, _, answer| {
                 p.loaded = true;
                 match answer {
@@ -252,15 +263,16 @@ impl LivePage {
 
 impl Page for LivePage {
     fn open(&mut self, cx: &mut Cx<Self>) {
+        Groups::fetch(cx, |p: &mut Self| &mut p.groups);
         self.fetch(cx);
     }
 
     fn screen(&self, loader: &Loader) -> Screen {
         let user = loader.client().user();
-        let first = settings::on(loader.store(), &user, "liveFavouritesFirst");
         let mut blocks = vec![
             Block::Title("Live TV".into()),
             Block::Buttons(vec![Button::new("grid", "Guide").icon("calendar")]),
+            self.groups.block(loader),
         ];
         if let Some((typed, _)) = &self.typed {
             blocks.push(Block::Code(typed.clone()));
@@ -317,24 +329,11 @@ impl Page for LivePage {
                 ..Default::default()
             };
         }
-        let favourites: Vec<Card> = self
-            .channels
-            .iter()
-            .filter(|c| first && c.favourite())
-            .map(|c| Self::card(loader, c))
-            .collect();
-        blocks.push(Block::Rail {
-            key: "favourites".into(),
-            title: "Favourites".into(),
-            shape: Shape::Channel,
-            cards: favourites,
-        });
         blocks.push(Block::Grid {
             shape: Shape::Channel,
             cards: self
                 .channels
                 .iter()
-                .filter(|c| !(first && c.favourite()))
                 .map(|c| Self::card(loader, c))
                 .collect(),
         });
@@ -361,7 +360,15 @@ impl Page for LivePage {
         if let Some(index) = id.strip_prefix("programme:") {
             return self.remind(cx, index.parse().ok()?);
         }
+        if let Some(group) = id.strip_prefix("group:") {
+            Groups::pick(cx.loader, group);
+            self.loaded = false;
+            self.channels.clear();
+            self.fetch(cx);
+            return None;
+        }
         match id {
+            "groups" => cx.menu("Groups", self.groups.lines(cx.loader)),
             "grid" => return Some(Action::Open(Route::Guide)),
             "close" => self.open = None,
             "retry" => self.fetch(cx),

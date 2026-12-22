@@ -140,7 +140,7 @@ pub trait Page: Sized + 'static {
 
     /// An arrow, when the page moves its own focus. False leaves it to the
     /// engine.
-    fn steer(&mut self, _cx: &mut Cx<Self>, _direction: Direction) -> bool {
+    fn steer(&mut self, _cx: &mut Cx<Self>, _direction: Direction, _on: &str) -> bool {
         false
     }
 
@@ -491,9 +491,10 @@ impl<P: Page> View for BlockView<P> {
             }
             Input::Press { key, repeat } => {
                 if let Some(direction) = key.direction() {
+                    let on = given(&self.focus.id).to_owned();
                     let steered = self.menu.is_none()
                         && self.bar.is_none()
-                        && with!(self, loader, p, pcx => p.steer(&mut pcx, direction));
+                        && with!(self, loader, p, pcx => p.steer(&mut pcx, direction, &on));
                     if steered {
                         self.moves += 1;
                         return self.settle(loader);
