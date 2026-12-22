@@ -211,9 +211,11 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
     let base = format!("http://{}", listener.local_addr().expect("address"));
     let asked = Arc::new(Mutex::new(Vec::new()));
     let log = asked.clone();
+    let served = base.clone();
     std::thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
             let log = log.clone();
+            let served = served.clone();
             std::thread::spawn(move || {
                 let mut read = [0; 8192];
                 let n = stream.read(&mut read).unwrap_or(0);
@@ -223,7 +225,14 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
                 let target = words.next().unwrap_or_default();
                 let path = target.split('?').next().unwrap_or_default();
                 log.lock().expect("log").push(format!("{method} {path}"));
-                let body = answer(path).to_string();
+                if path == "/film.mkv" {
+                    return ranged(&mut stream, &request, film());
+                }
+                let body = match path {
+                    "/sub.srt" => late_subtitles(),
+                    "/Items/synced/PlaybackInfo" => synced_playback(&served).to_string(),
+                    _ => answer(path).to_string(),
+                };
                 let _ = write!(
                     stream,
                     "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
@@ -234,6 +243,100 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
         }
     });
     (base, asked)
+}
+
+/// When each of the film's lines shows, unevenly spaced so only one delay fits.
+fn line_times() -> impl Iterator<Item = u64> {
+    (0..120).scan(2000, |at, i| {
+        let now = *at;
+        *at += 2500 + (i * i * 37 + i * 911) % 4100;
+        Some(now)
+    })
+}
+
+fn srt(late_ms: u64) -> String {
+    let stamp = |ms: u64| {
+        format!(
+            "{:02}:{:02}:{:02},{:03}",
+            ms / 3_600_000,
+            ms / 60_000 % 60,
+            ms / 1000 % 60,
+            ms % 1000
+        )
+    };
+    line_times()
+        .enumerate()
+        .map(|(i, at)| {
+            let from = at + late_ms;
+            format!(
+                "{}\n{} --> {}\nline {i}\n\n",
+                i + 1,
+                stamp(from),
+                stamp(from + 1200 + i as u64 % 7 * 100)
+            )
+        })
+        .collect()
+}
+
+/// An added subtitle two seconds behind the film's own.
+fn late_subtitles() -> String {
+    srt(2000)
+}
+
+/// A file with its own subtitle track, made by the system's `ffmpeg`.
+fn film() -> &'static [u8] {
+    static FILM: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    FILM.get_or_init(|| {
+        let dir = std::env::temp_dir().join(format!("werk-sync-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let (own, film) = (dir.join("own.srt"), dir.join("film.mkv"));
+        std::fs::write(&own, srt(0)).expect("srt");
+        let ran = std::process::Command::new("ffmpeg")
+            .args(["-v", "error", "-y", "-f", "lavfi", "-i"])
+            .args(["testsrc2=s=160x90:r=1:d=600", "-i"])
+            .arg(&own)
+            .args(["-c:v", "libx264", "-preset", "ultrafast", "-c:s", "srt"])
+            .arg(&film)
+            .status()
+            .expect("ffmpeg");
+        assert!(ran.success());
+        let bytes = std::fs::read(&film).expect("film");
+        let _ = std::fs::remove_dir_all(&dir);
+        bytes
+    })
+}
+
+fn ranged(stream: &mut std::net::TcpStream, request: &str, body: &[u8]) {
+    let range = request.to_lowercase();
+    let range = range.split("range: bytes=").nth(1).unwrap_or("0-");
+    let mut ends = range.split(['-', '\r']).map(|n| n.parse::<usize>().ok());
+    let from = ends.next().flatten().unwrap_or(0).min(body.len());
+    let to = ends
+        .next()
+        .flatten()
+        .map_or(body.len(), |t| (t + 1).min(body.len()));
+    let part = &body[from..to.max(from)];
+    let _ = write!(
+        stream,
+        "HTTP/1.1 206 Partial\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        part.len()
+    );
+    let _ = stream.write_all(part);
+}
+
+/// The server's answer for that file, an added subtitle chosen.
+fn synced_playback(base: &str) -> Value {
+    let mut info = playback();
+    let source = &mut info["MediaSources"][0];
+    source["Path"] = json!(format!("{base}/film.mkv"));
+    source["DefaultSubtitleStreamIndex"] = json!(4);
+    if let Some(streams) = source["MediaStreams"].as_array_mut() {
+        streams.push(json!({"Type": "Subtitle", "Index": 4, "Codec": "subrip",
+            "Language": "eng", "DisplayTitle": "English (added)", "IsExternal": true,
+            "DeliveryUrl": "/sub.srt"}));
+    }
+    info["MediaSources"] = json!([source.clone()]);
+    info
 }
 
 struct Tv {
@@ -1044,4 +1147,28 @@ fn sports_pages_hold_up_to_a_walk() {
     }
     assert!(tv.requests("/Werk/Sports/Matches/soccer/eng.1/10") > 0);
     assert!(tv.requests("/Werk/Sports/Teams/") > 0);
+}
+
+#[test]
+fn an_added_subtitle_is_synced_by_itself() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Play {
+        item_id: "synced".into(),
+        start_ms: None,
+        version: None,
+    });
+    for event in [
+        Event::Loaded {
+            duration_ms: 600_000,
+        },
+        Event::Position {
+            ms: 1000,
+            duration_ms: 600_000,
+        },
+    ] {
+        tv.shell.player_event(event);
+    }
+    tv.settle();
+    let said = tv.app.global::<Router>().get_toast().to_string();
+    assert!(said.contains("synced") && said.contains('2'), "{said:?}");
 }
