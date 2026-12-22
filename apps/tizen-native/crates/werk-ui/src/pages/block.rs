@@ -17,6 +17,7 @@ use werk_app::route::{Route, route_for};
 use werk_app::screen::{
     Badge, Cell, Focus, Kind, Line, Screen, Tail, given, layout, overlay_layout,
 };
+use werk_core::i18n::current;
 use werk_core::jellyfin::Client;
 use werk_storage::images::Fit;
 
@@ -413,15 +414,40 @@ impl<P: Page> BlockView<P> {
             Tail::Check => 4,
         };
         let editing = self.editing.as_deref() == Some(cell.id.as_str()) && !cell.id.is_empty();
+        // The app's own words; names and titles of things are left alone.
+        let named = matches!(
+            cell.kind,
+            Kind::Poster
+                | Kind::Wide
+                | Kind::Person
+                | Kind::Channel
+                | Kind::Station
+                | Kind::Programme
+                | Kind::Fixture
+                | Kind::Standing
+                | Kind::Player
+        );
+        let say = |text: &str| -> SharedString {
+            if named || text.is_empty() {
+                text.into()
+            } else {
+                current::tr(text).into()
+            }
+        };
+        let x = if current::rtl() {
+            werk_app::metrics::WIDTH - x - cell.w
+        } else {
+            x
+        };
         BlockCell {
             kind: cell.kind as i32,
             x,
             y,
             w: cell.w,
             h: cell.h,
-            title: cell.title.as_str().into(),
-            detail: cell.detail.as_str().into(),
-            value: cell.value.as_str().into(),
+            title: say(&cell.title),
+            detail: say(&cell.detail),
+            value: say(&cell.value),
             icon: SharedString::from(cell.icon),
             image,
             image2,

@@ -10,6 +10,7 @@
 //! A label with nothing to fill in is written `@tr("English")` in Slint, which
 //! its bundled translations answer; everything else comes through here.
 
+pub mod current;
 mod message;
 
 use std::collections::HashMap;

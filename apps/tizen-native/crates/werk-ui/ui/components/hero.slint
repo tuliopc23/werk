@@ -24,7 +24,9 @@ export component Backdrop inherits Rectangle {
         shown: Home.show-over;
     }
     Rectangle {
-        background: @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 35%, Theme.canvas.with-alpha(0) 100%);
+        background: Theme.rtl
+            ? @linear-gradient(270deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 35%, Theme.canvas.with-alpha(0) 100%)
+            : @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 35%, Theme.canvas.with-alpha(0) 100%);
     }
     Rectangle {
         y: parent.height / 3;
@@ -50,17 +52,18 @@ component Fact inherits Text {
 
 export component HeroText inherits Rectangle {
     if Home.hero.logo.width > 0: Image {
-        x: 40px;
+        x: Theme.rtl ? parent.width - 40px - self.width : 40px;
         y: 134.7px;
         width: 384px;
         height: 79.2px;
         source: Home.hero.logo;
         image-fit: contain;
-        horizontal-alignment: left;
+        horizontal-alignment: Theme.rtl ? right : left;
         vertical-alignment: bottom;
     }
     if Home.hero.logo.width == 0: Text {
-        x: 40px;
+        x: Theme.rtl ? parent.width - 40px - self.width : 40px;
+        horizontal-alignment: Theme.rtl ? right : left;
         y: 94px;
         width: 728px;
         height: 120px;
@@ -75,7 +78,7 @@ export component HeroText inherits Rectangle {
     }
 
     HorizontalLayout {
-        x: 40px;
+        x: Theme.rtl ? parent.width - 40px - self.width : 40px;
         y: 232.2px;
         width: self.preferred-width;
         height: 20px;
@@ -101,7 +104,8 @@ export component HeroText inherits Rectangle {
     }
 
     Text {
-        x: 40px;
+        x: Theme.rtl ? parent.width - 40px - self.width : 40px;
+        horizontal-alignment: Theme.rtl ? right : left;
         y: 270.5px;
         width: 481.5px;
         height: 73px;

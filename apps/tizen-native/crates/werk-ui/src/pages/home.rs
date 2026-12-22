@@ -165,7 +165,7 @@ impl HomePage {
                 if left.is_empty() {
                     left
                 } else {
-                    format!("{left} left")
+                    werk_core::i18n::current::tr1("{left} left", "left", &left)
                 }
             }
             _ => String::new(),
@@ -219,8 +219,8 @@ impl HomePage {
             None => "",
         };
         RowData {
-            title: title.into(),
-            label: label.into(),
+            title: werk_core::i18n::current::tr(title).into(),
+            label: werk_core::i18n::current::tr(label).into(),
             wide: row.wide(),
             see_all: row.see_all(),
             top: self.home.row_top(index),

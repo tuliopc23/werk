@@ -50,7 +50,7 @@ export component Row inherits Rectangle {
     private property <bool> focused: Home.focus-row == root.index;
 
     HorizontalLayout {
-        x: Metrics.row-x;
+        x: Theme.rtl ? parent.width - Metrics.row-x - self.width : Metrics.row-x;
         y: 0;
         width: self.preferred-width;
         height: 40px;
@@ -78,7 +78,7 @@ export component Row inherits Rectangle {
     }
 
     if root.data.see-all: SeeAll {
-        x: 1169.2px;
+        x: Theme.rtl ? parent.width - 1169.2px - self.width : 1169.2px;
         y: 0;
         focused: root.focused && Home.focus-see-all;
         accessible-role: AccessibleRole.button;
@@ -87,14 +87,15 @@ export component Row inherits Rectangle {
     }
 
     strip := Rectangle {
-        x: -root.data.scroll;
+        x: Theme.rtl ? root.data.scroll : -root.data.scroll;
         y: 52px;
         width: 100%;
         height: root.card-height + 66px;
         animate x { duration: Home.glide; easing: ease-out; }
 
         for card[i] in root.data.cards: Rectangle {
-            x: Metrics.row-x + i * (root.card-width + Metrics.card-gap);
+            private property <length> along: Metrics.row-x + i * (root.card-width + Metrics.card-gap);
+            x: Theme.rtl ? root.width - self.along - root.card-width : self.along;
             y: 0;
             width: root.card-width;
             // The focused card draws over its neighbours.

@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { Perf } from "../models.slint";
+import { Perf, Words } from "../models.slint";
 import { Glass } from "../components/glass.slint";
 import { Mark } from "../components/mark.slint";
 import { Icons } from "blocks.slint";
@@ -124,7 +124,7 @@ export component PlayScreen inherits Rectangle {
         Over {
             x: 64px;
             y: Player.logo.width > 0 ? 300px : 400px;
-            text: "Paused";
+            text: Words.paused;
             color: Theme.signal;
             font-weight: 700;
         }
@@ -172,7 +172,7 @@ export component PlayScreen inherits Rectangle {
         height: 48px;
         Glass { smoked: true; }
         Over {
-            text: "Loading…";
+            text: Words.loading;
             horizontal-alignment: center;
             vertical-alignment: center;
             width: parent.width;

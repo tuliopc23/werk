@@ -77,6 +77,16 @@ pub fn key_from_text(text: &str) -> Option<Key> {
     Some(key)
 }
 
+/// Left and right trade places on a mirrored screen; the player's seek bar
+/// keeps its direction.
+fn flipped(key: Key, mirrored: bool) -> Key {
+    match key {
+        Key::Left if mirrored => Key::Right,
+        Key::Right if mirrored => Key::Left,
+        _ => key,
+    }
+}
+
 /// The glass the setting asks for, as `Surface.style` knows it.
 fn glass(setting: &str) -> i32 {
     match setting {
@@ -164,6 +174,14 @@ impl State {
         Some(f(entry.view.as_mut(), &mut cx))
     }
 
+    fn mirrored(&self, key: Key) -> Key {
+        let playing = self
+            .stack
+            .last()
+            .is_some_and(|e| matches!(e.view.route(), Route::Play { .. }));
+        flipped(key, werk_core::i18n::current::rtl() && !playing)
+    }
+
     fn top(&self) -> usize {
         self.stack.len().saturating_sub(1)
     }
@@ -247,6 +265,13 @@ impl State {
         let user = self.loader.client().user();
         let get = |key| crate::settings::get(self.loader.store(), &user, key);
         let theme = app.global::<crate::Theme>();
+        let system = std::env::var("LANG").unwrap_or_default();
+        let language = werk_core::i18n::current::chosen(&get("language"), &system);
+        werk_core::i18n::current::use_language(language);
+        theme.set_rtl(werk_core::i18n::current::rtl());
+        let words = app.global::<crate::Words>();
+        words.set_paused(werk_core::i18n::current::tr("Paused").into());
+        words.set_loading(werk_core::i18n::current::tr("Loading…").into());
         theme.set_light(get("werk-theme") == "light");
         let preset = get("werk-preset");
         if let Some((_, accent, base)) = crate::pages::settings::PRESETS
@@ -888,6 +913,7 @@ impl Shell {
     pub fn key_down(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
+            let key = state.mirrored(key);
             let now = werk_app::clock::now();
             let at = state.ms(now);
             state.pace.note_key(at);
@@ -922,6 +948,7 @@ impl Shell {
     pub fn key_up(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
+            let key = state.mirrored(key);
             if key == Key::Select
                 && let Some(app) = state.app.upgrade()
             {
@@ -1107,3 +1134,16 @@ impl Shell {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod mirror_tests {
+    use super::*;
+
+    #[test]
+    fn a_mirrored_screen_trades_left_and_right_only() {
+        assert_eq!(flipped(Key::Left, true), Key::Right);
+        assert_eq!(flipped(Key::Right, true), Key::Left);
+        assert_eq!(flipped(Key::Up, true), Key::Up);
+        assert_eq!(flipped(Key::Left, false), Key::Left);
+    }
+}

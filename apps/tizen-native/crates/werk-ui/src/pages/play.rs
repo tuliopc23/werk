@@ -47,6 +47,7 @@ const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
 use super::guide::clock_time;
 use werk_app::guide::Slot;
 use werk_core::badges::{Badge, QuickFilter};
+use werk_core::i18n::current::tr;
 
 type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
 
@@ -1813,7 +1814,7 @@ impl View for PlayPage {
             .enumerate()
             .map(|(i, b)| PlayerButton {
                 icon: b.icon(paused).into(),
-                label: b.label().into(),
+                label: tr(b.label()).into(),
                 focused: self.button == Some(i),
             })
             .collect();
@@ -1871,7 +1872,7 @@ impl View for PlayPage {
             Some(Sheet::Chapters) => "Chapters",
             Some(Sheet::Failed) => "Playback failed",
         };
-        ui.set_sheet(heading.into());
+        ui.set_sheet(tr(heading).into());
         let rows = self.sheet.map(|s| self.rows(s)).unwrap_or_default();
         // Versions say more about themselves, so fewer fit.
         let tall = matches!(
@@ -1890,7 +1891,7 @@ impl View for PlayPage {
             .skip(first)
             .take(fit)
             .map(|(i, r)| PlayerRow {
-                title: r.title.into(),
+                title: tr(&r.title).into(),
                 detail: r.detail.into(),
                 checked: r.checked,
                 focused: i == self.row,

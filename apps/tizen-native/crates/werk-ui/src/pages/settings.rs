@@ -41,6 +41,16 @@ enum Row {
 
 type Options = Vec<(String, String)>;
 
+/// The languages the app has, the system's first.
+fn ui_languages() -> Options {
+    let all = werk_core::i18n::current::LANGUAGES;
+    options(
+        &std::iter::once(("auto", "Automatic"))
+            .chain(all)
+            .collect::<Vec<_>>(),
+    )
+}
+
 fn options(all: &[(&str, &str)]) -> Options {
     all.iter()
         .map(|(value, label)| ((*value).to_owned(), (*label).to_owned()))
@@ -512,6 +522,7 @@ impl SettingsPage {
                     "Merge continue watching and next up",
                     "",
                 ),
+                Choice(Key("language"), "Language", "", ui_languages()),
                 Choice(
                     Key("liveTv"),
                     "Live TV",
