@@ -1858,11 +1858,12 @@ impl View for PlayPage {
             .map(|(i, b)| PlayerButton {
                 icon: b.icon(paused).into(),
                 label: tr(b.label()).into(),
-                focused: self.button == Some(i),
+                // An open sheet holds focus, not the button under it.
+                focused: self.sheet.is_none() && self.button == Some(i),
             })
             .collect();
         model(&ui.get_buttons(), |m| ui.set_buttons(m), buttons);
-        ui.set_seek_focused(self.button.is_none());
+        ui.set_seek_focused(self.sheet.is_none() && self.button.is_none());
         let offered = p.and_then(|p| p.offered());
         ui.set_skip(offered.map_or_else(String::new, |s| tr(s.label())).into());
         let next = self.countdown.filter(|c| !c.1);

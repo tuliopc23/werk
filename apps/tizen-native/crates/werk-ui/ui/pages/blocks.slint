@@ -112,7 +112,6 @@ export global Icons {
 }
 
 component Label inherits Text {
-    horizontal-alignment: Theme.rtl ? right : left;
     color: Theme.ink;
     font-size: Theme.text-body;
     overflow: elide;
@@ -164,7 +163,7 @@ component PictureCell inherits Rectangle {
             x: 8px;
             width: parent.width - 16px;
             // A person with no photo gets their initials.
-            text: root.person ? c.value : c.title;
+            text: root.person ? c.icon : c.title;
             color: Theme.muted;
             font-size: root.person ? Theme.text-row-title : Theme.text-small;
             horizontal-alignment: center;

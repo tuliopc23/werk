@@ -284,7 +284,9 @@ impl Button {
     }
 
     fn width(&self) -> f32 {
-        let text = self.label.chars().count() as f32 * 8.4;
+        // The width of the words as they will be drawn.
+        let shown = werk_core::i18n::current::tr(&self.label);
+        let text = shown.chars().count() as f32 * 8.4;
         match (self.icon.is_empty(), self.label.is_empty()) {
             (false, true) => 48.0,
             (false, false) => text + 68.0,

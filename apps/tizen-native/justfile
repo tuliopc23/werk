@@ -88,3 +88,7 @@ install-tv ip: (package-tpk "true")
 # The TV's log, from a build made with `package-inspectable`.
 tv-log ip:
     nc {{ ip }} 8124
+
+# Translates the text the web catalogs lack.
+translate *tags:
+    node scripts/translate.mjs {{tags}}

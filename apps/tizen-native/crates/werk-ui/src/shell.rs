@@ -77,16 +77,6 @@ pub fn key_from_text(text: &str) -> Option<Key> {
     Some(key)
 }
 
-/// Left and right trade places on a mirrored screen; the player's seek bar
-/// keeps its direction.
-fn flipped(key: Key, mirrored: bool) -> Key {
-    match key {
-        Key::Left if mirrored => Key::Right,
-        Key::Right if mirrored => Key::Left,
-        _ => key,
-    }
-}
-
 /// The glass the setting asks for, as `Surface.style` knows it.
 fn glass(setting: &str) -> i32 {
     match setting {
@@ -172,14 +162,6 @@ impl State {
             token: entry.token,
         };
         Some(f(entry.view.as_mut(), &mut cx))
-    }
-
-    fn mirrored(&self, key: Key) -> Key {
-        let playing = self
-            .stack
-            .last()
-            .is_some_and(|e| matches!(e.view.route(), Route::Play { .. } | Route::Trailer { .. }));
-        flipped(key, werk_core::i18n::current::rtl() && !playing)
     }
 
     fn top(&self) -> usize {
@@ -269,7 +251,6 @@ impl State {
         let language = werk_core::i18n::current::chosen(&get("language"), &system);
         werk_core::i18n::current::use_language(language);
         werk_core::i18n::current::use_clock(get("timeFormat") == "12");
-        theme.set_rtl(werk_core::i18n::current::rtl());
         let words = app.global::<crate::Words>();
         words.set_paused(werk_core::i18n::current::tr("Paused").into());
         words.set_loading(werk_core::i18n::current::tr("Loading…").into());
@@ -283,6 +264,12 @@ impl State {
             theme.set_accent(colour(*accent));
             theme.set_base(colour(*base));
         }
+        let tabs: Vec<slint::SharedString> = ["Home", "Sports", "Discover", "Search", "Library"]
+            .into_iter()
+            .map(|name| werk_core::i18n::current::tr(name).into())
+            .collect();
+        app.global::<crate::Nav>()
+            .set_names(slint::ModelRc::new(slint::VecModel::from(tabs)));
         app.global::<crate::Nav>()
             .set_named(get("aiostreams-web-interface-tab-names") == "shown");
         app.global::<crate::Surface>()
@@ -915,7 +902,6 @@ impl Shell {
     pub fn key_down(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
-            let key = state.mirrored(key);
             let now = werk_app::clock::now();
             let at = state.ms(now);
             state.pace.note_key(at);
@@ -950,7 +936,6 @@ impl Shell {
     pub fn key_up(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
-            let key = state.mirrored(key);
             if key == Key::Select
                 && let Some(app) = state.app.upgrade()
             {
@@ -1136,16 +1121,3 @@ impl Shell {
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod mirror_tests {
-    use super::*;
-
-    #[test]
-    fn a_mirrored_screen_trades_left_and_right_only() {
-        assert_eq!(flipped(Key::Left, true), Key::Right);
-        assert_eq!(flipped(Key::Right, true), Key::Left);
-        assert_eq!(flipped(Key::Up, true), Key::Up);
-        assert_eq!(flipped(Key::Left, false), Key::Left);
-    }
-}

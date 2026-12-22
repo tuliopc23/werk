@@ -4548,11 +4548,11 @@ msgstr ""
 #: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Play"
-msgstr "Reproduzir"
+msgstr "Play"
 
 #: src/app/item/_components/header.tsx
 msgid "Play {code}"
-msgstr "Reproduzir {code}"
+msgstr "Play {code}"
 
 #: src/features/versions/unaired-question.tsx
 msgid "Play anyway"

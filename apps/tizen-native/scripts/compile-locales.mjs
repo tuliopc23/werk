@@ -1,21 +1,8 @@
 #!/usr/bin/env node
 /**
- * Compiles the web app's catalogs (packages/web/src/locales/*.po, English-source
- * msgids with ICU messages) for the native app:
- *
- *   tizen-host/res/locales/<tag>.json
- *       { "<msgid>": "<msgstr>" } of the translated entries that differ from the
- *       English. An entry with a msgctxt is keyed "<msgctxt>\u0004<msgid>". Read by
- *       werk_core::i18n::Locale, which also formats the ICU messages.
- *   tizen-host/res/locales/locales.json
- *       The languages and which of them the app offers, as the web decides it.
- *   crates/werk-ui/lang/<tag>/LC_MESSAGES/werk-ui.po
- *       The same entries without ICU messages (no `{` in the msgid), for Slint's
- *       bundled translations (`@tr("English")`; `@tr("context" => "English")`
- *       matches msgctxt). The domain is the crate's name, which Slint expects.
- *
- * A fuzzy entry or an empty msgstr is not translated. Pseudo-locales are the
- * web's development tests and have no catalog here.
+ * Compiles the web app's catalogs (packages/web/src/locales/*.po) into
+ * locales/web/<tag>.json for the languages the TV app carries: English message
+ * to translation, built into the app by werk_core::i18n::current.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,17 +10,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const localesDir = path.join(root, '../../packages/web/src/locales');
-const jsonDir = path.join(root, 'tizen-host/res/locales');
-const slintDir = path.join(root, 'crates/werk-ui/lang');
-const SLINT_DOMAIN = 'werk-ui';
-
-/** packages/web/lingui.config.ts: the language the app is written in and the test languages. */
-const SOURCE = 'en-GB';
-const PSEUDO = { 'en-XA': 'Pseudo (accented)', 'ar-XB': 'Pseudo (right to left)' };
-/** packages/web/rsbuild.config.ts: the share of the template a language needs before it is offered. */
-const MIN_TRANSLATED = 0.5;
-/** packages/web/src/lib/i18n.ts. */
-const RTL = new Set(['ar', 'ckb', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi']);
+const jsonDir = path.join(root, 'locales/web');
+/** The languages the TV app carries, to keep it small. */
+const KEPT = ['de', 'es', 'fr', 'it', 'pt-BR'];
 
 const CONTEXT_SEPARATOR = '\u0004';
 
@@ -109,105 +88,16 @@ function parsePo(text, file) {
 
 const keyOf = (entry) => (entry.ctx ? `${entry.ctx}${CONTEXT_SEPARATOR}${entry.id}` : entry.id);
 
-function quote(text) {
-  return `"${text
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '\\n')
-    .replace(/\t/g, '\\t')
-    .replace(/\r/g, '\\r')}"`;
-}
-
-const languageOf = (tag) => tag.split('-')[0].toLowerCase();
-
-/** A language's name in itself, as the web's list shows it. */
-function localeName(tag) {
-  if (PSEUDO[tag]) return PSEUDO[tag];
-  const name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag) ?? tag;
-  return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
-}
-
-/** Writes `content` unless the file already holds it, so builds see no change. */
-function writeIfChanged(file, content) {
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) return;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content);
-}
-
-const template = parsePo(fs.readFileSync(path.join(localesDir, 'messages.pot'), 'utf8'), 'messages.pot')
-  .filter((entry) => entry.id !== '' || entry.ctx);
-const templateKeys = new Set(template.map(keyOf));
-
-const tags = fs
-  .readdirSync(localesDir)
-  .filter((name) => name.endsWith('.po'))
-  .map((name) => name.slice(0, -'.po'.length))
-  .sort();
-
-const index = [];
-const kept = new Set();
-const keptSlint = new Set();
-
-for (const tag of tags) {
-  const pseudo = tag in PSEUDO;
-  const entries = parsePo(fs.readFileSync(path.join(localesDir, `${tag}.po`), 'utf8'), `${tag}.po`).filter(
-    (entry) => entry.id !== '' || entry.ctx
-  );
-  const translated = entries.filter((entry) => entry.str !== '' && !entry.fuzzy);
-  const count = translated.filter((entry) => templateKeys.has(keyOf(entry))).length;
-  const offered = !pseudo && count >= templateKeys.size * MIN_TRANSLATED;
-
-  index.push({
-    tag,
-    name: localeName(tag),
-    rtl: RTL.has(languageOf(tag)),
-    pseudo,
-    offered,
-    translated: count,
-    total: templateKeys.size,
-    // What `slint::select_bundled_translation` takes: empty selects the English the app is written in.
-    slint: tag === SOURCE ? '' : tag,
-  });
-  if (pseudo) continue;
-
-  // What differs from the English: the rest is the msgid itself.
-  const differing = translated.filter((entry) => entry.str !== entry.id);
-
+fs.mkdirSync(jsonDir, { recursive: true });
+for (const tag of KEPT) {
+  const file = `${tag}.po`;
+  const entries = parsePo(fs.readFileSync(path.join(localesDir, file), 'utf8'), file);
   const json = {};
-  for (const entry of differing) json[keyOf(entry)] = entry.str;
-  writeIfChanged(path.join(jsonDir, `${tag}.json`), `${JSON.stringify(json, null, 1)}\n`);
-  kept.add(`${tag}.json`);
-
-  const plain = differing.filter((entry) => !entry.id.includes('{') && !entry.str.includes('{'));
-  if (tag === SOURCE || plain.length === 0) continue;
-  const lines = [
-    'msgid ""',
-    'msgstr ""',
-    quote('Content-Type: text/plain; charset=UTF-8\n'),
-    quote(`Language: ${tag}\n`),
-    '',
-  ];
-  for (const entry of plain) {
-    if (entry.ctx) lines.push(`msgctxt ${quote(entry.ctx)}`);
-    lines.push(`msgid ${quote(entry.id)}`, `msgstr ${quote(entry.str)}`, '');
+  for (const entry of entries) {
+    // A fuzzy or empty one is not translated; the rest is the English itself.
+    if ((entry.id === '' && !entry.ctx) || entry.str === '' || entry.fuzzy) continue;
+    if (entry.str !== entry.id) json[keyOf(entry)] = entry.str;
   }
-  writeIfChanged(path.join(slintDir, tag, 'LC_MESSAGES', `${SLINT_DOMAIN}.po`), lines.join('\n'));
-  keptSlint.add(tag);
+  fs.writeFileSync(path.join(jsonDir, `${tag}.json`), `${JSON.stringify(json, null, 1)}\n`);
 }
-
-writeIfChanged(
-  path.join(jsonDir, 'locales.json'),
-  `${JSON.stringify({ source: SOURCE, locales: index }, null, 1)}\n`
-);
-kept.add('locales.json');
-
-// Languages the web no longer has.
-for (const name of fs.existsSync(jsonDir) ? fs.readdirSync(jsonDir) : []) {
-  if (name.endsWith('.json') && !kept.has(name)) fs.rmSync(path.join(jsonDir, name));
-}
-for (const name of fs.existsSync(slintDir) ? fs.readdirSync(slintDir) : []) {
-  if (!keptSlint.has(name)) fs.rmSync(path.join(slintDir, name), { recursive: true });
-}
-
-const offeredTags = index.filter((l) => l.offered).map((l) => l.tag);
-console.log(`Locales: ${index.length} catalogs, ${offeredTags.length} offered (${offeredTags.join(', ')}).`);
+console.log(`Locales: ${KEPT.join(', ')}.`);

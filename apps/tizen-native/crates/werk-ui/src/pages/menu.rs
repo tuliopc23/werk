@@ -79,7 +79,7 @@ impl Menu {
                 y: c.y,
                 w: c.w,
                 h: c.h,
-                title: c.title.as_str().into(),
+                title: werk_core::i18n::current::tr(&c.title).into(),
                 tail: if c.tail == Tail::Check { 4 } else { 0 },
                 focused: !c.id.is_empty() && c.id == self.focus.id,
                 visible: true,

@@ -32,6 +32,10 @@ struct Asked {
     focus: Option<String>,
 }
 
+/// The server's names for what someone did, the only words of a person's card
+/// that are the app's to translate.
+const ROLES: [&str; 5] = ["Actor", "Composer", "Director", "Producer", "Writer"];
+
 /// The first letters of a name's first and last words.
 fn initials(name: &str) -> String {
     let mut words = name.split_whitespace();
@@ -442,11 +446,6 @@ impl<P: Page> BlockView<P> {
                 current::tr(text).into()
             }
         };
-        let x = if current::rtl() {
-            werk_app::metrics::WIDTH - x - cell.w
-        } else {
-            x
-        };
         BlockCell {
             kind: cell.kind as i32,
             x,
@@ -454,12 +453,18 @@ impl<P: Page> BlockView<P> {
             w: cell.w,
             h: cell.h,
             title: say(&cell.title),
-            detail: say(&cell.detail),
-            value: match cell.kind {
-                Kind::Person => initials(&cell.title).into(),
-                _ => say(&cell.value),
+            detail: match cell.kind {
+                Kind::Person if ROLES.contains(&cell.detail.as_str()) => {
+                    current::tr(&cell.detail).into()
+                }
+                _ => say(&cell.detail),
             },
-            icon: SharedString::from(cell.icon),
+            value: say(&cell.value),
+            // A person card draws no icon; it carries their initials there.
+            icon: match cell.kind {
+                Kind::Person => initials(&cell.title).into(),
+                _ => SharedString::from(cell.icon),
+            },
             image,
             image2,
             tail,
