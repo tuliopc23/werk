@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use werk_app::action::Action;
+use werk_app::diagnose;
 use werk_app::inside::{self, Inside};
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
@@ -535,6 +536,7 @@ impl PlayPage {
                     );
                 }
                 Out::Failed(error) => {
+                    self.note_failure(loader, &error);
                     self.error = error;
                     self.sheet = Some(Sheet::Failed);
                     self.row = 0;
@@ -1380,6 +1382,35 @@ impl PlayPage {
             start_ms: playback.map(|p| p.position_ms),
             version: playback.and_then(Playback::version).map(|v| v.id.clone()),
         }));
+    }
+
+    /// Keeps what failed, for "Why won't it play?".
+    fn note_failure(&self, loader: &Loader, message: &str) {
+        let version = self.playback.as_ref().and_then(Playback::version);
+        let format = version.map_or_else(String::new, |v| {
+            let file = v.path.rsplit('.').next().unwrap_or_default();
+            let file = (file.len() <= 4).then(|| file.to_uppercase());
+            let audio = v.audio.first().map(|t| t.codec.to_uppercase());
+            [file, audio]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(", ")
+        });
+        diagnose::note(
+            loader.store(),
+            &diagnose::Failure {
+                message: message.to_owned(),
+                at: jiff::Timestamp::now().as_second(),
+                title: self
+                    .item
+                    .as_ref()
+                    .map_or_else(String::new, |i| i.name.clone().unwrap_or_default()),
+                partway: self.playback.as_ref().is_some_and(|p| p.position_ms > 0),
+                format,
+                converted: version.is_some_and(|v| !v.direct),
+            },
+        );
     }
 
     fn shown_season(&self) -> impl Iterator<Item = &Listed> {

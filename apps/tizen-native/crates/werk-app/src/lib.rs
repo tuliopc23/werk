@@ -4,6 +4,7 @@
 pub mod action;
 pub mod chrome;
 pub mod clock;
+pub mod diagnose;
 pub mod focus;
 pub mod guide;
 pub mod home;

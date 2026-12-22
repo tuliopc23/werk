@@ -19,11 +19,6 @@ A set time before the end.
 A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top.
 A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win.
 A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in.
-About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more.
-About {mbps} Mbps from the server, and full-quality files often need {full} Mbps or more. {suggested} plays smoothly at this speed.
-About {mbps} Mbps from the server, and your setting allows {cap}. Even the lowest quality may stutter at this speed.
-About {mbps} Mbps from the server, and your setting allows {cap}. {suggested} plays smoothly at this speed.
-About {mbps} Mbps from the server.
 Accent
 Accept incoming connections
 Add
@@ -88,7 +83,6 @@ Artwork worker failed
 As a tab and on home
 As a tab only
 As the host
-Asking the server…
 At 0% there is no background.
 Audio description, narrating what is on screen
 Audio languages
@@ -139,11 +133,8 @@ Channels show here once your setup has an addon with live TV.
 Channels, leagues and spoilers
 Chat
 Check
-Check again
 Check now
 Check the server, name and password, then show a new code on your screen and try again.
-Checking
-Checking the server, this device and the connection…
 Checking…
 Checks the server, what this device decodes, the connection and the last video that failed.
 Choose
@@ -157,11 +148,9 @@ Clear all
 Clear filters
 Clear rating
 Clear selection
-Close
 Code copied
 Code on your screen
 Code or invite link
-Code {status}. Whoever runs the server can find out more in its logs.
 Colours, glass and custom CSS
 Commentary
 Community, version {version}
@@ -175,7 +164,6 @@ Connect it to a network, then check again.
 Connected to Discord.
 Connecting to peers…
 Connecting to the usenet servers…
-Connection
 Connection lost
 Connections
 Constrained
@@ -208,7 +196,6 @@ Could not save that setting
 Could not start a party
 Couldn't add it. Try again in a moment.
 Couldn't fetch the update. Try again in a moment.
-Couldn't measure the connection
 Couldn't open {title}.
 Couldn't reach {relay}.
 Couldn't read CSS from that address. Its host has to allow other sites to read the file.
@@ -283,8 +270,6 @@ Every {list}
 Every {list} at {time}
 Everyone
 Everything
-Everything checks out here. If a video still won't play, try another version of it.
-Everything here checks out, so most likely that version itself. Another version should play.
 Exit full screen
 ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for.
 Export
@@ -302,7 +287,6 @@ Finding a version…
 Finding peers…
 Finding versions
 Finding versions of {name}…
-Fine
 First aired
 Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating.
 Follows the selected card, in the corner
@@ -362,7 +346,6 @@ In Live and on home
 In Live only
 In progress
 In sync
-In {ms} ms.
 Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there.
 Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there.
 Invite
@@ -374,8 +357,6 @@ It couldn't be put back on Continue watching
 It couldn't be removed from Continue watching
 It decodes every format itself, so none needs converting.
 It didn't reach the developer, only this server: {forwardError}
-It may be down or restarting, or something between here and the server blocks the way. The app keeps trying on its own.
-It took {seconds} seconds. A busy server, or a long way to it, holds a video up before it starts.
 It will be undone unless you keep it.
 Its Metal and AVFoundation video outputs.
 Jellyfin API
@@ -399,8 +380,6 @@ Label
 Language and how subtitles look
 Language and navigation
 Language and output
-Last failure
-Last failure: {title}
 Last playback failure
 Last slow measure
 Later
@@ -446,7 +425,6 @@ Marked as watched
 Marked unwatched
 Match my device
 Match the video's frame rate
-Measuring the speed from the server…
 Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing.
 Messages
 Mini player
@@ -459,9 +437,7 @@ More can be sent once the party is back.
 More dialogue boost
 More info
 More languages ({hidden})
-Most likely the connection, which is slow right now.
 Most likely the format: this device can't decode it, and it was sent as it is.
-Most likely the server, which isn't answering now.
 Move {name} down
 Move {name} up
 Move {title} down
@@ -514,10 +490,8 @@ Not running
 Not sent. Try again
 Nothing
 Nothing airs this month
-Nothing came back within {seconds} seconds, so a video wouldn't start either.
 Nothing found for “{query}”
 Nothing has been played on this device yet.
-Nothing has failed here
 Nothing here runs on this version of the app yet.
 Nothing here yet. Add titles from their menu, or from the suggestions below.
 Nothing here.
@@ -666,7 +640,6 @@ Previous day
 Previous episode
 Previous month
 Previous trailer
-Problem
 Profile
 QR code
 QR code of the invite
@@ -808,7 +781,6 @@ Sign in failed
 Sign in here and your screen signs in too. Your password is sealed with the code and read once.
 Sign in on my screen
 Sign in there, then you can delete this app.
-Sign out and back in, then try again.
 Sign out of this browser?
 Sign out of this server?
 Sign out of {targetName}?
@@ -903,7 +875,6 @@ That relay doesn't let you in.
 That relay is too busy for another party.
 That relay runs a different version of watch parties.
 That title could not be opened
-That was a while ago, so it says little about now.
 That you are searching, not what for.
 The API this app speaks.
 The address must start with http:// or https://.
@@ -914,9 +885,6 @@ The artwork of the title you're on, blurred and darkened, behind these pages. Th
 The calendar didn’t load
 The community site didn't answer. Try again in a moment.
 The community site took this down.
-The connection is fast enough
-The connection is slow for full quality
-The connection is slower than your quality setting
 The default for every device. A device that changes it keeps its own.
 The default for every profile. A profile that changes it keeps its own.
 The file at this address changed since you added it.
@@ -944,18 +912,11 @@ The playlist goes; the titles in it stay.
 The relay could not read that.
 The same for episodes marked as a recap.
 The scores service did not answer. Check the connection and try again.
-The server answered with an error
-The server answers
 The server converted {codecs}
 The server couldn’t be reached. Try again in a moment.
 The server did not answer. Check the connection and try again.
-The server didn't answer in time
 The server didn't answer.
-The server is slow to answer
-The server isn't answering
-The server no longer knows this device
 The server or the addon behind it did not answer. Try again, or pick another catalog.
-The speed test didn't finish, which happens when the server doesn't answer.
 The speed test didn't finish. This device is also set to save data, which can slow video down.
 The stream was closed
 The title, the episode and the time left.
@@ -990,8 +951,6 @@ This device can't play files by their path.
 This device can't play torrents.
 This device couldn't read what the party is playing.
 This device decodes few formats
-This device decodes the usual formats
-This device hasn't kept a failure to play.
 This device is offline
 This is a GLSL shader. Convert it to a .wgsl pass file first.
 This is how subtitles will look.
@@ -1033,7 +992,6 @@ Torrent
 Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
 Trailers
 Tried in order for the subtitles the setting below shows.
-Troubleshooting
 Try another spelling, or fewer words.
 Try another word, like subtitles, theme or remote.
 Try starting the party again.
@@ -1089,7 +1047,6 @@ Versions starting at once
 Versions, next episode and skipping
 Video only
 Video output
-Video: {video}. Sound: {audio}. The server converts anything else.
 View
 Visit
 Volume step
@@ -1142,12 +1099,10 @@ Whether the bar at the bottom, and tabs along the top, name each page.
 Whether the rail names each page under its icon.
 Who you are signed in as
 Who's watching
-Why won't it play?
 WireGuard file
 With {names}
 Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}.
 Words or /pattern/
-Worth a look
 Yes
 You
 You can change this later in Settings, under About.

@@ -4,11 +4,13 @@
 
 use serde_json::Value;
 use werk_app::action::{Action, TextKind};
+use werk_app::diagnose::{self, Server, Speed, State};
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Line, Screen, Tail};
 use werk_core::home::layout::{self, Change};
 use werk_core::home::{Prefs, RowSource, RowSpec, ServerInfo, rows as home_rows};
+use werk_core::i18n::current::trn;
 use werk_core::jellyfin::Item;
 use werk_storage::CacheCategory;
 
@@ -158,6 +160,8 @@ pub struct SettingsPage {
     /// The row whose choices are listed in place of the section.
     picking: Option<usize>,
     out: Option<Action>,
+    /// "Why won't it play?", while it is up: what has been measured so far.
+    check: Option<(Server, Speed)>,
 }
 
 impl SettingsPage {
@@ -174,6 +178,7 @@ impl SettingsPage {
             views: Vec::new(),
             picking: None,
             out: None,
+            check: None,
         }
     }
 
@@ -274,6 +279,12 @@ impl SettingsPage {
         ]);
         let mut rows = match self.section {
             "playback" => vec![
+                Heading("Troubleshooting"),
+                Do(
+                    "why",
+                    "Why won't it play?",
+                    "A check of the server, this device and the connection.".into(),
+                ),
                 Heading("Versions"),
                 Toggle(
                     Key("autoPlayFirst"),
@@ -980,6 +991,39 @@ impl SettingsPage {
     }
 }
 
+impl SettingsPage {
+    /// Asks the server, then measures the speed from it.
+    fn run_check(&mut self, cx: &mut Cx<Self>) {
+        self.check = Some((Server::Pending, Speed::Pending));
+        let client = cx.client().clone();
+        cx.load(
+            async move {
+                let server = diagnose::probe_server(&client).await;
+                (server, client)
+            },
+            |p, cx, (server, client)| {
+                if p.check.is_none() {
+                    return;
+                }
+                // Without an answer there's nothing to measure against.
+                if !matches!(server, Server::Answered(_)) {
+                    p.check = Some((server, Speed::Failed));
+                    return;
+                }
+                p.check = Some((server, Speed::Pending));
+                cx.load(
+                    async move { diagnose::measure_speed(&client).await },
+                    move |p, _, speed| {
+                        if p.check.is_some() {
+                            p.check = Some((server, speed));
+                        }
+                    },
+                );
+            },
+        );
+    }
+}
+
 impl Page for SettingsPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
         cx.get(
@@ -1086,14 +1130,79 @@ impl Page for SettingsPage {
                 blocks
             }
         };
+        let overlay = self.check.map(|(server, speed)| {
+            let user = loader.client().user();
+            let cap = settings::get(loader.store(), &user, "aiostreams-web-player-quality")
+                .parse()
+                .unwrap_or(0);
+            let last = diagnose::last(loader.store());
+            let input = diagnose::Input {
+                server,
+                speed,
+                cap,
+                caps: &diagnose::QUALITIES,
+                can_convert: self.converts,
+                last: last.as_ref(),
+                now: jiff::Timestamp::now().as_second(),
+            };
+            let checks = diagnose::diagnose(&input);
+            let heading = diagnose::headline(&checks);
+            let mut lines: Vec<Line> = checks
+                .into_iter()
+                .enumerate()
+                .map(|(i, c)| {
+                    let state = match c.state {
+                        _ if c.checking => "Checking",
+                        State::Ok => "Fine",
+                        State::Warn => "Worth a look",
+                        State::Fail => "Problem",
+                        State::Unknown => "Unknown",
+                    };
+                    Line::new(format!("check:{i}"), c.title)
+                        .detail(c.detail)
+                        .value(state)
+                })
+                .collect();
+            let suggest = diagnose::suggested(&input);
+            if suggest > 0 {
+                let label = diagnose::quality_label(suggest);
+                lines.push(Line::new(
+                    format!("use-quality:{suggest}"),
+                    trn("Use {capLabel}", &[("capLabel", &label)]),
+                ));
+            }
+            lines.push(Line::new("check-again", "Check again"));
+            lines.push(Line::new("check-close", "Close"));
+            (heading, lines)
+        });
         Screen {
             side,
             blocks,
+            overlay,
             ..Default::default()
         }
     }
 
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        match id {
+            "why" | "check-again" => {
+                self.run_check(cx);
+                return None;
+            }
+            "check-close" => {
+                self.check = None;
+                return None;
+            }
+            _ => {}
+        }
+        if let Some(cap) = id.strip_prefix("use-quality:") {
+            self.store(cx, At::Key("aiostreams-web-player-quality"), cap.to_owned());
+            self.run_check(cx);
+            return None;
+        }
+        if id.starts_with("check:") {
+            return None;
+        }
         if let Some(section) = id.strip_prefix("section:") {
             self.section = SECTIONS.iter().find(|s| s.0 == section)?.0;
             self.picking = None;
@@ -1234,6 +1343,9 @@ impl Page for SettingsPage {
     }
 
     fn back(&mut self, cx: &mut Cx<Self>) -> bool {
+        if self.check.take().is_some() {
+            return true;
+        }
         let Some(index) = self.picking.take() else {
             return false;
         };

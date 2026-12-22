@@ -95,6 +95,18 @@ pub fn tr1(text: &str, name: &str, value: &str) -> String {
     )
 }
 
+/// As [`tr`] for a message with several values in it.
+pub fn trn(text: &str, values: &[(&str, &str)]) -> String {
+    let args: Vec<_> = values
+        .iter()
+        .map(|(name, value)| (*name, super::Arg::from(*value)))
+        .collect();
+    current().map_or_else(
+        || Locale::source().format(text, &args),
+        |l| l.format(text, &args),
+    )
+}
+
 static TWELVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Sets how the time of day reads.
