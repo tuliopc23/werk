@@ -69,7 +69,6 @@ Born {date} (age {age})
 Born {date} (age {age}) in {place}
 Born {date} in {place}
 Bottom bar
-Brightness over HDR video
 Brightness {percent}%
 Browse the community
 Browsing
@@ -252,7 +251,6 @@ Logs
 Look and feel
 Magenta
 Manage servers
-Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default.
 Mark as watched
 Marked as watched
 Match my device

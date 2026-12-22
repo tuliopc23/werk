@@ -551,6 +551,20 @@ impl SettingsPage {
                         seconds(&[15, 30, 45, 60, 90, 120]),
                     ),
                     Choice(Key("nextCountdown"), "Countdown", "", seconds(&[5, 10, 15, 30])),
+                    Choice(
+                        Key("aiostreams-web-subtitle-hdr-brightness"),
+                        "Brightness over HDR video",
+                        "Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default.",
+                        options(&[
+                            ("100", "100%"),
+                            ("90", "90%"),
+                            ("80", "80%"),
+                            ("70", "70%"),
+                            ("60", "60%"),
+                            ("50", "50%"),
+                            ("40", "40%"),
+                        ]),
+                    ),
                     Toggle(
                         Key("subtitleOverrideStyled"),
                         "Apply to styled subtitles too",

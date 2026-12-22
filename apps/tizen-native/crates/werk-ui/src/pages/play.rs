@@ -300,9 +300,17 @@ fn passed_over(episode: &Value, fillers: bool, recaps: bool) -> bool {
     (fillers && marks["filler"] == true) || (recaps && marks["recap"] == true)
 }
 
+/// An ARGB colour with its light turned down to `percent`.
+fn dimmed(argb: u32, percent: u32) -> u32 {
+    let channel = |at: u32| ((argb >> at) & 0xff) * percent / 100;
+    (argb & 0xff00_0000) | channel(16) << 16 | channel(8) << 8 | channel(0)
+}
+
 /// What the settings ask of the player's screen.
 #[derive(Clone, Default)]
 struct Look {
+    /// Percent, for subtitles over HDR video.
+    hdr_brightness: u32,
     size: f32,
     /// Where the size is among those offered.
     step: usize,
@@ -353,6 +361,11 @@ impl Look {
             step,
             color: 0xff00_0000 | color,
             bold: get("subtitleBold") == "true",
+            // TVs draw subtitles over HDR video well above the picture's white.
+            hdr_brightness: get("aiostreams-web-subtitle-hdr-brightness")
+                .parse()
+                .unwrap_or(80)
+                .clamp(40, 100),
             outline,
             back: (opacity.min(100) * 255 / 100) << 24 | rgb("subtitleBackgroundColor"),
             lift: get("subtitlePosition").parse::<f32>().unwrap_or(0.0) / 100.0,
@@ -2319,6 +2332,16 @@ impl PlayPage {
         self.show_osd();
     }
 
+    /// How bright subtitles are drawn, in percent: less over HDR video.
+    fn brightness(&self) -> u32 {
+        let version = self.playback.as_ref().and_then(|p| p.version());
+        if version.is_some_and(|v| v.range.is_some()) {
+            self.look.hdr_brightness
+        } else {
+            100
+        }
+    }
+
     fn unstyle(&mut self) {
         if self.styled.take().is_some() {
             self.painted = Some(None);
@@ -3129,7 +3152,15 @@ impl View for PlayPage {
             self.draw_styled(cx.loader, at);
         }
         match self.painted.take() {
-            Some(Some(overlay)) => {
+            Some(Some(mut overlay)) => {
+                let brightness = self.brightness();
+                if brightness < 100 {
+                    for pixel in overlay.pixels.chunks_mut(4) {
+                        for channel in pixel.iter_mut().take(3) {
+                            *channel = (u32::from(*channel) * brightness / 100) as u8;
+                        }
+                    }
+                }
                 let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
                     &overlay.pixels,
                     overlay.width,
@@ -3146,9 +3177,10 @@ impl View for PlayPage {
         }
         ui.set_cue(cue.into());
         ui.set_cue_size(self.look.size);
-        ui.set_cue_color(slint::Color::from_argb_encoded(
+        ui.set_cue_color(slint::Color::from_argb_encoded(dimmed(
             styled.color.unwrap_or(self.look.color),
-        ));
+            self.brightness(),
+        )));
         ui.set_cue_italic(styled.italic);
         ui.set_cue_top(styled.top);
         ui.set_cue_bold(self.look.bold || styled.bold);
