@@ -24,7 +24,7 @@ test: ffmpeg
 # rises; the target is 85% of lines and 80% of regions. The TV's window, loop
 # and bridge and the desktop window need their host, so they are left out.
 coverage: ffmpeg
-    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log|player)\.rs|werk-desktop-preview|target/)' --fail-under-lines 79 --fail-under-regions 78
+    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log|player)\.rs|werk-desktop-preview|werk-api/src/generated\.rs|target/)' --fail-under-lines 79 --fail-under-regions 78
 
 # Known holes and crates the TV can't take.
 deny:

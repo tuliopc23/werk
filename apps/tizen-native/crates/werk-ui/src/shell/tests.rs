@@ -156,6 +156,31 @@ fn sports(rest: &[&str]) -> Value {
     }
 }
 
+fn activity() -> Value {
+    let owner = |id: &str, name: &str, locked: bool| json!({"user": {"Id": id, "Name": name}, "counts": {"played": 3}, "locked": locked});
+    json!({
+        "users": [owner("u", "Ann", false), owner("b", "Bo", true)],
+        "sessions": [{"UserName": "Bo", "DeviceName": "Phone",
+            "NowPlayingItem": {"Name": "Dune"}}],
+    })
+}
+
+fn history() -> Value {
+    let kept = |i: usize, kind: &str, user: &str, played: bool| {
+        let id = format!("{}{i}", kind.to_lowercase());
+        json!({
+            "item": item(&id, kind), "userId": user, "itemKey": format!("key{i}"),
+            "played": played, "playCount": 1 + i % 2, "positionMs": 60_000,
+            "durationMs": 3_600_000, "lastPlayedAt": 1_750_000_000_000_i64 - i as i64 * 40_000_000,
+            "origin": if i.is_multiple_of(2) { "local" } else { "trakt" },
+        })
+    };
+    json!({"items": [
+        kept(1, "Movie", "u", true), kept(2, "Episode", "u", true),
+        kept(3, "Episode", "u", false), kept(4, "Movie", "b", true),
+    ]})
+}
+
 fn answer(path: &str) -> Value {
     let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     match parts.as_slice() {
@@ -164,6 +189,21 @@ fn answer(path: &str) -> Value {
         ["System", "Info", "Public"] => {
             json!({"ServerName": "Test", "Version": "10.11.0", "ProductName": "AIOStreams", "Id": "s"})
         }
+        ["AIOStreams", "Activity"] => activity(),
+        ["AIOStreams", "History"] => history(),
+        ["AIOStreams", "History", "Clear"] => json!({"cleared": 1}),
+        ["AIOStreams", "Users"] => json!([
+            {"user": {"Id": "u", "Name": "Ann"}},
+            {"user": {"Id": "b", "Name": "Bo"}, "needs": "pin"},
+            {"user": {"Id": "c", "Name": "Cy"}, "needs": "password"},
+            {"user": {"Id": "d", "Name": "Di"}, "needs": "password-pin"},
+        ]),
+        ["Users", "Public"] => json!([
+            {"Id": "u", "Name": "Ann", "HasPassword": false},
+            {"Id": "b", "Name": "Bo", "HasPassword": true, "HasPin": true,
+             "Policy": {}, "Configuration": {}},
+        ]),
+        ["AIOStreams", "Token"] => json!({"AccessToken": "t2", "User": {"Id": "b", "Name": "Bo"}}),
         ["Users", "Me"] => json!({"Id": "u", "Name": "Ann", "Policy": {}}),
         ["Users", "AuthenticateByName"] | ["Users", "AuthenticateWithQuickConnect"] => {
             json!({"AccessToken": "t", "User": {"Id": "u", "Name": "Ann"}})
@@ -173,18 +213,43 @@ fn answer(path: &str) -> Value {
         ["Items", _, "PlaybackInfo"] => playback(),
         ["Items", "Latest"] => list(&["Movie", "Series"])["Items"].clone(),
         ["Items", id] => {
-            let kind = ["series", "episode", "person", "season", "tvchannel"]
-                .iter()
-                .find(|k| id.starts_with(*k))
-                .map_or("Movie", |k| match *k {
-                    "series" => "Series",
-                    "episode" => "Episode",
-                    "person" => "Person",
-                    "tvchannel" => "TvChannel",
-                    _ => "Season",
-                });
-            item(id, kind)
+            let kind = [
+                "series",
+                "episode",
+                "person",
+                "season",
+                "tvchannel",
+                "boxset",
+                "playlist",
+            ]
+            .iter()
+            .find(|k| id.starts_with(*k))
+            .map_or("Movie", |k| match *k {
+                "series" => "Series",
+                "episode" => "Episode",
+                "person" => "Person",
+                "tvchannel" => "TvChannel",
+                "boxset" => "BoxSet",
+                "playlist" => "Playlist",
+                _ => "Season",
+            });
+            let mut found = item(id, kind);
+            if id.starts_with("boxset") {
+                let layout = if *id == "boxset2" { "rows" } else { "tabs" };
+                found["aiostreams"] = json!({"collection": {
+                    "layout": layout,
+                    "showAll": *id == "boxset1",
+                    "sources": [
+                        {"id": "part1", "name": "Films", "genre": "Drama"},
+                        {"id": "part2", "name": "Shows"},
+                    ],
+                }});
+            }
+            found
         }
+        ["party", "v1", "parties"] => json!({"parties": [
+            {"code": "ABCD1234", "host": "Bo", "members": 2, "playing": true},
+        ]}),
         ["Shows", _, "Seasons"] => list(&["Season", "Season"]),
         ["Shows", ..] => list(&["Episode", "Episode", "Episode"]),
         ["LiveTv", ..] => {
@@ -210,16 +275,22 @@ fn answer(path: &str) -> Value {
     }
 }
 
-fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
+/// Paths the server answers with an error, by a part of each.
+type Failing = Arc<Mutex<Vec<&'static str>>>;
+
+fn serve() -> (String, Arc<Mutex<Vec<String>>>, Failing) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("listener");
     let base = format!("http://{}", listener.local_addr().expect("address"));
     let asked = Arc::new(Mutex::new(Vec::new()));
     let log = asked.clone();
+    let failing = Failing::default();
+    let fails = failing.clone();
     let served = base.clone();
     std::thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
             let log = log.clone();
             let served = served.clone();
+            let fails = fails.clone();
             std::thread::spawn(move || {
                 let mut read = [0; 8192];
                 let n = stream.read(&mut read).unwrap_or(0);
@@ -229,6 +300,18 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
                 let target = words.next().unwrap_or_default();
                 let path = target.split('?').next().unwrap_or_default();
                 log.lock().expect("log").push(format!("{method} {path}"));
+                if fails
+                    .lock()
+                    .expect("fails")
+                    .iter()
+                    .any(|f| path.contains(f))
+                {
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 500 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    );
+                    return;
+                }
                 if path == "/film.mkv" {
                     return ranged(&mut stream, &request, film());
                 }
@@ -252,7 +335,7 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
             });
         }
     });
-    (base, asked)
+    (base, asked, failing)
 }
 
 /// When each of the film's lines shows, unevenly spaced so only one delay fits.
@@ -356,13 +439,14 @@ struct Tv {
     actions: Rc<RefCell<Vec<Action>>>,
     asked: Arc<Mutex<Vec<String>>>,
     base: String,
+    failing: Failing,
     _runtime: tokio::runtime::Runtime,
 }
 
 impl Tv {
     fn new(signed_in: bool) -> Self {
         i_slint_backend_testing::init_no_event_loop();
-        let (base, asked) = serve();
+        let (base, asked, failing) = serve();
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -411,6 +495,7 @@ impl Tv {
             actions,
             asked,
             base,
+            failing,
             _runtime: runtime,
         };
         // The first key only ends the start motion.
@@ -1387,4 +1472,200 @@ fn a_party_plays_for_everyone_and_keeps_the_player_with_it() {
     assert!(crate::party::away());
     crate::party::leave();
     until(&mut tv, &|_| said("leave"));
+}
+
+#[test]
+fn the_other_pages_hold_up_to_a_walk() {
+    let mut tv = Tv::new(true);
+    let sport = || "soccer".to_owned();
+    let league = || "eng.1".to_owned();
+    let pick = |what: &str, id: &str| Route::Pick {
+        what: what.into(),
+        item_id: id.into(),
+    };
+    let pages = [
+        Route::History,
+        Route::Item {
+            id: "boxset1".into(),
+        },
+        Route::Item {
+            id: "playlist1".into(),
+        },
+        Route::Item {
+            id: "episode1".into(),
+        },
+        Route::Guide,
+        Route::Report,
+        Route::Who,
+        Route::Party {
+            item_id: None,
+            start_ms: 0,
+        },
+        Route::Cast {
+            item_id: Some("movie1".into()),
+            start_ms: 0,
+        },
+        Route::Reminder {
+            channel_id: "tvchannel1".into(),
+            title: "Match".into(),
+            channel: "One".into(),
+        },
+        Route::Competition {
+            sport: sport(),
+            league: league(),
+        },
+        Route::Team {
+            sport: sport(),
+            league: league(),
+            team_id: "1".into(),
+        },
+        Route::Match {
+            sport: sport(),
+            league: league(),
+            event_id: "10".into(),
+        },
+        pick("version", "movie1"),
+        pick("playlist", "movie1"),
+        pick("random", "series1"),
+    ];
+    for (at, page) in pages.into_iter().enumerate() {
+        for seed in 0..3 {
+            tv.open(Route::Home);
+            tv.open(page.clone());
+            roam(&mut tv, 100 + at as u64 * 7 + seed, 45);
+        }
+    }
+}
+
+#[test]
+fn every_row_of_the_history_has_its_menu() {
+    let mut tv = Tv::new(true);
+    for row in 0..10 {
+        tv.open(Route::Home);
+        tv.open(Route::History);
+        for _ in 0..row {
+            tv.press(Key::Down);
+        }
+        tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Down, Key::Select]);
+        tv.hold(Key::Select);
+        tv.keys(&[Key::Down, Key::Down, Key::Select, Key::Back]);
+    }
+    assert!(tv.requests("/AIOStreams/History") > 0);
+}
+
+#[test]
+fn signed_out_pages_hold_up_to_a_walk() {
+    let mut tv = Tv::new(false);
+    for seed in 0..4 {
+        for page in [Route::Servers, Route::SignIn, Route::Pair] {
+            tv.open(page);
+            tv.shell.text_entered(tv.base.clone());
+            tv.settle();
+            roam(&mut tv, 300 + seed, 40);
+        }
+    }
+}
+
+#[test]
+fn every_profile_is_asked_for_what_it_needs() {
+    let mut tv = Tv::new(true);
+    for at in 0..4 {
+        tv.open(Route::Home);
+        tv.open(Route::Who);
+        for _ in 0..at {
+            tv.press(Key::Right);
+        }
+        tv.keys(&[Key::Select]);
+        // Both secrets typed, then whatever is below pressed.
+        for text in ["1234", "secret"] {
+            tv.keys(&[Key::Select]);
+            tv.shell.text_entered(text.into());
+            tv.settle();
+            tv.keys(&[Key::Down]);
+        }
+        tv.keys(&[Key::Select, Key::Down, Key::Select]);
+    }
+    assert!(tv.requests("/AIOStreams/Token") > 0);
+}
+
+#[test]
+fn every_page_holds_up_when_the_server_does_not() {
+    let mut tv = Tv::new(true);
+    let item = |id: &str| Route::Item { id: id.into() };
+    let pages = [
+        (vec!["/AIOStreams/Activity"], Route::History),
+        (vec!["/AIOStreams/Activity", "/Items"], Route::History),
+        (vec!["/AIOStreams/History"], Route::History),
+        (vec!["/Items/movie1"], item("movie1")),
+        (vec!["/PlaybackInfo", "/Similar"], item("movie1")),
+        (vec!["/Shows/"], item("series1")),
+        (vec!["/Items"], item("boxset1")),
+        (vec!["/UserViews"], Route::Discover { view_id: None }),
+        (vec!["/Items"], Route::Favourites),
+        (vec!["/Items", "/UserItems", "/Shows"], Route::Calendar),
+        (vec!["/LiveTv"], Route::Live),
+        (vec!["/LiveTv"], Route::Guide),
+        (vec!["/Werk/Sports"], Route::Sports),
+        (
+            vec!["/Persons", "/Items"],
+            Route::Person {
+                id: "person1".into(),
+            },
+        ),
+        (vec!["/AIOStreams/Users"], Route::Who),
+        (vec!["/AIOStreams/Token"], Route::Who),
+        (
+            vec!["/PlaybackInfo"],
+            Route::Play {
+                item_id: "movie1".into(),
+                start_ms: None,
+                version: None,
+            },
+        ),
+        (
+            vec!["/Items/movie1"],
+            Route::Play {
+                item_id: "movie1".into(),
+                start_ms: None,
+                version: None,
+            },
+        ),
+    ];
+    for (at, (fails, page)) in pages.into_iter().enumerate() {
+        tv.open(Route::Home);
+        *tv.failing.lock().expect("fails") = fails;
+        tv.open(page.clone());
+        roam(&mut tv, 500 + at as u64, 30);
+        // Back again once it answers.
+        tv.failing.lock().expect("fails").clear();
+        tv.open(Route::Home);
+        tv.open(page);
+        roam(&mut tv, 700 + at as u64, 30);
+    }
+}
+
+#[test]
+fn collections_and_playlists_hold_up_to_a_walk() {
+    let mut tv = Tv::new(true);
+    for (at, id) in ["boxset1", "boxset2", "boxset3", "playlist1"]
+        .iter()
+        .enumerate()
+    {
+        for seed in 0..4 {
+            tv.open(Route::Home);
+            tv.open(Route::Item { id: (*id).into() });
+            tv.shell.text_entered("A new name".into());
+            roam(&mut tv, 900 + at as u64 * 11 + seed, 50);
+        }
+    }
+    for button in 0..6 {
+        tv.open(Route::Home);
+        tv.open(Route::Item {
+            id: "movie1".into(),
+        });
+        for _ in 0..button {
+            tv.press(Key::Right);
+        }
+        tv.keys(&[Key::Select, Key::Down, Key::Select, Key::Down, Key::Select]);
+    }
 }
