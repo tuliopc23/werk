@@ -23,6 +23,10 @@ pub struct ItemPage {
     trailer: bool,
     /// Whether the server lets a show be dropped from what's next.
     can_drop: bool,
+    /// Whether the server lists a title's versions afresh when asked.
+    can_refresh: bool,
+    /// The next listing is to be made afresh.
+    refresh: bool,
     /// Whether another device is signed in and can be given this to play.
     others: bool,
     seasons: Vec<Item>,
@@ -55,6 +59,8 @@ impl ItemPage {
             cast: Vec::new(),
             trailer: false,
             can_drop: false,
+            can_refresh: false,
+            refresh: false,
             others: false,
             seasons: Vec::new(),
             season: None,
@@ -280,13 +286,15 @@ impl ItemPage {
             return;
         }
         let client = cx.client().clone();
+        let refresh = std::mem::take(&mut self.refresh);
         cx.load(
             async move {
+                let mut body = json!({ "UserId": client.user() });
+                if refresh {
+                    body["Refresh"] = true.into();
+                }
                 client
-                    .post::<Value>(
-                        &format!("/Items/{id}/PlaybackInfo"),
-                        &json!({ "UserId": client.user() }),
-                    )
+                    .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
                     .await
             },
             move |p, cx, answer| {
@@ -311,7 +319,7 @@ impl ItemPage {
     }
 
     fn version_menu(&self, cx: &mut Cx<Self>) {
-        let lines = self.versions.iter().map(|(id, name)| {
+        let listed = self.versions.iter().map(|(id, name)| {
             let (title, detail) = name.split_once('\n').unwrap_or((name, ""));
             Line::new(format!("version:{id}"), title)
                 .detail(detail.replace('\n', " "))
@@ -321,7 +329,10 @@ impl ItemPage {
                     Tail::None
                 })
         });
-        cx.menu("Versions", lines.collect());
+        let again = self
+            .can_refresh
+            .then(|| Line::new("refresh-versions", "Refresh"));
+        cx.menu("Versions", listed.chain(again).collect());
     }
 
     /// The episode or film Play starts, and the button that names it.
@@ -513,7 +524,9 @@ impl Page for ItemPage {
         cx.load(
             async move { client.call(&werk_api::get_system_info_public()).await.ok() },
             |p, _, info| {
-                p.can_drop = info.and_then(|i| i.aiostreams?.features?.dropped).is_some();
+                let features = info.and_then(|i| i.aiostreams?.features);
+                p.can_drop = features.as_ref().is_some_and(|f| f.dropped.is_some());
+                p.can_refresh = features.is_some_and(|f| f.refresh_versions.is_some());
             },
         );
     }
@@ -537,6 +550,28 @@ impl Page for ItemPage {
                 ..Default::default()
             };
         };
+        if item.extras().no_meta == Some(true) {
+            let name = item.name.clone().unwrap_or_default();
+            let mut buttons = Vec::new();
+            if item.is("Movie") {
+                buttons.push(Button::new("play", "Play").icon("play").primary());
+            }
+            buttons.push(Button::new("retry", "Refresh").icon("retry"));
+            return Screen {
+                blocks: vec![
+                    Block::Empty {
+                        title: "No details for this title".into(),
+                        body: werk_core::i18n::current::tr1(
+                            "This server has no details for {id}.",
+                            "id",
+                            &name,
+                        ),
+                    },
+                    Block::Buttons(buttons),
+                ],
+                ..Default::default()
+            };
+        }
         let data = item.user_data.clone().unwrap_or_default();
         let mut facts: Vec<String> = Vec::new();
         facts.extend(item.production_year.map(|y| y.to_string()));
@@ -965,6 +1000,11 @@ impl Page for ItemPage {
                 );
             }
             "versions" if !self.versions.is_empty() => self.version_menu(cx),
+            "refresh-versions" => {
+                self.refresh = true;
+                let id = self.target()?.0.id.clone();
+                self.fetch_versions(cx, id, true);
+            }
             "versions" => {
                 let id = self.target()?.0.id.clone();
                 self.fetch_versions(cx, id, true);

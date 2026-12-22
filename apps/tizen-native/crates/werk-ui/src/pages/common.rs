@@ -118,6 +118,14 @@ fn redact(item: &Item, look: CardLook, card: &mut Card) {
     } else if look.unaired && airs_later(item) {
         card.badge = "Unaired".into();
     }
+    if card.badge.is_empty() {
+        let marks = item.extras();
+        if marks.filler == Some(true) {
+            card.badge = "Filler".into();
+        } else if marks.recap == Some(true) {
+            card.badge = "Recap".into();
+        }
+    }
     if look.blur && is_replay(item) {
         card.progress = 0.0;
     }

@@ -178,7 +178,6 @@ Evens out loud and quiet scenes, for listening at a low volume. Not for sound pa
 Exit full screen
 Export
 Featured on home
-Filler
 Filmography
 Filter
 Filter versions
@@ -281,7 +280,6 @@ Nightly
 Nightly builds come from every change, ahead of releases, and can break.
 No catalogs yet
 No channels in this group.
-No details for this title
 No favourite channels yet
 No favourites yet
 No line matches.
@@ -403,7 +401,6 @@ Recent errors
 Reconnecting to the party…
 Reconnecting…
 Red
-Refresh
 Relay
 Reload
 Remove server
@@ -587,7 +584,6 @@ This person didn’t load
 This player opens any file
 This playlist didn’t load
 This server doesn't let your account change these.
-This server has no details for {id}.
 This server shares no movie or show catalogs with this account.
 This server styles the app for everyone. Your own CSS applies on top of it.
 This show has no episodes to pick from yet.

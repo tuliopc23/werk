@@ -793,6 +793,11 @@ const page = (op: Operation) =>
   : op.server === 'party' || op.server === 'pairing' ? 'Devices and party'
   : (PAGES.find(([p]) => p.test(op.path))?.[1] ?? 'Account and settings');
 
+/** A query option or body field of one call that native needs no equal of. */
+const accounted = (op: Operation, name: string) =>
+  !!NOT_ON_TV[`${op.method.toUpperCase()} ${op.path} ${name}`] ||
+  !!NOT_ON_TV[`${op.method.toUpperCase()} ${op.path} *`];
+
 const gaps = ordered.filter((op) => !NOT_ON_TV[`${op.method.toUpperCase()} ${op.path}`]).map((op) => {
   const files = called(op.path);
   const here = files.join('\n');
@@ -809,9 +814,11 @@ const gaps = ordered.filter((op) => !NOT_ON_TV[`${op.method.toUpperCase()} ${op.
     native: {
       called: files.length > 0,
       queryMissing: files.length ? Object.keys(op.query).filter(
-            (k) => !new RegExp(`"${k}["=]|[?&]${k}=`, 'i').test(here)
+            (k) => !accounted(op, k) && !new RegExp(`"${k}["=]|[?&]${k}=`, 'i').test(here)
           ) : Object.keys(op.query),
-      bodyMissing: [...sent].filter((f) => !shows(f)).sort(),
+      bodyMissing: [...sent]
+        .filter((f) => !shows(f) && !accounted(op, f))
+        .sort(),
       fieldsMissing: [...wanted]
         .filter((f) => !shows(f) && !Object.keys(NOT_ON_TV).some((key) => key.endsWith(`.${f}`)))
         .sort(),

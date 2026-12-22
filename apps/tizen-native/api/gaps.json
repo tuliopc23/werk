@@ -122,23 +122,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta",
-     "profile"
-    ],
-    "fieldsRead": 145,
+    "fieldsMissing": [],
+    "fieldsRead": 146,
     "fieldsTotal": 163
    }
   },
@@ -155,13 +140,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 115,
+    "fieldsMissing": [],
+    "fieldsRead": 116,
     "fieldsTotal": 123
    }
   },
@@ -182,18 +162,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 26,
     "fieldsTotal": 36
    }
@@ -247,13 +216,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -283,13 +247,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -378,13 +337,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -402,13 +356,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -515,13 +464,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -594,13 +538,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 117,
+    "fieldsMissing": [],
+    "fieldsRead": 118,
     "fieldsTotal": 125
    }
   },
@@ -620,18 +559,10 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "AdjacentTo",
-     "StartItemId"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -648,13 +579,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -672,13 +598,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -695,13 +616,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -738,13 +654,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "clientHints",
-     "fillers",
-     "playedUpTo",
-     "refreshVersions"
-    ],
-    "fieldsRead": 25,
+    "fieldsMissing": [],
+    "fieldsRead": 26,
     "fieldsTotal": 29
    }
   },
@@ -762,13 +673,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -785,17 +691,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 12,
     "fieldsTotal": 21
    }
@@ -834,18 +730,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 23,
     "fieldsTotal": 33
    }
@@ -863,18 +748,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 23,
     "fieldsTotal": 33
    }
@@ -892,13 +766,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -950,9 +819,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "ApiKey"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1154,18 +1021,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 25,
     "fieldsTotal": 36
    }
@@ -1218,42 +1074,9 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "MediaSourceFields"
-    ],
-    "bodyMissing": [
-     "ApplyConditions",
-     "AutoOpenLiveStream",
-     "CodecProfiles",
-     "Condition",
-     "Conditions",
-     "ContainerProfiles",
-     "CopyTimestamps",
-     "DidlMode",
-     "EnableAudioVbrEncoding",
-     "EnableDirectPlay",
-     "EnableDirectStream",
-     "EnableMpegtsM2TsMode",
-     "EnableSubtitlesInManifest",
-     "EstimateContentLength",
-     "IsRequired",
-     "MaxStaticBitrate",
-     "MaxStaticMusicBitrate",
-     "MusicStreamingTranscodingBitrate",
-     "Property",
-     "SegmentLength",
-     "SubContainer",
-     "TranscodeSeekInfo"
-    ],
-    "fieldsMissing": [
-     "age",
-     "fileIdx",
-     "infoHash",
-     "mediaInfoQuality",
-     "nzbUrl",
-     "proxied",
-     "seeders"
-    ],
+    "queryMissing": [],
+    "bodyMissing": [],
+    "fieldsMissing": [],
     "fieldsRead": 63,
     "fieldsTotal": 79
    }
@@ -1271,18 +1094,9 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "ChannelIds",
-     "MaxStartDate",
-     "MinEndDate"
-    ],
-    "fieldsMissing": [
-     "Bandwidth",
-     "animatedPoster",
-     "backgroundVideo",
-     "noMeta"
-    ],
-    "fieldsRead": 103,
+    "bodyMissing": [],
+    "fieldsMissing": [],
+    "fieldsRead": 104,
     "fieldsTotal": 111
    }
   },
@@ -1623,9 +1437,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "LiveStreamId"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
@@ -1643,9 +1455,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "LiveStreamId"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
@@ -1663,9 +1473,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "LiveStreamId"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
@@ -1762,18 +1570,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 25,
     "fieldsTotal": 36
    }
@@ -1791,18 +1588,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews",
-     "profile"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 25,
     "fieldsTotal": 36
    }
@@ -1819,17 +1605,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
@@ -1847,17 +1623,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "CastReceiverId",
-     "DisplayCollectionsView",
-     "DisplayMissingEpisodes",
-     "EnableLocalPassword",
-     "GroupedFolders",
-     "HidePlayedInLatest",
-     "LatestItemsExcludes",
-     "MyMediaExcludes",
-     "OrderedViews"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
@@ -1911,13 +1677,7 @@
    "native": {
     "called": true,
     "queryMissing": [],
-    "bodyMissing": [
-     "clearPlayingItem",
-     "clearPlaylist",
-     "mode",
-     "newIndex",
-     "playlistItemIds"
-    ],
+    "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 44,
     "fieldsTotal": 44

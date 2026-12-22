@@ -409,3 +409,25 @@ fn every_server_call_and_extension_of_the_web_is_used() {
     );
     compare("parity-missing-api.txt", &missing);
 }
+
+/// Every call the web app makes, with its options and what it reads, is in the
+/// native app or accounted for in `api/not-on-tv.json`.
+#[test]
+fn the_api_map_has_no_gaps() {
+    let map = include_str!("../../../api/gaps.json");
+    let map: serde_json::Value = serde_json::from_str(map).unwrap_or_default();
+    let calls = map["operations"].as_array().map_or(&[][..], Vec::as_slice);
+    assert!(!calls.is_empty(), "api/gaps.json could not be read");
+    let open: Vec<String> = calls
+        .iter()
+        .filter(|call| {
+            let native = &call["native"];
+            native["called"] != true
+                || ["queryMissing", "bodyMissing", "fieldsMissing"]
+                    .iter()
+                    .any(|kind| native[kind].as_array().is_none_or(|a| !a.is_empty()))
+        })
+        .map(|call| format!("{} {}", call["method"], call["path"]))
+        .collect();
+    assert!(open.is_empty(), "gaps against the web app: {open:#?}");
+}
