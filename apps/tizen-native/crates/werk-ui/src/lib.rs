@@ -5,6 +5,7 @@
 pub mod languages;
 mod page;
 mod pages;
+mod party;
 mod pictures;
 mod queue;
 mod reminders;

@@ -395,6 +395,14 @@ impl Page for FavouritesPage {
                 Button::new("live", "Live TV"),
                 Button::new("history", "History"),
                 Button::new("calendar", "Calendar").icon("calendar"),
+                Button::new(
+                    "party",
+                    if crate::party::live() {
+                        "Watch party"
+                    } else {
+                        "Watch together"
+                    },
+                ),
             ]),
         ];
         if !self.loaded {
@@ -471,6 +479,10 @@ impl Page for FavouritesPage {
             "live" => Some(Action::Open(Route::Live)),
             "history" => Some(Action::Open(Route::History)),
             "calendar" => Some(Action::Open(Route::Calendar)),
+            "party" => Some(Action::Open(Route::Party {
+                item_id: None,
+                start_ms: 0,
+            })),
             _ if toggled(cx, id, Self::fetch) => None,
             _ => open_card(&self.titles, id).or_else(|| open_card(&self.playlists, id)),
         }

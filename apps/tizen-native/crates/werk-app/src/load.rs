@@ -80,6 +80,19 @@ pub enum Msg {
     Dropped(String),
     /// Another device asks for something.
     Remote(werk_core::remote::Remote),
+    /// What a watch party's relay socket did.
+    Party(crate::party::Wire),
+    /// What to start for everyone in the party.
+    PartyPlay {
+        items: Vec<werk_core::party::session::PartyItem>,
+        start_ms: i64,
+    },
+    /// The title a party plays, as this server has it: the item and version
+    /// to open, or why it can't be.
+    PartyFound {
+        playlist_item_id: String,
+        found: Result<(String, String), String>,
+    },
     /// From one session's loads, so that a later one can tell it apart.
     Of(u64, Box<Msg>),
     /// The server has more than one person to pick from.
@@ -206,6 +219,21 @@ impl Loader {
     pub fn remote(&self) -> tokio::task::AbortHandle {
         let task = crate::remote::listen(self.client.clone(), self.post.clone());
         self.runtime.spawn(task).abort_handle()
+    }
+
+    /// A socket to a watch party's relay, which posts what it hears.
+    pub fn party(&self, base: &str) -> crate::party::Link {
+        let this = self.clone();
+        crate::party::connect(&self.runtime, base, move |wire| this.send(Msg::Party(wire)))
+    }
+
+    /// Runs `work` off the UI thread and posts what it comes to.
+    pub fn message(&self, work: impl Future<Output = Msg> + Send + 'static) {
+        let this = self.clone();
+        self.task(async move {
+            let msg = work.await;
+            this.send(msg);
+        });
     }
 
     /// The same loader for another session. What the old one had running is

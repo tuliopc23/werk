@@ -1,4 +1,3 @@
-(you)
 +{amount} ms
 +{db} dB
 12-hour ({twelve})
@@ -7,13 +6,11 @@
 7.1 surround
 A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it.
 A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over.
-A code is looked up on the relay picked above.
 A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it.
 A new app for LG TVs
 A new app for Samsung TVs
 A new major version can change how it looks a lot.
 A regular expression. Case never matters.
-A relay someone else runs, for people on other servers.
 A remote's or gamepad's buttons work too.
 A set time before the end.
 A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top.
@@ -56,8 +53,6 @@ Android's own player, which uses less battery: the screen shows the video as the
 Anime upscaling
 Anime upscaling: off
 Anime upscaling: on
-Another relay
-Anyone with the invite can join, from any server.
 App
 App language
 App settings
@@ -77,7 +72,6 @@ Artwork worker
 Artwork worker failed
 As a tab and on home
 As a tab only
-As the host
 At 0% there is no background.
 Audio service
 Audio: {label}
@@ -115,11 +109,9 @@ Cards
 Casual
 Change reactions
 Change shortcuts
-Change speed to catch up
 Change these on a phone, a computer or in a browser.
 Channels show here once your setup has an addon with live TV.
 Channels, leagues and spoilers
-Chat
 Check
 Check now
 Check the server, name and password, then show a new code on your screen and try again.
@@ -146,7 +138,6 @@ Connect it to a network, then check again.
 Connected to Discord.
 Connecting to peers…
 Connecting to the usenet servers…
-Connection lost
 Connections
 Constrained
 Constrained turns off hover previews, the background wash and most motion.
@@ -178,7 +169,6 @@ Could not start a party
 Couldn't add it. Try again in a moment.
 Couldn't fetch the update. Try again in a moment.
 Couldn't open {title}.
-Couldn't reach {relay}.
 Couldn't read CSS from that address. Its host has to allow other sites to read the file.
 Country
 Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you.
@@ -229,8 +219,6 @@ End of this episode
 End of this title
 Engine
 Enter a code
-Enter an invite link, or a code and its relay
-Enter the address of a relay
 Enter the code the other device shows.
 Episode details
 Episodes end without offering the next one.
@@ -286,7 +274,6 @@ Held speed
 Hide QR code
 Hide scores and other spoilers
 Home, search and catalogs
-Host
 How far subtitles sit above their usual place near the bottom, or below it down to the edge.
 How far the skip buttons, double taps and the arrow keys jump.
 How fast playback runs while you press and hold the video, or hold Space or Select.
@@ -309,8 +296,6 @@ In progress
 In sync
 Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there.
 Install catalog addons from Addons → Marketplace. For one that isn't listed, use the Custom addon there.
-Invite
-Invite code or link
 Invite link copied
 It came with no licence text.
 It couldn't be put back on Continue watching
@@ -319,14 +304,9 @@ It decodes every format itself, so none needs converting.
 It will be undone unless you keep it.
 Its Metal and AVFoundation video outputs.
 Jellyfin API
-Join
-Join a party
-Joining leaves the party you're in.
-Joining the party…
 Keep
 Keep in step by changing speed
 Keep on disk
-Keeping in step
 Keeps the sound going with the screen off, or when you leave the app.
 Keeps the sound going with the screen off, or when you leave without picture-in-picture.
 Keeps the video playing in a small window when you leave the app.
@@ -343,7 +323,6 @@ Last playback failure
 Last slow measure
 Later
 Leave off the profile picker
-Leave the party
 Leave this server to add {adding}?
 Leave {from} to add {adding}?
 Leave {from} to open this on {target}?
@@ -351,7 +330,6 @@ Leaving the app
 Left empty, posters stand alone. A poster without artwork still shows its title.
 Length hidden
 Less dialogue boost
-Let new people join
 Lets peers connect to this device too, and asks the router to forward a port to it. The system may ask whether to allow it.
 Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Only for videos ExoPlayer plays. Turn it off if video stutters or stays black.
 Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black.
@@ -364,13 +342,10 @@ Lists versions that play straight from a torrent's peers.
 Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit.
 Lite
 Live TV could not be read
-Loading
 Lock screen
 Logs
 Look and feel
-Looking for the party…
 Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it.
-Lost the connection to {relay}. Reconnecting… Your player carries on, and gets back in step once it's back.
 Magenta
 Manage servers
 Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default.
@@ -379,7 +354,6 @@ Marked as watched
 Match my device
 Match the video's frame rate
 Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing.
-Messages
 Mini player
 Missing
 Missing data
@@ -413,7 +387,6 @@ No favourites yet
 No line matches.
 No live TV here
 No messages yet. Say hello.
-No party has that code on {relay}.
 No peer has the part being played
 No peer sent the torrent's details
 No peers found
@@ -443,10 +416,8 @@ Nothing in this catalog matches these filters.
 Nothing marked as a favourite yet.
 Nothing matches.
 Nothing of theirs here yet
-Nothing playing yet.
 Nothing plays on this channel right now.
 Nothing yet
-Nothing yet. Anything anyone plays now plays for everyone.
 Notifications
 Now playing
 Now: {shown}
@@ -454,21 +425,16 @@ Nowhere
 Number {place}
 Off for this visit, since the address ends in <0>?safe</0>. Fix or clear it here, then open the app without it.
 Off, a trailer still plays with sound once you open it whole.
-Off, the video jumps instead.
 On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details.
-On this server
 On wide screens
 Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept.
 Once you rest on a title for a moment. In the hero, only one you went to.
 One at a time
 One network only
 Only .ttf and .otf fonts can be added
-Only I control playback
 Only go on if this exact code is showing on your own screen right now. Whoever holds the screen with this code gets your sign-in.
 Only if you just sent this from your own phone.
-Only people signed in to this server can join.
 Only subtitles for foreign-language parts.
-Only the host controls playback.
 Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too.
 Only {names} files can be added
 Oops!
@@ -499,7 +465,6 @@ Otherwise the next episode's version list opens when it has more than one.
 Otherwise the next episode's version list opens when none is like the one you watched.
 Outline and shadow
 Output
-Over the video
 Pack address
 Packs
 Pages and artwork saved on this device
@@ -510,8 +475,6 @@ Paste badges as JSON to add them to yours, or paste a pack's address to link it.
 Paste quick filters as JSON to add them to yours, or paste a pack's address to link it.
 Paste the .conf file your VPN service gives out, or import it. It stays on this device.
 Paused by the sleep timer
-Paused on {name}
-Paused on {name}, {at} in
 Pauses and asks before the next episode once this many have played in a row without a key, click or button press.
 Peers
 People and invite
@@ -558,7 +521,6 @@ Playing in picture-in-picture
 Playing in your player
 Playing in {launchedName}
 Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself.
-Plays <0>{title}</0> for everyone who joins.
 Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision.
 Plays a little faster or slower to catch up with the party. Off, the video jumps instead.
 Plays the video.
@@ -585,7 +547,6 @@ Random pick
 Rate
 Rate season
 React with {emoji}
-Reactions
 Read-ahead
 Reading the release…
 Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player.
@@ -596,7 +557,6 @@ Reconnecting…
 Red
 Refresh
 Relay
-Relay address
 Released
 Reload
 Remove server
@@ -643,7 +603,6 @@ Seeds
 Seek bar previews
 Send report
 Send usage statistics
-Sending…
 Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so.
 Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it.
 Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them.
@@ -699,8 +658,6 @@ Sleep timer, stops at the end
 Sleep timer, {left} left
 Slot {n}: {emoji}
 Small labels on each version for what it has, from packs you link or badges you make.
-Someone
-Something this device cannot read
 Sound
 Source
 Source code
@@ -708,7 +665,6 @@ Specials
 Speed {shown}×
 Speed, artwork and recent errors on this TV
 Stable
-Start a party
 Start the next after
 Starting
 Starts without subtitles.
@@ -755,13 +711,7 @@ That has no badges this app can read.
 That has no quick filters this app can read.
 That is not a valid address.
 That is not a valid regular expression.
-That party has ended.
-That party is full.
-That party is not letting anyone new in.
 That pattern is not a valid regular expression.
-That relay doesn't let you in.
-That relay is too busy for another party.
-That relay runs a different version of watch parties.
 That title could not be opened
 That you are searching, not what for.
 The API this app speaks.
@@ -776,7 +726,6 @@ The community site took this down.
 The default for every device. A device that changes it keeps its own.
 The default for every profile. A profile that changes it keeps its own.
 The file at this address changed since you added it.
-The host removed you from the party.
 The interface is built on its components.
 The licences couldn't be loaded.
 The link may be old, or the page moved.
@@ -788,13 +737,8 @@ The older way mpv draws, for Macs where the others fail. Some Dolby Vision video
 The open-source software in this app, and the licence of each.
 The page restarted unexpectedly
 The page the app opens on. A link still opens what it points to.
-The party ended after a long time with nothing playing.
-The party ended.
-The party is full
-The party is watching <0>{title}</0>
 The player and its controls
 The player, its controls and video
-The relay could not read that.
 The same for episodes marked as a recap.
 The scores service did not answer. Check the connection and try again.
 The server converted {codecs}
@@ -830,7 +774,6 @@ This device can't decode {codecs}
 This device can't play YouTube links.
 This device can't play files by their path.
 This device can't play torrents.
-This device couldn't read what the party is playing.
 This device decodes few formats
 This device is offline
 This is a GLSL shader. Convert it to a .wgsl pass file first.
@@ -844,7 +787,6 @@ This page didn't load.
 This person didn’t load
 This player opens any file
 This playlist didn’t load
-This server
 This server doesn't let your account change these.
 This server has no details for {id}.
 This server shares no movie or show catalogs with this account.
@@ -863,13 +805,11 @@ This web app with a player of its own, which plays what a browser can't, on Wind
 Timing
 Titles, synopses and version names stay in the language the server sends.
 Tizen version
-Too many tries. Wait a moment and try again.
 Top tabs
 Torrent
 Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
 Trailers
 Try another word, like subtitles, theme or remote.
-Try starting the party again.
 Try them
 Tunneled playback
 Turn off
@@ -920,23 +860,14 @@ Wait for the one chosen
 Waiting for peers to send…
 Waiting for your phone…
 Wasted
-Watch along
 Watch parties
-Watch party
-Watch together
-Watching
-Watching ({watching})
-Watching {name}
-Watching {name}, {at} in
 Web app
 Werk Light is warm paper with ink text. Werk Dark is carbon with light text. Both keep the orange accent.
 Werk's signature sound with the logo at start. Some browsers play it only after your first tap.
 What home shows, and in what order
 What other peers may download from this device each second, while a torrent is open.
-What others send shows over the video for a few seconds. It always stays in the chat.
 What the app did each day, kept for a week.
 What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device.
-What the others say shows here.
 What the people you watch with say shows for a few seconds. It always stays in the party's chat.
 What you can send from a party's chat.
 What your Discord profile shows.
@@ -956,7 +887,6 @@ Whether the rail names each page under its icon.
 Who you are signed in as
 Who's watching
 WireGuard file
-With {names}
 Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}.
 Words or /pattern/
 Yes
@@ -964,7 +894,6 @@ You
 You can change this later in Settings, under About.
 You can close this page.
 You choose a version when you press Play
-You left the party.
 You'll be reminded at {time}
 YouTube video
 Your badges
@@ -995,7 +924,6 @@ mpv inside this window, with this app's controls and playback settings. Your own
 mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv.
 og
 pen
-something this device cannot read
 the TV cannot play this format ({code})
 the TV could not convert this audio
 the TV could not load the stream ({code})
@@ -1013,32 +941,22 @@ your player
 {down} ({downloaded} in all)
 {down} ({received} in all)
 {home} against {away}, {state}
-{host}'s party
 {inFlight} of {most} articles on the way
 {lostMs} ms lost, {day}
 {name} added
 {name} airs {day} ({until}). Download it anyway?
 {name} airs {day} ({until}). Play it anyway?
-{name} joined the party
-{name} left the party
 {name} was taken down from the community site, so it's off
 {network} (not connected)
 {own}, plus {packs}
 {ready}/{allowed} connected, {articles} articles, {missing} missing, first byte {firstByte}
-{relay} didn't answer.
 {seconds} s ({bytes})
-{seconds}s ahead
-{seconds}s behind
 {sending} working, {connected} open, {known} allowed
 {source} · the file changed
 {source} · version {next} is out
-{title} isn't on your server.
 {up} ({uploaded} in all)
 {url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme.
 {used} of what was played, kept so it plays again without downloading. Clearing waits until nothing is playing.
 {used} used. Past this, what was used longest ago goes first.
 {userName}, settings
-{who} jumped to {to}
-{who} paused
-{who} resumed
 −{amount} ms

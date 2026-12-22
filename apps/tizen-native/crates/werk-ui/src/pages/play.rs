@@ -20,7 +20,10 @@ use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
 use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
+use werk_core::party::follow::{Act, Player as Following};
 use werk_core::remote::{Remote, Transport};
+
+use crate::party;
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::Track;
 use werk_media::align::{self, Alignment, Candidate, Span};
@@ -1384,7 +1387,72 @@ impl PlayPage {
     }
 
     /// Plays another title in this one's place.
+    /// Does what the watch party has the player do.
+    fn keep_in_step(&mut self, loader: &Loader) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        let now = Following {
+            position_ms: playback.position_ms as f64,
+            paused: playback.paused,
+            waiting: playback.buffering,
+            loaded: self.loaded,
+        };
+        let speed = party::speed_sync(loader.store(), &loader.client().user());
+        for act in party::drive(&self.item_id, now, speed) {
+            match act {
+                Act::SetPaused(paused) => self.engine(loader, |p| p.set_paused(paused)),
+                Act::Seek(ms) => self.engine(loader, |p| p.seek(ms)),
+                Act::Rate(rate) => {
+                    let speed = self.speed * rate;
+                    self.out.push_back(Action::Player(Command::Speed(speed)));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Seeks, or in a party asks the group to.
+    fn seek_to(&mut self, loader: &Loader, ms: i64) {
+        if party::bound(&self.item_id).is_some() && party::live() {
+            party::request(json!({"type": "Seek", "positionMs": ms.max(0)}));
+        } else {
+            self.engine(loader, |p| p.seek(ms));
+        }
+    }
+
+    /// Pauses or plays, or in a party asks the group to.
+    fn pause(&mut self, loader: &Loader, paused: bool) {
+        if party::bound(&self.item_id).is_some() && party::live() {
+            party::request(json!({"type": if paused { "Pause" } else { "Unpause" }}));
+        } else {
+            self.engine(loader, |p| p.set_paused(paused));
+        }
+    }
+
+    fn toggle(&mut self, loader: &Loader) {
+        let group = party::state().and_then(|s| s.timeline).map(|t| t.playing);
+        match group.filter(|_| party::bound(&self.item_id).is_some() && party::live()) {
+            Some(playing) => {
+                party::request(json!({"type": if playing { "Pause" } else { "Unpause" }}));
+            }
+            None => self.engine(loader, Playback::toggle),
+        }
+    }
+
     fn go(&mut self, id: String) {
+        // In a party the group moves to its own neighbours.
+        if let Some(entry) = party::bound(&self.item_id)
+            && party::live()
+        {
+            let kind = if self.previous.as_ref() == Some(&id) {
+                "PreviousItem"
+            } else {
+                "NextItem"
+            };
+            party::request(json!({"type": kind, "playlistItemId": entry}));
+            return;
+        }
         self.out.push_back(Action::Replace(Route::Play {
             item_id: id,
             start_ms: None,
@@ -1462,7 +1530,7 @@ impl PlayPage {
 
     fn commit_seek(&mut self, loader: &Loader) {
         if let Some((at, _)) = self.seeking.take() {
-            self.engine(loader, |p| p.seek(at));
+            self.seek_to(loader, at);
         }
     }
 
@@ -2137,7 +2205,7 @@ impl PlayPage {
             Sheet::Chapters => {
                 if let Some((_, start)) = self.chapters().get(row) {
                     let start = *start;
-                    self.engine(loader, |p| p.seek(start));
+                    self.seek_to(loader, start);
                 }
             }
             Sheet::Failed => {
@@ -2275,7 +2343,7 @@ impl PlayPage {
             Transport::Previous => Key::Previous,
             Transport::Rewind => Key::Rewind,
             Transport::FastForward => Key::FastForward,
-            Transport::Seek(ms) => return self.engine(loader, |p| p.seek(ms)),
+            Transport::Seek(ms) => return self.seek_to(loader, ms),
         };
         self.key(loader, key, false);
     }
@@ -2341,10 +2409,10 @@ impl PlayPage {
             }
         }
         match key {
-            Key::Play => self.engine(loader, |p| p.set_paused(false)),
-            Key::Pause => self.engine(loader, |p| p.set_paused(true)),
+            Key::Play => self.pause(loader, false),
+            Key::Pause => self.pause(loader, true),
             Key::PlayPause => {
-                self.engine(loader, Playback::toggle);
+                self.toggle(loader);
                 self.show_osd();
             }
             Key::Stop => self.leave(),
@@ -2432,7 +2500,7 @@ impl PlayPage {
                 .as_ref()
                 .and_then(|p| p.offered().map(|s| s.end_ms));
             if let Some(end) = skip {
-                return self.engine(loader, |p| p.seek(end));
+                return self.seek_to(loader, end);
             }
         }
         match self.button.filter(|_| osd) {
@@ -2440,11 +2508,11 @@ impl PlayPage {
                 if self.seeking.is_some() {
                     self.commit_seek(loader);
                 } else {
-                    self.engine(loader, Playback::toggle);
+                    self.toggle(loader);
                 }
             }
             Some(i) => match self.buttons().get(i) {
-                Some(Button::Toggle) => self.engine(loader, Playback::toggle),
+                Some(Button::Toggle) => self.toggle(loader),
                 Some(Button::Next) => {
                     if let Some(next) = self.next.clone() {
                         self.go(next);
@@ -2593,6 +2661,7 @@ impl View for PlayPage {
     }
 
     fn close(&mut self, cx: &mut Ctx) -> Vec<Command> {
+        party::left_player(&self.item_id);
         self.engine(cx.loader, Playback::stop);
         self.out
             .drain(..)
@@ -2674,6 +2743,7 @@ impl View for PlayPage {
             self.next_title = title.unwrap_or_default();
         }
         self.offer_next(cx.loader, now);
+        self.keep_in_step(cx.loader);
     }
 
     fn sync(&mut self, cx: &mut Ctx) {

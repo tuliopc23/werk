@@ -1,6 +1,2 @@
 /Users/{}/Configuration
-/party
 /party/invite
-/party/join#{}
-/party/v1
-/party/v1/parties

@@ -6,6 +6,7 @@ pub mod jellyfin;
 pub mod links;
 pub mod live;
 pub mod pairing;
+pub mod party;
 pub mod remote;
 pub mod sports;
 pub mod subtitles;

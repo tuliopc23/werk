@@ -11,6 +11,11 @@ pub enum Route {
     Pair,
     /// Moving to another profile of this configuration.
     Who,
+    /// Watching together; with a title, what starting a party plays.
+    Party {
+        item_id: Option<String>,
+        start_ms: i64,
+    },
     /// Sending a report of a problem.
     Report,
     /// Play on another device; with a title, what picking one plays there.
@@ -135,6 +140,9 @@ impl Route {
             Route::Cast { item_id, start_ms } => item_id
                 .as_ref()
                 .map_or_else(|| "/cast".into(), |id| format!("/cast/{id}/{start_ms}")),
+            Route::Party { item_id, start_ms } => item_id
+                .as_ref()
+                .map_or_else(|| "/party".into(), |id| format!("/party/{id}/{start_ms}")),
             Route::Home => "/".into(),
             Route::Sports => "/sports".into(),
             Route::Competition { sport, league } => {
@@ -241,6 +249,14 @@ impl Route {
                 item_id: Some((*id).to_owned()),
                 start_ms: start.parse().unwrap_or(0),
             },
+            ["party"] => Route::Party {
+                item_id: None,
+                start_ms: 0,
+            },
+            ["party", id, start] => Route::Party {
+                item_id: Some((*id).to_owned()),
+                start_ms: start.parse().unwrap_or(0),
+            },
             ["sports"] => Route::Sports,
             ["sports", _, _] => Route::Competition {
                 sport: part(1)?,
@@ -320,6 +336,7 @@ impl Route {
             Route::Who => "Who's watching?",
             Route::Report => "Send a report",
             Route::Cast { .. } => "Play on another device",
+            Route::Party { .. } => "Watch party",
             Route::Home => "Home",
             Route::Sports => "Sports",
             Route::Competition { .. } => "Competition",
@@ -370,6 +387,10 @@ mod tests {
             Route::Who,
             Route::Report,
             Route::Cast {
+                item_id: Some("a".into()),
+                start_ms: 5000,
+            },
+            Route::Party {
                 item_id: Some("a".into()),
                 start_ms: 5000,
             },

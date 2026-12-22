@@ -14,6 +14,7 @@ pub mod load;
 pub mod logbook;
 pub mod metrics;
 pub mod nav;
+pub mod party;
 pub mod perf;
 mod remote;
 pub mod route;

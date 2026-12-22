@@ -275,12 +275,7 @@ impl ItemPage {
     }
 
     fn play(&self, target: &Item, from_start: bool) -> Action {
-        let position = format::ticks_to_ms(
-            target
-                .user_data
-                .as_ref()
-                .and_then(|d| d.playback_position_ticks),
-        );
+        let position = resume_ms(target);
         Action::Open(Route::Play {
             item_id: target.id.clone(),
             start_ms: (!from_start && position > 0).then_some(position),
@@ -445,6 +440,9 @@ impl Page for ItemPage {
                 .selected(data.is_favorite),
         );
         buttons.push(Button::new("playlist", "").icon("list-plus"));
+        if self.target().is_some() {
+            buttons.push(Button::new("party", party_label()));
+        }
 
         let art = art(client);
         let mut blocks = vec![
@@ -664,6 +662,14 @@ impl Page for ItemPage {
             "trailer" => {
                 return Some(Action::Open(Route::Trailer { item_id: item.id }));
             }
+            "party" => {
+                // In one already, it opens as it is.
+                let target = self.target().filter(|_| !crate::party::live());
+                return Some(Action::Open(Route::Party {
+                    start_ms: target.as_ref().map_or(0, |(t, _)| resume_ms(t)),
+                    item_id: target.map(|(t, _)| t.id.clone()),
+                }));
+            }
             "watched" => {
                 toggled(
                     cx,
@@ -860,5 +866,21 @@ impl Page for PersonPage {
 
     fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
         title_menu(cx, &self.titles, id);
+    }
+}
+
+fn resume_ms(item: &Item) -> i64 {
+    format::ticks_to_ms(
+        item.user_data
+            .as_ref()
+            .and_then(|d| d.playback_position_ticks),
+    )
+}
+
+fn party_label() -> &'static str {
+    if crate::party::live() {
+        "Watch party"
+    } else {
+        "Watch together"
     }
 }

@@ -23,6 +23,7 @@ use werk_storage::images::Fit;
 
 use crate::page::{Ctx, TextEvent, View};
 use crate::pages;
+use crate::party;
 use crate::pictures::Pictures;
 use crate::session::{self, Session};
 use crate::{App, Nav as NavUi, Perf, Router, Start};
@@ -499,6 +500,47 @@ impl State {
         }
     }
 
+    /// Carries out what the watch party asks.
+    fn party(&mut self, effects: Vec<party::Effect>) {
+        for effect in effects {
+            match effect {
+                party::Effect::Toast(text) => self.toast(text),
+                party::Effect::Find {
+                    playlist_item_id,
+                    item,
+                    binge_group,
+                } => {
+                    let client = self.loader.client().clone();
+                    self.loader
+                        .message(party::lookup(client, playlist_item_id, item, binge_group));
+                }
+                party::Effect::Close(item_id) => {
+                    let watching = matches!(
+                        self.nav.current(),
+                        Route::Play { item_id: on, .. } if *on == item_id
+                    );
+                    if watching {
+                        self.perform(Action::Back);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Plays for everyone, when the TV is in a party, instead of here.
+    fn play_for_party(&mut self, item_id: &str, version: Option<String>, start_ms: i64) -> bool {
+        if !party::live() || party::bound(item_id).is_some() {
+            return false;
+        }
+        let client = self.loader.client().clone();
+        let id = item_id.to_owned();
+        self.loader.message(async move {
+            let items = party::items_for(client, id, version).await;
+            Msg::PartyPlay { items, start_ms }
+        });
+        true
+    }
+
     /// Carries out what a page asked.
     fn perform(&mut self, action: Action) {
         // Live TV opens as it was left: the list, or the guide.
@@ -512,6 +554,24 @@ impl State {
             Action::Switch(Route::Live) if guide() => Action::Switch(Route::Guide),
             other => other,
         };
+        if let Action::Open(Route::Play {
+            item_id,
+            start_ms,
+            version,
+        })
+        | Action::Replace(Route::Play {
+            item_id,
+            start_ms,
+            version,
+        }) = &action
+            && self.play_for_party(item_id, version.clone(), start_ms.unwrap_or(0))
+        {
+            // A picker that asked gives way.
+            if matches!(action, Action::Replace(_)) {
+                self.perform(Action::Back);
+            }
+            return;
+        }
         match action {
             Action::Open(route) => {
                 self.sound(Sound::Confirm);
@@ -547,6 +607,7 @@ impl State {
                 self.enter(Some(session));
             }
             Action::SignOut => {
+                party::leave();
                 // The server forgets the token too.
                 let client = self.loader.client().clone();
                 self.loader.runtime().spawn(async move {
@@ -589,6 +650,18 @@ impl State {
             Action::Player(command) => self.command(command),
             Action::Play { item, resume } => {
                 self.sound(Sound::Confirm);
+                let kept = item
+                    .user_data
+                    .as_ref()
+                    .and_then(|d| d.playback_position_ticks);
+                let start = if resume {
+                    werk_core::format::ticks_to_ms(kept)
+                } else {
+                    0
+                };
+                if self.play_for_party(&item.id, None, start) {
+                    return;
+                }
                 self.nav.go(Route::Play {
                     item_id: item.id.clone(),
                     start_ms: (!resume).then_some(0),
@@ -647,6 +720,35 @@ impl State {
             }
             Msg::Account(name) => self.account = name,
             Msg::AskWho => self.perform(Action::Open(Route::Who)),
+            Msg::Party(wire) => {
+                let store = self.loader.store();
+                let user = self.loader.client().user();
+                let on = |key| crate::settings::get(store, &user, key) != "false";
+                let effects = party::wire(wire, on("partyMessages"), on("partyReactions"));
+                self.party(effects);
+            }
+            Msg::PartyFound {
+                playlist_item_id,
+                found,
+            } => {
+                let (effects, open) = party::found(&playlist_item_id, found);
+                self.party(effects);
+                if let Some((item_id, version, start_ms)) = open {
+                    let route = Route::Play {
+                        item_id,
+                        start_ms: Some(start_ms),
+                        version: Some(version),
+                    };
+                    // The party opens over itself and the player alike.
+                    let over =
+                        matches!(self.nav.current(), Route::Play { .. } | Route::Party { .. });
+                    self.perform(if over {
+                        Action::Replace(route)
+                    } else {
+                        Action::Open(route)
+                    });
+                }
+            }
             Msg::Remote(Remote::Show(id)) => self.perform(Action::Open(Route::Item { id })),
             Msg::Remote(Remote::Play {
                 item_id,
@@ -666,6 +768,7 @@ impl State {
                     Action::Open(route)
                 });
             }
+            Msg::PartyPlay { items, start_ms } => party::play(&items, start_ms),
             Msg::Page { token, data } => {
                 if let Some(index) = self.stack.iter().position(|e| e.token == token) {
                     self.with_entry(index, |view, cx| view.data(cx, data));

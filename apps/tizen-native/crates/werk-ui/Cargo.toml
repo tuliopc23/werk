@@ -21,7 +21,9 @@ werk-media.workspace = true
 werk-storage.workspace = true
 
 [dev-dependencies]
+futures-util.workspace = true
 i-slint-backend-testing = "=1.19.1"
+tokio-tungstenite.workspace = true
 
 [build-dependencies]
 slint-build.workspace = true

@@ -6334,6 +6334,7 @@ dependencies = [
 name = "werk-ui"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "i-slint-backend-testing",
  "jiff",
  "qrcode",
@@ -6343,6 +6344,7 @@ dependencies = [
  "slint",
  "slint-build",
  "tokio",
+ "tokio-tungstenite",
  "url",
  "werk-app",
  "werk-core",

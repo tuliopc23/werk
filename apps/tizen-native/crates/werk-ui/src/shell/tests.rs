@@ -1246,3 +1246,134 @@ fn a_report_goes_to_the_server() {
     tv.keys(&[Key::Down, Key::Select]);
     assert!(tv.requests("POST /AIOStreams/Reports") > 0);
 }
+
+/// A relay that lets the starter in, queues what is played and starts it once
+/// the player is ready. It keeps what it was told.
+fn relay(runtime: &tokio::runtime::Runtime) -> (String, Arc<Mutex<Vec<Value>>>) {
+    use futures_util::{SinkExt, StreamExt};
+    use tokio_tungstenite::tungstenite::Message;
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("listener");
+    let base = format!("http://{}", listener.local_addr().expect("address"));
+    listener.set_nonblocking(true).expect("nonblocking");
+    let heard = Arc::new(Mutex::new(Vec::new()));
+    let log = heard.clone();
+    runtime.spawn(async move {
+        let listener = tokio::net::TcpListener::from_std(listener).expect("tokio");
+        while let Ok((stream, _)) = listener.accept().await {
+            let log = log.clone();
+            tokio::spawn(async move {
+                let Ok(mut socket) = tokio_tungstenite::accept_async(stream).await else {
+                    return;
+                };
+                while let Some(Ok(message)) = socket.next().await {
+                    let Some(said) = message
+                        .to_text()
+                        .ok()
+                        .and_then(|t| serde_json::from_str::<Value>(t).ok())
+                    else {
+                        continue;
+                    };
+                    log.lock().expect("log").push(said.clone());
+                    let request = &said["request"];
+                    let answer = match (said["t"].as_str(), request["type"].as_str()) {
+                        (Some("create"), _) => json!({
+                            "t": "welcome", "you": "me", "seat": "s", "ticket": "k",
+                            "lock": {"control": false, "joins": false}, "chat": [],
+                            "members": [{"id": "me", "name": said["name"], "host": true}],
+                        }),
+                        (_, Some("Play")) => json!({"t": "queue", "by": "me", "queue": {
+                            "reason": "NewPlaylist", "playingIndex": 0,
+                            "startPositionMs": 0, "isPlaying": false,
+                            "playlist": [{"playlistItemId": "p0",
+                                "ref": request["items"][0]["ref"], "runtimeMs": 0}],
+                        }}),
+                        (_, Some("Ready")) => json!({"t": "command", "command": {
+                            "playlistItemId": "p0", "command": "Pause",
+                            "positionMs": 0, "when": 0,
+                        }}),
+                        (Some("ping"), _) => {
+                            json!({"t": "pong", "t0": said["t0"], "t1": 1, "t2": 1})
+                        }
+                        _ => continue,
+                    };
+                    let _ = socket.send(Message::text(answer.to_string())).await;
+                }
+            });
+        }
+    });
+    (base, heard)
+}
+
+#[test]
+fn a_party_plays_for_everyone_and_keeps_the_player_with_it() {
+    let mut tv = Tv::new(true);
+    let (base, heard) = relay(&tv._runtime);
+    let said = |kind: &str| {
+        let heard = heard.lock().expect("log");
+        heard
+            .iter()
+            .any(|m| m["t"] == kind || m["request"]["type"] == kind)
+    };
+    let until = |tv: &mut Tv, done: &dyn Fn(&Tv) -> bool| {
+        let patience = Instant::now() + Duration::from_secs(10);
+        while !done(tv) {
+            assert!(
+                Instant::now() < patience,
+                "{:?}",
+                heard.lock().expect("log")
+            );
+            std::thread::sleep(Duration::from_millis(20));
+            tv.wait(100);
+            tv.settle();
+        }
+    };
+    tv.open(Route::Party {
+        item_id: None,
+        start_ms: 0,
+    });
+    tv.keys(&[Key::Up, Key::Select, Key::Down, Key::Select]);
+    tv.shell.text_entered(base);
+    tv.settle();
+    tv.keys(&[Key::Down]);
+    tv.keys(&[Key::Select]);
+    until(&mut tv, &|_| crate::party::live());
+
+    tv.open(Route::Item { id: "m1".into() });
+    tv.keys(&[Key::Select]);
+    until(&mut tv, &|tv| {
+        matches!(tv.shell.state.borrow().nav.current(), Route::Play { .. })
+    });
+    for event in [
+        Event::Loaded {
+            duration_ms: 600_000,
+        },
+        Event::Buffering(false),
+        Event::Position {
+            ms: 1,
+            duration_ms: 600_000,
+        },
+    ] {
+        tv.shell.player_event(event);
+    }
+    until(&mut tv, &|_| said("Ready"));
+    until(&mut tv, &|tv| {
+        tv.actions
+            .borrow()
+            .contains(&Action::Player(werk_media::Command::Pause(true)))
+    });
+    // The remote asks the group, not the player.
+    tv.keys(&[Key::Play]);
+    until(&mut tv, &|_| said("Unpause"));
+    tv.keys(&[Key::Back, Key::Back]);
+    until(&mut tv, &|_| {
+        heard
+            .lock()
+            .expect("log")
+            .iter()
+            .any(|m| m["request"]["ignoreWait"] == true)
+    });
+    assert!(crate::party::away());
+    crate::party::leave();
+    until(&mut tv, &|_| said("leave"));
+}
