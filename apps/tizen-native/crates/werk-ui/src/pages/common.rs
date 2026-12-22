@@ -57,13 +57,47 @@ pub fn set_card_look(look: CardLook) {
     }
 }
 
+/// Why the server can't play it: not out yet, or simply not there.
+pub fn unavailable(item: &Item) -> Option<&'static str> {
+    (item.location_type.as_deref() == Some("Virtual")).then(|| {
+        if dated_ahead(item) != Some(false) {
+            "Unaired"
+        } else {
+            "Missing"
+        }
+    })
+}
+
+fn dated_ahead(item: &Item) -> Option<bool> {
+    let date = item.premiere_date.as_deref()?;
+    let at = date.parse::<jiff::Timestamp>().ok()?;
+    Some(at > jiff::Timestamp::now())
+}
+
+/// What the app may start by itself, such as the next episode.
+pub fn pickable(item: &Item) -> bool {
+    let marked = LOOK.read().is_ok_and(|look| look.unaired);
+    unavailable(item).is_none() && !(marked && airs_later(item))
+}
+
+/// A recorded or on-demand sports event, whose length gives away how it went.
+fn is_replay(item: &Item) -> bool {
+    let sport = |g: &String| {
+        let g = g.trim();
+        g.eq_ignore_ascii_case("sport") || g.eq_ignore_ascii_case("sports")
+    };
+    !item.is("TvChannel")
+        && item.is_live != Some(true)
+        && (item.is_sports == Some(true) || item.genres.iter().any(sport))
+}
+
+/// Whether spoilers are hidden and this one's length would be one.
+pub fn hides_length(item: &Item) -> bool {
+    LOOK.read().is_ok_and(|look| look.blur) && is_replay(item)
+}
+
 fn airs_later(item: &Item) -> bool {
-    item.is("Episode")
-        && item
-            .premiere_date
-            .as_deref()
-            .and_then(|d| d.parse::<jiff::Timestamp>().ok())
-            .is_some_and(|at| at > jiff::Timestamp::now())
+    item.is("Episode") && dated_ahead(item) == Some(true)
 }
 
 /// Takes from a card what the settings keep back.
@@ -79,8 +113,13 @@ fn redact(item: &Item, look: CardLook, card: &mut Card) {
             card.title = format!("Episode {number}");
         }
     }
-    if look.unaired && airs_later(item) {
+    if let Some(why) = unavailable(item) {
+        card.badge = why.into();
+    } else if look.unaired && airs_later(item) {
         card.badge = "Unaired".into();
+    }
+    if look.blur && is_replay(item) {
+        card.progress = 0.0;
     }
     // Only posters that stand on their own go without words.
     if item.is("Movie") || item.is("Series") {
@@ -235,5 +274,40 @@ mod tests {
         let mut shown = card();
         redact(&later, ALL, &mut shown);
         assert_eq!(shown.badge, "Unaired");
+    }
+}
+
+#[cfg(test)]
+mod kept_back_tests {
+    use super::*;
+
+    fn item(json: serde_json::Value) -> Item {
+        serde_json::from_value(json).unwrap_or_default()
+    }
+
+    #[test]
+    fn what_cannot_play_says_why_and_is_never_picked() {
+        let ahead = item(serde_json::json!({ "Id": "a", "Type": "Episode",
+            "LocationType": "Virtual", "PremiereDate": "2099-01-01T00:00:00Z" }));
+        let gone = item(serde_json::json!({ "Id": "b", "Type": "Episode",
+            "LocationType": "Virtual", "PremiereDate": "2001-01-01T00:00:00Z" }));
+        assert_eq!(unavailable(&ahead), Some("Unaired"));
+        assert_eq!(unavailable(&gone), Some("Missing"));
+        assert!(!pickable(&ahead) && !pickable(&gone));
+        assert!(pickable(&item(serde_json::json!({ "Id": "c" }))));
+    }
+
+    #[test]
+    fn a_recorded_match_is_a_replay_and_the_channel_is_not() {
+        let kind = |kind: &str, live: bool| {
+            item(serde_json::json!({ "Id": "m", "Type": kind, "IsLive": live,
+                "Genres": [" Sports "] }))
+        };
+        assert!(is_replay(&kind("Movie", false)));
+        assert!(!is_replay(&kind("Program", true)));
+        assert!(!is_replay(&kind("TvChannel", false)));
+        assert!(!is_replay(&item(
+            serde_json::json!({ "Id": "x", "Genres": ["Sports drama"] })
+        )));
     }
 }

@@ -255,7 +255,10 @@ impl ItemPage {
     fn target(&self) -> Option<(&Item, String)> {
         let item = self.item.as_ref()?;
         let target = if item.is("Series") {
-            self.next_up.as_ref().or(self.episodes.first())?
+            self.next_up
+                .as_ref()
+                .or_else(|| self.episodes.iter().find(|e| pickable(e)))
+                .or(self.episodes.first())?
         } else if item.is("BoxSet") || item.is("Playlist") {
             // The first still to be watched.
             self.members
@@ -273,6 +276,7 @@ impl ItemPage {
         );
         let code = format::episode_code(target.parent_index_number, target.index_number);
         let label = match (position > 0, code.filter(|_| target.is("Episode"))) {
+            (true, _) if hides_length(target) => "Resume".into(),
             (true, _) => format!("Resume {}", clock(position)),
             (false, Some(code)) => format!("Play {code}"),
             (false, None) => "Play".into(),
@@ -441,7 +445,7 @@ impl Page for ItemPage {
         let mut facts: Vec<String> = Vec::new();
         facts.extend(item.production_year.map(|y| y.to_string()));
         let runtime = format::duration(format::ticks_to_ms(item.run_time_ticks));
-        if !runtime.is_empty() {
+        if !runtime.is_empty() && !hides_length(item) {
             facts.push(runtime);
         }
         facts.extend(item.official_rating.clone());

@@ -30,6 +30,22 @@ pub fn episode_code(season: Option<i64>, episode: Option<i64>) -> Option<String>
 
 /// The line under a card's title.
 pub fn subtitle(item: &Item) -> String {
+    if item.is("Program") {
+        let at = item
+            .start_date
+            .as_deref()
+            .and_then(|d| d.parse::<jiff::Timestamp>().ok())
+            .map(|t| {
+                let local = t.to_zoned(jiff::tz::TimeZone::system());
+                local.strftime("%H:%M").to_string()
+            });
+        return [item.channel_name.clone(), at]
+            .into_iter()
+            .flatten()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+    }
     if item.is("Episode") {
         let code = episode_code(item.parent_index_number, item.index_number);
         return [code, item.name.clone()]

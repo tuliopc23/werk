@@ -103,5 +103,13 @@ impl Artwork<'_> {
 
     pub fn logo(&self, item: &Item, css: f32) -> Option<String> {
         self.image(Some(&item.id), "Logo", Self::own(item, "Logo"), css)
+            .or_else(|| {
+                self.image(
+                    item.parent_logo_item_id.as_deref(),
+                    "Logo",
+                    item.parent_logo_image_tag.as_deref(),
+                    css,
+                )
+            })
     }
 }

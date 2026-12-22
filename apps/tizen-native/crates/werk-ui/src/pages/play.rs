@@ -2,6 +2,7 @@
 //! draws the controls, sheets, subtitles and prompts over it and drives the
 //! `Playback` engine.
 
+use super::common::hides_length;
 use std::any::Any;
 use std::collections::VecDeque;
 use std::rc::Rc;
@@ -2071,7 +2072,11 @@ impl PlayPage {
                         &format!(
                             "{} of {}",
                             clock(playback.position_ms),
-                            clock(playback.duration_ms)
+                            if self.item.as_ref().is_some_and(hides_length) {
+                                "–".to_owned()
+                            } else {
+                                clock(playback.duration_ms)
+                            }
                         ),
                         false,
                     ),
@@ -2864,9 +2869,17 @@ impl View for PlayPage {
             ui.set_remaining(to.into());
             ui.set_progress(share);
         }
+        // A replay keeps its length, end and progress to itself.
+        let hidden = self.item.as_ref().is_some_and(hides_length);
+        if hidden {
+            ui.set_remaining(Default::default());
+            ui.set_progress(0.0);
+        }
         let ends = jiff::Zoned::now()
             .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
             .map(|t| t.strftime(current::clock_format()).to_string())
+            .ok()
+            .filter(|_| !hidden)
             .unwrap_or_default();
         let clock = match self.look.clock {
             "" => String::new(),

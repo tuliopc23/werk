@@ -808,7 +808,9 @@ const gaps = ordered.filter((op) => !NOT_ON_TV[`${op.method.toUpperCase()} ${op.
     web: op.web,
     native: {
       called: files.length > 0,
-      queryMissing: files.length ? Object.keys(op.query).filter((k) => !says(here, k)) : Object.keys(op.query),
+      queryMissing: files.length ? Object.keys(op.query).filter(
+            (k) => !new RegExp(`"${k}["=]|[?&]${k}=`, 'i').test(here)
+          ) : Object.keys(op.query),
       bodyMissing: [...sent].filter((f) => !shows(f)).sort(),
       fieldsMissing: [...wanted]
         .filter((f) => !shows(f) && !Object.keys(NOT_ON_TV).some((key) => key.endsWith(`.${f}`)))
