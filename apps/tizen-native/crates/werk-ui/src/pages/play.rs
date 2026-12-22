@@ -590,6 +590,8 @@ impl PlayPage {
         let on = |key| settings::on(loader.store(), &user, key);
         let (fillers, recaps) = (on("skipFillers"), on("skipRecaps"));
         let merged = self.live && settings::get(loader.store(), &user, "liveMerge") != "false";
+        // Another channel showing the same match comes before another feed.
+        let backup = loader.backup_after(&self.item_id);
         self.spawn(
             loader,
             async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
@@ -621,6 +623,9 @@ impl PlayPage {
                 } else {
                     items
                 };
+                if backup.is_some() {
+                    p.fallback = backup.clone();
+                }
                 let Some(at) = items.iter().position(|v| v["Id"] == id.as_str()) else {
                     return;
                 };

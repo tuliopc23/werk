@@ -133,6 +133,8 @@ fn play(channel: &str) -> Action {
 struct Feed {
     id: String,
     name: String,
+    /// Every matched channel, to fall back on.
+    all: Vec<String>,
 }
 
 /// The best of the channels matched to a match, which the server lists first.
@@ -141,7 +143,13 @@ fn best_feed(channels: &[Value]) -> Option<Feed> {
     Some(Feed {
         id: first["channelId"].as_str()?.to_owned(),
         name: first["channelName"].as_str()?.to_owned(),
+        all: matched(channels),
     })
+}
+
+fn matched(channels: &[Value]) -> Vec<String> {
+    let ids = channels.iter().filter_map(|c| c["channelId"].as_str());
+    ids.map(str::to_owned).collect()
 }
 
 fn open(id: &str) -> Option<Action> {
@@ -585,6 +593,8 @@ impl Page for HubPage {
             "retry" => self.fetch(cx),
             _ => {
                 if let Some(channel) = id.strip_prefix("watch:") {
+                    let all = self.feed.as_ref().map(|(_, f)| f.all.as_slice());
+                    cx.loader.set_backups(channel, all.unwrap_or_default());
                     return Some(play(channel));
                 }
                 return open(id);
@@ -886,15 +896,13 @@ impl Page for MatchPage {
     }
 
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
-        if let Some(channel) = id.strip_prefix("watch:") {
+        let channel = id
+            .strip_prefix("watch:")
+            .or_else(|| id.strip_prefix("channel:"));
+        if let Some(channel) = channel {
+            let all = matched(self.channels.as_deref().unwrap_or_default());
+            cx.loader.set_backups(channel, &all);
             return Some(play(channel));
-        }
-        if let Some(channel) = id.strip_prefix("channel:") {
-            return Some(Action::Open(Route::Play {
-                item_id: channel.into(),
-                start_ms: None,
-                version: None,
-            }));
         }
         if let Some(tab) = id.strip_prefix("tab:") {
             self.tab = ["watch", "actions", "stats", "lineups", "card"]
@@ -1303,6 +1311,7 @@ mod tests {
         let feed = Feed {
             id: "c1".into(),
             name: "Sports One".into(),
+            all: vec!["c1".into(), "c2".into()],
         };
         let mut page = HubPage {
             hub: Some(hub()),
@@ -1325,6 +1334,8 @@ mod tests {
         assert!(lead.buttons[0].primary && !lead.buttons[1].primary);
         let went = drive(&loader, &mut page, |p, cx| p.activate(cx, "watch:c1"));
         assert!(matches!(went, Some(Action::Open(Route::Play { item_id, .. })) if item_id == "c1"));
+        assert_eq!(loader.backup_after("c1").as_deref(), Some("c2"));
+        assert_eq!(loader.backup_after("c2"), None);
         // With no channel matched, the match's page is what Select opens.
         page.feed = None;
         let lead = led(&page).expect("a lead");

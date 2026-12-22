@@ -171,6 +171,10 @@ impl State {
     /// ones opened.
     fn reconcile(&mut self) {
         let wanted = self.nav.stack().to_vec();
+        // What a match could fall back on goes when its player does.
+        if !matches!(wanted.last(), Some(Route::Play { .. })) {
+            self.loader.set_backups("", &[]);
+        }
         let keep = self
             .stack
             .iter()
@@ -985,6 +989,11 @@ impl Shell {
         if let Some(verdict) = state.pace.frame(at) {
             state.judged(verdict);
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn loader(&self) -> Loader {
+        self.state.borrow().loader.clone()
     }
 
     /// The kind of page on top, for the log: never which title or channel.

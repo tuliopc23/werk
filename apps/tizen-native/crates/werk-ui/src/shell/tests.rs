@@ -836,3 +836,29 @@ fn a_server_that_is_down_is_said_and_tried_again() {
     tv.settle();
     assert!(tv.requests("/System/Info/Public") > before);
 }
+
+#[test]
+fn a_match_falls_back_on_its_other_channels_until_the_player_closes() {
+    let mut tv = Tv::new(true);
+    let all = ["tvchannel1".to_owned(), "tvchannel2".to_owned()];
+    let loader = tv.shell.loader();
+    loader.set_backups("tvchannel1", &all);
+    tv.open(Route::Play {
+        item_id: "tvchannel1".into(),
+        start_ms: None,
+        version: Some("v1".into()),
+    });
+    let on_second =
+        |tv: &Tv| matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == "tvchannel2");
+    for _ in 0..4 {
+        tv.shell.player_event(Event::Error("gone".into()));
+        tv.settle();
+        if on_second(&tv) {
+            break;
+        }
+    }
+    assert!(on_second(&tv), "still on {:?}", tv.route());
+    tv.press(Key::Back);
+    tv.press(Key::Back);
+    assert_eq!(loader.backup_after("tvchannel1"), None);
+}

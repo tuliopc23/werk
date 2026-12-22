@@ -164,6 +164,8 @@ pub struct Loader {
     hero_pictures: Arc<Lane>,
     /// Tasks still running.
     busy: Arc<AtomicUsize>,
+    /// Channels showing what is being watched, the chosen one first.
+    backups: Arc<Mutex<Vec<String>>>,
     /// Which session this loader is for, and what it has running.
     session: u64,
     running: Arc<Mutex<Vec<AbortHandle>>>,
@@ -185,6 +187,7 @@ impl Loader {
             pictures: Lane::new(PICTURES_AT_ONCE),
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             busy: Arc::default(),
+            backups: Arc::default(),
             session: 0,
             running: Arc::default(),
         }
@@ -209,10 +212,36 @@ impl Loader {
         Loader {
             client: client.with_cache(Arc::new(Answers(self.store.clone()))),
             session: self.session + 1,
+            backups: Arc::default(),
             pictures: Lane::new(PICTURES_AT_ONCE),
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             ..self.clone()
         }
+    }
+
+    /// Holds the channels to fall back on, `chosen` first, then the rest as
+    /// listed. An empty list forgets them.
+    pub fn set_backups(&self, chosen: &str, all: &[String]) {
+        let others = all.iter().filter(|id| *id != chosen);
+        *self.backups() = if all.is_empty() {
+            Vec::new()
+        } else {
+            std::iter::once(&chosen.to_owned())
+                .chain(others)
+                .cloned()
+                .collect()
+        };
+    }
+
+    /// The channel to try after `id`, if it is one of those held.
+    pub fn backup_after(&self, id: &str) -> Option<String> {
+        let held = self.backups();
+        let at = held.iter().position(|held| held == id)?;
+        held.get(at + 1).cloned()
+    }
+
+    fn backups(&self) -> std::sync::MutexGuard<'_, Vec<String>> {
+        self.backups.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn running(&self) -> std::sync::MutexGuard<'_, Vec<AbortHandle>> {
