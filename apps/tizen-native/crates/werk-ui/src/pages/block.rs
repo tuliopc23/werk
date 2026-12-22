@@ -138,6 +138,12 @@ pub trait Page: Sized + 'static {
 
     fn tick(&mut self, _cx: &mut Cx<Self>) {}
 
+    /// An arrow, when the page moves its own focus. False leaves it to the
+    /// engine.
+    fn steer(&mut self, _cx: &mut Cx<Self>, _direction: Direction) -> bool {
+        false
+    }
+
     /// A number key, when the page uses them.
     fn digit(&mut self, _digit: u8) -> bool {
         false
@@ -338,6 +344,11 @@ impl<P: Page> BlockView<P> {
                         width: cx.px(88.0),
                         height: cx.px(88.0),
                     }
+                } else if cell.kind == Kind::Station {
+                    Fit::Within {
+                        width: cx.px(40.0),
+                        height: cx.px(40.0),
+                    }
                 } else if cell.kind == Kind::Match {
                     Fit::Within {
                         width: cx.px(28.0),
@@ -480,6 +491,13 @@ impl<P: Page> View for BlockView<P> {
             }
             Input::Press { key, repeat } => {
                 if let Some(direction) = key.direction() {
+                    let steered = self.menu.is_none()
+                        && self.bar.is_none()
+                        && with!(self, loader, p, pcx => p.steer(&mut pcx, direction));
+                    if steered {
+                        self.moves += 1;
+                        return self.settle(loader);
+                    }
                     self.step(direction);
                     return None;
                 }

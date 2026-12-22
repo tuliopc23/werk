@@ -4,6 +4,7 @@ pub mod block;
 pub mod browse;
 pub mod common;
 pub mod entry;
+pub mod guide;
 pub mod home;
 pub mod live;
 pub mod menu;
@@ -43,6 +44,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::History => view(route, browse::HistoryPage::default()),
         Route::Calendar => view(route, browse::CalendarPage::default()),
         Route::Live => view(route, live::LivePage::default()),
+        Route::Guide => view(route, guide::GuidePage::new()),
         Route::Reminder {
             channel_id,
             title,
@@ -89,7 +91,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Competition { .. } => Page::Competition,
         Route::Team { .. } => Page::Team,
         Route::Match { .. } => Page::Match,
-        Route::Live | Route::Reminder { .. } => Page::Live,
+        Route::Live | Route::Guide | Route::Reminder { .. } => Page::Live,
         Route::Calendar => Page::Calendar,
         Route::Search => Page::Search,
         Route::Discover { .. } => Page::Discover,

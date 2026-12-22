@@ -11,6 +11,7 @@ use werk_app::screen::{Badge, Block, Button, Card, Lead, Line, Screen, Shape, Ta
 use werk_core::sports::{Fixture, Hub, MatchDetail, MatchStatus, StandingRow, Team, lead};
 
 use super::block::{Cx, Page};
+use super::live::play;
 use crate::settings;
 
 fn live(status: MatchStatus) -> bool {
@@ -118,15 +119,6 @@ fn scoreboard(f: &Fixture, heading: String, hide: bool, buttons: Vec<Button>) ->
         badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
         buttons,
     }))
-}
-
-/// Plays a live channel.
-fn play(channel: &str) -> Action {
-    Action::Open(Route::Play {
-        item_id: channel.to_owned(),
-        start_ms: None,
-        version: None,
-    })
 }
 
 /// A channel showing a match.

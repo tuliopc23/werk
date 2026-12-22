@@ -546,6 +546,52 @@ component CellView inherits Rectangle {
             font-weight: 700;
         }
     }
+    if c.kind == 20: Rectangle {
+        border-radius: 12px;
+        background: Theme.raised;
+        Crest {
+            x: 18px;
+            y: 12px;
+            width: 40px;
+            height: 40px;
+            source: c.image;
+            letters: c.mark;
+            tint: c.tint;
+        }
+        Label {
+            x: 74px;
+            y: 10px;
+            width: parent.width - 82px;
+            height: 24px;
+            text: c.title;
+        }
+        Label {
+            x: 74px;
+            y: 34px;
+            width: parent.width - 82px;
+            height: 20px;
+            text: c.value;
+            color: Theme.muted;
+            font-size: Theme.text-small;
+        }
+    }
+    if c.kind == 21: Rectangle {
+        border-radius: 12px;
+        background: c.focused ? Theme.ink : Theme.raised;
+        border-width: c.selected ? 2px : 0px;
+        border-color: Theme.signal;
+        clip: true;
+        if parent.width > 40px: Label {
+            x: 12px;
+            width: parent.width - 20px;
+            height: parent.height;
+            text: c.title == "" ? "No information" : c.title;
+            color: c.focused ? Theme.video-ink : c.title == "" ? Theme.muted : Theme.ink;
+        }
+    }
+    if c.kind == 22: Rectangle {
+        background: Theme.signal;
+    }
     if c.kind == 11: LineCell {
         width: parent.width;
         height: parent.height;

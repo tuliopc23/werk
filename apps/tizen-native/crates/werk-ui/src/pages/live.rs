@@ -62,10 +62,25 @@ impl Programme {
     }
 }
 
-struct Channel {
-    item: Item,
-    number: String,
+pub(super) struct Channel {
+    pub(super) item: Item,
+    pub(super) number: String,
     now: Option<Programme>,
+}
+
+impl Channel {
+    pub(super) fn favourite(&self) -> bool {
+        self.item.user_data.as_ref().is_some_and(|d| d.is_favorite)
+    }
+}
+
+/// Plays a live channel.
+pub(super) fn play(channel: &str) -> Action {
+    Action::Open(Route::Play {
+        item_id: channel.to_owned(),
+        start_ms: None,
+        version: None,
+    })
 }
 
 /// Keeps the first of the channels listed under one name. The player finds the
@@ -85,7 +100,7 @@ fn merge(channels: &mut Vec<Channel>) {
     });
 }
 
-fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
+pub(super) fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
     let list = answer["Items"].take();
     let mut channels: Vec<Channel> = list
         .as_array()
@@ -214,10 +229,6 @@ impl LivePage {
         ))
     }
 
-    fn favourite(c: &Channel) -> bool {
-        c.item.user_data.as_ref().is_some_and(|d| d.is_favorite)
-    }
-
     fn card(loader: &Loader, c: &Channel) -> Card {
         let mut card = item_card(loader.client(), &c.item, Shape::Channel);
         card.id = format!("channel:{}", c.item.id);
@@ -247,7 +258,10 @@ impl Page for LivePage {
     fn screen(&self, loader: &Loader) -> Screen {
         let user = loader.client().user();
         let first = settings::on(loader.store(), &user, "liveFavouritesFirst");
-        let mut blocks = vec![Block::Title("Live TV".into())];
+        let mut blocks = vec![
+            Block::Title("Live TV".into()),
+            Block::Buttons(vec![Button::new("grid", "Guide").icon("calendar")]),
+        ];
         if let Some((typed, _)) = &self.typed {
             blocks.push(Block::Code(typed.clone()));
         }
@@ -306,7 +320,7 @@ impl Page for LivePage {
         let favourites: Vec<Card> = self
             .channels
             .iter()
-            .filter(|c| first && Self::favourite(c))
+            .filter(|c| first && c.favourite())
             .map(|c| Self::card(loader, c))
             .collect();
         blocks.push(Block::Rail {
@@ -320,7 +334,7 @@ impl Page for LivePage {
             cards: self
                 .channels
                 .iter()
-                .filter(|c| !(first && Self::favourite(c)))
+                .filter(|c| !(first && c.favourite()))
                 .map(|c| Self::card(loader, c))
                 .collect(),
         });
@@ -348,6 +362,7 @@ impl Page for LivePage {
             return self.remind(cx, index.parse().ok()?);
         }
         match id {
+            "grid" => return Some(Action::Open(Route::Guide)),
             "close" => self.open = None,
             "retry" => self.fetch(cx),
             _ => {
@@ -364,7 +379,7 @@ impl Page for LivePage {
         else {
             return;
         };
-        let favourite = Self::favourite(c);
+        let favourite = c.favourite();
         let id = &c.item.id;
         cx.menu(
             c.item.name.clone().unwrap_or_default(),

@@ -105,6 +105,36 @@ pub struct Lead {
     pub buttons: Vec<Button>,
 }
 
+/// A channel's name and picture, at the start of its row in the guide.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Station {
+    pub name: String,
+    pub number: String,
+    pub logo: Option<String>,
+}
+
+/// One programme's block: `x` and `w` are shares of the time shown.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Span {
+    pub id: String,
+    pub title: String,
+    pub x: f32,
+    pub w: f32,
+    pub reminder: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Guide {
+    /// What is focused: its name, then its channel and hours.
+    pub title: String,
+    pub facts: String,
+    /// The ruler's times, evenly across.
+    pub times: Vec<String>,
+    /// Where now falls across the time shown.
+    pub now: Option<f32>,
+    pub rows: Vec<(Station, Vec<Span>)>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Card {
     pub id: String,
@@ -256,6 +286,7 @@ pub enum Block {
     },
     Lines(Vec<Line>),
     Lead(Box<Lead>),
+    Guide(Box<Guide>),
     Field {
         id: String,
         label: String,
@@ -312,6 +343,9 @@ pub enum Kind {
     Skeleton,
     Panel,
     Lead,
+    Station,
+    Programme,
+    NowLine,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -449,6 +483,69 @@ impl Layout {
         });
     }
 
+    fn guide(&mut self, guide: &Guide) {
+        const NAMES: f32 = 232.0;
+        const ROW: f32 = 64.0;
+        const GAP: f32 = 4.0;
+        self.text(Kind::Heading, &guide.title, 40.0);
+        self.text(Kind::Text, &guide.facts, 28.0);
+        self.y += 8.0;
+        let left = self.x + NAMES + 8.0;
+        let across = self.width - NAMES - 8.0;
+        let each = across / guide.times.len().max(1) as f32;
+        for (i, time) in guide.times.iter().enumerate() {
+            self.push(Cell {
+                kind: Kind::Text,
+                x: left + each * i as f32,
+                y: self.y,
+                w: each,
+                h: 24.0,
+                title: time.clone(),
+                ..Default::default()
+            });
+        }
+        self.y += 28.0;
+        let top = self.y;
+        for (station, spans) in &guide.rows {
+            self.push(Cell {
+                kind: Kind::Station,
+                x: self.x,
+                y: self.y,
+                w: NAMES,
+                h: ROW,
+                title: station.name.clone(),
+                value: station.number.clone(),
+                image: station.logo.clone(),
+                badges: [Badge::new("", &station.name, None), Badge::default()],
+                ..Default::default()
+            });
+            for span in spans {
+                self.push(Cell {
+                    kind: Kind::Programme,
+                    id: span.id.clone(),
+                    x: left + across * span.x,
+                    y: self.y,
+                    w: (across * span.w - GAP).max(2.0),
+                    h: ROW,
+                    title: span.title.clone(),
+                    selected: span.reminder,
+                    ..Default::default()
+                });
+            }
+            self.y += ROW + GAP;
+        }
+        if let Some(now) = guide.now {
+            self.push(Cell {
+                kind: Kind::NowLine,
+                x: left + across * now,
+                y: top,
+                w: 2.0,
+                h: self.y - top - GAP,
+                ..Default::default()
+            });
+        }
+    }
+
     fn lines(&mut self, lines: &[Line], fixed: bool) {
         // The side column can't scroll, so its rows close up to all fit.
         let (most, gap) = if fixed { (44.0, 4.0) } else { (f32::MAX, 6.0) };
@@ -495,6 +592,7 @@ impl Layout {
                 self.y += LEAD_HEIGHT + 12.0;
                 self.block(&Block::Buttons(lead.buttons.clone()));
             }
+            Block::Guide(guide) => self.guide(guide),
             Block::Title(text) => {
                 self.text(Kind::Title, text, 44.0);
                 self.y += GAP;

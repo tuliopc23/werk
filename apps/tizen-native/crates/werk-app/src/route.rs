@@ -26,6 +26,8 @@ pub enum Route {
         event_id: String,
     },
     Live,
+    /// Channels against time.
+    Guide,
     /// A programme asked about as it starts.
     Reminder {
         channel_id: String,
@@ -140,6 +142,7 @@ impl Route {
                 encode(event_id)
             ),
             Route::Live => "/live".into(),
+            Route::Guide => "/live/guide".into(),
             Route::Reminder {
                 channel_id,
                 title,
@@ -222,6 +225,7 @@ impl Route {
                 event_id: part(4)?,
             },
             ["live"] => Route::Live,
+            ["live", "guide"] => Route::Guide,
             ["reminder", _, _, _] => Route::Reminder {
                 channel_id: part(1)?,
                 title: part(2)?,
@@ -283,6 +287,7 @@ impl Route {
             Route::Team { .. } => "Team",
             Route::Match { .. } => "Match",
             Route::Live => "Live TV",
+            Route::Guide => "Guide",
             Route::Reminder { .. } => "Reminder",
             Route::Calendar => "Calendar",
             Route::Search => "Search",
@@ -306,7 +311,7 @@ impl Route {
             Route::Sports => Some(Tab::Sports),
             Route::Discover { view_id: None } => Some(Tab::Discover),
             Route::Search => Some(Tab::Search),
-            Route::Live => Some(Tab::Live),
+            Route::Live | Route::Guide => Some(Tab::Live),
             Route::Favourites => Some(Tab::Library),
             _ => None,
         }
@@ -339,6 +344,7 @@ mod tests {
                 event_id: "7 8/9".into(),
             },
             Route::Live,
+            Route::Guide,
             Route::Reminder {
                 channel_id: "c1".into(),
                 title: "News at ten".into(),

@@ -5,6 +5,7 @@ pub mod action;
 pub mod chrome;
 pub mod clock;
 pub mod focus;
+pub mod guide;
 pub mod home;
 pub mod keys;
 pub mod load;

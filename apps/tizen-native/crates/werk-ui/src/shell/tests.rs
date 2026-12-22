@@ -802,6 +802,7 @@ fn every_screen_opens_with_one_thing_in_focus() {
     for route in [
         Route::Sports,
         Route::Live,
+        Route::Guide,
         Route::Search,
         Route::Discover { view_id: None },
         Route::Favourites,
