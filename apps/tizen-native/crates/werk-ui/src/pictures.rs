@@ -65,6 +65,11 @@ impl Pictures {
     }
 
     /// The fetch was let go before it began.
+    /// Nothing asked for is coming any more.
+    pub fn abandon(&mut self) {
+        self.asked.clear();
+    }
+
     pub fn forget(&mut self, url: &str) {
         self.asked.remove(url);
     }

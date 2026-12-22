@@ -449,6 +449,7 @@ impl State {
             None => (client.at(String::new()), Route::Servers),
         };
         self.loader = self.loader.with_client(client);
+        self.pictures.abandon();
         self.account = session.map(|s| s.name).unwrap_or_default();
         self.server_logo = None;
         let signed_in = root == Route::Home;

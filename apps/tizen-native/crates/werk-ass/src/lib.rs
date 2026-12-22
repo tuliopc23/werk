@@ -69,6 +69,8 @@ pub struct Styled {
     size: (u32, u32),
     /// The next frame is drawn even where libass sees no change.
     stale: bool,
+    /// Fonts added since libass last looked through them.
+    fonts: bool,
 }
 
 // SAFETY: the three handles belong to this value alone, and libass keeps no
@@ -112,6 +114,7 @@ impl Styled {
             family,
             size: (width, height),
             stale: true,
+            fonts: true,
         };
         styled.font("default", font);
         Some(styled)
@@ -130,16 +133,9 @@ impl Styled {
                 data.as_ptr().cast(),
                 length(data),
             );
-            // Read again, to take the new font in. No system provider.
-            ass_set_fonts(
-                self.renderer.as_ptr(),
-                ptr::null(),
-                self.family.as_ptr(),
-                0,
-                ptr::null(),
-                0,
-            );
         }
+        // Looked through once, at the next frame: each look reads them all.
+        self.fonts = true;
         self.stale = true;
     }
 
@@ -176,6 +172,20 @@ impl Styled {
     /// What shows at `ms`: nothing when the last answer still stands, else
     /// the painted part, or an empty answer for a bare screen.
     pub fn render(&mut self, ms: i64) -> Option<Option<Overlay>> {
+        if std::mem::take(&mut self.fonts) {
+            // SAFETY: a live renderer; libass copies the family name. No
+            // system provider.
+            unsafe {
+                ass_set_fonts(
+                    self.renderer.as_ptr(),
+                    ptr::null(),
+                    self.family.as_ptr(),
+                    0,
+                    ptr::null(),
+                    0,
+                );
+            }
+        }
         let mut changed = 0;
         // SAFETY: both handles are live; the list returned belongs to the
         // renderer and is read before the next call to it.

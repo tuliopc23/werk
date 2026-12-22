@@ -1,7 +1,9 @@
 //! A card rested on opens to 16:9 with its title's details: the web app's
 //! `components/media/card-preview.tsx` as a TV shows it.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
+use tokio::sync::Semaphore;
 
 use werk_core::format;
 use werk_core::jellyfin::{Artwork, Item, ItemExt as _};
@@ -120,8 +122,21 @@ impl Motion {
     }
 }
 
+/// Which fetch is the latest: passing along a row starts one per card.
+static LATEST: AtomicU64 = AtomicU64::new(0);
+/// Decoding takes a core for a while, so one at a time.
+static DECODING: Semaphore = Semaphore::const_new(1);
+/// How long focus stays before a poster is fetched.
+const SETTLE: Duration = Duration::from_millis(300);
+
 pub async fn moving(http: reqwest::Client, url: String, size: (u32, u32, u32)) -> Frames {
+    let number = LATEST.fetch_add(1, Ordering::SeqCst) + 1;
+    let passed = || LATEST.load(Ordering::SeqCst) != number;
     let read = async {
+        tokio::time::sleep(SETTLE).await;
+        if passed() {
+            return None;
+        }
         let response = http.get(&url).send().await.ok()?.error_for_status().ok()?;
         if response
             .content_length()
@@ -130,7 +145,16 @@ pub async fn moving(http: reqwest::Client, url: String, size: (u32, u32, u32)) -
             return None;
         }
         let bytes = response.bytes().await.ok()?;
-        (bytes.len() <= MOST_BYTES).then(|| frames(&bytes, size.0, size.1, size.2))
+        if bytes.len() > MOST_BYTES {
+            return None;
+        }
+        let _turn = DECODING.acquire().await.ok()?;
+        if passed() {
+            return None;
+        }
+        tokio::task::spawn_blocking(move || frames(&bytes, size.0, size.1, size.2))
+            .await
+            .ok()
     };
     let found = read.await.unwrap_or_default();
     Frames(url, found)

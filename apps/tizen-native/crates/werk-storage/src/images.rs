@@ -188,6 +188,14 @@ pub fn frames(bytes: &[u8], width: u32, height: u32, radius: u32) -> Vec<(Decode
     let Ok(frames) = decoded else {
         return Vec::new();
     };
+    // A small file can claim an enormous canvas.
+    let canvas = image::ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()
+        .and_then(|r| r.into_dimensions().ok());
+    if canvas.is_none_or(|(w, h)| u64::from(w) * u64::from(h) > MOST_CANVAS) {
+        return Vec::new();
+    }
     let frames: Vec<_> = frames
         .take(MOST_FRAMES)
         .map_while(Result::ok)
@@ -214,6 +222,8 @@ pub fn frames(bytes: &[u8], width: u32, height: u32, radius: u32) -> Vec<(Decode
 
 /// What one card may hold of a moving picture.
 const MOST_FRAMES: usize = 60;
+/// The most pixels a moving picture's canvas may have.
+const MOST_CANVAS: u64 = 2048 * 2048;
 
 /// Decodes JPEG (via `zune-jpeg`), PNG/WebP (via `image`), or SVG (via `resvg`)
 /// and prepares it as `fit` asks, using `fast_image_resize`.

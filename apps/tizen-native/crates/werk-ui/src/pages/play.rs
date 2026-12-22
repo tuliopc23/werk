@@ -470,6 +470,8 @@ pub struct PlayPage {
     sync: Sync,
     /// libass, while the chosen track keeps its own styling.
     styled: Option<Arc<Mutex<Styled>>>,
+    /// Lines read and not yet given to libass.
+    pending: Vec<(Vec<u8>, i64, i64)>,
     /// A frame is being drawn.
     drawing: bool,
     /// What libass last painted, until the screen has it.
@@ -484,6 +486,8 @@ pub struct PlayPage {
     /// How much later than written the subtitles show, in milliseconds.
     delay: i32,
     cue_index: Option<i64>,
+    /// The version those subtitles belong to.
+    cue_version: String,
     /// The track being read out of the file, by version and number, and what
     /// has been read of it.
     inside_of: Option<(String, usize)>,
@@ -599,6 +603,7 @@ impl PlayPage {
             paused_at: None,
             look: Look::default(),
             styled: None,
+            pending: Vec::new(),
             drawing: false,
             painted: None,
             ask: None,
@@ -640,6 +645,7 @@ impl PlayPage {
             stepped: (None, 0),
             delay: 0,
             cue_index: None,
+            cue_version: String::new(),
             inside_of: None,
             inside: None,
             picture: None,
@@ -791,6 +797,11 @@ impl PlayPage {
                 loader,
                 async move { client.title(&id).await },
                 |p, loader, item| {
+                    if item.is_err() {
+                        p.error = "The server didn't answer.".into();
+                        p.sheet = Some(Sheet::Failed);
+                        p.row = 0;
+                    }
                     if let Ok(item) = item {
                         if item.is("Series") {
                             p.next_up(loader);
@@ -2367,6 +2378,7 @@ impl PlayPage {
     }
 
     fn unstyle(&mut self) {
+        self.pending.clear();
         if self.styled.take().is_some() {
             self.painted = Some(None);
         }
@@ -2393,9 +2405,16 @@ impl PlayPage {
         };
         self.drawing = true;
         let of = styled.clone();
+        let lines = std::mem::take(&mut self.pending);
         self.spawn(
             loader,
-            async move { styled.lock().ok().and_then(|mut s| s.render(ms)) },
+            async move {
+                let mut styled = styled.lock().ok()?;
+                for (event, start, duration) in lines {
+                    styled.line(&event, start, duration);
+                }
+                styled.render(ms)
+            },
             move |p, _, painted| {
                 if p.styled.as_ref().is_some_and(|s| Arc::ptr_eq(s, &of)) {
                     p.drawing = false;
@@ -2412,10 +2431,12 @@ impl PlayPage {
         let Some(playback) = &self.playback else {
             return;
         };
-        if playback.subtitle == self.cue_index {
+        let version = playback.version().map(|v| v.id.clone()).unwrap_or_default();
+        if playback.subtitle == self.cue_index && version == self.cue_version {
             return;
         }
         self.cue_index = playback.subtitle;
+        self.cue_version.clone_from(&version);
         self.cues = None;
         if self.styled.take().is_some() {
             self.painted = Some(None);
@@ -2468,7 +2489,7 @@ impl PlayPage {
                 Some((cues?, (format == SubtitleFormat::Ass).then_some(text)))
             },
             move |p, loader, found| {
-                if p.cue_index == index {
+                if p.cue_index == index && p.cue_version == version {
                     let (cues, script) = match found {
                         Some((cues, script)) => (Some(cues), script),
                         None => (None, None),
@@ -2491,11 +2512,12 @@ impl PlayPage {
             Some((version.id.clone(), p.drawn()?))
         });
         if drawn != self.inside_of {
-            self.inside_of.clone_from(&drawn);
-            self.inside = None;
-            if drawn.is_some() {
+            // The track left behind takes its styling with it.
+            if drawn.is_some() || self.inside_of.is_some() {
                 self.unstyle();
             }
+            self.inside_of.clone_from(&drawn);
+            self.inside = None;
             let version = self.playback.as_ref().and_then(|p| p.version());
             if let (Some((_, nth)), Some(version)) = (&drawn, version) {
                 let client = loader.client();
@@ -2533,12 +2555,9 @@ impl PlayPage {
             {
                 inside.take(lines);
                 let events = inside.events();
-                if let Some(styled) = &p.styled
-                    && let Ok(mut styled) = styled.lock()
-                {
-                    for (event, start, duration) in events {
-                        styled.line(&event, start, duration);
-                    }
+                // Fed by the drawing task: its lock may be held for a frame.
+                if p.styled.is_some() {
+                    p.pending.extend(events);
                 }
             }
         });

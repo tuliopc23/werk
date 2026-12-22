@@ -19,6 +19,8 @@ struct State {
     opening: u64,
     /// Where to start the one being probed, moved by seeks meanwhile.
     waiting: Option<i64>,
+    /// Paused while probing or converting: kept across the loads made here.
+    paused: bool,
     converted: Option<Stream>,
     /// Where a continuous stream starts in the file: the player counts from
     /// there.
@@ -71,6 +73,10 @@ fn start(converter: &Converter, state: &mut State, start_ms: i64) {
         state.from_ms = 0;
         load(stream.url.clone(), start_ms);
     }
+    // A load starts playing unless told otherwise.
+    if state.paused {
+        crate::command(&Command::Pause(true));
+    }
 }
 
 /// Ends what was converting or about to.
@@ -78,9 +84,10 @@ fn end(state: &mut State) {
     state.opening += 1;
     state.waiting = None;
     state.from_ms = 0;
-    if state.converted.take().is_some()
-        && let Some(converter) = converter()
-    {
+    state.paused = false;
+    state.converted = None;
+    // Also ends a probe still reading.
+    if let Some(Some(converter)) = CONVERTER.get() {
         converter.close();
     }
 }
@@ -165,6 +172,10 @@ pub(crate) fn command(command: &Command) {
             if !handled {
                 crate::command(command);
             }
+        }
+        Command::Pause(paused) => {
+            STATE.with_borrow_mut(|state| state.paused = *paused);
+            crate::command(command);
         }
         _ => crate::command(command),
     }

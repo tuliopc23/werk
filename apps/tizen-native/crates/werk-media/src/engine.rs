@@ -21,6 +21,8 @@ const LIVE_UNPLAYED_TRIES: usize = 2;
 const LIVE_HEALTHY_MS: u64 = 15_000;
 const LIVE_START_MS: u64 = 20_000;
 const LIVE_STALL_MS: u64 = 10_000;
+/// Reading a file to convert it can take several tries of the link.
+const CONVERT_START_MS: u64 = 75_000;
 /// A skip button shows while this much of its segment is left.
 const SKIP_MARGIN_MS: i64 = 1_000;
 
@@ -62,6 +64,8 @@ pub struct Playback {
     live_played: bool,
     /// Milliseconds until it is joined again.
     reopen_in: Option<u64>,
+    /// It dropped while paused, and is joined again on play.
+    reopen_on_play: bool,
     pub audio: Option<i64>,
     pub subtitle: Option<i64>,
     /// The subtitle track inside the file being shown, and its line.
@@ -116,6 +120,7 @@ impl Playback {
             live_tries: 0,
             live_played: false,
             reopen_in: None,
+            reopen_on_play: false,
             audio: None,
             subtitle: None,
             embedded: None,
@@ -193,8 +198,12 @@ impl Playback {
         self.buffering = true;
         self.over = false;
         self.reopen_in = None;
+        self.reopen_on_play = false;
         self.watch = if self.live {
             StallWatch::exact(LIVE_START_MS)
+        } else if self.converting() {
+            // The file is read through before the player hears of it.
+            StallWatch::exact(CONVERT_START_MS)
         } else {
             StallWatch::new(START_MS, None)
         };
@@ -463,7 +472,11 @@ impl Playback {
 
     pub fn set_paused(&mut self, paused: bool) -> Vec<Out> {
         self.paused = paused;
-        let mut out = vec![Out::Do(Command::Pause(paused))];
+        let mut out = if !paused && std::mem::take(&mut self.reopen_on_play) {
+            self.open(0)
+        } else {
+            vec![Out::Do(Command::Pause(paused))]
+        };
         out.extend(self.progress(if paused { "Pause" } else { "Unpause" }));
         out
     }
@@ -660,6 +673,12 @@ impl Playback {
     /// else the next one not yet tried.
     fn fail(&mut self, error: String) -> Vec<Out> {
         let at = self.position_ms;
+        // A paused channel stays quiet, after a sleep timer above all.
+        if self.live && self.paused {
+            self.reopen_on_play = true;
+            self.buffering = false;
+            return Vec::new();
+        }
         if self.live {
             let most = if self.live_played {
                 LIVE_WAITS.len()
@@ -874,6 +893,17 @@ mod tests {
         assert!(p.tick(500).is_empty());
         assert_eq!(loads(&p.tick(500)).len(), 1);
         assert!(fail(&mut p).contains(&Out::Failed("gone".into())));
+    }
+
+    #[test]
+    fn a_paused_channel_that_drops_waits_for_play() {
+        let mut p = playback();
+        p.live = true;
+        p.open(0);
+        loaded(&mut p);
+        p.set_paused(true);
+        assert!(p.event(Event::Error("gone".into())).is_empty());
+        assert_eq!(loads(&p.set_paused(false)).len(), 1);
     }
 
     fn loads(out: &[Out]) -> Vec<Option<usize>> {

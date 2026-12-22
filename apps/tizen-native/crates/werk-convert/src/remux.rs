@@ -3,6 +3,7 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::io::Write;
 use std::ptr::NonNull;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicI32, Ordering};
 
 #[repr(C)]
@@ -138,7 +139,7 @@ fn reason(err: &[u8]) -> String {
 pub(crate) struct Remux {
     handle: NonNull<RemuxHandle>,
     /// Read by the C side for as long as the handle lives.
-    cancel: Box<AtomicI32>,
+    cancel: Arc<AtomicI32>,
 }
 
 // SAFETY: the C library locks what its threads share; `cancel` is atomic.
@@ -149,12 +150,16 @@ unsafe impl Sync for Remux {}
 impl Remux {
     /// Reads the file's header and keyframe index. `audio` counts the file's
     /// audio tracks from 0, or -1 for its first DTS or TrueHD one.
-    pub fn probe(url: &str, headers: &str, audio: i32) -> Result<Self, String> {
+    pub fn probe(
+        url: &str,
+        headers: &str,
+        audio: i32,
+        cancel: Arc<AtomicI32>,
+    ) -> Result<Self, String> {
         let url = CString::new(url).map_err(|e| e.to_string())?;
         let headers = CString::new(headers).map_err(|e| e.to_string())?;
-        let cancel = Box::new(AtomicI32::new(0));
-        // SAFETY: the flag is boxed and kept beside the handle.
-        let handle = unsafe { dts_remux_new(&raw const *cancel) };
+        // SAFETY: the flag is on the heap and kept beside the handle.
+        let handle = unsafe { dts_remux_new(Arc::as_ptr(&cancel)) };
         let handle = NonNull::new(handle).ok_or("the converter is not built in")?;
         let remux = Self { handle, cancel };
         let mut err = [0_u8; 160];
@@ -211,7 +216,7 @@ impl Drop for Remux {
 /// seeking while they are asked for in order.
 pub(crate) struct Generator {
     handle: NonNull<GenHandle>,
-    _source: std::sync::Arc<Remux>,
+    _source: Arc<Remux>,
 }
 
 // SAFETY: one thread runs a generator at a time; only `interrupt` is called
@@ -240,7 +245,7 @@ unsafe extern "C" fn write(opaque: *mut c_void, data: *const u8, count: c_int) -
 }
 
 impl Generator {
-    pub fn new(source: &std::sync::Arc<Remux>) -> Result<Self, String> {
+    pub fn new(source: &Arc<Remux>) -> Result<Self, String> {
         let mut err = [0_u8; 160];
         // SAFETY: a live handle and a buffer with its length.
         let handle = unsafe {

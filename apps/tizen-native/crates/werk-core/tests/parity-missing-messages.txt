@@ -529,7 +529,6 @@ The player and its controls
 The player, its controls and video
 The scores service did not answer. Check the connection and try again.
 The server converted {codecs}
-The server didn't answer.
 The server or the addon behind it did not answer. Try again, or pick another catalog.
 The speed test didn't finish. This device is also set to save data, which can slow video down.
 The title, the episode and the time left.

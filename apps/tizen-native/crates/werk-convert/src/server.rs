@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::remux::{Generator, Remux};
 use crate::source::{NET, Net};
@@ -31,6 +31,7 @@ struct Slot {
     busy: bool,
     segment: i32,
     stop: Arc<AtomicI32>,
+    taken: Instant,
 }
 
 struct Session {
@@ -49,6 +50,7 @@ impl Session {
     /// idle or new one, else the one busy longest is stopped.
     fn take(&self, segment: i32) -> Result<(usize, Arc<Generator>, Arc<AtomicI32>), String> {
         let mut slots = lock(&self.slots);
+        let mut interrupted = false;
         loop {
             let idle = |slot: &Slot| !slot.busy;
             let continues = slots
@@ -78,9 +80,13 @@ impl Session {
                 slot.busy = true;
                 slot.segment = segment;
                 slot.stop = Arc::new(AtomicI32::new(0));
+                slot.taken = Instant::now();
                 return Ok((index, generator, Arc::clone(&slot.stop)));
             }
-            if !coming && let Some(oldest) = slots.first() {
+            if !coming
+                && !std::mem::replace(&mut interrupted, true)
+                && let Some(oldest) = slots.iter().min_by_key(|s| s.taken)
+            {
                 oldest.stop.store(1, Ordering::SeqCst);
                 if let Some(generator) = &oldest.generator {
                     generator.interrupt();
@@ -310,6 +316,8 @@ pub struct Converter {
     port: u16,
     current: Arc<Mutex<Option<Arc<Session>>>>,
     sessions: Mutex<u32>,
+    /// Raised to stop the probe under way.
+    probing: Mutex<Option<Arc<AtomicI32>>>,
 }
 
 impl Converter {
@@ -336,6 +344,7 @@ impl Converter {
             port,
             current,
             sessions: Mutex::new(0),
+            probing: Mutex::default(),
         })
     }
 
@@ -345,7 +354,15 @@ impl Converter {
     /// on the network, so call it off the UI thread.
     pub fn open(&self, url: &str, headers: &str, audio: i32) -> Result<Stream, String> {
         let number = self.close_and_count();
-        let remux = Arc::new(Remux::probe(url, headers, audio)?);
+        let cancel: Arc<AtomicI32> = Arc::default();
+        {
+            let sessions = lock(&self.sessions);
+            if *sessions != number {
+                return Err("superseded".into());
+            }
+            *lock(&self.probing) = Some(Arc::clone(&cancel));
+        }
+        let remux = Arc::new(Remux::probe(url, headers, audio, cancel)?);
         let info = remux.info()?;
         // Guessing the address must be harder than counting.
         let nanos = std::time::UNIX_EPOCH
@@ -367,6 +384,7 @@ impl Converter {
                 busy: false,
                 segment: -1,
                 stop: Arc::default(),
+                taken: Instant::now(),
             })
             .collect();
         let session = Session {
@@ -407,6 +425,9 @@ impl Converter {
         let (number, ended) = {
             let mut sessions = lock(&self.sessions);
             *sessions += 1;
+            if let Some(probe) = lock(&self.probing).take() {
+                probe.store(1, Ordering::SeqCst);
+            }
             (*sessions, lock(&self.current).take())
         };
         if let Some(session) = ended {
