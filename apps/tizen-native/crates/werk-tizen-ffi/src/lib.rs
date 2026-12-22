@@ -326,6 +326,9 @@ pub extern "C" fn werk_pause() {
 #[unsafe(no_mangle)]
 pub extern "C" fn werk_resume() {
     log::line("resumed");
+    if let Some(shell) = shell() {
+        shell.resumed();
+    }
     runloop::wake();
 }
 

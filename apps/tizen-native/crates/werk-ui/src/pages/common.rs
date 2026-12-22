@@ -32,7 +32,13 @@ pub fn items(mut value: Value) -> Vec<Item> {
         Some(list) => list.take(),
         None => value,
     };
-    serde_json::from_value(list).unwrap_or_default()
+    let Value::Array(list) = list else {
+        return Vec::new();
+    };
+    // One that can't be read is left out, not the list with it.
+    list.into_iter()
+        .filter_map(|v| serde_json::from_value(v).ok())
+        .collect()
 }
 
 /// What the settings ask of every card.

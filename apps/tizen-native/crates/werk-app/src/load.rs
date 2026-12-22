@@ -93,6 +93,10 @@ pub enum Msg {
         playlist_item_id: String,
         found: Result<(String, String), String>,
     },
+    /// The account's settings are down, and whether the server has Live TV.
+    Synced(Option<bool>),
+    /// The server no longer takes the session's token.
+    Expired,
     /// From one session's loads, so that a later one can tell it apart.
     Of(u64, Box<Msg>),
     /// The server has more than one person to pick from.
@@ -499,7 +503,10 @@ impl Loader {
         if spec.source != RowSource::Resume || !merge_next_up {
             return Ok(items);
         }
-        let next = RowSpec::next_up().fetch(&self.client).await?;
+        let next = RowSpec::next_up()
+            .fetch(&self.client)
+            .await
+            .unwrap_or_default();
         Ok(merge_rows(
             &items,
             &next,

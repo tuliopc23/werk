@@ -117,7 +117,6 @@ pub enum Focused {
 }
 
 pub struct Home {
-    pub tabs: Vec<Tab>,
     rows: Vec<Row>,
     screen: Screen,
     hero_items: Vec<Item>,
@@ -136,7 +135,6 @@ pub struct Home {
 impl Default for Home {
     fn default() -> Self {
         let mut home = Home {
-            tabs: chrome::default_tabs(),
             rows: Vec::new(),
             screen: Screen::default(),
             hero_items: Vec::new(),
@@ -282,7 +280,7 @@ impl Home {
     }
 
     fn zones(&self) -> Vec<Vec<Zone>> {
-        let mut bands = vec![chrome::band(&self.tabs, 0)];
+        let mut bands = vec![chrome::band(&chrome::default_tabs(), 0)];
         let mut first = true;
         for (i, row) in self.rows.iter().enumerate() {
             if !row.loaded || row.items.is_empty() {
@@ -393,7 +391,7 @@ impl Home {
     /// Steps with the navigation down the side: up and down within it, right
     /// out of it, and left into it from the start of a row.
     fn step_beside(&mut self, direction: Direction) -> bool {
-        let last = self.tabs.len().saturating_sub(1);
+        let last = chrome::default_tabs().len().saturating_sub(1);
         match (self.focused(), direction) {
             (Focused::Tab(i), Direction::Up) if i > 0 => self.screen.focus(TABS, i - 1),
             (Focused::Tab(i), Direction::Down) if i < last => self.screen.focus(TABS, i + 1),
@@ -430,7 +428,9 @@ impl Home {
         }
         match key {
             Key::Select => match self.focused() {
-                Focused::Tab(i) => self.tabs.get(i).map(|tab| Action::Open(route_for(*tab))),
+                Focused::Tab(i) => chrome::default_tabs()
+                    .get(i)
+                    .map(|tab| Action::Open(route_for(*tab))),
                 Focused::Account => Some(Action::Open(Route::Settings {
                     section: Some("account".into()),
                 })),
@@ -501,12 +501,15 @@ mod tests {
         assert_eq!(home.focused(), Focused::Tab(1));
         assert!(home.step_beside(Direction::Up));
         assert!(!home.step_beside(Direction::Left));
-        for _ in 0..home.tabs.len() {
+        for _ in 0..chrome::default_tabs().len() {
             home.step_beside(Direction::Down);
         }
         assert_eq!(home.focused(), Focused::Account);
         assert!(home.step_beside(Direction::Up));
-        assert_eq!(home.focused(), Focused::Tab(home.tabs.len() - 1));
+        assert_eq!(
+            home.focused(),
+            Focused::Tab(chrome::default_tabs().len() - 1)
+        );
     }
 
     #[test]

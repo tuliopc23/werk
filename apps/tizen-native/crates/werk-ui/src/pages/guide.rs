@@ -3,6 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
+use werk_app::chrome::Tab;
 
 use serde_json::{Value, json};
 use werk_app::action::{Action, TextKind};
@@ -689,7 +690,7 @@ impl Page for GuidePage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(4),
+            tab: Some(Tab::Live),
             ..Default::default()
         }
     }

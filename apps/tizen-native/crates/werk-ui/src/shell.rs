@@ -127,6 +127,8 @@ struct State {
     account: String,
     /// A configuration's own logo, shown in place of Werk's.
     server_logo: Option<String>,
+    /// Whether the server lists a Live TV view.
+    live_tv: bool,
     intro: Intro,
     /// What the host does with what the app can't: leaving, playing.
     host: Option<HostFn>,
@@ -247,6 +249,25 @@ impl State {
         self.remote = signed_in.then(|| self.loader.remote());
     }
 
+    /// Brings down the account's settings and what the server offers.
+    fn refresh_account(&self) {
+        let client = self.loader.client().clone();
+        let store = self.loader.store().clone();
+        self.loader.message(async move {
+            let me = client.get::<serde_json::Value>("/Users/Me", &[]).await;
+            if matches!(me, Err(werk_core::CoreError::Api { status: 401, .. })) {
+                return Msg::Expired;
+            }
+            crate::settings::pull(client.clone(), store).await;
+            let user = [("userId", client.user())];
+            let views = client.get::<serde_json::Value>("/UserViews", &user).await;
+            Msg::Synced(views.ok().map(|v| {
+                let mut all = v["Items"].as_array().into_iter().flatten();
+                all.any(|v| v["CollectionType"] == "livetv")
+            }))
+        });
+    }
+
     /// The account's look and tabs, as the settings have them.
     fn dress(&mut self) {
         let Some(app) = self.app.upgrade() else {
@@ -272,12 +293,6 @@ impl State {
             theme.set_accent(colour(*accent));
             theme.set_base(colour(*base));
         }
-        let tabs: Vec<slint::SharedString> = ["Home", "Sports", "Discover", "Search", "Library"]
-            .into_iter()
-            .map(|name| werk_core::i18n::current::tr(name).into())
-            .collect();
-        app.global::<crate::Nav>()
-            .set_names(slint::ModelRc::new(slint::VecModel::from(tabs)));
         let rail = get("aiostreams-web-interface-tv-navigation") == "rail";
         app.global::<crate::Nav>().set_rail(rail);
         werk_app::chrome::use_rail(rail);
@@ -290,6 +305,17 @@ impl State {
         app.global::<crate::Surface>()
             .set_style(glass(&get("aiostreams-web-theme-glass-surface")));
         werk_app::chrome::hide_sports(get("sports") == "off");
+        werk_app::chrome::show_live(self.live_tv && get("liveTv") != "off");
+        let tabs = werk_app::chrome::default_tabs();
+        let names: Vec<slint::SharedString> = tabs
+            .iter()
+            .map(|tab| werk_core::i18n::current::tr(&format!("{tab:?}")).into())
+            .collect();
+        let icons: Vec<i32> = tabs.iter().map(|tab| *tab as i32).collect();
+        app.global::<crate::Nav>()
+            .set_names(slint::ModelRc::new(slint::VecModel::from(names)));
+        app.global::<crate::Nav>()
+            .set_tabs(slint::ModelRc::new(slint::VecModel::from(icons)));
         werk_app::screen::set_poster_percent(match get("posterSize").as_str() {
             "small" => 85,
             "large" => 120,
@@ -457,6 +483,10 @@ impl State {
         self.stack.clear();
         self.dress();
         self.listen(signed_in);
+        self.live_tv = false;
+        if signed_in {
+            self.refresh_account();
+        }
         self.stale_home = false;
         self.reconcile();
         if signed_in {
@@ -715,6 +745,13 @@ impl State {
         };
         match msg {
             Msg::Picture { url, picture } => self.pictures.put(url, picture),
+            Msg::Synced(live) => {
+                if let Some(live) = live {
+                    self.live_tv = live;
+                }
+                self.dress();
+            }
+            Msg::Expired => self.perform(Action::SignOut),
             Msg::Dropped(url) => self.pictures.forget(&url),
             Msg::Server(server) => {
                 // The server sends its own logo when the configuration has
@@ -939,8 +976,8 @@ pub(crate) fn live_row(store: &werk_storage::WerkStorage, user: &str) -> LiveRow
         .filter(|id| !id.is_empty())
         .map(str::to_owned)
         .collect::<Vec<_>>();
-    let channels = get("liveTv") != "off";
-    let sports = get("sports") != "off";
+    let channels = get("liveTv") == "home";
+    let sports = get("sports") == "home";
     recent.truncate(if channels { 12 } else { 0 });
     LiveRow {
         channels,
@@ -997,6 +1034,7 @@ impl Shell {
             next_token: 0,
             account: String::new(),
             server_logo: None,
+            live_tv: false,
             intro: Intro::Playing { since, brief },
             host: None,
             host_keyboard: false,
@@ -1063,6 +1101,14 @@ impl Shell {
     }
 
     /// Forgets held keys, as when the app leaves the screen.
+    /// Back in front: the account may have changed elsewhere.
+    pub fn resumed(&self) {
+        let state = self.state.borrow();
+        if !state.loader.client().user().is_empty() {
+            state.refresh_account();
+        }
+    }
+
     pub fn release_keys(&self) {
         self.state.borrow_mut().keys.reset();
     }

@@ -421,6 +421,7 @@ pub struct PlayPage {
     subtitled: std::collections::HashSet<String>,
     /// The audio and subtitle languages kept per show.
     picks: Value,
+    picks_read: bool,
     /// Each version's badges, once matched.
     marked: std::cell::RefCell<std::collections::HashMap<String, Vec<String>>>,
     segments: Option<Value>,
@@ -619,6 +620,7 @@ impl PlayPage {
             youtube_asked: false,
             subtitled: Default::default(),
             picks: Value::Null,
+            picks_read: false,
             marked: Default::default(),
             segments: None,
             previous: None,
@@ -847,11 +849,13 @@ impl PlayPage {
                     );
                     (
                         info.map_err(|e| e.to_string()),
-                        picks.unwrap_or_default()["CustomPrefs"].clone(),
+                        // Nothing read is nothing to write back over.
+                        picks.ok().map(|mut p| p["CustomPrefs"].take()),
                     )
                 },
                 |p, loader, (info, picks)| {
-                    p.picks = picks;
+                    p.picks_read = picks.is_some();
+                    p.picks = picks.unwrap_or_default();
                     match info {
                         Ok(info) => {
                             p.info = Some(info);
@@ -1020,6 +1024,9 @@ impl PlayPage {
             self.picks = json!({});
         }
         self.picks[&show] = entry.into();
+        if !self.picks_read {
+            return;
+        }
         let (client, picks) = (loader.client().clone(), self.picks.clone());
         self.spawn(
             loader,
@@ -1271,7 +1278,7 @@ impl PlayPage {
         };
         let user = loader.client().user();
         let (path, query) = if self.live {
-            let query = vec![("userId", user), ("addCurrentProgram", "true".into())];
+            let query = vec![("userId", user), ("addCurrentProgram", "false".into())];
             ("/LiveTv/Channels".to_owned(), query)
         } else if let Some(series) = &item.series_id {
             (format!("/Shows/{series}/Episodes"), vec![("userId", user)])
@@ -1289,8 +1296,18 @@ impl PlayPage {
         let backup = loader.backup_after(&self.item_id);
         self.spawn(
             loader,
-            async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
-            move |p, _, list| {
+            async move {
+                let mut list = client.get::<Value>(&path, &query).await.unwrap_or_default();
+                // What is on, for those near the one playing.
+                if wrap && let Some(all) = list["Items"].as_array_mut() {
+                    let here = all.iter().position(|v| v["Id"] == id.as_str()).unwrap_or(0);
+                    let from = here.saturating_sub(20);
+                    let to = (here + 40).min(all.len());
+                    werk_core::home::live::on_now(&client, &mut all[from..to]).await;
+                }
+                (list, id)
+            },
+            move |p, _, (list, id)| {
                 if !p.live {
                     let all = list["Items"].as_array().into_iter().flatten();
                     p.episodes = all.map(Listed::read).collect();

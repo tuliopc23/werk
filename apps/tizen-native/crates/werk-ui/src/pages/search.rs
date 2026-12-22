@@ -2,6 +2,7 @@
 //! kind, and a link to play. The web app's `app/search`.
 
 use std::time::Duration;
+use werk_app::chrome::Tab;
 
 use serde_json::Value;
 use werk_app::action::{Action, TextKind};
@@ -390,7 +391,7 @@ impl Page for SearchPage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(3),
+            tab: Some(Tab::Search),
             ..Default::default()
         }
     }

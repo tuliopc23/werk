@@ -27,19 +27,34 @@ pub fn default_tabs() -> Vec<Tab> {
         Tab::Sports,
         Tab::Discover,
         Tab::Search,
+        Tab::Live,
         Tab::Library,
     ];
     if SPORTS_HIDDEN.load(Ordering::Relaxed) {
         tabs.retain(|t| *t != Tab::Sports);
     }
+    if !LIVE_SHOWN.load(Ordering::Relaxed) {
+        tabs.retain(|t| *t != Tab::Live);
+    }
     tabs
 }
 
+/// Where `tab` stands on the bar.
+pub fn place(tab: Tab) -> Option<usize> {
+    default_tabs().iter().position(|t| *t == tab)
+}
+
 static SPORTS_HIDDEN: AtomicBool = AtomicBool::new(false);
+static LIVE_SHOWN: AtomicBool = AtomicBool::new(false);
 
 /// The account's "Sports: Hidden".
 pub fn hide_sports(hidden: bool) {
     SPORTS_HIDDEN.store(hidden, Ordering::Relaxed);
+}
+
+/// Whether the server has Live TV and the account shows it.
+pub fn show_live(shown: bool) {
+    LIVE_SHOWN.store(shown, Ordering::Relaxed);
 }
 
 /// The bar's band: its tabs, centred, entered on `current`, and the account

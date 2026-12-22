@@ -37,6 +37,8 @@ pub struct Client {
     cache: Option<Arc<dyn ResponseCache>>,
     /// Where ESPN is asked, for a server without sports routes.
     sports: String,
+    /// Whether this server has sports routes, once asked.
+    served: Arc<std::sync::OnceLock<bool>>,
 }
 
 impl Client {
@@ -49,6 +51,7 @@ impl Client {
             device,
             cache: None,
             sports: crate::sports::direct::ESPN.to_owned(),
+            served: Arc::default(),
         }
     }
 
@@ -84,6 +87,7 @@ impl Client {
             base: base.into().trim_end_matches('/').to_owned(),
             token: None,
             user_id: None,
+            served: Arc::default(),
             ..self.clone()
         }
     }
@@ -161,14 +165,25 @@ impl Client {
         if !path.starts_with("/Werk/Sports/") {
             return self.fetch(path, query).await;
         }
-        match self.fetch::<Value>(path, query).await {
-            Ok(answer) => Ok(serde_json::from_value(answer)?),
-            Err(CoreError::Api { status: 404, .. }) => {
-                let answer = Box::pin(crate::sports::direct::answer(self, path, query)).await?;
-                self.keep(path, query, answer)
-            }
-            Err(error) => Err(error),
+        if self.serves_sports().await {
+            return self.fetch(path, query).await;
         }
+        let answer = Box::pin(crate::sports::direct::answer(self, path, query)).await?;
+        self.keep(path, query, answer)
+    }
+
+    /// Whether the server answers the sports calls. One that could not be
+    /// reached is asked again the next time.
+    async fn serves_sports(&self) -> bool {
+        if let Some(known) = self.served.get() {
+            return *known;
+        }
+        let catalog = self.fetch::<Value>("/Werk/Sports/Catalog", &[]).await;
+        let served = matches!(&catalog, Ok(c) if c["competitions"].is_array());
+        if !matches!(catalog, Err(CoreError::Connection(_) | CoreError::Http(_))) {
+            let _ = self.served.set(served);
+        }
+        served
     }
 
     /// Keeps an answer put together here, and reads it.
@@ -291,7 +306,24 @@ impl Client {
 
     /// A file's bytes, such as a picture's.
     pub async fn bytes(&self, url: &str) -> Result<Vec<u8>, CoreError> {
-        self.send(self.http.get(url)).await
+        if self.ours(url) {
+            return self.send(self.http.get(url)).await;
+        }
+        // Another host learns nothing about the session.
+        let response = self
+            .http
+            .get(url)
+            .send()
+            .await
+            .and_then(reqwest::Response::error_for_status)
+            .map_err(|e| CoreError::Connection(e.without_url().to_string()))?;
+        read_body(response).await
+    }
+
+    /// Whether `url` is on this server.
+    fn ours(&self, url: &str) -> bool {
+        let origin = |u: &str| url::Url::parse(u).ok().map(|u| u.origin());
+        origin(url).is_some() && origin(url) == origin(&self.base)
     }
 
     async fn send(&self, request: reqwest::RequestBuilder) -> Result<Vec<u8>, CoreError> {
@@ -315,14 +347,7 @@ impl Client {
             .get(reqwest::header::RETRY_AFTER)
             .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
             .map(|seconds| seconds * 1000);
-        let mut response = response;
-        let mut body = Vec::new();
-        while let Some(chunk) = response.chunk().await? {
-            if body.len() + chunk.len() > MOST_BYTES {
-                return Err(CoreError::Connection("the answer is too large".into()));
-            }
-            body.extend_from_slice(&chunk);
-        }
+        let body = read_body(response).await?;
         if status.is_success() {
             return Ok(body);
         }
@@ -354,6 +379,18 @@ impl Client {
             )),
         }
     }
+}
+
+/// An answer's bytes, refused past what one may weigh.
+async fn read_body(mut response: reqwest::Response) -> Result<Vec<u8>, CoreError> {
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if body.len() + chunk.len() > MOST_BYTES {
+            return Err(CoreError::Connection("the answer is too large".into()));
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
 }
 
 #[cfg(test)]

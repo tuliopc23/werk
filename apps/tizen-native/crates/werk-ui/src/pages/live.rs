@@ -2,6 +2,7 @@
 //! one's programmes beside them.
 
 use std::time::Duration;
+use werk_app::chrome::Tab;
 
 use serde_json::Value;
 use werk_app::action::{Action, TextKind};
@@ -72,7 +73,10 @@ fn merge(channels: &mut Vec<Channel>) {
         .map(|c| c.item.name.as_deref().unwrap_or_default());
     let first: std::collections::HashSet<usize> = werk_core::live::feeds(names)
         .iter()
-        .filter_map(|feeds| feeds.first().copied())
+        .filter_map(|feeds| {
+            let favourite = feeds.iter().find(|i| channels[**i].favourite());
+            favourite.or(feeds.first()).copied()
+        })
         .collect();
     let mut at = 0;
     channels.retain(|_| {
@@ -155,14 +159,25 @@ impl LivePage {
         let merged = settings::get(cx.loader.store(), &user, "liveMerge") != "false";
         let first = settings::on(cx.loader.store(), &user, "liveFavouritesFirst");
         let (path, query) = self.groups.request(cx.loader);
+        let group = self.groups.current(cx.loader);
         cx.get(
             path,
             query,
             move |answer| lineup(answer, merged, first),
-            |p, cx, answer| {
+            move |p, cx, answer| {
+                if p.groups.current(cx.loader) != group {
+                    return;
+                }
                 p.loaded = true;
                 match answer {
                     Ok(channels) => {
+                        // A genre kept from before may be gone from the server.
+                        let own = [groups::ALL, groups::FAVOURITES, groups::RECENT];
+                        if channels.is_empty() && !own.contains(&group.as_str()) {
+                            Groups::pick(cx.loader, groups::ALL);
+                            p.fetch(cx);
+                            return;
+                        }
                         let began = p.channels.is_empty();
                         p.channels = channels;
                         p.rest.clear();
@@ -406,7 +421,7 @@ impl Page for LivePage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(4),
+            tab: Some(Tab::Live),
             ..Default::default()
         }
     }

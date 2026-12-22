@@ -2,6 +2,7 @@
 //! 1280 x 720 page, and the rule that moves focus between them. One renderer
 //! draws the cells, so a page only says what it holds.
 
+use crate::chrome::Tab;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use std::collections::HashMap;
@@ -421,7 +422,7 @@ pub struct Screen {
     /// A narrow centred column, for the pages before the app.
     pub narrow: bool,
     /// The top bar's lit tab, when the page has a top bar.
-    pub tab: Option<usize>,
+    pub tab: Option<Tab>,
     pub bar: bool,
     /// A menu or dialog over the page: its heading and rows.
     pub overlay: Option<(String, Vec<Line>)>,

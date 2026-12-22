@@ -124,13 +124,16 @@ export global Nav {
     in property <bool> rail-named;
     // "pill", "bar" or "fade".
     in property <string> top-bar;
+    // Every page there is an icon for, and those the bar lists now.
     in property <[image]> icons: [
         @image-url("icons/home.svg"),
         @image-url("icons/sports.svg"),
         @image-url("icons/discover.svg"),
         @image-url("icons/search.svg"),
+        @image-url("icons/live.svg"),
         @image-url("icons/library.svg"),
     ];
+    in property <[int]> tabs: [0, 1, 2, 3, 5];
     // Tabs name their page beside the icon when `named`.
     in property <[string]> names: ["Home", "Sports", "Discover", "Search", "Library"];
     in property <bool> named;

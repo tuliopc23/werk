@@ -2,6 +2,7 @@
 //! showing it.
 
 use std::time::Duration;
+use werk_app::chrome::Tab;
 
 use serde_json::Value;
 use werk_app::action::Action;
@@ -34,6 +35,8 @@ fn kickoff(start: &str, format: &str) -> String {
         })
         .unwrap_or_default()
 }
+
+const UNREADABLE: &str = "The answer couldn't be read";
 
 /// A match's state as the web app words it.
 fn state(f: &Fixture) -> String {
@@ -340,6 +343,7 @@ impl HubPage {
                     return;
                 }
                 match answer {
+                    Ok(None) => p.error = UNREADABLE.into(),
                     Ok(hub) => {
                         p.hub = hub;
                         p.error.clear();
@@ -650,7 +654,7 @@ impl Page for HubPage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(1),
+            tab: Some(Tab::Sports),
             ..Default::default()
         }
     }
@@ -749,6 +753,7 @@ impl MatchPage {
             Vec::new(),
             |v| serde_json::from_value(v).ok(),
             |p, _, answer| match answer {
+                Ok(None) => p.error = UNREADABLE.into(),
                 Ok(detail) => {
                     p.detail = detail;
                     p.error.clear();

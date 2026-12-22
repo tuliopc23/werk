@@ -35,13 +35,13 @@ export component TopBar inherits Rectangle {
     Glass {
         floating: Nav.top-bar == "pill" || Nav.top-bar == "";
         private property <length> tab: Nav.named ? 138px : 52px;
-        private property <length> inner: Nav.icons.length * (self.tab + 4px) - 4px;
+        private property <length> inner: Nav.tabs.length * (self.tab + 4px) - 4px;
         x: (parent.width - self.width) / 2;
         y: 25px;
         width: self.inner + 14px;
         height: 62px;
 
-        for icon[i] in Nav.icons: Rectangle {
+        for which[i] in Nav.tabs: Rectangle {
             private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
             x: 7px + i * (parent.tab + 4px);
             y: 7px;
@@ -57,7 +57,7 @@ export component TopBar inherits Rectangle {
                 y: 12px;
                 width: 24px;
                 height: 24px;
-                source: icon;
+                source: Nav.icons[which];
                 colorize: parent.fg;
             }
             if Nav.named: Text {
@@ -115,7 +115,7 @@ export component Rail inherits Rectangle {
     private property <bool> corner: Nav.rail-shape == "corner" && !self.entered;
     private property <bool> open: self.entered || (Nav.rail-named && Nav.rail-shape != "corner");
     private property <bool> docked: Nav.rail-shape == "docked";
-    private property <int> count: Nav.icons.length + 1;
+    private property <int> count: Nav.tabs.length + 1;
     private property <length> top: self.docked ? (self.height - self.count * 52px - 10px) / 2 : 0px;
     width: 88px;
 
@@ -131,7 +131,7 @@ export component Rail inherits Rectangle {
             y: 19px;
             width: 24px;
             height: 24px;
-            source: Nav.icons[max(0, Nav.current)];
+            source: Nav.icons[Nav.tabs[max(0, Nav.current)]];
             colorize: Theme.signal;
         }
     }
@@ -151,7 +151,7 @@ export component Rail inherits Rectangle {
         height: root.count * 52px + 10px;
         animate width { duration: 200ms; easing: ease-out; }
 
-        for icon[i] in Nav.icons: Rectangle {
+        for which[i] in Nav.tabs: Rectangle {
             private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
             x: 7px;
             y: 7px + i * 52px;
@@ -167,7 +167,7 @@ export component Rail inherits Rectangle {
                 y: 12px;
                 width: 24px;
                 height: 24px;
-                source: icon;
+                source: Nav.icons[which];
                 colorize: parent.fg;
             }
             if root.open: Text {
@@ -183,7 +183,7 @@ export component Rail inherits Rectangle {
         }
         Rectangle {
             x: 7px;
-            y: 7px + Nav.icons.length * 52px;
+            y: 7px + Nav.tabs.length * 52px;
             width: parent.width - 14px;
             height: 48px;
             border-radius: 24px;

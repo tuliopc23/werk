@@ -39,7 +39,7 @@ fn channel(raw: &Value) -> Option<Item> {
 }
 
 /// Gives each channel the programme on now. One without keeps its name alone.
-async fn on_now(client: &Client, channels: &mut [Value]) {
+pub async fn on_now(client: &Client, channels: &mut [Value]) {
     if channels.is_empty() {
         return;
     }

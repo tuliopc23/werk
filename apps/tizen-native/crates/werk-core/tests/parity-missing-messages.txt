@@ -251,7 +251,6 @@ Match my device
 Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing.
 Mini player
 Month
-More
 More can be sent once the party is back.
 More dialogue boost
 More info
@@ -556,7 +555,6 @@ This is how subtitles will look.
 This is what the device recorded about it. Sending or saving the report helps get it fixed.
 This isn't a .wgsl pass file.
 This isn't a link the app can play.
-This item was not found
 This link didn't start: {error}
 This page didn't load.
 This person didn’t load

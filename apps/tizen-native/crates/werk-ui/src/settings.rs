@@ -107,12 +107,11 @@ pub fn set(store: &WerkStorage, user: &str, key: &str, value: &str) {
 
 /// Sends one of the account's settings, already `set` here, to the server.
 pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: String) {
-    // One at a time, each sending what is kept by then: a slow save can't put
-    // an older value over a newer one.
-    static ORDER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     if !synced(&key) {
         return;
     }
+    // Each sends what is kept by its turn: a slow save can't put an older
+    // value over a newer one.
     let _turn = ORDER.lock().await;
     let user = client.user();
     let Some(value) = store.get_setting(&scope(&key, &user), &key).ok().flatten() else {
@@ -121,14 +120,23 @@ pub async fn save(client: Client, store: std::sync::Arc<WerkStorage>, key: Strin
     send(&client, user, key, value).await;
 }
 
+/// One write of a preferences document at a time.
+static ORDER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// Writes one key into a user's preferences document, keeping the rest.
 async fn send(client: &Client, user: String, key: String, value: String) {
+    // The write replaces the document, so without it nothing is written.
+    let Some(mut prefs) = document(client, &user).await else {
+        return;
+    };
+    prefs.insert(key, Value::String(value));
+    write(client, user, prefs).await;
+}
+
+async fn write(client: &Client, user: String, mut prefs: Document) {
+    prefs.insert("saved".into(), "1".into());
     let path = format!("/DisplayPreferences/{DOC}");
     let query = [("client", DOC.to_owned()), ("userId", user)];
-    let kept: Value = client.get(&path, &query).await.unwrap_or_default();
-    let mut prefs = kept["CustomPrefs"].as_object().cloned().unwrap_or_default();
-    prefs.insert(key, Value::String(value));
-    prefs.insert("saved".into(), "1".into());
     let url = client.url(&path, &query);
     let request = client
         .http()
@@ -138,19 +146,51 @@ async fn send(client: &Client, user: String, key: String, value: String) {
     let _ = request.send().await;
 }
 
-/// Brings the account's settings down from the server.
+/// Brings the account's settings down from the server. One reset elsewhere is
+/// reset here; an account with nothing saved takes this TV's.
 pub async fn pull(client: Client, store: std::sync::Arc<WerkStorage>) {
     let user = client.user();
-    for (key, value) in document(&client, &user).await {
-        if synced(&key) {
-            set(&store, &user, &key, &value);
+    let turn = ORDER.lock().await;
+    let Some(theirs) = document(&client, &user).await else {
+        return;
+    };
+    let mine = format!("prefs:{user}");
+    if theirs.contains_key("saved") {
+        for key in keys().keys().filter(|k| synced(k)) {
+            match theirs.get(key).and_then(Value::as_str) {
+                Some(value) if !value.is_empty() => set(&store, &user, key, value),
+                _ => {
+                    // Kept empty on purpose is a list emptied on this TV.
+                    let kept = store.get_setting(&mine, key).ok().flatten();
+                    if kept.is_some_and(|v| !v.is_empty()) {
+                        let _ = store.delete_setting(&mine, key);
+                    }
+                }
+            }
+        }
+    } else {
+        let here: Document = keys()
+            .keys()
+            .filter(|k| synced(k))
+            .filter_map(|k| {
+                Some((
+                    k.clone(),
+                    store.get_setting(&mine, k).ok().flatten()?.into(),
+                ))
+            })
+            .collect();
+        if !here.is_empty() {
+            write(&client, user.clone(), here).await;
         }
     }
+    drop(turn);
     let me: Value = client.get("/Users/Me", &[]).await.unwrap_or_default();
     if let Some(everyone) = me["aiostreams"]["everyone"].as_str() {
         let now = jiff::Timestamp::now().as_second();
-        for (key, value) in document(&client, everyone).await {
-            let _ = store.set_setting(EVERYONE, &key, &value, now);
+        for (key, value) in document(&client, everyone).await.unwrap_or_default() {
+            if let Some(value) = value.as_str() {
+                let _ = store.set_setting(EVERYONE, &key, value, now);
+            }
         }
     }
 }
@@ -200,27 +240,29 @@ pub async fn save_for(
     if everyone {
         let _ = store.set_setting(EVERYONE, &stored, &value, now);
     }
+    let _turn = ORDER.lock().await;
     send(&client, target, stored, value).await;
 }
 
 /// Brings another profile's settings, or everyone's, down.
 pub async fn pull_for(client: Client, store: std::sync::Arc<WerkStorage>, target: String) {
     let now = jiff::Timestamp::now().as_second();
-    for (key, value) in document(&client, &target).await {
-        let _ = store.set_setting(&format!("prefs:{target}"), &key, &value, now);
+    for (key, value) in document(&client, &target).await.unwrap_or_default() {
+        let Some(value) = value.as_str() else {
+            continue;
+        };
+        let _ = store.set_setting(&format!("prefs:{target}"), &key, value, now);
     }
 }
 
-async fn document(client: &Client, user: &str) -> Vec<(String, String)> {
+type Document = serde_json::Map<String, Value>;
+
+/// A user's preferences, or `None` when they couldn't be read.
+async fn document(client: &Client, user: &str) -> Option<Document> {
     let path = format!("/DisplayPreferences/{DOC}");
     let query = [("client", DOC.to_owned()), ("userId", user.to_owned())];
-    let doc: Value = client.get(&path, &query).await.unwrap_or_default();
-    doc["CustomPrefs"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
-        .collect()
+    let doc: Value = client.get(&path, &query).await.ok()?;
+    Some(doc["CustomPrefs"].as_object().cloned().unwrap_or_default())
 }
 
 #[cfg(test)]
@@ -284,5 +326,38 @@ mod tests {
             .unwrap();
         assert_eq!(get_for(&store, "root", true, device), "house");
         assert_eq!(get_for(&store, "root", true, "no-such-key"), "");
+    }
+
+    #[test]
+    fn a_document_that_cannot_be_read_is_not_written_over() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        runtime.block_on(async {
+            use wiremock::matchers::method;
+            use wiremock::{Mock, MockServer, ResponseTemplate};
+
+            let server = MockServer::start().await;
+            Mock::given(method("GET"))
+                .respond_with(ResponseTemplate::new(500))
+                .mount(&server)
+                .await;
+            let client = Client::new(
+                werk_core::build_http_client("test").expect("client"),
+                server.uri(),
+                werk_core::jellyfin::client::Device {
+                    name: "tv".into(),
+                    id: "d".into(),
+                    version: "1".into(),
+                },
+            )
+            .signed_in("t", "a");
+            let store = std::sync::Arc::new(WerkStorage::open_in_memory().unwrap());
+            let mine = pick("synced").to_owned();
+            set(&store, "a", &mine, "chosen");
+            save(client.clone(), store.clone(), mine.clone()).await;
+            pull(client, store.clone()).await;
+            let asked = server.received_requests().await.expect("requests");
+            assert!(asked.iter().all(|r| r.method.as_str() == "GET"));
+            assert_eq!(get(&store, "a", &mine), "chosen");
+        });
     }
 }

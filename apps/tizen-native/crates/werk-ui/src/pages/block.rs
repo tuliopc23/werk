@@ -5,6 +5,7 @@ use std::any::Any;
 use std::marker::PhantomData;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
+use werk_app::chrome::place;
 
 use crate::pages::held::{self, Held};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -101,6 +102,7 @@ impl<P: 'static> Cx<'_, P> {
             let run: Apply<P> = Box::new(move |page, cx| apply(page, cx, answer));
             run
         };
+        let loader = self.loader.clone();
         let (reader, at, asked) = (client.clone(), path.clone(), query.clone());
         let kept = done.clone();
         self.loader.spawn_kept(
@@ -108,6 +110,9 @@ impl<P: 'static> Cx<'_, P> {
             move || reader.cached(&at, &asked).map(|v| kept(Ok(v))),
             async move {
                 let answer = client.get(&path, &query).await;
+                if matches!(answer, Err(werk_core::CoreError::Api { status: 401, .. })) {
+                    loader.message(async { werk_app::load::Msg::Expired });
+                }
                 done(answer.map_err(|e| e.to_string()))
             },
         );
@@ -363,7 +368,7 @@ impl<P: Page> BlockView<P> {
         if !self.focus.step(&self.cells, direction) {
             let into = if rail { Direction::Left } else { Direction::Up };
             if direction == into && self.screen.bar {
-                self.bar = Some(self.screen.tab.unwrap_or(0));
+                self.bar = Some(self.screen.tab.and_then(place).unwrap_or(0));
             } else {
                 self.moves -= 1;
             }
@@ -871,7 +876,7 @@ impl<P: Page> View for BlockView<P> {
         Chrome {
             tab: self.bar.filter(|b| *b < tabs),
             account: self.bar == Some(tabs),
-            current: self.screen.tab,
+            current: self.screen.tab.and_then(place),
             shown: self.screen.bar
                 && (werk_app::chrome::rail() || self.bar.is_some() || self.focus.scroll <= 1.0),
         }

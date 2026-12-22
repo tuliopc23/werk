@@ -6369,6 +6369,7 @@ dependencies = [
  "werk-core",
  "werk-media",
  "werk-storage",
+ "wiremock",
 ]
 
 [[package]]

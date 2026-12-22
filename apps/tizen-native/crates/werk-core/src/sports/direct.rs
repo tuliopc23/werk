@@ -24,46 +24,58 @@ const KEPT: usize = 120;
 
 type Kept = Mutex<HashMap<String, (Instant, Value)>>;
 
-/// The last answer of each address, for `ttl` or for as long as ESPN fails.
-async fn read(http: reqwest::Client, url: String, ttl: u64) -> Result<Value, CoreError> {
+/// What `ask` answered for `key` within `ttl` seconds, or for as long as it
+/// fails.
+async fn kept(
+    key: String,
+    ttl: u64,
+    ask: impl Future<Output = Result<Value, CoreError>>,
+) -> Result<Value, CoreError> {
     static KEEP: OnceLock<Kept> = OnceLock::new();
-    static TURNS: Semaphore = Semaphore::const_new(6);
     let keep = KEEP.get_or_init(Mutex::default);
     let lock = || {
         keep.lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     };
-    let found = lock().get(&url).cloned();
+    let found = lock().get(&key).cloned();
     if let Some((at, value)) = &found
         && at.elapsed() < Duration::from_secs(ttl)
     {
         return Ok(value.clone());
     }
-    let _turn = TURNS.acquire().await;
-    let answer = async {
-        let response = http
-            .get(&url)
-            .timeout(Duration::from_secs(8))
-            .send()
-            .await?;
-        response.error_for_status()?.bytes().await
-    };
-    let answer: Result<Value, CoreError> = match answer.await {
-        Ok(body) => serde_json::from_slice(&body).map_err(CoreError::from),
-        Err(e) => Err(CoreError::Connection(e.without_url().to_string())),
-    };
-    match answer {
+    match ask.await {
         Ok(value) => {
-            let mut kept = lock();
-            if kept.len() >= KEPT {
-                let oldest = kept.iter().min_by_key(|(_, v)| v.0).map(|(k, _)| k.clone());
-                oldest.and_then(|k| kept.remove(&k));
+            let mut all = lock();
+            if all.len() >= KEPT {
+                let oldest = all.iter().min_by_key(|(_, v)| v.0).map(|(k, _)| k.clone());
+                oldest.and_then(|k| all.remove(&k));
             }
-            kept.insert(url, (Instant::now(), value.clone()));
+            all.insert(key, (Instant::now(), value.clone()));
             Ok(value)
         }
         Err(error) => found.map(|f| f.1).ok_or(error),
     }
+}
+
+/// An ESPN address, six read at a time.
+async fn read(http: reqwest::Client, url: String, ttl: u64) -> Result<Value, CoreError> {
+    static TURNS: Semaphore = Semaphore::const_new(6);
+    kept(url.clone(), ttl, async move {
+        let _turn = TURNS.acquire().await;
+        let answer = async {
+            let response = http
+                .get(&url)
+                .timeout(Duration::from_secs(8))
+                .send()
+                .await?;
+            response.error_for_status()?.bytes().await
+        };
+        match answer.await {
+            Ok(body) => serde_json::from_slice(&body).map_err(CoreError::from),
+            Err(e) => Err(CoreError::Connection(e.without_url().to_string())),
+        }
+    })
+    .await
 }
 
 #[derive(Clone)]
@@ -356,6 +368,14 @@ async fn feeds(
     options: &Options,
 ) -> Result<Vec<Value>, CoreError> {
     let user = client.user();
+    let views: Value = client
+        .fetch("/UserViews", &[("userId", user.clone())])
+        .await?;
+    let mut found = views["Items"].as_array().into_iter().flatten();
+    if !found.any(|v| v["CollectionType"] == "livetv") {
+        return Err(CoreError::NotFound("No Live TV".into()));
+    }
+    let at = format!("{}|{user}", client.base);
     let mut channels: Vec<Channel> = Vec::new();
     while channels.len() < MOST {
         let query = [
@@ -365,7 +385,8 @@ async fn feeds(
             ("addCurrentProgram", "false".into()),
             ("enableTotalRecordCount", "true".into()),
         ];
-        let page: Value = client.fetch("/LiveTv/Channels", &query).await?;
+        let key = format!("{at}|channels|{}", channels.len());
+        let page = kept(key, 300, client.fetch("/LiveTv/Channels", &query)).await?;
         let items = page["Items"].as_array().cloned().unwrap_or_default();
         channels.extend(items.iter().map(channel));
         let total = page["TotalRecordCount"].as_u64().unwrap_or(0) as usize;
@@ -395,8 +416,8 @@ async fn feeds(
         let body = json!({ "UserId": user, "ChannelIds": ids,
             "MinEndDate": time(kickoff - 30 * 60_000),
             "MaxStartDate": time(kickoff + 180 * 60_000) });
-        let answer: Value = client
-            .post("/LiveTv/Programs", &body)
+        let key = format!("{at}|guide|{body}");
+        let answer = kept(key, 300, client.post("/LiveTv/Programs", &body))
             .await
             .unwrap_or_default();
         for p in answer["Items"].as_array().into_iter().flatten() {

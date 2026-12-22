@@ -23,6 +23,7 @@ werk-media.workspace = true
 werk-storage.workspace = true
 
 [dev-dependencies]
+wiremock.workspace = true
 futures-util.workspace = true
 i-slint-backend-testing = "=1.19.1"
 image.workspace = true

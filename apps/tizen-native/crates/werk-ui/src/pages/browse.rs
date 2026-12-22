@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 use werk_app::action::Action;
+use werk_app::chrome::Tab;
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
@@ -82,9 +83,19 @@ impl CatalogPage {
                 "/Genres",
                 vec![("userId", user), ("parentId", view)],
                 names,
-                |p, _, answer| {
-                    if let Ok(genres) = answer {
-                        p.genres = genres;
+                |p, cx, answer| {
+                    let Ok(genres) = answer else { return };
+                    p.genres = genres;
+                    // A catalog opens on None where offered, which one needing
+                    // a genre reads as all of it, else on its first.
+                    let needs = p.current().is_some_and(ItemExt::needs_genre);
+                    let none = p.genres.iter().find(|g| *g == "None");
+                    let opening = none.or_else(|| p.genres.first().filter(|_| needs));
+                    if p.genre.is_empty()
+                        && let Some(genre) = opening.cloned()
+                    {
+                        p.genre = genre;
+                        p.reload(cx);
                     }
                 },
             );
@@ -107,6 +118,15 @@ impl CatalogPage {
             ("userId", cx.client().user()),
             ("parentId", view.clone()),
             ("genres", self.genre.clone()),
+            ("recursive", "true".into()),
+            (
+                "includeItemTypes",
+                match self.current().and_then(|v| v.collection_type.as_deref()) {
+                    Some("movies") => "Movie".into(),
+                    Some("tvshows") => "Series".into(),
+                    _ => "Movie,Series".into(),
+                },
+            ),
             ("sortBy", sort.into()),
             ("sortOrder", order.into()),
             ("startIndex", self.titles.len().to_string()),
@@ -132,6 +152,51 @@ impl CatalogPage {
                 Err(error) => p.error = error,
             }
         });
+    }
+}
+
+/// Rows of a picking menu that fit the screen.
+const MENU_ROWS: usize = 8;
+
+/// The rows of a long menu from `from`, with one leading on to the next.
+fn paged(mut lines: Vec<Line>, from: usize, id: &str) -> Vec<Line> {
+    if lines.len() <= MENU_ROWS + 1 {
+        return lines;
+    }
+    let from = if from < lines.len() { from } else { 0 };
+    let next = from + MENU_ROWS;
+    let next = if next < lines.len() { next } else { 0 };
+    let mut shown: Vec<Line> = lines.drain(from..).take(MENU_ROWS).collect();
+    shown.push(Line::new(format!("{id}:{next}"), "More"));
+    shown
+}
+
+impl CatalogPage {
+    fn catalog_menu(&self, cx: &mut Cx<Self>, from: usize) {
+        let lines = self.views.iter().map(|v| {
+            let name = v.name.clone().unwrap_or_default();
+            let line = Line::new(format!("view:{}", v.id), name);
+            line.tail(if Some(&v.id) == self.view.as_ref() {
+                Tail::Check
+            } else {
+                Tail::None
+            })
+        });
+        cx.menu("Catalog", paged(lines.collect(), from, "catalogs"));
+    }
+
+    fn genre_menu(&self, cx: &mut Cx<Self>, from: usize) {
+        let tick = |on| if on { Tail::Check } else { Tail::None };
+        let mut lines = Vec::new();
+        if !self.current().is_some_and(ItemExt::needs_genre) {
+            lines.push(Line::new("genreis:", "All genres").tail(tick(self.genre.is_empty())));
+        }
+        lines.extend(
+            self.genres
+                .iter()
+                .map(|g| Line::new(format!("genreis:{g}"), g).tail(tick(*g == self.genre))),
+        );
+        cx.menu("Genre", paged(lines, from, "genres"));
     }
 }
 
@@ -254,7 +319,11 @@ impl Page for CatalogPage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(if self.discover { 2 } else { 4 }),
+            tab: Some(if self.discover {
+                Tab::Discover
+            } else {
+                Tab::Library
+            }),
             ..Default::default()
         }
     }
@@ -262,6 +331,14 @@ impl Page for CatalogPage {
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         let tick = |on| if on { Tail::Check } else { Tail::None };
         match id.split_once(':') {
+            Some(("catalogs", from)) => {
+                self.catalog_menu(cx, from.parse().unwrap_or(0));
+                return None;
+            }
+            Some(("genres", from)) => {
+                self.genre_menu(cx, from.parse().unwrap_or(0));
+                return None;
+            }
             Some(("view", view)) => {
                 self.view = Some(view.to_owned());
                 self.genre.clear();
@@ -286,28 +363,8 @@ impl Page for CatalogPage {
             _ => {}
         }
         match id {
-            "catalog" => cx.menu(
-                "Catalog",
-                self.views
-                    .iter()
-                    .take(9)
-                    .map(|v| {
-                        Line::new(format!("view:{}", v.id), v.name.clone().unwrap_or_default())
-                            .tail(tick(Some(&v.id) == self.view.as_ref()))
-                    })
-                    .collect(),
-            ),
-            "genre" => {
-                let mut lines =
-                    vec![Line::new("genreis:", "All genres").tail(tick(self.genre.is_empty()))];
-                lines.extend(
-                    self.genres
-                        .iter()
-                        .take(8)
-                        .map(|g| Line::new(format!("genreis:{g}"), g).tail(tick(*g == self.genre))),
-                );
-                cx.menu("Genre", lines);
-            }
+            "catalog" => self.catalog_menu(cx, 0),
+            "genre" => self.genre_menu(cx, 0),
             "sort" => cx.menu(
                 "Sort by",
                 SORTS
@@ -477,7 +534,7 @@ impl Page for FavouritesPage {
         Screen {
             blocks,
             bar: true,
-            tab: Some(4),
+            tab: Some(Tab::Library),
             ..Default::default()
         }
     }

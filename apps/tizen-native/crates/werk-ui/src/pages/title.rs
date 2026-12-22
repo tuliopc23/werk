@@ -108,6 +108,10 @@ impl ItemPage {
                         return;
                     }
                     let first = p.item.is_none();
+                    if item.is_none() {
+                        p.error = "This item was not found".into();
+                        return;
+                    }
                     p.item = item;
                     p.cast = cast;
                     p.trailer = trailer;
@@ -279,6 +283,7 @@ impl ItemPage {
 
     fn open_season(&mut self, cx: &mut Cx<Self>, season: String) {
         self.season = Some(season.clone());
+        let asked = season.clone();
         let user = cx.client().user();
         cx.get(
             format!("/Shows/{}/Episodes", self.id),
@@ -288,8 +293,11 @@ impl ItemPage {
                 ("fields", FIELDS.into()),
             ],
             items,
-            |p, _, answer| {
-                if let Ok(found) = answer {
+            move |p, _, answer| {
+                // Another season has been opened since.
+                if p.season.as_deref() == Some(asked.as_str())
+                    && let Ok(found) = answer
+                {
                     p.episodes = found;
                 }
             },
@@ -316,7 +324,15 @@ impl ItemPage {
                     .await
             },
             move |p, cx, answer| {
-                let Ok(info) = answer else { return };
+                let info = match answer {
+                    Ok(info) => info,
+                    Err(error) => {
+                        if asked {
+                            p.gone = Some(Action::Toast(error.to_string()));
+                        }
+                        return;
+                    }
+                };
                 p.versions = info["MediaSources"]
                     .as_array()
                     .into_iter()

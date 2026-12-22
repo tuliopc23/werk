@@ -168,6 +168,8 @@ async fn the_users_channels_showing_a_match_are_found_here() {
     answering(&server, "POST", "/LiveTv/Programs", guide).await;
     let found = json!({ "Items": [channel("e", "Chelsea v Arsenal replay")] });
     answering(&server, "GET", "/Items", found).await;
+    let views = json!({ "Items": [{ "CollectionType": "livetv" }] });
+    answering(&server, "GET", "/UserViews", views).await;
 
     let query = [
         ("lang", "en".to_owned()),
@@ -209,7 +211,7 @@ async fn every_channel_is_read_past_the_servers_page() {
 }
 
 #[tokio::test]
-async fn a_server_that_fails_is_not_taken_for_one_without_sports() {
+async fn a_server_whose_catalogue_fails_has_sports_read_from_espn() {
     let (server, espn) = servers().await;
     Mock::given(path("/Werk/Sports/Catalog"))
         .respond_with(ResponseTemplate::new(500))
@@ -218,7 +220,7 @@ async fn a_server_that_fails_is_not_taken_for_one_without_sports() {
     let answer = client(&server, &espn)
         .get::<Value>("/Werk/Sports/Catalog", &[])
         .await;
-    assert!(matches!(answer, Err(CoreError::Api { status: 500, .. })));
+    assert!(answer.expect("catalogue")["competitions"].is_array());
 }
 
 #[tokio::test]
@@ -296,4 +298,25 @@ async fn clubs_come_from_espns_list_when_nothing_else_names_them() {
         .await
         .expect("hub");
     assert!(hub.partial && hub.groups.is_empty());
+}
+
+#[tokio::test]
+async fn the_session_token_stays_with_its_own_server() {
+    let (server, other) = (MockServer::start().await, MockServer::start().await);
+    for host in [&server, &other] {
+        answering(host, "GET", "/a.png", json!({})).await;
+    }
+    let client = client(&server, &other);
+    for host in [&server, &other] {
+        client
+            .bytes(&format!("{}/a.png", host.uri()))
+            .await
+            .expect("bytes");
+    }
+    let signed = async |host: &MockServer| {
+        let asked = host.received_requests().await.expect("requests");
+        asked[0].headers.contains_key("authorization")
+    };
+    assert!(signed(&server).await);
+    assert!(!signed(&other).await);
 }
