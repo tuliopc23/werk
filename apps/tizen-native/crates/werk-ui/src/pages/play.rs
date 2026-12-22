@@ -32,15 +32,15 @@ use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::Track;
 use werk_media::align::{self, Alignment, Candidate, Span};
 use werk_media::{
-    Command, Event, Fit, Out, Playback, Prefs, Segment, Sheets, chapter_segments, guessed_segments,
-    open_subtitles, parse_segments, profile, shown_segments, versions,
+    Command, Event, Fit, Out, Playback, Prefs, Segment, Sheets, Version, chapter_segments,
+    guessed_segments, open_subtitles, parse_segments, profile, shown_segments, versions,
 };
 use werk_storage::images::Fit as ArtFit;
 
 use crate::languages;
 use crate::page::{Chrome, Ctx, View, update};
 use crate::settings;
-use crate::{Player, PlayerButton, PlayerRow};
+use crate::{Player, PlayerButton, PlayerChip, PlayerRow};
 
 /// The controls leave after this long untouched.
 /// One press of the subtitle delay, and as far as it goes.
@@ -62,7 +62,7 @@ const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
 
 use super::guide::clock_time;
 use werk_app::guide::Slot;
-use werk_core::badges::{Badge, QuickFilter};
+use werk_core::badges::{Badge, Mark, QuickFilter};
 use werk_core::i18n::current::{self, tr};
 
 type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
@@ -367,6 +367,7 @@ struct Row {
     title: String,
     detail: String,
     checked: bool,
+    marks: Vec<Mark>,
 }
 
 /// Episodes that played on by themselves since a key was last pressed.
@@ -501,7 +502,7 @@ pub struct PlayPage {
     picks: Value,
     picks_read: bool,
     /// Each version's badges, once matched.
-    marked: std::cell::RefCell<std::collections::HashMap<String, Vec<String>>>,
+    marked: std::cell::RefCell<std::collections::HashMap<String, Vec<Mark>>>,
     segments: Option<Value>,
     /// The episodes or channels either side of this one.
     previous: Option<String>,
@@ -515,6 +516,8 @@ pub struct PlayPage {
     quality: u64,
     /// The subtitle languages the list keeps to, and whether it is showing
     /// the rest too.
+    /// Each set of badges drawn, by what it shows.
+    chips: std::collections::HashMap<String, ModelRc<PlayerChip>>,
     /// What the settings pick tracks by.
     prefs: Prefs,
     every_language: bool,
@@ -592,6 +595,16 @@ fn one_line(text: &str) -> String {
     lines.join(" · ")
 }
 
+/// A version's name and what it says about itself, as the server's formatter
+/// wrote them.
+pub(super) fn version_words(version: &Version) -> (String, String) {
+    let said = |key: &str| version.about[key].as_str().filter(|s| !s.trim().is_empty());
+    (
+        one_line(said("name").unwrap_or(&version.name)),
+        two_lines(said("description").unwrap_or(&version.detail)),
+    )
+}
+
 /// A version's description, packed into the two lines a row has.
 fn two_lines(text: &str) -> String {
     let lines: Vec<&str> = text
@@ -664,6 +677,7 @@ impl PlayPage {
             season: 1,
             may_convert: false,
             quality: 0,
+            chips: Default::default(),
             prefs: Prefs::default(),
             every_language: false,
             looking: Default::default(),
@@ -1797,6 +1811,7 @@ impl PlayPage {
             title,
             detail: String::new(),
             checked: false,
+            marks: Vec::new(),
         })
     }
 
@@ -2134,6 +2149,7 @@ impl PlayPage {
             title: title.to_owned(),
             detail: detail.to_owned(),
             checked,
+            marks: Vec::new(),
         };
         if sheet == Sheet::Episodes {
             return self
@@ -2184,14 +2200,19 @@ impl PlayPage {
                         .marked
                         .borrow_mut()
                         .entry(v.id.clone())
-                        .or_insert_with(|| werk_core::badges::matched(&v.about, &self.badges))
+                        .or_insert_with(|| {
+                            if self.badges.is_empty() {
+                                werk_core::badges::plain(&v.about)
+                            } else {
+                                werk_core::badges::matched(&v.about, &self.badges)
+                            }
+                        })
                         .clone();
-                    let detail = if marks.is_empty() {
-                        two_lines(&v.detail)
-                    } else {
-                        format!("{}\n{}", marks.join("  ·  "), one_line(&v.detail))
-                    };
-                    row(&one_line(&v.name), &detail, i == playback.current)
+                    let (title, detail) = version_words(v);
+                    Row {
+                        marks,
+                        ..row(&title, &detail, i == playback.current)
+                    }
                 })
                 .collect(),
             Sheet::Audio => {
@@ -3311,6 +3332,9 @@ impl View for PlayPage {
         );
         let fit = if tall { ROWS * 2 / 3 } else { ROWS };
         ui.set_tall(tall);
+        let badged = matches!(self.sheet, Some(Sheet::Versions));
+        ui.set_badged(badged);
+        let fit = if badged { ROWS / 2 } else { fit };
         let first = self
             .row
             .saturating_sub(fit / 2)
@@ -3323,6 +3347,39 @@ impl View for PlayPage {
             .map(|(i, r)| PlayerRow {
                 title: tr(&r.title).into(),
                 detail: r.detail.into(),
+                chips: {
+                    let drawn: Vec<PlayerChip> = r
+                        .marks
+                        .iter()
+                        .map(|mark| {
+                            let image = mark.image.clone().map(|url| {
+                                let fit = ArtFit::Within {
+                                    width: cx.px(88.0),
+                                    height: cx.px(18.0),
+                                };
+                                let loader = cx.loader;
+                                cx.pictures
+                                    .get(Some(url), fit, |url, fit| loader.picture(url, fit))
+                            });
+                            let image = image.filter(|i| i.size().width > 0);
+                            PlayerChip {
+                                label: mark.label.as_str().into(),
+                                pictured: image.is_some(),
+                                image: image.unwrap_or_default(),
+                            }
+                        })
+                        .collect();
+                    // The same model for the same chips, so an unchanged row
+                    // isn't drawn again.
+                    let key = drawn
+                        .iter()
+                        .map(|c| format!("{}{}|", c.label, c.pictured))
+                        .collect::<String>();
+                    self.chips
+                        .entry(key)
+                        .or_insert_with(|| ModelRc::from(Rc::new(VecModel::from(drawn))))
+                        .clone()
+                },
                 checked: r.checked,
                 focused: i == self.row,
             })

@@ -88,9 +88,23 @@ fn said<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
     value[key].as_str().map(str::trim).filter(|s| !s.is_empty())
 }
 
+/// A badge as a version shows it: its picture, or else its label.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mark {
+    pub label: String,
+    pub image: Option<String>,
+}
+
+impl PartialEq<&str> for Mark {
+    fn eq(&self, label: &&str) -> bool {
+        self.label == *label
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Badge {
     pub label: String,
+    image: Option<String>,
     /// Badges sharing a group are alternatives.
     group: Option<String>,
     fields: Vec<String>,
@@ -106,6 +120,10 @@ fn one(value: &Value) -> Option<Badge> {
     let source = said(value, "match").or_else(|| said(value, "pattern"))?;
     Some(Badge {
         label: label.to_owned(),
+        image: said(value, "image")
+            .or_else(|| said(value, "imageURL"))
+            .filter(|url| url.starts_with("http"))
+            .map(str::to_owned),
         group: said(value, "group").map(str::to_owned),
         fields: named(value)?,
         regex: pattern(source)?,
@@ -140,11 +158,15 @@ pub fn badges(data: &Value) -> Vec<Badge> {
 }
 
 /// The labels a version earns, in list order: no label twice, one per group.
-pub fn matched(about: &Value, badges: &[Badge]) -> Vec<String> {
-    let mut shown: Vec<String> = Vec::new();
+pub fn matched(about: &Value, badges: &[Badge]) -> Vec<Mark> {
+    let mut shown: Vec<Mark> = Vec::new();
     let mut groups: Vec<&str> = Vec::new();
     for badge in badges {
-        if shown.iter().any(|s| s.eq_ignore_ascii_case(&badge.label)) {
+        let same = |m: &Mark| {
+            m.label.eq_ignore_ascii_case(&badge.label)
+                || (m.image.is_some() && m.image == badge.image)
+        };
+        if shown.iter().any(same) {
             continue;
         }
         if badge.group.as_deref().is_some_and(|g| groups.contains(&g)) {
@@ -154,9 +176,35 @@ pub fn matched(about: &Value, badges: &[Badge]) -> Vec<String> {
             continue;
         }
         groups.extend(badge.group.as_deref());
-        shown.push(badge.label.clone());
+        shown.push(Mark {
+            label: badge.label.clone(),
+            image: badge.image.clone(),
+        });
     }
     shown
+}
+
+/// The marks a version shows where no badges are set up: its resolution,
+/// picture, sound and size, as the server parsed them.
+pub fn plain(about: &Value) -> Vec<Mark> {
+    let resolution =
+        lines(about, "resolution")
+            .into_iter()
+            .next()
+            .map(|r| match r.to_lowercase().as_str() {
+                "2160p" => "4K".to_owned(),
+                _ => r,
+            });
+    let size = about["size"].as_f64().filter(|n| *n > 0.0);
+    resolution
+        .into_iter()
+        .chain(lines(about, "visualTags"))
+        .chain(lines(about, "audioTags").into_iter().take(2))
+        .chain(lines(about, "audioChannels").into_iter().take(1))
+        .chain(size.map(|n| format!("{:.1} GB", n / 1e9)))
+        .filter(|label| !label.eq_ignore_ascii_case("unknown"))
+        .map(|label| Mark { label, image: None })
+        .collect()
 }
 
 #[derive(Debug, Clone)]
@@ -215,6 +263,16 @@ pub fn links(setting: &Value) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_version_without_badges_still_says_what_it_is() {
+        let about = serde_json::json!({
+            "resolution": "2160p", "visualTags": ["DV", "HDR10+"],
+            "audioTags": ["Atmos"], "audioChannels": ["7.1"], "size": 21_500_000_000_u64,
+        });
+        let labels: Vec<String> = super::plain(&about).into_iter().map(|m| m.label).collect();
+        assert_eq!(labels, ["4K", "DV", "HDR10+", "Atmos", "7.1", "21.5 GB"]);
+    }
+
     use serde_json::json;
 
     use super::*;

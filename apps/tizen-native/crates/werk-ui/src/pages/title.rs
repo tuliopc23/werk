@@ -333,16 +333,12 @@ impl ItemPage {
                         return;
                     }
                 };
-                p.versions = info["MediaSources"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter(|s| s["Type"] != "Placeholder")
-                    .filter_map(|s| {
-                        Some((
-                            s["Id"].as_str()?.to_owned(),
-                            s["Name"].as_str().unwrap_or("Version").to_owned(),
-                        ))
+                // Named and described as the player's list shows them.
+                p.versions = werk_media::versions(&info, true)
+                    .iter()
+                    .map(|v| {
+                        let (name, about) = super::play::version_words(v);
+                        (v.id.clone(), format!("{name}\n{about}"))
                     })
                     .collect();
                 if asked {
