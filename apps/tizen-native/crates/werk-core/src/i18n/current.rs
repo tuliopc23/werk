@@ -54,6 +54,13 @@ pub fn chosen(choice: &str, system: &str) -> &'static str {
 
 /// Puts a language in force.
 pub fn use_language(tag: &str) {
+    // Reading the catalogs costs, and this is asked for on every key press
+    // in the settings.
+    static IN_FORCE: RwLock<String> = RwLock::new(String::new());
+    match IN_FORCE.write() {
+        Ok(mut last) if *last != tag => tag.clone_into(&mut last),
+        _ => return,
+    }
     let read = |all: &[(&str, &str)]| {
         let text = all.iter().find(|c| c.0 == tag)?.1;
         serde_json::from_str::<HashMap<String, String>>(text).ok()

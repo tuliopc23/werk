@@ -1,3 +1,4 @@
+import { Perf } from "../models.slint";
 import { Theme } from "../theme.slint";
 import { CardData } from "../models.slint";
 
@@ -10,7 +11,9 @@ export component Card inherits Rectangle {
     in property <length> frame-height;
 
     private property <length> radius: 20px;
-    private property <float> zoom: root.focused ? 1.04 : 1;
+    // The light tier keeps the ring and drops the zoom, the rounded clip the
+    // zoom needs, and the shadow, each a costly layer on an old TV.
+    private property <float> zoom: root.focused && !Perf.light ? 1.04 : 1;
 
     width: root.frame-width;
     accessible-role: AccessibleRole.button;
@@ -31,7 +34,7 @@ export component Card inherits Rectangle {
             height: parent.height + 12px;
             border-radius: root.radius + 6px;
             background: Theme.ring;
-            drop-shadow-blur: 30px;
+            drop-shadow-blur: Perf.light ? 0px : 30px;
             drop-shadow-offset-y: 18px;
             drop-shadow-color: Theme.shadow;
         }
@@ -47,7 +50,7 @@ export component Card inherits Rectangle {
         Rectangle {
             border-radius: root.radius;
             background: Theme.raised;
-            clip: root.focused;
+            clip: root.focused && !Perf.light;
 
             if root.card.image.width == 0 && root.card.score == "": Text {
                 width: parent.width - 16px;

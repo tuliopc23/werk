@@ -1,3 +1,4 @@
+import { Perf } from "../models.slint";
 import { Theme } from "../theme.slint";
 import { Home } from "../models.slint";
 
@@ -7,7 +8,7 @@ component Art inherits Image {
     image-fit: cover;
     vertical-alignment: top;
     opacity: root.shown ? 1 : 0;
-    animate opacity { duration: 700ms; }
+    animate opacity { duration: Perf.light ? 0ms : 700ms; }
 }
 
 export component Backdrop inherits Rectangle {

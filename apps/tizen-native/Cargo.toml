@@ -73,7 +73,7 @@ werk-ui = { path = "crates/werk-ui" }
 
 [profile.release]
 opt-level = "z"
-lto = "thin"
+lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = "symbols"
@@ -94,3 +94,35 @@ undocumented_unsafe_blocks = "deny"
 await_holding_lock = "deny"
 await_holding_refcell_ref = "deny"
 large_futures = "deny"
+
+# Decoding, scaling and drawing run on a weak ARM core: built for speed, the
+# rest for size.
+[profile.release.package.zune-jpeg]
+opt-level = 3
+
+[profile.release.package.zune-core]
+opt-level = 3
+
+[profile.release.package.fast_image_resize]
+opt-level = 3
+
+[profile.release.package.image]
+opt-level = 3
+
+[profile.release.package.png]
+opt-level = 3
+
+[profile.release.package.femtovg]
+opt-level = 3
+
+[profile.release.package.i-slint-core]
+opt-level = 3
+
+[profile.release.package.i-slint-renderer-femtovg]
+opt-level = 3
+
+[profile.release.package.zstd-sys]
+opt-level = 3
+
+[profile.release.package.libsqlite3-sys]
+opt-level = 3

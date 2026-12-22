@@ -7,7 +7,7 @@ use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 use werk_storage::images::{DecodedRgba, Fit};
 
 /// Pictures kept past what is on screen, so scrolling back shows at once.
-const BUDGET: usize = 48 * 1024 * 1024;
+const BUDGET: usize = 32 * 1024 * 1024;
 
 /// A picture that didn't come is tried again this much later, then less often,
 /// and given up after a few goes.

@@ -1,4 +1,6 @@
-use fast_image_resize::{IntoImageView, ResizeOptions, Resizer, images::Image as FirImage};
+use fast_image_resize::{
+    FilterType, IntoImageView, ResizeAlg, ResizeOptions, Resizer, images::Image as FirImage,
+};
 use image::{DynamicImage, GenericImageView, ImageFormat};
 use resvg::tiny_skia::Pixmap;
 use resvg::usvg::{Options as UsvgOptions, Transform, Tree};
@@ -34,11 +36,13 @@ impl Fit {
     }
 
     fn resize_options(self) -> ResizeOptions {
+        // Pictures come near their size already, so the cheap filter does.
+        let cheap = ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Bilinear));
         match self {
             Self::Cover { top, .. } => {
-                ResizeOptions::new().fit_into_destination(Some((0.5, if top { 0.0 } else { 0.5 })))
+                cheap.fit_into_destination(Some((0.5, if top { 0.0 } else { 0.5 })))
             }
-            Self::Within { .. } => ResizeOptions::new(),
+            Self::Within { .. } => cheap,
         }
     }
 }

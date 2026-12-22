@@ -230,6 +230,8 @@ pub struct PlayPage {
     subtitled: std::collections::HashSet<String>,
     /// The audio and subtitle languages kept per show.
     picks: Value,
+    /// Each version's badges, once matched.
+    marked: std::cell::RefCell<std::collections::HashMap<String, Vec<String>>>,
     segments: Option<Value>,
     /// The episodes or channels either side of this one.
     previous: Option<String>,
@@ -346,6 +348,7 @@ impl PlayPage {
             info: None,
             subtitled: Default::default(),
             picks: Value::Null,
+            marked: Default::default(),
             segments: None,
             previous: None,
             next: None,
@@ -573,6 +576,7 @@ impl PlayPage {
         };
         let (marks, narrow) = (kept("versionBadges"), kept("versionFilters"));
         self.badges = werk_core::badges::badges(&marks["badges"]);
+        self.marked.borrow_mut().clear();
         self.filters = werk_core::badges::quick_filters(&narrow);
         for (links, marking) in [
             (werk_core::badges::links(&marks), true),
@@ -585,6 +589,7 @@ impl PlayPage {
                     async move { http.get(link).send().await.ok()?.json::<Value>().await.ok() },
                     move |p, _, pack| match pack {
                         Some(pack) if marking => {
+                            p.marked.borrow_mut().clear();
                             p.badges.extend(werk_core::badges::badges(&pack));
                         }
                         Some(pack) => p.filters.extend(werk_core::badges::quick_filters(&pack)),
@@ -1201,7 +1206,14 @@ impl PlayPage {
                 .into_iter()
                 .map(|i| {
                     let v = &playback.versions[i];
-                    let marks = werk_core::badges::matched(&v.about, &self.badges);
+                    // Matching every badge's pattern is dear, and this is asked
+                    // for on every tick while the sheet is open.
+                    let marks = self
+                        .marked
+                        .borrow_mut()
+                        .entry(v.id.clone())
+                        .or_insert_with(|| werk_core::badges::matched(&v.about, &self.badges))
+                        .clone();
                     let detail = if marks.is_empty() {
                         two_lines(&v.detail)
                     } else {

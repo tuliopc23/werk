@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use slint::Model as _;
 use slint::{ComponentHandle, ModelRc, VecModel};
 use werk_app::action::Action;
 use werk_app::home::{Focused, Home, Row};
@@ -209,18 +210,24 @@ impl HomePage {
         }
     }
 
-    fn row_data(&mut self, cx: &mut Ctx, index: usize, row: &Row, in_view: bool) -> RowData {
-        let (first, last) = self.home.card_range(index);
-        let cards: Vec<CardData> = (0..row.items.len())
-            .map(|i| Self::card(cx, row, i, in_view && i >= first && i <= last))
-            .collect();
-        let model = self
-            .models
-            .cards
-            .entry(row.spec.id.clone())
-            .or_default()
-            .clone();
-        update(&model, cards);
+    fn row_data(
+        home: &Home,
+        models: &mut HashMap<String, Rc<VecModel<CardData>>>,
+        cx: &mut Ctx,
+        index: usize,
+        in_view: bool,
+        kept: Option<Rc<VecModel<CardData>>>,
+    ) -> RowData {
+        let row = &home.rows()[index];
+        let (first, last) = home.card_range(index);
+        let model = kept.unwrap_or_else(|| {
+            let cards: Vec<CardData> = (0..row.items.len())
+                .map(|i| Self::card(cx, row, i, in_view && i >= first && i <= last))
+                .collect();
+            let model = models.entry(row.spec.id.clone()).or_default().clone();
+            update(&model, cards);
+            model
+        });
         let title = match row.spec.source {
             RowSource::Resume => "Continue watching",
             RowSource::NextUp => "Next up",
@@ -239,8 +246,8 @@ impl HomePage {
             label: werk_core::i18n::current::tr(label).into(),
             wide: row.wide(),
             see_all: row.see_all(),
-            top: self.home.row_top(index),
-            scroll: self.home.row_scroll(index),
+            top: home.row_top(index),
+            scroll: home.row_scroll(index),
             first: first as i32,
             last: last as i32,
             cards: ModelRc::from(model),
@@ -248,7 +255,8 @@ impl HomePage {
     }
 
     fn sync_rows(&mut self, cx: &mut Ctx, ui: &HomeUi<'_>) {
-        let all: Vec<Row> = self.home.rows().to_vec();
+        // Borrowed out and back, not copied: a sync follows every key.
+        let all = self.home.rows();
         // An empty row takes no place, so the models hold only the shown ones.
         let shown: Vec<usize> = (0..all.len()).filter(|i| all[*i].shown()).collect();
         let area = HEIGHT - HERO_HEIGHT;
@@ -264,7 +272,21 @@ impl HomePage {
                 first = first.min(position);
                 last = last.max(position);
             }
-            data.push(self.row_data(cx, i, &all[i], in_view));
+            // A far row keeps the cards it was last drawn with.
+            let kept = self
+                .models
+                .cards
+                .get(&all[i].spec.id)
+                .filter(|m| !near && m.row_count() == all[i].items.len())
+                .cloned();
+            data.push(Self::row_data(
+                &self.home,
+                &mut self.models.cards,
+                cx,
+                i,
+                in_view,
+                kept,
+            ));
         }
         update(&self.models.rows, data);
 
