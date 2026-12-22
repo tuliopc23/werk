@@ -69,6 +69,7 @@ enum Sheet {
     Channels,
     Chapters,
     Episodes,
+    Quality,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -89,6 +90,7 @@ enum Button {
     FromStart,
     Chapters,
     Episodes,
+    Quality,
 }
 
 impl Button {
@@ -102,6 +104,7 @@ impl Button {
             Button::Audio => "speaker",
             Button::Subtitles => "captions",
             Button::Speed => "speed",
+            Button::Quality => "layers",
             Button::Fit => "fit",
             Button::Sleep => "moon",
             Button::Stats => "info",
@@ -128,6 +131,7 @@ impl Button {
             Button::Channels => "Channels",
             Button::Chapters => "Chapters",
             Button::Episodes => "Episodes",
+            Button::Quality => "Quality",
             Button::GoLive => "Go live",
             Button::FromStart => "From the start",
         }
@@ -160,6 +164,32 @@ impl Listed {
     }
 }
 
+/// The most a converted stream may take; nothing is the file itself.
+const QUALITIES: [u64; 7] = [
+    0, 20_000_000, 10_000_000, 8_000_000, 4_000_000, 2_000_000, 1_000_000,
+];
+const SIZES: [&str; 5] = ["tiny", "small", "normal", "large", "huge"];
+
+fn quality_label(bitrate: u64) -> String {
+    let height = match bitrate {
+        0 => return "Original".into(),
+        10_000_000.. => "1080p",
+        4_000_000.. => "720p",
+        2_000_000.. => "480p",
+        _ => "360p",
+    };
+    format!("{height}, {} Mbps", bitrate / 1_000_000)
+}
+
+/// What the rows under the subtitle tracks change.
+#[derive(Clone, Copy)]
+enum Extra {
+    Earlier,
+    Later,
+    Size(isize),
+    Height(i32),
+}
+
 struct Row {
     title: String,
     detail: String,
@@ -179,6 +209,8 @@ fn passed_over(episode: &Value, fillers: bool, recaps: bool) -> bool {
 #[derive(Clone, Default)]
 struct Look {
     size: f32,
+    /// Where the size is among those offered.
+    step: usize,
     color: u32,
     bold: bool,
     outline: f32,
@@ -193,13 +225,9 @@ struct Look {
 
 impl Look {
     fn read(get: impl Fn(&str) -> String) -> Self {
-        let size = match get("subtitleSize").as_str() {
-            "tiny" => 0.6,
-            "small" => 0.8,
-            "large" => 1.4,
-            "huge" => 1.8,
-            _ => 1.0,
-        };
+        let named = get("subtitleSize");
+        let step = SIZES.iter().position(|s| *s == named).unwrap_or(2);
+        let size = [0.6, 0.8, 1.0, 1.4, 1.8][step];
         let color = get("subtitleColor");
         let color = u32::from_str_radix(color.trim_start_matches('#'), 16).unwrap_or(0xffffff);
         let outline = match get("subtitleOutline").as_str() {
@@ -226,6 +254,7 @@ impl Look {
             time_left: get("aiostreams-web-controls-time-left") == "true",
             thumbnails: get("aiostreams-web-controls-thumbnails") != "false",
             size: 28.0 * size,
+            step,
             color: 0xff00_0000 | color,
             bold: get("subtitleBold") == "true",
             outline,
@@ -271,6 +300,9 @@ pub struct PlayPage {
     /// The show's episodes, and the season the sheet shows.
     episodes: Vec<Listed>,
     season: i64,
+    /// Whether the account may have the server convert, and the most it asks.
+    may_convert: bool,
+    quality: u64,
     live: bool,
     /// The same channel's next feed, for when this one fails.
     fallback: Option<String>,
@@ -434,6 +466,8 @@ impl PlayPage {
             next_title: String::new(),
             episodes: Vec::new(),
             season: 1,
+            may_convert: false,
+            quality: 0,
             live: false,
             out: VecDeque::new(),
             osd_until: None,
@@ -548,6 +582,7 @@ impl PlayPage {
             },
             |p, _, user| {
                 p.autoplay = user["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
+                p.may_convert = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
             },
         );
         self.packs(loader);
@@ -916,6 +951,9 @@ impl PlayPage {
                 .insert(kind.into(), settings::get(loader.store(), &user, key));
         }
         self.look = Look::read(|key| settings::get(loader.store(), &user, key));
+        self.quality = settings::get(loader.store(), &user, "aiostreams-web-player-quality")
+            .parse()
+            .unwrap_or(0);
         self.fit = Fit::parse(&settings::get(
             loader.store(),
             &user,
@@ -1120,6 +1158,14 @@ impl PlayPage {
         {
             all.push(Button::Subtitles);
         }
+        let convertible = self
+            .playback
+            .as_ref()
+            .and_then(Playback::version)
+            .is_some_and(|v| v.convertible);
+        if self.may_convert && convertible {
+            all.push(Button::Quality);
+        }
         if !self.episodes.is_empty() {
             all.push(Button::Episodes);
         }
@@ -1263,6 +1309,75 @@ impl PlayPage {
         self.row = rows.iter().position(|r| r.checked).unwrap_or(0);
     }
 
+    fn extras(&self, on: usize) -> Vec<Extra> {
+        let mut out = Vec::new();
+        // Lines the app draws itself can be moved in time.
+        if self.cues.is_some() || self.inside.is_some() {
+            out.extend([Extra::Earlier, Extra::Later]);
+        }
+        if on > 0 {
+            out.extend([
+                Extra::Size(-1),
+                Extra::Size(1),
+                Extra::Height(-1),
+                Extra::Height(1),
+            ]);
+        }
+        out
+    }
+
+    fn adjust(&mut self, loader: &Loader, extra: Extra) {
+        let (key, value) = match extra {
+            Extra::Earlier | Extra::Later => {
+                let by = match extra {
+                    Extra::Earlier => -DELAY_STEP,
+                    _ => DELAY_STEP,
+                };
+                self.delay = (self.delay + by).clamp(-DELAY_LIMIT, DELAY_LIMIT);
+                return;
+            }
+            Extra::Size(by) => {
+                let next = self
+                    .look
+                    .step
+                    .saturating_add_signed(by)
+                    .min(SIZES.len() - 1);
+                ("subtitleSize", SIZES[next].to_owned())
+            }
+            Extra::Height(by) => {
+                let percent = (self.look.lift * 100.0).round() as i32;
+                ("subtitlePosition", (percent + by).clamp(-3, 30).to_string())
+            }
+        };
+        let client = loader.client().clone();
+        let store = loader.store().clone();
+        let user = client.user();
+        settings::set(&store, &user, key, &value);
+        self.look = Look::read(|key| settings::get(&store, &user, key));
+        self.spawn(
+            loader,
+            settings::save(client, store, key.to_owned()),
+            |_, _, ()| {},
+        );
+    }
+
+    /// Keeps a quality and opens the version again where it was.
+    fn restart_at(&mut self, loader: &Loader, quality: u64) {
+        let user = loader.client().user();
+        settings::set(
+            loader.store(),
+            &user,
+            "aiostreams-web-player-quality",
+            &quality.to_string(),
+        );
+        let playback = self.playback.as_ref();
+        self.out.push_back(Action::Replace(Route::Play {
+            item_id: self.item_id.clone(),
+            start_ms: playback.map(|p| p.position_ms),
+            version: playback.and_then(Playback::version).map(|v| v.id.clone()),
+        }));
+    }
+
     fn shown_season(&self) -> impl Iterator<Item = &Listed> {
         self.episodes.iter().filter(|e| e.season == self.season)
     }
@@ -1363,14 +1478,27 @@ impl PlayPage {
                     .enumerate()
                     .map(|(i, (name, detail))| row(&languages::name(&name), &detail, i == on))
                     .collect();
-                // Lines the app draws itself can be moved in time.
-                if self.cues.is_some() {
-                    let now = format!("Now {:+.2} s", f64::from(self.delay) / 1000.0);
-                    rows.push(row("Show earlier", &now, false));
-                    rows.push(row("Show later", &now, false));
+                for extra in self.extras(on) {
+                    let delay = format!("Now {:+.2} s", f64::from(self.delay) / 1000.0);
+                    let size = SIZES[self.look.step];
+                    let size = format!("{}{}", size[..1].to_uppercase(), &size[1..]);
+                    let height = format!("{:.0}%", self.look.lift * 100.0);
+                    let (title, now) = match extra {
+                        Extra::Earlier => ("Show earlier", delay),
+                        Extra::Later => ("Show later", delay),
+                        Extra::Size(-1) => ("Smaller subtitles", size),
+                        Extra::Size(_) => ("Bigger subtitles", size),
+                        Extra::Height(-1) => ("Lower subtitles", height),
+                        Extra::Height(_) => ("Raise subtitles", height),
+                    };
+                    rows.push(row(title, &now, false));
                 }
                 rows
             }
+            Sheet::Quality => QUALITIES
+                .iter()
+                .map(|q| row(&quality_label(*q), "", *q == self.quality))
+                .collect(),
             Sheet::Speed => SPEEDS
                 .iter()
                 .map(|s| row(&format!("{s}×"), "", *s == self.speed))
@@ -1481,17 +1609,27 @@ impl PlayPage {
                     .playback
                     .as_ref()
                     .map_or(0, |p| p.subtitle_tracks().0.len());
-                match row.checked_sub(tracks + 1) {
+                let on = self.playback.as_ref().map_or(0, |p| p.subtitle_tracks().1);
+                let extra = row
+                    .checked_sub(tracks + 1)
+                    .and_then(|i| self.extras(on).get(i).copied());
+                match extra {
                     // Stays open, to be pressed again.
-                    Some(step) => {
-                        let by = if step == 0 { -DELAY_STEP } else { DELAY_STEP };
-                        self.delay = (self.delay + by).clamp(-DELAY_LIMIT, DELAY_LIMIT);
+                    Some(extra) => {
+                        self.adjust(loader, extra);
                         self.sheet = Some(sheet);
                     }
                     None => {
                         self.engine(loader, |p| p.choose_subtitle(row));
                         self.keep_pick(loader, false);
                     }
+                }
+            }
+            Sheet::Quality => {
+                if let Some(quality) = QUALITIES.get(row).copied()
+                    && quality != self.quality
+                {
+                    self.restart_at(loader, quality);
                 }
             }
             Sheet::Speed => {
@@ -1852,6 +1990,7 @@ impl PlayPage {
                 Some(Button::Channels) => self.open_sheet(Sheet::Channels),
                 Some(Button::Chapters) => self.open_sheet(Sheet::Chapters),
                 Some(Button::Episodes) => self.open_sheet(Sheet::Episodes),
+                Some(Button::Quality) => self.open_sheet(Sheet::Quality),
                 Some(Button::GoLive) => {
                     // Opened again, a channel joins at its edge.
                     (self.behind, self.paused_at) = (Duration::ZERO, None);
@@ -2258,6 +2397,7 @@ impl View for PlayPage {
             Some(Sheet::Audio) => "Audio",
             Some(Sheet::Subtitles) => "Subtitles",
             Some(Sheet::Speed) => "Speed",
+            Some(Sheet::Quality) => "Quality",
             Some(Sheet::Fit) => "Picture",
             Some(Sheet::Sleep) => "Sleep timer",
             Some(Sheet::Stats) => "Statistics",
@@ -2380,6 +2520,13 @@ mod look_tests {
         assert!(rows[0].checked && !page.turn_season(1));
         assert!(page.turn_season(-1));
         assert_eq!(page.rows(Sheet::Episodes)[0].title, "1. a");
+    }
+
+    #[test]
+    fn a_quality_is_named_by_what_fits_in_it() {
+        assert_eq!(super::quality_label(0), "Original");
+        assert_eq!(super::quality_label(8_000_000), "720p, 8 Mbps");
+        assert_eq!(super::quality_label(1_000_000), "360p, 1 Mbps");
     }
 
     #[test]

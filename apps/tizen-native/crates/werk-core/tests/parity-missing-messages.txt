@@ -107,7 +107,6 @@ Badges
 Badges from the community
 Bar
 Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.
-Bigger subtitles
 Blends subtitles on the graphics card instead of the processor, which takes less processor time. Only for videos ExoPlayer plays. Turn it off if subtitles look wrong.
 Blends subtitles on the graphics card instead of the processor, which takes less processor time. Turn it off if subtitles look wrong.
 Blue
@@ -451,7 +450,6 @@ Look and feel
 Looking for the party…
 Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it.
 Lost the connection to {relay}. Reconnecting… Your player carries on, and gets back in step once it's back.
-Lower subtitles
 Magenta
 Main
 Manage servers
@@ -702,7 +700,6 @@ Quick Connect is unavailable: {message}
 Quick filters
 Quick filters from the community
 Rail
-Raise subtitles
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
 Random episode
 Random favourite
@@ -863,7 +860,6 @@ Sleep timer, stops at the end
 Sleep timer, {left} left
 Slot {n}: {emoji}
 Small labels on each version for what it has, from packs you link or badges you make.
-Smaller subtitles
 Someone
 Something this device cannot read
 Sound
@@ -1269,7 +1265,6 @@ your player
 {favorites, plural, one {# favourite} other {# favourites}}
 {found, plural, one {# version} other {# versions}}
 {found, plural, one {Filter # version} other {Filter # versions}}
-{height}, {mbps} Mbps
 {home} against {away}, {state}
 {host}'s party
 {inFlight} of {most} articles on the way

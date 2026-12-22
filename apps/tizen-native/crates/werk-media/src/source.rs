@@ -36,6 +36,8 @@ pub struct Version {
     pub headers: Vec<(String, String)>,
     pub transcoding_url: Option<String>,
     pub direct: bool,
+    /// Whether the server would convert it.
+    pub convertible: bool,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
     pub default_audio: Option<i64>,
@@ -120,6 +122,7 @@ fn version(s: &Value) -> Version {
             .collect(),
         transcoding_url: s["TranscodingUrl"].as_str().map(str::to_owned),
         direct: s["SupportsDirectPlay"] != false,
+        convertible: s["SupportsTranscoding"] == true,
         audio: streams("Audio"),
         subtitles: streams("Subtitle"),
         default_audio: s["DefaultAudioStreamIndex"].as_i64(),
