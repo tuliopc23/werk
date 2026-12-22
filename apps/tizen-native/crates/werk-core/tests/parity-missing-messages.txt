@@ -69,7 +69,6 @@ Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute t
 Apply CSS
 Apply to styled subtitles too
 Approve
-Approved. Signing in…
 Are you sure you want to continue?
 Arrange
 Arrange home
@@ -112,10 +111,8 @@ Bytes already played were wrong
 CSS from the community
 CSS from the community or an address
 Cache size
-Can't reach the server
 Can't reach the setup service. Check your connection and try again.
 Can’t reach
-Can’t reach the server
 Cards
 Casual
 Change reactions
@@ -239,9 +236,6 @@ Enter a code
 Enter an invite link, or a code and its relay
 Enter the address of a relay
 Enter the code the other device shows.
-Enter this code under Quick Connect in an app already signed in to this server.
-Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page.
-Enter your password.
 Episode details
 Episodes end without offering the next one.
 Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong.
@@ -412,7 +406,6 @@ Move {title} up
 NZB user agent
 Needed to switch to this profile.
 Network
-New code
 New episodes of the shows you follow or keep on your watchlist appear here.
 Next channel
 Next month
@@ -514,22 +507,18 @@ Or type one
 Other app
 Other devices
 Other pages, such as settings
-Other profile
 Other versions
 Otherwise the next episode's version list opens when it has more than one.
 Otherwise the next episode's version list opens when none is like the one you watched.
 Outline and shadow
 Output
 Over the video
-PIN
-PIN or password
 Pack address
 Packs
 Pages and artwork saved on this device
 Pages and panels take their shades from it. Dark colours read best.
 Pages load from the server again until they are saved anew.
 Pass surround audio through
-Password
 Paste badges as JSON to add them to yours, or paste a pack's address to link it.
 Paste quick filters as JSON to add them to yours, or paste a pack's address to link it.
 Paste the .conf file your VPN service gives out, or import it. It stays on this device.
@@ -603,7 +592,6 @@ QR code of the invite
 QR code of the page with the new app
 QR code to set up this screen
 Quality set to {capLabel}
-Quick Connect is unavailable: {message}
 Quick filters
 Quick filters from the community
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
@@ -713,7 +701,6 @@ Side rail runs down the side of the screen; Top tabs sit along the top of each p
 Sidebar
 Sign another device in as you, with the code it shows.
 Sign in as <0>{user}</0> on <1>{host}</1>?
-Sign in failed
 Sign in here and your screen signs in too. Your password is sealed with the code and read once.
 Sign in on my screen
 Sign in there, then you can delete this app.
@@ -782,7 +769,6 @@ Tap to unlock
 That address answered {status}.
 That code is not complete. It has 10 letters and numbers.
 That code was already used, possibly by someone else. Show a new one on your screen.
-That did not match. Try again.
 That feed failed. Trying the next one.
 That file is not a font
 That file is too big
@@ -861,7 +847,6 @@ This browser's own player, which plays the formats this browser supports.
 This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause.
 This catalog could not be read
 This catalog is empty.
-This code has expired.
 This device can't decode it, so the server sent a format it can. That part worked.
 This device can't decode {codecs}
 This device can't play YouTube links.
@@ -881,7 +866,6 @@ This page didn't load.
 This person didn’t load
 This player opens any file
 This playlist didn’t load
-This profile has a PIN.
 This server
 This server doesn't let your account change these.
 This server has no details for {id}.
@@ -902,7 +886,6 @@ Timing
 Titles, synopses and version names stay in the language the server sends.
 Tizen version
 Too many tries. Wait a moment and try again.
-Too many tries. Wait a moment, then try again.
 Top tabs
 Torrent
 Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
@@ -918,7 +901,6 @@ Turn other surround sound into Dolby Digital
 Turning one off also clears it.
 Type a release name to see the badges it gets.
 Typewriter
-UUID or alias
 Undo
 Undrop show
 Unfinished
@@ -940,18 +922,9 @@ Updates, Discord and troubleshooting
 Upload
 Upload while playing
 Usage statistics
-Use Quick Connect, or the configuration’s password.
 Use another font
 Use the changed {name}?
-Use the configuration’s password.
 Use this server's CSS
-Use your PIN, or the configuration’s password.
-Use your PIN.
-Use your configuration’s UUID or alias and its password.
-Use your user name and PIN, or the configuration’s UUID and its password.
-Use your user name and password.
-User name
-User or UUID
 VPN
 Versions and links
 Versions and the recent log, to paste into a bug report.
@@ -966,10 +939,8 @@ Visit
 Volume step
 Volume {percent}%
 Wait for the one chosen
-Waiting for approval…
 Waiting for peers to send…
 Waiting for your phone…
-Waiting for {names}
 Wasted
 Watch along
 Watch as someone else on this configuration. A profile with a PIN needs it again after switching away.
@@ -1060,7 +1031,6 @@ the stream stopped loading
 the video app Android picks
 this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app.
 your player
-{address} did not answer. Check that it is running, then try again.
 {backups, plural, one {On {channel}, # backup if it fails} other {On {channel}, # backups if it fails}}
 {code} airs {when}
 {connected} connected, {sending} sending, {known} known

@@ -160,6 +160,7 @@ fn answer(path: &str) -> Value {
     let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     match parts.as_slice() {
         ["Werk", "Sports", rest @ ..] => sports(rest),
+        ["QuickConnect", "Enabled"] => json!(true),
         ["System", "Info", "Public"] => {
             json!({"ServerName": "Test", "Version": "10.11.0", "ProductName": "AIOStreams", "Id": "s"})
         }
@@ -1200,4 +1201,18 @@ fn searching_suggests_and_keeps_what_was_searched() {
         .store()
         .get_setting("device", "werk-search-history:u");
     assert_eq!(kept.ok().flatten().as_deref(), Some(r#"["dune"]"#));
+}
+
+#[test]
+fn signing_in_lists_who_the_server_has() {
+    let mut tv = Tv::new(false);
+    let server = session::Server {
+        base: tv.base.clone(),
+        name: "Test".into(),
+    };
+    session::set_pending(tv.shell.state.borrow().loader.store(), &server);
+    tv.open(Route::SignIn);
+    assert!(tv.requests("/Users/Public") > 0);
+    assert!(tv.requests("/QuickConnect/Enabled") > 0);
+    roam(&mut tv, 7, 60);
 }

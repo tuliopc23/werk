@@ -1,17 +1,14 @@
 /AIOStreams/Reports
 /AIOStreams/Token
 /Items/{}/ChooseFile
-/QuickConnect/Enabled
 /Sessions/{}/Command
 /Sessions/{}/Playing
 /Sessions/{}/Playing/{}
 /Users/{}/Configuration
-/Users/{}/Images/Primary
 /Werk/Sports/Competitions/{}
 /party
 /party/invite
 /party/join#{}
 /party/v1
 /party/v1/parties
-feature configSignIn
 feature reports
