@@ -4,6 +4,7 @@
 //! Each page keeps its own Slint models in step (`pages/`).
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -106,6 +107,9 @@ struct State {
     stale_home: bool,
     /// The socket other devices reach this one through.
     remote: Option<tokio::task::AbortHandle>,
+    /// What the host has yet to be told, in order.
+    outbox: VecDeque<Action>,
+    flushing: bool,
     hero: String,
     /// Device pixels to a logical one.
     ratio: f32,
@@ -435,10 +439,11 @@ impl State {
         });
     }
 
-    /// What the host does with an action the app can't carry out.
+    /// What the host does with an action the app can't carry out. It waits
+    /// for [`Shell::flush`]: the host may answer at once, back into the shell.
     fn act(&mut self, action: Action) {
-        if let Some(host) = &self.host {
-            host(&action);
+        if self.host.is_some() {
+            self.outbox.push_back(action);
         }
     }
 
@@ -712,6 +717,8 @@ impl Shell {
             sounds: true,
             stale_home: false,
             remote: None,
+            outbox: VecDeque::new(),
+            flushing: false,
             hero: String::new(),
             tier,
             forced_tier: None,
@@ -738,7 +745,7 @@ impl Shell {
         self.arm();
     }
 
-    /// `host` is called while the shell is busy: it mustn't call back into it.
+    /// `host` is called once the shell is free, so it may call back into it.
     pub fn on_action(&self, host: impl Fn(&Action) + 'static) {
         self.state.borrow_mut().host = Some(Rc::new(host));
     }
@@ -962,8 +969,28 @@ impl Shell {
         }
     }
 
-    /// Wakes for the next held key or hero change.
+    /// Tells the host what was asked of it, with the shell not borrowed. A
+    /// call made from inside the host leaves its own for this loop.
+    fn flush(&self) {
+        if std::mem::replace(&mut self.state.borrow_mut().flushing, true) {
+            return;
+        }
+        loop {
+            let (host, action) = {
+                let mut state = self.state.borrow_mut();
+                (state.host.clone(), state.outbox.pop_front())
+            };
+            let (Some(host), Some(action)) = (host, action) else {
+                break;
+            };
+            host(&action);
+        }
+        self.state.borrow_mut().flushing = false;
+    }
+
+    /// Hands the host its work and wakes for the next held key or hero change.
     fn arm(&self) {
+        self.flush();
         let Some(at) = self.state.borrow().deadline() else {
             return;
         };

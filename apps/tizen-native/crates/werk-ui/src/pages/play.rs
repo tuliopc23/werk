@@ -189,6 +189,8 @@ pub struct PlayPage {
     next: Option<String>,
     next_title: String,
     live: bool,
+    /// The same channel's next feed, for when this one fails.
+    fallback: Option<String>,
     out: VecDeque<Action>,
     osd_until: Option<Instant>,
     /// The focused button, or the seek bar.
@@ -256,6 +258,7 @@ impl PlayPage {
         };
         let now = Instant::now();
         PlayPage {
+            fallback: None,
             look: Look::default(),
             ask: None,
             autoplay: true,
@@ -334,6 +337,7 @@ impl PlayPage {
                     self.error = error;
                     self.sheet = Some(Sheet::Failed);
                     self.row = 0;
+                    self.fall_back();
                 }
                 Out::Finished => self.finished(loader),
             }
@@ -585,6 +589,7 @@ impl PlayPage {
         let user = loader.client().user();
         let on = |key| settings::on(loader.store(), &user, key);
         let (fillers, recaps) = (on("skipFillers"), on("skipRecaps"));
+        let merged = self.live && settings::get(loader.store(), &user, "liveMerge") != "false";
         self.spawn(
             loader,
             async move { client.get::<Value>(&path, &query).await.unwrap_or_default() },
@@ -595,6 +600,27 @@ impl PlayPage {
                     .flatten()
                     .filter(|v| v["Id"] == id.as_str() || !passed_over(v, fillers, recaps))
                     .collect();
+                // The channels as the screen lists them: one for all its feeds.
+                let items = if merged {
+                    let names = items.iter().map(|v| v["Name"].as_str().unwrap_or_default());
+                    let groups = werk_core::live::feeds(names);
+                    groups
+                        .iter()
+                        .filter_map(|feeds| {
+                            let here = feeds.iter().position(|i| items[*i]["Id"] == id.as_str());
+                            if let Some(here) = here {
+                                p.fallback = feeds
+                                    .get(here + 1)
+                                    .and_then(|i| items[*i]["Id"].as_str())
+                                    .map(str::to_owned);
+                            }
+                            here.map(|h| feeds[h]).or(feeds.first().copied())
+                        })
+                        .map(|i| items[i])
+                        .collect()
+                } else {
+                    items
+                };
                 let Some(at) = items.iter().position(|v| v["Id"] == id.as_str()) else {
                     return;
                 };
@@ -617,6 +643,9 @@ impl PlayPage {
                         (Some(n), Some(name)) => format!("{n}. {name}"),
                         (_, name) => name.unwrap_or_default().to_owned(),
                     };
+                }
+                if p.sheet == Some(Sheet::Failed) {
+                    p.fall_back();
                 }
             },
         );
@@ -661,6 +690,16 @@ impl PlayPage {
         }
         all.extend([Button::Fit, Button::Sleep, Button::Stats]);
         all
+    }
+
+    /// Another feed of a channel that would not play.
+    fn fall_back(&mut self) {
+        if let Some(feed) = self.fallback.take() {
+            self.sheet = None;
+            self.out
+                .push_back(Action::Toast("Trying another feed".into()));
+            self.go(feed);
+        }
     }
 
     /// Plays another title in this one's place.

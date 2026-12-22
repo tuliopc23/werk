@@ -46,11 +46,21 @@ build-tizen: sync-tokens
     PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH="$(pwd)/target/arm-stubs/pkgconfig" cargo zigbuild -p werk-tizen-ffi --release --target armv7-unknown-linux-gnueabi.2.24
     bash scripts/check-glibc.sh target/armv7-unknown-linux-gnueabi/release/libwerk_tizen.so
 
-package-tpk: build-tizen
+package-tpk inspect="false": build-tizen
     mkdir -p tizen-host/lib tizen-host/res/sfx
     cp assets/sfx/*.wav tizen-host/res/sfx/
     cp target/armv7-unknown-linux-gnueabi/release/libwerk_tizen.so tizen-host/lib/libwerk_tizen.so
-    dotnet build tizen-host/WerkTizen.csproj -c Release -p:Inspectable=true
+    dotnet build tizen-host/WerkTizen.csproj -c Release -p:Inspectable={{ inspect }}
+
+# As `package-unsigned`, but it serves its log on the LAN, for finding faults.
+package-inspectable: (package-tpk "true")
+    mkdir -p out
+    version=$(sed -n 's/.*<manifest [^>]* version="\([^"]*\)".*/\1/p' tizen-host/tizen-manifest.xml); \
+    out="out/Werk-$version-inspect-WerkTpk40.tpk"; \
+    cp "tizen-host/bin/Release/tizen40/club.werk.tizen-$version.tpk" "$out"; \
+    zip -q -d "$out" signature1.xml author-signature.xml; \
+    if unzip -l "$out" | grep -q dev.json; then zip -q -d "$out" res/dev.json; fi; \
+    echo "$out"
 
 # The package to sideload with Apps2Samsung, which signs it for the TV's DUID:
 # the SDK's default signatures are taken out.
@@ -63,10 +73,10 @@ package-unsigned: package-tpk
     if unzip -l "$out" | grep -q dev.json; then zip -q -d "$out" res/dev.json; fi; \
     echo "$out"
 
-install-tv ip: package-tpk
+install-tv ip: (package-tpk "true")
     ~/tizen-studio/tools/sdb connect {{ ip }}
     ~/tizen-studio/tools/sdb install tizen-host/bin/Release/tizen40/club.werk.tizen-0.1.0.tpk
 
-# The TV's log, from a build made with `package-tpk`.
+# The TV's log, from a build made with `package-inspectable`.
 tv-log ip:
     nc {{ ip }} 8124

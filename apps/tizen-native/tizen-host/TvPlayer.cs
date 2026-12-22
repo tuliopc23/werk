@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using ElmSharp;
 using Tizen.Applications;
@@ -31,6 +32,7 @@ namespace WerkTizen
         private int _session;
         private bool _ready;
         private bool _paused;
+        private bool _awake;
         private bool _polling;
         private bool _seeking;
         private long? _nextSeek;
@@ -130,6 +132,7 @@ namespace WerkTizen
                 int duration = 0;
                 Try("duration", () => duration = next.StreamInfo.GetDuration());
                 if (!_paused) next.Start();
+                Awake(!_paused);
                 _ready = true;
                 if (_audio is int track) Try("audio track", () => next.AudioTrackInfo.Selected = track);
                 if (Math.Abs(_speed - 1f) > 0.01f) Try("speed", () => next.SetPlaybackRate(_speed));
@@ -179,15 +182,22 @@ namespace WerkTizen
             player.ErrorOccurred += (_, e) => OnMain(() =>
             {
                 HostLog.Write("player: error: " + e.Error);
+                Awake(false);
                 Raise(Failed, text: e.Error.ToString());
             });
             player.PlaybackCompleted += (_, e) => OnMain(() =>
-                Try("completed", () => { if (player.State == PlayerState.Ready) Raise(Ended); }));
+                Try("completed", () =>
+                {
+                    if (player.State != PlayerState.Ready) return;
+                    Awake(false);
+                    Raise(Ended);
+                }));
             player.BufferingProgressChanged += (_, e) => OnMain(() => Raise(Buffering, e.Percent < 100 ? 1 : 0));
             player.SubtitleUpdated += (_, e) => OnMain(() => Raise(Cue, e.Duration, text: e.Text ?? ""));
             player.PlaybackInterrupted += (_, e) => OnMain(() =>
             {
                 HostLog.Write("player: interrupted: " + e.Reason);
+                Awake(false);
                 Raise(Paused, 1);
             });
         }
@@ -221,6 +231,7 @@ namespace WerkTizen
         private void SetPaused(bool paused)
         {
             _paused = paused;
+            if (_ready) Awake(!paused);
             Apply("pause", p =>
             {
                 if (paused && p.State == PlayerState.Playing) p.Pause();
@@ -254,6 +265,27 @@ namespace WerkTizen
             if (session == _session) _seeking = false;
         }
 
+        /// The screen saver stays away while the picture moves.
+        private void Awake(bool awake)
+        {
+            if (awake == _awake) return;
+            _awake = awake;
+            Try("screen saver", () =>
+            {
+                int error = awake ? RequestLock(DisplayLock, 0) : ReleaseLock(DisplayLock);
+                if (error != 0) HostLog.Write("player: screen saver: error " + error);
+            });
+        }
+
+        // The platform's display lock, which .NET for Tizen 4 doesn't offer.
+        private const int DisplayLock = 1;
+
+        [DllImport("libcapi-system-device.so.0", EntryPoint = "device_power_request_lock")]
+        private static extern int RequestLock(int type, int timeoutMs);
+
+        [DllImport("libcapi-system-device.so.0", EntryPoint = "device_power_release_lock")]
+        private static extern int ReleaseLock(int type);
+
         private void Apply(string what, Action<Player> change)
         {
             var player = _player;
@@ -271,6 +303,7 @@ namespace WerkTizen
         private void Close()
         {
             _session++;
+            Awake(false);
             _ready = _seeking = false;
             _nextSeek = null;
             var last = _player;

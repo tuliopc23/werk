@@ -100,6 +100,8 @@ pub struct Home {
     turn: (usize, Option<Instant>),
     /// How far the rows have scrolled up.
     scroll: f32,
+    /// Once the remote has moved focus, arriving rows leave it where it is.
+    steered: bool,
 }
 
 impl Default for Home {
@@ -114,6 +116,7 @@ impl Default for Home {
             rotate: None,
             turn: (0, None),
             scroll: 0.0,
+            steered: false,
         };
         home.rebuild();
         home
@@ -292,6 +295,12 @@ impl Home {
     fn rebuild(&mut self) {
         let bands = self.zones();
         self.screen.set_bands(bands);
+        // Until then, the first card there is.
+        if !self.steered
+            && let Some(row) = self.rows.iter().position(|r| !r.items.is_empty())
+        {
+            self.screen.focus(cards_zone(row), 0);
+        }
         self.settle();
     }
 
@@ -350,6 +359,7 @@ impl Home {
 
     fn press(&mut self, key: Key, now: Instant) -> Option<Action> {
         if let Some(direction) = key.direction() {
+            self.steered = true;
             if self.screen.step(direction) {
                 self.moved(now);
             }
@@ -419,22 +429,30 @@ mod tests {
     }
 
     #[test]
-    fn down_from_nothing_lands_on_the_bar_then_the_rows() {
+    fn the_first_card_has_focus_and_the_bar_is_up_from_it() {
         let mut home = home();
-        press(&mut home, Key::Down);
-        assert_eq!(home.focused(), Focused::Tab(0));
-        press(&mut home, Key::Down);
         // `resume` is empty, so the first row shown is the second.
+        assert_eq!(home.focused(), Focused::Card { row: 1, index: 0 });
+        press(&mut home, Key::Up);
         assert_eq!(home.focused(), Focused::SeeAll(1));
-        assert!(!home.bar_shown());
-        press(&mut home, Key::Down);
-        assert!(matches!(home.focused(), Focused::Card { row: 1, .. }));
+        press(&mut home, Key::Up);
+        // "See all" sits at the right, under the account button.
+        assert_eq!(home.focused(), Focused::Account);
+        assert!(home.bar_shown());
+    }
+
+    #[test]
+    fn arriving_rows_leave_a_moved_focus_alone() {
+        let mut home = home();
+        press(&mut home, Key::Right);
+        home.set_items("resume", vec![Item::default()]);
+        assert_eq!(home.focused(), Focused::Card { row: 1, index: 1 });
     }
 
     #[test]
     fn the_focused_row_sits_under_the_hero() {
         let mut home = home();
-        for _ in 0..4 {
+        for _ in 0..2 {
             press(&mut home, Key::Down);
         }
         assert!(matches!(home.focused(), Focused::Card { row: 2, .. }));
@@ -444,11 +462,8 @@ mod tests {
     #[test]
     fn back_goes_to_the_bar_then_leaves() {
         let mut home = home();
-        for _ in 0..3 {
-            press(&mut home, Key::Down);
-        }
         assert_eq!(press(&mut home, Key::Back), None);
-        assert_eq!(home.focused(), Focused::Tab(0));
+        assert!(matches!(home.focused(), Focused::Tab(_)));
         assert!(home.bar_shown());
         assert_eq!(press(&mut home, Key::Back), Some(Action::Back));
     }
@@ -456,18 +471,12 @@ mod tests {
     #[test]
     fn select_opens_the_focused_title_and_see_all_its_list() {
         let mut home = home();
-        for _ in 0..3 {
-            press(&mut home, Key::Down);
-        }
         let id = home.focused_item().unwrap().id.clone();
         assert_eq!(
             press(&mut home, Key::Select),
             Some(Action::Open(Route::Item { id }))
         );
-        let mut home = self::home();
-        press(&mut home, Key::Down);
-        press(&mut home, Key::Down);
-        assert!(matches!(home.focused(), Focused::SeeAll(_)));
+        press(&mut home, Key::Up);
         assert_eq!(
             press(&mut home, Key::Select),
             Some(Action::Open(Route::Discover {
@@ -479,7 +488,7 @@ mod tests {
     #[test]
     fn a_tab_opens_its_page() {
         let mut home = home();
-        press(&mut home, Key::Down);
+        press(&mut home, Key::Back);
         press(&mut home, Key::Right);
         assert_eq!(
             press(&mut home, Key::Select),
@@ -491,7 +500,7 @@ mod tests {
     fn the_hero_follows_a_card_that_keeps_focus() {
         let mut home = home();
         let start = Instant::now();
-        for _ in 0..3 {
+        for _ in 0..2 {
             home.input(
                 Input::Press {
                     key: Key::Down,

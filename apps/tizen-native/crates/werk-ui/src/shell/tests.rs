@@ -97,20 +97,27 @@ fn answer(path: &str) -> Value {
         ["Items", _, "PlaybackInfo"] => playback(),
         ["Items", "Latest"] => list(&["Movie", "Series"])["Items"].clone(),
         ["Items", id] => {
-            let kind = ["series", "episode", "person", "season"]
+            let kind = ["series", "episode", "person", "season", "tvchannel"]
                 .iter()
                 .find(|k| id.starts_with(*k))
                 .map_or("Movie", |k| match *k {
                     "series" => "Series",
                     "episode" => "Episode",
                     "person" => "Person",
+                    "tvchannel" => "TvChannel",
                     _ => "Season",
                 });
             item(id, kind)
         }
         ["Shows", _, "Seasons"] => list(&["Season", "Season"]),
         ["Shows", ..] => list(&["Episode", "Episode", "Episode"]),
-        ["LiveTv", ..] => list(&["TvChannel", "TvChannel"]),
+        ["LiveTv", ..] => {
+            let mut channels = list(&["TvChannel", "TvChannel", "TvChannel"]);
+            // The third is another feed of the first.
+            let name = channels["Items"][0]["Name"].as_str().unwrap_or_default();
+            channels["Items"][2]["Name"] = json!(format!("{name} HD"));
+            channels
+        }
         ["MediaSegments", _] => json!({"Items": [
             {"Type": "Intro", "StartTicks": 0, "EndTicks": 300_000_000},
             {"Type": "Outro", "StartTicks": 35_000_000_000_i64, "EndTicks": 36_000_000_000_i64},
@@ -721,4 +728,47 @@ fn another_device_opens_plays_and_pauses() {
         .receive(Msg::Remote(Remote::Transport(Transport::Stop)));
     tv.settle();
     assert!(!matches!(tv.route(), Route::Play { .. }));
+}
+
+#[test]
+fn a_host_that_answers_during_the_call_is_survived() {
+    let mut tv = Tv::new(true);
+    let shell = tv.shell.clone();
+    let loads = Rc::new(std::cell::Cell::new(0));
+    let seen = loads.clone();
+    tv.shell.on_action(move |action| {
+        if let Action::Player(werk_media::Command::Load { .. }) = action {
+            seen.set(seen.get() + 1);
+            if seen.get() < 5 {
+                shell.player_event(Event::Error("no".into()));
+            }
+        }
+    });
+    tv.shell
+        .receive(Msg::Remote(werk_core::remote::Remote::Play {
+            item_id: "movie1".into(),
+            start_ms: None,
+            source: Some("v1".into()),
+        }));
+    tv.settle();
+    assert!(loads.get() >= 1);
+}
+
+#[test]
+fn a_channel_that_fails_moves_to_its_other_feed() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Play {
+        item_id: "tvchannel1".into(),
+        start_ms: None,
+        version: Some("v1".into()),
+    });
+    // Every version of the first feed, then the page takes the other one.
+    for _ in 0..4 {
+        tv.shell.player_event(Event::Error("gone".into()));
+        tv.settle();
+        if matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == "tvchannel3") {
+            return;
+        }
+    }
+    panic!("still on {:?}", tv.route());
 }

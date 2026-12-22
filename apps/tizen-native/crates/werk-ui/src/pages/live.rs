@@ -68,18 +68,20 @@ struct Channel {
     now: Option<Programme>,
 }
 
-/// Keeps the first of the channels listed under one name.
+/// Keeps the first of the channels listed under one name. The player finds the
+/// others again, to fall back on.
 fn merge(channels: &mut Vec<Channel>) {
-    let mut seen = std::collections::HashSet::new();
-    channels.retain(|c| {
-        let name = c.item.name.as_deref().unwrap_or_default().to_lowercase();
-        // Qualities of one channel differ only by these.
-        let bare: String = name
-            .split_whitespace()
-            .filter(|w| !matches!(*w, "sd" | "hd" | "fhd" | "uhd" | "4k"))
-            .collect::<Vec<_>>()
-            .join(" ");
-        bare.is_empty() || seen.insert(bare)
+    let names = channels
+        .iter()
+        .map(|c| c.item.name.as_deref().unwrap_or_default());
+    let first: std::collections::HashSet<usize> = werk_core::live::feeds(names)
+        .iter()
+        .filter_map(|feeds| feeds.first().copied())
+        .collect();
+    let mut at = 0;
+    channels.retain(|_| {
+        at += 1;
+        first.contains(&(at - 1))
     });
 }
 
