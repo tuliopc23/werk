@@ -6,5 +6,7 @@
   "POST /LiveStreams/Close": "lib/playback/transcoding.ts: stock Jellyfin only; this server has no such route",
   "GET /v1/{id}/status": "lib/pairing/client.ts followPairing: the phone's side; the TV is the one followed",
   "AiostreamsSourceExtension.externalUrl": "features/versions/version-list.tsx: opens a browser window, which a TV hasn't",
-  "AiostreamsSourceExtension.usenet": "lib/playback/start.ts: only for the shells' own download engine"
+  "AiostreamsSourceExtension.usenet": "lib/playback/start.ts: only for the shells' own download engine",
+  "PairSettings.dialogueBoost": "app/settings/audio.tsx: SoundCard only under shellHost()",
+  "PairSettings.nightMode": "app/settings/audio.tsx: SoundCard only under shellHost()"
 }

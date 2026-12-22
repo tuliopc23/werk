@@ -1029,10 +1029,7 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "dialogueBoost",
-     "nightMode"
-    ],
+    "fieldsMissing": [],
     "fieldsRead": 10,
     "fieldsTotal": 12
    }
@@ -2351,23 +2348,6 @@
      "field": "major",
      "web": [
       "lib/css-items/index.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "PairSettings",
-   "missing": [
-    {
-     "field": "dialogueBoost",
-     "web": [
-      "lib/pairing/settings.ts"
-     ]
-    },
-    {
-     "field": "nightMode",
-     "web": [
-      "lib/pairing/settings.ts"
      ]
     }
    ]
