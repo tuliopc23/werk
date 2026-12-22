@@ -63,3 +63,40 @@ pub fn pending(store: &WerkStorage) -> Option<Server> {
 pub fn set_pending(store: &WerkStorage, server: &Server) {
     write(store, "pending", server);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_session_and_the_servers_are_kept() {
+        let store = WerkStorage::open_in_memory().unwrap();
+        assert_eq!(current(&store), None);
+        let session = Session {
+            base: "http://one".into(),
+            token: "t".into(),
+            ..Session::default()
+        };
+        keep(&store, Some(&session));
+        assert_eq!(current(&store), Some(session));
+        keep(&store, None);
+        assert_eq!(current(&store), None);
+
+        let server = |base: &str| Server {
+            base: base.into(),
+            name: base.into(),
+        };
+        for n in 0..10 {
+            remember(&store, server(&n.to_string()));
+        }
+        remember(&store, server("5"));
+        let list = servers(&store);
+        assert_eq!((list.len(), list[0].base.as_str()), (8, "5"));
+        forget(&store, "5");
+        assert!(servers(&store).iter().all(|s| s.base != "5"));
+
+        assert_eq!(pending(&store), None);
+        set_pending(&store, &server("http://two"));
+        assert_eq!(pending(&store), Some(server("http://two")));
+    }
+}

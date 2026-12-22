@@ -222,3 +222,67 @@ async fn document(client: &Client, user: &str) -> Vec<(String, String)> {
         .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pick(kind: &str) -> &'static str {
+        keys()
+            .values()
+            .find(|k| k.kind == kind && !k.default.is_empty())
+            .map(|k| k.key.as_str())
+            .expect("a key of the kind")
+    }
+
+    #[test]
+    fn a_setting_is_the_accounts_or_the_devices_and_falls_back_to_the_default() {
+        let store = WerkStorage::open_in_memory().unwrap();
+        let (mine, device) = (pick("synced"), pick("device"));
+        assert_eq!(get(&store, "a", mine), keys()[mine].default);
+        set(&store, "a", mine, "chosen");
+        assert_eq!(get(&store, "a", mine), "chosen");
+        assert_eq!(get(&store, "b", mine), keys()[mine].default);
+        set(&store, "a", device, "here");
+        assert_eq!(get(&store, "b", device), "here");
+
+        assert_eq!(get(&store, "a", "werk-theme"), "system");
+        assert_eq!(get(&store, "a", "werk-preset"), "Werk");
+        assert_eq!(get(&store, "a", "werk-sound"), "on");
+        assert_eq!(get(&store, "a", "no-such-key"), "");
+        set(&store, "a", "werk-sound", "true");
+        assert!(on(&store, "a", "werk-sound"));
+    }
+
+    #[test]
+    fn a_list_kept_empty_holds_nothing() {
+        let store = WerkStorage::open_in_memory().unwrap();
+        set(&store, "a", "picked", "x,,y");
+        assert_eq!(list(&store, "a", "picked"), ["x", "y"]);
+        set(&store, "a", "picked", "");
+        assert!(list(&store, "a", "picked").is_empty());
+    }
+
+    #[test]
+    fn another_profile_reads_its_own_then_everyones_then_the_default() {
+        let store = WerkStorage::open_in_memory().unwrap();
+        let (mine, device) = (pick("synced"), pick("device"));
+        assert!(layered(mine, false) && layered(mine, true));
+        assert!(layered(device, true) && !layered(device, false));
+
+        assert_eq!(get_for(&store, "kid", false, mine), keys()[mine].default);
+        store.set_setting(EVERYONE, mine, "all", 1).unwrap();
+        assert_eq!(get_for(&store, "kid", false, mine), "all");
+        set(&store, "kid", mine, "theirs");
+        assert_eq!(get_for(&store, "kid", false, mine), "theirs");
+        // Put back to the default by hand.
+        set(&store, "kid", mine, "~");
+        assert_eq!(get_for(&store, "kid", false, mine), keys()[mine].default);
+
+        store
+            .set_setting("prefs:root", &shared_key(device), "house", 1)
+            .unwrap();
+        assert_eq!(get_for(&store, "root", true, device), "house");
+        assert_eq!(get_for(&store, "root", true, "no-such-key"), "");
+    }
+}
