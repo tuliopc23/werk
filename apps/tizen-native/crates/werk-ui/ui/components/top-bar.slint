@@ -9,7 +9,12 @@ export component TopBar inherits Rectangle {
     height: 135px;
     animate y { duration: 300ms; easing: ease; }
 
-    Rectangle {
+    if Nav.top-bar == "bar": Rectangle {
+        height: 110px;
+        background: Theme.canvas;
+    }
+
+    if Nav.top-bar != "bar": Rectangle {
         height: 134.4px;
         opacity: 0.94;
         background: @linear-gradient(180deg, Theme.canvas 0%, Theme.canvas 38%, Theme.canvas.with-alpha(0) 100%);
@@ -28,7 +33,7 @@ export component TopBar inherits Rectangle {
     }
 
     Glass {
-        floating: true;
+        floating: Nav.top-bar == "pill" || Nav.top-bar == "";
         private property <length> tab: Nav.named ? 138px : 52px;
         private property <length> inner: Nav.icons.length * (self.tab + 4px) - 4px;
         x: (parent.width - self.width) / 2;
@@ -106,12 +111,39 @@ export component TopBar inherits Rectangle {
 
 // The same places down the side, which open out with names while in focus.
 export component Rail inherits Rectangle {
-    private property <bool> open: Nav.focused >= 0 || Nav.account-focused;
+    private property <bool> entered: Nav.focused >= 0 || Nav.account-focused;
+    private property <bool> corner: Nav.rail-shape == "corner" && !self.entered;
+    private property <bool> open: self.entered || (Nav.rail-named && Nav.rail-shape != "corner");
+    private property <bool> docked: Nav.rail-shape == "docked";
     private property <int> count: Nav.icons.length + 1;
+    private property <length> top: self.docked ? (self.height - self.count * 52px - 10px) / 2 : 0px;
     width: 88px;
 
-    Glass {
+    if root.corner: Glass {
         floating: true;
+        radius: 32px;
+        x: 12px;
+        y: 24px;
+        width: 64px;
+        height: 62px;
+        Image {
+            x: 20px;
+            y: 19px;
+            width: 24px;
+            height: 24px;
+            source: Nav.icons[max(0, Nav.current)];
+            colorize: Theme.signal;
+        }
+    }
+
+    if root.docked && !root.corner: Rectangle {
+        x: 0;
+        width: root.open ? 244px : 88px;
+        background: Theme.canvas;
+    }
+
+    if !root.corner: Glass {
+        floating: !root.docked;
         radius: 32px;
         x: 12px;
         y: (parent.height - self.height) / 2;

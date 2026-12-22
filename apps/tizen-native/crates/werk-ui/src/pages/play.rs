@@ -216,6 +216,7 @@ struct Look {
     outline: f32,
     back: u32,
     lift: f32,
+    shadow: bool,
     clock: &'static str,
     edge: u32,
     /// The time shown beside the bar: what is left, or the whole length.
@@ -260,6 +261,7 @@ impl Look {
             outline,
             back: (opacity.min(100) * 255 / 100) << 24 | rgb("subtitleBackgroundColor"),
             lift: get("subtitlePosition").parse::<f32>().unwrap_or(0.0) / 100.0,
+            shadow: get("subtitleShadow") == "true",
             clock,
         }
     }
@@ -2390,6 +2392,7 @@ impl View for PlayPage {
         ui.set_cue_edge(slint::Color::from_argb_encoded(self.look.edge));
         ui.set_cue_back(slint::Color::from_argb_encoded(self.look.back));
         ui.set_cue_lift(self.look.lift);
+        ui.set_cue_shadow(self.look.shadow);
         let heading = match self.sheet {
             None => "",
             Some(Sheet::Versions) => match self.filter.and_then(|i| self.filters.get(i)) {

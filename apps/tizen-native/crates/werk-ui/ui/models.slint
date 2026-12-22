@@ -114,6 +114,11 @@ export global Home {
 export global Nav {
     // The navigation stands down the side, as the TV setting may ask.
     in property <bool> rail;
+    // "docked", "floating" or "corner"; and whether pages are always named.
+    in property <string> rail-shape;
+    in property <bool> rail-named;
+    // "pill", "bar" or "fade".
+    in property <string> top-bar;
     in property <[image]> icons: [
         @image-url("icons/home.svg"),
         @image-url("icons/sports.svg"),

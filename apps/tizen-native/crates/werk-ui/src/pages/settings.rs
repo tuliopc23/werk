@@ -456,6 +456,7 @@ impl SettingsPage {
                     ]),
                 ),
                 Toggle(Key("subtitleBold"), "Bold", ""),
+                Toggle(Key("subtitleShadow"), "Shadow", ""),
                 Choice(
                     Key("subtitleColor"),
                     "Colour",
@@ -652,6 +653,28 @@ impl SettingsPage {
                     "Tab names",
                     "Whether the tabs name each page beside its icon.",
                     options(&[("shown", "Shown"), ("hidden", "Hidden")]),
+                ),
+                Choice(
+                    Key("aiostreams-web-interface-rail-shape"),
+                    "Rail",
+                    "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu.",
+                    options(&[
+                        ("docked", "Docked"),
+                        ("floating", "Floating"),
+                        ("corner", "Corner button"),
+                    ]),
+                ),
+                Choice(
+                    Key("aiostreams-web-interface-rail-names"),
+                    "Page names",
+                    "Whether the rail names each page only while you're in it, or all the time.",
+                    options(&[("auto", "While you're in it"), ("always", "Always")]),
+                ),
+                Choice(
+                    Key("aiostreams-web-interface-top-bar"),
+                    "Top bar",
+                    "How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge.",
+                    options(&[("pill", "Floating pills"), ("bar", "Bar"), ("fade", "Fade")]),
                 ),
                 Heading("Time"),
                 Choice(
@@ -873,6 +896,16 @@ impl SettingsPage {
             "liveTv" | "liveMerge" | "liveFavouritesFirst" => self.live,
             "sportsLeagues" | "sportsLanguages" | "sportsBroadcasters" | "sportsQuality" => {
                 kept("sports") != "off"
+            }
+            "aiostreams-web-interface-rail-shape" => {
+                kept("aiostreams-web-interface-tv-navigation") == "rail"
+            }
+            "aiostreams-web-interface-rail-names" => {
+                kept("aiostreams-web-interface-tv-navigation") == "rail"
+                    && kept("aiostreams-web-interface-rail-shape") != "corner"
+            }
+            "aiostreams-web-interface-top-bar" => {
+                kept("aiostreams-web-interface-tv-navigation") != "rail"
             }
             "sportsRegions" => kept("sports") != "off" && kept("sportsBroadcasters") == "true",
             "aiostreams-web-player-quality" => self.converts,

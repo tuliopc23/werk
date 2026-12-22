@@ -54,6 +54,16 @@ const KEYS_NOT_ON_TV: &[&str] = &[
     // Starting versions side by side needs the desktop app's own engine.
     "aiostreams-web-failover-",
     // A web page's style sheets have nothing to style here.
+    // The web shows these only in the desktop and Android apps.
+    "aiostreams-web-video-dolby-vision",
+    "aiostreams-web-video-frame-rate",
+    "aiostreams-web-video-hdr-output",
+    "aiostreams-web-video-tunneling",
+    // A TV has no file to pick a font from.
+    "aiostreams-web-subtitle-font-file",
+    // Trailers that start by themselves need a second decoder, which the
+    // web also leaves off on these TVs (`features/trailers/preview.tsx`).
+    "aiostreams-web-interface-trailer",
     "cssItems",
     "customCss",
     "serverCss",

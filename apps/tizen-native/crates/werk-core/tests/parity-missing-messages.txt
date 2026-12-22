@@ -101,7 +101,6 @@ Back in the player
 Background from artwork
 Badges
 Badges from the community
-Bar
 Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.
 Blends subtitles on the graphics card instead of the processor, which takes less processor time. Only for videos ExoPlayer plays. Turn it off if subtitles look wrong.
 Blends subtitles on the graphics card instead of the processor, which takes less processor time. Turn it off if subtitles look wrong.
@@ -190,7 +189,6 @@ Copy as JSON
 Copy code
 Copy link
 Copy stream link
-Corner button
 Could not add to {name}
 Could not connect: {message}
 Could not copy it
@@ -249,8 +247,6 @@ Died {date} (aged {age})
 Discord
 Discord is not running on this computer.
 Discord refused the status: {message}
-Docked
-Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu.
 Documentation
 Doesn't match the video's own subtitles
 Dolby Vision
@@ -294,7 +290,6 @@ Everything here checks out, so most likely that version itself. Another version 
 Exit full screen
 ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for.
 Export
-Fade
 Failed
 Fast forward
 Featured on home
@@ -311,8 +306,6 @@ Finding versions
 Finding versions of {name}…
 Fine
 First aired
-Floating
-Floating pills
 Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating.
 Follows the selected card, in the corner
 Font
@@ -360,7 +353,6 @@ How long the hero stays on a featured title while it rotates.
 How much of the video the player holds in memory: ahead, to ride out a slow connection, and behind, to seek back at once. Automatic sizes it from this device's memory.
 How much of what was played stays saved, so going back or watching again needs no download. The oldest goes first.
 How much the volume keys and the scroll wheel change the volume.
-How the tabs sit over the page: as floating pills, on a bar across the top, or on nothing but a fade down from the top edge.
 How these work
 How to use the app and what each setting does.
 If this app doesn't update by itself, the page this code opens has the new one.
@@ -603,7 +595,6 @@ PIN
 PIN or password
 Pack address
 Packs
-Page names
 Pages and artwork saved on this device
 Pages and panels take their shades from it. Dark colours read best.
 Pages load from the server again until they are saved anew.
@@ -688,7 +679,6 @@ Quality set to {capLabel}
 Quick Connect is unavailable: {message}
 Quick filters
 Quick filters from the community
-Rail
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
 Random episode
 Random favourite
@@ -789,7 +779,6 @@ Setting up a screen from a phone isn't available here.
 Settings for
 Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter.
 Shaders
-Shadow
 Share the invite
 Share yours on the community site
 Sharpens the lines and cleans up the compression in anime as it plays, most of all in older and lower-resolution shows. It applies to titles marked as anime. With a keyboard, U in the player switches it for what's playing. Uses more power, and turns itself off for a video this device can't keep up with. HDR videos, and videos about as large as the screen, stay as they are.
@@ -1042,7 +1031,6 @@ Titles, synopses and version names stay in the language the server sends.
 Tizen version
 Too many tries. Wait a moment and try again.
 Too many tries. Wait a moment, then try again.
-Top bar
 Top tabs
 Torrent
 Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
@@ -1154,9 +1142,7 @@ Where the navigation goes when the screen is wide enough for a sidebar, such as 
 Where the navigation goes when the window is wide enough for a sidebar.
 Where they go and how many run at once
 Whether the bar at the bottom, and tabs along the top, name each page.
-Whether the rail names each page only while you're in it, or all the time.
 Whether the rail names each page under its icon.
-While you're in it
 Who you are signed in as
 Who's watching
 Why won't it play?

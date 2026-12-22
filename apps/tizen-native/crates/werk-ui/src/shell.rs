@@ -273,6 +273,10 @@ impl State {
         let rail = get("aiostreams-web-interface-tv-navigation") == "rail";
         app.global::<crate::Nav>().set_rail(rail);
         werk_app::chrome::use_rail(rail);
+        let nav = app.global::<crate::Nav>();
+        nav.set_rail_shape(get("aiostreams-web-interface-rail-shape").into());
+        nav.set_rail_named(get("aiostreams-web-interface-rail-names") == "always");
+        nav.set_top_bar(get("aiostreams-web-interface-top-bar").into());
         app.global::<crate::Nav>()
             .set_named(get("aiostreams-web-interface-tab-names") == "shown");
         app.global::<crate::Surface>()

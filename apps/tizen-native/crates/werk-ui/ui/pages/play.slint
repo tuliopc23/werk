@@ -49,6 +49,7 @@ export global Player {
     in property <length> cue-outline: 2px;
     in property <color> cue-edge: Theme.video-ink;
     in property <color> cue-back: transparent;
+    in property <bool> cue-shadow;
     in property <float> cue-lift;
     // A picture subtitle, and where it lies as parts of the screen.
     in property <image> picture;
@@ -112,6 +113,18 @@ export component PlayScreen inherits Rectangle {
             : parent.height - self.height - (Player.osd ? 196px : 56px) - parent.height * Player.cue-lift;
         background: Player.cue-back;
         border-radius: 6px;
+        if Player.cue-shadow: Text {
+            x: (parent.width - self.width) / 2 + 2px + Player.cue-outline;
+            y: (parent.height - self.height) / 2 + 2px + Player.cue-outline;
+            width: parent.width - 24px;
+            text: Player.cue;
+            color: Player.cue-edge;
+            font-size: Player.cue-size;
+            font-weight: Player.cue-bold ? 700 : 500;
+            font-italic: Player.cue-italic;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
         cue := Text {
             width: parent.width - 24px;
             text: Player.cue;

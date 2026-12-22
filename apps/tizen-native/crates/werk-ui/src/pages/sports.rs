@@ -228,7 +228,9 @@ pub(super) fn open(id: &str) -> Option<Action> {
 
 /// The web app's one spoiler switch.
 fn hide_scores(loader: &Loader) -> bool {
-    settings::on(loader.store(), &loader.client().user(), "blurSpoilers")
+    let on = |key| settings::on(loader.store(), &loader.client().user(), key);
+    // The old switch for scores alone folds into the one for spoilers.
+    on("blurSpoilers") || on("sportsHideScores")
 }
 
 fn spoiler_button(hide: bool) -> Button {
@@ -255,6 +257,7 @@ fn flip_spoilers<P: Page + 'static>(cx: &mut Cx<P>) {
         "true"
     };
     keep(cx, "blurSpoilers", value);
+    keep(cx, "sportsHideScores", "false");
 }
 
 /// Adds to or takes from a list setting.
