@@ -7,6 +7,7 @@ pub mod entry;
 pub(crate) mod groups;
 pub mod guide;
 pub mod held;
+pub mod history;
 pub mod home;
 pub mod live;
 pub mod menu;
@@ -45,7 +46,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         ),
         Route::Search => view(route, browse::SearchPage::default()),
         Route::Favourites => view(route, browse::FavouritesPage::default()),
-        Route::History => view(route, browse::HistoryPage::default()),
+        Route::History => view(route, history::HistoryPage::default()),
         Route::Calendar => view(route, browse::CalendarPage::default()),
         Route::Live => view(route, live::LivePage::default()),
         Route::Guide => view(route, guide::GuidePage::new()),

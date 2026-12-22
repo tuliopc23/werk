@@ -1,0 +1,21 @@
+/AIOStreams/Reports
+/AIOStreams/Token
+/Items/{}/ChooseFile
+/Playlists/{}/Items/{}/Move/{}
+/QuickConnect/Enabled
+/Search/Hints
+/Sessions/Logout
+/Sessions/{}/Command
+/Sessions/{}/Playing
+/Sessions/{}/Playing/{}
+/Users/{}/Configuration
+/Users/{}/Images/Primary
+/Videos/ActiveEncodings
+/Werk/Sports/Competitions/{}
+/party
+/party/invite
+/party/join#{}
+/party/v1
+/party/v1/parties
+feature configSignIn
+feature reports

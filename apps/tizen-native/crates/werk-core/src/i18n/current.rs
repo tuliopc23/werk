@@ -107,6 +107,15 @@ pub fn trn(text: &str, values: &[(&str, &str)]) -> String {
     )
 }
 
+/// As [`tr`] for a message that counts `n` under `name`.
+pub fn trp(text: &str, name: &str, n: i64) -> String {
+    let args = [(name, super::Arg::Int(n))];
+    current().map_or_else(
+        || Locale::source().format(text, &args),
+        |l| l.format(text, &args),
+    )
+}
+
 static TWELVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Sets how the time of day reads.

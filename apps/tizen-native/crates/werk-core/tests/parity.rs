@@ -252,3 +252,115 @@ fn every_web_message_is_said() {
 fn every_web_setting_is_read() {
     compare("parity-missing-settings.txt", &settings(&native()));
 }
+
+/// Calls a TV has no use for.
+const API_NOT_ON_TV: &[&str] = &[
+    // Saving a file, which a TV has nowhere to put.
+    "/AIOStreams/History/Export",
+    "/Items/{}/Download",
+];
+
+/// What the server answers to: paths under these.
+const ROOTS: &[&str] = &[
+    "AIOStreams", "Werk", "Items", "Users", "UserItems", "Shows", "Videos", "Sessions",
+    "Playlists", "LiveTv", "System", "Playback", "QuickConnect", "MediaSegments", "UserViews",
+    "UserPlayedItems", "UserFavoriteItems", "DisplayPreferences", "Search", "Genres", "Persons",
+    "SyncPlay", "party",
+];
+
+/// `text` with each `${…}` or `{…}` as `{}`, up to any query.
+fn template(text: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0;
+    for c in text.chars() {
+        match c {
+            '?' if depth == 0 => break,
+            '{' => {
+                if depth == 0 {
+                    if out.ends_with('$') {
+                        out.pop();
+                    }
+                    out.push_str("{}");
+                }
+                depth += 1;
+            }
+            '}' => depth -= 1,
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The server paths quoted anywhere in `source`.
+fn paths(source: &str, quotes: &[char]) -> BTreeSet<String> {
+    source
+        .lines()
+        .flat_map(|line| line.split(|c| quotes.contains(&c)))
+        .filter_map(|piece| {
+            // A native path can follow the server's address in one literal.
+            let at = piece.find('/')?;
+            let path = &piece[at..];
+            let root = path[1..].split(['/', '?']).next()?;
+            ROOTS
+                .contains(&root)
+                .then(|| template(path).trim_end_matches('/').to_owned())
+        })
+        .collect()
+}
+
+fn web_source(dir: &Path, out: &mut String) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        let name = path.to_string_lossy().replace('\\', "/");
+        if NOT_ON_TV
+            .iter()
+            .any(|hidden| name.contains(hidden.trim_end_matches('/')))
+        {
+            continue;
+        }
+        if path.is_dir() {
+            web_source(&path, out);
+        } else if (name.ends_with(".ts") || name.ends_with(".tsx")) && !name.contains(".test.") {
+            out.push_str(&std::fs::read_to_string(&path).unwrap_or_default());
+            out.push('\n');
+        }
+    }
+}
+
+/// The names the server gives its extensions.
+fn features() -> Vec<String> {
+    let file = root().join("../../packages/server/src/routes/jellyfin/system.ts");
+    let source = std::fs::read_to_string(file).expect("system.ts");
+    let block = source
+        .split("const FEATURES = {")
+        .nth(1)
+        .and_then(|rest| rest.split('}').next())
+        .expect("FEATURES");
+    block
+        .lines()
+        .filter_map(|l| l.trim().split_once(": "))
+        .filter(|(name, _)| name.chars().all(char::is_alphanumeric))
+        .map(|(name, _)| name.to_owned())
+        .collect()
+}
+
+#[test]
+fn every_server_call_and_extension_of_the_web_is_used() {
+    let mut web = String::new();
+    web_source(&root().join("../../packages/web/src"), &mut web);
+    let source = native();
+    let made = paths(&source, &['"']);
+    let mut missing: BTreeSet<String> = paths(&web, &['\'', '"', '`'])
+        .into_iter()
+        .filter(|p| p.len() > 1 && !API_NOT_ON_TV.contains(&p.as_str()))
+        .filter(|p| !made.iter().any(|m| m == p || m.ends_with(p.as_str())))
+        .collect();
+    missing.extend(
+        features()
+            .into_iter()
+            .filter(|f| !source.contains(&format!("\"{f}\"")))
+            .map(|f| format!("feature {f}")),
+    );
+    compare("parity-missing-api.txt", &missing);
+}
