@@ -76,43 +76,57 @@ fn badge(team: Option<&Team>) -> Badge {
 
 /// The match the day leads with, its Watch button first.
 fn lead_block(f: &Fixture, competition: &str, channel: Option<&Feed>, hide: bool) -> Block {
+    let mut buttons: Vec<Button> = channel.into_iter().map(watch_button).collect();
     let id = format!("match:{}/{}", f.competition, f.event_id);
+    let mut details = Button::new(id, "Match details");
+    details.primary = buttons.is_empty();
+    buttons.push(details);
+    scoreboard(f, format!("{competition}  ·  {}", state(f)), hide, buttons)
+}
+
+fn watch_button(feed: &Feed) -> Button {
+    let label = format!("Watch · {}", feed.name);
+    let mut watch = Button::new(format!("watch:{}", feed.id), label).icon("play");
+    watch.primary = true;
+    watch
+}
+
+/// Two sides large, with what stands between them.
+fn scoreboard(f: &Fixture, heading: String, hide: bool, buttons: Vec<Button>) -> Block {
     let score = match (&f.home_score, &f.away_score) {
         (Some(x), Some(y)) if !hide => format!("{x} – {y}"),
         (Some(_), Some(_)) => "– –".into(),
         _ => "v".into(),
     };
-    let mut buttons = Vec::new();
-    if let Some(feed) = channel {
-        let label = format!("Watch · {}", feed.name);
-        let mut watch = Button::new(format!("watch:{}", feed.id), label).icon("play");
-        watch.primary = true;
-        buttons.push(watch);
-    }
-    let mut details = Button::new(id, "Match details");
-    details.primary = buttons.is_empty();
-    buttons.push(details);
     let called = |team: &Option<Team>| {
         team.as_ref()
             .map_or_else(String::new, |t| t.short_name.clone())
     };
-    let name = |team: &Option<Team>| team.as_ref().and_then(|t| t.logo.clone());
+    let crest = |team: &Option<Team>| team.as_ref().and_then(|t| t.logo.clone());
+    // A race or a fight card has a title, not two sides.
+    let two = f.home.is_some() && f.away.is_some();
     Block::Lead(Box::new(Lead {
-        heading: format!("{competition}  ·  {}", state(f)),
-        home: match &f.home {
-            Some(_) => called(&f.home),
-            None => f.title.clone(),
+        heading,
+        home: if two {
+            called(&f.home)
+        } else {
+            f.title.clone()
         },
         away: called(&f.away),
-        score: if f.home.is_some() {
-            score
-        } else {
-            String::new()
-        },
-        crests: [name(&f.home), name(&f.away)],
+        score: if two { score } else { String::new() },
+        crests: [crest(&f.home), crest(&f.away)],
         badges: [badge(f.home.as_ref()), badge(f.away.as_ref())],
         buttons,
     }))
+}
+
+/// Plays a live channel.
+fn play(channel: &str) -> Action {
+    Action::Open(Route::Play {
+        item_id: channel.to_owned(),
+        start_ms: None,
+        version: None,
+    })
 }
 
 /// A channel showing a match.
@@ -571,11 +585,7 @@ impl Page for HubPage {
             "retry" => self.fetch(cx),
             _ => {
                 if let Some(channel) = id.strip_prefix("watch:") {
-                    return Some(Action::Open(Route::Play {
-                        item_id: channel.to_owned(),
-                        start_ms: None,
-                        version: None,
-                    }));
+                    return Some(play(channel));
                 }
                 return open(id);
             }
@@ -686,23 +696,6 @@ impl Page for MatchPage {
             };
         };
         let f = &detail.fixture;
-        // Two long names don't fit the heading: their letters do.
-        let called = |t: &Team, other: &Team| {
-            if t.short_name.len() + other.short_name.len() > 20 && !t.abbr.is_empty() {
-                t.abbr.clone()
-            } else {
-                t.short_name.clone()
-            }
-        };
-        let name = match (&f.home, &f.away) {
-            (Some(h), Some(a)) => match (&f.home_score, &f.away_score) {
-                (Some(x), Some(y)) if !hide => {
-                    format!("{}  {x} – {y}  {}", called(h, a), called(a, h))
-                }
-                _ => format!("{}  v  {}", called(h, a), called(a, h)),
-            },
-            _ => f.title.clone(),
-        };
         let facts = [
             Some(state(f)),
             Some(kickoff(&f.start, "%a %-d %b, %H:%M")),
@@ -723,7 +716,13 @@ impl Page for MatchPage {
                 .collect::<Vec<_>>()
                 .join(", ")
         };
-        let mut buttons = Vec::new();
+        let mut buttons: Vec<Button> = self
+            .channels
+            .as_deref()
+            .and_then(best_feed)
+            .iter()
+            .map(watch_button)
+            .collect();
         for (team, side) in [(&f.home, "home"), (&f.away, "away")] {
             if let Some(team) = team {
                 buttons.push(Button::new(
@@ -735,16 +734,10 @@ impl Page for MatchPage {
         if hide {
             buttons.push(Button::new("reveal", "Show the score").icon("eye"));
         }
-        let mut blocks = vec![
-            Block::Space(16.0),
-            Block::Hero {
-                logo: None,
-                title: name,
-                facts,
-                overview: goals,
-                buttons,
-            },
-        ];
+        let mut blocks = vec![Block::Space(16.0), scoreboard(f, facts, hide, buttons)];
+        if !goals.is_empty() {
+            blocks.push(Block::Text(goals));
+        }
         let mut tabs = vec![("watch", "Watch")];
         if !detail.events.is_empty() {
             tabs.push(("actions", "Actions"));
@@ -893,6 +886,9 @@ impl Page for MatchPage {
     }
 
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        if let Some(channel) = id.strip_prefix("watch:") {
+            return Some(play(channel));
+        }
         if let Some(channel) = id.strip_prefix("channel:") {
             return Some(Action::Open(Route::Play {
                 item_id: channel.into(),
