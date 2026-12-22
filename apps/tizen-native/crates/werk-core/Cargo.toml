@@ -20,6 +20,7 @@ thiserror.workspace = true
 tokio.workspace = true
 unic-langid.workspace = true
 url.workspace = true
+werk-api.workspace = true
 
 [dev-dependencies]
 wiremock.workspace = true

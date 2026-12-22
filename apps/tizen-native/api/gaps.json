@@ -1,7 +1,7 @@
 {
  "operations": [
   {
-   "operation": "deleteItemsByplaylist",
+   "operation": "deleteItemsByPlaylist",
    "method": "DELETE",
    "path": "/Items/{playlist}",
    "server": "jellyfin",
@@ -19,7 +19,7 @@
    }
   },
   {
-   "operation": "deletePlaylistsByplaylistItems",
+   "operation": "deletePlaylistsByPlaylistItems",
    "method": "DELETE",
    "path": "/Playlists/{playlist}/Items",
    "server": "jellyfin",
@@ -37,7 +37,7 @@
    }
   },
   {
-   "operation": "deleteUserFavoriteItemsByitemId",
+   "operation": "deleteUserFavoriteItemsByItemId",
    "method": "DELETE",
    "path": "/UserFavoriteItems/{itemId}",
    "server": "jellyfin",
@@ -55,7 +55,7 @@
    }
   },
   {
-   "operation": "deleteUserItemsByitemIdRating",
+   "operation": "deleteUserItemsByItemIdRating",
    "method": "DELETE",
    "path": "/UserItems/{itemId}/Rating",
    "server": "jellyfin",
@@ -73,7 +73,7 @@
    }
   },
   {
-   "operation": "deleteUserPlayedItemsByitemId",
+   "operation": "deleteUserPlayedItemsByItemId",
    "method": "DELETE",
    "path": "/UserPlayedItems/{itemId}",
    "server": "jellyfin",
@@ -402,7 +402,7 @@
    }
   },
   {
-   "operation": "getItemsByitemIdImagesBackdrop0",
+   "operation": "getItemsByItemIdImagesBackdrop0",
    "method": "GET",
    "path": "/Items/{itemId}/Images/Backdrop/0",
    "server": "jellyfin",
@@ -420,7 +420,7 @@
    }
   },
   {
-   "operation": "getItemsByitemIdImagesLogo",
+   "operation": "getItemsByItemIdImagesLogo",
    "method": "GET",
    "path": "/Items/{itemId}/Images/Logo",
    "server": "jellyfin",
@@ -442,7 +442,7 @@
    }
   },
   {
-   "operation": "getItemsByitemIdImagesPrimary",
+   "operation": "getItemsByItemIdImagesPrimary",
    "method": "GET",
    "path": "/Items/{itemId}/Images/Primary",
    "server": "jellyfin",
@@ -462,7 +462,7 @@
    }
   },
   {
-   "operation": "getItemsByitemIdImagesThumb",
+   "operation": "getItemsByItemIdImagesThumb",
    "method": "GET",
    "path": "/Items/{itemId}/Images/Thumb",
    "server": "jellyfin",
@@ -484,7 +484,7 @@
    }
   },
   {
-   "operation": "getItemsByitemIdSimilar",
+   "operation": "getItemsByItemIdSimilar",
    "method": "GET",
    "path": "/Items/{itemId}/Similar",
    "server": "jellyfin",
@@ -591,7 +591,7 @@
    }
   },
   {
-   "operation": "getMediaSegmentsByitemId",
+   "operation": "getMediaSegmentsByItemId",
    "method": "GET",
    "path": "/MediaSegments/{itemId}",
    "server": "jellyfin",
@@ -645,7 +645,7 @@
    }
   },
   {
-   "operation": "getPlaylistsByplaylist",
+   "operation": "getPlaylistsByPlaylist",
    "method": "GET",
    "path": "/Playlists/{playlist}",
    "server": "jellyfin",
@@ -663,7 +663,7 @@
    }
   },
   {
-   "operation": "getPlaylistsByplaylistItems",
+   "operation": "getPlaylistsByPlaylistItems",
    "method": "GET",
    "path": "/Playlists/{playlist}/Items",
    "server": "jellyfin",
@@ -804,7 +804,7 @@
    }
   },
   {
-   "operation": "getShowsByseriesIdEpisodes",
+   "operation": "getShowsBySeriesIdEpisodes",
    "method": "GET",
    "path": "/Shows/{seriesId}/Episodes",
    "server": "jellyfin",
@@ -854,7 +854,7 @@
    }
   },
   {
-   "operation": "getShowsByseriesIdSeasons",
+   "operation": "getShowsBySeriesIdSeasons",
    "method": "GET",
    "path": "/Shows/{seriesId}/Seasons",
    "server": "jellyfin",
@@ -1067,7 +1067,7 @@
    }
   },
   {
-   "operation": "getUsersBytargetConfiguration",
+   "operation": "getUsersByTargetConfiguration",
    "method": "GET",
    "path": "/Users/{target}/Configuration",
    "server": "jellyfin",
@@ -1095,7 +1095,7 @@
    }
   },
   {
-   "operation": "getUsersByuserIdImagesPrimary",
+   "operation": "getUsersByUserIdImagesPrimary",
    "method": "GET",
    "path": "/Users/{userId}/Images/Primary",
    "server": "jellyfin",
@@ -1215,7 +1215,7 @@
    }
   },
   {
-   "operation": "getV1Byid",
+   "operation": "getV1ById",
    "method": "GET",
    "path": "/v1/{id}",
    "server": "pairing",
@@ -1236,7 +1236,7 @@
    }
   },
   {
-   "operation": "getV1ByidStatus",
+   "operation": "getV1ByIdStatus",
    "method": "GET",
    "path": "/v1/{id}/status",
    "server": "pairing",
@@ -1281,7 +1281,7 @@
    }
   },
   {
-   "operation": "getV1PayloadsBysha",
+   "operation": "getV1PayloadsBySha",
    "method": "GET",
    "path": "/v1/payloads/{sha}",
    "server": "community",
@@ -1299,7 +1299,7 @@
    }
   },
   {
-   "operation": "getVideosByitemIdStream",
+   "operation": "getVideosByItemIdStream",
    "method": "GET",
    "path": "/Videos/{itemId}/stream",
    "server": "jellyfin",
@@ -1317,7 +1317,7 @@
    }
   },
   {
-   "operation": "getVideosByitemIdTrickplayBywidthByatjp",
+   "operation": "getVideosByItemIdTrickplayByWidthByAtjp",
    "method": "GET",
    "path": "/Videos/{itemId}/Trickplay/{width}/{at}.jpg",
    "server": "jellyfin",
@@ -1356,7 +1356,7 @@
    }
   },
   {
-   "operation": "getWerkSportsCompetitionsBykeyMatches",
+   "operation": "getWerkSportsCompetitionsByKeyMatches",
    "method": "GET",
    "path": "/Werk/Sports/Competitions/{key}/Matches",
    "server": "jellyfin",
@@ -1377,7 +1377,7 @@
    }
   },
   {
-   "operation": "getWerkSportsCompetitionsBykeyStandings",
+   "operation": "getWerkSportsCompetitionsByKeyStandings",
    "method": "GET",
    "path": "/Werk/Sports/Competitions/{key}/Standings",
    "server": "jellyfin",
@@ -1395,7 +1395,7 @@
    }
   },
   {
-   "operation": "getWerkSportsCompetitionsBykeyTeams",
+   "operation": "getWerkSportsCompetitionsByKeyTeams",
    "method": "GET",
    "path": "/Werk/Sports/Competitions/{key}/Teams",
    "server": "jellyfin",
@@ -1434,7 +1434,7 @@
    }
   },
   {
-   "operation": "getWerkSportsMatchesBykeyByid",
+   "operation": "getWerkSportsMatchesByKeyById",
    "method": "GET",
    "path": "/Werk/Sports/Matches/{key}/{id}",
    "server": "jellyfin",
@@ -1455,7 +1455,7 @@
    }
   },
   {
-   "operation": "getWerkSportsTeamsBykeyByid",
+   "operation": "getWerkSportsTeamsByKeyById",
    "method": "GET",
    "path": "/Werk/Sports/Teams/{key}/{id}",
    "server": "jellyfin",
@@ -1494,7 +1494,7 @@
    }
   },
   {
-   "operation": "postAIOStreamsPlayedUpToByepisodeId",
+   "operation": "postAIOStreamsPlayedUpToByEpisodeId",
    "method": "POST",
    "path": "/AIOStreams/PlayedUpTo/{episodeId}",
    "server": "jellyfin",
@@ -1604,7 +1604,7 @@
    }
   },
   {
-   "operation": "postItemsByitemIdChooseFile",
+   "operation": "postItemsByItemIdChooseFile",
    "method": "POST",
    "path": "/Items/{itemId}/ChooseFile",
    "server": "jellyfin",
@@ -1622,7 +1622,7 @@
    }
   },
   {
-   "operation": "postItemsByitemIdPlaybackInfo",
+   "operation": "postItemsByItemIdPlaybackInfo",
    "method": "POST",
    "path": "/Items/{itemId}/PlaybackInfo",
    "server": "jellyfin",
@@ -1742,7 +1742,7 @@
    }
   },
   {
-   "operation": "postPlaylistsByplaylist",
+   "operation": "postPlaylistsByPlaylist",
    "method": "POST",
    "path": "/Playlists/{playlist}",
    "server": "jellyfin",
@@ -1760,7 +1760,7 @@
    }
   },
   {
-   "operation": "postPlaylistsByplaylistItems",
+   "operation": "postPlaylistsByPlaylistItems",
    "method": "POST",
    "path": "/Playlists/{playlist}/Items",
    "server": "jellyfin",
@@ -1780,7 +1780,7 @@
    }
   },
   {
-   "operation": "postPlaylistsByplaylistItemsByPlaylistItemIdMoveByindex",
+   "operation": "postPlaylistsByPlaylistItemsByPlaylistItemIdMoveByIndex",
    "method": "POST",
    "path": "/Playlists/{playlist}/Items/{PlaylistItemId}/Move/{index}",
    "server": "jellyfin",
@@ -1834,7 +1834,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdCommand",
+   "operation": "postSessionsBySessionIdCommand",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Command",
    "server": "jellyfin",
@@ -1852,7 +1852,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlaying",
+   "operation": "postSessionsBySessionIdPlaying",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing",
    "server": "jellyfin",
@@ -1872,7 +1872,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingFastForward",
+   "operation": "postSessionsBySessionIdPlayingFastForward",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/FastForward",
    "server": "jellyfin",
@@ -1892,7 +1892,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingNextTrack",
+   "operation": "postSessionsBySessionIdPlayingNextTrack",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/NextTrack",
    "server": "jellyfin",
@@ -1912,7 +1912,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingPause",
+   "operation": "postSessionsBySessionIdPlayingPause",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/Pause",
    "server": "jellyfin",
@@ -1932,7 +1932,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingPreviousTrack",
+   "operation": "postSessionsBySessionIdPlayingPreviousTrack",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/PreviousTrack",
    "server": "jellyfin",
@@ -1952,7 +1952,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingRewind",
+   "operation": "postSessionsBySessionIdPlayingRewind",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/Rewind",
    "server": "jellyfin",
@@ -1972,7 +1972,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingSeek",
+   "operation": "postSessionsBySessionIdPlayingSeek",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/Seek",
    "server": "jellyfin",
@@ -1992,7 +1992,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingStop",
+   "operation": "postSessionsBySessionIdPlayingStop",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/Stop",
    "server": "jellyfin",
@@ -2012,7 +2012,7 @@
    }
   },
   {
-   "operation": "postSessionsBysessionIdPlayingUnpause",
+   "operation": "postSessionsBySessionIdPlayingUnpause",
    "method": "POST",
    "path": "/Sessions/{sessionId}/Playing/Unpause",
    "server": "jellyfin",
@@ -2129,7 +2129,7 @@
    }
   },
   {
-   "operation": "postUserFavoriteItemsByitemId",
+   "operation": "postUserFavoriteItemsByItemId",
    "method": "POST",
    "path": "/UserFavoriteItems/{itemId}",
    "server": "jellyfin",
@@ -2147,7 +2147,7 @@
    }
   },
   {
-   "operation": "postUserItemsByitemIdRating",
+   "operation": "postUserItemsByItemIdRating",
    "method": "POST",
    "path": "/UserItems/{itemId}/Rating",
    "server": "jellyfin",
@@ -2167,7 +2167,7 @@
    }
   },
   {
-   "operation": "postUserItemsByitemIdUserData",
+   "operation": "postUserItemsByItemIdUserData",
    "method": "POST",
    "path": "/UserItems/{itemId}/UserData",
    "server": "jellyfin",
@@ -2188,7 +2188,7 @@
    }
   },
   {
-   "operation": "postUserPlayedItemsByitemId",
+   "operation": "postUserPlayedItemsByItemId",
    "method": "POST",
    "path": "/UserPlayedItems/{itemId}",
    "server": "jellyfin",
@@ -2269,7 +2269,7 @@
    }
   },
   {
-   "operation": "postUsersBytargetConfiguration",
+   "operation": "postUsersByTargetConfiguration",
    "method": "POST",
    "path": "/Users/{target}/Configuration",
    "server": "jellyfin",
@@ -2325,7 +2325,7 @@
    }
   },
   {
-   "operation": "postV1ByidResult",
+   "operation": "postV1ByIdResult",
    "method": "POST",
    "path": "/v1/{id}/result",
    "server": "pairing",
@@ -2343,7 +2343,7 @@
    }
   },
   {
-   "operation": "postV1ItemsByidInstalls",
+   "operation": "postV1ItemsByIdInstalls",
    "method": "POST",
    "path": "/v1/items/{id}/installs",
    "server": "community",
@@ -2382,7 +2382,7 @@
    }
   },
   {
-   "operation": "putV1Byid",
+   "operation": "putV1ById",
    "method": "PUT",
    "path": "/v1/{id}",
    "server": "pairing",

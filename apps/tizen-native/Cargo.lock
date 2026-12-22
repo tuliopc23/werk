@@ -6223,6 +6223,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
+name = "werk-api"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "werk-app"
 version = "0.1.0"
 dependencies = [
@@ -6267,6 +6275,7 @@ dependencies = [
  "tokio",
  "unic-langid",
  "url",
+ "werk-api",
  "wiremock",
 ]
 

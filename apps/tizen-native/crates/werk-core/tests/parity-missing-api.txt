@@ -1,2 +1,1 @@
-/Users/{}/Configuration
 /party/invite

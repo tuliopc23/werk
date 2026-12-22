@@ -105,3 +105,5 @@ test-loader: build-tizen
 # The server API as the web app uses it, and what the native app lacks of it.
 api:
     ../../packages/web/node_modules/.bin/tsx api/extract.ts
+    ../../packages/web/node_modules/.bin/tsx api/rust.ts
+    cargo fmt -p werk-api

@@ -187,7 +187,6 @@ Filler
 Filmography
 Filter
 Filter versions
-Filters
 Finding a channel
 Finding a version…
 Finding versions
@@ -504,12 +503,10 @@ Speed {shown}×
 Speed, artwork and recent errors on this TV
 Stable
 Starts without subtitles.
-Status
 Stereo
 Stop listening
 Stream engine
 Stream link copied
-Studios
 Style
 Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app.
 Substitutes

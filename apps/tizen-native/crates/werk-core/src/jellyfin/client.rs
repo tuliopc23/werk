@@ -154,6 +154,38 @@ impl Client {
         Ok(serde_json::from_slice(&body)?)
     }
 
+    /// Makes one of the web app's calls. A read is kept as [`Client::get`]
+    /// keeps it, and found again with [`Client::kept`].
+    pub async fn call<T: DeserializeOwned>(
+        &self,
+        request: &werk_api::Request<T>,
+    ) -> Result<T, CoreError> {
+        let url = self.url(&request.path, &request.query);
+        let builder = match request.method {
+            werk_api::Method::Get => self.http.get(url),
+            werk_api::Method::Post => self.http.post(url),
+            werk_api::Method::Delete => self.http.delete(url),
+        };
+        let builder = match &request.body {
+            Some(body) => builder.json(body),
+            None => builder,
+        };
+        let body = self.send(builder).await?;
+        if body.is_empty() {
+            return Ok(serde_json::from_value(Value::Null)?);
+        }
+        let value = serde_json::from_slice(&body)?;
+        if let (Some(cache), werk_api::Method::Get) = (&self.cache, request.method) {
+            cache.put(&self.cache_key(&request.path, &request.query), &body);
+        }
+        Ok(value)
+    }
+
+    /// The last answer to this call, if one is kept.
+    pub fn kept<T: DeserializeOwned>(&self, request: &werk_api::Request<T>) -> Option<T> {
+        self.cached(&request.path, &request.query)
+    }
+
     /// A file's bytes, such as a picture's.
     pub async fn bytes(&self, url: &str) -> Result<Vec<u8>, CoreError> {
         self.send(self.http.get(url)).await
@@ -251,5 +283,48 @@ mod tests {
             client().signed_in("t", "u").authorization(),
             "MediaBrowser Client=\"Werk Tizen\", Device=\"Samsung%20TV\", DeviceId=\"abc\", Version=\"0.1.0\", Token=\"t\""
         );
+    }
+
+    #[tokio::test]
+    async fn a_generated_call_is_made_as_the_web_makes_it_and_kept() {
+        use wiremock::matchers::{method, path, query_param};
+
+        #[derive(Default)]
+        struct Kept(std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>>);
+        impl ResponseCache for Kept {
+            fn get(&self, key: &str) -> Option<Vec<u8>> {
+                self.0.lock().ok()?.get(key).cloned()
+            }
+            fn put(&self, key: &str, body: &[u8]) {
+                if let Ok(mut map) = self.0.lock() {
+                    map.insert(key.into(), body.into());
+                }
+            }
+        }
+
+        let server = wiremock::MockServer::start().await;
+        wiremock::Mock::given(method("GET"))
+            .and(path("/Shows/s1/Seasons"))
+            .and(query_param("userId", "u"))
+            .respond_with(
+                wiremock::ResponseTemplate::new(200)
+                    .set_body_json(serde_json::json!({ "Items": [{ "Name": "Season 1" }] })),
+            )
+            .mount(&server)
+            .await;
+        let client = client()
+            .at(server.uri())
+            .with_cache(std::sync::Arc::new(Kept::default()));
+        let request = werk_api::get_shows_by_series_id_seasons(
+            "s1",
+            &werk_api::GetShowsBySeriesIdSeasonsQuery {
+                user_id: Some("u".into()),
+            },
+        );
+        assert!(client.kept(&request).is_none());
+        let answer = client.call(&request).await.unwrap_or_default();
+        assert_eq!(client.kept(&request), Some(answer.clone()));
+        let name = answer.items.into_iter().flatten().next();
+        assert_eq!(name.and_then(|i| i.name).as_deref(), Some("Season 1"));
     }
 }

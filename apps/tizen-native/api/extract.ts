@@ -455,7 +455,7 @@ function operationId(method: string, path: string) {
   const words = path
     .split('/')
     .filter(Boolean)
-    .map((p) => (p.startsWith('{') ? `By${p.slice(1, -1)}` : p));
+    .map((p) => (p.startsWith('{') ? `By${p[1].toUpperCase()}${p.slice(2, -1)}` : p));
   return method + words.map((w) => w.replace(/[^A-Za-z0-9]/g, '')).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 }
 

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/werk-api",
     "crates/werk-app",
     "crates/werk-convert",
     "crates/werk-core",
@@ -67,6 +68,7 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 wiremock = "0.6"
 
 # Internal workspace crates
+werk-api = { path = "crates/werk-api" }
 werk-app = { path = "crates/werk-app" }
 werk-core = { path = "crates/werk-core" }
 werk-media = { path = "crates/werk-media" }
