@@ -201,6 +201,7 @@ fn answer(path: &str) -> Value {
             {"Type": "Outro", "StartTicks": 35_000_000_000_i64, "EndTicks": 36_000_000_000_i64},
         ]}),
         ["Persons"] => list(&["Person"]),
+        ["Search", "Hints"] => json!({"SearchHints": [{"Name": "Dune", "ProductionYear": 2021}]}),
         ["Genres"] => list(&["Genre", "Genre"]),
         _ => list(&["Movie", "Series", "Movie", "Series", "Movie"]),
     }
@@ -1171,4 +1172,32 @@ fn an_added_subtitle_is_synced_by_itself() {
     tv.settle();
     let said = tv.app.global::<Router>().get_toast().to_string();
     assert!(said.contains("synced") && said.contains('2'), "{said:?}");
+}
+
+#[test]
+fn searching_suggests_and_keeps_what_was_searched() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Search);
+    tv.keys(&[Key::Select]);
+    tv.shell
+        .state
+        .borrow_mut()
+        .text_event(TextEvent::Changed("du".into()));
+    tv.settle();
+    assert!(
+        tv.requests("/Search/Hints") > 0,
+        "suggested once typing rests"
+    );
+    let before = tv.requests("GET /Items");
+    tv.shell.text_entered("dune".into());
+    tv.settle();
+    assert!(tv.requests("GET /Items") > before);
+    let kept = tv
+        .shell
+        .state
+        .borrow()
+        .loader
+        .store()
+        .get_setting("device", "werk-search-history:u");
+    assert_eq!(kept.ok().flatten().as_deref(), Some(r#"["dune"]"#));
 }

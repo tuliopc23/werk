@@ -135,7 +135,6 @@ Choose Add favourite on any film or show and it is kept here.
 Choose a file
 Choose a network
 Clear
-Clear all
 Clear filters
 Clear rating
 Code copied
@@ -410,7 +409,6 @@ Move {name} down
 Move {name} up
 Move {title} down
 Move {title} up
-Movies, shows, people or a link
 NZB user agent
 Needed to switch to this profile.
 Network
@@ -456,7 +454,6 @@ Not running
 Not sent. Try again
 Nothing
 Nothing airs this month
-Nothing found for “{query}”
 Nothing here runs on this version of the app yet.
 Nothing here yet. Add titles from their menu, or from the suggestions below.
 Nothing here.
@@ -564,7 +561,6 @@ Play file
 Play from the start
 Play in the background
 Play in {seconds}s
-Play link
 Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming.
 Play now
 Play on
@@ -622,7 +618,6 @@ Reading the release…
 Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player.
 Reads the counts again.
 Recent errors
-Recent searches
 Reconnecting to the party…
 Reconnecting…
 Red
@@ -631,7 +626,6 @@ Relay
 Relay address
 Released
 Reload
-Remove
 Remove server
 Remove {targetName} from this device? You will need to add it and sign in again.
 Removed from history
@@ -668,7 +662,6 @@ Scroll up for playback controls
 Search again
 Search by voice
 Search channels or shows
-Search didn’t answer
 Search names, summaries and authors
 Search settings
 Search the lines
@@ -841,7 +834,6 @@ The relay could not read that.
 The same for episodes marked as a recap.
 The scores service did not answer. Check the connection and try again.
 The server converted {codecs}
-The server couldn’t be reached. Try again in a moment.
 The server didn't answer.
 The server or the addon behind it did not answer. Try again, or pick another catalog.
 The speed test didn't finish. This device is also set to save data, which can slow video down.
@@ -915,7 +907,6 @@ Top tabs
 Torrent
 Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
 Trailers
-Try another spelling, or fewer words.
 Try another word, like subtitles, theme or remote.
 Try starting the party again.
 Try them

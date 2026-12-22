@@ -14,6 +14,7 @@ pub mod menu;
 pub mod pick;
 pub mod play;
 pub mod reminder;
+pub mod search;
 pub mod settings;
 pub mod sports;
 pub mod title;
@@ -44,7 +45,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
             route,
             browse::CatalogPage::new(false, Some(view_id.clone())),
         ),
-        Route::Search => view(route, browse::SearchPage::default()),
+        Route::Search => view(route, search::SearchPage::default()),
         Route::Favourites => view(route, browse::FavouritesPage::default()),
         Route::History => view(route, history::HistoryPage::default()),
         Route::Calendar => view(route, browse::CalendarPage::default()),

@@ -2,7 +2,6 @@
 /AIOStreams/Token
 /Items/{}/ChooseFile
 /QuickConnect/Enabled
-/Search/Hints
 /Sessions/{}/Command
 /Sessions/{}/Playing
 /Sessions/{}/Playing/{}

@@ -1,13 +1,12 @@
 //! Discover, a library, search, the library tab, history and the calendar.
 
 use serde_json::Value;
-use werk_app::action::{Action, TextKind};
+use werk_app::action::Action;
 use werk_app::load::Loader;
 use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
 use werk_core::format;
 use werk_core::jellyfin::Item;
-use werk_core::links::{self, Link};
 
 use super::block::{Cx, Page};
 use super::common::*;
@@ -325,142 +324,6 @@ impl Page for CatalogPage {
 
     fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
         title_menu(cx, &self.titles, id);
-    }
-}
-
-#[derive(Default)]
-pub struct SearchPage {
-    query: String,
-    results: Vec<Item>,
-    searching: bool,
-}
-
-impl SearchPage {
-    fn search(&mut self, cx: &mut Cx<Self>) {
-        let term = self.query.trim().to_owned();
-        self.results.clear();
-        if term.is_empty() {
-            return;
-        }
-        self.searching = true;
-        let query = vec![
-            ("userId", cx.client().user()),
-            ("searchTerm", term.clone()),
-            ("recursive", "true".into()),
-            (
-                "includeItemTypes",
-                "Movie,Series,Person,TvChannel,BoxSet".into(),
-            ),
-            ("limit", "60".into()),
-        ];
-        cx.get("/Items", query, items, move |p, _, answer| {
-            if p.query.trim() == term {
-                p.searching = false;
-                p.results = answer.unwrap_or_default();
-            }
-        });
-    }
-}
-
-impl Page for SearchPage {
-    fn open(&mut self, cx: &mut Cx<Self>) {
-        cx.focus("query");
-    }
-
-    fn screen(&self, loader: &Loader) -> Screen {
-        let client = loader.client();
-        let mut blocks = vec![
-            Block::Title("Search".into()),
-            Block::Field {
-                id: "query".into(),
-                label: "Films, shows, people, channels".into(),
-                value: self.query.clone(),
-                secret: false,
-            },
-        ];
-        if let Some(Link::Refused(why)) = links::parse(&self.query) {
-            blocks.push(Block::Empty {
-                title: "That link won't play here".into(),
-                body: why.into(),
-            });
-        } else if self.searching {
-            blocks.push(Block::Loading(Shape::Poster));
-        } else if self.results.is_empty() && !self.query.is_empty() {
-            blocks.push(Block::Empty {
-                title: "No results".into(),
-                body: format!("Nothing matches “{}”.", self.query),
-            });
-        }
-        let user = client.user();
-        let combine = settings::on(loader.store(), &user, "combineSearch");
-        let live_hidden = settings::get(loader.store(), &user, "liveTv") == "off";
-        if combine {
-            blocks.push(Block::Grid {
-                shape: Shape::Poster,
-                cards: self
-                    .results
-                    .iter()
-                    .filter(|i| i.is("Movie") || i.is("Series"))
-                    .map(|i| item_card(client, i, Shape::Poster))
-                    .collect(),
-            });
-        }
-        for (kind, title, shape) in [
-            ("Movie", "Movies", Shape::Poster),
-            ("Series", "Shows", Shape::Poster),
-            ("BoxSet", "Collections", Shape::Poster),
-            ("TvChannel", "Channels", Shape::Channel),
-            ("Person", "People", Shape::Person),
-        ] {
-            let grouped = combine && matches!(kind, "Movie" | "Series");
-            if grouped || (live_hidden && kind == "TvChannel") {
-                continue;
-            }
-            blocks.push(Block::Rail {
-                key: kind.into(),
-                title: title.into(),
-                shape,
-                cards: self
-                    .results
-                    .iter()
-                    .filter(|i| i.is(kind))
-                    .map(|i| item_card(client, i, shape))
-                    .collect(),
-            });
-        }
-        Screen {
-            blocks,
-            bar: true,
-            tab: Some(3),
-            ..Default::default()
-        }
-    }
-
-    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
-        if id == "query" {
-            cx.edit("query", self.query.clone(), TextKind::Text);
-            return None;
-        }
-        if toggled(cx, id, Self::search) {
-            return None;
-        }
-        open_card(&self.results, id)
-    }
-
-    fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
-        title_menu(cx, &self.results, id);
-    }
-
-    fn text(&mut self, cx: &mut Cx<Self>, _id: &str, value: &str, done: bool) -> Option<Action> {
-        self.query = value.to_owned();
-        if done {
-            match links::parse(value) {
-                Some(Link::Play(url)) => return Some(Action::Open(Route::PlayLink { url })),
-                Some(Link::Refused(_)) => {}
-                None => self.search(cx),
-            }
-        }
-        None
     }
 }
 
