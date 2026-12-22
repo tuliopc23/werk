@@ -62,7 +62,9 @@ impl Groups {
     /// Where the group's channels are asked for, and with what.
     pub fn request(&self, loader: &Loader) -> (&'static str, Vec<(&'static str, String)>) {
         let user = loader.client().user();
-        let mut query = vec![("userId", user), ("addCurrentProgram", "true".into())];
+        // The server reads every channel's guide before answering with what is
+        // on, so the list comes first and the guide fills it in.
+        let mut query = vec![("userId", user), ("addCurrentProgram", "false".into())];
         match self.current(loader).as_str() {
             RECENT => {
                 query.push(("ids", recent(loader).join(",")));

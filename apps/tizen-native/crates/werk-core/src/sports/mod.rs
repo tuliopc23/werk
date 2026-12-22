@@ -1,7 +1,12 @@
 use serde::{Deserialize, Serialize};
 
 pub mod detail;
+pub mod direct;
+mod espn;
 pub mod lead;
+mod matcher;
+#[cfg(test)]
+mod tests;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

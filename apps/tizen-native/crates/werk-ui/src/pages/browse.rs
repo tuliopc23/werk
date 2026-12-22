@@ -398,22 +398,25 @@ impl Page for FavouritesPage {
 
     fn screen(&self, loader: &Loader) -> Screen {
         let client = loader.client();
-        let mut blocks = vec![
-            Block::Title("Library".into()),
-            Block::Buttons(vec![
-                Button::new("live", "Live TV"),
-                Button::new("history", "History"),
-                Button::new("calendar", "Calendar").icon("calendar"),
-                Button::new(
-                    "party",
-                    if crate::party::live() {
-                        "Watch party"
-                    } else {
-                        "Watch together"
-                    },
-                ),
-            ]),
-        ];
+        // Only a server with channels lists Live TV.
+        let live = |v: &&Item| v.collection_type.as_deref() == Some("livetv");
+        let mut buttons = Vec::new();
+        if self.views.iter().any(|v| live(&v)) {
+            buttons.push(Button::new("live", "Live TV"));
+        }
+        buttons.extend([
+            Button::new("history", "History"),
+            Button::new("calendar", "Calendar").icon("calendar"),
+            Button::new(
+                "party",
+                if crate::party::live() {
+                    "Watch party"
+                } else {
+                    "Watch together"
+                },
+            ),
+        ]);
+        let mut blocks = vec![Block::Title("Library".into()), Block::Buttons(buttons)];
         if !self.loaded {
             blocks.push(Block::Loading(Shape::Poster));
         } else if self.titles.is_empty() {
@@ -455,6 +458,7 @@ impl Page for FavouritesPage {
             blocks.push(Block::Buttons(
                 self.views
                     .iter()
+                    .filter(|v| !live(v))
                     .map(|v| {
                         // Two libraries may share a name; say which is which.
                         let mut name = v.name.clone().unwrap_or_default();

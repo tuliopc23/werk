@@ -35,11 +35,16 @@ fn live_action(item: &Item) -> Option<Action> {
     }))
 }
 
-fn see_all(source: &RowSource) -> Route {
-    match source {
+fn see_all(row: &Row) -> Route {
+    let channels = || {
+        row.items
+            .iter()
+            .any(|i| i.kind.as_deref() == Some("TvChannel"))
+    };
+    match &row.spec.source {
         RowSource::Resume | RowSource::NextUp => Route::History,
         RowSource::Upcoming => Route::Calendar,
-        RowSource::Live { row, .. } if row.channels => Route::Live,
+        RowSource::Live { .. } if channels() => Route::Live,
         RowSource::Live { .. } => Route::Sports,
         RowSource::Library { view_id, .. } => Route::Discover {
             view_id: Some(view_id.clone()),
@@ -429,7 +434,7 @@ impl Home {
                 Focused::Account => Some(Action::Open(Route::Settings {
                     section: Some("account".into()),
                 })),
-                Focused::SeeAll(row) => Some(Action::Open(see_all(&self.rows[row].spec.source))),
+                Focused::SeeAll(row) => Some(Action::Open(see_all(&self.rows[row]))),
                 Focused::Card { .. } => self.focused_item().map(|i| {
                     live_action(i).unwrap_or(Action::Open(Route::Item { id: i.id.clone() }))
                 }),

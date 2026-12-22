@@ -38,6 +38,26 @@ fn channel(raw: &Value) -> Option<Item> {
     Some(item)
 }
 
+/// Gives each channel the programme on now. One without keeps its name alone.
+async fn on_now(client: &Client, channels: &mut [Value]) {
+    if channels.is_empty() {
+        return;
+    }
+    let now = jiff::Timestamp::now().to_string();
+    let ids: Vec<&Value> = channels.iter().map(|c| &c["Id"]).collect();
+    let body = json!({ "UserId": client.user_id, "ChannelIds": ids,
+        "MinEndDate": now, "MaxStartDate": now });
+    let Ok(answer) = client.post::<Value>("/LiveTv/Programs", &body).await else {
+        return;
+    };
+    for programme in answer["Items"].as_array().into_iter().flatten() {
+        let of = &programme["ChannelId"];
+        for channel in channels.iter_mut().filter(|c| &c["Id"] == of) {
+            channel["CurrentProgram"] = programme.clone();
+        }
+    }
+}
+
 /// A match as a card: the crests either side of the score, under its state.
 fn fixture(f: &Fixture, league: &str, hide: bool) -> Item {
     let score = match (&f.home_score, &f.away_score) {
@@ -128,9 +148,20 @@ fn arrange(hub: Option<&Hub>, channels: &[Value], teams: &[String], hide: bool) 
 }
 
 impl LiveRow {
+    /// The favourites and the recently played, with what each is showing. A
+    /// server with no Live TV view has none, as the web app has it.
     async fn channels(&self, client: &Client) -> Result<Vec<Value>, CoreError> {
         let user = ("userId", client.user_id.clone().unwrap_or_default());
-        let now = ("addCurrentProgram", "true".to_owned());
+        let views: Value = client
+            .get("/UserViews", std::slice::from_ref(&user))
+            .await?;
+        let mut found = views["Items"].as_array().into_iter().flatten();
+        if !found.any(|v| v["CollectionType"] == "livetv") {
+            return Ok(Vec::new());
+        }
+        // The server reads every channel's guide before answering with what is
+        // on, so the list comes first and the programmes are asked for after.
+        let now = ("addCurrentProgram", "false".to_owned());
         let favourites: Value = client
             .get(
                 "/LiveTv/Channels",
@@ -148,6 +179,7 @@ impl LiveRow {
             let recent: Value = client.get("/Items", &[user, now, ids]).await?;
             all.extend(recent["Items"].as_array().cloned().unwrap_or_default());
         }
+        on_now(client, &mut all).await;
         Ok(all)
     }
 
@@ -240,5 +272,51 @@ mod tests {
         let live = |i: usize, key: &str| cards[i].extras().live.as_ref().map(|v| v[key].clone());
         assert_eq!(live(0, "score"), Some(json!("– –")));
         assert_eq!(live(1, "line"), Some(json!("News")));
+    }
+
+    #[tokio::test]
+    async fn channels_show_only_where_the_server_has_a_live_tv_view() {
+        use wiremock::matchers::path;
+        use wiremock::{Mock, MockServer, ResponseTemplate};
+
+        for (view, expected) in [("movies", 0), ("livetv", 1)] {
+            let server = MockServer::start().await;
+            let answers = [
+                ("/UserViews", json!({"Items": [{"CollectionType": view}]})),
+                (
+                    "/LiveTv/Channels",
+                    json!({"Items": [{"Id": "c1", "Name": "One"}]}),
+                ),
+                ("/Items", json!({"Items": []})),
+                (
+                    "/LiveTv/Programs",
+                    json!({"Items": [{"ChannelId": "c1", "Name": "News"}]}),
+                ),
+            ];
+            for (at, body) in answers {
+                Mock::given(path(at))
+                    .respond_with(ResponseTemplate::new(200).set_body_json(body))
+                    .mount(&server)
+                    .await;
+            }
+            let client = Client::new(
+                crate::build_http_client("test").expect("client"),
+                server.uri(),
+                crate::jellyfin::client::Device {
+                    name: "tv".into(),
+                    id: "d".into(),
+                    version: "1".into(),
+                },
+            );
+            let row = LiveRow {
+                channels: true,
+                recent: vec!["c2".into()],
+                ..Default::default()
+            };
+            let cards = row.fetch(&client, false).await.expect("row");
+            assert_eq!(cards.len(), expected);
+            let line = cards.first().and_then(|c| c.extras().live.as_ref());
+            assert!(line.is_none_or(|l| l["line"] == "News"));
+        }
     }
 }

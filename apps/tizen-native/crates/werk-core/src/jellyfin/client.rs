@@ -35,6 +35,8 @@ pub struct Client {
     pub user_id: Option<String>,
     device: Device,
     cache: Option<Arc<dyn ResponseCache>>,
+    /// Where ESPN is asked, for a server without sports routes.
+    sports: String,
 }
 
 impl Client {
@@ -46,12 +48,23 @@ impl Client {
             user_id: None,
             device,
             cache: None,
+            sports: crate::sports::direct::ESPN.to_owned(),
         }
     }
 
     pub fn with_cache(mut self, cache: Arc<dyn ResponseCache>) -> Self {
         self.cache = Some(cache);
         self
+    }
+
+    /// Asks ESPN's answers of another address. For tests.
+    pub fn with_sports_source(mut self, base: impl Into<String>) -> Self {
+        self.sports = base.into();
+        self
+    }
+
+    pub(crate) fn sports_source(&self) -> &str {
+        &self.sports
     }
 
     pub fn signed_in(mut self, token: impl Into<String>, user_id: impl Into<String>) -> Self {
@@ -132,7 +145,69 @@ impl Client {
         )
     }
 
+    /// Reads from the server. Sports come from ESPN where the server has none
+    /// of its own, as the web app has it.
     pub async fn get<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+    ) -> Result<T, CoreError> {
+        // The server answers 100 channels unless told otherwise, so a list asked
+        // for without a limit is read page by page.
+        if path == "/LiveTv/Channels" && !query.iter().any(|(k, _)| *k == "limit") {
+            let all = self.every_channel(query).await?;
+            return self.keep(path, query, all);
+        }
+        if !path.starts_with("/Werk/Sports/") {
+            return self.fetch(path, query).await;
+        }
+        match self.fetch::<Value>(path, query).await {
+            Ok(answer) => Ok(serde_json::from_value(answer)?),
+            Err(CoreError::Api { status: 404, .. }) => {
+                let answer = Box::pin(crate::sports::direct::answer(self, path, query)).await?;
+                self.keep(path, query, answer)
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Keeps an answer put together here, and reads it.
+    fn keep<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        answer: Value,
+    ) -> Result<T, CoreError> {
+        if let Some(cache) = &self.cache {
+            cache.put(&self.cache_key(path, query), &serde_json::to_vec(&answer)?);
+        }
+        Ok(serde_json::from_value(answer)?)
+    }
+
+    /// Every channel of a list, up to the 5,000 the web app reads.
+    async fn every_channel(&self, query: &[(&str, String)]) -> Result<Value, CoreError> {
+        let mut items: Vec<Value> = Vec::new();
+        while items.len() < 5000 {
+            let mut page = query.to_vec();
+            page.push(("startIndex", items.len().to_string()));
+            page.push(("limit", "500".into()));
+            page.push(("enableTotalRecordCount", "true".into()));
+            let mut answer: Value = self.fetch("/LiveTv/Channels", &page).await?;
+            let total = answer["TotalRecordCount"].as_u64().unwrap_or(0) as usize;
+            let Value::Array(more) = answer["Items"].take() else {
+                break;
+            };
+            let empty = more.is_empty();
+            items.extend(more);
+            if empty || items.len() >= total {
+                break;
+            }
+        }
+        Ok(serde_json::json!({ "TotalRecordCount": items.len(), "Items": items }))
+    }
+
+    /// Reads from the server only.
+    pub(crate) async fn fetch<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, String)],

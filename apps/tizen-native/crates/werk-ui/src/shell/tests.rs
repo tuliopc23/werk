@@ -213,7 +213,11 @@ fn answer(path: &str) -> Value {
             json!({"AccessToken": "t", "User": {"Id": "u", "Name": "Ann"}})
         }
         ["QuickConnect", ..] => json!({"Code": "123456", "Secret": "s", "Authenticated": false}),
-        ["UserViews"] => list(&["CollectionFolder", "CollectionFolder"]),
+        ["UserViews"] => {
+            let mut views = list(&["CollectionFolder", "CollectionFolder", "CollectionFolder"]);
+            views["Items"][2]["CollectionType"] = json!("livetv");
+            views
+        }
         ["Items", _, "PlaybackInfo"] => playback(),
         ["Items", "Latest"] => list(&["Movie", "Series"])["Items"].clone(),
         ["Items", id] => {
