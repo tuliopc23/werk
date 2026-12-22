@@ -329,9 +329,10 @@ export function LiveActionRail({
     >
       <Button
         data-ui="live-watch"
-        size="sm"
+        size="md"
         intent="white"
-        className="flex-1 rounded-2xl px-4 py-2 font-semibold"
+        rounded
+        className="w-full flex-none px-4 font-semibold"
         leftIcon={playing ? <BiExpand /> : <BiPlay />}
         onClick={onWatch}
       >

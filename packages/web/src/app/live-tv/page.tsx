@@ -827,7 +827,7 @@ export function LiveTvPage({
             className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 pb-4"
           >
             {/* Zaply layout: Preview paired side-by-side with stacked action rail. */}
-            <div className="flex flex-none gap-3">
+            <div className="flex flex-none items-start gap-3">
               <Preview
                 channel={listShown}
                 programme={listCurrent}
@@ -844,7 +844,7 @@ export function LiveTvPage({
                   onWatch={() => watch(listShown)}
                   catchupAvailable={caughtUp(listCurrent)}
                   onCatchup={() => listCurrent && fromStart(listCurrent)}
-                  className="w-28 flex-none"
+                  className="w-36 flex-none"
                 />
               )}
             </div>

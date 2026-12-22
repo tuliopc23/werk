@@ -155,8 +155,10 @@ html [data-ui='guide-logo-tile'] {
   color: var(--werk-ink);
 }
 html [data-ui='guide-logo-tile'][data-has-logo] {
-  background-color: #f4f2ec;
-  border-color: rgba(20, 20, 19, 0.14);
+  /* Channel logos are usually light-on-transparent art made for a dark grid;
+     a paper backing swallows them whole, so the tile stays dark. */
+  background-color: #171716;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 html [data-ui='guide-quality-chip'] {
   display: inline-flex;
