@@ -8,6 +8,7 @@ license.workspace = true
 # ported from the web app's lib/playback. The TV and the preview carry out its
 # commands.
 [dependencies]
+miniz_oxide = "0.8"
 serde_json.workspace = true
 
 [lints]

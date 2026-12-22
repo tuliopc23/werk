@@ -2,6 +2,8 @@
 //! host's player carries out its `Command`s and answers with `Event`s.
 
 mod engine;
+pub mod mkv;
+pub mod pgs;
 mod profile;
 mod segments;
 mod source;
