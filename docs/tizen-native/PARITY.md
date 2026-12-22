@@ -17,11 +17,27 @@ does the same for the reference.
   strings match the web's messages word for word; the wording has to be aligned first.
 - Side rail (top tabs only).
 - Live and sports rows on Home.
-- Picture (PGS) subtitles: needs the video file demuxed on the TV.
 - DTS and TrueHD sound: the TV can't play it; the app picks another track or says so.
 
 Nothing below is ticked until it has been compared with the web app. Blur speed, video
 under the controls and subtitles over video can only be checked on the TV.
+
+## Different from the web on purpose (0.2.0)
+
+- Subtitles inside the video are never offered or drawn; they are only read to sync against.
+  Only subtitle files are listed, so picture (PGS) subtitles are gone too.
+- Default subtitle mode behaves as "Smart".
+- Audio starts in the title's original language, then the viewer's, then English.
+- OpenSubtitles is asked directly when the server has no subtitle in the viewer's language.
+- Play and Resume always list the versions first; there is no auto-play setting.
+
+## To check on the TV (0.2.0)
+
+- [ ] A title with no pt-BR subtitle from the server gets one, and it syncs
+- [ ] The player draws no subtitle of its own
+- [ ] Audio and subtitle lists keep other languages behind "More languages"
+- [ ] Play lists versions with names, badges; ratings show their logos
+- [ ] Brazilian titles search the same on web and TV
 
 ## Werk brand (`WERK_UI_RULES.md`)
 

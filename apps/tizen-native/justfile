@@ -90,7 +90,7 @@ package-unsigned: package-tpk
 
 install-tv ip: (package-tpk "true")
     ~/tizen-studio/tools/sdb connect {{ ip }}
-    ~/tizen-studio/tools/sdb install tizen-host/bin/Release/tizen40/club.werk.tizen-0.1.0.tpk
+    ~/tizen-studio/tools/sdb install tizen-host/bin/Release/tizen40/club.werk.tizen-0.2.0.tpk
 
 # The TV's log, from a build made with `package-inspectable`.
 tv-log ip:
