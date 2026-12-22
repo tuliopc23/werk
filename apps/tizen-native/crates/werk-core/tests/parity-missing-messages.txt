@@ -62,7 +62,6 @@ At 0% there is no background.
 Audio service
 Audio: {label}
 Automatic lists episodes on narrow screens and puts them in a row on wide ones.
-Background from artwork
 Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.
 Blue
 Born in {place}

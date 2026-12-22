@@ -551,6 +551,17 @@ impl SettingsPage {
                         seconds(&[15, 30, 45, 60, 90, 120]),
                     ),
                     Choice(Key("nextCountdown"), "Countdown", "", seconds(&[5, 10, 15, 30])),
+                    Choice(
+                        Key("artBackground"),
+                        "Background from artwork",
+                        "The artwork of the title you're on, blurred and darkened, behind these pages.",
+                        options(&[
+                            ("1", "Every page"),
+                            ("item,browse", "Title pages and browsing"),
+                            ("item", "Title pages"),
+                            ("none", "None"),
+                        ]),
+                    ),
                     Toggle(
                         Key("aiostreams-web-interface-card-previews"),
                         "Preview the card you rest on",

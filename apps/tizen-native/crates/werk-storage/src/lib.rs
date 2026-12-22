@@ -1,4 +1,5 @@
 pub mod images;
+mod wash;
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;

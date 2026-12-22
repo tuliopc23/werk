@@ -1,6 +1,6 @@
 import { Perf } from "../models.slint";
 import { Theme } from "../theme.slint";
-import { Home } from "../models.slint";
+import { Home, Wash } from "../models.slint";
 
 // The focused title's art behind the whole screen.
 component Art inherits Image {
@@ -12,6 +12,8 @@ component Art inherits Image {
 }
 
 export component Backdrop inherits Rectangle {
+    // Where a wash stands behind, the art fades into its colour.
+    private property <color> foot: Wash.image.width > 0 ? Wash.tint : Theme.canvas;
     Art {
         width: 100%;
         height: 100%;
@@ -30,7 +32,7 @@ export component Backdrop inherits Rectangle {
     Rectangle {
         y: parent.height / 3;
         height: parent.height * 2 / 3;
-        background: @linear-gradient(180deg, Theme.canvas.with-alpha(0) 0%, Theme.canvas.with-alpha(0.6) 50%, Theme.canvas 100%);
+        background: @linear-gradient(180deg, root.foot.with-alpha(0) 0%, root.foot.with-alpha(0.6) 50%, root.foot 100%);
     }
 }
 

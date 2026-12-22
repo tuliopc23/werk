@@ -801,6 +801,16 @@ impl<P: Page> View for BlockView<P> {
         ui.set_backdrop(backdrop);
     }
 
+    fn art(&self) -> Option<String> {
+        let focused = || {
+            let cell = self.cells.iter().find(|c| c.id == self.focus.id)?;
+            matches!(cell.kind, Kind::Poster | Kind::Wide)
+                .then(|| cell.image.clone())
+                .flatten()
+        };
+        self.screen.backdrop.clone().or_else(focused)
+    }
+
     fn focus_mark(&self) -> u64 {
         self.moves
     }

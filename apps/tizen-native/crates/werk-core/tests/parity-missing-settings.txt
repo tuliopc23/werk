@@ -1,5 +1,4 @@
 aiostreams-web-subtitle-hdr-brightness
 aiostreams-web-theme-art-glass
-artBackground
 subtitleFont
 subtitleOverrideStyled

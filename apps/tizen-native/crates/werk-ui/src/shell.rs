@@ -120,6 +120,7 @@ struct State {
     /// Device pixels to a logical one.
     ratio: f32,
     pictures: Pictures,
+    art: Art,
     nav: Nav,
     stack: Vec<Entry>,
     next_token: u64,
@@ -368,6 +369,7 @@ impl State {
                 .set_overlay(Default::default());
         }
         self.with_entry(top, |view, cx| view.sync(cx));
+        self.wash(&app);
         let chrome = self
             .stack
             .get(top)
@@ -788,6 +790,45 @@ impl State {
         }
     }
 
+    /// Puts the art of where one is behind the page, once it has been the
+    /// same for a moment.
+    fn wash(&mut self, app: &App) {
+        let view = self.stack.last().map(|e| &e.view);
+        let page = view.map(|v| art_page(v.route())).unwrap_or_default();
+        let user = self.loader.client().user();
+        let wanted = crate::settings::get(self.loader.store(), &user, "artBackground");
+        if !washed(&wanted, page) {
+            self.art.due = None;
+            app.global::<crate::Wash>().set_image(Default::default());
+            return;
+        }
+        // A page without art keeps the last.
+        let now = werk_app::clock::now();
+        if let Some(url) = view.and_then(|v| v.art())
+            && self.art.next.as_ref() != Some(&url)
+        {
+            self.art.next = Some(url);
+            self.art.due = Some(now + ART_REST);
+        }
+        if self.art.shown.is_none() || self.art.due.is_some_and(|at| at <= now) {
+            self.art.due = None;
+            self.art.shown.clone_from(&self.art.next);
+        }
+        // Not the card's own picture: the wash is kept under a name of its own.
+        let url = self.art.shown.as_ref().map(|url| format!("{url}#wash"));
+        let loader = &self.loader;
+        let image = self
+            .pictures
+            .get(url, Fit::Wash, |url, fit| loader.picture(url, fit));
+        // The last wash stays until the next has arrived.
+        let Some(pixels) = image.to_rgba8().filter(|p| p.width() > 0) else {
+            return;
+        };
+        let ui = app.global::<crate::Wash>();
+        ui.set_tint(foot(&pixels));
+        ui.set_image(image);
+    }
+
     fn deadline(&self) -> Option<Instant> {
         let intro = match self.intro {
             Intro::Playing {
@@ -799,6 +840,7 @@ impl State {
         };
         [
             self.stack.last().and_then(|e| e.view.deadline()),
+            self.art.due,
             self.keys.deadline(),
             intro,
         ]
@@ -835,6 +877,50 @@ impl State {
             }
         }
     }
+}
+
+/// The art behind the pages: what is up, and what is about to be.
+#[derive(Default)]
+struct Art {
+    shown: Option<String>,
+    next: Option<String>,
+    due: Option<Instant>,
+}
+
+const ART_REST: Duration = Duration::from_millis(500);
+
+/// Which of the web app's three kinds of page this is, for the wash; nothing
+/// while something plays.
+fn art_page(route: &Route) -> &'static str {
+    match route {
+        Route::Play { .. } | Route::Trailer { .. } | Route::PlayLink { .. } => "",
+        Route::Item { .. } => "item",
+        Route::Home
+        | Route::Library { .. }
+        | Route::Discover { .. }
+        | Route::Search
+        | Route::Favourites
+        | Route::Person { .. }
+        | Route::Live => "browse",
+        _ => "other",
+    }
+}
+
+/// Whether the setting, "1" for every page, asks for the wash on this one.
+fn washed(setting: &str, page: &str) -> bool {
+    !page.is_empty() && (matches!(setting, "" | "1") || setting.split(',').any(|p| p == page))
+}
+
+/// The colour along a picture's bottom edge.
+fn foot(pixels: &slint::SharedPixelBuffer<slint::Rgba8Pixel>) -> slint::Color {
+    let row = pixels.width() as usize;
+    let all = pixels.as_slice();
+    let edge = all.get(all.len().saturating_sub(row * 4)..).unwrap_or(all);
+    let mean = |channel: fn(&slint::Rgba8Pixel) -> u8| {
+        let sum: u32 = edge.iter().map(|p| u32::from(channel(p))).sum();
+        (sum / edge.len().max(1) as u32) as u8
+    };
+    slint::Color::from_rgb_u8(mean(|p| p.r), mean(|p| p.g), mean(|p| p.b))
 }
 
 /// How often a reminder is looked for.
@@ -899,6 +985,7 @@ impl Shell {
             prefs,
             ratio,
             pictures: Pictures::default(),
+            art: Art::default(),
             nav: Nav::new(if loader.client().token.is_some() {
                 Route::Home
             } else {

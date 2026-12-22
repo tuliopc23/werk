@@ -25,6 +25,8 @@ pub enum Fit {
     },
     /// Its own shape, no larger than this.
     Within { width: u32, height: u32 },
+    /// Blurred and darkened, to stand behind a whole page.
+    Wash,
 }
 
 impl Fit {
@@ -32,6 +34,7 @@ impl Fit {
         match self {
             Self::Cover { width, height, .. } => (width.max(1), height.max(1)),
             Self::Within { width, height } => fit_within(src_w, src_h, width, height),
+            Self::Wash => (crate::wash::GRID_W as u32, crate::wash::GRID_H as u32),
         }
     }
 
@@ -43,6 +46,7 @@ impl Fit {
                 cheap.fit_into_destination(Some((0.5, if top { 0.0 } else { 0.5 })))
             }
             Self::Within { .. } => cheap,
+            Self::Wash => cheap.fit_into_destination(Some((0.5, 0.5))),
         }
     }
 }
@@ -170,6 +174,15 @@ fn decode_jpeg_fast(bytes: &[u8]) -> Result<DynamicImage, StorageError> {
 /// Decodes JPEG (via `zune-jpeg`), PNG/WebP (via `image`), or SVG (via `resvg`)
 /// and prepares it as `fit` asks, using `fast_image_resize`.
 pub fn decode(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
+    if fit == Fit::Wash {
+        let grid = Fit::Cover {
+            width: crate::wash::GRID_W as u32,
+            height: crate::wash::GRID_H as u32,
+            radius: 0,
+            top: false,
+        };
+        return Ok(crate::wash::wash(&scaled(bytes, grid)?));
+    }
     let mut image = scaled(bytes, fit)?;
     if let Fit::Cover { radius, .. } = fit {
         round_corners(&mut image, radius);

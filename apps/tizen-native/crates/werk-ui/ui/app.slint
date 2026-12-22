@@ -7,14 +7,14 @@ import "../../../assets/fonts/diatype-mono-400.ttf";
 
 import { Surface } from "components/glass.slint";
 import { Theme } from "theme.slint";
-import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf } from "models.slint";
+import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf, Wash } from "models.slint";
 import { HomeScreen } from "home.slint";
 import { BlockPage, BlockOverlay, Blocks, BlockCell } from "pages/blocks.slint";
 import { TopBar, Rail } from "components/top-bar.slint";
 import { Start, Splash } from "components/splash.slint";
 import { PlayScreen, Player, PlayerButton, PlayerRow } from "pages/play.slint";
 
-export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Blocks, BlockCell, Player, PlayerButton, PlayerRow, Surface }
+export { Theme, Home, Nav, Metrics, Start, CardData, RowData, HeroData, Page, Router, Perf, Wash, Blocks, BlockCell, Player, PlayerButton, PlayerRow, Surface }
 
 export component App inherits Window {
     width: 1280px;
@@ -35,6 +35,13 @@ export component App inherits Window {
         key-released(event) => {
             root.key(event.text, false);
             accept
+        }
+
+        if Wash.image.width > 0: Image {
+            width: parent.width;
+            height: parent.height;
+            source: Wash.image;
+            image-fit: cover;
         }
 
         // The page on top. `if` frees the one left; a page fades in over a

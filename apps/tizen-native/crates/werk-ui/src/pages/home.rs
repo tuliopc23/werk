@@ -464,6 +464,10 @@ impl View for HomePage {
         }
     }
 
+    fn art(&self) -> Option<String> {
+        self.backdrop.clone()
+    }
+
     fn holdable(&self, key: Key) -> bool {
         self.home.holdable(key)
     }

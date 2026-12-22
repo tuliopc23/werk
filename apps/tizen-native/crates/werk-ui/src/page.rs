@@ -122,6 +122,11 @@ pub trait View {
 
     /// A number that changes whenever focus moves, so the shell can make the
     /// sound of it.
+    /// The art of the title one is on, for the wash behind the page.
+    fn art(&self) -> Option<String> {
+        None
+    }
+
     fn focus_mark(&self) -> u64 {
         0
     }
