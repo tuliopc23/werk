@@ -83,9 +83,83 @@ fn playback() -> Value {
     json!({"MediaSources": [source("v1"), source("v2")], "PlaySessionId": "session1"})
 }
 
+fn competition() -> Value {
+    json!({"key": "soccer/eng.1", "sport": "soccer", "league": "eng.1", "name": "Premier League"})
+}
+
+fn club(id: &str, name: &str) -> Value {
+    json!({"id": id, "name": name, "shortName": name, "abbr": name, "color": "#d00027",
+        "form": ["W", "D", "L"]})
+}
+
+fn fixture(id: &str, status: &str) -> Value {
+    json!({
+        "id": id, "eventId": id, "competition": "soccer/eng.1", "title": "Alpha v Beta",
+        "start": jiff::Timestamp::now().to_string(), "status": status, "statusText": "",
+        "home": club("1", "Alpha"), "away": club("2", "Beta"),
+        "homeScore": "2", "awayScore": "1", "winner": "home", "venue": "Ground",
+        "broadcasts": ["One"],
+        "goals": [{"side": "home", "player": "Kay", "minute": "12'", "note": "penalty"}],
+    })
+}
+
+fn match_detail() -> Value {
+    let positions = [
+        "G", "LB", "CB-L", "CB-R", "RB", "CM-L", "CM", "CM-R", "LW", "F", "RW", "SUB",
+    ];
+    let players: Vec<Value> = positions
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            json!({"id": i.to_string(), "name": format!("Player {p}"), "jersey": i.to_string(),
+                "position": p, "starter": *p != "SUB", "subbedIn": *p == "SUB",
+                "subbedOut": *p == "F"})
+        })
+        .collect();
+    let side = |side: &str| json!({"side": side, "formation": "4-3-3", "players": players});
+    json!({
+        "fixture": fixture("10", "live"),
+        "events": [
+            {"kind": "goal", "minute": "12'", "side": "home", "players": ["Kay"]},
+            {"kind": "substitution", "minute": "60'", "side": "away", "players": ["A", "B"]},
+            {"kind": "kickoff", "minute": "0'"},
+        ],
+        "stats": [{"key": "shots", "label": "Shots", "homeValue": 3.0, "awayValue": 1.0,
+            "homeDisplay": "3", "awayDisplay": "1"}],
+        "lineups": [side("home"), side("away")],
+        "attendance": 40000,
+    })
+}
+
+fn sports(rest: &[&str]) -> Value {
+    let row = json!({"rank": 1, "team": club("1", "Alpha"), "played": 3, "wins": 2, "draws": 0,
+        "losses": 1, "points": 6, "difference": "+2",
+        "zone": {"label": "Top", "colorHex": "#00aa00"}});
+    match rest {
+        ["Catalog"] => json!({"competitions": [competition()]}),
+        ["Hub"] => json!({"date": "2026-01-01", "live": 1, "partial": true,
+            "latest": [fixture("9", "finished")],
+            "groups": [{"competition": competition(),
+                "fixtures": [fixture("10", "live"), fixture("11", "scheduled")]}]}),
+        ["Competitions", _, _, "Matches"] => json!([fixture("10", "finished")]),
+        ["Competitions", _, _, "Standings"] => json!([{"name": "Table", "rows": [row]}]),
+        ["Competitions", _, _, "Teams"] => json!([club("1", "Alpha")]),
+        ["Teams", ..] => json!({"team": club("1", "Alpha"),
+            "upcoming": [fixture("11", "scheduled"), fixture("12", "scheduled")],
+            "results": [fixture("9", "finished")], "standings": [row]}),
+        ["Matches", .., "Streams"] => json!([{"channelId": "tvchannel1", "channelName": "One",
+            "language": "en", "source": "guide", "qualityBadges": ["HD"]},
+            {"channelId": "tvchannel2", "channelName": "Two", "language": "pt",
+            "source": "event"}]),
+        ["Matches", ..] => match_detail(),
+        _ => json!({}),
+    }
+}
+
 fn answer(path: &str) -> Value {
     let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     match parts.as_slice() {
+        ["Werk", "Sports", rest @ ..] => sports(rest),
         ["System", "Info", "Public"] => {
             json!({"ServerName": "Test", "Version": "10.11.0", "ProductName": "AIOStreams", "Id": "s"})
         }
@@ -928,4 +1002,43 @@ fn live_tv_reopens_on_the_view_it_was_left_in() {
     tv.shell.state.borrow_mut().perform(open);
     tv.settle();
     assert_eq!(tv.route(), Route::Guide);
+}
+
+/// Every sports page with its tabs, and a long walk over each.
+#[test]
+fn sports_pages_hold_up_to_a_walk() {
+    let mut tv = Tv::new(true);
+    {
+        let state = tv.shell.state.borrow();
+        let store = state.loader.store();
+        crate::settings::set(store, "u", "sportsLeagues", "soccer/eng.1");
+        crate::settings::set(store, "u", "sportsTeams", "soccer/eng.1/1");
+    }
+    let team = |id: &str| (String::from("soccer"), String::from("eng.1"), id.to_owned());
+    let (sport, league, event_id) = team("10");
+    let pages = [
+        Route::Sports,
+        Route::Competition {
+            sport: sport.clone(),
+            league: league.clone(),
+        },
+        Route::Team {
+            sport: sport.clone(),
+            league: league.clone(),
+            team_id: "1".into(),
+        },
+        Route::Match {
+            sport,
+            league,
+            event_id,
+        },
+    ];
+    for (seed, page) in pages.into_iter().enumerate() {
+        for walk in 0..6 {
+            tv.open(page.clone());
+            roam(&mut tv, seed as u64 * 31 + walk, 60);
+        }
+    }
+    assert!(tv.requests("/Werk/Sports/Matches/soccer/eng.1/10") > 0);
+    assert!(tv.requests("/Werk/Sports/Teams/") > 0);
 }
