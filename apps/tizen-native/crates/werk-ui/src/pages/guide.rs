@@ -175,7 +175,7 @@ fn now_ms() -> i64 {
 }
 
 pub(super) fn clock_time(ms: i64) -> String {
-    local(ms, "%H:%M")
+    local(ms, werk_core::i18n::current::clock_format())
 }
 
 fn local(ms: i64, format: &str) -> String {

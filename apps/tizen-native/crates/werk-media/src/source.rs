@@ -22,6 +22,9 @@ pub struct Track {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Version {
     pub id: String,
+    /// The server's id of the media source, which its lists name it by.
+    pub source_id: String,
+    pub binge: String,
     pub name: String,
     /// The second line: size, service, how it plays.
     pub detail: String,
@@ -96,6 +99,8 @@ fn version(s: &Value) -> Version {
             .or(s["Id"].as_str())
             .unwrap_or_default()
             .to_owned(),
+        source_id: text(&s["Id"]),
+        binge: text(&extension["bingeGroup"]),
         name: s["Name"].as_str().unwrap_or("Version").to_owned(),
         detail,
         about: {
@@ -160,6 +165,11 @@ impl Version {
 
     /// Starts on a sound a TV plays where the file has one, and notes a file
     /// that has none and that the server doesn't convert.
+    /// Whether `id` names this version, by either of its ids.
+    pub fn is(&self, id: &str) -> bool {
+        self.id == id || self.source_id == id
+    }
+
     /// Dolby Vision with no HDR10 under it, which these sets show wrongly.
     fn dolby_vision_only(&self) -> bool {
         let tags = self.about["visualTags"].as_array();

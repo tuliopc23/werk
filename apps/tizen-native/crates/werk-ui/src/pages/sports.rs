@@ -47,7 +47,7 @@ fn state(f: &Fixture) -> String {
         MatchStatus::Postponed => "Postponed".into(),
         MatchStatus::Cancelled => "Cancelled".into(),
         MatchStatus::Finished => "Full time".into(),
-        MatchStatus::Scheduled => kickoff(&f.start, "%H:%M"),
+        MatchStatus::Scheduled => kickoff(&f.start, werk_core::i18n::current::clock_format()),
     }
 }
 
@@ -363,6 +363,7 @@ impl HubPage {
         let (competition, event) = (f.competition.clone(), f.event_id.clone());
         let id = f.id.clone();
         streams(cx, &competition, &event, move |p: &mut Self, channels| {
+            let channels = channels.unwrap_or_default();
             p.feed = best_feed(&channels).map(|feed| (id.clone(), feed));
         });
     }
@@ -699,6 +700,9 @@ pub struct MatchPage {
     event: String,
     detail: Option<MatchDetail>,
     channels: Option<Vec<Value>>,
+    /// The channels could not be asked for.
+    unread: bool,
+    logos_asked: bool,
     /// The matched channels themselves, for their logos.
     found: Vec<Channel>,
     /// The channel language listed, empty for all.
@@ -715,6 +719,8 @@ impl MatchPage {
             event: event.into(),
             detail: None,
             channels: None,
+            unread: false,
+            logos_asked: false,
             found: Vec::new(),
             language: String::new(),
             reveal: false,
@@ -740,16 +746,18 @@ impl MatchPage {
 
     fn watch(&mut self, cx: &mut Cx<Self>) {
         streams(cx, &self.key, &self.event, |p: &mut Self, channels| {
-            p.channels = Some(channels);
+            p.unread = channels.is_none();
+            p.channels = channels;
         });
     }
 
     /// Reads the matched channels, once.
     fn logos(&mut self, cx: &mut Cx<Self>) {
         let ids = matched(self.channels.as_deref().unwrap_or_default());
-        if ids.is_empty() || !self.found.is_empty() {
+        if ids.is_empty() || self.logos_asked {
             return;
         }
+        self.logos_asked = true;
         let user = cx.client().user();
         cx.get(
             "/Items",
@@ -772,6 +780,13 @@ impl MatchPage {
 
     /// The channels carrying the match, best first, in the language picked.
     fn feeds(&self, loader: &Loader, f: &Fixture, blocks: &mut Vec<Block>) {
+        if self.unread {
+            blocks.push(Block::Text("Your channels couldn't be checked.".into()));
+            blocks.push(Block::Buttons(vec![
+                Button::new("rewatch", "Try again").icon("retry"),
+            ]));
+            return;
+        }
         let Some(list) = &self.channels else {
             blocks.push(Block::Text("Checking your guide…".into()));
             return;
@@ -995,7 +1010,7 @@ fn streams<P: 'static>(
     cx: &mut Cx<P>,
     competition: &str,
     event: &str,
-    apply: impl Fn(&mut P, Vec<Value>) + Send + Sync + 'static,
+    apply: impl Fn(&mut P, Option<Vec<Value>>) + Send + Sync + 'static,
 ) {
     let user = cx.client().user();
     let store = cx.loader.store().clone();
@@ -1013,7 +1028,7 @@ fn streams<P: 'static>(
             Value::Array(channels) => channels,
             _ => Vec::new(),
         },
-        move |p, _, answer| apply(p, answer.unwrap_or_default()),
+        move |p, _, answer| apply(p, answer.ok()),
     );
 }
 
@@ -1039,7 +1054,10 @@ impl Page for MatchPage {
         let f = &detail.fixture;
         let facts = [
             (f.status != MatchStatus::Scheduled).then(|| state(f)),
-            Some(kickoff(&f.start, "%a %-d %b, %H:%M")),
+            Some(kickoff(
+                &f.start,
+                &format!("%a %-d %b, {}", werk_core::i18n::current::clock_format()),
+            )),
             f.venue.clone(),
             f.city.clone(),
             detail.attendance.map(|n| format!("{n} in the ground")),
@@ -1171,6 +1189,10 @@ impl Page for MatchPage {
                 flip_spoilers(cx);
             }
             "retry" => self.fetch(cx),
+            "rewatch" => {
+                self.unread = false;
+                self.watch(cx);
+            }
             "remind" => {
                 let f = &self.detail.as_ref()?.fixture;
                 let reminder = reminders::Reminder {

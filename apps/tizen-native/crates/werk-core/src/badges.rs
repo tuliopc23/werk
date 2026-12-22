@@ -1,11 +1,11 @@
 //! The user's version badges and quick filters, matched against what a version
 //! says about itself, as `web/src/lib/badges.ts` and `versions.ts` do.
 
-use regex_lite::{Regex, RegexBuilder};
+use fancy_regex::Regex;
 use serde_json::Value;
 
 /// The parts of a version a pattern may be held to.
-const FIELDS: [&str; 20] = [
+const FIELDS: [&str; 21] = [
     "name",
     "description",
     "filename",
@@ -26,11 +26,21 @@ const FIELDS: [&str; 20] = [
     "rseMatched",
     "regexMatched",
     "rankedRegexMatched",
+    "seadex",
 ];
 
 /// A field's text, line by line.
 fn lines(about: &Value, field: &str) -> Vec<String> {
     let value = &about[field];
+    if field == "seadex" {
+        return match value.as_str() {
+            Some("best") => vec!["SeaDex Best".into()],
+            _ if value.as_str().is_some_and(|s| !s.is_empty()) || value == true => {
+                vec!["SeaDex".into()]
+            }
+            _ => Vec::new(),
+        };
+    }
     let all: Vec<&str> = match value.as_array() {
         Some(list) => list.iter().filter_map(Value::as_str).collect(),
         None => value.as_str().into_iter().collect(),
@@ -54,14 +64,12 @@ fn text(about: &Value, fields: &[String]) -> Vec<String> {
 
 /// A case-insensitive pattern, with the leading `(?i)` other apps write.
 fn pattern(source: &str) -> Option<Regex> {
-    RegexBuilder::new(source)
-        .case_insensitive(true)
-        .build()
-        .ok()
+    Regex::new(&format!("(?i){source}")).ok()
 }
 
 fn found(regex: &Regex, lines: &[String]) -> bool {
-    regex.is_match(&lines.join(" ")) || lines.iter().any(|l| regex.is_match(l))
+    let is = |text: &str| regex.is_match(text).unwrap_or(false);
+    is(&lines.join(" ")) || lines.iter().any(|l| is(l))
 }
 
 fn named(value: &Value) -> Option<Vec<String>> {
@@ -226,8 +234,12 @@ mod tests {
             {"label": "Remux", "match": "^remux$"},
             {"label": "Unread", "match": ".", "fields": ["colour"]},
             {"label": "Broken", "match": "("},
+            {"label": "No HDR after", "match": "dv(?!.*sdr)"},
         ]}));
-        assert_eq!(matched(&about(), &own), ["4K", "DV", "Remux"]);
+        assert_eq!(
+            matched(&about(), &own),
+            ["4K", "DV", "Remux", "No HDR after"]
+        );
         let fusion = badges(&json!({"filters": [
             {"name": "Atmos", "pattern": "(?i)atmos"},
             {"name": "Off", "pattern": ".", "isEnabled": false},

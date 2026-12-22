@@ -17,7 +17,7 @@ export component TopBar inherits Rectangle {
 
     // Werk's wordmark, or the configuration's logo in its place.
     Image {
-        x: 40px;
+        x: Theme.rtl ? parent.width - 40px - self.width : 40px;
         y: 24px;
         width: Nav.logo.width > 0 ? 64px : 173.8px;
         height: 64px;
@@ -38,7 +38,7 @@ export component TopBar inherits Rectangle {
 
         for icon[i] in Nav.icons: Rectangle {
             private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
-            x: 7px + i * (parent.tab + 4px);
+            x: 7px + (Theme.rtl ? Nav.icons.length - 1 - i : i) * (parent.tab + 4px);
             y: 7px;
             width: parent.tab;
             height: 48px;
@@ -70,7 +70,7 @@ export component TopBar inherits Rectangle {
 
     Glass {
         floating: true;
-        x: 1178px;
+        x: Theme.rtl ? 40px : 1178px;
         y: 25px;
         width: 62px;
         height: 62px;

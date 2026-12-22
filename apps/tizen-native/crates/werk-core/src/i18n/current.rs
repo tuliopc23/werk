@@ -157,6 +157,22 @@ pub fn tr1(text: &str, name: &str, value: &str) -> String {
     )
 }
 
+static TWELVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Sets how the time of day reads.
+pub fn use_clock(twelve: bool) {
+    TWELVE.store(twelve, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The `strftime` pattern for a time of day.
+pub fn clock_format() -> &'static str {
+    if TWELVE.load(std::sync::atomic::Ordering::Relaxed) {
+        "%-I:%M %p"
+    } else {
+        "%H:%M"
+    }
+}
+
 /// Whether the language in force is written right to left.
 pub fn rtl() -> bool {
     current().is_some_and(|l| is_rtl(l.tag()))

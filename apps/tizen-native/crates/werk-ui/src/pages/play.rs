@@ -47,7 +47,7 @@ const SLEEPS: [u64; 5] = [15, 30, 45, 60, 90];
 use super::guide::clock_time;
 use werk_app::guide::Slot;
 use werk_core::badges::{Badge, QuickFilter};
-use werk_core::i18n::current::tr;
+use werk_core::i18n::current::{self, tr};
 
 type Apply = Box<dyn FnOnce(&mut PlayPage, &Loader) + Send>;
 
@@ -203,6 +203,13 @@ impl Look {
     }
 }
 
+/// The sleep timer lives outside the page, so it carries across episodes.
+static SLEEP: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+
+fn kept_sleep() -> Option<Instant> {
+    SLEEP.lock().ok().and_then(|s| *s)
+}
+
 pub struct PlayPage {
     look: Look,
     /// Where to start once a version is chosen; set while the list asks.
@@ -349,7 +356,9 @@ impl PlayPage {
             ticked: now,
             speed: 1.0,
             fit: Fit::Fit,
-            sleep: None,
+            // A timer set on the last episode runs on; one that has passed
+            // does not pause the next title.
+            sleep: kept_sleep().filter(|t| *t > werk_app::clock::now()),
             sleep_at_end: false,
             countdown: None,
             error: String::new(),
@@ -637,7 +646,16 @@ impl PlayPage {
         let list = versions(info, device != werk_media::Device::Any);
         let user = loader.client().user();
         let named = self.version.clone().filter(|v| v != "?");
-        let wanted = named.or_else(|| {
+        // The next episode carries on in the release the last one played.
+        let binge = named.as_deref().and_then(|v| v.strip_prefix("binge:"));
+        let named = named.clone().filter(|_| binge.is_none());
+        let carried = binge.and_then(|group| {
+            let same = list.iter().find(|v| v.binge == group);
+            let fallback = settings::get(loader.store(), &user, "nextFallbackFirst") == "true";
+            same.or_else(|| list.first().filter(|_| fallback))
+                .map(|v| v.id.clone())
+        });
+        let wanted = named.or(carried).or_else(|| {
             loader
                 .store()
                 .get_setting("device", &format!("last-version:{user}:{}", self.item_id))
@@ -650,7 +668,7 @@ impl PlayPage {
             && list.len() > 1
             && settings::get(loader.store(), &user, "autoPlayFirst") != "true";
         let current = wanted
-            .and_then(|id| list.iter().position(|v| v.id == id))
+            .and_then(|id| list.iter().position(|v| v.is(&id)))
             .unwrap_or(0);
         let resume = item
             .user_data
@@ -981,15 +999,16 @@ impl PlayPage {
         }
         UNATTENDED.fetch_add(1, Ordering::Relaxed);
         // Neither names a version: "?" may ask which, "" never does.
-        let version = if get("nextFallbackFirst") == "true" {
-            ""
-        } else {
-            "?"
+        let binge = self.playback.as_ref().and_then(|p| p.version());
+        let version = match binge.map(|v| v.binge.as_str()) {
+            Some(group) if !group.is_empty() => format!("binge:{group}"),
+            _ if get("nextFallbackFirst") == "true" => String::new(),
+            _ => "?".into(),
         };
         self.out.push_back(Action::Replace(Route::Play {
             item_id: next,
             start_ms: Some(0),
-            version: Some(version.into()),
+            version: Some(version),
         }));
     }
 
@@ -1172,7 +1191,14 @@ impl PlayPage {
         self.sheet = None;
         // The sheet's rows are the filtered ones.
         let row = match sheet {
-            Sheet::Versions => self.listed().get(row).copied().unwrap_or(row),
+            Sheet::Versions => match self.listed().get(row) {
+                Some(version) => *version,
+                // A filter that takes nothing leaves nothing to pick.
+                None => {
+                    self.sheet = Some(sheet);
+                    return;
+                }
+            },
             _ => row,
         };
         match sheet {
@@ -1214,10 +1240,11 @@ impl PlayPage {
             }
             Sheet::Sleep => {
                 self.sleep_at_end = row == SLEEPS.len() + 1;
-                self.sleep = row
-                    .checked_sub(1)
-                    .and_then(|i| SLEEPS.get(i))
-                    .map(|m| werk_app::clock::now() + Duration::from_secs(m * 60));
+                self.set_sleep(
+                    row.checked_sub(1)
+                        .and_then(|i| SLEEPS.get(i))
+                        .map(|m| werk_app::clock::now() + Duration::from_secs(m * 60)),
+                );
             }
             Sheet::Stats => {}
             Sheet::Channels => {
@@ -1520,6 +1547,10 @@ impl PlayPage {
 
     /// Offers the next episode near the end, and plays it when the count ends.
     fn offer_next(&mut self, loader: &Loader, now: Instant) {
+        // The question waits; a fresh countdown would answer it.
+        if self.sheet == Some(Sheet::Still) {
+            return;
+        }
         let Some(playback) = &self.playback else {
             return;
         };
@@ -1551,6 +1582,13 @@ impl PlayPage {
                 self.advance(loader);
             }
             _ => {}
+        }
+    }
+
+    fn set_sleep(&mut self, until: Option<Instant>) {
+        self.sleep = until;
+        if let Ok(mut kept) = SLEEP.lock() {
+            *kept = until;
         }
     }
 
@@ -1634,7 +1672,11 @@ impl View for PlayPage {
         }
         let step = now.duration_since(self.ticked).as_millis() as u64;
         self.ticked = now;
-        self.engine(cx.loader, |p| p.tick(step));
+        // Nothing is open while the versions are being asked about, so nothing
+        // may stall and move on by itself.
+        if self.ask.is_none() {
+            self.engine(cx.loader, |p| p.tick(step));
+        }
         if self
             .typed
             .as_ref()
@@ -1653,8 +1695,9 @@ impl View for PlayPage {
         if let Some(until) = self.sleep {
             let left = until.saturating_duration_since(now);
             if left.is_zero() {
-                self.sleep = None;
-                self.leave();
+                self.set_sleep(None);
+                self.engine(cx.loader, |p| p.set_paused(true));
+                self.out.push_back(Action::Player(Command::Volume(1.0)));
             } else if left < Duration::from_secs(10) {
                 let volume = left.as_secs_f32() / 10.0;
                 self.out.push_back(Action::Player(Command::Volume(volume)));
@@ -1786,7 +1829,7 @@ impl View for PlayPage {
         }
         let ends = jiff::Zoned::now()
             .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
-            .map(|t| t.strftime("%H:%M").to_string())
+            .map(|t| t.strftime(current::clock_format()).to_string())
             .unwrap_or_default();
         let clock = match self.look.clock {
             "" => String::new(),
@@ -1794,7 +1837,7 @@ impl View for PlayPage {
         };
         ui.set_clock(clock.into());
         ui.set_ends(if duration > 0 && !self.live {
-            format!("Ends at {ends}").into()
+            current::tr1("Ends at {endsAt}", "endsAt", &ends).into()
         } else {
             Default::default()
         });
@@ -1821,7 +1864,7 @@ impl View for PlayPage {
         model(&ui.get_buttons(), |m| ui.set_buttons(m), buttons);
         ui.set_seek_focused(self.button.is_none());
         let offered = p.and_then(|p| p.offered());
-        ui.set_skip(offered.map_or("", |s| s.label()).into());
+        ui.set_skip(offered.map_or_else(String::new, |s| tr(s.label())).into());
         let next = self.countdown.filter(|c| !c.1);
         ui.set_next(if next.is_some() {
             self.next_title.as_str().into()

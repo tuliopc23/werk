@@ -58,7 +58,7 @@ fn fixture(f: &Fixture, league: &str, hide: bool) -> Item {
 
 fn state(f: &Fixture) -> String {
     match f.status {
-        MatchStatus::Halftime => "Half-time".into(),
+        MatchStatus::Halftime => crate::i18n::current::tr("Half-time"),
         MatchStatus::Live => f
             .clock
             .clone()
@@ -68,7 +68,7 @@ fn state(f: &Fixture) -> String {
             |_| String::new(),
             |t| {
                 t.to_zoned(jiff::tz::TimeZone::system())
-                    .strftime("%H:%M")
+                    .strftime(crate::i18n::current::clock_format())
                     .to_string()
             },
         ),

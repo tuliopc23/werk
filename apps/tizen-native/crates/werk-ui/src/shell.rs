@@ -178,7 +178,7 @@ impl State {
         let playing = self
             .stack
             .last()
-            .is_some_and(|e| matches!(e.view.route(), Route::Play { .. }));
+            .is_some_and(|e| matches!(e.view.route(), Route::Play { .. } | Route::Trailer { .. }));
         flipped(key, werk_core::i18n::current::rtl() && !playing)
     }
 
@@ -268,6 +268,7 @@ impl State {
         let system = std::env::var("LANG").unwrap_or_default();
         let language = werk_core::i18n::current::chosen(&get("language"), &system);
         werk_core::i18n::current::use_language(language);
+        werk_core::i18n::current::use_clock(get("timeFormat") == "12");
         theme.set_rtl(werk_core::i18n::current::rtl());
         let words = app.global::<crate::Words>();
         words.set_paused(werk_core::i18n::current::tr("Paused").into());
@@ -465,7 +466,8 @@ impl State {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        app.global::<Router>().set_toast(text.into());
+        app.global::<Router>()
+            .set_toast(werk_core::i18n::current::tr(&text).into());
         let weak = app.as_weak();
         self.toast.start(TimerMode::SingleShot, TOAST, move || {
             if let Some(app) = weak.upgrade() {

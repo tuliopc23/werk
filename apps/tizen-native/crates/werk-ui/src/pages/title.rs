@@ -62,7 +62,7 @@ impl ItemPage {
                     if kind.as_deref() == Some("Series") {
                         p.fetch_show(cx);
                     } else if first {
-                        p.fetch_versions(cx, p.id.clone());
+                        p.fetch_versions(cx, p.id.clone(), false);
                         cx.focus("play");
                     }
                 }
@@ -140,9 +140,11 @@ impl ItemPage {
         );
     }
 
-    fn fetch_versions(&mut self, cx: &mut Cx<Self>, id: String) {
+    /// Reads the versions ahead of time where the settings say so, or now
+    /// when they were `asked` for.
+    fn fetch_versions(&mut self, cx: &mut Cx<Self>, id: String, asked: bool) {
         let user = cx.client().user();
-        if !crate::settings::on(cx.loader.store(), &user, "preloadVersions") {
+        if !asked && !crate::settings::on(cx.loader.store(), &user, "preloadVersions") {
             return;
         }
         let client = cx.client().clone();
@@ -155,12 +157,13 @@ impl ItemPage {
                     )
                     .await
             },
-            |p, _, answer| {
+            move |p, cx, answer| {
                 let Ok(info) = answer else { return };
                 p.versions = info["MediaSources"]
                     .as_array()
                     .into_iter()
                     .flatten()
+                    .filter(|s| s["Type"] != "Placeholder")
                     .filter_map(|s| {
                         Some((
                             s["Id"].as_str()?.to_owned(),
@@ -168,8 +171,25 @@ impl ItemPage {
                         ))
                     })
                     .collect();
+                if asked {
+                    p.version_menu(cx);
+                }
             },
         );
+    }
+
+    fn version_menu(&self, cx: &mut Cx<Self>) {
+        let lines = self.versions.iter().map(|(id, name)| {
+            let (title, detail) = name.split_once('\n').unwrap_or((name, ""));
+            Line::new(format!("version:{id}"), title)
+                .detail(detail.replace('\n', " "))
+                .tail(if self.version.as_deref() == Some(id) {
+                    Tail::Check
+                } else {
+                    Tail::None
+                })
+        });
+        cx.menu("Versions", lines.collect());
     }
 
     /// The episode or film Play starts, and the button that names it.
@@ -340,11 +360,12 @@ impl Page for ItemPage {
                 buttons.push(Button::new("restart", "From the start"));
             }
         }
+        let versions = werk_core::i18n::current::tr("Versions");
         if self.versions.len() > 1 {
-            buttons.push(Button::new(
-                "versions",
-                format!("Versions · {}", self.versions.len()),
-            ));
+            let count = self.versions.len();
+            buttons.push(Button::new("versions", format!("{versions} · {count}")));
+        } else if self.versions.is_empty() && self.target().is_some() {
+            buttons.push(Button::new("versions", versions));
         }
         if self.trailer {
             buttons.push(Button::new("trailer", "Trailer"));
@@ -492,23 +513,11 @@ impl Page for ItemPage {
                     Self::fetch,
                 );
             }
-            "versions" => cx.menu(
-                "Versions",
-                self.versions
-                    .iter()
-                    .take(8)
-                    .map(|(id, name)| {
-                        let (title, detail) = name.split_once('\n').unwrap_or((name, ""));
-                        Line::new(format!("version:{id}"), title)
-                            .detail(detail.replace('\n', " "))
-                            .tail(if self.version.as_deref() == Some(id) {
-                                Tail::Check
-                            } else {
-                                Tail::None
-                            })
-                    })
-                    .collect(),
-            ),
+            "versions" if !self.versions.is_empty() => self.version_menu(cx),
+            "versions" => {
+                let id = self.target()?.0.id.clone();
+                self.fetch_versions(cx, id, true);
+            }
             "playlist" => {
                 let user = cx.client().user();
                 cx.get(
