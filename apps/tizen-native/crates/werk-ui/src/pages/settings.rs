@@ -228,6 +228,8 @@ impl SettingsPage {
             // With no row marked hidden, all are offered.
             layout: raw.replace(",-", ",").trim_start_matches('-').to_owned(),
             featured: Vec::new(),
+            live: crate::shell::live_row(loader.store(), &user),
+            hide_scores: false,
         };
         (
             home_rows(&self.views, &self.server, &prefs),
@@ -1080,6 +1082,7 @@ fn row_name(row: &RowSpec) -> String {
         RowSource::Resume => "Continue watching".into(),
         RowSource::NextUp => "Next up".into(),
         RowSource::Upcoming => "Upcoming".into(),
+        RowSource::Live { .. } => "Live now".into(),
         RowSource::Library { .. } => row.name.clone(),
     }
 }

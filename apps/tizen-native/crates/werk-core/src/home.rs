@@ -48,6 +48,8 @@ impl ServerInfo {
     }
 }
 
+pub mod live;
+
 /// The settings that arrange the home screen.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Prefs {
@@ -56,6 +58,10 @@ pub struct Prefs {
     pub layout: String,
     /// Sources the hero is filled from; empty is automatic.
     pub featured: Vec<String>,
+    /// The "Live now" row, where live TV or sports sit on home.
+    pub live: live::LiveRow,
+    /// Keeps scores back on it.
+    pub hide_scores: bool,
 }
 
 impl Default for Prefs {
@@ -64,6 +70,8 @@ impl Default for Prefs {
             merge_next_up: true,
             layout: String::new(),
             featured: Vec::new(),
+            live: live::LiveRow::default(),
+            hide_scores: false,
         }
     }
 }
@@ -80,6 +88,10 @@ pub enum RowSource {
     Resume,
     NextUp,
     Upcoming,
+    Live {
+        row: live::LiveRow,
+        hide_scores: bool,
+    },
     Library {
         view_id: String,
         types: &'static str,
@@ -151,6 +163,8 @@ impl RowSpec {
                 ],
             ),
             RowSource::Upcoming => ("/Shows/Upcoming", vec![user, ("Limit", "24".into())]),
+            // Made of several answers; never read from here.
+            RowSource::Live { .. } => ("/LiveTv/Channels", vec![user]),
             RowSource::Library {
                 view_id,
                 types,
@@ -176,11 +190,17 @@ impl RowSpec {
 
     /// The row's items from the last run.
     pub fn cached(&self, client: &Client) -> Option<Vec<Item>> {
+        if matches!(self.source, RowSource::Live { .. }) {
+            return None;
+        }
         let (path, query) = self.request(client.user_id.as_deref()?);
         client.cached::<ItemList>(path, &query).map(|l| l.items)
     }
 
     pub async fn fetch(&self, client: &Client) -> Result<Vec<Item>, CoreError> {
+        if let RowSource::Live { row, hide_scores } = &self.source {
+            return row.fetch(client, *hide_scores).await;
+        }
         let (path, query) = self.request(client.user_id.as_deref().unwrap_or_default());
         Ok(client.get::<ItemList>(path, &query).await?.items)
     }
@@ -232,6 +252,13 @@ pub fn rows(views: &[Item], server: &ServerInfo, prefs: &Prefs) -> Vec<RowSpec> 
         offered.push(RowSpec::next_up());
     }
     offered.extend(libraries.by_ref().take(LEADING_LIBRARIES));
+    if prefs.live.channels || prefs.live.sports {
+        let source = RowSource::Live {
+            row: prefs.live.clone(),
+            hide_scores: prefs.hide_scores,
+        };
+        offered.push(RowSpec::built_in("live", source));
+    }
     offered.push(RowSpec::built_in("upcoming", RowSource::Upcoming));
     offered.extend(libraries);
 

@@ -16,10 +16,30 @@ use crate::route::{Route, route_for};
 pub use crate::chrome::Tab;
 
 /// Where a row's "See all" leads, as the web's home page links it.
+/// Where a card of "Live now" leads: a channel plays, a match opens its page.
+fn live_action(item: &Item) -> Option<Action> {
+    item.extension("live")?;
+    if let Some(key) = item.id.strip_prefix("match:") {
+        let mut parts = key.splitn(3, '/');
+        return Some(Action::Open(Route::Match {
+            sport: parts.next()?.to_owned(),
+            league: parts.next()?.to_owned(),
+            event_id: parts.next()?.to_owned(),
+        }));
+    }
+    Some(Action::Open(Route::Play {
+        item_id: item.id.clone(),
+        start_ms: None,
+        version: None,
+    }))
+}
+
 fn see_all(source: &RowSource) -> Route {
     match source {
         RowSource::Resume | RowSource::NextUp => Route::History,
         RowSource::Upcoming => Route::Calendar,
+        RowSource::Live { row, .. } if row.channels => Route::Live,
+        RowSource::Live { .. } => Route::Sports,
         RowSource::Library { view_id, .. } => Route::Discover {
             view_id: Some(view_id.clone()),
         },
@@ -49,14 +69,17 @@ impl Row {
     pub fn wide(&self) -> bool {
         matches!(
             self.spec.source,
-            RowSource::Resume | RowSource::NextUp | RowSource::Upcoming
+            RowSource::Resume | RowSource::NextUp | RowSource::Upcoming | RowSource::Live { .. }
         )
     }
 
     pub fn see_all(&self) -> bool {
         matches!(
             self.spec.source,
-            RowSource::Resume | RowSource::Upcoming | RowSource::Library { .. }
+            RowSource::Resume
+                | RowSource::Upcoming
+                | RowSource::Live { .. }
+                | RowSource::Library { .. }
         )
     }
 
@@ -314,7 +337,8 @@ impl Home {
     fn moved(&mut self, now: Instant) {
         self.settle();
         if self.rotate.is_none()
-            && let Some(item) = self.focused_item()
+            // A live card has no art or story for the hero.
+            && let Some(item) = self.focused_item().filter(|i| i.extension("live").is_none())
         {
             self.follow = Some((now + FOLLOW_DELAY, item.clone()));
         }
@@ -354,6 +378,7 @@ impl Home {
             Input::Press { key, .. } => self.press(key, now),
             Input::Hold(Key::Select) => self
                 .focused_item()
+                .filter(|i| live_action(i).is_none())
                 .map(|i| Action::ItemMenu(Box::new(i.clone()))),
             Input::Hold(_) | Input::HoldEnd(_) => None,
         }
@@ -374,14 +399,16 @@ impl Home {
                     section: Some("account".into()),
                 })),
                 Focused::SeeAll(row) => Some(Action::Open(see_all(&self.rows[row].spec.source))),
-                Focused::Card { .. } => self
-                    .focused_item()
-                    .map(|i| Action::Open(Route::Item { id: i.id.clone() })),
+                Focused::Card { .. } => self.focused_item().map(|i| {
+                    live_action(i).unwrap_or(Action::Open(Route::Item { id: i.id.clone() }))
+                }),
                 Focused::Nothing => None,
             },
-            Key::Play | Key::PlayPause => self.focused_item().map(|i| Action::Play {
-                resume: format::progress(i).is_some(),
-                item: Box::new(i.clone()),
+            Key::Play | Key::PlayPause => self.focused_item().map(|i| {
+                live_action(i).unwrap_or(Action::Play {
+                    resume: format::progress(i).is_some(),
+                    item: Box::new(i.clone()),
+                })
             }),
             // Back goes to the current page's tab first, then leaves the page.
             Key::Back => match self.focused() {

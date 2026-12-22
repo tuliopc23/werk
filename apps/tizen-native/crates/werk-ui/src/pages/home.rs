@@ -115,7 +115,32 @@ impl HomePage {
     fn card(cx: &mut Ctx, row: &Row, index: usize, visible: bool) -> CardData {
         let item = &row.items[index];
         let wide = row.wide();
-        let image = if visible {
+        let live = item.extension("live");
+        let text = |key: &str| {
+            live.and_then(|l| l[key].as_str())
+                .unwrap_or_default()
+                .to_owned()
+        };
+        let crest = |cx: &mut Ctx, side: usize| {
+            let url = live
+                .and_then(|l| l["crests"][side].as_str())
+                .filter(|_| visible)
+                .map(str::to_owned);
+            let fit = Fit::Within {
+                width: cx.px(72.0),
+                height: cx.px(72.0),
+            };
+            let loader = cx.loader;
+            cx.pictures
+                .get(url, fit, |url, fit| loader.picture(url, fit))
+        };
+        let score = text("score");
+        let (left_crest, right_crest) = if score.is_empty() {
+            Default::default()
+        } else {
+            (crest(cx, 0), crest(cx, 1))
+        };
+        let image = if visible && score.is_empty() {
             let artwork = Artwork {
                 client: cx.loader.client(),
                 ratio: cx.ratio,
@@ -145,10 +170,17 @@ impl HomePage {
             }
             _ => String::new(),
         };
+        let (info, meta) = if live.is_some() {
+            (text("line"), text("state"))
+        } else {
+            (format::subtitle(item), meta)
+        };
         CardData {
-            image,
+            image: if score.is_empty() { image } else { left_crest },
+            image2: right_crest,
+            score: score.into(),
             title: format::title(item).into(),
-            info: format::subtitle(item).into(),
+            info: info.into(),
             meta: meta.into(),
             rank: if row.spec.ranked && index < werk_core::home::RANKED_SHOWN {
                 index as i32 + 1
@@ -177,6 +209,7 @@ impl HomePage {
             RowSource::Resume => "Continue watching",
             RowSource::NextUp => "Next up",
             RowSource::Upcoming => "Upcoming",
+            RowSource::Live { .. } => "Live now",
             RowSource::Library { .. } => &row.spec.name,
         };
         let label = match row.spec.label {

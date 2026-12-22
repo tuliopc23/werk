@@ -354,7 +354,8 @@ fn home_opens_a_title_and_back_returns() {
 #[test]
 fn holding_ok_on_a_card_marks_it() {
     let mut tv = Tv::new(true);
-    tv.keys(&[Key::Down, Key::Down, Key::Down]);
+    // A title's card; "Live now" further down holds channels, without a menu.
+    tv.keys(&[Key::Down, Key::Down]);
     tv.hold(Key::Select);
     tv.keys(&[Key::Select]);
     assert_eq!(tv.route(), Route::Home);

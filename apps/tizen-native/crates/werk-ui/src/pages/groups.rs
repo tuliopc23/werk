@@ -13,7 +13,7 @@ pub const RECENT: &str = "recent";
 pub const ALL: &str = "all";
 
 const GROUP_KEY: &str = "aiostreams-web-live-group";
-const RECENT_KEY: &str = "aiostreams-web-recent-channels";
+pub(crate) const RECENT_KEY: &str = "aiostreams-web-recent-channels";
 const RECENT_MAX: usize = 30;
 
 /// Notes a channel played, newest first.

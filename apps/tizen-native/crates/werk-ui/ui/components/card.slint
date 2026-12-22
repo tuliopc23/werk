@@ -49,7 +49,7 @@ export component Card inherits Rectangle {
             background: Theme.raised;
             clip: root.focused;
 
-            if root.card.image.width == 0: Text {
+            if root.card.image.width == 0 && root.card.score == "": Text {
                 width: parent.width - 16px;
                 text: root.card.title;
                 color: Theme.muted;
@@ -58,7 +58,27 @@ export component Card inherits Rectangle {
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            Image {
+            if root.card.score != "": Rectangle {
+                for crest in [{ picture: root.card.image, left: true }, { picture: root.card.image2, left: false }]: Image {
+                    x: parent.width / 2 + (crest.left ? -124px : 52px);
+                    y: (parent.height - self.height) / 2;
+                    width: 72px;
+                    height: 72px;
+                    source: crest.picture;
+                    image-fit: contain;
+                }
+                Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.card.score;
+                    color: Theme.ink;
+                    font-size: Theme.text-card-title;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            if root.card.score == "": Image {
                 width: parent.width * root.zoom;
                 height: parent.height * root.zoom;
                 x: (parent.width - self.width) / 2;

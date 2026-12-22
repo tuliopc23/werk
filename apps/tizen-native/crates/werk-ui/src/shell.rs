@@ -16,6 +16,7 @@ use werk_app::nav::{BackOutcome, Nav};
 use werk_app::perf::{self, Pace, Tier, TierRecord, Verdict};
 use werk_app::route::Route;
 use werk_core::home::Prefs;
+use werk_core::home::live::LiveRow;
 use werk_core::remote::Remote;
 use werk_storage::images::Fit;
 
@@ -280,6 +281,8 @@ impl State {
                 .filter(|s| s != "auto")
                 .collect(),
             layout: get("homeRows"),
+            live: live_row(self.loader.store(), &user),
+            hide_scores: get("blurSpoilers") == "true",
         };
         let hero = format!("{}:{}", get("heroMode"), get("heroSeconds"));
         if prefs != self.prefs || hero != self.hero {
@@ -692,6 +695,27 @@ const REMINDER_CHECK: Duration = Duration::from_secs(15);
 const TIER_KEY: &str = "tier-record";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// What home's "Live now" row is made of, by the settings.
+pub(crate) fn live_row(store: &werk_storage::WerkStorage, user: &str) -> LiveRow {
+    let get = |key| crate::settings::get(store, user, key);
+    let list = |key| crate::settings::list(store, user, key);
+    let mut recent = get(crate::pages::groups::RECENT_KEY)
+        .split(',')
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    let channels = get("liveTv") != "off";
+    let sports = get("sports") != "off";
+    recent.truncate(if channels { 12 } else { 0 });
+    LiveRow {
+        channels,
+        sports,
+        leagues: list("sportsLeagues").join(","),
+        teams: list("sportsTeams"),
+        recent,
+    }
+}
+
 #[derive(Clone)]
 pub struct Shell {
     state: Rc<RefCell<State>>,
@@ -851,6 +875,9 @@ impl Shell {
         {
             let mut state = self.state.borrow_mut();
             let signed_in = state.loader.client().token.is_some();
+            // The kept look and settings, before the first page is built.
+            state.dress();
+            state.stale_home = false;
             state.listen(signed_in);
             state.reconcile();
             state.sync();

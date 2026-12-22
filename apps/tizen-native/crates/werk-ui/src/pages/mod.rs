@@ -4,7 +4,7 @@ pub mod block;
 pub mod browse;
 pub mod common;
 pub mod entry;
-pub mod groups;
+pub(crate) mod groups;
 pub mod guide;
 pub mod home;
 pub mod live;
