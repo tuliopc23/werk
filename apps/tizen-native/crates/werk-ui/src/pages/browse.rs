@@ -33,6 +33,8 @@ pub struct CatalogPage {
     sort: usize,
     titles: Vec<Item>,
     total: usize,
+    /// The latest request for titles; answers to older ones are dropped.
+    asked: u64,
     loading: bool,
     error: String,
 }
@@ -48,6 +50,7 @@ impl CatalogPage {
             sort: 0,
             titles: Vec::new(),
             total: 0,
+            asked: 0,
             loading: true,
             error: String::new(),
         }
@@ -62,6 +65,7 @@ impl CatalogPage {
     fn reload(&mut self, cx: &mut Cx<Self>) {
         self.titles.clear();
         self.total = 0;
+        self.asked += 1;
         if let Some(view) = self.view.clone() {
             let user = cx.client().user();
             cx.get(
@@ -102,8 +106,11 @@ impl CatalogPage {
             ("fields", FIELDS.into()),
         ];
         let start = self.titles.len();
+        self.asked += 1;
+        let asked = self.asked;
         cx.get("/Items", query, move |p, _, answer| {
-            if p.view.as_ref() != Some(&view) {
+            // Another catalog, genre or order has been chosen since.
+            if p.asked != asked {
                 return;
             }
             p.loading = false;
@@ -747,5 +754,30 @@ impl Page for CalendarPage {
 
     fn activate(&mut self, _cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         open_card(&self.titles, id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pages::testing::loader;
+
+    fn runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .expect("runtime")
+    }
+
+    #[test]
+    fn a_new_filter_makes_the_last_request_stale() {
+        let runtime = runtime();
+        let loader = loader(&runtime);
+        let mut page = CatalogPage::new(false, Some("v".into()));
+        crate::pages::block::drive(&loader, &mut page, |p, cx| p.more(cx));
+        let first = page.asked;
+        crate::pages::block::drive(&loader, &mut page, |p, cx| p.reload(cx));
+        assert!(page.asked > first);
     }
 }

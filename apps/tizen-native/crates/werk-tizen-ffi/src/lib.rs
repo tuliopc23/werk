@@ -209,7 +209,11 @@ fn open_home(client: Client, store: Arc<WerkStorage>, ratio: f32, since: Instant
     };
     let post: Post = Arc::new(|msg: Msg| {
         let _ = slint::invoke_from_event_loop(move || {
-            if let Msg::Offline(error) = &msg {
+            let said = match &msg {
+                Msg::Of(_, inner) => inner,
+                other => other,
+            };
+            if let Msg::Offline(error) = said {
                 log::line(&format!("server: {error}"));
             }
             if let Some(shell) = shell() {

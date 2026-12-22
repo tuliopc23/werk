@@ -569,6 +569,9 @@ impl State {
     }
 
     fn receive(&mut self, msg: Msg) {
+        let Some(msg) = self.loader.ours(msg) else {
+            return;
+        };
         match msg {
             Msg::Picture { url, picture } => self.pictures.put(url, picture),
             Msg::Server(server) => {

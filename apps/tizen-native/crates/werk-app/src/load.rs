@@ -2,12 +2,12 @@
 //! kept, then what the server says now.
 
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
 use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
+use tokio::task::{AbortHandle, JoinSet};
 use werk_core::home::{
     Prefs, RowSource, RowSpec, ServerInfo, cached_views, fetch_views, hero_items, hero_sources,
     merge_rows, rows,
@@ -43,6 +43,8 @@ pub enum Msg {
     },
     /// Another device asks for something.
     Remote(werk_core::remote::Remote),
+    /// From one session's loads, so that a later one can tell it apart.
+    Of(u64, Box<Msg>),
     /// The server didn't answer; what is shown is from before.
     Offline(String),
     /// What a page asked `Loader::spawn` for, for the page with `token`.
@@ -125,6 +127,9 @@ pub struct Loader {
     hero_pictures: Arc<Semaphore>,
     /// Tasks still running.
     busy: Arc<AtomicUsize>,
+    /// Which session this loader is for, and what it has running.
+    session: u64,
+    running: Arc<Mutex<Vec<AbortHandle>>>,
 }
 
 impl Loader {
@@ -143,6 +148,8 @@ impl Loader {
             pictures: Arc::new(Semaphore::new(PICTURES_AT_ONCE)),
             hero_pictures: Arc::new(Semaphore::new(HERO_PICTURES_AT_ONCE)),
             busy: Arc::default(),
+            session: 0,
+            running: Arc::default(),
         }
     }
 
@@ -156,11 +163,34 @@ impl Loader {
         self.runtime.spawn(task).abort_handle()
     }
 
-    /// The same loader for another session.
+    /// The same loader for another session. What the old one had running is
+    /// stopped, and anything it already sent is dropped by `ours`.
     pub fn with_client(&self, client: Client) -> Loader {
+        for task in self.running().drain(..) {
+            task.abort();
+        }
         Loader {
             client: client.with_cache(Arc::new(Answers(self.store.clone()))),
+            session: self.session + 1,
             ..self.clone()
+        }
+    }
+
+    fn running(&self) -> std::sync::MutexGuard<'_, Vec<AbortHandle>> {
+        // A list is whole whatever happened to the thread that held it.
+        self.running.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Sends a message to the UI thread as this session's.
+    fn send(&self, msg: Msg) {
+        (self.post)(Msg::Of(self.session, Box::new(msg)));
+    }
+
+    /// What `msg` says, unless it is from a session that is over.
+    pub fn ours(&self, msg: Msg) -> Option<Msg> {
+        match msg {
+            Msg::Of(session, inner) => (session == self.session).then_some(*inner),
+            other => Some(other),
         }
     }
 
@@ -187,10 +217,13 @@ impl Loader {
         }
         self.busy.fetch_add(1, Ordering::SeqCst);
         let running = Running(self.busy.clone());
-        self.runtime.spawn(async move {
+        let task = self.runtime.spawn(async move {
             let _running = running;
             work.await;
         });
+        let mut held = self.running();
+        held.retain(|t| !t.is_finished());
+        held.push(task.abort_handle());
     }
 
     /// Runs `work` off the UI thread and hands what it returns to the page
@@ -200,10 +233,10 @@ impl Loader {
         T: Send + 'static,
         F: Future<Output = T> + Send + 'static,
     {
-        let post = self.post.clone();
+        let this = self.clone();
         self.task(async move {
             let data = work.await;
-            post(Msg::Page {
+            this.send(Msg::Page {
                 token,
                 data: Box::new(data),
             });
@@ -220,7 +253,7 @@ impl Loader {
         self.task(async move {
             this.kept_home(&prefs);
             if let Err(error) = this.fresh_home(&prefs).await {
-                (this.post)(Msg::Offline(error.to_string()));
+                this.send(Msg::Offline(error.to_string()));
             }
         });
     }
@@ -241,14 +274,14 @@ impl Loader {
             .cached::<Value>("/Users/Me", &[])
             .and_then(|me| me["Name"].as_str().map(str::to_owned))
         {
-            (self.post)(Msg::Account(name));
+            self.send(Msg::Account(name));
         }
         let Some(views) = cached_views(&self.client) else {
             return;
         };
         let specs = rows(&views, &server, prefs);
-        (self.post)(Msg::Server(server.clone()));
-        (self.post)(Msg::Rows(specs.clone()));
+        self.send(Msg::Server(server.clone()));
+        self.send(Msg::Rows(specs.clone()));
         let mut lists = HashMap::new();
         for spec in &specs {
             let Some(mut items) = spec.cached(&self.client) else {
@@ -259,7 +292,7 @@ impl Loader {
                 items = merge_rows(&items, &next, jiff::Timestamp::now().as_millisecond());
             }
             lists.insert(spec.id.clone(), items.clone());
-            (self.post)(Msg::Items {
+            self.send(Msg::Items {
                 row: spec.id.clone(),
                 items,
             });
@@ -271,14 +304,14 @@ impl Loader {
     async fn fresh_home(&self, prefs: &Prefs) -> Result<(), CoreError> {
         let info: Value = self.client.get("/System/Info/Public", &[]).await?;
         let server = ServerInfo::from_public(&info);
-        (self.post)(Msg::Server(server.clone()));
+        self.send(Msg::Server(server.clone()));
         let me: Value = self.client.get("/Users/Me", &[]).await?;
         if let Some(name) = me["Name"].as_str() {
-            (self.post)(Msg::Account(name.to_owned()));
+            self.send(Msg::Account(name.to_owned()));
         }
         let views = fetch_views(&self.client).await?;
         let specs = rows(&views, &server, prefs);
-        (self.post)(Msg::Rows(specs.clone()));
+        self.send(Msg::Rows(specs.clone()));
 
         let mut fetches = JoinSet::new();
         for spec in specs {
@@ -298,7 +331,7 @@ impl Loader {
             // A row that fails leaves the screen; the others stand.
             let items = items.unwrap_or_default();
             lists.insert(row.clone(), items.clone());
-            (self.post)(Msg::Items { row, items });
+            self.send(Msg::Items { row, items });
         }
         self.post_hero(&sources, &lists);
         Ok(())
@@ -324,7 +357,7 @@ impl Loader {
             .collect();
         let items = hero_items(&picked);
         if !items.is_empty() {
-            (self.post)(Msg::Hero(items));
+            self.send(Msg::Hero(items));
         }
     }
 
@@ -335,10 +368,10 @@ impl Loader {
             let path = format!("/Items/{id}");
             let query = this.user_query();
             if let Some(item) = this.client.cached::<Item>(&path, &query) {
-                (this.post)(Msg::Detail(Box::new(item)));
+                this.send(Msg::Detail(Box::new(item)));
             }
             if let Ok(item) = this.client.get::<Item>(&path, &query).await {
-                (this.post)(Msg::Detail(Box::new(item)));
+                this.send(Msg::Detail(Box::new(item)));
             }
         });
     }
@@ -389,7 +422,7 @@ impl Loader {
                     .flatten(),
                 None => None,
             };
-            (this.post)(Msg::Picture { url, picture });
+            this.send(Msg::Picture { url, picture });
         });
     }
 }
@@ -410,5 +443,40 @@ mod tests {
         ] {
             assert_eq!(category(url), want, "{url}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_session_that_is_over_says_nothing_more() {
+        let device = werk_core::jellyfin::Device {
+            name: "t".into(),
+            id: "d".into(),
+            version: "0".into(),
+        };
+        let http = werk_core::build_http_client("test").expect("client");
+        let client = Client::new(http, "http://127.0.0.1:9", device);
+        let store = Arc::new(WerkStorage::open_in_memory().expect("store"));
+        let (send, mut got) = tokio::sync::mpsc::unbounded_channel();
+        let post: Post = Arc::new(move |msg| {
+            let _ = send.send(msg);
+        });
+        let first = Loader::new(
+            tokio::runtime::Handle::current(),
+            client.clone(),
+            store,
+            post,
+        );
+        first.spawn(1, async {});
+        let early = got.recv().await.expect("posted");
+        first.spawn(2, std::future::pending::<()>());
+        let second = first.with_client(client);
+        assert!(second.ours(early).is_none(), "the old session's answer");
+        second.spawn(3, async {});
+        let late = got.recv().await.expect("posted");
+        assert!(matches!(
+            second.ours(late),
+            Some(Msg::Page { token: 3, .. })
+        ));
+        tokio::task::yield_now().await;
+        assert!(!second.busy(), "the old session's work was stopped");
     }
 }
