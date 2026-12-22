@@ -424,7 +424,7 @@ impl<P: Page> View for BlockView<P> {
         self.token = cx.token;
         let loader = cx.loader;
         with!(self, loader, p, pcx => p.open(&mut pcx));
-        self.next_tick = self.page.every().map(|d| Instant::now() + d);
+        self.next_tick = self.page.every().map(|d| werk_app::clock::now() + d);
         self.pending = self.settle(loader);
     }
 

@@ -247,8 +247,8 @@ impl TrailerPage {
             buffering: true,
             loaded: false,
             failed: false,
-            shown_until: Instant::now() + OSD,
-            ticked: Instant::now(),
+            shown_until: werk_app::clock::now() + OSD,
+            ticked: werk_app::clock::now(),
             out: VecDeque::new(),
         }
     }
@@ -303,7 +303,7 @@ impl TrailerPage {
     }
 
     fn key(&mut self, key: Key) {
-        self.shown_until = Instant::now() + OSD;
+        self.shown_until = werk_app::clock::now() + OSD;
         match key {
             Key::Back | Key::Stop => self.out.push_back(Action::Back),
             Key::Select if self.failed => self.out.push_back(Action::Back),
@@ -425,7 +425,7 @@ impl View for TrailerPage {
         ui.set_ends(Default::default());
         ui.set_covering(!self.loaded);
         ui.set_buffering(self.buffering && !self.failed);
-        let osd = self.failed || self.paused || Instant::now() < self.shown_until;
+        let osd = self.failed || self.paused || werk_app::clock::now() < self.shown_until;
         ui.set_osd(osd);
         ui.set_paused(false);
         ui.set_seek_focused(true);

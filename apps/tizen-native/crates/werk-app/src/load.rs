@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
 use tokio::sync::Semaphore;
@@ -104,6 +105,8 @@ pub struct Loader {
     post: Post,
     pictures: Arc<Semaphore>,
     hero_pictures: Arc<Semaphore>,
+    /// Tasks still running.
+    busy: Arc<AtomicUsize>,
 }
 
 impl Loader {
@@ -121,6 +124,7 @@ impl Loader {
             post,
             pictures: Arc::new(Semaphore::new(PICTURES_AT_ONCE)),
             hero_pictures: Arc::new(Semaphore::new(HERO_PICTURES_AT_ONCE)),
+            busy: Arc::default(),
         }
     }
 
@@ -150,6 +154,27 @@ impl Loader {
         &self.runtime
     }
 
+    /// Whether anything asked for is still on its way. What a task posts is
+    /// posted before it stops counting.
+    pub fn busy(&self) -> bool {
+        self.busy.load(Ordering::SeqCst) > 0
+    }
+
+    fn task(&self, work: impl Future<Output = ()> + Send + 'static) {
+        struct Running(Arc<AtomicUsize>);
+        impl Drop for Running {
+            fn drop(&mut self) {
+                self.0.fetch_sub(1, Ordering::SeqCst);
+            }
+        }
+        self.busy.fetch_add(1, Ordering::SeqCst);
+        let running = Running(self.busy.clone());
+        self.runtime.spawn(async move {
+            let _running = running;
+            work.await;
+        });
+    }
+
     /// Runs `work` off the UI thread and hands what it returns to the page
     /// that has `token`, as `Msg::Page`. The page takes it with `page_data`.
     pub fn spawn<T, F>(&self, token: u64, work: F)
@@ -158,7 +183,7 @@ impl Loader {
         F: Future<Output = T> + Send + 'static,
     {
         let post = self.post.clone();
-        self.runtime.spawn(async move {
+        self.task(async move {
             let data = work.await;
             post(Msg::Page {
                 token,
@@ -174,7 +199,7 @@ impl Loader {
 
     pub fn home(&self, prefs: Prefs) {
         let this = self.clone();
-        self.runtime.spawn(async move {
+        self.task(async move {
             this.kept_home(&prefs);
             if let Err(error) = this.fresh_home(&prefs).await {
                 (this.post)(Msg::Offline(error.to_string()));
@@ -289,7 +314,7 @@ impl Loader {
     /// A title in full, for the hero.
     pub fn detail(&self, id: String) {
         let this = self.clone();
-        self.runtime.spawn(async move {
+        self.task(async move {
             let path = format!("/Items/{id}");
             let query = this.user_query();
             if let Some(item) = this.client.cached::<Item>(&path, &query) {
@@ -311,7 +336,7 @@ impl Loader {
 
     fn fetch_picture(&self, url: String, fit: Fit, queue: Arc<Semaphore>) {
         let this = self.clone();
-        self.runtime.spawn(async move {
+        self.task(async move {
             let Ok(_turn) = queue.acquire().await else {
                 return;
             };

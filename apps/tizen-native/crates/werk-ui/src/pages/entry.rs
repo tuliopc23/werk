@@ -496,7 +496,7 @@ impl PairPage {
         self.keys = None;
         self.state = Pairing::Waiting {
             code: code.clone(),
-            since: Instant::now(),
+            since: werk_app::clock::now(),
         };
         let runtime = cx.loader.runtime().clone();
         // Deriving the key takes a TV a while.

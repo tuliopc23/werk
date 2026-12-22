@@ -3,6 +3,7 @@
 
 pub mod action;
 pub mod chrome;
+pub mod clock;
 pub mod focus;
 pub mod home;
 pub mod keys;

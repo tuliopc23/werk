@@ -50,9 +50,13 @@ where
         "SupportedCommands": ["DisplayContent"],
         "SupportsMediaControl": true,
     });
-    let _ = client
-        .post::<Value>("/Sessions/Capabilities/Full", &capabilities)
-        .await;
+    // A slow answer to this mustn't hold up what the socket brings.
+    let server = client.clone();
+    tokio::spawn(async move {
+        let _ = server
+            .post::<Value>("/Sessions/Capabilities/Full", &capabilities)
+            .await;
+    });
     // Quiet for longer than the server asks, and it closes the socket.
     let mut beat = tokio::time::interval(Duration::from_secs(30));
     loop {
@@ -126,8 +130,7 @@ mod tests {
             let _ = send.send(msg);
         });
         let task = tokio::spawn(listen(client, post));
-        // The post of what this TV can do waits out its own time limit first.
-        let msg = tokio::time::timeout(Duration::from_secs(40), got.recv())
+        let msg = tokio::time::timeout(Duration::from_secs(5), got.recv())
             .await
             .expect("in time");
         assert!(matches!(

@@ -395,7 +395,7 @@ impl Page for LivePage {
     fn digit(&mut self, digit: u8) -> bool {
         let mut typed = self.typed.take().map(|t| t.0).unwrap_or_default();
         typed.push(char::from(b'0' + digit));
-        self.typed = Some((typed, Instant::now()));
+        self.typed = Some((typed, werk_app::clock::now()));
         true
     }
 }

@@ -160,7 +160,7 @@ impl Home {
     pub fn set_hero_items(&mut self, items: Vec<Item>) {
         self.hero_items = items;
         if let Some(every) = self.rotate {
-            self.turn.1 = Some(Instant::now() + every);
+            self.turn.1 = Some(crate::clock::now() + every);
         }
     }
 

@@ -233,16 +233,25 @@ impl Tv {
     fn wait(&mut self, ms: u64) {
         // In steps, so a timer that sets itself again keeps running.
         for _ in 0..ms.div_ceil(100) {
-            std::thread::sleep(Duration::from_millis(100));
-            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(150));
+            werk_app::clock::advance(Duration::from_millis(100));
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
             slint::platform::update_timers_and_animations();
         }
     }
 
-    /// Hands over what was loaded, until the server has nothing more to say.
+    /// Hands over what was loaded, until nothing is on its way.
     fn settle(&mut self) {
-        while let Ok(msg) = self.post.recv_timeout(Duration::from_millis(60)) {
-            self.shell.receive(msg);
+        let patience = Instant::now() + Duration::from_secs(10);
+        loop {
+            while let Ok(msg) = self.post.try_recv() {
+                self.shell.receive(msg);
+            }
+            let busy = self.shell.state.borrow().loader.busy();
+            match self.post.recv_timeout(Duration::from_millis(1)) {
+                Ok(msg) => self.shell.receive(msg),
+                Err(_) if !busy => return,
+                Err(_) => assert!(Instant::now() < patience, "a load never ended"),
+            }
         }
     }
 
@@ -308,7 +317,7 @@ fn roam(tv: &mut Tv, seed: u64, steps: usize) {
     for _ in 0..steps {
         n = n.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
         tv.press(KEYS[(n >> 33) as usize % KEYS.len()]);
-        while let Ok(msg) = tv.post.recv_timeout(Duration::from_millis(3)) {
+        while let Ok(msg) = tv.post.try_recv() {
             tv.shell.receive(msg);
         }
     }

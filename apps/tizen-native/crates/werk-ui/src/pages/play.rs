@@ -256,7 +256,7 @@ impl PlayPage {
             } => (item_id.clone(), *start_ms, version.clone()),
             _ => (String::new(), None, None),
         };
-        let now = Instant::now();
+        let now = werk_app::clock::now();
         PlayPage {
             fallback: None,
             look: Look::default(),
@@ -652,7 +652,7 @@ impl PlayPage {
     }
 
     fn show_osd(&mut self) {
-        self.osd_until = Some(Instant::now() + OSD);
+        self.osd_until = Some(werk_app::clock::now() + OSD);
     }
 
     fn osd(&self) -> bool {
@@ -761,7 +761,10 @@ impl PlayPage {
         }
         let from = self.seeking.map_or(playback.position_ms, |s| s.0);
         let end = (playback.duration_ms - 500).max(0);
-        self.seeking = Some(((from + ms).clamp(0, end), Instant::now() + SEEK_SETTLE));
+        self.seeking = Some((
+            (from + ms).clamp(0, end),
+            werk_app::clock::now() + SEEK_SETTLE,
+        ));
         self.show_osd();
     }
 
@@ -945,7 +948,7 @@ impl PlayPage {
                 self.sleep = row
                     .checked_sub(1)
                     .and_then(|i| SLEEPS.get(i))
-                    .map(|m| Instant::now() + Duration::from_secs(m * 60));
+                    .map(|m| werk_app::clock::now() + Duration::from_secs(m * 60));
             }
             Sheet::Stats => {}
             Sheet::Failed => {
@@ -1273,7 +1276,7 @@ impl View for PlayPage {
 
     fn player(&mut self, cx: &mut Ctx, event: Event) {
         if matches!(event, Event::Position { .. } | Event::Loaded { .. }) {
-            self.heard = Instant::now();
+            self.heard = werk_app::clock::now();
         }
         if matches!(event, Event::Loaded { .. }) {
             self.loaded = true;
@@ -1320,7 +1323,7 @@ impl View for PlayPage {
     fn sync(&mut self, cx: &mut Ctx) {
         self.subtitles(cx.loader);
         let ui = cx.app.global::<Player>();
-        let now = Instant::now();
+        let now = werk_app::clock::now();
         let item = self.item.as_ref();
         let series = item.and_then(|i| i.series_name.clone());
         let name = item.and_then(|i| i.name.clone()).unwrap_or_default();

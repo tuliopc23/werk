@@ -362,7 +362,7 @@ impl State {
                 });
             nav.set_logo(logo);
         }
-        self.advance_intro(&app, Instant::now());
+        self.advance_intro(&app, werk_app::clock::now());
     }
 
     fn advance_intro(&mut self, app: &App, now: Instant) {
@@ -615,7 +615,7 @@ impl State {
             Intro::Playing {
                 since,
                 brief: false,
-            } if Instant::now() < since + INTRO => Some(since + INTRO),
+            } if werk_app::clock::now() < since + INTRO => Some(since + INTRO),
             Intro::Leaving { until } => Some(until),
             _ => None,
         };
@@ -693,7 +693,7 @@ impl Shell {
             .and_then(|text| TierRecord::parse(&text));
         let tier = perf::measured_tier(record.as_ref(), VERSION, now);
         app.global::<Perf>().set_light(tier.is_light());
-        let origin = Instant::now();
+        let origin = werk_app::clock::now();
         let state = State {
             app: app.as_weak(),
             keys: KeyTracker::default(),
@@ -830,7 +830,7 @@ impl Shell {
     pub fn key_down(&self, key: Key) {
         {
             let mut state = self.state.borrow_mut();
-            let now = Instant::now();
+            let now = werk_app::clock::now();
             let at = state.ms(now);
             state.pace.note_key(at);
             // A key during the start motion only skips it.
@@ -870,7 +870,7 @@ impl Shell {
                 app.global::<crate::Router>().set_pressed(false);
             }
             if let Some(input) = state.keys.up(key) {
-                state.input(input, Instant::now());
+                state.input(input, werk_app::clock::now());
                 state.sync();
             }
         }
@@ -995,11 +995,11 @@ impl Shell {
             return;
         };
         let shell = self.clone();
-        let wait = at.saturating_duration_since(Instant::now()) + Duration::from_millis(1);
+        let wait = at.saturating_duration_since(werk_app::clock::now()) + Duration::from_millis(1);
         self.timer.start(TimerMode::SingleShot, wait, move || {
             {
                 let mut state = shell.state.borrow_mut();
-                let now = Instant::now();
+                let now = werk_app::clock::now();
                 if let Some(input) = state.keys.tick(now) {
                     state.input(input, now);
                 }
