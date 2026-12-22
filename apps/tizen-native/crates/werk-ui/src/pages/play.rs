@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use crate::queue;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use std::sync::Arc;
 use werk_app::action::Action;
 use werk_app::diagnose;
 use werk_app::inside::{self, Inside};
@@ -21,9 +22,12 @@ use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
 use werk_core::remote::{Remote, Transport};
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
+use werk_media::Track;
+use werk_media::align::{self, Alignment, Candidate, Span};
 use werk_media::pgs::Frame;
 use werk_media::{
-    Command, Event, Fit, Out, Playback, Sheets, chapter_segments, parse_segments, profile, versions,
+    Command, Event, Fit, Out, Playback, Segment, Sheets, chapter_segments, guessed_segments,
+    parse_segments, profile, shown_segments, versions,
 };
 use werk_storage::images::Fit as ArtFit;
 
@@ -72,6 +76,8 @@ enum Sheet {
     Chapters,
     Episodes,
     Quality,
+    Lines,
+    ByEar,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -190,7 +196,85 @@ enum Extra {
     Later,
     Size(isize),
     Height(i32),
+    ByEar,
+    ToLine,
+    AutoSync,
 }
+
+/// A later automatic correction smaller than this isn't worth a jump.
+const NUDGE_MS: i64 = 150;
+/// How often the lines around the playhead are matched again.
+const SYNC_EVERY_MS: i64 = 60_000;
+const SYNC_LIMIT_MS: i64 = DELAY_LIMIT as i64;
+
+/// What an added subtitle is matched against, and how that has gone.
+#[derive(Default)]
+struct Sync {
+    /// The file's own lines, once read.
+    reference: Arc<Vec<Span>>,
+    /// The position last matched at; none before the first try.
+    at: Option<i64>,
+    /// Set by hand, which an unasked match leaves alone.
+    fixed: bool,
+    status: &'static str,
+}
+
+/// `+1.5s`, or `+1:02.5` past a minute.
+fn delay_amount(ms: i64) -> String {
+    let tenths = (ms.unsigned_abs() + 50) / 100;
+    let (minutes, rest) = (tenths / 600, tenths % 600);
+    let seconds = if minutes > 0 {
+        format!("{minutes}:{:02}.{}", rest / 10, rest % 10)
+    } else {
+        format!("{}.{}", rest / 10, rest % 10)
+    };
+    let shown = if ms > 0 {
+        "+{seconds}s"
+    } else {
+        "−{seconds}s"
+    };
+    current::tr1(shown, "seconds", &seconds)
+}
+
+/// The file's own full subtitle to match `target` against, from each of its
+/// tracks' lines.
+async fn reference_lines(
+    client: reqwest::Client,
+    url: String,
+    headers: Vec<(String, String)>,
+    own: Vec<Track>,
+    language: String,
+) -> Vec<Span> {
+    let spans = inside::spans(client, url, headers).await;
+    let mut lines = Vec::new();
+    let candidates: Vec<Candidate> = own
+        .iter()
+        .zip(spans)
+        .filter_map(|(track, spans)| {
+            let label = track.label.to_lowercase();
+            let partial = track.forced
+                || ["forced", "sign", "song", "commentary"]
+                    .iter()
+                    .any(|w| label.contains(w));
+            (!partial).then(|| {
+                lines.push(spans.clone());
+                Candidate {
+                    lines: spans,
+                    same_language: !language.is_empty()
+                        && languages::name(&track.language) == languages::name(&language),
+                    pictures: track.codec.contains("pgs"),
+                    described: label.contains("sdh") || label.contains("hearing"),
+                }
+            })
+        })
+        .collect();
+    align::reference(&candidates).map_or_else(Vec::new, |i| lines.swap_remove(i))
+}
+
+/// Pressing on hearing a line comes this late, on average.
+const REACTION_MS: i64 = 300;
+/// Taps further apart than this were two different lines.
+const MAX_TAP_GAP_MS: i64 = 30_000;
 
 struct Row {
     title: String,
@@ -340,6 +424,14 @@ pub struct PlayPage {
     /// Where a held seek has got to, and when it is sent.
     seeking: Option<(i64, Instant)>,
     cues: Option<SubtitleTrack>,
+    sync: Sync,
+    /// When a line was heard, and when its subtitle showed.
+    line_heard: Option<i64>,
+    line_saw: Option<i64>,
+    /// What the last tap or pick came to.
+    synced: String,
+    /// When an arrow last stepped, and how many times running.
+    stepped: (Option<Instant>, u32),
     /// How much later than written the subtitles show, in milliseconds.
     delay: i32,
     cue_index: Option<i64>,
@@ -486,6 +578,11 @@ impl PlayPage {
             row: 0,
             seeking: None,
             cues: None,
+            sync: Sync::default(),
+            line_heard: None,
+            line_saw: None,
+            synced: String::new(),
+            stepped: (None, 0),
             delay: 0,
             cue_index: None,
             inside_of: None,
@@ -697,12 +794,17 @@ impl PlayPage {
                     .await
                     .unwrap_or_default()
             },
-            |p, _, segments| {
+            |p, loader, segments| {
                 let found = parse_segments(&segments);
-                if let Some(playback) = &mut p.playback
+                if let Some(duration) = p.playback.as_ref().map(|p| p.duration_ms)
                     && !found.is_empty()
                 {
-                    playback.segments = found;
+                    let user = loader.client().user();
+                    let prefer = settings::on(loader.store(), &user, "chapterSkips");
+                    let blended = p.blend(found, duration, prefer);
+                    if let Some(playback) = &mut p.playback {
+                        playback.segments = blended;
+                    }
                 }
                 p.segments = Some(segments);
             },
@@ -741,6 +843,19 @@ impl PlayPage {
                 );
             }
         }
+    }
+
+    /// The server's segments with those the chapters name or suggest.
+    fn blend(&self, server: Vec<Segment>, duration_ms: i64, prefer_chapters: bool) -> Vec<Segment> {
+        let chapters = self.chapters();
+        let episode = self.item.as_ref().is_some_and(|i| i.is("Episode"));
+        let guessed = if episode {
+            guessed_segments(&chapters, duration_ms)
+        } else {
+            Vec::new()
+        };
+        let named = chapter_segments(&chapters, duration_ms);
+        shown_segments(server, named, guessed, prefer_chapters)
     }
 
     /// The file's chapters: name and start.
@@ -961,10 +1076,10 @@ impl PlayPage {
             let kept = |v: &'_ str| (!v.is_empty()).then(|| v.to_owned());
             playback.prefer(kept(audio).as_deref(), kept(subtitle).as_deref());
         }
-        // A file the server has no segments for may name them in its chapters.
-        if playback.segments.is_empty() && settings::on(loader.store(), &user, "chapterSkips") {
-            playback.segments = chapter_segments(&self.chapters(), playback.duration_ms);
-        }
+        // The file's own chapters may name them too.
+        let server = std::mem::take(&mut playback.segments);
+        let prefer = settings::on(loader.store(), &user, "chapterSkips");
+        playback.segments = self.blend(server, playback.duration_ms, prefer);
         for (kind, key) in [
             ("Intro", "segmentIntro"),
             ("Recap", "segmentRecap"),
@@ -1318,6 +1433,16 @@ impl PlayPage {
         self.show_osd();
     }
 
+    /// A held arrow steps further the longer it is down.
+    fn held_steps(&mut self) -> i64 {
+        let now = werk_app::clock::now();
+        let (at, repeats) = self.stepped;
+        let running = at.is_some_and(|at| now.duration_since(at) < Duration::from_millis(250));
+        let repeats = if running { repeats + 1 } else { 0 };
+        self.stepped = (Some(now), repeats);
+        i64::from((1 + repeats / 10).min(4))
+    }
+
     fn commit_seek(&mut self, loader: &Loader) {
         if let Some((at, _)) = self.seeking.take() {
             self.engine(loader, |p| p.seek(at));
@@ -1354,12 +1479,212 @@ impl PlayPage {
             .collect()
     }
 
+    /// Where this subtitle's delay is kept: per version and track.
+    fn delay_key(&self) -> Option<String> {
+        let version = self.playback.as_ref().and_then(Playback::version)?;
+        Some(format!(
+            "werk-subtitle-delay:{}|{}",
+            version.id, self.cue_index?
+        ))
+    }
+
+    /// Moves the subtitle by hand, which is then left as set.
+    fn set_delay(&mut self, loader: &Loader, ms: i64) {
+        self.sync.fixed = true;
+        self.sync.status = "Set by hand";
+        self.keep_delay(loader, ms);
+    }
+
+    fn keep_delay(&mut self, loader: &Loader, ms: i64) {
+        self.delay = ms.clamp((-DELAY_LIMIT).into(), DELAY_LIMIT.into()) as i32;
+        if let Some(key) = self.delay_key() {
+            let by_hand = if self.sync.fixed { "!" } else { "" };
+            let kept = format!("{}{by_hand}", self.delay);
+            let _ = loader.store().set_setting("device", &key, &kept, 0);
+        }
+    }
+
+    /// Reads the file's own lines and matches the added subtitle to them.
+    fn start_sync(&mut self, loader: &Loader) {
+        let Some(version) = self.playback.as_ref().and_then(Playback::version) else {
+            return;
+        };
+        let Some(shown) = version
+            .subtitles
+            .iter()
+            .find(|t| Some(t.index) == self.cue_index && t.external)
+        else {
+            return;
+        };
+        let language = shown.language.clone();
+        let own = version.subtitles.iter().filter(|t| !t.external);
+        let own: Vec<Track> = own.cloned().collect();
+        if own.is_empty() {
+            return;
+        }
+        let client = loader.client();
+        let token = client.token.clone().unwrap_or_default();
+        let url = version.url(&client.base, &token, &self.item_id);
+        let read = reference_lines(
+            client.http().clone(),
+            url,
+            version.headers.clone(),
+            own,
+            language,
+        );
+        let of = self.cue_index;
+        self.spawn(loader, read, move |p, loader, lines| {
+            if p.cue_index == of && !lines.is_empty() {
+                p.sync.reference = Arc::new(lines);
+                p.match_lines(loader, false);
+            }
+        });
+    }
+
+    /// Matches the lines around the playhead, off the UI thread.
+    fn match_lines(&mut self, loader: &Loader, asked: bool) {
+        let Some(cues) = &self.cues else {
+            return;
+        };
+        if self.sync.reference.is_empty() {
+            return;
+        }
+        let target: Vec<Span> = cues
+            .cues()
+            .iter()
+            .map(|c| Span::new(c.start_ms, c.end_ms))
+            .collect();
+        let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
+        let first = self.sync.at.is_none();
+        self.sync.at = Some(at);
+        let reference = self.sync.reference.clone();
+        let work = async move {
+            let found = align::align_at(&reference, &target, SYNC_LIMIT_MS, at)?;
+            if !found.confident || found.ratio == 1.0 {
+                return Some((found, found.delay_ms));
+            }
+            // Retimed to the video's speed, then lined up again.
+            let stretched: Vec<Span> = target
+                .iter()
+                .map(|s| Span {
+                    start_ms: s.start_ms * found.ratio,
+                    end_ms: s.end_ms * found.ratio,
+                })
+                .collect();
+            let again = align::align_at(&reference, &stretched, SYNC_LIMIT_MS, at)?;
+            Some((found, again.delay_ms))
+        };
+        let of = self.cue_index;
+        self.spawn(loader, work, move |p, loader, found| {
+            if p.cue_index == of {
+                p.matched(loader, found, asked, first);
+            }
+        });
+    }
+
+    fn matched(
+        &mut self,
+        loader: &Loader,
+        found: Option<(Alignment, i64)>,
+        asked: bool,
+        first: bool,
+    ) {
+        let Some((found, delay)) = found.filter(|f| f.0.confident) else {
+            if asked || first {
+                self.sync.status = "Doesn't match the video's own subtitles";
+            }
+            if asked {
+                let said = tr("These subtitles don't match the video's own");
+                self.out.push_back(Action::Toast(said));
+            }
+            return;
+        };
+        if self.sync.fixed && !asked {
+            return;
+        }
+        let moved = delay - i64::from(self.delay);
+        let retimed = found.ratio != 1.0;
+        if retimed && let Some(cues) = &mut self.cues {
+            cues.stretch(found.ratio);
+        }
+        if !retimed && !asked && !first && moved.abs() < NUDGE_MS {
+            return;
+        }
+        self.sync.fixed = false;
+        self.sync.status = if retimed {
+            "Retimed and synced automatically"
+        } else {
+            "Synced automatically"
+        };
+        self.keep_delay(loader, delay);
+        if !asked && !retimed && moved.abs() < if first { 200 } else { 1000 } {
+            return;
+        }
+        let said = if delay == 0 {
+            tr("Subtitles in sync")
+        } else {
+            current::tr1("Subtitles synced: {amount}", "amount", &delay_amount(delay))
+        };
+        self.out.push_back(Action::Toast(said));
+    }
+
+    /// The lines around the moment one was heard, by their start.
+    fn lines(&self) -> Vec<(i64, String)> {
+        let Some(cues) = self.cues.as_ref().map(SubtitleTrack::cues) else {
+            return Vec::new();
+        };
+        let at = self.line_heard.unwrap_or(0) - i64::from(self.delay);
+        let next = cues.partition_point(|c| c.start_ms < at);
+        cues.iter()
+            .skip(next.saturating_sub(40))
+            .take(80)
+            .map(|c| (c.start_ms, c.text.replace('\n', " ")))
+            .collect()
+    }
+
+    /// "Heard" or "Saw", and with both, the move that makes them one.
+    fn tap(&mut self, loader: &Loader, row: usize) {
+        if row == 2 {
+            return;
+        }
+        let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
+        *(if row == 0 {
+            &mut self.line_heard
+        } else {
+            &mut self.line_saw
+        }) = Some(at);
+        self.synced = match (self.line_heard, self.line_saw) {
+            (Some(heard), Some(saw)) if (heard - saw).abs() > MAX_TAP_GAP_MS => {
+                tr("Those were too far apart to be one line. Try another line.")
+            }
+            (Some(heard), Some(saw)) => {
+                self.set_delay(loader, i64::from(self.delay) + heard - saw);
+                tr("Done")
+            }
+            (Some(_), None) => tr("Now tap Saw when that line shows."),
+            _ => tr("Now tap Heard when that line is spoken."),
+        };
+        if self.line_heard.is_some() && self.line_saw.is_some() {
+            (self.line_heard, self.line_saw) = (None, None);
+        }
+        // The sheet stays up for the second tap.
+        self.sheet = Some(Sheet::ByEar);
+        self.row = 1 - row;
+    }
+
     fn extras(&self, on: usize) -> Vec<Extra> {
         let mut out = Vec::new();
         // Lines the app draws itself can be moved in time.
         if self.cues.is_some() || self.inside.is_some() {
             out.extend([Extra::Earlier, Extra::Later]);
         }
+        if self.cues.is_some() {
+            if !self.sync.reference.is_empty() {
+                out.push(Extra::AutoSync);
+            }
+            out.extend([Extra::ByEar, Extra::ToLine]);
+        }
+        {}
         if on > 0 {
             out.extend([
                 Extra::Size(-1),
@@ -1373,12 +1698,23 @@ impl PlayPage {
 
     fn adjust(&mut self, loader: &Loader, extra: Extra) {
         let (key, value) = match extra {
+            Extra::AutoSync => return self.match_lines(loader, true),
+            Extra::ByEar => {
+                (self.line_heard, self.line_saw) = (None, None);
+                self.synced =
+                    tr("Tap when you hear a line and when its subtitle shows, in either order.");
+                return self.open_sheet(Sheet::ByEar);
+            }
+            Extra::ToLine => {
+                self.line_heard = self.playback.as_ref().map(|p| p.position_ms);
+                return self.open_sheet(Sheet::Lines);
+            }
             Extra::Earlier | Extra::Later => {
                 let by = match extra {
                     Extra::Earlier => -DELAY_STEP,
                     _ => DELAY_STEP,
                 };
-                self.delay = (self.delay + by).clamp(-DELAY_LIMIT, DELAY_LIMIT);
+                self.set_delay(loader, i64::from(self.delay + by));
                 return;
             }
             Extra::Size(by) => {
@@ -1571,11 +1907,31 @@ impl PlayPage {
                         Extra::Size(_) => ("Bigger subtitles", size),
                         Extra::Height(-1) => ("Lower subtitles", height),
                         Extra::Height(_) => ("Raise subtitles", height),
+                        Extra::ByEar => ("Sync by ear…", delay),
+                        Extra::ToLine => ("Sync to a line…", delay),
+                        Extra::AutoSync if self.sync.status.is_empty() => {
+                            ("Sync automatically", delay)
+                        }
+                        Extra::AutoSync => ("Sync automatically", tr(self.sync.status)),
                     };
                     rows.push(row(title, &now, false));
                 }
                 rows
             }
+            Sheet::Lines => self
+                .lines()
+                .iter()
+                .map(|(start, text)| row(text, &clock(*start), false))
+                .collect(),
+            Sheet::ByEar => vec![
+                row(
+                    "Heard",
+                    &self.line_heard.map_or_else(String::new, clock),
+                    false,
+                ),
+                row("Saw", &self.line_saw.map_or_else(String::new, clock), false),
+                row("Done", &self.synced, false),
+            ],
             Sheet::Quality => QUALITIES
                 .iter()
                 .map(|q| row(&quality_label(*q), "", *q == self.quality))
@@ -1740,6 +2096,13 @@ impl PlayPage {
                 );
             }
             Sheet::Stats => {}
+            Sheet::Lines => {
+                let start = self.lines().get(row).map(|l| l.0);
+                if let (Some(start), Some(heard)) = (start, self.line_heard.take()) {
+                    self.set_delay(loader, heard - start - REACTION_MS);
+                }
+            }
+            Sheet::ByEar => self.tap(loader, row),
             Sheet::Channels => {
                 if let Some([id, ..]) = self.lineup.get(row)
                     && *id != self.item_id
@@ -1788,6 +2151,13 @@ impl PlayPage {
         }
         self.cue_index = playback.subtitle;
         self.cues = None;
+        self.sync = Sync::default();
+        let kept = self
+            .delay_key()
+            .and_then(|k| loader.store().get_setting("device", &k).ok()?)
+            .unwrap_or_default();
+        self.sync.fixed = kept.ends_with('!');
+        self.delay = kept.trim_end_matches('!').parse().unwrap_or(0);
         let Some(track) = playback.version().and_then(|v| {
             v.subtitles
                 .iter()
@@ -1826,9 +2196,10 @@ impl PlayPage {
                     .ok()?;
                 SubtitleTrack::parse(&text, format).ok()
             },
-            move |p, _, cues| {
+            move |p, loader, cues| {
                 if p.cue_index == index {
                     p.cues = cues;
+                    p.start_sync(loader);
                 }
             },
         );
@@ -1998,11 +2369,13 @@ impl PlayPage {
             }
             Key::Left if self.button.is_none() || !self.osd() => {
                 self.button = None;
-                self.seek_by(-step);
+                let steps = self.held_steps();
+                self.seek_by(-step * steps);
             }
             Key::Right if self.button.is_none() || !self.osd() => {
                 self.button = None;
-                self.seek_by(step);
+                let steps = self.held_steps();
+                self.seek_by(step * steps);
             }
             Key::Left => {
                 self.button = self.button.map(|b| b.saturating_sub(1));
@@ -2268,6 +2641,15 @@ impl View for PlayPage {
                 self.out.push_back(Action::Player(Command::Volume(volume)));
             }
         }
+        // A scene one release cut moves what follows it.
+        let drifted = self.sync.at.is_some_and(|at| {
+            self.playback
+                .as_ref()
+                .is_some_and(|p| (p.position_ms - at).abs() > SYNC_EVERY_MS)
+        });
+        if drifted {
+            self.match_lines(cx.loader, false);
+        }
         if let Some(around) = queue::around(&self.item_id) {
             self.previous = around.previous;
             let (next, title) = around.next.unzip();
@@ -2495,6 +2877,8 @@ impl View for PlayPage {
             Some(Sheet::Subtitles) => "Subtitles",
             Some(Sheet::Speed) => "Speed",
             Some(Sheet::Quality) => "Quality",
+            Some(Sheet::Lines) => "Sync to a line",
+            Some(Sheet::ByEar) => "Sync by ear",
             Some(Sheet::Fit) => "Picture",
             Some(Sheet::Sleep) => "Sleep timer",
             Some(Sheet::Stats) => "Statistics",

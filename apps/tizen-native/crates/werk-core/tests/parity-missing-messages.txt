@@ -222,10 +222,8 @@ Discord
 Discord is not running on this computer.
 Discord refused the status: {message}
 Documentation
-Doesn't match the video's own subtitles
 Dolby Vision
 Don't wait
-Done
 Download
 Download anyway
 Download the show
@@ -301,7 +299,6 @@ Hardware decoding
 Has a PIN
 Has the graphics card sharpen video as it enlarges it to fill the screen. Some cards also turn SDR video into HDR on a screen in HDR mode, and some need these turned on in their own app first. HDR videos stay as they are, and Anime upscaling takes over for anime where it's on. Uses more power, and turns itself off for a video this device can't keep up with.
 Hash failures
-Heard
 Height: {position}%
 Held
 Held speed
@@ -485,8 +482,6 @@ Nothing yet
 Nothing yet. Anything anyone plays now plays for everyone.
 Notifications
 Now playing
-Now tap Heard when that line is spoken.
-Now tap Saw when that line shows.
 Now: {shown}
 Nowhere
 Number {place}
@@ -668,7 +663,6 @@ Resize observer
 Restart
 Restart to switch
 Resume from {resumeAt}
-Retimed and synced automatically
 Retry
 Rotten Tomatoes audience
 Running
@@ -686,7 +680,6 @@ Saved to your account, so it follows you to every device.
 Saved to your account, so your other devices and Jellyfin apps use it too.
 Saved your place at {at}
 Saved. Traffic leaves through the tunnel it describes.
-Saw
 Scroll up for playback controls
 Search again
 Search by voice
@@ -714,7 +707,6 @@ Sends this device's torrent and usenet traffic through a VPN. While the VPN isn'
 Sent when this device downloads a release's NZB. Some indexers only answer download programs they know.
 Sent. Waiting for your screen…
 Serif
-Set by hand
 Set up a screen
 Setting up a screen from a phone isn't available here.
 Settings for
@@ -795,26 +787,17 @@ Substitutes
 Subtitle height {height}%
 Subtitle size: {label}
 Subtitles back in sync. Another line refines it.
-Subtitles in sync
 Subtitles off
 Subtitles retimed and synced: {amount}
 Subtitles retimed to the video's speed
 Subtitles set to {amount}. Another line refines it.
-Subtitles synced: {amount}
 Subtitles the version marks as default or forced, in your language when it has them.
 Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it.
-Subtitles {amount}
 Subtitles: {label}
 Super resolution
 Switch
 Switch server
 Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches.
-Sync automatically
-Sync by ear
-Sync by ear…
-Sync to a line
-Sync to a line…
-Synced automatically
 Syncing subtitles…
 System ({system})
 System default
@@ -822,7 +805,6 @@ TV
 Taken down from the community site
 Tap to play
 Tap to unlock
-Tap when you hear a line and when its subtitle shows, in either order.
 That address answered {status}.
 That code is not complete. It has 10 letters and numbers.
 That code was already used, possibly by someone else. Show a new one on your screen.
@@ -897,7 +879,6 @@ There are no quick filters this app can read at that address.
 There is nothing here
 These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows.
 These come before the packs' filters.
-These subtitles don't match the video's own
 These subtitles run at a different speed to the video
 These subtitles' lines could not be read.
 This TV can't play its {codec} audio
@@ -946,7 +927,6 @@ This version didn't start.
 This version is no longer available.
 This video didn't load.
 This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux.
-Those were too far apart to be one line. Try another line.
 Timing
 Titles, synopses and version names stay in the language the server sends.
 Tizen version
@@ -1184,5 +1164,3 @@ your player
 {who} paused
 {who} resumed
 −{amount} ms
-−{seconds}s
-−{time}

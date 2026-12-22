@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use werk_media::align::{self, Span};
 use werk_media::mkv::{self, Cluster, Cue, Kind, Layout, Track};
 use werk_media::pgs::{self, DisplaySet, Frame};
 
@@ -93,6 +94,37 @@ pub async fn open(
         cues,
         scale_ms,
     }))
+}
+
+/// When each of the file's subtitle tracks' lines show, from its index
+/// alone, in the file's order. Empty when it is not such a file.
+pub async fn spans(
+    client: reqwest::Client,
+    url: String,
+    headers: Vec<(String, String)>,
+) -> Vec<Vec<Span>> {
+    let read = async {
+        let start = bytes(&client, &url, &headers, 0, HEAD_BYTES).await?;
+        let layout = Layout::read(&start)?;
+        let tracks = element(&client, &url, &headers, layout.tracks?).await?;
+        let scale_ms = match layout.info {
+            Some(at) => mkv::scale_ms(&element(&client, &url, &headers, at).await?),
+            None => 1.0,
+        };
+        let index = element(&client, &url, &headers, layout.cues?).await?;
+        let cues = mkv::cues(&index, layout.segment, scale_ms);
+        let lines = mkv::subtitle_tracks(&tracks).into_iter().map(|track| {
+            let entries: Vec<_> = cues
+                .get(&track.number)
+                .into_iter()
+                .flatten()
+                .map(|c| (c.ms, c.duration_ms))
+                .collect();
+            align::index_lines(&entries, track.kind == Kind::Pgs)
+        });
+        Some(lines.collect())
+    };
+    read.await.unwrap_or_default()
 }
 
 /// One entry of the index, read.

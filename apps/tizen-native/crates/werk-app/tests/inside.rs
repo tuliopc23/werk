@@ -68,6 +68,15 @@ async fn a_text_track_is_read_line_by_line_from_the_index() {
     let _ = werk_core::build_http_client("test").expect("provider");
     let client = reqwest::Client::new();
 
+    // The index alone says when each track's lines show.
+    let spans = werk_app::inside::spans(client.clone(), url.clone(), Vec::new()).await;
+    assert_eq!(spans.len(), 1);
+    assert_eq!(spans[0].len(), 2);
+    assert_eq!(
+        (spans[0][0].start_ms, spans[0][1].start_ms),
+        (2000.0, 90_000.0)
+    );
+
     assert!(
         open(client.clone(), url.clone(), Vec::new(), 1)
             .await

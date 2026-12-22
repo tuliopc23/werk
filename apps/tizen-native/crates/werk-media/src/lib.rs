@@ -1,6 +1,7 @@
 //! Playback without a player. `Playback` holds what is being watched; the
 //! host's player carries out its `Command`s and answers with `Event`s.
 
+pub mod align;
 mod engine;
 pub mod mkv;
 pub mod pgs;
@@ -13,7 +14,7 @@ pub mod wire;
 
 pub use engine::{Out, Playback};
 pub use profile::{Device, profile};
-pub use segments::{Segment, chapter_segments, parse_segments};
+pub use segments::{Segment, chapter_segments, guessed_segments, parse_segments, shown_segments};
 pub use source::{Track, Version, versions};
 pub use stall::{STALL_MS, START_MS, StallWatch};
 

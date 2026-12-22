@@ -121,6 +121,19 @@ impl SubtitleTrack {
         Ok(Self { cues })
     }
 
+    /// Runs the lines at another rate, as for a subtitle timed for a
+    /// different frame rate.
+    pub fn stretch(&mut self, ratio: f64) {
+        for cue in &mut self.cues {
+            cue.start_ms = (cue.start_ms as f64 * ratio) as i64;
+            cue.end_ms = (cue.end_ms as f64 * ratio) as i64;
+        }
+    }
+
+    pub fn cues(&self) -> &[SubtitleCue] {
+        &self.cues
+    }
+
     pub fn len(&self) -> usize {
         self.cues.len()
     }

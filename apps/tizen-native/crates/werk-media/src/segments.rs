@@ -86,6 +86,57 @@ pub fn chapter_segments(chapters: &[(String, i64)], duration_ms: i64) -> Vec<Seg
         .collect()
 }
 
+/// TV anime openings and endings run a minute and a half.
+const SONG_MS: std::ops::RangeInclusive<i64> = 85_000..=110_000;
+
+/// Segments guessed from the lengths of chapters that are only numbered.
+pub fn guessed_segments(chapters: &[(String, i64)], duration_ms: i64) -> Vec<Segment> {
+    let numbered = |title: &str| matches!(plain(title).as_str(), "" | "chapter");
+    if duration_ms <= 0 || !chapters.iter().all(|c| numbered(&c.0)) {
+        return Vec::new();
+    }
+    chapters
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (_, start))| {
+            let end = chapters.get(i + 1).map_or(duration_ms, |c| c.1);
+            let kind = if end <= duration_ms / 3 {
+                "Intro"
+            } else if *start >= duration_ms * 2 / 3 {
+                "Outro"
+            } else {
+                return None;
+            };
+            SONG_MS.contains(&(end - start)).then(|| Segment {
+                kind: kind.into(),
+                start_ms: *start,
+                end_ms: end,
+            })
+        })
+        .collect()
+}
+
+/// For each kind, the chapters' segments when preferred, else the server's;
+/// guesses fill the kinds neither has.
+pub fn shown_segments(
+    server: Vec<Segment>,
+    named: Vec<Segment>,
+    guessed: Vec<Segment>,
+    prefer_chapters: bool,
+) -> Vec<Segment> {
+    let (first, second) = if prefer_chapters {
+        (named, server)
+    } else {
+        (server, named)
+    };
+    let mut out: Vec<Segment> = Vec::new();
+    for source in [first, second, guessed] {
+        let kinds: Vec<String> = out.iter().map(|s| s.kind.clone()).collect();
+        out.extend(source.into_iter().filter(|s| !kinds.contains(&s.kind)));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,5 +155,27 @@ mod tests {
             .map(|s| (s.kind.as_str(), s.start_ms))
             .collect();
         assert_eq!(kinds, [("Intro", 60_000), ("Outro", 1_300_000)]);
+    }
+
+    #[test]
+    fn each_kind_comes_from_one_source_and_guesses_fill_the_rest() {
+        let at = |kind: &str, start_ms| Segment {
+            kind: kind.into(),
+            start_ms,
+            end_ms: start_ms + 90_000,
+        };
+        let found = shown_segments(
+            vec![at("Intro", 1), at("Recap", 2)],
+            vec![at("Intro", 3)],
+            vec![at("Outro", 4)],
+            true,
+        );
+        let kept: Vec<_> = found.iter().map(|s| s.start_ms).collect();
+        assert_eq!(kept, [3, 2, 4]);
+        let numbered = [
+            ("Chapter 1".to_owned(), 0),
+            ("Chapter 2".to_owned(), 90_000),
+        ];
+        assert_eq!(guessed_segments(&numbered, 1_400_000)[0].kind, "Intro");
     }
 }
