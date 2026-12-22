@@ -26,6 +26,10 @@ const NOT_ON_TV: &[&str] = &[
     "src/components/shell/window-controls.tsx",
     "src/features/player/picture-in-picture.tsx",
     "src/features/player/volume.tsx",
+    // The on-device torrent and usenet engine (`StreamingCard` returns nothing
+    // without `host.streams`, which the TV has not).
+    "src/app/settings/streaming.tsx",
+    "src/lib/streams/",
 ];
 
 /// Settings only those screens, or a desktop or phone app, have.
@@ -172,6 +176,18 @@ fn unquoted(line: &str) -> String {
         .replace("\\\\", "\\")
 }
 
+/// Single messages the web hides on a TV, in a file it otherwise shows. Each
+/// is listed beside this file under the condition that hides it.
+fn hidden() -> BTreeSet<String> {
+    let file = root().join("crates/werk-core/tests/parity-not-on-tv.txt");
+    std::fs::read_to_string(file)
+        .expect("parity-not-on-tv.txt")
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The web's English messages that a TV can show.
 fn messages() -> BTreeSet<String> {
     let po = root().join("../../packages/web/src/locales/en-GB.po");
@@ -241,9 +257,14 @@ fn compare(name: &str, missing: &BTreeSet<String>) {
 fn every_web_message_is_said() {
     let source = native();
     let literals = literals(&source);
-    let missing = messages()
-        .into_iter()
+    let shown = messages();
+    let hidden = hidden();
+    let stale: Vec<_> = hidden.difference(&shown).collect();
+    assert!(stale.is_empty(), "not in the web any more: {stale:#?}");
+    let missing = shown
+        .difference(&hidden)
         .filter(|m| !said(m, &literals))
+        .cloned()
         .collect();
     compare("parity-missing-messages.txt", &missing);
 }

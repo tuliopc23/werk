@@ -4,23 +4,16 @@
 24-hour ({twentyFour})
 5.1 surround
 7.1 surround
-A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it.
 A channel listed more than once, in other qualities or from other sources, shows once. If its feed fails or shows no picture, the next one takes over.
 A faster app takes this one's place, on TVs from 2018 on. It installs beside this one, the way you installed this one: the page this code opens has it.
 A new app for LG TVs
 A new app for Samsung TVs
 A new major version can change how it looks a lot.
-A regular expression. Case never matters.
 A remote's or gamepad's buttons work too.
-A set time before the end.
-A small window with the player in it: subtitles, controls and the seek bar. The browser adds a bar of its own at the top.
 A track the version marks as its default plays even when another is in one of your languages. Turn this off for your languages to always win.
 Accent
-Accept incoming connections
 Add
-Add a badge
 Add a file…
-Add a filter
 Add a font
 Add a language
 Add a live TV catalog on your server to watch matches here.
@@ -37,11 +30,9 @@ Address of a CSS file
 Adds a .ttf or .otf font of your own to the fonts above.
 Advanced
 Agenda
-Ahead
 Airs
 Airs {day} · {until}
 All episodes
-All fields
 All playlists
 Already in {name}
 Also copy this phone's theme and playback settings
@@ -49,8 +40,6 @@ Also lists channels that hold the rights, where your guide doesn't name the matc
 Always shows subtitles, in your language when the version has them.
 An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it.
 Android app
-Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv.
-Anime upscaling
 Anime upscaling: off
 Anime upscaling: on
 App
@@ -65,8 +54,6 @@ Approve
 Are you sure you want to continue?
 Arrange
 Arrange home
-Articles
-Articles the file can't play without are missing
 Artwork blocked by CORS
 Artwork worker
 Artwork worker failed
@@ -76,15 +63,9 @@ At 0% there is no background.
 Audio service
 Audio: {label}
 Automatic lists episodes on narrow screens and puts them in a row on wide ones.
-Back in the player
 Background from artwork
-Badges
-Badges from the community
 Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.
-Blends subtitles on the graphics card instead of the processor, which takes less processor time. Only for videos ExoPlayer plays. Turn it off if subtitles look wrong.
-Blends subtitles on the graphics card instead of the processor, which takes less processor time. Turn it off if subtitles look wrong.
 Blue
-Border
 Born in {place}
 Born {date}
 Born {date} (age {age})
@@ -95,32 +76,24 @@ Brightness over HDR video
 Brightness {percent}%
 Browse the community
 Browsing
-Buffering
 Built-in mpv
 Built-in player
 Buttons, progress bars and highlights.
-Bytes already played were wrong
 CSS from the community
 CSS from the community or an address
-Cache size
 Can't reach the setup service. Check your connection and try again.
 Can’t reach
 Cards
 Casual
-Change reactions
 Change shortcuts
-Change these on a phone, a computer or in a browser.
 Channels show here once your setup has an addon with live TV.
 Channels, leagues and spoilers
-Check
 Check now
 Check the server, name and password, then show a new code on your screen and try again.
 Checking…
-Checks the server, what this device decodes, the connection and the last video that failed.
 Choose Add favourite on a channel in Live TV and it is kept here.
 Choose Add favourite on any film or show and it is kept here.
 Choose a file
-Choose a network
 Clear
 Clear filters
 Clear rating
@@ -129,22 +102,16 @@ Code on your screen
 Code or invite link
 Colours, glass and custom CSS
 Community, version {version}
-Compatibility
 Configuration ids are left out of their copy too.
 Configure
 Confirm
 Connect
 Connect it to a network, then check again.
 Connected to Discord.
-Connecting to peers…
-Connecting to the usenet servers…
-Connections
 Constrained
 Constrained turns off hover previews, the background wash and most motion.
 Converts DTS and TrueHD audio on this TV. Refresh checks it again.
-Copied as JSON
 Copy
-Copy as JSON
 Copy code
 Copy link
 Copy stream link
@@ -154,7 +121,6 @@ Could not copy it
 Could not copy the code
 Could not copy the invite link
 Could not copy the link
-Could not copy them
 Could not find versions of that episode
 Could not find versions of that title
 Could not join
@@ -171,11 +137,8 @@ Couldn't fetch the update. Try again in a moment.
 Couldn't open {title}.
 Couldn't read CSS from that address. Its host has to allow other sites to read the file.
 Country
-Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you.
-Counts down, then plays the next episode. Off, the prompt waits for you.
 Create
 Creator
-Credits that end an episode are left to the next episode prompt when it shows.
 Crew
 Cursive
 Custom CSS
@@ -183,8 +146,6 @@ Custom CSS applied
 Custom CSS undone
 Custom link
 Date added
-Decodes nearly any video, in software where the device has no decoder for it. Takes your mpv.conf, under mpv below.
-Decodes on the graphics card. Turn it off if video shows artefacts or stays black.
 Decodes what mpv plays.
 Delay
 Delay: {delayLabel}
@@ -201,38 +162,27 @@ Discord
 Discord is not running on this computer.
 Discord refused the status: {message}
 Documentation
-Dolby Vision
-Don't wait
 Download
 Download anyway
 Download the show
-Downloading the start…
 Downloads
-Draw subtitles on the graphics card
 Drawer
 Draws the app with its own renderer instead of the system's web view, which makes it faster throughout. The app restarts when you change this.
 Drop
 Drop to add subtitles
-Each filter shows as a pill above the version list. Its search is words that must all appear, or a regular expression between slashes, such as /2160p|4k/. Case never matters.
-Edit
 End of this episode
 End of this title
-Engine
 Enter a code
 Enter the code the other device shows.
 Episode details
-Episodes end without offering the next one.
 Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong.
 Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are.
 Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through.
 Every {list}
 Every {list} at {time}
 Exit full screen
-ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for.
 Export
-Failed
 Featured on home
-Fields
 Filler
 Filmography
 Filter
@@ -240,7 +190,6 @@ Filter versions
 Filters
 Finding a channel
 Finding a version…
-Finding peers…
 Finding versions
 Finding versions of {name}…
 First aired
@@ -253,43 +202,23 @@ For clocks and times of day, such as the player's clock and the TV guide.
 Forced
 Formats
 Forward
-From the cache
 Frosted glass
 Full screen
-GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter.
-Getting the torrent's details…
 Glass
 Glass panels
 Go home
 Go to show
-Group
-HDR output
-Hardware decoding
 Has a PIN
-Has the graphics card sharpen video as it enlarges it to fill the screen. Some cards also turn SDR video into HDR on a screen in HDR mode, and some need these turned on in their own app first. HDR videos stay as they are, and Anime upscaling takes over for anime where it's on. Uses more power, and turns itself off for a video this device can't keep up with.
-Hash failures
 Height: {position}%
-Held
-Held speed
 Hide QR code
 Hide scores and other spoilers
 Home, search and catalogs
 How far subtitles sit above their usual place near the bottom, or below it down to the edge.
-How far the skip buttons, double taps and the arrow keys jump.
-How fast playback runs while you press and hold the video, or hold Space or Select.
 How large cards are in a grid.
-How long a later version that is ready waits for an earlier one still starting.
 How long the hero stays on a featured title while it rotates.
-How much of the video the player holds in memory: ahead, to ride out a slow connection, and behind, to seek back at once. Automatic sizes it from this device's memory.
-How much of what was played stays saved, so going back or watching again needs no download. The oldest goes first.
-How much the volume keys and the scroll wheel change the volume.
-How these work
 How to use the app and what each setting does.
 If this app doesn't update by itself, the page this code opens has the new one.
-Image
 Images whose host sends no permission for this page, so they can't be read.
-Import
-Import a file
 In Live and on home
 In Live only
 In progress
@@ -305,17 +234,11 @@ It will be undone unless you keep it.
 Its Metal and AVFoundation video outputs.
 Jellyfin API
 Keep
-Keep in step by changing speed
-Keep on disk
-Keeps the sound going with the screen off, or when you leave the app.
-Keeps the sound going with the screen off, or when you leave without picture-in-picture.
-Keeps the video playing in a small window when you leave the app.
 Kept on this device.
 Keyboard shortcuts
 Keys, remotes and gamepads
 Kicks off at {at}
 LG TV app
-Label
 Language and how subtitles look
 Language and navigation
 Language and output
@@ -326,37 +249,26 @@ Leave off the profile picker
 Leave this server to add {adding}?
 Leave {from} to add {adding}?
 Leave {from} to open this on {target}?
-Leaving the app
 Left empty, posters stand alone. A poster without artwork still shows its title.
 Length hidden
 Less dialogue boost
-Lets peers connect to this device too, and asks the router to forward a port to it. The system may ask whether to allow it.
-Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Only for videos ExoPlayer plays. Turn it off if video stutters or stays black.
-Lets the TV's decoder keep picture and sound in step itself, which plays 4K and HDR more smoothly on some TVs. Turn it off if video stutters or stays black.
 Licences
-Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes.
-Link quick filters someone shares. They stay up to date with their author's changes.
 Liquid glass
 Listening…
-Lists versions that play straight from a torrent's peers.
-Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit.
 Lite
 Live TV could not be read
 Lock screen
 Logs
 Look and feel
-Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it.
 Magenta
 Manage servers
 Many TVs show subtitles over HDR video far brighter than the picture, so TVs dim them by default.
 Mark as watched
 Marked as watched
 Match my device
-Match the video's frame rate
 Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing.
 Mini player
 Missing
-Missing data
 Monospace
 Month
 More
@@ -369,8 +281,6 @@ Move {name} down
 Move {name} up
 Move {title} down
 Move {title} up
-NZB user agent
-Network
 New episodes of the shows you follow or keep on your watchlist appear here.
 Next channel
 Next month
@@ -378,7 +288,6 @@ Next trailer
 Night mode
 Nightly
 Nightly builds come from every change, ahead of releases, and can break.
-No badges match.
 No catalogs yet
 No channels in this group.
 No details for this title
@@ -387,23 +296,17 @@ No favourites yet
 No line matches.
 No live TV here
 No messages yet. Say hello.
-No peer has the part being played
-No peer sent the torrent's details
-No peers found
 No playable version was found
 No playlists yet. Make one here, or add a title to one from its menu.
 No server answered at that address.
 No setting matches
 No subtitles were found in that file
-No usenet server could be reached
 No versions match.
 No versions were found.
 None caught
 None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh.
-None yet, so traffic waits until one is added.
 Normal speed
 Not aired yet
-Not found on this computer. Choose where {name} is installed.
 Not now
 Not running
 Not sent. Try again
@@ -414,7 +317,6 @@ Nothing here yet. Add titles from their menu, or from the suggestions below.
 Nothing here.
 Nothing in this catalog matches these filters.
 Nothing marked as a favourite yet.
-Nothing matches.
 Nothing of theirs here yet
 Nothing plays on this channel right now.
 Nothing yet
@@ -429,8 +331,6 @@ On home while the hero rotates, in search and in grids. Under a mouse a card pop
 On wide screens
 Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept.
 Once you rest on a title for a moment. In the hero, only one you went to.
-One at a time
-One network only
 Only .ttf and .otf fonts can be added
 Only go on if this exact code is showing on your own screen right now. Whoever holds the screen with this code gets your sign-in.
 Only if you just sent this from your own phone.
@@ -441,56 +341,34 @@ Oops!
 Opacity: {backgroundOpacity}%
 Open Live TV
 Open a team from its competition and choose Follow. Its next match and latest result show here, and its matches lead the Today page.
-Open folder
 Open its page
 Open link
 Open main menu
 Open playlist
 Open settings
-Opens the mini player
-Opens versions in {target}, which brings you back here with your place saved.
-Opens versions in {target}. It can't tell this app where you stopped, so you mark what you watched yourself.
 Optional.
-Optional. An image address, shown in place of the label.
-Optional. Match only these parts of a version, named as the formatter names them, such as seMatched for the stream expression it matched.
-Optional. Only the first badge of a group that matches shows.
-Options for the built-in mpv, one per line, as mpv's manual lists them.
 Options for {name}
 Or open {shortPage}/#/pair on your phone and enter
-Or type one
 Other app
 Other pages, such as settings
 Other versions
-Otherwise the next episode's version list opens when it has more than one.
-Otherwise the next episode's version list opens when none is like the one you watched.
 Outline and shadow
 Output
 Pack address
-Packs
 Pages and artwork saved on this device
 Pages and panels take their shades from it. Dark colours read best.
 Pages load from the server again until they are saved anew.
 Pass surround audio through
-Paste badges as JSON to add them to yours, or paste a pack's address to link it.
-Paste quick filters as JSON to add them to yours, or paste a pack's address to link it.
-Paste the .conf file your VPN service gives out, or import it. It stays on this device.
 Paused by the sleep timer
-Pauses and asks before the next episode once this many have played in a row without a key, click or button press.
-Peers
 People and invite
 Performance tier
 Pick a colour
-Pick a slot, then what goes in it.
 Pick again
-Pick fields to search only those parts of a version.
 Pick the line you heard at {heardAt}.
 Pick the version to download.
-Picture-in-picture
 Picture: {coming}
 Picture: {current}
 Picture: {label}
-Piece size
-Pills above the version list that each apply a search you save, such as one for 4K versions.
 Pinned rows stay at the top. Changes follow your account to every device.
 Pinned · {kind}
 Platform
@@ -498,31 +376,17 @@ Play anyway
 Play by themselves
 Play file
 Play from the start
-Play in the background
 Play in {seconds}s
-Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming.
 Play now
 Play on
-Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead.
 Play straight away
-Play the first version
 Play the sound earlier
 Play the sound later
-Play torrent versions
-Play torrent versions?
-Play usenet versions
-Play versions in
 Playback controls
 Playback failed: {failure}
-Player link
-Player window
-Playing a torrent version joins the torrent. Everyone else in it, including anyone watching it, can see this device's address, and the device uploads to them while it plays. Whether that's allowed depends on where you live. A VPN, under Advanced, keeps your address out of it.
 Playing in picture-in-picture
 Playing in your player
 Playing in {launchedName}
-Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself.
-Plays Dolby Vision where the screen shows it. Turn it off to play the HDR10 picture most of these videos also carry, if Dolby Vision looks dim or flickers. Videos with no HDR10 picture still play in Dolby Vision.
-Plays a little faster or slower to catch up with the party. Off, the video jumps instead.
 Plays the video.
 Posters, trailers and episodes
 Presets
@@ -539,17 +403,12 @@ QR code of the invite
 QR code of the page with the new app
 QR code to set up this screen
 Quality set to {capLabel}
-Quick filters
-Quick filters from the community
 Raises the centre channel, where surround sound puts dialogue. Not for sound passed through.
 Random favourite
 Random pick
 Rate
 Rate season
 React with {emoji}
-Read-ahead
-Reading the release…
-Reads and decodes the file itself and draws it on the graphics card, so it also plays formats this browser can't, such as HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD and DTS. A version it can't play goes to this browser's own player.
 Reads the counts again.
 Recent errors
 Reconnecting to the party…
@@ -564,32 +423,25 @@ Remove {targetName} from this device? You will need to add it and sign in again.
 Removed from history
 Removed {title} from Continue watching
 Reorder, pin or hide the rows on home.
-Replace
 Report copied
 Reset delay
 Reset theme
 Reset to the default
 Resize observer
-Restart
-Restart to switch
 Resume from {resumeAt}
 Retry
 Rotten Tomatoes audience
 Running
-Running short of data
 Runs at a different speed to the video
 Runtime
 SDH
 Samsung TV app
 Sans serif
-Save
 Save report
-Saved
 Saved to this profile, on every device it signs in on.
 Saved to your account, so it follows you to every device.
 Saved to your account, so your other devices and Jellyfin apps use it too.
 Saved your place at {at}
-Saved. Traffic leaves through the tunnel it describes.
 Scroll up for playback controls
 Search again
 Search by voice
@@ -599,42 +451,31 @@ Search settings
 Search the lines
 See the download
 See what changed on the community site
-Seeds
-Seek bar previews
 Send report
 Send usage statistics
 Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so.
 Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it.
 Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them.
 Sends once the party is back
-Sends this device's torrent and usenet traffic through a VPN. While the VPN isn't up, that traffic stops rather than leaving another way. Versions that play from a link go straight to the player and don't use it.
-Sent when this device downloads a release's NZB. Some indexers only answer download programs they know.
 Sent. Waiting for your screen…
 Serif
 Set up a screen
 Setting up a screen from a phone isn't available here.
 Settings for
-Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter.
 Shaders
 Share the invite
 Share yours on the community site
-Sharpens the lines and cleans up the compression in anime as it plays, most of all in older and lower-resolution shows. It applies to titles marked as anime. With a keyboard, U in the player switches it for what's playing. Uses more power, and turns itself off for a video this device can't keep up with. HDR videos, and videos about as large as the screen, stay as they are.
 Shortcuts
 Show all channels
-Show messages over the video
 Show on the profile picker
-Show reactions over the video
 Show scores and other spoilers
 Show subtitles earlier
 Show subtitles later
 Show time played
 Showing saved pages
-Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR.
-Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it.
 Shows next episodes in the continue watching row, after what you are partway through.
 Shows search results in one grid instead of a row each for movies and shows.
 Shows subtitles in your language unless the audio already is.
-Shows the time of day at the top of the player with the controls.
 Shrinks artwork to the size it is drawn at.
 Side rail
 Side rail runs down the side of the screen; Top tabs sit along the top of each page.
@@ -647,7 +488,6 @@ Sign out of this browser?
 Sign out of this server?
 Sign out of {targetName}?
 Signed out
-Skip by the file's chapters
 Skipped ad
 Skipped credits
 Skipped intro
@@ -656,8 +496,6 @@ Skipped recap
 Skipped segment
 Sleep timer, stops at the end
 Sleep timer, {left} left
-Slot {n}: {emoji}
-Small labels on each version for what it has, from packs you link or badges you make.
 Sound
 Source
 Source code
@@ -665,17 +503,12 @@ Specials
 Speed {shown}×
 Speed, artwork and recent errors on this TV
 Stable
-Start the next after
-Starting
 Starts without subtitles.
-State
 Status
 Stereo
 Stop listening
-Stops playing
 Stream engine
 Stream link copied
-Streaming on this device
 Studios
 Style
 Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app.
@@ -690,10 +523,8 @@ Subtitles set to {amount}. Another line refines it.
 Subtitles the version marks as default or forced, in your language when it has them.
 Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it.
 Subtitles: {label}
-Super resolution
 Switch
 Switch server
-Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches.
 Syncing subtitles…
 System ({system})
 System default
@@ -707,10 +538,7 @@ That code was already used, possibly by someone else. Show a new one on your scr
 That feed failed. Trying the next one.
 That file is not a font
 That file is too big
-That has no badges this app can read.
-That has no quick filters this app can read.
 That is not a valid address.
-That is not a valid regular expression.
 That pattern is not a valid regular expression.
 That title could not be opened
 That you are searching, not what for.
@@ -729,44 +557,30 @@ The file at this address changed since you added it.
 The interface is built on its components.
 The licences couldn't be loaded.
 The link may be old, or the page moved.
-The mini player keeps the video going over the pages while you look around. Tap it to open the player again, or close it with its cross.
-The most a version may stream at. Above it, the server converts it down, which helps on a slow connection. Original plays every version as it is. The player's own quality menu changes this too.
 The movie or show whose page is open.
 The next update replaces this app with a faster one. It keeps nothing this app saved on the TV, so you'll add your server and sign in again. Your profile's settings come back once you do.
-The older way mpv draws, for Macs where the others fail. Some Dolby Vision videos show the wrong colours.
 The open-source software in this app, and the licence of each.
 The page restarted unexpectedly
 The page the app opens on. A link still opens what it points to.
 The player and its controls
 The player, its controls and video
-The same for episodes marked as a recap.
 The scores service did not answer. Check the connection and try again.
 The server converted {codecs}
 The server didn't answer.
 The server or the addon behind it did not answer. Try again, or pick another catalog.
 The speed test didn't finish. This device is also set to save data, which can slow video down.
-The stream was closed
 The title, the episode and the time left.
-The torrent has no such file
-The usenet servers refused the sign-in
 The version that failed uses it and was sent as it is. Another version in a format this device plays should work.
 The version that failed uses it, and your account can't have the server convert files. Another version in a format this device plays should work.
-The video output changes when the app opens again.
-The {name} installed on this computer, in a window of its own with its own controls and configuration. This app still saves your place, marks what you watched and plays the next episode. Compared with the built-in player, you lose:<0><1>The controls, skip buttons and next episode card over the video. They stay in this window, which works as a remote.</1><2>This app's subtitle style, video fit, hardware decoding and audio output settings.</2></0>
 Their work didn’t load
 There are no badges this app can read at that address.
 There are no quick filters this app can read at that address.
 There is nothing here
-These come before the packs' badges. Badges that share a group are alternatives: only the first that matches shows.
-These come before the packs' filters.
 These subtitles run at a different speed to the video
 These subtitles' lines could not be read.
 This TV can't play its {codec} audio
 This app decodes Dolby and DTS audio itself, which loses Atmos.
-This browser
 This browser keeps no files for this site.
-This browser's own player, which plays the formats this browser supports.
-This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause.
 This catalog could not be read
 This catalog is empty.
 This device can't decode it, so the server sent a format it can. That part worked.
@@ -807,21 +621,15 @@ Titles, synopses and version names stay in the language the server sends.
 Tizen version
 Top tabs
 Torrent
-Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves.
 Trailers
 Try another word, like subtitles, theme or remote.
-Try them
-Tunneled playback
 Turn off
-Turn on
 Turn on Play torrent versions in settings to play torrents.
 Turn other surround sound into Dolby Digital
 Turning one off also clears it.
-Type a release name to see the badges it gets.
 Typewriter
 Undo
 Undrop show
-Unfinished
 Unknown language
 Unnamed
 Unpin {title}
@@ -837,47 +645,28 @@ Update {name} to version {version}?
 Updates
 Updates and troubleshooting
 Updates, Discord and troubleshooting
-Upload
-Upload while playing
 Usage statistics
 Use another font
 Use the changed {name}?
 Use this server's CSS
-VPN
 Versions and links
 Versions and the recent log, to paste into a bug report.
-Versions play in the app, with its controls and playback settings. Choose another player to open them in it instead.
-Versions play in this browser. Choose another player to open them in it instead.
-Versions starting at once
 Versions, next episode and skipping
-Video only
-Video output
 View
 Visit
-Volume step
 Volume {percent}%
-Wait for the one chosen
-Waiting for peers to send…
 Waiting for your phone…
-Wasted
-Watch parties
 Web app
 Werk Light is warm paper with ink text. Werk Dark is carbon with light text. Both keep the orange accent.
 Werk's signature sound with the logo at start. Some browsers play it only after your first tap.
 What home shows, and in what order
-What other peers may download from this device each second, while a torrent is open.
 What the app did each day, kept for a week.
 What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device.
-What the people you watch with say shows for a few seconds. It always stays in the party's chat.
-What you can send from a party's chat.
 What your Discord profile shows.
 What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in.
 What's playing
 When
-When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service.
 When the TV or receiver decodes it
-When the credits start, if they run to the end; otherwise a set time before the end.
-Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server.
 Where the app is made, and where to report a problem.
 Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways.
 Where the navigation goes when the window is wide enough for a sidebar.
@@ -886,9 +675,7 @@ Whether the bar at the bottom, and tabs along the top, name each page.
 Whether the rail names each page under its icon.
 Who you are signed in as
 Who's watching
-WireGuard file
 Without H.264 video or AAC sound, the server has to convert nearly every file. Video: {video}. Sound: {audio}.
-Words or /pattern/
 Yes
 You
 You can change this later in Settings, under About.
@@ -896,7 +683,6 @@ You can close this page.
 You choose a version when you press Play
 You'll be reminded at {time}
 YouTube video
-Your badges
 Your catalogs could not be read
 Your catalogs list nothing they appear in.
 Your channels could not be read.
@@ -908,7 +694,6 @@ Your phone's theme and playback settings come with it.
 Your player can't follow a watch party. Pick the app's player in settings to watch along.
 Your player does not report back, so mark it as watched once you finish.
 Your player plays in another app, which can't follow a party. Choose the app's own player in settings to watch along.
-Your quick filters
 Your rating
 Your screen could not sign in
 Your screen is signed in
@@ -917,11 +702,6 @@ Your server: <0>{server}</0>
 Zoom in
 Zoom out
 just now
-macOS draws the video, using less power, and shows Dolby Vision itself. Shaders and mpv's picture options do not apply.
-mpv configuration
-mpv draws the video, with your mpv.conf and shaders.
-mpv inside this window, with this app's controls and playback settings. Your own mpv.conf, scripts and shaders work here too: put them in its mpv folder, under mpv below.
-mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv.
 og
 pen
 the TV cannot play this format ({code})
@@ -937,26 +717,14 @@ this browser cannot play this version. Nothing is converted on the server, so tr
 your player
 {backups, plural, one {On {channel}, # backup if it fails} other {On {channel}, # backups if it fails}}
 {code} airs {when}
-{connected} connected, {sending} sending, {known} known
-{down} ({downloaded} in all)
-{down} ({received} in all)
 {home} against {away}, {state}
-{inFlight} of {most} articles on the way
 {lostMs} ms lost, {day}
 {name} added
 {name} airs {day} ({until}). Download it anyway?
 {name} airs {day} ({until}). Play it anyway?
 {name} was taken down from the community site, so it's off
-{network} (not connected)
-{own}, plus {packs}
-{ready}/{allowed} connected, {articles} articles, {missing} missing, first byte {firstByte}
-{seconds} s ({bytes})
-{sending} working, {connected} open, {known} allowed
 {source} · the file changed
 {source} · version {next} is out
-{up} ({uploaded} in all)
-{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme.
-{used} of what was played, kept so it plays again without downloading. Clearing waits until nothing is playing.
 {used} used. Past this, what was used longest ago goes first.
 {userName}, settings
 −{amount} ms

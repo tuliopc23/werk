@@ -10,7 +10,7 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Line, Screen, Tail};
 use werk_core::home::layout::{self, Change};
 use werk_core::home::{Prefs, RowSource, RowSpec, ServerInfo, rows as home_rows};
-use werk_core::i18n::current::trn;
+use werk_core::i18n::current::{tr, trn, trp};
 use werk_core::jellyfin::Item;
 use werk_storage::CacheCategory;
 
@@ -142,6 +142,11 @@ pub const PRESETS: [(&str, u32, u32); 9] = [
     ("Crimson", 0x8c1d1d, 0x0c0d10),
     ("Rainforest", 0x1d975a, 0x050d0c),
     ("Ocean", 0x1a72a8, 0x050a0d),
+];
+
+/// What a party's reactions can be picked from.
+const REACTIONS: [&str; 12] = [
+    "👍", "😂", "😮", "😢", "❤️", "🔥", "👏", "🎉", "🤔", "😱", "👎", "🙏",
 ];
 
 const ON_UNLESS_OFF: [&str; 4] = [
@@ -312,79 +317,165 @@ impl SettingsPage {
             ("none", "Do nothing"),
         ]);
         let mut rows = match self.section {
-            "playback" => vec![
-                Heading("Troubleshooting"),
-                Do(
-                    "why",
-                    "Why won't it play?",
-                    "A check of the server, this device and the connection.".into(),
-                ),
-                Heading("Versions"),
-                Toggle(
-                    Key("autoPlayFirst"),
-                    "Auto-play the first version",
-                    "Off, Play lists the versions to choose from. Resuming goes back to the one you watched.",
-                ),
-                Toggle(
-                    Key("preloadVersions"),
-                    "Find versions when a title opens",
-                    "So Play and the version list don't wait.",
-                ),
-                Heading("Next episode"),
-                Toggle(
-                    Server("EnableNextEpisodeAutoPlay"),
-                    "Play it automatically",
-                    "Counts down, then plays the next episode.",
-                ),
-                Choice(
-                    Key("stillWatching"),
-                    "Ask if you are still watching",
-                    "After this many in a row without a key press.",
-                    options(&[
-                        ("0", "Never"),
-                        ("2", "After 2"),
-                        ("3", "After 3"),
-                        ("4", "After 4"),
-                        ("5", "After 5"),
-                        ("8", "After 8"),
-                    ]),
-                ),
-                Toggle(
-                    Key("nextFallbackFirst"),
-                    "Play the first version when none matches",
-                    "Otherwise the next episode's version list opens.",
-                ),
-                Choice(
-                    Key("nextPrompt"),
-                    "Show the prompt",
-                    "",
-                    options(&[
-                        ("credits", "When the credits start"),
-                        ("end", "Before the end"),
-                        ("off", "Never"),
-                    ]),
-                ),
-                Choice(
-                    Key("nextLead"),
-                    "Before the end",
-                    "Used when an episode has no credits marked.",
-                    seconds(&[15, 30, 45, 60, 90, 120]),
-                ),
-                Choice(
-                    Key("nextCountdown"),
-                    "Countdown",
-                    "",
-                    seconds(&[5, 10, 15, 30]),
-                ),
-                Toggle(Key("skipFillers"), "Skip filler episodes", ""),
-                Toggle(Key("skipRecaps"), "Skip recap episodes", ""),
-                Heading("Skipping"),
-                Choice(Key("segmentIntro"), "Intros", "", segment.clone()),
-                Choice(Key("segmentRecap"), "Recaps", "", segment.clone()),
-                Choice(Key("segmentOutro"), "Credits", "", segment.clone()),
-                Choice(Key("segmentPreview"), "Previews", "", segment.clone()),
-                Choice(Key("segmentCommercial"), "Ads", "", segment),
-            ],
+            "playback" => {
+                let kept = |key| settings::get(loader.store(), &loader.client().user(), key);
+                let first = if kept("autoPlayFirst") == "true" {
+                    "Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead."
+                } else {
+                    "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming."
+                };
+                let prompt = match kept("nextPrompt").as_str() {
+                    "credits" => "When the credits start, if they run to the end; otherwise a set time before the end.",
+                    "end" => "A set time before the end.",
+                    _ => "Episodes end without offering the next one.",
+                };
+                let marks = |key: &str| -> Value {
+                    serde_json::from_str(&settings::get(loader.store(), &loader.client().user(), key))
+                        .unwrap_or_default()
+                };
+                let count = |marks: &Value, list: &str| marks[list].as_array().map_or(0, Vec::len);
+                let summary = |key: &str, own: &str, none: &str| {
+                    let kept = marks(key);
+                    let (mine, linked) = (count(&kept, own), count(&kept, "links"));
+                    let mut said = Vec::new();
+                    if mine > 0 {
+                        said.push(if own == "badges" {
+                            trp("# badge of your own", "count", mine as i64)
+                        } else {
+                            kept[own]
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .filter_map(|f| f["name"].as_str())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        });
+                    }
+                    if linked > 0 {
+                        said.push(trp("# pack", "count", linked as i64));
+                    }
+                    let said = if said.is_empty() {
+                        tr(none)
+                    } else {
+                        said.join(", ")
+                    };
+                    format!("{said} {}", tr("Change these on a phone, a computer or in a browser."))
+                };
+                vec![
+                    Heading("Versions"),
+                    Toggle(Key("autoPlayFirst"), "Auto-play the first version", first),
+                    Toggle(
+                        Key("preloadVersions"),
+                        "Find versions when a title opens",
+                        "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it.",
+                    ),
+                    Do(
+                        "marks",
+                        "Quick filters",
+                        summary(
+                            "quickFilters",
+                            "filters",
+                            "Pills above the version list that each apply a search you save, such as one for 4K versions.",
+                        ),
+                    ),
+                    Do(
+                        "marks",
+                        "Badges",
+                        summary(
+                            "badges",
+                            "badges",
+                            "Small labels on each version for what it has, from packs you link or badges you make.",
+                        ),
+                    ),
+                    Heading("Next episode"),
+                    Toggle(
+                        Server("EnableNextEpisodeAutoPlay"),
+                        "Play it automatically",
+                        "Counts down, then plays the next episode in the same kind of version. Off, the prompt waits for you.",
+                    ),
+                    Choice(
+                        Key("stillWatching"),
+                        "Ask if you are still watching",
+                        "Pauses and asks before the next episode once this many have played in a row without a key, click or button press.",
+                        options(&[
+                            ("0", "Never"),
+                            ("2", "After 2 episodes"),
+                            ("3", "After 3 episodes"),
+                            ("4", "After 4 episodes"),
+                            ("5", "After 5 episodes"),
+                            ("8", "After 8 episodes"),
+                        ]),
+                    ),
+                    Toggle(
+                        Key("nextFallbackFirst"),
+                        "Play the first version when none matches",
+                        "Otherwise the next episode's version list opens when none is like the one you watched.",
+                    ),
+                    Choice(
+                        Key("nextPrompt"),
+                        "Show the prompt",
+                        prompt,
+                        options(&[
+                            ("credits", "When the credits start"),
+                            ("end", "Before the end"),
+                            ("off", "Never"),
+                        ]),
+                    ),
+                    Choice(
+                        Key("nextLead"),
+                        "Before the end",
+                        "Used when an episode has no credits marked.",
+                        seconds(&[15, 30, 45, 60, 90, 120]),
+                    ),
+                    Choice(Key("nextCountdown"), "Countdown", "", seconds(&[5, 10, 15, 30])),
+                    Toggle(
+                        Key("skipFillers"),
+                        "Skip filler episodes",
+                        "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself.",
+                    ),
+                    Toggle(
+                        Key("skipRecaps"),
+                        "Skip recap episodes",
+                        "The same for episodes marked as a recap.",
+                    ),
+                    Heading("Skipping"),
+                    Choice(Key("segmentIntro"), "Intros", "", segment.clone()),
+                    Choice(Key("segmentRecap"), "Recaps", "", segment.clone()),
+                    Choice(
+                        Key("segmentOutro"),
+                        "Credits",
+                        "Credits that end an episode are left to the next episode prompt when it shows.",
+                        segment.clone(),
+                    ),
+                    Choice(Key("segmentPreview"), "Previews", "", segment.clone()),
+                    Choice(Key("segmentCommercial"), "Ads", "", segment),
+                    Heading("Watch parties"),
+                    Toggle(
+                        Key("partyMessages"),
+                        "Show messages over the video",
+                        "What the people you watch with say shows for a few seconds. It always stays in the party's chat.",
+                    ),
+                    Toggle(Key("partyReactions"), "Show reactions over the video", ""),
+                    Many(
+                        Key("partyReactionSet"),
+                        "Reactions",
+                        "What you can send from a party's chat.",
+                        options(&REACTIONS.map(|r| (r, r))),
+                    ),
+                    Toggle(
+                        Key("partySpeedSync"),
+                        "Keep in step by changing speed",
+                        "Plays a little faster or slower to catch up with the party. Off, the video jumps instead.",
+                    ),
+                    Heading("Troubleshooting"),
+                    Do(
+                        "why",
+                        "Why won't it play?",
+                        "Checks the server, what this device decodes, the connection and the last video that failed."
+                            .into(),
+                    ),
+                ]
+            }
             "player" => vec![
                 Heading("Starting playback"),
                 Toggle(
@@ -396,7 +487,7 @@ impl SettingsPage {
                 Choice(
                     Key("aiostreams-web-player-quality"),
                     "Quality",
-                    "Above this the server converts a version down. Original plays it as it is.",
+                    "The most a version may stream at. Above it, the server converts it down, which helps on a slow connection. Original plays every version as it is. The player's own quality menu changes this too.",
                     options(&[
                         ("0", "Original"),
                         ("20000000", "20 Mbps"),
@@ -416,13 +507,13 @@ impl SettingsPage {
                 Choice(
                     Key("aiostreams-web-controls-seek-step"),
                     "Skip length",
-                    "How far Left and Right jump.",
+                    "How far the skip buttons, double taps and the arrow keys jump.",
                     seconds(&[5, 10, 15, 30]),
                 ),
                 Toggle(
                     Key("aiostreams-web-controls-clock"),
                     "Show the time",
-                    "The time of day at the top of the player.",
+                    "Shows the time of day at the top of the player with the controls.",
                 ),
                 Toggle(
                     Key("aiostreams-web-controls-time-left"),
@@ -431,13 +522,13 @@ impl SettingsPage {
                 ),
                 Toggle(
                     Key("aiostreams-web-controls-thumbnails"),
-                    "Pictures while seeking",
-                    "Where the server has them.",
+                    "Seek bar previews",
+                    "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it.",
                 ),
                 Toggle(
                     Key("chapterSkips"),
-                    "Skip by chapter names",
-                    "Offers skips for files the server has none for.",
+                    "Skip by the file's chapters",
+                    "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server.",
                 ),
             ],
             "audio" => vec![
