@@ -59,11 +59,12 @@ build freetype-2.13.3 --without-zlib --without-png --without-bzip2 \
   --without-harfbuzz --without-brotli
 build fribidi-1.0.16
 
-# HarfBuzz is one file, and needs no C++ runtime built this way.
+# HarfBuzz is one file, and needs no C++ runtime built this way: without
+# HAVE_PTHREAD it takes std::mutex, which the TV may not have.
 hb="$root/src/harfbuzz-10.4.0/src"
 # shellcheck disable=SC2086
 "$CXX" $CFLAGS -std=c++11 -fno-exceptions -fno-rtti -fno-threadsafe-statics \
-  -DHAVE_FREETYPE=1 -I"$prefix/include/freetype2" -c "$hb/harfbuzz.cc" -o "$obj/harfbuzz.o"
+  -DHAVE_FREETYPE=1 -DHAVE_PTHREAD=1 -pthread -I"$prefix/include/freetype2" -c "$hb/harfbuzz.cc" -o "$obj/harfbuzz.o"
 "$AR" rcs "$prefix/lib/libharfbuzz.a" "$obj/harfbuzz.o"
 cp "$hb"/hb*.h "$prefix/include/harfbuzz/"
 cat >"$prefix/lib/pkgconfig/harfbuzz.pc" <<PC

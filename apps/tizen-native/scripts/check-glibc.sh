@@ -7,6 +7,12 @@ if [[ ! -f "$SO_PATH" ]]; then
   exit 1
 fi
 
+# A C++ library the TV may lack must not be needed.
+if strings "$SO_PATH" | grep -qE '^_Z(St|NSt)'; then
+  echo "ERROR: $SO_PATH wants the C++ standard library" >&2
+  exit 1
+fi
+
 READELF=""
 if command -v readelf >/dev/null 2>&1; then
   READELF="readelf -V"
