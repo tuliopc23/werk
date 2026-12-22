@@ -265,6 +265,9 @@ export component PlayScreen inherits Rectangle {
             height: 56px;
             smoked: true;
             focused: b.focused;
+            accessible-role: AccessibleRole.button;
+            accessible-label: b.label;
+            accessible-description: b.focused ? "focused" : "";
             Image {
                 x: 16px;
                 y: 16px;
@@ -362,6 +365,9 @@ export component PlayScreen inherits Rectangle {
             width: parent.width - 32px;
             height: Player.tall ? 92px : 60px;
             border-radius: 20px;
+            accessible-role: AccessibleRole.list-item;
+            accessible-label: r.title;
+            accessible-description: r.focused ? "focused" : "";
             background: r.focused ? Theme.over-video : Theme.glass-row;
             Text {
                 x: 14px;

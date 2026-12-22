@@ -43,6 +43,9 @@ export component TopBar inherits Rectangle {
             width: parent.tab;
             height: 48px;
             border-radius: 24px;
+            accessible-role: AccessibleRole.tab;
+            accessible-label: Nav.names[i];
+            accessible-description: Nav.focused == i ? "focused" : "";
             background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
             Image {
                 x: 14px;
@@ -71,6 +74,9 @@ export component TopBar inherits Rectangle {
         y: 25px;
         width: 62px;
         height: 62px;
+        accessible-role: AccessibleRole.button;
+        accessible-label: "Account";
+        accessible-description: Nav.account-focused ? "focused" : "";
         if Nav.account-focused: Rectangle {
             x: 6px;
             y: 6px;

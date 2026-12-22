@@ -13,7 +13,10 @@ fn main() {
             .map_or("", |(value, _)| value);
         println!("cargo:rustc-env={name}={value}");
     }
+    // Tests find elements by what they are called, which needs this.
+    let debug = std::env::var("PROFILE").is_ok_and(|p| p == "debug");
     let config = slint_build::CompilerConfiguration::new()
+        .with_debug_info(debug)
         .with_style("fluent-dark".into())
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
     slint_build::compile_with_config("ui/app.slint", config).expect("the interface compiles");

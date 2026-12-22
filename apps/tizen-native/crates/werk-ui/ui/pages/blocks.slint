@@ -342,6 +342,9 @@ component FieldCell inherits Rectangle {
 
 component CellView inherits Rectangle {
     in property <BlockCell> c;
+    accessible-role: AccessibleRole.text;
+    accessible-label: c.title;
+    accessible-description: c.focused ? "focused" : "";
     // An empty page is signed with the mark.
     if c.kind == 15: Mark {
         x: c.centred ? (parent.width - self.width) / 2 : 0;

@@ -606,7 +606,29 @@ pub fn layout(screen: &Screen) -> Vec<Cell> {
     for block in &screen.blocks {
         page.block(block);
     }
-    page.cells
+    let mut cells = page.cells;
+    tell_apart(&mut cells);
+    cells
+}
+
+/// Marks what a repeated cell's id carries to make it one of its own.
+const AGAIN: char = '\u{1}';
+
+/// The same title can stand in two rails; focus must be on one of them.
+fn tell_apart(cells: &mut [Cell]) {
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    for cell in cells.iter_mut().filter(|c| !c.id.is_empty()) {
+        let times = seen.entry(cell.id.clone()).or_default();
+        if *times > 0 {
+            cell.id = format!("{}{AGAIN}{times}", cell.id);
+        }
+        *times += 1;
+    }
+}
+
+/// A cell's id as the page gave it.
+pub fn given(id: &str) -> &str {
+    id.split(AGAIN).next().unwrap_or(id)
 }
 
 /// The cells of a menu or dialog, centred over the page.
@@ -881,5 +903,16 @@ mod tests {
         assert!(focus.step(&cells, Direction::Left));
         assert!(focus.step(&cells, Direction::Down));
         assert_eq!(focus.id, "side-below");
+    }
+
+    #[test]
+    fn a_title_shown_twice_takes_focus_once() {
+        let mut cells = vec![Cell::default(), Cell::default()];
+        for cell in &mut cells {
+            cell.id = "item:a".into();
+        }
+        tell_apart(&mut cells);
+        assert_ne!(cells[0].id, cells[1].id);
+        assert!(cells.iter().all(|c| given(&c.id) == "item:a"));
     }
 }

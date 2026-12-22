@@ -13,7 +13,7 @@ use werk_app::focus::Direction;
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::route::{Route, route_for};
-use werk_app::screen::{Cell, Focus, Kind, Line, Screen, Tail, layout, overlay_layout};
+use werk_app::screen::{Cell, Focus, Kind, Line, Screen, Tail, given, layout, overlay_layout};
 use werk_core::jellyfin::Client;
 use werk_storage::images::Fit;
 
@@ -246,7 +246,7 @@ impl<P: Page> BlockView<P> {
 
     fn select(&mut self, loader: &Loader) -> Option<Action> {
         if self.menu.is_some() {
-            let id = self.menu_focus.id.clone();
+            let id = given(&self.menu_focus.id).to_owned();
             self.close_menu();
             let action = with!(self, loader, p, cx => p.activate(&mut cx, &id));
             return action.or_else(|| self.settle(loader));
@@ -258,7 +258,7 @@ impl<P: Page> BlockView<P> {
                 None => Action::Open(Route::Settings { section: None }),
             });
         }
-        let id = self.focus.id.clone();
+        let id = given(&self.focus.id).to_owned();
         let action = with!(self, loader, p, cx => p.activate(&mut cx, &id));
         action.or_else(|| self.settle(loader))
     }
@@ -433,7 +433,7 @@ impl<P: Page> View for BlockView<P> {
         match input {
             Input::Hold(Key::Select) => {
                 if self.menu.is_none() && self.bar.is_none() {
-                    let id = self.focus.id.clone();
+                    let id = given(&self.focus.id).to_owned();
                     with!(self, loader, p, pcx => p.hold(&mut pcx, &id));
                     self.pending = self.settle(loader);
                 }

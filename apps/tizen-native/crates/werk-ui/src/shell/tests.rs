@@ -1,6 +1,7 @@
 //! The whole app driven as the remote drives it: a headless screen, a server
 //! that answers from here, and D-pad and OK presses.
 
+use i_slint_backend_testing::ElementQuery;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::mpsc::{Receiver, channel};
@@ -288,6 +289,16 @@ impl Tv {
         self.settle();
     }
 
+    /// What the screen says has focus, by what each is called.
+    fn focused(&self) -> Vec<String> {
+        ElementQuery::from_root(&self.app)
+            .match_predicate(|e| e.accessible_description().is_some_and(|d| d == "focused"))
+            .find_all()
+            .iter()
+            .filter_map(|e| e.accessible_label().map(String::from))
+            .collect()
+    }
+
     fn requests(&self, part: &str) -> usize {
         self.asked
             .lock()
@@ -320,6 +331,8 @@ fn roam(tv: &mut Tv, seed: u64, steps: usize) {
         while let Ok(msg) = tv.post.try_recv() {
             tv.shell.receive(msg);
         }
+        let focused = tv.focused();
+        assert!(focused.len() <= 1, "{:?}: {focused:?}", tv.route());
     }
     tv.settle();
 }
@@ -780,4 +793,33 @@ fn a_channel_that_fails_moves_to_its_other_feed() {
         }
     }
     panic!("still on {:?}", tv.route());
+}
+
+#[test]
+fn every_screen_opens_with_one_thing_in_focus() {
+    let mut tv = Tv::new(true);
+    assert_eq!(tv.focused().len(), 1, "home: {:?}", tv.focused());
+    for route in [
+        Route::Sports,
+        Route::Live,
+        Route::Search,
+        Route::Discover { view_id: None },
+        Route::Favourites,
+        Route::Calendar,
+        Route::History,
+        Route::Settings { section: None },
+        Route::Item {
+            id: "movie1".into(),
+        },
+        Route::Item {
+            id: "series1".into(),
+        },
+        Route::Person {
+            id: "person1".into(),
+        },
+    ] {
+        tv.open(route.clone());
+        let focused = tv.focused();
+        assert_eq!(focused.len(), 1, "{route:?}: {focused:?}");
+    }
 }

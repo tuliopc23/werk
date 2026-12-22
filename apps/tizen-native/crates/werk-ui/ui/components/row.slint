@@ -81,6 +81,9 @@ export component Row inherits Rectangle {
         x: 1169.2px;
         y: 0;
         focused: root.focused && Home.focus-see-all;
+        accessible-role: AccessibleRole.button;
+        accessible-label: "See all";
+        accessible-description: self.focused ? "focused" : "";
     }
 
     strip := Rectangle {

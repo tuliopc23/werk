@@ -13,6 +13,9 @@ export component Card inherits Rectangle {
     private property <float> zoom: root.focused ? 1.04 : 1;
 
     width: root.frame-width;
+    accessible-role: AccessibleRole.button;
+    accessible-label: root.card.title;
+    accessible-description: root.focused ? "focused" : "";
 
     lift := Rectangle {
         y: root.focused ? -4px : 0px;
