@@ -53,6 +53,12 @@ export global Player {
     in property <[PlayerRow]> rows;
     // Rows with two lines under the title.
     in property <bool> tall;
+    // The trickplay tile for where a seek would land; no size, none.
+    in property <image> sheet-picture;
+    in property <int> tile-x;
+    in property <int> tile-y;
+    in property <int> tile-width;
+    in property <int> tile-height;
 }
 
 // Text over the picture reads the same in either theme.
@@ -222,6 +228,17 @@ export component PlayScreen inherits Rectangle {
             font-size: Theme.text-small;
         }
 
+        if Player.tile-width > 0 && Player.sheet-picture.width > 0: Image {
+            width: 320px;
+            height: self.width * Player.tile-height / Player.tile-width;
+            x: clamp(56px + (parent.width - 112px) * Player.progress - 160px, 56px, parent.width - 376px);
+            y: parent.height - 164px + parent.drop - self.height - 24px;
+            source: Player.sheet-picture;
+            source-clip-x: Player.tile-x;
+            source-clip-y: Player.tile-y;
+            source-clip-width: Player.tile-width;
+            source-clip-height: Player.tile-height;
+        }
         track := Rectangle {
             x: 56px;
             y: parent.height - 148px + parent.drop;

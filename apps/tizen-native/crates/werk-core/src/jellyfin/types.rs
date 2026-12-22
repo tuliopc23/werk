@@ -39,6 +39,9 @@ pub struct Item {
 
     pub user_data: Option<UserData>,
 
+    pub chapters: Option<Vec<Value>>,
+    pub trickplay: Option<Value>,
+
     pub channel_name: Option<String>,
     pub start_date: Option<String>,
 

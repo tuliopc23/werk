@@ -11,6 +11,8 @@ pub struct Track {
     pub label: String,
     pub language: String,
     pub codec: String,
+    /// The speakers it is mixed for, such as `5.1`.
+    pub layout: String,
     pub default: bool,
     pub forced: bool,
     /// Where a text subtitle is fetched from.
@@ -57,6 +59,7 @@ fn track(s: &Value) -> Track {
             .to_owned(),
         language: text(&s["Language"]),
         codec: text(&s["Codec"]).to_ascii_lowercase(),
+        layout: text(&s["ChannelLayout"]),
         default: s["IsDefault"] == true,
         forced: s["IsForced"] == true,
         url: s["DeliveryUrl"].as_str().map(str::to_owned),
@@ -138,7 +141,7 @@ pub fn versions(info: &Value, tv_audio: bool) -> Vec<Version> {
         for version in &mut list {
             version.fit_the_tv();
         }
-        list.sort_by_key(|v| (v.silent, !v.audio_decodes()));
+        list.sort_by_key(|v| (v.silent, !v.audio_decodes(), v.dolby_vision_only()));
     }
     list
 }
@@ -157,6 +160,17 @@ impl Version {
 
     /// Starts on a sound a TV plays where the file has one, and notes a file
     /// that has none and that the server doesn't convert.
+    /// Dolby Vision with no HDR10 under it, which these sets show wrongly.
+    fn dolby_vision_only(&self) -> bool {
+        let tags = self.about["visualTags"].as_array();
+        let tags: Vec<&str> = tags
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        tags.contains(&"DV") && !tags.iter().any(|t| t.starts_with("HDR"))
+    }
+
     fn fit_the_tv(&mut self) {
         if self.audio_decodes() {
             return;

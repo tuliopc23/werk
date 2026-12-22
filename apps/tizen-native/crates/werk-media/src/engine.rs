@@ -180,7 +180,10 @@ impl Playback {
         } else {
             server
                 .iter()
-                .map(|t| (t.label.clone(), t.codec.to_uppercase()))
+                .map(|t| {
+                    let detail = format!("{} {}", t.codec.to_uppercase(), t.layout);
+                    (t.label.clone(), detail.trim().to_owned())
+                })
                 .collect()
         };
         (list, self.audio_nth)

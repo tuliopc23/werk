@@ -18,7 +18,7 @@ use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
 use werk_core::remote::{Remote, Transport};
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
-use werk_media::{Command, Event, Fit, Out, Playback, parse_segments, profile, versions};
+use werk_media::{Command, Event, Fit, Out, Playback, Sheets, parse_segments, profile, versions};
 use werk_storage::images::Fit as ArtFit;
 
 use crate::languages;
@@ -60,6 +60,7 @@ enum Sheet {
     Failed,
     Still,
     Channels,
+    Chapters,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -78,6 +79,7 @@ enum Button {
     Channels,
     GoLive,
     FromStart,
+    Chapters,
 }
 
 impl Button {
@@ -95,7 +97,7 @@ impl Button {
             Button::Sleep => "moon",
             Button::Stats => "info",
             Button::LastChannel => "rotate-ccw",
-            Button::Channels => "list",
+            Button::Channels | Button::Chapters => "list",
             Button::GoLive => "skip-forward",
             Button::FromStart => "retry",
         }
@@ -115,6 +117,7 @@ impl Button {
             Button::Stats => "Statistics",
             Button::LastChannel => "Last channel",
             Button::Channels => "Channels",
+            Button::Chapters => "Chapters",
             Button::GoLive => "Go live",
             Button::FromStart => "From the start",
         }
@@ -549,6 +552,22 @@ impl PlayPage {
         }
     }
 
+    /// The file's chapters: name and start.
+    fn chapters(&self) -> Vec<(String, i64)> {
+        let all = self.item.as_ref().and_then(|i| i.chapters.as_ref());
+        all.into_iter()
+            .flatten()
+            .enumerate()
+            .filter_map(|(n, c)| {
+                let name = c["Name"].as_str().filter(|s| !s.is_empty());
+                Some((
+                    name.map_or_else(|| format!("Chapter {}", n + 1), str::to_owned),
+                    c["StartPositionTicks"].as_i64()? / 10_000,
+                ))
+            })
+            .collect()
+    }
+
     /// The versions the sheet lists, as places in the playback's own.
     fn listed(&self) -> Vec<usize> {
         let Some(playback) = &self.playback else {
@@ -848,6 +867,9 @@ impl PlayPage {
         {
             all.push(Button::Subtitles);
         }
+        if !self.live && self.chapters().len() > 1 {
+            all.push(Button::Chapters);
+        }
         if !self.live {
             all.push(Button::Speed);
         }
@@ -984,6 +1006,16 @@ impl PlayPage {
             detail: detail.to_owned(),
             checked,
         };
+        if sheet == Sheet::Chapters {
+            let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
+            let chapters = self.chapters();
+            let on = chapters.iter().rposition(|c| c.1 <= at);
+            return chapters
+                .iter()
+                .enumerate()
+                .map(|(i, (name, start))| row(name, &clock(*start), on == Some(i)))
+                .collect();
+        }
         if sheet == Sheet::Channels {
             return self
                 .lineup
@@ -1101,7 +1133,7 @@ impl PlayPage {
                     ),
                 ]
             }
-            Sheet::Channels => Vec::new(),
+            Sheet::Channels | Sheet::Chapters => Vec::new(),
             Sheet::Still => vec![row("Continue watching", "", false), row("Stop", "", false)],
             Sheet::Failed => std::iter::once(row("Try again", &self.error, false))
                 .chain(
@@ -1173,6 +1205,12 @@ impl PlayPage {
                 {
                     let id = id.clone();
                     self.go(id);
+                }
+            }
+            Sheet::Chapters => {
+                if let Some((_, start)) = self.chapters().get(row) {
+                    let start = *start;
+                    self.engine(loader, |p| p.seek(start));
                 }
             }
             Sheet::Failed => {
@@ -1434,6 +1472,7 @@ impl PlayPage {
                     }
                 }
                 Some(Button::Channels) => self.open_sheet(Sheet::Channels),
+                Some(Button::Chapters) => self.open_sheet(Sheet::Chapters),
                 Some(Button::GoLive) => {
                     // Opened again, a channel joins at its edge.
                     (self.behind, self.paused_at) = (Duration::ZERO, None);
@@ -1664,6 +1703,36 @@ impl View for PlayPage {
         let duration = p.map_or(0, |p| p.duration_ms);
         let position = self.seeking.map_or_else(|| self.position(now), |s| s.0);
         ui.set_live(self.live);
+        let preview = self.seeking.and_then(|(at, _)| {
+            let item = self.item.as_ref()?;
+            let version = &self.playback.as_ref()?.version()?.id;
+            let sheets = Sheets::read(item.trickplay.as_ref()?, version)?;
+            Some((sheets, sheets.tile(at), item.id.clone()))
+        });
+        if let Some((sheets, tile, id)) = preview {
+            let client = cx.loader.client();
+            let key = client.token.clone().unwrap_or_default();
+            let url = client.url(
+                &format!("/Videos/{id}/Trickplay/{}/{}.jpg", sheets.width, tile.sheet),
+                &[("api_key", key)],
+            );
+            let (width, height) = sheets.sheet_size();
+            let fit = ArtFit::Within {
+                width: width as u32,
+                height: height as u32,
+            };
+            let loader = cx.loader;
+            ui.set_sheet_picture(
+                cx.pictures
+                    .get(Some(url), fit, |url, fit| loader.picture(url, fit)),
+            );
+            ui.set_tile_x(tile.x as i32);
+            ui.set_tile_y(tile.y as i32);
+            ui.set_tile_width(sheets.width as i32);
+            ui.set_tile_height(sheets.height as i32);
+        } else {
+            ui.set_tile_width(0);
+        }
         let aired = self.on_now().filter(|_| self.live).map(|s| {
             let share = (jiff::Timestamp::now().as_millisecond() - s.start) as f32
                 / (s.end - s.start).max(1) as f32;
@@ -1773,6 +1842,7 @@ impl View for PlayPage {
             Some(Sheet::Stats) => "Statistics",
             Some(Sheet::Still) => "Are you still watching?",
             Some(Sheet::Channels) => "Channels",
+            Some(Sheet::Chapters) => "Chapters",
             Some(Sheet::Failed) => "Playback failed",
         };
         ui.set_sheet(heading.into());

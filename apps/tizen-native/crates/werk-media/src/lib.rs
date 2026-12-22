@@ -6,6 +6,7 @@ mod profile;
 mod segments;
 mod source;
 mod stall;
+mod trickplay;
 pub mod wire;
 
 pub use engine::{Out, Playback};
@@ -80,3 +81,5 @@ pub enum Event {
         ms: i64,
     },
 }
+
+pub use trickplay::{Sheets, Tile};
