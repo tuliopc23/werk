@@ -39,6 +39,7 @@ const OSD: Duration = Duration::from_secs(4);
 /// A held seek is sent this long after its last step.
 const SEEK_SETTLE: Duration = Duration::from_millis(400);
 const FRAME: Duration = Duration::from_millis(100);
+const PICKS: &str = "aiostreams-web-tracks";
 const CREDITS_TAIL_MS: i64 = 30_000;
 /// Sheet rows on screen at once.
 const ROWS: usize = 9;
@@ -227,6 +228,8 @@ pub struct PlayPage {
     info: Option<Value>,
     /// The versions whose addon subtitles have been asked for.
     subtitled: std::collections::HashSet<String>,
+    /// The audio and subtitle languages kept per show.
+    picks: Value,
     segments: Option<Value>,
     /// The episodes or channels either side of this one.
     previous: Option<String>,
@@ -342,6 +345,7 @@ impl PlayPage {
             playback: None,
             info: None,
             subtitled: Default::default(),
+            picks: Value::Null,
             segments: None,
             previous: None,
             next: None,
@@ -512,19 +516,29 @@ impl PlayPage {
                     if let Some(bitrate) = quality {
                         body["MaxStreamingBitrate"] = bitrate.into();
                     }
-                    client
-                        .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
-                        .await
-                        .map_err(|e| e.to_string())
+                    let path = format!("/Items/{id}/PlaybackInfo");
+                    let prefs = format!("/DisplayPreferences/{PICKS}");
+                    let query = [("client", PICKS.to_owned()), ("userId", client.user())];
+                    let (info, picks) = tokio::join!(
+                        client.post::<Value>(&path, &body),
+                        client.get::<Value>(&prefs, &query)
+                    );
+                    (
+                        info.map_err(|e| e.to_string()),
+                        picks.unwrap_or_default()["CustomPrefs"].clone(),
+                    )
                 },
-                |p, loader, info| match info {
-                    Ok(info) => {
-                        p.info = Some(info);
-                        p.start(loader);
-                    }
-                    Err(error) => {
-                        p.error = error;
-                        p.sheet = Some(Sheet::Failed);
+                |p, loader, (info, picks)| {
+                    p.picks = picks;
+                    match info {
+                        Ok(info) => {
+                            p.info = Some(info);
+                            p.start(loader);
+                        }
+                        Err(error) => {
+                            p.error = error;
+                            p.sheet = Some(Sheet::Failed);
+                        }
                     }
                 },
             );
@@ -637,6 +651,52 @@ impl PlayPage {
         );
     }
 
+    /// What a pick is kept under: an episode's series, or a channel.
+    fn show(&self) -> Option<&str> {
+        if self.live {
+            return Some(&self.item_id);
+        }
+        self.item.as_ref()?.series_id.as_deref()
+    }
+
+    /// Keeps the language just picked as the show's, on the server.
+    fn keep_pick(&mut self, loader: &Loader, audio: bool) {
+        let (Some(show), Some(playback)) = (self.show().map(str::to_owned), &self.playback) else {
+            return;
+        };
+        let (spoken, written) = playback.languages();
+        let Some(lang) = (if audio { spoken } else { written }).filter(|l| !l.is_empty()) else {
+            return;
+        };
+        let old = self.picks[&show].as_str().unwrap_or("|");
+        let (mut was_audio, mut was_subtitle) = old.split_once('|').unwrap_or_default();
+        if audio {
+            was_audio = lang;
+        } else {
+            was_subtitle = lang;
+        }
+        let entry = format!("{was_audio}|{was_subtitle}");
+        if !self.picks.is_object() {
+            self.picks = json!({});
+        }
+        self.picks[&show] = entry.into();
+        let (client, picks) = (loader.client().clone(), self.picks.clone());
+        self.spawn(
+            loader,
+            async move {
+                let query = [("client", PICKS.to_owned()), ("userId", client.user())];
+                let url = client.url(&format!("/DisplayPreferences/{PICKS}"), &query);
+                let request = client
+                    .http()
+                    .post(url)
+                    .header("Authorization", client.authorization())
+                    .json(&json!({ "Id": PICKS, "Client": PICKS, "CustomPrefs": picks }));
+                let _ = request.send().await;
+            },
+            |_, _, ()| {},
+        );
+    }
+
     /// Addons' subtitles are slow to gather, so they are asked for after the
     /// stream is already on its way.
     fn later_subtitles(&mut self, loader: &Loader) {
@@ -742,6 +802,13 @@ impl PlayPage {
         );
         if let Some(segments) = &self.segments {
             playback.segments = parse_segments(segments);
+        }
+        if let Some((audio, subtitle)) = self
+            .show()
+            .and_then(|show| self.picks[show].as_str()?.split_once('|'))
+        {
+            let kept = |v: &'_ str| (!v.is_empty()).then(|| v.to_owned());
+            playback.prefer(kept(audio).as_deref(), kept(subtitle).as_deref());
         }
         // A file the server has no segments for may name them in its chapters.
         if playback.segments.is_empty() && settings::on(loader.store(), &user, "chapterSkips") {
@@ -1267,7 +1334,10 @@ impl PlayPage {
                 }),
                 None => self.engine(loader, |p| p.choose_version(row)),
             },
-            Sheet::Audio => self.engine(loader, |p| p.choose_audio(row)),
+            Sheet::Audio => {
+                self.engine(loader, |p| p.choose_audio(row));
+                self.keep_pick(loader, true);
+            }
             Sheet::Subtitles => {
                 let tracks = self
                     .playback
@@ -1280,7 +1350,10 @@ impl PlayPage {
                         self.delay = (self.delay + by).clamp(-DELAY_LIMIT, DELAY_LIMIT);
                         self.sheet = Some(sheet);
                     }
-                    None => self.engine(loader, |p| p.choose_subtitle(row)),
+                    None => {
+                        self.engine(loader, |p| p.choose_subtitle(row));
+                        self.keep_pick(loader, false);
+                    }
                 }
             }
             Sheet::Speed => {

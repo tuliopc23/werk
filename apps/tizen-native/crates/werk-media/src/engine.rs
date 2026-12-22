@@ -50,6 +50,7 @@ pub struct Playback {
     pub subtitle: Option<i64>,
     /// The subtitle track inside the file being shown, and its line.
     pub embedded: Option<usize>,
+    defaulted: bool,
     pub cue: String,
     cue_left: i64,
     player_audio: Vec<String>,
@@ -93,6 +94,7 @@ impl Playback {
             audio: None,
             subtitle: None,
             embedded: None,
+            defaulted: false,
             cue: String::new(),
             cue_left: 0,
             player_audio: Vec::new(),
@@ -133,6 +135,7 @@ impl Playback {
                 .position(|t| Some(t.index) == self.audio)
                 .unwrap_or(0);
             self.embedded = None;
+            self.defaulted = false;
             self.cue.clear();
             self.player_audio.clear();
             self.player_subtitles.clear();
@@ -267,10 +270,83 @@ impl Playback {
         self.embedded = row
             .checked_sub(files.len() + 1)
             .filter(|n| *n < self.player_subtitles.len());
+        self.defaulted = true;
         self.cue.clear();
         let mut out = vec![Out::Do(Command::Subtitle(self.embedded))];
         out.extend(self.progress("SubtitleTrackChange"));
         out
+    }
+
+    /// Turns on the server's preferred subtitles where they are inside the
+    /// video, which only the player can draw. Once a version.
+    fn default_inside(&mut self) -> Option<Out> {
+        if self.defaulted || self.subtitle.is_some() || self.player_subtitles.is_empty() {
+            return None;
+        }
+        self.defaulted = true;
+        let version = self.version()?;
+        let nth = version
+            .subtitles
+            .iter()
+            .filter(|t| t.url.is_none())
+            .position(|t| Some(t.index) == version.default_subtitle)
+            .filter(|n| *n < self.player_subtitles.len())?;
+        self.embedded = Some(nth);
+        Some(Out::Do(Command::Subtitle(Some(nth))))
+    }
+
+    /// The languages picked for this show before, ahead of the server's
+    /// defaults: `off` for no subtitles. Call before the version opens.
+    pub fn prefer(&mut self, audio: Option<&str>, subtitle: Option<&str>) {
+        let Some(version) = self.versions.get_mut(self.current) else {
+            return;
+        };
+        let same = |t: &Track, lang: &str| t.language.eq_ignore_ascii_case(lang);
+        if let Some(track) =
+            audio.and_then(|lang| version.audio.iter().find(|t| same(t, lang) && decodes(t)))
+        {
+            version.default_audio = Some(track.index);
+        }
+        match subtitle {
+            Some("off") => version.default_subtitle = None,
+            Some(lang) => {
+                // A subtitle's type can follow its language, as `eng:forced`.
+                let (lang, forced) = lang
+                    .split_once(':')
+                    .map_or((lang, false), |(l, kind)| (l, kind == "forced"));
+                let found = version
+                    .subtitles
+                    .iter()
+                    .filter(|t| same(t, lang))
+                    .max_by_key(|t| t.forced == forced);
+                if let Some(track) = found {
+                    version.default_subtitle = Some(track.index);
+                }
+            }
+            None => {}
+        }
+        self.take_tracks();
+    }
+
+    /// The language of the audio and of the subtitles that are on.
+    pub fn languages(&self) -> (Option<&str>, Option<&str>) {
+        let Some(version) = self.version() else {
+            return (None, None);
+        };
+        let audio = version
+            .audio
+            .get(self.audio_nth)
+            .map(|t| t.language.as_str());
+        let subtitle = match (self.subtitle, self.embedded) {
+            (Some(index), _) => version.subtitles.iter().find(|t| t.index == index),
+            (None, Some(nth)) => version
+                .subtitles
+                .iter()
+                .filter(|t| t.url.is_none())
+                .nth(nth),
+            (None, None) => return (audio, Some("off")),
+        };
+        (audio, subtitle.map(|t| t.language.as_str()))
     }
 
     /// Takes the subtitle files a version has gained since it was listed.
@@ -425,7 +501,7 @@ impl Playback {
             Event::Tracks { audio, subtitles } => {
                 self.player_audio = audio;
                 self.player_subtitles = subtitles;
-                Vec::new()
+                self.default_inside().into_iter().collect()
             }
             Event::Cue { text, ms } => {
                 if self.embedded.is_some() {
@@ -647,18 +723,20 @@ mod tests {
     #[test]
     fn the_players_own_tracks_are_offered_after_the_servers_files() {
         let mut p = tracks();
-        // A track the server gives no file for cannot be drawn from a file.
+        // A track the server gives no file for cannot be drawn from a file, so
+        // the preferred one inside the video is turned on in the player.
         assert_eq!(p.subtitle, None);
-        p.event(Event::Tracks {
+        let out = p.event(Event::Tracks {
             audio: vec!["eng".into(), "por".into()],
             subtitles: vec!["eng".into()],
         });
+        assert_eq!(out, [Out::Do(Command::Subtitle(Some(0)))]);
         assert_eq!(p.audio_tracks().0.len(), 2);
         assert!(p.choose_audio(1).contains(&Out::Do(Command::Audio(1))));
         assert_eq!(p.audio_tracks().1, 1);
 
         let (rows, on) = p.subtitle_tracks();
-        assert_eq!((rows.len(), on), (2, 0));
+        assert_eq!((rows.len(), on), (2, 2));
         assert!(
             p.choose_subtitle(1)
                 .contains(&Out::Do(Command::Subtitle(None)))
@@ -669,6 +747,19 @@ mod tests {
                 .contains(&Out::Do(Command::Subtitle(Some(0))))
         );
         assert_eq!((p.subtitle, p.embedded), (None, Some(0)));
+    }
+
+    #[test]
+    fn a_shows_picks_come_before_the_defaults() {
+        let mut p = tracks();
+        for track in &mut p.versions[0].subtitles {
+            track.language = if track.index == 3 { "eng" } else { "por" }.into();
+        }
+        p.prefer(None, Some("por"));
+        assert_eq!(p.subtitle, Some(4));
+        assert_eq!(p.languages().1, Some("por"));
+        p.prefer(None, Some("off"));
+        assert_eq!((p.subtitle, p.languages().1), (None, Some("off")));
     }
 
     #[test]
@@ -683,6 +774,7 @@ mod tests {
             text: "Hello".into(),
             ms: 1_000,
         };
+        p.choose_subtitle(0);
         p.event(line());
         assert_eq!(p.cue, "");
         p.choose_subtitle(2);
