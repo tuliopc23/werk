@@ -306,6 +306,10 @@ pub struct PlayPage {
     /// Whether the account may have the server convert, and the most it asks.
     may_convert: bool,
     quality: u64,
+    /// The subtitle languages the list keeps to, and whether it is showing
+    /// the rest too.
+    mine: Vec<String>,
+    every_language: bool,
     live: bool,
     /// The same channel's next feed, for when this one fails.
     fallback: Option<String>,
@@ -471,6 +475,8 @@ impl PlayPage {
             season: 1,
             may_convert: false,
             quality: 0,
+            mine: Vec::new(),
+            every_language: false,
             live: false,
             out: VecDeque::new(),
             osd_until: None,
@@ -587,6 +593,19 @@ impl PlayPage {
             |p, _, user| {
                 p.autoplay = user["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
                 p.may_convert = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
+                let prefs = &user["Configuration"];
+                if prefs["ListPreferredSubtitlesOnly"] != false {
+                    let list = prefs["SubtitleLanguages"].as_array().into_iter().flatten();
+                    p.mine = list.filter_map(Value::as_str).map(str::to_owned).collect();
+                    if p.mine.is_empty() {
+                        let one = prefs["SubtitleLanguagePreference"].as_str();
+                        p.mine = one
+                            .filter(|l| !l.is_empty())
+                            .map(str::to_owned)
+                            .into_iter()
+                            .collect();
+                    }
+                }
             },
         );
         self.packs(loader);
@@ -1315,6 +1334,25 @@ impl PlayPage {
         self.row = rows.iter().position(|r| r.checked).unwrap_or(0);
     }
 
+    /// The subtitle rows shown, by their place with "Off" first.
+    fn listed_subtitles(&self) -> Vec<usize> {
+        let Some(playback) = &self.playback else {
+            return Vec::new();
+        };
+        let (tracks, on) = playback.subtitle_tracks();
+        std::iter::once(0)
+            .chain(
+                tracks
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, (name, _))| {
+                        self.every_language || i + 1 == on || languages::listed(name, &self.mine)
+                    })
+                    .map(|(i, _)| i + 1),
+            )
+            .collect()
+    }
+
     fn extras(&self, on: usize) -> Vec<Extra> {
         let mut out = Vec::new();
         // Lines the app draws itself can be moved in time.
@@ -1508,11 +1546,18 @@ impl PlayPage {
             }
             Sheet::Subtitles => {
                 let (tracks, on) = playback.subtitle_tracks();
-                let mut rows: Vec<_> = std::iter::once(("Off".to_owned(), String::new()))
+                let all: Vec<_> = std::iter::once(("Off".to_owned(), String::new()))
                     .chain(tracks)
-                    .enumerate()
-                    .map(|(i, (name, detail))| row(&languages::name(&name), &detail, i == on))
                     .collect();
+                let mut rows: Vec<_> = self
+                    .listed_subtitles()
+                    .into_iter()
+                    .filter_map(|i| Some((i, all.get(i)?)))
+                    .map(|(i, (name, detail))| row(&languages::name(name), detail, i == on))
+                    .collect();
+                if rows.len() < all.len() {
+                    rows.push(row("More languages", "", false));
+                }
                 for extra in self.extras(on) {
                     let delay = format!("Now {:+.2} s", f64::from(self.delay) / 1000.0);
                     let size = SIZES[self.look.step];
@@ -1640,13 +1685,21 @@ impl PlayPage {
                 self.keep_pick(loader, true);
             }
             Sheet::Subtitles => {
-                let tracks = self
+                let listed = self.listed_subtitles();
+                let all = self
                     .playback
                     .as_ref()
-                    .map_or(0, |p| p.subtitle_tracks().0.len());
+                    .map_or(0, |p| p.subtitle_tracks().0.len())
+                    + 1;
+                let more = usize::from(listed.len() < all);
+                if more == 1 && row == listed.len() {
+                    self.every_language = true;
+                    self.sheet = Some(sheet);
+                    return;
+                }
                 let on = self.playback.as_ref().map_or(0, |p| p.subtitle_tracks().1);
                 let extra = row
-                    .checked_sub(tracks + 1)
+                    .checked_sub(listed.len() + more)
                     .and_then(|i| self.extras(on).get(i).copied());
                 match extra {
                     // Stays open, to be pressed again.
@@ -1655,6 +1708,7 @@ impl PlayPage {
                         self.sheet = Some(sheet);
                     }
                     None => {
+                        let row = listed.get(row).copied().unwrap_or(0);
                         self.engine(loader, |p| p.choose_subtitle(row));
                         self.keep_pick(loader, false);
                     }

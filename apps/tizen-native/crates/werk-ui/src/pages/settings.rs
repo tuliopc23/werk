@@ -145,6 +145,13 @@ pub const PRESETS: [(&str, u32, u32); 9] = [
     ("Ocean", 0x1a72a8, 0x050a0d),
 ];
 
+const ON_UNLESS_OFF: [&str; 4] = [
+    "PlayDefaultAudioTrack",
+    "RememberAudioSelections",
+    "RememberSubtitleSelections",
+    "ListPreferredSubtitlesOnly",
+];
+
 pub struct SettingsPage {
     section: &'static str,
     /// What the server says it can do, which decides some home rows.
@@ -188,6 +195,13 @@ impl SettingsPage {
             At::Server(field) => match self.configuration.as_ref().map(|c| &c[field]) {
                 Some(Value::String(s)) => s.clone(),
                 Some(Value::Bool(b)) => b.to_string(),
+                Some(Value::Array(all)) => all
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(","),
+                // These are on unless the account says otherwise.
+                _ if ON_UNLESS_OFF.contains(&field) => "true".into(),
                 _ => String::new(),
             },
         }
@@ -214,8 +228,16 @@ impl SettingsPage {
                 let Some(configuration) = &mut self.configuration else {
                     return;
                 };
+                let list = || -> Vec<&str> { value.split(',').filter(|s| !s.is_empty()).collect() };
+                // The single-language field follows the list's first.
+                if let Some(one) = field.strip_suffix('s').filter(|f| f.ends_with("Language")) {
+                    let first = list().first().copied().unwrap_or_default().to_owned();
+                    configuration[format!("{one}Preference")] = first.into();
+                }
                 configuration[field] = match &configuration[field] {
+                    Value::Array(_) => list().into(),
                     Value::Bool(_) => Value::Bool(value == "true"),
+                    _ if ON_UNLESS_OFF.contains(&field) => Value::Bool(value == "true"),
                     _ => Value::String(value),
                 };
                 let body = configuration.clone();
@@ -267,6 +289,13 @@ impl SettingsPage {
         let text = layout::changed(&ids, &now, id, change);
         let user = cx.client().user();
         settings::set(cx.loader.store(), &user, "homeRows", &text);
+    }
+
+    /// Whether the server keeps this list in the account's configuration.
+    fn has_list(&self, field: &str) -> bool {
+        self.configuration
+            .as_ref()
+            .is_some_and(|c| c[field].is_array())
     }
 
     fn rows(&self, loader: &Loader) -> Vec<Row> {
@@ -408,13 +437,35 @@ impl SettingsPage {
             ],
             "audio" => vec![
                 Heading("Language"),
-                Choice(
-                    Server("AudioLanguagePreference"),
-                    "Audio language",
-                    "A version plays this when it has it, otherwise its own default.",
-                    languages(&[
-                        ("", "The version's default"),
-                        ("OriginalLanguage", "Original language"),
+                if self.has_list("AudioLanguages") {
+                    Many(
+                        Server("AudioLanguages"),
+                        "Audio languages",
+                        "A version plays the first of these it has, otherwise its own default. Original language is the one the title was made in.",
+                        languages(&[("OriginalLanguage", "Original language")]),
+                    )
+                } else {
+                    Choice(
+                        Server("AudioLanguagePreference"),
+                        "Audio language",
+                        "A version plays this when it has it, otherwise its own default.",
+                        languages(&[
+                            ("", "The version's default"),
+                            ("OriginalLanguage", "Original language"),
+                        ]),
+                    )
+                },
+                Many(
+                    Server("AudioTypes"),
+                    "Audio types",
+                    "When a version has more than one kind of audio track, the first of these it has plays.",
+                    options(&[
+                        ("main", "Main"),
+                        (
+                            "description",
+                            "Audio description, narrating what is on screen",
+                        ),
+                        ("commentary", "Commentary"),
                     ]),
                 ),
                 Toggle(
@@ -430,11 +481,36 @@ impl SettingsPage {
             ],
             "subtitles" => vec![
                 Heading("Language"),
-                Choice(
-                    Server("SubtitleLanguagePreference"),
-                    "Subtitle language",
-                    "",
-                    languages(&[("", "Any")]),
+                if self.has_list("SubtitleLanguages") {
+                    Many(
+                        Server("SubtitleLanguages"),
+                        "Subtitle languages",
+                        "Tried in order for the subtitles the setting below shows.",
+                        languages(&[]),
+                    )
+                } else {
+                    Choice(
+                        Server("SubtitleLanguagePreference"),
+                        "Subtitle language",
+                        "",
+                        languages(&[("", "Any")]),
+                    )
+                },
+                Many(
+                    Server("SubtitleTypes"),
+                    "Subtitle types",
+                    "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last.",
+                    options(&[
+                        ("normal", "Full"),
+                        ("sdh", "SDH, with sounds described"),
+                        ("forced", "Forced, for foreign parts only"),
+                        ("signs", "Signs and songs"),
+                    ]),
+                ),
+                Toggle(
+                    Server("ListPreferredSubtitlesOnly"),
+                    "List only my languages",
+                    "The player's subtitle menu lists subtitles in your languages, ones without a language and the one on. The rest wait under More languages.",
                 ),
                 Choice(
                     Server("SubtitleMode"),
@@ -907,8 +983,10 @@ impl SettingsPage {
             .configuration
             .as_ref()
             .is_none_or(|c| c["EnableNextEpisodeAutoPlay"] != false);
-        let At::Key(key) = at else {
-            return true;
+        let key = match at {
+            At::Key(key) => key,
+            At::Server(field @ ("AudioTypes" | "SubtitleTypes")) => return self.has_list(field),
+            At::Server(_) => return true,
         };
         match key {
             "stillWatching" | "nextCountdown" => autoplay && kept("nextPrompt") != "off",
