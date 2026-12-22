@@ -3,6 +3,7 @@ use std::sync::Arc;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+use super::types::{Item, ItemList};
 use crate::{CoreError, ResponseCache};
 
 /// The most one answer or picture may weigh.
@@ -20,6 +21,10 @@ pub const CLIENT_NAME: &str = "Werk Tizen";
 
 /// Answers from a proxy in front of a server that is down.
 const GATEWAY_DOWN: [u16; 8] = [502, 504, 520, 521, 522, 523, 524, 530];
+
+/// What a title's page shows beyond a row's fields.
+const DETAIL_FIELDS: &str = "AirTime,Chapters,ExternalUrls,Genres,Overview,People,\
+    PrimaryImageAspectRatio,ProductionLocations,ProviderIds,RemoteTrailers,Studios,Taglines,Trickplay";
 
 #[derive(Clone)]
 pub struct Client {
@@ -152,6 +157,29 @@ impl Client {
             return Ok(serde_json::from_value(Value::Null)?);
         }
         Ok(serde_json::from_slice(&body)?)
+    }
+
+    /// What looks a title up in full. By id in a list: `/Items/{id}` always
+    /// carries the versions, which makes the server run its add-ons.
+    pub fn title_query(&self, id: &str) -> Vec<(&'static str, String)> {
+        vec![
+            ("userId", self.user_id.clone().unwrap_or_default()),
+            ("Ids", id.to_owned()),
+            ("Fields", DETAIL_FIELDS.to_owned()),
+        ]
+    }
+
+    /// A title in full, without its versions.
+    pub async fn title(&self, id: &str) -> Result<Item, CoreError> {
+        let found: ItemList = self.get("/Items", &self.title_query(id)).await?;
+        let first = found.items.into_iter().next();
+        first.ok_or_else(|| CoreError::NotFound(id.to_owned()))
+    }
+
+    /// The last answer [`Client::title`] had for this one.
+    pub fn kept_title(&self, id: &str) -> Option<Item> {
+        let found: ItemList = self.cached("/Items", &self.title_query(id))?;
+        found.items.into_iter().next()
     }
 
     /// Makes one of the web app's calls. A read is kept as [`Client::get`]

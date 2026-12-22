@@ -418,10 +418,10 @@ fn party_item(item: &Value, source: Option<&Value>) -> PartyItem {
 /// What starting `id` for the party plays: it, and the episodes after it.
 pub async fn items_for(client: Client, id: String, version: Option<String>) -> Vec<PartyItem> {
     let user = client.user();
-    let asked = [("userId", user)];
-    let Ok(item) = client.get::<Value>(&format!("/Items/{id}"), &asked).await else {
+    let Ok(found) = client.title(&id).await else {
         return Vec::new();
     };
+    let item = serde_json::to_value(found).unwrap_or_default();
     let source = match &version {
         Some(version) => playable(&client, &id)
             .await
@@ -430,6 +430,7 @@ pub async fn items_for(client: Client, id: String, version: Option<String>) -> V
         None => None,
     };
     let mut all = vec![party_item(&item, source.as_ref())];
+    let asked = [("userId", user)];
     if let Some(show) = item["SeriesId"]
         .as_str()
         .filter(|_| item["Type"] == "Episode")

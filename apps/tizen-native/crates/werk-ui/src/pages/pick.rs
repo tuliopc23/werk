@@ -53,10 +53,8 @@ impl PickPage {
                 let asked = [("userId", user.clone())];
                 match what.as_str() {
                     "version" => {
-                        let about = client
-                            .get::<Value>(&format!("/Items/{item}"), &asked)
-                            .await
-                            .unwrap_or_default();
+                        let about = client.title(&item).await.unwrap_or_default();
+                        let about = serde_json::to_value(about).unwrap_or_default();
                         let info = client
                             .post::<Value>(
                                 &format!("/Items/{item}/PlaybackInfo"),

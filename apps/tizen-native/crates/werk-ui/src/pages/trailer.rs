@@ -273,12 +273,9 @@ impl TrailerPage {
             let (title, address) = match pasted {
                 Some(address) => (name_of(&address).to_owned(), address),
                 None => {
-                    let item: Value = client
-                        .get(&format!("/Items/{id}"), &[("userId", client.user())])
-                        .await
-                        .unwrap_or_default();
-                    let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-                    (text(&item["Name"]), text(&item["RemoteTrailers"][0]["Url"]))
+                    let item = client.title(&id).await.unwrap_or_default();
+                    let trailer = item.remote_trailers.into_iter().find_map(|t| t.url);
+                    (item.name.unwrap_or_default(), trailer.unwrap_or_default())
                 }
             };
             let found = match youtube_id(&address) {

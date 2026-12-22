@@ -235,6 +235,12 @@ fn serve() -> (String, Arc<Mutex<Vec<String>>>) {
                 let body = match path {
                     "/sub.srt" => late_subtitles(),
                     "/Items/synced/PlaybackInfo" => synced_playback(&served).to_string(),
+                    // A title looked up in full is a list of the one.
+                    "/Items" if target.contains("Ids=") => {
+                        let id = target.split("Ids=").nth(1).unwrap_or_default();
+                        let id = id.split('&').next().unwrap_or_default();
+                        json!({ "Items": [answer(&format!("/Items/{id}"))] }).to_string()
+                    }
                     _ => answer(path).to_string(),
                 };
                 let _ = write!(

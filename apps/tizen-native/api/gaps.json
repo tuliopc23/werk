@@ -199,24 +199,6 @@
    }
   },
   {
-   "operation": "getAIOStreamsHistoryExport",
-   "method": "GET",
-   "path": "/AIOStreams/History/Export",
-   "server": "jellyfin",
-   "page": "History and playlists",
-   "web": [
-    "app/history/page.tsx:720"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
-   }
-  },
-  {
    "operation": "getAIOStreamsUsers",
    "method": "GET",
    "path": "/AIOStreams/Users",
@@ -262,11 +244,8 @@
     "lib/settings/store.ts:139"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "client",
-     "userId"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 1,
@@ -283,11 +262,8 @@
     "lib/playback/show-tracks.ts:69"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "client",
-     "userId"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 1,
@@ -363,8 +339,7 @@
      "Filters",
      "PersonIds",
      "MinPremiereDate",
-     "MaxPremiereDate",
-     "Fields"
+     "MaxPremiereDate"
     ],
     "bodyMissing": [],
     "fieldsMissing": [
@@ -419,12 +394,8 @@
     "lib/artwork/urls.ts:98"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "tag",
-     "maxWidth",
-     "quality"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -442,10 +413,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "tag",
-     "quality"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -462,12 +430,8 @@
     "lib/artwork/urls.ts:98"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "tag",
-     "maxWidth",
-     "quality"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1193,24 +1157,6 @@
    }
   },
   {
-   "operation": "getV1ByIdStatus",
-   "method": "GET",
-   "path": "/v1/{id}/status",
-   "server": "pairing",
-   "page": "Devices and party",
-   "web": [
-    "lib/pairing/client.ts"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
-   }
-  },
-  {
    "operation": "getV1Items",
    "method": "GET",
    "path": "/v1/items",
@@ -1531,11 +1477,8 @@
     "lib/settings/store.ts:172"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "client",
-     "userId"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1552,33 +1495,12 @@
     "lib/playback/show-tracks.ts:164"
    ],
    "native": {
-    "called": false,
-    "queryMissing": [
-     "client",
-     "userId"
-    ],
+    "called": true,
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
     "fieldsTotal": 0
-   }
-  },
-  {
-   "operation": "postItemsByItemIdChooseFile",
-   "method": "POST",
-   "path": "/Items/{itemId}/ChooseFile",
-   "server": "jellyfin",
-   "page": "Playback",
-   "web": [
-    "lib/playback/start.ts:67"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 1,
-    "fieldsTotal": 1
    }
   },
   {
@@ -1642,26 +1564,6 @@
     ],
     "fieldsRead": 61,
     "fieldsTotal": 79
-   }
-  },
-  {
-   "operation": "postLiveStreamsClose",
-   "method": "POST",
-   "path": "/LiveStreams/Close",
-   "server": "jellyfin",
-   "page": "Playback",
-   "web": [
-    "lib/playback/transcoding.ts:88"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [
-     "liveStreamId"
-    ],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
    }
   },
   {
@@ -1864,7 +1766,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -1884,7 +1786,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -1904,7 +1806,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -1924,7 +1826,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -1944,7 +1846,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -1984,7 +1886,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],
@@ -2004,7 +1906,7 @@
     "lib/remote/control.ts:53"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [
      "seekPositionTicks"
     ],

@@ -650,11 +650,11 @@ impl Page for PartyPage {
             |p, _, answer| p.name = answer.unwrap_or_default(),
         );
         if let Some(item) = &self.item_id {
-            let user = cx.client().user();
             cx.get(
-                format!("/Items/{item}"),
-                vec![("userId", user)],
+                "/Items",
+                cx.client().title_query(item),
                 |v| {
+                    let v = &v["Items"][0];
                     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
                     let name = text(&v["Name"]);
                     match v["SeriesName"].as_str() {

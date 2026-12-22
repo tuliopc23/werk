@@ -405,10 +405,6 @@ impl Loader {
         });
     }
 
-    fn user_query(&self) -> [(&'static str, String); 1] {
-        [("userId", self.client.user_id.clone().unwrap_or_default())]
-    }
-
     /// Asks, as the app opens, whether there is anyone to choose between.
     pub fn ask_who(&self) {
         let this = self.clone();
@@ -526,12 +522,10 @@ impl Loader {
     pub fn detail(&self, id: String) {
         let this = self.clone();
         self.task(async move {
-            let path = format!("/Items/{id}");
-            let query = this.user_query();
-            if let Some(item) = this.client.cached::<Item>(&path, &query) {
+            if let Some(item) = this.client.kept_title(&id) {
                 this.send(Msg::Detail(Box::new(item)));
             }
-            if let Ok(item) = this.client.get::<Item>(&path, &query).await {
+            if let Ok(item) = this.client.title(&id).await {
                 this.send(Msg::Detail(Box::new(item)));
             }
         });

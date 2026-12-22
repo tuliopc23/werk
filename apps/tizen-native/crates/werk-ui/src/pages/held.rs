@@ -127,11 +127,11 @@ async fn up_to(client: &Client, id: &str) -> bool {
         return true;
     }
     let user = client.user();
-    let asked = [("userId", user.clone())];
-    let Ok(episode) = client.get::<Value>(&format!("/Items/{id}"), &asked).await else {
+    let Ok(episode) = client.title(id).await else {
         return false;
     };
-    let series = episode["SeriesId"].as_str().unwrap_or_default();
+    let series = episode.series_id.clone().unwrap_or_default();
+    let asked = [("userId", user.clone())];
     let Ok(all) = client
         .get::<Value>(&format!("/Shows/{series}/Episodes"), &asked)
         .await
@@ -139,7 +139,7 @@ async fn up_to(client: &Client, id: &str) -> bool {
         return false;
     };
     let number = |e: &Value| Some((e["ParentIndexNumber"].as_i64()?, e["IndexNumber"].as_i64()?));
-    let Some(last) = number(&episode) else {
+    let Some(last) = episode.parent_index_number.zip(episode.index_number) else {
         return false;
     };
     let now = jiff::Timestamp::now();

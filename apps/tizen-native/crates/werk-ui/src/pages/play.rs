@@ -736,13 +736,9 @@ impl PlayPage {
                 .filter(|n| *n > 0);
         {
             let (client, id) = (client.clone(), id.clone());
-            let user = user.clone();
             self.spawn(
                 loader,
-                async move {
-                    let path = format!("/Items/{id}");
-                    client.get::<Item>(&path, &[("userId", user)]).await
-                },
+                async move { client.title(&id).await },
                 |p, loader, item| {
                     if let Ok(item) = item {
                         if item.is("Series") {

@@ -1,4 +1,8 @@
 {
   "BaseItemDto.ExternalUrls": "components/media/external-links.tsx: shownLinks returns [] when currentHost().tv",
-  "BaseItemDto.ProviderIds": "lib/playback/upscaling.ts and now-playing.ts: the shell hosts' upscaling and now-playing card"
+  "BaseItemDto.ProviderIds": "lib/playback/upscaling.ts and now-playing.ts: the shell hosts' upscaling and now-playing card",
+  "GET /AIOStreams/History/Export": "app/history/page.tsx: saves a file, which a TV has nowhere to put",
+  "POST /Items/{itemId}/ChooseFile": "lib/playback/start.ts: only the shells' own torrent engine asks",
+  "POST /LiveStreams/Close": "lib/playback/transcoding.ts: stock Jellyfin only; this server has no such route",
+  "GET /v1/{id}/status": "lib/pairing/client.ts followPairing: the phone's side; the TV is the one followed"
 }

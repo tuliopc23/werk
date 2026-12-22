@@ -507,6 +507,7 @@ const shape = (path: string) => path.replace(/\{[^}]*\}/g, '{}');
 
 function operationId(method: string, path: string) {
   const words = path
+    .slice(1)
     .split('/')
     .filter(Boolean)
     .map((p) => (p.startsWith('{') ? `By${p[1].toUpperCase()}${p.slice(2, -1)}` : p));
@@ -678,6 +679,7 @@ for (const name of readdirSync(routeDir).filter((f) => f.endsWith('.ts') && !f.e
 }
 const matches = (route: string, path: string) => {
   const pattern = route
+    .slice(1)
     .split('/')
     .map((p) => (p.startsWith(':') || p.includes('{') ? '[^/]+' : p.replace(/[.*+?^$()|[\]\\]/g, '\\$&')))
     .join('/');
@@ -745,11 +747,36 @@ function fields(s: Schema | undefined, into: Set<string>, seen = new Set<string>
   return into;
 }
 
-/** A path as the native code would quote it: its fixed pieces in order. */
+/** Native sources with their named string constants written into the paths. */
+const written = rust.map((text) => {
+  for (const [, name, value] of text.matchAll(/const (\w+): &str = "([^"]*)"/g))
+    text = text.replaceAll(`{${name}}`, value!);
+  return text;
+});
+
+/**
+ * The files that make a call: a quoted path with the same pieces. A piece the
+ * native code fills in as it goes counts when the file names its value.
+ */
 function called(path: string) {
-  const pieces = path.split(/\{[^}]*\}/).map((p) => p.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
-  const pattern = new RegExp(`${pieces.join('(\\{[^}]*\\}|[^"/?]+)')}(?=["?{])`, 'i');
-  return rust.filter((text) => pattern.test(text));
+  const escape = (p: string) => p.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+  const words: string[] = [];
+  const pattern = '/' + path
+    .slice(1)
+    .split('/')
+    .map((segment) => {
+      // A piece the web fills in, whole or with an ending such as `.jpg`.
+      const filled = /^\{[^}]*\}(\.\w+)?$/.exec(segment);
+      if (filled) return `(?:\\{[^}]*\\}|[^"/?]+)${filled[1] ? `\\${filled[1]}` : ''}`;
+      words.push(segment);
+      return `(?:${escape(segment)}|(\\{[^}]*\\}))`;
+    })
+    .join('/');
+  return written.filter((text) =>
+    [...text.matchAll(new RegExp(`${pattern}(?=["?{])`, 'gi'))].some((found) =>
+      found.slice(1).every((filled, i) => !filled || new RegExp(`["':]${words[i]}"`).test(text))
+    )
+  );
 }
 
 const PAGES: [RegExp, string][] = [
@@ -766,7 +793,7 @@ const page = (op: Operation) =>
   : op.server === 'party' || op.server === 'pairing' ? 'Devices and party'
   : (PAGES.find(([p]) => p.test(op.path))?.[1] ?? 'Account and settings');
 
-const gaps = ordered.map((op) => {
+const gaps = ordered.filter((op) => !NOT_ON_TV[`${op.method.toUpperCase()} ${op.path}`]).map((op) => {
   const files = called(op.path);
   const here = files.join('\n');
   const wanted = new Set<string>();

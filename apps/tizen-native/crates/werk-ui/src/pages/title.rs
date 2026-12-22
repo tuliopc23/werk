@@ -60,12 +60,14 @@ impl ItemPage {
     }
 
     fn fetch(&mut self, cx: &mut Cx<Self>) {
-        let user = cx.client().user();
         let client = cx.client().clone();
         cx.get(
-            format!("/Items/{}", self.id),
-            vec![("userId", user)],
-            move |answer| details(answer, &client),
+            "/Items",
+            client.title_query(&self.id),
+            {
+                let client = client.clone();
+                move |mut answer: Value| details(answer["Items"][0].take(), &client)
+            },
             |p, cx, answer| match answer {
                 Ok((item, cast, trailer)) => {
                     let first = p.item.is_none();
@@ -932,12 +934,14 @@ impl PersonPage {
     }
 
     fn fetch(&mut self, cx: &mut Cx<Self>) {
-        let user = cx.client().user();
         let client = cx.client().clone();
         cx.get(
-            format!("/Items/{}", self.id),
-            vec![("userId", user)],
-            move |answer| person(answer, &client),
+            "/Items",
+            client.title_query(&self.id),
+            {
+                let client = client.clone();
+                move |mut answer: Value| person(answer["Items"][0].take(), &client)
+            },
             |p, _, answer| {
                 let Ok((name, about, image)) = answer else {
                     return;
