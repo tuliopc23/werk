@@ -25,9 +25,12 @@ pub fn art(client: &Client) -> Artwork<'_> {
 }
 
 /// The titles in a list answer, whether it is wrapped in `Items` or bare.
-pub fn items(value: &Value) -> Vec<Item> {
-    let list = value.get("Items").unwrap_or(value);
-    serde_json::from_value(list.clone()).unwrap_or_default()
+pub fn items(mut value: Value) -> Vec<Item> {
+    let list = match value.get_mut("Items") {
+        Some(list) => list.take(),
+        None => value,
+    };
+    serde_json::from_value(list).unwrap_or_default()
 }
 
 /// What the settings ask of every card.

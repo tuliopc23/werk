@@ -85,6 +85,38 @@ fn merge(channels: &mut Vec<Channel>) {
     });
 }
 
+fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
+    let list = answer["Items"].take();
+    let mut channels: Vec<Channel> = list
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| {
+            Some(Channel {
+                item: serde_json::from_value(v.clone()).ok()?,
+                number: v["ChannelNumber"]
+                    .as_str()
+                    .or(v["Number"].as_str())
+                    .unwrap_or_default()
+                    .to_owned(),
+                now: v
+                    .get("CurrentProgram")
+                    .filter(|p| !p.is_null())
+                    .map(Programme::read),
+            })
+        })
+        .collect();
+    if merged {
+        merge(&mut channels);
+    }
+    channels
+}
+
+fn programmes(answer: Value) -> Vec<Programme> {
+    let list = answer["Items"].as_array().into_iter().flatten();
+    list.map(Programme::read).collect()
+}
+
 #[derive(Default)]
 pub struct LivePage {
     channels: Vec<Channel>,
@@ -100,6 +132,7 @@ pub struct LivePage {
 impl LivePage {
     fn fetch(&mut self, cx: &mut Cx<Self>) {
         let user = cx.client().user();
+        let merged = settings::get(cx.loader.store(), &user, "liveMerge") != "false";
         cx.get(
             "/LiveTv/Channels",
             vec![
@@ -107,33 +140,12 @@ impl LivePage {
                 ("addCurrentProgram", "true".into()),
                 ("limit", "400".into()),
             ],
-            |p, cx, answer| {
+            move |answer| channels(answer, merged),
+            |p, _, answer| {
                 p.loaded = true;
                 match answer {
-                    Ok(value) => {
-                        p.channels = value["Items"]
-                            .as_array()
-                            .into_iter()
-                            .flatten()
-                            .filter_map(|v| {
-                                Some(Channel {
-                                    item: serde_json::from_value(v.clone()).ok()?,
-                                    number: v["ChannelNumber"]
-                                        .as_str()
-                                        .or(v["Number"].as_str())
-                                        .unwrap_or_default()
-                                        .to_owned(),
-                                    now: v
-                                        .get("CurrentProgram")
-                                        .filter(|p| !p.is_null())
-                                        .map(Programme::read),
-                                })
-                            })
-                            .collect();
-                        let user = cx.client().user();
-                        if settings::get(cx.loader.store(), &user, "liveMerge") != "false" {
-                            merge(&mut p.channels);
-                        }
+                    Ok(channels) => {
+                        p.channels = channels;
                         p.error.clear();
                     }
                     Err(error) => p.error = error,
@@ -156,14 +168,9 @@ impl LivePage {
                 ("maxStartDate", later.to_string()),
                 ("sortBy", "StartDate".into()),
             ],
+            programmes,
             move |p, _, answer| {
-                if let Ok(value) = answer {
-                    let list = value["Items"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .map(Programme::read)
-                        .collect();
+                if let Ok(list) = answer {
                     p.guide.insert(id.clone(), list);
                 }
             },
@@ -397,5 +404,60 @@ impl Page for LivePage {
         typed.push(char::from(b'0' + digit));
         self.typed = Some((typed, werk_app::clock::now()));
         true
+    }
+}
+
+#[cfg(test)]
+mod speed {
+    use super::*;
+    use crate::pages::testing::loader;
+
+    fn answer(count: usize) -> Value {
+        let channels: Vec<Value> = (0..count)
+            .map(|i| {
+                serde_json::json!({
+                    "Id": format!("c{i}"),
+                    "Name": format!("Channel {i}"),
+                    "Type": "TvChannel",
+                    "ChannelNumber": i.to_string(),
+                    "CurrentProgram": {
+                        "Name": "News",
+                        "StartDate": "2026-01-01T10:00:00Z",
+                        "EndDate": "2026-01-01T11:00:00Z",
+                    },
+                })
+            })
+            .collect();
+        serde_json::json!({ "Items": channels })
+    }
+
+    /// The fastest of five goes at reading a list and laying its page out.
+    fn cost(loader: &Loader, count: usize) -> Duration {
+        let value = answer(count);
+        (0..5)
+            .map(|_| {
+                let value = value.clone();
+                let began = Instant::now();
+                let page = LivePage {
+                    channels: channels(value, true),
+                    loaded: true,
+                    ..Default::default()
+                };
+                let cells = werk_app::screen::layout(&page.screen(loader));
+                assert!(cells.len() >= count);
+                began.elapsed()
+            })
+            .min()
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn four_times_the_channels_costs_about_four_times_as_much() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        let (small, large) = (cost(&loader, 500), cost(&loader, 2000));
+        println!("500 channels {small:?}, 2000 channels {large:?}");
+        // Work that grows with the square of the list would be 16 times.
+        assert!(large < small * 9, "{small:?} -> {large:?}");
     }
 }

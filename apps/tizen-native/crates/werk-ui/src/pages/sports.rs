@@ -114,7 +114,7 @@ pub struct HubPage {
     /// The one league Today is narrowed to.
     league: Option<String>,
     /// Followed teams (`sport/league/id`) and what the server says of each.
-    followed: Vec<(String, Value)>,
+    followed: Vec<(String, TeamSheet)>,
     catalog: Vec<Value>,
     error: String,
 }
@@ -141,13 +141,14 @@ impl HubPage {
                 ("leagues", leagues),
                 ("tz", (-tz).to_string()),
             ],
+            |v| serde_json::from_value(v).ok(),
             move |p, _, answer| {
                 if p.date() != asked {
                     return;
                 }
                 match answer {
-                    Ok(value) => {
-                        p.hub = serde_json::from_value(value).ok();
+                    Ok(hub) => {
+                        p.hub = hub;
                         p.error.clear();
                     }
                     Err(error) => p.error = error,
@@ -162,11 +163,12 @@ impl HubPage {
             cx.get(
                 format!("/Werk/Sports/Teams/{pin}"),
                 Vec::new(),
+                team,
                 move |p, _, answer| {
-                    let value = answer.unwrap_or_default();
+                    let team = answer.unwrap_or_default();
                     match p.followed.iter_mut().find(|f| f.0 == pin) {
-                        Some(f) => f.1 = value,
-                        None => p.followed.push((pin.clone(), value)),
+                        Some(f) => f.1 = team,
+                        None => p.followed.push((pin.clone(), team)),
                     }
                 },
             );
@@ -317,19 +319,22 @@ impl HubPage {
             return;
         }
         for pin in pins {
-            let Some((_, value)) = self.followed.iter().find(|f| f.0 == pin) else {
+            let Some((_, team)) = self.followed.iter().find(|f| f.0 == pin) else {
                 blocks.push(Block::Loading(Shape::Match));
                 continue;
             };
-            let next: Vec<Fixture> = listed(value, "upcoming");
-            let last: Vec<Fixture> = listed(value, "results");
-            let cards: Vec<Card> = next
+            let cards: Vec<Card> = team
+                .upcoming
                 .first()
                 .into_iter()
-                .chain(last.first())
+                .chain(team.results.first())
                 .map(|f| card(f, hide))
                 .collect();
-            let name = value["team"]["name"].as_str().unwrap_or("Team");
+            let name = if team.name.is_empty() {
+                "Team"
+            } else {
+                &team.name
+            };
             blocks.push(Block::Heading(name.into()));
             blocks.push(Block::Buttons(vec![Button::new(
                 format!("team:{pin}"),
@@ -383,11 +388,16 @@ impl Page for HubPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
         self.fetch(cx);
         self.teams(cx);
-        cx.get("/Werk/Sports/Catalog", Vec::new(), |p, _, answer| {
-            if let Ok(value) = answer {
-                p.catalog = listed(&value, "competitions");
-            }
-        });
+        cx.get(
+            "/Werk/Sports/Catalog",
+            Vec::new(),
+            |v| listed(&v, "competitions"),
+            |p, _, answer| {
+                if let Ok(catalog) = answer {
+                    p.catalog = catalog;
+                }
+            },
+        );
     }
 
     fn screen(&self, loader: &Loader) -> Screen {
@@ -502,9 +512,10 @@ impl MatchPage {
         cx.get(
             format!("/Werk/Sports/Matches/{}/{}", self.key, self.event),
             Vec::new(),
+            |v| serde_json::from_value(v).ok(),
             |p, _, answer| match answer {
-                Ok(value) => {
-                    p.detail = serde_json::from_value(value).ok();
+                Ok(detail) => {
+                    p.detail = detail;
                     p.error.clear();
                 }
                 Err(error) => p.error = error,
@@ -525,13 +536,12 @@ impl MatchPage {
                 ("useBroadcasters", pref("sportsBroadcasters")),
                 ("minQuality", pref("sportsQuality")),
             ],
+            |v| match v {
+                Value::Array(channels) => channels,
+                _ => Vec::new(),
+            },
             |p, _, answer| {
-                p.channels = Some(
-                    answer
-                        .ok()
-                        .and_then(|v| v.as_array().cloned())
-                        .unwrap_or_default(),
-                );
+                p.channels = Some(answer.unwrap_or_default());
             },
         );
     }
@@ -850,6 +860,35 @@ impl CompetitionPage {
     }
 }
 
+/// What a team's answer holds.
+#[derive(Default)]
+struct TeamSheet {
+    name: String,
+    upcoming: Vec<Fixture>,
+    results: Vec<Fixture>,
+    standings: Vec<StandingRow>,
+}
+
+fn team(value: Value) -> TeamSheet {
+    TeamSheet {
+        name: value["team"]["name"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        upcoming: listed(&value["upcoming"], "upcoming"),
+        results: listed(&value["results"], "results"),
+        standings: listed(&value["standings"], "standings"),
+    }
+}
+
+fn competition_name(catalog: &Value, key: &str) -> String {
+    let all = catalog["competitions"].as_array().into_iter().flatten();
+    all.filter(|c| c["key"] == key)
+        .find_map(|c| c["name"].as_str())
+        .unwrap_or_default()
+        .to_owned()
+}
+
 /// A list answer, bare or wrapped under `name`.
 fn listed<T: serde::de::DeserializeOwned>(value: &Value, name: &str) -> Vec<T> {
     let list = value.get(name).unwrap_or(value);
@@ -858,35 +897,36 @@ fn listed<T: serde::de::DeserializeOwned>(value: &Value, name: &str) -> Vec<T> {
 
 impl Page for CompetitionPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
-        cx.get("/Werk/Sports/Catalog", Vec::new(), |p, _, answer| {
-            if let Ok(value) = answer {
-                p.name = value["competitions"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .find(|c| c["key"] == p.key.as_str())
-                    .and_then(|c| c["name"].as_str())
-                    .unwrap_or_default()
-                    .to_owned();
-            }
-        });
+        let key = self.key.clone();
+        cx.get(
+            "/Werk/Sports/Catalog",
+            Vec::new(),
+            move |v| competition_name(&v, &key),
+            |p, _, answer| {
+                if let Ok(name) = answer {
+                    p.name = name;
+                }
+            },
+        );
         let month = jiff::Zoned::now().strftime("%Y-%m").to_string();
         cx.get(
             format!("/Werk/Sports/Competitions/{}/Matches", self.key),
             vec![("month", month)],
+            |v| listed(&v, "fixtures"),
             |p, _, answer| {
                 p.loaded = true;
-                if let Ok(value) = answer {
-                    p.fixtures = listed(&value, "fixtures");
+                if let Ok(fixtures) = answer {
+                    p.fixtures = fixtures;
                 }
             },
         );
         cx.get(
             format!("/Werk/Sports/Competitions/{}/Standings", self.key),
             Vec::new(),
+            |v| listed(&v, "groups"),
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.groups = listed(&value, "groups");
+                if let Ok(groups) = answer {
+                    p.groups = groups;
                 }
             },
         );
@@ -941,7 +981,7 @@ impl Page for CompetitionPage {
 pub struct TeamPage {
     key: String,
     id: String,
-    value: Value,
+    team: Option<TeamSheet>,
 }
 
 impl TeamPage {
@@ -949,7 +989,7 @@ impl TeamPage {
         TeamPage {
             key: format!("{sport}/{league}"),
             id: id.into(),
-            value: Value::Null,
+            team: None,
         }
     }
 }
@@ -959,9 +999,10 @@ impl Page for TeamPage {
         cx.get(
             format!("/Werk/Sports/Teams/{}/{}", self.key, self.id),
             Vec::new(),
+            team,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.value = value;
+                if let Ok(team) = answer {
+                    p.team = Some(team);
                 }
             },
         );
@@ -972,7 +1013,9 @@ impl Page for TeamPage {
         let user = loader.client().user();
         let followed = settings::list(loader.store(), &user, "sportsTeams")
             .contains(&format!("{}/{}", self.key, self.id));
-        let name = self.value["team"]["name"].as_str().unwrap_or_default();
+        let none = TeamSheet::default();
+        let team = self.team.as_ref().unwrap_or(&none);
+        let name = team.name.as_str();
         let mut blocks = vec![
             Block::Title(name.into()),
             Block::Buttons(vec![
@@ -981,11 +1024,13 @@ impl Page for TeamPage {
                     .selected(followed),
             ]),
         ];
-        if self.value.is_null() {
+        if self.team.is_none() {
             blocks.push(Block::Loading(Shape::Match));
         }
-        for (field, title) in [("upcoming", "Coming up"), ("results", "Results")] {
-            let fixtures: Vec<Fixture> = listed(&self.value[field], field);
+        for (field, title, fixtures) in [
+            ("upcoming", "Coming up", &team.upcoming),
+            ("results", "Results", &team.results),
+        ] {
             blocks.push(Block::Rail {
                 key: field.into(),
                 title: title.into(),
@@ -993,10 +1038,9 @@ impl Page for TeamPage {
                 cards: fixtures.iter().map(|f| card(f, hide)).collect(),
             });
         }
-        let rows: Vec<StandingRow> = listed(&self.value["standings"], "standings");
-        if !rows.is_empty() {
+        if !team.standings.is_empty() {
             blocks.push(Block::Heading("Standings".into()));
-            blocks.push(table(&self.key, &rows));
+            blocks.push(table(&self.key, &team.standings));
         }
         Screen {
             blocks,

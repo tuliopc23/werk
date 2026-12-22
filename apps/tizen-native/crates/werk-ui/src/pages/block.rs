@@ -59,16 +59,22 @@ impl<P: 'static> Cx<'_, P> {
 
     /// Gets `path` for the signed-in user, giving the page the last answer at
     /// once and the server's when it comes. `Err` carries the message.
-    pub fn get(
+    ///
+    /// `parse` turns the answer into what the page keeps, off the UI thread:
+    /// a list of hundreds is too much to convert between two frames.
+    pub fn get<T: Send + 'static>(
         &self,
         path: impl Into<String>,
         query: Vec<(&'static str, String)>,
-        apply: impl Fn(&mut P, &mut Cx<P>, Result<serde_json::Value, String>) + Send + Sync + 'static,
+        parse: impl Fn(serde_json::Value) -> T + Send + Sync + 'static,
+        apply: impl Fn(&mut P, &mut Cx<P>, Result<T, String>) + Send + Sync + 'static,
     ) {
         let path = path.into();
         let client = self.client().clone();
         let apply = std::sync::Arc::new(apply);
+        let parse = std::sync::Arc::new(parse);
         let done = move |answer: Result<serde_json::Value, String>| {
+            let answer = answer.map(|v| parse(v));
             let apply = apply.clone();
             let run: Apply<P> = Box::new(move |page, cx| apply(page, cx, answer));
             run
@@ -657,5 +663,62 @@ mod tests {
             let id = cells[cells.len() / 2].id.clone();
             focus.set(&cells, &id);
         }
+    }
+
+    struct Plain;
+
+    impl Page for Plain {
+        fn screen(&self, _loader: &Loader) -> Screen {
+            Screen::default()
+        }
+
+        fn activate(&mut self, _cx: &mut Cx<Self>, _id: &str) -> Option<Action> {
+            None
+        }
+    }
+
+    #[test]
+    fn an_answer_is_converted_away_from_the_screen_thread() {
+        use std::io::{Read, Write};
+
+        let server = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let base = format!("http://{}", server.local_addr().expect("address"));
+        std::thread::spawn(move || {
+            let (mut stream, _) = server.accept().expect("accept");
+            let _ = stream.read(&mut [0; 4096]);
+            let reply = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\
+                         Content-Type: application/json\r\nConnection: close\r\n\r\n{}";
+            stream.write_all(reply.as_bytes()).expect("reply");
+        });
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let device = werk_core::jellyfin::Device {
+            name: "t".into(),
+            id: "t".into(),
+            version: "0".into(),
+        };
+        let http = werk_core::build_http_client("test").expect("client");
+        let client = werk_core::jellyfin::Client::new(http, &base, device);
+        let store =
+            std::sync::Arc::new(werk_storage::WerkStorage::open_in_memory().expect("store"));
+        let loader = Loader::new(
+            runtime.handle().clone(),
+            client,
+            store,
+            std::sync::Arc::new(|_| {}),
+        );
+        let (send, got) = std::sync::mpsc::channel();
+        let here = std::thread::current().id();
+        drive(&loader, &mut Plain, |_, cx| {
+            cx.get(
+                "/anything",
+                Vec::new(),
+                move |_| {
+                    let _ = send.send(std::thread::current().id());
+                },
+                |_, _, _| {},
+            );
+        });
+        let there = got.recv_timeout(Duration::from_secs(10)).expect("parsed");
+        assert_ne!(here, there);
     }
 }

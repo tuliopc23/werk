@@ -987,6 +987,18 @@ impl Shell {
         }
     }
 
+    /// The kind of page on top, for the log: never which title or channel.
+    pub fn screen_name(&self) -> String {
+        let Ok(state) = self.state.try_borrow() else {
+            return String::new();
+        };
+        state.stack.last().map_or_else(String::new, |e| {
+            let route = format!("{:?}", e.view.route());
+            let kind = route.split(|c: char| !c.is_alphanumeric()).next();
+            kind.unwrap_or_default().to_owned()
+        })
+    }
+
     /// Drawing stopped because nothing moves.
     pub fn drawing_idle(&self) {
         let Ok(mut state) = self.state.try_borrow_mut() else {

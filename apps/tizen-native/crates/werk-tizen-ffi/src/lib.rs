@@ -89,6 +89,11 @@ pub(crate) fn frame_drawn(at: Instant) {
     }
 }
 
+/// Which kind of page is up.
+pub(crate) fn screen_name() -> String {
+    shell().map_or_else(String::new, |s| s.screen_name())
+}
+
 /// Drawing stopped because nothing moves.
 pub(crate) fn drawing_idle() {
     if let Some(shell) = shell() {

@@ -296,6 +296,35 @@ pub fn record_slow_session(
     }
 }
 
+/// The frame time the TV is held to.
+const TARGET_MS: f32 = 33.0;
+
+/// One line about a screen's last frames, each the milliseconds it took to
+/// draw and since the frame before (zero when nothing was moving).
+pub fn frame_report(screen: &str, frames: &[(f32, f32)]) -> String {
+    let sorted = |values: Vec<f32>| {
+        let mut values = values;
+        values.sort_by(f32::total_cmp);
+        values
+    };
+    let at = |values: &[f32], share: f32| {
+        let last = values.len().saturating_sub(1) as f32;
+        values.get((last * share) as usize).copied().unwrap_or(0.0)
+    };
+    let drawn = sorted(frames.iter().map(|f| f.0).collect());
+    let apart = sorted(frames.iter().map(|f| f.1).filter(|a| *a > 0.0).collect());
+    let late = apart.iter().filter(|a| **a > TARGET_MS).count();
+    format!(
+        "frames [{screen}]: draw p50 {:.1} p95 {:.1} ms; interval p50 {:.1} p95 {:.1} ms; \
+         {late} of {} moving over {TARGET_MS} ms",
+        at(&drawn, 0.5),
+        at(&drawn, 0.95),
+        at(&apart, 0.5),
+        at(&apart, 0.95),
+        apart.len(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -443,5 +472,16 @@ mod tests {
         assert_eq!(Tier::from_name("constrained"), Some(Tier::Light));
         assert_eq!(Tier::from_name("full"), Some(Tier::Full));
         assert_eq!(Tier::from_name("other"), None);
+    }
+
+    #[test]
+    fn a_frame_report_says_where_and_how_many_were_late() {
+        let frames = [(4.0, 0.0), (5.0, 16.0), (6.0, 40.0), (30.0, 17.0)];
+        assert_eq!(
+            frame_report("Live", &frames),
+            "frames [Live]: draw p50 5.0 p95 6.0 ms; interval p50 17.0 p95 17.0 ms; \
+             1 of 3 moving over 33 ms"
+        );
+        assert!(frame_report("Home", &[]).ends_with("0 of 0 moving over 33 ms"));
     }
 }

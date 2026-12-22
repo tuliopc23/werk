@@ -135,6 +135,8 @@ pub const PRESETS: [(&str, u32, u32); 9] = [
 
 pub struct SettingsPage {
     section: &'static str,
+    /// What the server says it can do, which decides some home rows.
+    server: ServerInfo,
     /// The account's configuration on the server, once it has come.
     configuration: Option<Value>,
     /// Whether the account may have the server convert video.
@@ -151,6 +153,7 @@ pub struct SettingsPage {
 impl SettingsPage {
     pub fn new(section: Option<&str>) -> Self {
         SettingsPage {
+            server: ServerInfo::default(),
             section: SECTIONS
                 .iter()
                 .find(|(id, _)| Some(*id) == section)
@@ -220,18 +223,16 @@ impl SettingsPage {
     fn home(&self, loader: &Loader) -> (Vec<RowSpec>, layout::Layout) {
         let user = loader.client().user();
         let raw = settings::get(loader.store(), &user, "homeRows");
-        let server = loader
-            .client()
-            .cached::<Value>("/System/Info/Public", &[])
-            .map(|info| ServerInfo::from_public(&info))
-            .unwrap_or_default();
         let prefs = Prefs {
             merge_next_up: settings::on(loader.store(), &user, "mergeNextUp"),
             // With no row marked hidden, all are offered.
             layout: raw.replace(",-", ",").trim_start_matches('-').to_owned(),
             featured: Vec::new(),
         };
-        (home_rows(&self.views, &server, &prefs), layout::parse(&raw))
+        (
+            home_rows(&self.views, &self.server, &prefs),
+            layout::parse(&raw),
+        )
     }
 
     fn arrange(&mut self, cx: &mut Cx<Self>, id: &str, change: Change) {
@@ -810,23 +811,45 @@ impl SettingsPage {
 
 impl Page for SettingsPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
+        cx.get(
+            "/System/Info/Public",
+            Vec::new(),
+            |v| ServerInfo::from_public(&v),
+            |p, _, server| {
+                if let Ok(server) = server {
+                    p.server = server;
+                }
+            },
+        );
         let user = cx.client().user();
-        cx.get("/UserViews", vec![("userId", user)], |p, _, answer| {
-            if let Ok(answer) = answer {
-                p.views = crate::pages::common::items(&answer);
+        cx.get(
+            "/UserViews",
+            vec![("userId", user)],
+            crate::pages::common::items,
+            |p, _, answer| {
+                if let Ok(views) = answer {
+                    p.views = views;
+                }
+            },
+        );
+        let account = |mut user: Value| {
+            let converts = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
+            (user["Configuration"].take(), converts)
+        };
+        cx.get("/Users/Me", Vec::new(), account, |p, _, user| {
+            if let Ok((configuration, converts)) = user {
+                p.configuration = Some(configuration);
+                p.converts = converts;
             }
         });
-        cx.get("/Users/Me", Vec::new(), |p, _, user| {
-            if let Ok(user) = user {
-                p.configuration = Some(user["Configuration"].clone());
-                p.converts = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
-            }
-        });
-        cx.get("/UserViews", Vec::new(), |p, _, views| {
-            if let Ok(views) = views {
-                p.live = views["Items"]
-                    .as_array()
-                    .is_some_and(|v| v.iter().any(|v| v["CollectionType"] == "livetv"));
+        let has_live = |views: Value| {
+            views["Items"]
+                .as_array()
+                .is_some_and(|v| v.iter().any(|v| v["CollectionType"] == "livetv"))
+        };
+        cx.get("/UserViews", Vec::new(), has_live, |p, _, live| {
+            if let Ok(live) = live {
+                p.live = live;
             }
         });
         let client = cx.client().clone();

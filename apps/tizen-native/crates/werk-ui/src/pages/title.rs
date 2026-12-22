@@ -14,7 +14,8 @@ use super::common::*;
 pub struct ItemPage {
     id: String,
     item: Option<Item>,
-    raw: Value,
+    cast: Vec<Card>,
+    trailer: bool,
     seasons: Vec<Item>,
     season: Option<String>,
     episodes: Vec<Item>,
@@ -31,7 +32,8 @@ impl ItemPage {
         ItemPage {
             id,
             item: None,
-            raw: Value::Null,
+            cast: Vec::new(),
+            trailer: false,
             seasons: Vec::new(),
             season: None,
             episodes: Vec::new(),
@@ -45,14 +47,17 @@ impl ItemPage {
 
     fn fetch(&mut self, cx: &mut Cx<Self>) {
         let user = cx.client().user();
+        let client = cx.client().clone();
         cx.get(
             format!("/Items/{}", self.id),
             vec![("userId", user)],
+            move |answer| details(answer, &client),
             |p, cx, answer| match answer {
-                Ok(value) => {
+                Ok((item, cast, trailer)) => {
                     let first = p.item.is_none();
-                    p.item = serde_json::from_value(value.clone()).ok();
-                    p.raw = value;
+                    p.item = item;
+                    p.cast = cast;
+                    p.trailer = trailer;
                     let kind = p.item.as_ref().and_then(|i| i.kind.clone());
                     if kind.as_deref() == Some("Series") {
                         p.fetch_show(cx);
@@ -68,9 +73,10 @@ impl ItemPage {
         cx.get(
             format!("/Items/{}/Similar", self.id),
             vec![("userId", user), ("limit", "12".into())],
+            items,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.similar = items(&value);
+                if let Ok(found) = answer {
+                    p.similar = found;
                 }
             },
         );
@@ -81,9 +87,10 @@ impl ItemPage {
         cx.get(
             format!("/Shows/{}/Seasons", self.id),
             vec![("userId", user)],
+            items,
             |p, cx, answer| {
-                let Ok(value) = answer else { return };
-                p.seasons = items(&value);
+                let Ok(seasons) = answer else { return };
+                p.seasons = seasons;
                 if p.season.is_none() {
                     // The first season still to be watched, past the specials.
                     let pick = p
@@ -105,9 +112,10 @@ impl ItemPage {
         cx.get(
             "/Shows/NextUp",
             vec![("userId", user), ("seriesId", self.id.clone())],
+            items,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.next_up = items(&value).into_iter().next();
+                if let Ok(found) = answer {
+                    p.next_up = found.into_iter().next();
                 }
             },
         );
@@ -123,9 +131,10 @@ impl ItemPage {
                 ("seasonId", season),
                 ("fields", FIELDS.into()),
             ],
+            items,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.episodes = items(&value);
+                if let Ok(found) = answer {
+                    p.episodes = found;
                 }
             },
         );
@@ -219,6 +228,27 @@ pub fn clock(ms: i64) -> String {
     } else {
         format!("{m}:{s:02}")
     }
+}
+
+type Details = (Option<Item>, Vec<Card>, bool);
+
+/// A title's page: the item, its cast, and whether it has a trailer.
+fn details(value: Value, client: &werk_core::jellyfin::Client) -> Details {
+    let cast = people(&value, client);
+    let trailer = value["RemoteTrailers"]
+        .as_array()
+        .is_some_and(|t| !t.is_empty());
+    (serde_json::from_value(value).ok(), cast, trailer)
+}
+
+/// A person's name, life and picture.
+fn person(value: Value, client: &werk_core::jellyfin::Client) -> (String, String, Option<String>) {
+    let text = |key: &str| value[key].as_str().unwrap_or_default().to_owned();
+    let (name, about) = (text("Name"), text("Overview"));
+    let image = serde_json::from_value::<Item>(value)
+        .ok()
+        .and_then(|item| art(client).poster(&item, 165.7));
+    (name, about, image)
 }
 
 fn people(raw: &Value, client: &werk_core::jellyfin::Client) -> Vec<Card> {
@@ -316,10 +346,7 @@ impl Page for ItemPage {
                 format!("Versions · {}", self.versions.len()),
             ));
         }
-        if self.raw["RemoteTrailers"]
-            .as_array()
-            .is_some_and(|t| !t.is_empty())
-        {
+        if self.trailer {
             buttons.push(Button::new("trailer", "Trailer"));
         }
         buttons.push(
@@ -388,7 +415,7 @@ impl Page for ItemPage {
             key: "cast".into(),
             title: "Cast".into(),
             shape: Shape::Person,
-            cards: people(&self.raw, client),
+            cards: self.cast.clone(),
         });
         blocks.push(Block::Rail {
             key: "similar".into(),
@@ -491,9 +518,9 @@ impl Page for ItemPage {
                         ("includeItemTypes", "Playlist".into()),
                         ("recursive", "true".into()),
                     ],
+                    items,
                     |_, cx, answer| {
                         let lines: Vec<Line> = answer
-                            .map(|v| items(&v))
                             .unwrap_or_default()
                             .iter()
                             .take(8)
@@ -539,16 +566,18 @@ impl PersonPage {
 
     fn fetch(&mut self, cx: &mut Cx<Self>) {
         let user = cx.client().user();
+        let client = cx.client().clone();
         cx.get(
             format!("/Items/{}", self.id),
             vec![("userId", user)],
-            |p, cx, answer| {
-                let Ok(value) = answer else { return };
-                p.name = value["Name"].as_str().unwrap_or_default().to_owned();
-                p.about = value["Overview"].as_str().unwrap_or_default().to_owned();
-                p.image = serde_json::from_value::<Item>(value)
-                    .ok()
-                    .and_then(|item| art(cx.client()).poster(&item, 165.7));
+            move |answer| person(answer, &client),
+            |p, _, answer| {
+                let Ok((name, about, image)) = answer else {
+                    return;
+                };
+                p.name = name;
+                p.about = about;
+                p.image = image;
             },
         );
         let user = cx.client().user();
@@ -563,10 +592,11 @@ impl PersonPage {
                 ("sortOrder", "Descending".into()),
                 ("limit", "60".into()),
             ],
+            items,
             |p, _, answer| {
                 p.loaded = true;
-                if let Ok(value) = answer {
-                    p.titles = items(&value);
+                if let Ok(found) = answer {
+                    p.titles = found;
                 }
             },
         );

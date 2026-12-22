@@ -28,6 +28,8 @@ struct Loop {
     animator: Ptr,
     timer: Ptr,
     frames: Vec<(f32, f32)>,
+    /// The page those frames were drawn on.
+    screen: String,
     last_frame: Option<Instant>,
 }
 
@@ -96,6 +98,7 @@ pub fn install(window: Rc<TvWindow>) -> Result<(), PlatformError> {
             animator: std::ptr::null_mut(),
             timer: std::ptr::null_mut(),
             frames: Vec::with_capacity(FRAMES_PER_REPORT),
+            screen: String::new(),
             last_frame: None,
         })
     });
@@ -142,6 +145,8 @@ unsafe extern "C" fn frame(_: Ptr) -> u8 {
         log::line(&format!("draw: {error}"));
     }
     let again = window.window().has_active_animations() || window.dirty.get();
+    // Asked before the loop's state is held: the shell has its own.
+    let screen = crate::screen_name();
 
     let next = LOOP.with_borrow_mut(|slot| {
         let (Some(state), Some(ecore)) = (slot.as_mut(), ECORE.get()) else {
@@ -154,9 +159,14 @@ unsafe extern "C" fn frame(_: Ptr) -> u8 {
                 .last_frame
                 .map(|at| began.duration_since(at).as_secs_f32() * 1000.0)
                 .filter(|_| moving);
+            // A report is about one page.
+            if screen != state.screen {
+                report(&state.screen, &mut state.frames);
+                state.screen = screen;
+            }
             state.frames.push((drawn, apart.unwrap_or(0.0)));
             if state.frames.len() >= FRAMES_PER_REPORT {
-                report(&mut state.frames);
+                report(&state.screen, &mut state.frames);
             }
         }
         state.last_frame = again.then_some(began);
@@ -195,25 +205,15 @@ fn resident_mib() -> Option<f32> {
     Some(kib / 1024.0)
 }
 
-/// The middle and the slow end of the last frames.
-fn report(frames: &mut Vec<(f32, f32)>) {
-    let at = |values: &mut Vec<f32>, share: f32| {
-        values.sort_by(f32::total_cmp);
-        values
-            .get(((values.len() as f32 - 1.0) * share) as usize)
-            .copied()
-            .unwrap_or(0.0)
-    };
-    let mut drawn: Vec<f32> = frames.iter().map(|f| f.0).collect();
-    let mut apart: Vec<f32> = frames.iter().map(|f| f.1).filter(|a| *a > 0.0).collect();
-    log::line(&format!(
-        "frames: draw p50 {:.1} p95 {:.1} ms; interval p50 {:.1} p95 {:.1} ms ({} moving); rss {} MiB",
-        at(&mut drawn, 0.5),
-        at(&mut drawn, 0.95),
-        at(&mut apart, 0.5),
-        at(&mut apart, 0.95),
-        apart.len(),
-        resident_mib().map_or_else(|| "?".to_string(), |m| format!("{m:.0}")),
-    ));
+/// Writes what the frames since the last report took, if there were enough
+/// to mean anything.
+fn report(screen: &str, frames: &mut Vec<(f32, f32)>) {
+    if frames.len() >= 10 {
+        log::line(&format!(
+            "{}; rss {} MiB",
+            werk_app::perf::frame_report(screen, frames),
+            resident_mib().map_or_else(|| "?".to_string(), |m| format!("{m:.0}")),
+        ));
+    }
     frames.clear();
 }

@@ -24,6 +24,16 @@ const SORTS: [(&str, &str, &str); 5] = [
 ];
 
 /// Discover and a library: a catalog's titles under filter pills.
+fn names(answer: Value) -> Vec<String> {
+    items(answer).into_iter().filter_map(|i| i.name).collect()
+}
+
+/// One page of a catalog, and how many titles it has in all.
+fn page_of(answer: Value) -> (usize, Vec<Item>) {
+    let total = answer["TotalRecordCount"].as_u64().unwrap_or(0) as usize;
+    (total, items(answer))
+}
+
 pub struct CatalogPage {
     discover: bool,
     views: Vec<Item>,
@@ -71,12 +81,10 @@ impl CatalogPage {
             cx.get(
                 "/Genres",
                 vec![("userId", user), ("parentId", view)],
+                names,
                 |p, _, answer| {
-                    if let Ok(value) = answer {
-                        p.genres = items(&value)
-                            .iter()
-                            .filter_map(|g| g.name.clone())
-                            .collect();
+                    if let Ok(genres) = answer {
+                        p.genres = genres;
                     }
                 },
             );
@@ -108,17 +116,17 @@ impl CatalogPage {
         let start = self.titles.len();
         self.asked += 1;
         let asked = self.asked;
-        cx.get("/Items", query, move |p, _, answer| {
+        cx.get("/Items", query, page_of, move |p, _, answer| {
             // Another catalog, genre or order has been chosen since.
             if p.asked != asked {
                 return;
             }
             p.loading = false;
             match answer {
-                Ok(value) => {
-                    p.total = value["TotalRecordCount"].as_u64().unwrap_or(0) as usize;
+                Ok((total, titles)) => {
+                    p.total = total;
                     p.titles.truncate(start);
-                    p.titles.extend(items(&value));
+                    p.titles.extend(titles);
                     p.error.clear();
                 }
                 Err(error) => p.error = error,
@@ -141,10 +149,11 @@ impl Page for CatalogPage {
         cx.get(
             "/UserViews",
             vec![("userId", user)],
+            items,
             |p, cx, answer| match answer {
-                Ok(value) => {
+                Ok(views) => {
                     let first = p.views.is_empty();
-                    p.views = items(&value);
+                    p.views = views;
                     if p.current().is_none() {
                         p.view = p.views.first().map(|v| v.id.clone());
                     }
@@ -344,10 +353,10 @@ impl SearchPage {
             ),
             ("limit", "60".into()),
         ];
-        cx.get("/Items", query, move |p, _, answer| {
+        cx.get("/Items", query, items, move |p, _, answer| {
             if p.query.trim() == term {
                 p.searching = false;
-                p.results = answer.map(|v| items(&v)).unwrap_or_default();
+                p.results = answer.unwrap_or_default();
             }
         });
     }
@@ -477,17 +486,19 @@ impl FavouritesPage {
                 ("limit", "80".into()),
                 ("fields", FIELDS.into()),
             ],
+            items,
             |p, _, answer| {
                 p.loaded = true;
-                p.titles = answer.map(|v| items(&v)).unwrap_or_default();
+                p.titles = answer.unwrap_or_default();
             },
         );
         cx.get(
             "/UserViews",
             vec![("userId", user.clone())],
+            items,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.views = items(&value);
+                if let Ok(found) = answer {
+                    p.views = found;
                 }
             },
         );
@@ -498,9 +509,10 @@ impl FavouritesPage {
                 ("includeItemTypes", "Playlist".into()),
                 ("recursive", "true".into()),
             ],
+            items,
             |p, _, answer| {
-                if let Ok(value) = answer {
-                    p.playlists = items(&value);
+                if let Ok(found) = answer {
+                    p.playlists = found;
                 }
             },
         );
@@ -626,9 +638,10 @@ impl HistoryPage {
                 ("recursive", "true".into()),
                 ("limit", "50".into()),
             ],
+            items,
             |p, _, answer| {
                 p.loaded = true;
-                p.titles = answer.map(|v| items(&v)).unwrap_or_default();
+                p.titles = answer.unwrap_or_default();
             },
         );
     }
@@ -709,9 +722,10 @@ impl Page for CalendarPage {
         cx.get(
             "/Shows/Upcoming",
             vec![("userId", user), ("limit", "60".into())],
-            |p, _, answer: Result<Value, String>| {
+            items,
+            |p, _, answer| {
                 p.loaded = true;
-                p.titles = answer.map(|v| items(&v)).unwrap_or_default();
+                p.titles = answer.unwrap_or_default();
             },
         );
     }
