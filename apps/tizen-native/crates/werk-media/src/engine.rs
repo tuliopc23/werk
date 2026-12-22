@@ -5,8 +5,11 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{Value, json};
 
+use crate::languages;
 use crate::source::decodes;
-use crate::{Command, Event, STALL_MS, START_MS, Segment, StallWatch, Track, Version};
+use crate::{
+    Command, Event, Prefs, STALL_MS, START_MS, Segment, StallWatch, Track, Version, picks,
+};
 
 /// How far short of its length a title may end and still have finished.
 const CUT_SHORT_MS: i64 = 30_000;
@@ -68,13 +71,10 @@ pub struct Playback {
     reopen_on_play: bool,
     pub audio: Option<i64>,
     pub subtitle: Option<i64>,
-    /// The subtitle track inside the file being shown, and its line.
-    pub embedded: Option<usize>,
-    defaulted: bool,
-    pub cue: String,
-    cue_left: i64,
+    prefs: Prefs,
+    /// The viewer chose a subtitle, or none, so no other is picked for them.
+    chose: bool,
     player_audio: Vec<String>,
-    player_subtitles: Vec<String>,
     audio_nth: usize,
     /// The host converts the sound the TV's player can't decode.
     pub converts: bool,
@@ -123,12 +123,9 @@ impl Playback {
             reopen_on_play: false,
             audio: None,
             subtitle: None,
-            embedded: None,
-            defaulted: false,
-            cue: String::new(),
-            cue_left: 0,
+            prefs: Prefs::default(),
+            chose: false,
             player_audio: Vec::new(),
-            player_subtitles: Vec::new(),
             audio_nth: 0,
             converts: false,
             failover: true,
@@ -153,28 +150,53 @@ impl Playback {
         self.live
     }
 
+    /// The viewer's settings, which pick the tracks. Call before the version
+    /// opens.
+    pub fn set_prefs(&mut self, prefs: Prefs) {
+        self.prefs = prefs;
+        self.take_tracks();
+    }
+
+    pub fn prefs(&self) -> &Prefs {
+        &self.prefs
+    }
+
     fn take_tracks(&mut self) {
-        if let Some(v) = self.versions.get(self.current) {
-            self.audio = v
-                .default_audio
-                .or_else(|| v.audio.iter().find(|t| t.default).map(|t| t.index))
-                .or_else(|| v.audio.first().map(|t| t.index));
-            self.subtitle = v
-                .default_subtitle
-                .filter(|i| v.subtitles.iter().any(|t| t.index == *i && t.url.is_some()));
-            self.audio_nth = v
-                .audio
-                .iter()
-                .position(|t| Some(t.index) == self.audio)
-                .unwrap_or(0);
-            self.embedded = None;
-            self.defaulted = false;
-            self.unconverted = false;
-            self.cue.clear();
-            self.player_audio.clear();
-            self.player_subtitles.clear();
-            self.duration_ms = v.runtime_ms;
+        let Some(v) = self.versions.get(self.current) else {
+            return;
+        };
+        self.audio = picks::audio(
+            &v.audio,
+            &v.original_language,
+            v.default_audio,
+            &self.prefs,
+            self.converts,
+        );
+        self.audio_nth = v
+            .audio
+            .iter()
+            .position(|t| Some(t.index) == self.audio)
+            .unwrap_or(0);
+        self.duration_ms = v.runtime_ms;
+        self.unconverted = false;
+        self.player_audio.clear();
+        self.chose = false;
+        self.pick_subtitle();
+    }
+
+    /// Picks the subtitle for the audio that is on, unless the viewer has.
+    fn pick_subtitle(&mut self) {
+        if self.chose {
+            return;
         }
+        let Some(v) = self.versions.get(self.current) else {
+            return;
+        };
+        let audio = v
+            .audio
+            .get(self.audio_nth)
+            .map_or("", |t| t.language.as_str());
+        self.subtitle = picks::subtitle(&v.subtitles, audio, &self.prefs);
     }
 
     /// Opens the current version at `start_ms`.
@@ -267,6 +289,7 @@ impl Playback {
             .version()
             .and_then(|v| v.audio.get(nth))
             .map(|t| t.index);
+        self.pick_subtitle();
         // A converted stream holds one track, so another is another stream.
         let mut out = if was || self.converting() {
             self.paused = false;
@@ -278,146 +301,81 @@ impl Playback {
         out
     }
 
-    /// The server's subtitle tracks that are inside the video with no file of
-    /// their own, in the video's order.
-    fn server_inside(&self) -> impl Iterator<Item = &Track> {
+    /// The subtitle files of the version, which are all that is offered: tracks
+    /// inside the video are never shown.
+    pub fn files(&self) -> impl Iterator<Item = &Track> {
         self.version()
             .into_iter()
             .flat_map(|v| &v.subtitles)
-            .filter(|t| t.url.is_none() && !t.external)
-    }
-
-    /// The names of the tracks inside the video: the player's, or the
-    /// server's where the player is given a converted stream without them.
-    fn inside_names(&self) -> Vec<String> {
-        if self.converting() {
-            self.server_inside().map(|t| t.label.clone()).collect()
-        } else {
-            self.player_subtitles.clone()
-        }
-    }
-
-    /// The track of the file, counted among its subtitle tracks, that the app
-    /// has to draw itself: pictures and styled text, which the TV's player
-    /// can't, and any track of a converted stream.
-    pub fn drawn(&self) -> Option<usize> {
-        let track = self.server_inside().nth(self.embedded?)?;
-        let beyond = ["pgs", "pgssub", "ass", "ssa"].contains(&track.codec.as_str());
-        if !self.converts || self.live || !(self.converting() || beyond) {
-            return None;
-        }
-        self.version()?
-            .subtitles
-            .iter()
-            .filter(|t| !t.external)
-            .position(|t| t.index == track.index)
-    }
-
-    /// What the player is to show of the file's own tracks.
-    fn for_player(&self) -> Command {
-        Command::Subtitle(self.embedded.filter(|_| self.drawn().is_none()))
+            .filter(|t| t.external && t.url.is_some())
     }
 
     /// The subtitles to offer under "Off", and which row is on, counting
-    /// "Off" as the first: the server's files, then those inside the video.
+    /// "Off" as the first.
     pub fn subtitle_tracks(&self) -> (Vec<(String, String)>, usize) {
-        let files: Vec<_> = self
-            .version()
-            .into_iter()
-            .flat_map(|v| &v.subtitles)
-            .filter(|t| t.url.is_some())
-            .collect();
-        let on = match (self.subtitle, self.embedded) {
-            (Some(index), _) => files
-                .iter()
-                .position(|t| t.index == index)
-                .map_or(0, |i| i + 1),
-            (None, Some(nth)) => files.len() + 1 + nth,
-            (None, None) => 0,
-        };
-        let list = files
-            .iter()
+        let on = self
+            .files()
+            .position(|t| Some(t.index) == self.subtitle)
+            .map_or(0, |i| i + 1);
+        let list = self
+            .files()
             .map(|t| (t.label.clone(), t.codec.to_uppercase()))
-            .chain(
-                self.inside_names()
-                    .into_iter()
-                    .map(|name| (name, "In the video".to_owned())),
-            )
             .collect();
         (list, on)
     }
 
     /// Takes a row of `subtitle_tracks`, nought for off.
     pub fn choose_subtitle(&mut self, row: usize) -> Vec<Out> {
-        let files: Vec<i64> = self
-            .version()
-            .into_iter()
-            .flat_map(|v| &v.subtitles)
-            .filter(|t| t.url.is_some())
-            .map(|t| t.index)
-            .collect();
-        self.subtitle = row.checked_sub(1).and_then(|i| files.get(i).copied());
-        self.embedded = row
-            .checked_sub(files.len() + 1)
-            .filter(|n| *n < self.inside_names().len());
-        self.defaulted = true;
-        self.cue.clear();
-        let mut out = vec![Out::Do(self.for_player())];
-        out.extend(self.progress("SubtitleTrackChange"));
-        out
+        self.subtitle = row
+            .checked_sub(1)
+            .and_then(|i| self.files().nth(i))
+            .map(|t| t.index);
+        self.chose = true;
+        self.progress("SubtitleTrackChange").into_iter().collect()
     }
 
-    /// Turns on the server's preferred subtitles where they are inside the
-    /// video, which only the player can draw. Once a version.
-    fn default_inside(&mut self) -> Option<Out> {
-        let names = self.inside_names().len();
-        if self.defaulted || self.subtitle.is_some() || names == 0 {
-            return None;
-        }
-        self.defaulted = true;
-        let version = self.version()?;
-        let nth = version
-            .subtitles
-            .iter()
-            .filter(|t| t.url.is_none())
-            .position(|t| Some(t.index) == version.default_subtitle)
-            .filter(|n| *n < names)?;
-        self.embedded = Some(nth);
-        Some(Out::Do(self.for_player()))
-    }
-
-    /// The languages picked for this show before, ahead of the server's
-    /// defaults: `off` for no subtitles. Call before the version opens.
+    /// The languages picked for this show before, ahead of the settings: `off`
+    /// for no subtitles. Call before the version opens.
     pub fn prefer(&mut self, audio: Option<&str>, subtitle: Option<&str>) {
-        let Some(version) = self.versions.get_mut(self.current) else {
+        let Some(version) = self.versions.get(self.current) else {
             return;
         };
-        let same = |t: &Track, lang: &str| t.language.eq_ignore_ascii_case(lang);
+        let same = |t: &Track, lang: &str| languages::same(&t.language, lang);
         if let Some(track) = audio.and_then(|lang| {
             let can = |t: &&Track| same(t, lang) && (self.converts || decodes(t));
             version.audio.iter().find(can)
         }) {
-            version.default_audio = Some(track.index);
+            self.audio = Some(track.index);
+            self.audio_nth = version
+                .audio
+                .iter()
+                .position(|t| t.index == track.index)
+                .unwrap_or(0);
+            self.pick_subtitle();
         }
         match subtitle {
-            Some("off") => version.default_subtitle = None,
+            Some("off") => {
+                self.subtitle = None;
+                self.chose = true;
+            }
             Some(lang) => {
                 // A subtitle's type can follow its language, as `eng:forced`.
                 let (lang, forced) = lang
                     .split_once(':')
                     .map_or((lang, false), |(l, kind)| (l, kind == "forced"));
-                let found = version
-                    .subtitles
-                    .iter()
-                    .filter(|t| same(t, lang))
-                    .max_by_key(|t| t.forced == forced);
-                if let Some(track) = found {
-                    version.default_subtitle = Some(track.index);
+                let lang = lang.to_owned();
+                let found = self
+                    .files()
+                    .filter(|t| same(t, &lang))
+                    .max_by_key(|t| t.forced == forced)
+                    .map(|t| t.index);
+                if found.is_some() {
+                    self.subtitle = found;
+                    self.chose = true;
                 }
             }
             None => {}
         }
-        self.take_tracks();
     }
 
     /// The language of the audio and of the subtitles that are on.
@@ -429,16 +387,30 @@ impl Playback {
             .audio
             .get(self.audio_nth)
             .map(|t| t.language.as_str());
-        let subtitle = match (self.subtitle, self.embedded) {
-            (Some(index), _) => version.subtitles.iter().find(|t| t.index == index),
-            (None, Some(nth)) => version
-                .subtitles
-                .iter()
-                .filter(|t| t.url.is_none())
-                .nth(nth),
-            (None, None) => return (audio, Some("off")),
+        match version
+            .subtitles
+            .iter()
+            .find(|t| Some(t.index) == self.subtitle)
+        {
+            Some(t) => (audio, Some(t.language.as_str())),
+            None => (audio, Some("off")),
+        }
+    }
+
+    /// Takes subtitle files found apart from the server's, after its own.
+    pub fn add_found(&mut self, version: &str, tracks: Vec<Track>) {
+        let Some(v) = self.versions.iter_mut().find(|v| v.id == version) else {
+            return;
         };
-        (audio, subtitle.map(|t| t.language.as_str()))
+        let last = v.audio.iter().chain(&v.subtitles).map(|t| t.index).max();
+        let mut index = last.unwrap_or(-1);
+        for track in tracks {
+            if v.subtitles.iter().all(|t| t.url != track.url) {
+                index += 1;
+                v.subtitles.push(Track { index, ..track });
+            }
+        }
+        self.pick_subtitle();
     }
 
     /// Takes the subtitle files a version has gained since it was listed.
@@ -464,6 +436,7 @@ impl Playback {
             })
             .collect();
         v.subtitles.extend(added);
+        self.pick_subtitle();
     }
 
     pub fn toggle(&mut self) -> Vec<Out> {
@@ -526,19 +499,19 @@ impl Playback {
                     path: "/Sessions/Playing",
                     body: self.body(None),
                 }];
-                let converted = self.converting();
-                if let Some(nth) = self.version().filter(|_| !converted).and_then(|v| {
-                    v.audio
-                        .iter()
-                        .position(|t| Some(t.index) == self.audio)
-                        .filter(|n| *n > 0)
-                }) {
+                // A converted stream holds the one track.
+                if !self.converting()
+                    && let Some(nth) = self.version().and_then(|v| {
+                        v.audio
+                            .iter()
+                            .position(|t| Some(t.index) == self.audio)
+                            .filter(|n| *n > 0)
+                    })
+                {
                     out.push(Out::Do(Command::Audio(nth)));
                 }
-                // A converted stream reports no tracks of its own.
-                if converted {
-                    out.extend(self.default_inside());
-                }
+                // The file's own subtitles are never shown.
+                out.push(Out::Do(Command::Subtitle(None)));
                 out
             }
             Event::Position { ms, duration_ms } => {
@@ -607,18 +580,12 @@ impl Playback {
                 out
             }
             Event::Error(error) => self.fail(error),
-            Event::Tracks { audio, subtitles } => {
+            Event::Tracks { audio, .. } => {
                 self.player_audio = audio;
-                self.player_subtitles = subtitles;
-                self.default_inside().into_iter().collect()
-            }
-            Event::Cue { text, ms } => {
-                if self.embedded.is_some() && self.drawn().is_none() {
-                    self.cue = text;
-                    self.cue_left = ms;
-                }
                 Vec::new()
             }
+            // A line from a track inside the video.
+            Event::Cue { .. } => Vec::new(),
         }
     }
 
@@ -626,12 +593,6 @@ impl Playback {
     pub fn tick(&mut self, step_ms: u64) -> Vec<Out> {
         if self.over {
             return Vec::new();
-        }
-        if self.cue_left > 0 && !self.paused {
-            self.cue_left -= step_ms as i64;
-            if self.cue_left <= 0 {
-                self.cue.clear();
-            }
         }
         if let Some(left) = self.reopen_in {
             if left > step_ms {
@@ -827,6 +788,7 @@ mod tests {
         let track = |index, label: &str, url: Option<&str>| Track {
             index,
             label: label.into(),
+            external: url.is_some(),
             url: url.map(str::to_owned),
             ..Default::default()
         };
@@ -945,52 +907,45 @@ mod tests {
     }
 
     #[test]
-    fn what_the_player_cannot_draw_is_left_to_the_app() {
+    fn tracks_inside_the_video_are_never_offered_or_shown() {
         let mut p = tracks();
-        p.converts = true;
-        p.versions[0].subtitles[0].codec = "pgssub".into();
-        let out = p.event(Event::Tracks {
-            audio: Vec::new(),
-            subtitles: vec!["eng".into()],
+        p.open(0);
+        let out = p.event(Event::Loaded {
+            duration_ms: 100_000,
         });
-        assert_eq!(out, [Out::Do(Command::Subtitle(None))]);
-        assert_eq!(p.drawn(), Some(0));
-        p.event(Event::Cue {
-            text: "the player's".into(),
-            ms: 1000,
-        });
-        assert_eq!(p.cue, "");
-        p.choose_subtitle(0);
-        assert_eq!(p.drawn(), None);
-    }
-
-    #[test]
-    fn the_players_own_tracks_are_offered_after_the_servers_files() {
-        let mut p = tracks();
-        // A track the server gives no file for cannot be drawn from a file, so
-        // the preferred one inside the video is turned on in the player.
-        assert_eq!(p.subtitle, None);
-        let out = p.event(Event::Tracks {
+        assert!(out.contains(&Out::Do(Command::Subtitle(None))));
+        p.event(Event::Tracks {
             audio: vec!["eng".into(), "por".into()],
             subtitles: vec!["eng".into()],
         });
-        assert_eq!(out, [Out::Do(Command::Subtitle(Some(0)))]);
-        assert_eq!(p.audio_tracks().0.len(), 2);
+        assert!(p.subtitle_tracks().0.len() == p.files().count());
         assert!(p.choose_audio(1).contains(&Out::Do(Command::Audio(1))));
         assert_eq!(p.audio_tracks().1, 1);
+    }
 
-        let (rows, on) = p.subtitle_tracks();
-        assert_eq!((rows.len(), on), (2, 2));
-        assert!(
-            p.choose_subtitle(1)
-                .contains(&Out::Do(Command::Subtitle(None)))
-        );
-        assert_eq!(p.subtitle, Some(4));
-        assert!(
-            p.choose_subtitle(2)
-                .contains(&Out::Do(Command::Subtitle(Some(0))))
-        );
-        assert_eq!((p.subtitle, p.embedded), (None, Some(0)));
+    #[test]
+    fn subtitles_that_arrive_later_are_picked_unless_the_viewer_chose() {
+        let mut p = tracks();
+        p.set_prefs(Prefs {
+            subtitles: vec!["pt-BR".into()],
+            ..Default::default()
+        });
+        assert_eq!(p.subtitle, None);
+        let late = |index| Track {
+            index,
+            language: "pt-BR".into(),
+            external: true,
+            url: Some(format!("/{index}")),
+            ..Default::default()
+        };
+        let mut found = p.files().cloned().collect::<Vec<_>>();
+        found.push(late(9));
+        p.add_subtitles("a", found.clone());
+        assert!(p.subtitle.is_some());
+        p.choose_subtitle(0);
+        found.push(late(10));
+        p.add_subtitles("a", found);
+        assert_eq!(p.subtitle, None);
     }
 
     #[test]
@@ -1004,29 +959,6 @@ mod tests {
         assert_eq!(p.languages().1, Some("por"));
         p.prefer(None, Some("off"));
         assert_eq!((p.subtitle, p.languages().1), (None, Some("off")));
-    }
-
-    #[test]
-    fn a_line_from_inside_the_video_leaves_when_its_time_is_up() {
-        let mut p = tracks();
-        p.event(Event::Buffering(false));
-        p.event(Event::Tracks {
-            audio: Vec::new(),
-            subtitles: vec!["eng".into()],
-        });
-        let line = || Event::Cue {
-            text: "Hello".into(),
-            ms: 1_000,
-        };
-        p.choose_subtitle(0);
-        p.event(line());
-        assert_eq!(p.cue, "");
-        p.choose_subtitle(2);
-        p.event(line());
-        p.tick(900);
-        assert_eq!(p.cue, "Hello");
-        p.tick(200);
-        assert_eq!(p.cue, "");
     }
 
     #[test]

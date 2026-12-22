@@ -3,6 +3,8 @@
 
 use serde_json::Value;
 
+use crate::languages;
+
 /// An audio or subtitle stream of a version.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Track {
@@ -18,6 +20,8 @@ pub struct Track {
     pub hearing_impaired: bool,
     /// A file beside the video rather than a track in it.
     pub external: bool,
+    /// Flagged as the language the title was made in.
+    pub original: bool,
     /// Where a text subtitle is fetched from.
     pub url: Option<String>,
 }
@@ -40,6 +44,8 @@ pub struct Version {
     /// Whether the server would convert it.
     pub convertible: bool,
     pub audio: Vec<Track>,
+    /// The language the title was made in, empty where the server doesn't say.
+    pub original_language: String,
     pub subtitles: Vec<Track>,
     /// A YouTube video, whose address is asked for on every play.
     pub youtube: Option<String>,
@@ -67,13 +73,21 @@ fn track(s: &Value) -> Track {
             .or(s["Language"].as_str())
             .unwrap_or("Track")
             .to_owned(),
-        language: text(&s["Language"]),
+        language: languages::of_track(
+            s["Language"].as_str().unwrap_or_default(),
+            &format!(
+                "{} {}",
+                s["DisplayTitle"].as_str().unwrap_or_default(),
+                s["Title"].as_str().unwrap_or_default()
+            ),
+        ),
         codec: text(&s["Codec"]).to_ascii_lowercase(),
         layout: text(&s["ChannelLayout"]),
         default: s["IsDefault"] == true,
         forced: s["IsForced"] == true,
         hearing_impaired: s["IsHearingImpaired"] == true,
         external: s["IsExternal"] == true,
+        original: s["IsOriginal"] == true,
         url: s["DeliveryUrl"].as_str().map(str::to_owned),
     }
 }
@@ -130,6 +144,7 @@ fn version(s: &Value) -> Version {
         direct: s["SupportsDirectPlay"] != false,
         convertible: s["SupportsTranscoding"] == true,
         audio: streams("Audio"),
+        original_language: text(&extension["originalLanguage"]),
         subtitles: streams("Subtitle"),
         youtube: extension["ytId"].as_str().map(str::to_owned),
         range: s["MediaStreams"]
@@ -148,6 +163,45 @@ fn version(s: &Value) -> Version {
         release: text(&extension["release"]),
         service,
     }
+}
+
+/// The most files of one language taken from OpenSubtitles.
+const PER_LANGUAGE: usize = 8;
+
+/// The files OpenSubtitles' addon answers with, in the languages asked for.
+pub fn open_subtitles(answer: &Value, wanted: &[String]) -> Vec<Track> {
+    let mut found: Vec<Track> = Vec::new();
+    for language in wanted {
+        let of = |matches: fn(&str, &str) -> bool| -> Vec<Track> {
+            let mut files: Vec<Track> = Vec::new();
+            for s in answer["subtitles"].as_array().into_iter().flatten() {
+                let (Some(said), Some(url)) = (s["lang"].as_str(), s["url"].as_str()) else {
+                    continue;
+                };
+                let held = found.iter().chain(&files);
+                if files.len() < PER_LANGUAGE && matches(language, said) && { held }
+                    .all(|f| f.url.as_deref() != Some(url))
+                {
+                    files.push(Track {
+                        language: languages::code(said),
+                        label: format!("{} - OpenSubtitles", languages::name(said)),
+                        codec: "srt".into(),
+                        external: true,
+                        url: Some(url.to_owned()),
+                        ..Default::default()
+                    });
+                }
+            }
+            files
+        };
+        // Portugal's where Brazil's isn't there, and the other way round.
+        let mut new = of(languages::same);
+        if new.is_empty() {
+            new = of(languages::kin);
+        }
+        found.extend(new);
+    }
+    found
 }
 
 /// The versions that play, notices left out, in the server's order. On a TV,
@@ -210,6 +264,23 @@ pub(crate) fn absolute(base: &str, url: &str) -> String {
         url.to_owned()
     } else {
         format!("{base}{url}")
+    }
+}
+
+#[cfg(test)]
+mod open_subtitle_tests {
+    #[test]
+    fn only_the_languages_asked_for_are_taken() {
+        let answer = serde_json::json!({ "subtitles": [
+            { "lang": "rus", "url": "http://a/1" },
+            { "lang": "pob", "url": "http://a/2" },
+            { "lang": "por", "url": "http://a/3" },
+            { "lang": "pob", "url": "http://a/2" },
+        ] });
+        let found = super::open_subtitles(&answer, &["pt-BR".to_owned()]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].language, "pt-BR");
+        assert_eq!(found[0].url.as_deref(), Some("http://a/2"));
     }
 }
 

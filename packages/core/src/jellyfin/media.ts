@@ -855,7 +855,11 @@ export function buildMediaSource(
     DefaultSubtitleStreamIndex: defaults.subtitle,
   };
   if (opts.includeExtension)
-    source.aiostreams = { ...record.extension, id: record.msid };
+    source.aiostreams = {
+      ...record.extension,
+      id: record.msid,
+      originalLanguage: opts.originalLanguage,
+    };
   return onlyFields(source, opts.fields);
 }
 

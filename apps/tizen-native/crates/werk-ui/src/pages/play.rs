@@ -12,11 +12,11 @@ use werk_core::format;
 
 use crate::queue;
 use serde_json::{Value, json};
-use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::{Arc, Mutex};
 use werk_app::action::Action;
 use werk_app::diagnose;
-use werk_app::inside::{self, Inside};
+use werk_app::inside;
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
@@ -31,10 +31,9 @@ use crate::party;
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
 use werk_media::Track;
 use werk_media::align::{self, Alignment, Candidate, Span};
-use werk_media::pgs::Frame;
 use werk_media::{
-    Command, Event, Fit, Out, Playback, Segment, Sheets, chapter_segments, guessed_segments,
-    parse_segments, profile, shown_segments, versions,
+    Command, Event, Fit, Out, Playback, Prefs, Segment, Sheets, chapter_segments, guessed_segments,
+    open_subtitles, parse_segments, profile, shown_segments, versions,
 };
 use werk_storage::images::Fit as ArtFit;
 
@@ -243,6 +242,86 @@ fn delay_amount(ms: i64) -> String {
     current::tr1(shown, "seconds", &seconds)
 }
 
+/// The account's track settings. With no subtitle language set, the app's own.
+fn preferences(configuration: &Value, app: &str) -> Prefs {
+    let list = |many: &str, one: &str| -> Vec<String> {
+        let all = configuration[many].as_array().into_iter().flatten();
+        let mut all: Vec<String> = all.filter_map(Value::as_str).map(str::to_owned).collect();
+        if all.is_empty() {
+            all.extend(configuration[one].as_str().map(str::to_owned));
+        }
+        all.retain(|l| !l.is_empty());
+        all
+    };
+    let mut subtitles = list("SubtitleLanguages", "SubtitleLanguagePreference");
+    if subtitles.is_empty() {
+        subtitles.push(werk_media::languages::code(app));
+    }
+    Prefs {
+        audio: list("AudioLanguages", "AudioLanguagePreference"),
+        audio_types: list("AudioTypes", ""),
+        subtitles,
+        mode: configuration["SubtitleMode"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        types: list("SubtitleTypes", ""),
+    }
+}
+
+/// Whether Play lists the versions first: always for a film or an episode,
+/// unless one was already picked or the last episode's release carries on.
+fn asks(live: bool, picked: bool, versions: usize) -> bool {
+    !live && !picked && versions > 0
+}
+
+/// OpenSubtitles' files for a title, in the languages wanted.
+async fn open_subtitle_files(
+    client: &werk_core::jellyfin::Client,
+    item: &Item,
+    wanted: &[String],
+) -> Vec<Track> {
+    let episode = item.is("Episode");
+    // An episode is asked for by its series' id and its numbers.
+    let titled = match (&item.series_id, episode) {
+        (Some(series), true) => client.title(series).await.ok(),
+        _ => Some(item.clone()),
+    };
+    let Some(imdb) = titled.and_then(|t| t.provider_ids.get("Imdb").cloned()) else {
+        return Vec::new();
+    };
+    let video = match (episode, item.parent_index_number, item.index_number) {
+        (true, Some(season), Some(number)) => format!("series/{imdb}:{season}:{number}"),
+        (false, ..) => format!("movie/{imdb}"),
+        _ => return Vec::new(),
+    };
+    let url = format!("https://opensubtitles-v3.strem.io/subtitles/{video}.json");
+    let Ok(answer) = client.http().get(url).send().await else {
+        return Vec::new();
+    };
+    let answer = answer.json::<Value>().await.unwrap_or_default();
+    open_subtitles(&answer, wanted)
+}
+
+/// A subtitle file's text: UTF-8, else Windows-1252, which older Portuguese
+/// files are.
+fn decode(bytes: &[u8]) -> String {
+    const HIGH: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
+    match std::str::from_utf8(bytes) {
+        Ok(text) => text.trim_start_matches('\u{feff}').to_owned(),
+        Err(_) => bytes
+            .iter()
+            .map(|b| match b {
+                0x80..=0x9f => HIGH
+                    .chars()
+                    .nth(usize::from(b - 0x80))
+                    .unwrap_or('\u{fffd}'),
+                _ => char::from(*b),
+            })
+            .collect(),
+    }
+}
+
 /// The file's own full subtitle to match `target` against, from each of its
 /// tracks' lines.
 async fn reference_lines(
@@ -267,8 +346,7 @@ async fn reference_lines(
                 lines.push(spans.clone());
                 Candidate {
                     lines: spans,
-                    same_language: !language.is_empty()
-                        && languages::name(&track.language) == languages::name(&language),
+                    same_language: languages::same(&track.language, &language),
                     pictures: track.codec.contains("pgs"),
                     described: track.hearing_impaired
                         || label.contains("sdh")
@@ -437,8 +515,11 @@ pub struct PlayPage {
     quality: u64,
     /// The subtitle languages the list keeps to, and whether it is showing
     /// the rest too.
-    mine: Vec<String>,
+    /// What the settings pick tracks by.
+    prefs: Prefs,
     every_language: bool,
+    /// The versions whose added subtitles are still being looked for.
+    looking: std::collections::HashSet<String>,
     live: bool,
     /// The same channel's next feed, for when this one fails.
     fallback: Option<String>,
@@ -489,14 +570,6 @@ pub struct PlayPage {
     cue_index: Option<i64>,
     /// The version those subtitles belong to.
     cue_version: String,
-    /// The track being read out of the file, by version and number, and what
-    /// has been read of it.
-    inside_of: Option<(String, usize)>,
-    inside: Option<Inside>,
-    /// The picture subtitle that is up, by its place in the index.
-    picture: Option<usize>,
-    /// Its decoded frame, until the screen has it.
-    decoded: Option<Option<Frame>>,
     /// When the player last said where it is, for subtitles between reports.
     heard: Instant,
     ticked: Instant,
@@ -538,45 +611,6 @@ fn clock(ms: i64) -> String {
     } else {
         format!("{}:{:02}", s / 60, s % 60)
     }
-}
-
-/// Puts a picture subtitle up, its pictures laid on one canvas the size of
-/// the space they take; none takes it down.
-fn show_picture(ui: &Player, frame: Option<Frame>) {
-    let pictures = frame.as_ref().map_or(&[][..], |f| &f.pictures);
-    let left = pictures.iter().map(|p| u32::from(p.x)).min().unwrap_or(0);
-    let top = pictures.iter().map(|p| u32::from(p.y)).min().unwrap_or(0);
-    let right = pictures.iter().map(|p| u32::from(p.x) + u32::from(p.width));
-    let bottom = pictures
-        .iter()
-        .map(|p| u32::from(p.y) + u32::from(p.height));
-    let width = right.max().unwrap_or(0).saturating_sub(left);
-    let height = bottom.max().unwrap_or(0).saturating_sub(top);
-    let screen = frame.as_ref().map_or((1, 1), |f| {
-        (u32::from(f.width.max(1)), u32::from(f.height.max(1)))
-    });
-    if width == 0 || height == 0 || width > 4096 || height > 4096 {
-        ui.set_picture_width(0.0);
-        ui.set_picture(Default::default());
-        return;
-    }
-    let mut canvas = SharedPixelBuffer::<Rgba8Pixel>::new(width, height);
-    let bytes = canvas.make_mut_bytes();
-    for picture in pictures {
-        let row = usize::from(picture.width) * 4;
-        for (y, from) in picture.rgba.chunks_exact(row.max(4)).enumerate() {
-            let at = ((u32::from(picture.y) - top) as usize + y) * width as usize
-                + (u32::from(picture.x) - left) as usize;
-            if let Some(to) = bytes.get_mut(at * 4..at * 4 + from.len()) {
-                to.copy_from_slice(from);
-            }
-        }
-    }
-    ui.set_picture(Image::from_rgba8(canvas));
-    ui.set_picture_x(left as f32 / screen.0 as f32);
-    ui.set_picture_y(top as f32 / screen.1 as f32);
-    ui.set_picture_width(width as f32 / screen.0 as f32);
-    ui.set_picture_height(height as f32 / screen.1 as f32);
 }
 
 impl PlayPage {
@@ -630,8 +664,9 @@ impl PlayPage {
             season: 1,
             may_convert: false,
             quality: 0,
-            mine: Vec::new(),
+            prefs: Prefs::default(),
             every_language: false,
+            looking: Default::default(),
             live: false,
             out: VecDeque::new(),
             osd_until: None,
@@ -648,10 +683,6 @@ impl PlayPage {
             delay: 0,
             cue_index: None,
             cue_version: String::new(),
-            inside_of: None,
-            inside: None,
-            picture: None,
-            decoded: None,
             heard: now,
             ticked: now,
             speed: 1.0,
@@ -757,35 +788,6 @@ impl PlayPage {
         let client = loader.client().clone();
         let user = client.user();
         let id = self.item_id.clone();
-        self.spawn(
-            loader,
-            {
-                let client = loader.client().clone();
-                async move {
-                    client
-                        .get::<Value>("/Users/Me", &[])
-                        .await
-                        .unwrap_or_default()
-                }
-            },
-            |p, _, user| {
-                p.autoplay = user["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
-                p.may_convert = user["Policy"]["EnableVideoPlaybackTranscoding"] != false;
-                let prefs = &user["Configuration"];
-                if prefs["ListPreferredSubtitlesOnly"] != false {
-                    let list = prefs["SubtitleLanguages"].as_array().into_iter().flatten();
-                    p.mine = list.filter_map(Value::as_str).map(str::to_owned).collect();
-                    if p.mine.is_empty() {
-                        let one = prefs["SubtitleLanguagePreference"].as_str();
-                        p.mine = one
-                            .filter(|l| !l.is_empty())
-                            .map(str::to_owned)
-                            .into_iter()
-                            .collect();
-                    }
-                }
-            },
-        );
         self.packs(loader);
         let device = crate::device();
         let quality: Option<u64> =
@@ -843,17 +845,20 @@ impl PlayPage {
                     let path = format!("/Items/{id}/PlaybackInfo");
                     let prefs = format!("/DisplayPreferences/{PICKS}");
                     let query = [("client", PICKS.to_owned()), ("userId", client.user())];
-                    let (info, picks) = tokio::join!(
+                    let (info, picks, me) = tokio::join!(
                         client.post::<Value>(&path, &body),
-                        client.get::<Value>(&prefs, &query)
+                        client.get::<Value>(&prefs, &query),
+                        client.get::<Value>("/Users/Me", &[])
                     );
                     (
                         info.map_err(|e| e.to_string()),
                         // Nothing read is nothing to write back over.
                         picks.ok().map(|mut p| p["CustomPrefs"].take()),
+                        me.unwrap_or_default(),
                     )
                 },
-                |p, loader, (info, picks)| {
+                |p, loader, (info, picks, me)| {
+                    p.configure(&me);
                     p.picks_read = picks.is_some();
                     p.picks = picks.unwrap_or_default();
                     match info {
@@ -892,6 +897,14 @@ impl PlayPage {
                 p.segments = Some(segments);
             },
         );
+    }
+
+    /// Takes the account's settings, which pick tracks and what is listed.
+    fn configure(&mut self, me: &Value) {
+        self.autoplay = me["Configuration"]["EnableNextEpisodeAutoPlay"] != false;
+        self.may_convert = me["Policy"]["EnableVideoPlaybackTranscoding"] != false;
+        self.every_language = me["Configuration"]["ListPreferredSubtitlesOnly"] == false;
+        self.prefs = preferences(&me["Configuration"], &current::tag());
     }
 
     /// A series has no video of its own: plays the episode that is next.
@@ -1045,12 +1058,13 @@ impl PlayPage {
     }
 
     /// Addons' subtitles are slow to gather, so they are asked for after the
-    /// stream is already on its way.
+    /// versions are on screen. Where none is in the viewer's languages,
+    /// OpenSubtitles is asked directly.
     fn later_subtitles(&mut self, loader: &Loader) {
         let Some(version) = self
             .playback
             .as_ref()
-            .filter(|p| p.started)
+            .filter(|_| !self.live)
             .and_then(Playback::version)
         else {
             return;
@@ -1059,7 +1073,9 @@ impl PlayPage {
             return;
         }
         let (version_id, source_id) = (version.id.clone(), version.source_id.clone());
+        let have = version.subtitles.clone();
         self.subtitled.insert(version_id.clone());
+        self.looking.insert(version_id.clone());
         let client = loader.client().clone();
         let id = self.item_id.clone();
         let user = client.user();
@@ -1069,6 +1085,8 @@ impl PlayPage {
                 .parse()
                 .ok()
                 .filter(|n| *n > 0);
+        let wanted = self.prefs.subtitles.clone();
+        let item = self.item.clone();
         self.spawn(
             loader,
             async move {
@@ -1078,17 +1096,29 @@ impl PlayPage {
                     "MediaSourceId": source_id,
                     "AllVersions": true,
                 });
-                client
+                let info = client
                     .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
                     .await
-                    .unwrap_or_default()
-            },
-            move |p, _, info| {
-                let found = versions(&info, false)
+                    .unwrap_or_default();
+                let listed = versions(&info, false)
                     .into_iter()
-                    .find(|v| v.id == version_id);
-                if let (Some(found), Some(playback)) = (found, &mut p.playback) {
-                    playback.add_subtitles(&version_id, found.subtitles);
+                    .find(|v| v.source_id == source_id)
+                    .map(|v| v.subtitles)
+                    .unwrap_or_default();
+                let held = listed.iter().chain(&have).any(|t| {
+                    t.url.is_some() && wanted.iter().any(|w| languages::same(w, &t.language))
+                });
+                let found = match item {
+                    Some(item) if !held => open_subtitle_files(&client, &item, &wanted).await,
+                    _ => Vec::new(),
+                };
+                (listed, found)
+            },
+            move |p, _, (listed, found)| {
+                p.looking.remove(&version_id);
+                if let Some(playback) = &mut p.playback {
+                    playback.add_subtitles(&version_id, listed);
+                    playback.add_found(&version_id, found);
                 }
             },
         );
@@ -1182,18 +1212,15 @@ impl PlayPage {
             same.or_else(|| list.first().filter(|_| fallback))
                 .map(|v| v.id.clone())
         });
-        let wanted = named.or(carried).or_else(|| {
+        // The version last watched is where the list opens.
+        let wanted = named.clone().or(carried.clone()).or_else(|| {
             loader
                 .store()
                 .get_setting("device", &format!("last-version:{user}:{}", self.item_id))
                 .ok()
                 .flatten()
         });
-        // Without "auto-play the first version", a title with a choice asks.
-        let ask = wanted.is_none()
-            && !self.live
-            && list.len() > 1
-            && settings::get(loader.store(), &user, "autoPlayFirst") != "true";
+        let ask = asks(self.live, named.is_some() || carried.is_some(), list.len());
         let current = wanted
             .and_then(|id| list.iter().position(|v| v.is(&id)))
             .unwrap_or(0);
@@ -1225,6 +1252,7 @@ impl PlayPage {
         playback.converts = device != werk_media::Device::Any;
         playback.failover =
             settings::get(loader.store(), &user, "aiostreams-web-failover") != "false";
+        playback.set_prefs(self.prefs.clone());
         if let Some(segments) = &self.segments {
             playback.segments = parse_segments(segments);
         }
@@ -1461,10 +1489,11 @@ impl PlayPage {
         {
             all.push(Button::Audio);
         }
-        if self
-            .playback
-            .as_ref()
-            .is_some_and(|p| !p.subtitle_tracks().0.is_empty())
+        if self.playback.is_some() && !self.live
+            || self
+                .playback
+                .as_ref()
+                .is_some_and(|p| !p.subtitle_tracks().0.is_empty())
         {
             all.push(Button::Subtitles);
         }
@@ -1694,23 +1723,81 @@ impl PlayPage {
         self.row = rows.iter().position(|r| r.checked).unwrap_or(0);
     }
 
-    /// The subtitle rows shown, by their place with "Off" first.
+    /// The subtitle rows shown, by their place with "Off" first: the viewer's
+    /// languages in their order, and the one on.
     fn listed_subtitles(&self) -> Vec<usize> {
         let Some(playback) = &self.playback else {
             return Vec::new();
         };
-        let (tracks, on) = playback.subtitle_tracks();
+        let on = playback.subtitle_tracks().1;
+        let mine = &self.prefs.subtitles;
+        let mut shown: Vec<(usize, usize)> = playback
+            .files()
+            .enumerate()
+            .filter(|(i, t)| {
+                self.every_language || i + 1 == on || languages::listed(&t.language, mine)
+            })
+            .map(|(i, t)| {
+                let place = mine.iter().position(|m| languages::same(m, &t.language));
+                (place.unwrap_or(mine.len()), i + 1)
+            })
+            .collect();
+        shown.sort_by_key(|(place, _)| *place);
         std::iter::once(0)
-            .chain(
-                tracks
-                    .iter()
-                    .enumerate()
-                    .filter(|(i, (name, _))| {
-                        self.every_language || i + 1 == on || languages::listed(name, &self.mine)
-                    })
-                    .map(|(i, _)| i + 1),
-            )
+            .chain(shown.into_iter().map(|(_, i)| i))
             .collect()
+    }
+
+    /// The audio rows shown: the original, the viewer's languages, English and
+    /// the one on.
+    fn listed_audio(&self) -> Vec<usize> {
+        let Some(playback) = &self.playback else {
+            return Vec::new();
+        };
+        let (tracks, on) = playback.audio_tracks();
+        let version = playback.version();
+        let mut mine = self.prefs.audio.clone();
+        mine.retain(|l| l != werk_media::picks::ORIGINAL);
+        mine.push("eng".into());
+        mine.extend(
+            version
+                .map(|v| v.original_language.clone())
+                .filter(|l| !l.is_empty()),
+        );
+        (0..tracks.len())
+            .filter(|i| {
+                // The player's own names are its language codes.
+                let server = version.and_then(|v| v.audio.get(*i));
+                let language = server.map_or(tracks[*i].0.as_str(), |t| t.language.as_str());
+                self.every_language
+                    || *i == on
+                    || server.is_some_and(|t| t.original)
+                    || languages::listed(language, &mine)
+            })
+            .collect()
+    }
+
+    /// What the subtitle list says under the files: whether more are on the way.
+    fn subtitle_status(&self) -> Option<Row> {
+        let playback = self.playback.as_ref()?;
+        let version = playback.version()?;
+        let wanted = &self.prefs.subtitles;
+        let held = playback
+            .files()
+            .any(|t| wanted.iter().any(|w| languages::same(w, &t.language)));
+        let title = if self.looking.contains(&version.id) {
+            "Looking for subtitles…".to_owned()
+        } else if held || self.live {
+            return None;
+        } else {
+            let name = wanted.first().map(|w| languages::name(w))?;
+            format!("None found in {name}")
+        };
+        Some(Row {
+            title,
+            detail: String::new(),
+            checked: false,
+        })
     }
 
     /// Where this subtitle's delay is kept: per version and track.
@@ -1909,7 +1996,7 @@ impl PlayPage {
     fn extras(&self, on: usize) -> Vec<Extra> {
         let mut out = Vec::new();
         // Lines the app draws itself can be moved in time.
-        if self.cues.is_some() || self.inside.is_some() {
+        if self.cues.is_some() {
             out.extend([Extra::Earlier, Extra::Later]);
         }
         if self.cues.is_some() {
@@ -2109,11 +2196,16 @@ impl PlayPage {
                 .collect(),
             Sheet::Audio => {
                 let (tracks, on) = playback.audio_tracks();
-                tracks
+                let shown = self.listed_audio();
+                let mut rows: Vec<_> = shown
                     .iter()
-                    .enumerate()
+                    .filter_map(|i| Some((*i, tracks.get(*i)?)))
                     .map(|(i, (name, detail))| row(&languages::name(name), detail, i == on))
-                    .collect()
+                    .collect();
+                if rows.len() < tracks.len() {
+                    rows.push(row("More languages", "", false));
+                }
+                rows
             }
             Sheet::Subtitles => {
                 let (tracks, on) = playback.subtitle_tracks();
@@ -2150,6 +2242,7 @@ impl PlayPage {
                     };
                     rows.push(row(title, &now, false));
                 }
+                rows.extend(self.subtitle_status());
                 rows
             }
             Sheet::Lines => self
@@ -2281,6 +2374,12 @@ impl PlayPage {
                 None => self.engine(loader, |p| p.choose_version(row)),
             },
             Sheet::Audio => {
+                let listed = self.listed_audio();
+                let Some(row) = listed.get(row).copied() else {
+                    self.every_language = true;
+                    self.sheet = Some(sheet);
+                    return;
+                };
                 self.engine(loader, |p| p.choose_audio(row));
                 self.keep_pick(loader, true);
             }
@@ -2305,6 +2404,13 @@ impl PlayPage {
                     // Stays open, to be pressed again.
                     Some(extra) => {
                         self.adjust(loader, extra);
+                        self.sheet = Some(sheet);
+                    }
+                    // The line about what is being looked for: asked again.
+                    None if row >= listed.len() => {
+                        if let Some(version) = self.playback.as_ref().and_then(Playback::version) {
+                            self.subtitled.remove(&version.id);
+                        }
                         self.sheet = Some(sheet);
                     }
                     None => {
@@ -2394,14 +2500,6 @@ impl PlayPage {
         }
     }
 
-    fn unstyle(&mut self) {
-        self.pending.clear();
-        if self.styled.take().is_some() {
-            self.painted = Some(None);
-        }
-        self.drawing = false;
-    }
-
     /// Hands the track to libass, unless the viewer's own look is to apply.
     fn style(&mut self, loader: &Loader, feed: impl FnOnce(&mut Styled)) {
         let user = loader.client().user();
@@ -2484,7 +2582,7 @@ impl PlayPage {
         };
         let format = if url.contains(".ass") || url.contains(".ssa") {
             SubtitleFormat::Ass
-        } else if url.contains(".srt") {
+        } else if url.contains(".srt") || (!url.contains(".vtt") && track.codec == "srt") {
             SubtitleFormat::Srt
         } else {
             SubtitleFormat::Vtt
@@ -2499,9 +2597,10 @@ impl PlayPage {
                     .send()
                     .await
                     .ok()?
-                    .text()
+                    .bytes()
                     .await
                     .ok()?;
+                let text = decode(&text);
                 let cues = SubtitleTrack::parse(&text, format).ok();
                 Some((cues?, (format == SubtitleFormat::Ass).then_some(text)))
             },
@@ -2519,65 +2618,6 @@ impl PlayPage {
                 }
             },
         );
-    }
-
-    /// Keeps the subtitle track the app draws itself read ahead of the
-    /// playhead.
-    fn read_inside(&mut self, loader: &Loader) {
-        let drawn = self.playback.as_ref().and_then(|p| {
-            let version = p.version()?;
-            Some((version.id.clone(), p.drawn()?))
-        });
-        if drawn != self.inside_of {
-            // The track left behind takes its styling with it.
-            if drawn.is_some() || self.inside_of.is_some() {
-                self.unstyle();
-            }
-            self.inside_of.clone_from(&drawn);
-            self.inside = None;
-            let version = self.playback.as_ref().and_then(|p| p.version());
-            if let (Some((_, nth)), Some(version)) = (&drawn, version) {
-                let client = loader.client();
-                let token = client.token.clone().unwrap_or_default();
-                let url = version.url(&client.base, &token, &self.item_id);
-                let open = inside::open(client.http().clone(), url, version.headers.clone(), *nth);
-                self.spawn(loader, open, move |p, loader, index| {
-                    if p.inside_of == drawn {
-                        if let Some((header, fonts)) = index.as_ref().and_then(|i| i.style()) {
-                            p.style(loader, |s| {
-                                for (name, font) in fonts {
-                                    s.font(name, font);
-                                }
-                                s.header(header.as_bytes());
-                            });
-                        }
-                        p.inside = index.map(Inside::new);
-                    }
-                });
-            }
-        }
-        let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
-        let Some(inside) = &mut self.inside else {
-            return;
-        };
-        let wanted = inside.wanted(at - i64::from(self.delay));
-        if wanted.is_empty() {
-            return;
-        }
-        let index = inside.index.clone();
-        let of = self.inside_of.clone();
-        self.spawn(loader, index.read(wanted), move |p, _, lines| {
-            if p.inside_of == of
-                && let Some(inside) = &mut p.inside
-            {
-                inside.take(lines);
-                let events = inside.events();
-                // Fed by the drawing task: its lock may be held for a frame.
-                if p.styled.is_some() {
-                    p.pending.extend(events);
-                }
-            }
-        });
     }
 
     /// What another device asks of what is playing.
@@ -3001,7 +3041,6 @@ impl View for PlayPage {
     fn sync(&mut self, cx: &mut Ctx) {
         self.later_subtitles(cx.loader);
         self.subtitles(cx.loader);
-        self.read_inside(cx.loader);
         let ui = cx.app.global::<Player>();
         let now = werk_app::clock::now();
         let item = self.item.as_ref();
@@ -3187,35 +3226,7 @@ impl View for PlayPage {
             .cues
             .as_ref()
             .and_then(|c| c.active_text(at, -self.delay))
-            .or_else(|| p.map(|p| p.cue.clone()))
             .unwrap_or_default();
-        let at = p.map_or(0, |p| p.position_ms) - i64::from(self.delay);
-        let read = self.inside.as_ref().map(|i| i.showing(at));
-        let cue = match &read {
-            Some(showing) if !showing.words.is_empty() => showing.words.clone(),
-            _ => cue,
-        };
-        let number = read.and_then(|r| r.picture);
-        if number != self.picture {
-            self.picture = number;
-            let sets = number.and_then(|n| Some(self.inside.as_ref()?.sets(n)));
-            match sets {
-                Some(sets) => self.spawn(
-                    cx.loader,
-                    async move { inside::picture(&sets) },
-                    move |p, _, frame| {
-                        // A later one may have taken its place.
-                        if p.picture == number {
-                            p.decoded = Some(frame);
-                        }
-                    },
-                ),
-                None => self.decoded = Some(None),
-            }
-        }
-        if let Some(frame) = self.decoded.take() {
-            show_picture(&ui, frame);
-        }
         // libass says it all, its own way.
         let cue = if self.styled.is_some() {
             String::new()
@@ -3438,6 +3449,18 @@ mod look_tests {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn play_lists_the_versions_unless_one_was_picked() {
+        assert!(super::asks(false, false, 1));
+        assert!(!super::asks(false, true, 5) && !super::asks(true, false, 5));
+    }
+
+    #[test]
+    fn portuguese_files_keep_their_accents() {
+        assert_eq!(super::decode(b"n\xe3o \x93sim\x94"), "não “sim”");
+        assert_eq!(super::decode("não".as_bytes()), "não");
+    }
+
     use super::*;
 
     #[test]

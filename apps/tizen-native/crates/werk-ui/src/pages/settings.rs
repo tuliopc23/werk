@@ -63,7 +63,7 @@ fn languages(first: &[(&str, &str)]) -> Options {
     all.extend(
         LANGUAGES
             .iter()
-            .map(|(code, _, name)| ((*code).to_owned(), (*name).to_owned())),
+            .map(|(code, name, _)| ((*code).to_owned(), (*name).to_owned())),
     );
     all
 }
@@ -442,11 +442,6 @@ impl SettingsPage {
         let mut rows = match self.section {
             "playback" => {
                 let kept = |key| settings::get(loader.store(), &loader.client().user(), key);
-                let first = if kept("autoPlayFirst") == "true" {
-                    "Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead."
-                } else {
-                    "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming."
-                };
                 let prompt = match kept("nextPrompt").as_str() {
                     "credits" => "When the credits start, if they run to the end; otherwise a set time before the end.",
                     "end" => "A set time before the end.",
@@ -486,7 +481,6 @@ impl SettingsPage {
                 };
                 vec![
                     Heading("Versions"),
-                    Toggle(Key("autoPlayFirst"), "Auto-play the first version", first),
                     Toggle(
                         Key("preloadVersions"),
                         "Find versions when a title opens",
@@ -1815,12 +1809,12 @@ mod tests {
         let runtime = tokio::runtime::Runtime::new().expect("runtime");
         let loader = loader(&runtime);
         let mut page = SettingsPage::new(Some("playback"));
-        let row = line(&page.screen(&loader), "Auto-play the first version");
+        let row = line(&page.screen(&loader), "Find versions when a title opens");
         assert_eq!(row.tail, Tail::Off);
         press(&loader, &mut page, &row.id);
-        let row = line(&page.screen(&loader), "Auto-play the first version");
+        let row = line(&page.screen(&loader), "Find versions when a title opens");
         assert_eq!(row.tail, Tail::On);
-        assert!(settings::on(loader.store(), "u", "autoPlayFirst"));
+        assert!(settings::on(loader.store(), "u", "preloadVersions"));
     }
 
     #[test]

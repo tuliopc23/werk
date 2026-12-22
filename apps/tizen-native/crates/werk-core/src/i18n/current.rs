@@ -52,11 +52,22 @@ pub fn chosen(choice: &str, system: &str) -> &'static str {
         .unwrap_or(SOURCE_LOCALE)
 }
 
+static IN_FORCE: RwLock<String> = RwLock::new(String::new());
+
+/// The tag of the language in force, the source's where none was put in.
+pub fn tag() -> String {
+    let tag = IN_FORCE.read().map(|t| t.clone()).unwrap_or_default();
+    if tag.is_empty() {
+        SOURCE_LOCALE.to_owned()
+    } else {
+        tag
+    }
+}
+
 /// Puts a language in force.
 pub fn use_language(tag: &str) {
     // Reading the catalogs costs, and this is asked for on every key press
     // in the settings.
-    static IN_FORCE: RwLock<String> = RwLock::new(String::new());
     match IN_FORCE.write() {
         Ok(mut last) if *last != tag => tag.clone_into(&mut last),
         _ => return,

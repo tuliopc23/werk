@@ -208,7 +208,8 @@ fn answer(path: &str) -> Value {
              "Policy": {}, "Configuration": {}},
         ]),
         ["AIOStreams", "Token"] => json!({"AccessToken": "t2", "User": {"Id": "b", "Name": "Bo"}}),
-        ["Users", "Me"] => json!({"Id": "u", "Name": "Ann", "Policy": {}}),
+        ["Users", "Me"] => json!({"Id": "u", "Name": "Ann", "Policy": {},
+            "Configuration": {"SubtitleLanguages": ["eng"], "SubtitleMode": "Always"}}),
         ["Users", "AuthenticateByName"] | ["Users", "AuthenticateWithQuickConnect"] => {
             json!({"AccessToken": "t", "User": {"Id": "u", "Name": "Ann"}})
         }
@@ -1286,6 +1287,10 @@ fn an_added_subtitle_is_synced_by_itself() {
         start_ms: None,
         version: None,
     });
+    tv.settle();
+    // Play lists the versions first.
+    tv.keys(&[Key::Select]);
+    tv.settle();
     for event in [
         Event::Loaded {
             duration_ms: 600_000,

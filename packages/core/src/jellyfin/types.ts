@@ -58,6 +58,8 @@ export interface AiostreamsSourceExtension {
   audioTags: string[];
   audioChannels: string[];
   languages: string[];
+  /** The language the title was made in, where its metadata says. */
+  originalLanguage?: string;
   size?: number;
   seeders?: number;
   age?: number;

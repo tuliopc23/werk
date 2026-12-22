@@ -59,6 +59,7 @@ As a tab only
 At 0% there is no background.
 Audio service
 Audio: {label}
+Auto-play the first version
 Automatic lists episodes on narrow screens and puts them in a row on wide ones.
 Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.
 Blue
@@ -354,8 +355,10 @@ Play by themselves
 Play file
 Play from the start
 Play in {seconds}s
+Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold Play to do the other: start the first version, or list them when resuming.
 Play now
 Play on
+Play starts the first version, and resuming goes back to the version you were watching. Hold Play to choose instead.
 Play straight away
 Play the sound earlier
 Play the sound later

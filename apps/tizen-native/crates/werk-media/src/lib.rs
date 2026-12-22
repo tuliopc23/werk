@@ -3,8 +3,10 @@
 
 pub mod align;
 mod engine;
+pub mod languages;
 pub mod mkv;
 pub mod pgs;
+pub mod picks;
 mod profile;
 mod segments;
 mod source;
@@ -13,9 +15,10 @@ mod trickplay;
 pub mod wire;
 
 pub use engine::{Out, Playback};
+pub use picks::Prefs;
 pub use profile::{Device, profile};
 pub use segments::{Segment, chapter_segments, guessed_segments, parse_segments, shown_segments};
-pub use source::{Track, Version, versions};
+pub use source::{Track, Version, open_subtitles, versions};
 pub use stall::{STALL_MS, START_MS, StallWatch};
 
 /// How the picture fills the screen.
