@@ -76,8 +76,19 @@ fn match_row(f: &Fixture, hide: bool, note: &str) -> MatchRow {
         _ if two => "–".into(),
         _ => String::new(),
     };
+    // Who won, where there are no two sides to say it with a score.
+    let winner = f
+        .entrants
+        .first()
+        .filter(|_| !hide && f.status == MatchStatus::Finished)
+        .map(|e| e.name.as_str());
     let event = || {
-        let parts = [Some(f.title.as_str()), f.subtitle.as_deref()];
+        let parts = [
+            Some(f.title.as_str()),
+            f.subtitle.as_deref(),
+            f.venue.as_deref(),
+            winner,
+        ];
         parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
     };
     MatchRow {
@@ -1152,9 +1163,13 @@ impl Page for MatchPage {
                         let fighters: Vec<&str> =
                             bout.fighters.iter().map(|f| f.name.as_str()).collect();
                         let winner = bout.fighters.iter().find(|f| f.winner == Some(true));
-                        Line::new(format!("bout:{i}"), fighters.join("  v  "))
+                        let mut line = Line::new(format!("bout:{i}"), fighters.join("  v  "))
                             .detail(&bout.label)
-                            .value(winner.map(|w| w.name.clone()).unwrap_or_default())
+                            .value(winner.map(|w| w.name.clone()).unwrap_or_default());
+                        line.image = winner
+                            .or(bout.fighters.first())
+                            .and_then(|f| f.flag.clone());
+                        line
                     })
                     .collect(),
             )),

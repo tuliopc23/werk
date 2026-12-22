@@ -125,7 +125,6 @@
     "fieldsMissing": [
      "Bandwidth",
      "CastReceiverId",
-     "ChildCount",
      "DeliveryMethod",
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
@@ -150,7 +149,7 @@
      "profile",
      "showAll"
     ],
-    "fieldsRead": 135,
+    "fieldsRead": 136,
     "fieldsTotal": 163
    }
   },
@@ -169,7 +168,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -181,7 +179,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 109,
+    "fieldsRead": 110,
     "fieldsTotal": 123
    }
   },
@@ -272,7 +270,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -284,7 +281,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -319,7 +316,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -331,7 +327,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -422,7 +418,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -434,7 +429,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -454,7 +449,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -466,7 +460,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -575,7 +569,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -587,7 +580,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -662,7 +655,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -674,7 +666,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 111,
+    "fieldsRead": 112,
     "fieldsTotal": 125
    }
   },
@@ -701,7 +693,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -713,7 +704,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -732,7 +723,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -744,7 +734,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -764,7 +754,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -776,7 +765,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -795,7 +784,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -807,7 +795,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -870,7 +858,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -882,7 +869,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -1014,7 +1001,6 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -1026,7 +1012,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -1166,11 +1152,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "entrants",
-     "flag"
-    ],
-    "fieldsRead": 26,
+    "fieldsMissing": [],
+    "fieldsRead": 28,
     "fieldsTotal": 28
    }
   },
@@ -1223,11 +1206,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "entrants",
-     "flag"
-    ],
-    "fieldsRead": 33,
+    "fieldsMissing": [],
+    "fieldsRead": 35,
     "fieldsTotal": 35
    }
   },
@@ -1244,11 +1224,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "entrants",
-     "flag"
-    ],
-    "fieldsRead": 48,
+    "fieldsMissing": [],
+    "fieldsRead": 50,
     "fieldsTotal": 50
    }
   },
@@ -1265,11 +1242,8 @@
     "called": true,
     "queryMissing": [],
     "bodyMissing": [],
-    "fieldsMissing": [
-     "entrants",
-     "flag"
-    ],
-    "fieldsRead": 41,
+    "fieldsMissing": [],
+    "fieldsRead": 43,
     "fieldsTotal": 43
    }
   },
@@ -1447,14 +1421,12 @@
      "TranscodingContainer",
      "VideoRange",
      "age",
-     "externalUrl",
      "fileIdx",
      "infoHash",
      "mediaInfoQuality",
      "nzbUrl",
      "proxied",
      "seeders",
-     "usenet",
      "ytId"
     ],
     "fieldsRead": 61,
@@ -1481,7 +1453,6 @@
     ],
     "fieldsMissing": [
      "Bandwidth",
-     "ChildCount",
      "DeliveryMethod",
      "IsSeries",
      "IsTextSubtitleStream",
@@ -1493,7 +1464,7 @@
      "noMeta",
      "showAll"
     ],
-    "fieldsRead": 97,
+    "fieldsRead": 98,
     "fieldsTotal": 111
    }
   },
@@ -2218,12 +2189,6 @@
    "type": "BaseItemDto",
    "missing": [
     {
-     "field": "ChildCount",
-     "web": [
-      "features/playlists/playlists.tsx"
-     ]
-    },
-    {
      "field": "SeasonId",
      "web": [
       "lib/playback/upscaling.ts",
@@ -2342,22 +2307,10 @@
    "type": "AiostreamsSourceExtension",
    "missing": [
     {
-     "field": "externalUrl",
-     "web": [
-      "features/versions/version-list.tsx"
-     ]
-    },
-    {
      "field": "ytId",
      "web": [
       "lib/playback/stream.ts",
       "app/player/page.tsx"
-     ]
-    },
-    {
-     "field": "usenet",
-     "web": [
-      "lib/playback/start.ts"
      ]
     }
    ]
@@ -2370,28 +2323,6 @@
      "web": [
       "app/history/page.tsx",
       "app/settings/page.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "Fixture",
-   "missing": [
-    {
-     "field": "entrants",
-     "web": [
-      "features/sports/parts.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "Entrant",
-   "missing": [
-    {
-     "field": "flag",
-     "web": [
-      "app/sports/match/page.tsx"
      ]
     }
    ]

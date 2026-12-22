@@ -104,7 +104,15 @@ impl PickPage {
                         Some((
                             i["Id"].as_str()?.to_owned(),
                             name.to_owned(),
-                            episode.map_or_else(String::new, |(s, e)| format!("S{s} E{e}")),
+                            // An episode's number, or how much a playlist holds.
+                            episode.map_or_else(
+                                || {
+                                    i["ChildCount"]
+                                        .as_i64()
+                                        .map_or_else(String::new, |n| n.to_string())
+                                },
+                                |(s, e)| format!("S{s} E{e}"),
+                            ),
                         ))
                     }),
                 };

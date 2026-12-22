@@ -873,7 +873,10 @@ impl Page for ItemPage {
                             .unwrap_or_default()
                             .iter()
                             .take(8)
-                            .map(|p| Line::new(format!("addto:{}", p.id), format::title(p)))
+                            .map(|p| {
+                                let count = p.child_count.unwrap_or(0).to_string();
+                                Line::new(format!("addto:{}", p.id), format::title(p)).value(count)
+                            })
                             .collect();
                         if !lines.is_empty() {
                             cx.menu("Add to playlist", lines);

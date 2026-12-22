@@ -4,5 +4,7 @@
   "GET /AIOStreams/History/Export": "app/history/page.tsx: saves a file, which a TV has nowhere to put",
   "POST /Items/{itemId}/ChooseFile": "lib/playback/start.ts: only the shells' own torrent engine asks",
   "POST /LiveStreams/Close": "lib/playback/transcoding.ts: stock Jellyfin only; this server has no such route",
-  "GET /v1/{id}/status": "lib/pairing/client.ts followPairing: the phone's side; the TV is the one followed"
+  "GET /v1/{id}/status": "lib/pairing/client.ts followPairing: the phone's side; the TV is the one followed",
+  "AiostreamsSourceExtension.externalUrl": "features/versions/version-list.tsx: opens a browser window, which a TV hasn't",
+  "AiostreamsSourceExtension.usenet": "lib/playback/start.ts: only for the shells' own download engine"
 }
