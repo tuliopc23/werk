@@ -32,6 +32,14 @@ struct Asked {
     focus: Option<String>,
 }
 
+/// The first letters of a name's first and last words.
+fn initials(name: &str) -> String {
+    let mut words = name.split_whitespace();
+    let first = words.next();
+    let letters = first.into_iter().chain(words.next_back());
+    letters.filter_map(|w| w.chars().next()).collect()
+}
+
 /// What a page may reach.
 pub struct Cx<'a, P> {
     pub loader: &'a Loader,
@@ -447,7 +455,10 @@ impl<P: Page> BlockView<P> {
             h: cell.h,
             title: say(&cell.title),
             detail: say(&cell.detail),
-            value: say(&cell.value),
+            value: match cell.kind {
+                Kind::Person => initials(&cell.title).into(),
+                _ => say(&cell.value),
+            },
             icon: SharedString::from(cell.icon),
             image,
             image2,
@@ -794,5 +805,15 @@ mod tests {
         });
         let there = got.recv_timeout(Duration::from_secs(10)).expect("parsed");
         assert_ne!(here, there);
+    }
+}
+
+#[cfg(test)]
+mod initials_tests {
+    #[test]
+    fn a_name_gives_its_first_and_last_letters() {
+        assert_eq!(super::initials("Ana Maria Braga"), "AB");
+        assert_eq!(super::initials("Cher"), "C");
+        assert_eq!(super::initials(""), "");
     }
 }

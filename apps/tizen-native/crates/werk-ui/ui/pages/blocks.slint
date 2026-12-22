@@ -163,9 +163,10 @@ component PictureCell inherits Rectangle {
         if c.image.width == 0: Label {
             x: 8px;
             width: parent.width - 16px;
-            text: c.title;
+            // A person with no photo gets their initials.
+            text: root.person ? c.value : c.title;
             color: Theme.muted;
-            font-size: Theme.text-small;
+            font-size: root.person ? Theme.text-row-title : Theme.text-small;
             horizontal-alignment: center;
         }
         Image {
