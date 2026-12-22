@@ -1,7 +1,7 @@
 //! Fetches what a screen shows, off the UI thread: first what the last run
 //! kept, then what the server says now.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -23,6 +23,41 @@ const PICTURES_AT_ONCE: usize = 3;
 /// The hero's art is fetched apart from the cards', one backdrop and logo at a
 /// time, so it never waits behind a row.
 const HERO_PICTURES_AT_ONCE: usize = 2;
+/// Pictures waiting their turn; past this the oldest have scrolled far away.
+const PICTURES_WAITING: usize = 64;
+
+/// Pictures waiting to be fetched, the last asked for first.
+struct Lane {
+    turns: Semaphore,
+    waiting: Mutex<VecDeque<(String, Fit)>>,
+}
+
+impl Lane {
+    fn new(at_once: usize) -> Arc<Lane> {
+        Arc::new(Lane {
+            turns: Semaphore::new(at_once),
+            waiting: Mutex::default(),
+        })
+    }
+
+    fn waiting(&self) -> std::sync::MutexGuard<'_, VecDeque<(String, Fit)>> {
+        self.waiting.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Adds one, giving back the one that no longer fits.
+    fn push(&self, url: String, fit: Fit) -> Option<String> {
+        let mut waiting = self.waiting();
+        waiting.push_front((url, fit));
+        (waiting.len() > PICTURES_WAITING)
+            .then(|| waiting.pop_back())
+            .flatten()
+            .map(|(url, _)| url)
+    }
+
+    fn next(&self) -> Option<(String, Fit)> {
+        self.waiting().pop_front()
+    }
+}
 
 #[derive(Debug)]
 pub enum Msg {
@@ -41,6 +76,8 @@ pub enum Msg {
         url: String,
         picture: Option<DecodedRgba>,
     },
+    /// Never fetched: it may be asked for again.
+    Dropped(String),
     /// Another device asks for something.
     Remote(werk_core::remote::Remote),
     /// From one session's loads, so that a later one can tell it apart.
@@ -123,8 +160,8 @@ pub struct Loader {
     client: Client,
     store: Arc<WerkStorage>,
     post: Post,
-    pictures: Arc<Semaphore>,
-    hero_pictures: Arc<Semaphore>,
+    pictures: Arc<Lane>,
+    hero_pictures: Arc<Lane>,
     /// Tasks still running.
     busy: Arc<AtomicUsize>,
     /// Which session this loader is for, and what it has running.
@@ -145,8 +182,8 @@ impl Loader {
             client,
             store,
             post,
-            pictures: Arc::new(Semaphore::new(PICTURES_AT_ONCE)),
-            hero_pictures: Arc::new(Semaphore::new(HERO_PICTURES_AT_ONCE)),
+            pictures: Lane::new(PICTURES_AT_ONCE),
+            hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             busy: Arc::default(),
             session: 0,
             running: Arc::default(),
@@ -172,6 +209,8 @@ impl Loader {
         Loader {
             client: client.with_cache(Arc::new(Answers(self.store.clone()))),
             session: self.session + 1,
+            pictures: Lane::new(PICTURES_AT_ONCE),
+            hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
             ..self.clone()
         }
     }
@@ -384,10 +423,17 @@ impl Loader {
         self.fetch_picture(url, fit, self.hero_pictures.clone());
     }
 
-    fn fetch_picture(&self, url: String, fit: Fit, queue: Arc<Semaphore>) {
+    fn fetch_picture(&self, url: String, fit: Fit, lane: Arc<Lane>) {
+        if let Some(dropped) = lane.push(url, fit) {
+            self.send(Msg::Dropped(dropped));
+        }
         let this = self.clone();
         self.task(async move {
-            let Ok(_turn) = queue.acquire().await else {
+            let Ok(_turn) = lane.turns.acquire().await else {
+                return;
+            };
+            // Whichever was asked for last, not the one that made this task.
+            let Some((url, fit)) = lane.next() else {
                 return;
             };
             let key = format!("picture|{url}");
@@ -478,5 +524,21 @@ mod tests {
         ));
         tokio::task::yield_now().await;
         assert!(!second.busy(), "the old session's work was stopped");
+    }
+
+    #[test]
+    fn the_newest_picture_goes_first_and_the_oldest_gives_way() {
+        let lane = Lane::new(1);
+        let fit = Fit::Cover {
+            width: 1,
+            height: 1,
+            radius: 0,
+            top: false,
+        };
+        for i in 0..PICTURES_WAITING {
+            assert_eq!(lane.push(i.to_string(), fit), None);
+        }
+        assert_eq!(lane.push("new".into(), fit), Some("0".into()));
+        assert_eq!(lane.next().map(|(url, _)| url), Some("new".into()));
     }
 }

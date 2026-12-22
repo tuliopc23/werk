@@ -1,12 +1,24 @@
 //! Decoded pictures held for drawing, within a memory budget.
 
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 use werk_storage::images::{DecodedRgba, Fit};
 
 /// Pictures kept past what is on screen, so scrolling back shows at once.
 const BUDGET: usize = 48 * 1024 * 1024;
+
+/// A picture that didn't come is tried again this much later, then less often,
+/// and given up after a few goes.
+const RETRY: Duration = Duration::from_secs(15);
+const TRIES: u32 = 4;
+
+/// What became of a picture asked for.
+enum Asked {
+    Waiting { failed: u32 },
+    Failed { times: u32, at: Instant },
+}
 
 struct Kept {
     image: Image,
@@ -17,8 +29,8 @@ struct Kept {
 #[derive(Default)]
 pub struct Pictures {
     kept: HashMap<String, Kept>,
-    /// Asked for and not yet answered.
-    asked: HashMap<String, ()>,
+    /// Asked for and not yet had.
+    asked: HashMap<String, Asked>,
     bytes: usize,
     /// Counts draws; what wasn't used in the latest one may be dropped.
     draw: u64,
@@ -38,15 +50,40 @@ impl Pictures {
             kept.used = self.draw;
             return kept.image.clone();
         }
-        if self.asked.insert(url.clone(), ()).is_none() {
-            ask(url, fit);
-        }
+        let failed = match self.asked.get(&url) {
+            None => 0,
+            Some(Asked::Failed { times, at })
+                if *times < TRIES && werk_app::clock::now() >= *at + RETRY * *times =>
+            {
+                *times
+            }
+            Some(_) => return Image::default(),
+        };
+        self.asked.insert(url.clone(), Asked::Waiting { failed });
+        ask(url, fit);
         Image::default()
     }
 
+    /// The fetch was let go before it began.
+    pub fn forget(&mut self, url: &str) {
+        self.asked.remove(url);
+    }
+
     pub fn put(&mut self, url: String, picture: Option<DecodedRgba>) {
-        // A failed picture stays asked for, so it isn't fetched again and again.
         let Some(picture) = picture else {
+            let failed = match self.asked.get(&url) {
+                Some(Asked::Waiting { failed }) => *failed,
+                Some(Asked::Failed { times, .. }) => *times,
+                None => 0,
+            };
+            let at = werk_app::clock::now();
+            self.asked.insert(
+                url,
+                Asked::Failed {
+                    times: failed + 1,
+                    at,
+                },
+            );
             return;
         };
         self.asked.remove(&url);
@@ -83,5 +120,33 @@ impl Pictures {
                 self.bytes -= kept.bytes;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_picture_is_tried_again_later_and_not_for_ever() {
+        let mut pictures = Pictures::default();
+        let mut asks = 0;
+        let fit = Fit::Cover {
+            width: 1,
+            height: 1,
+            radius: 0,
+            top: false,
+        };
+        for _ in 0..10 {
+            pictures.get(Some("a".into()), fit, |_, _| asks += 1);
+            pictures.get(Some("a".into()), fit, |_, _| asks += 1);
+            pictures.put("a".into(), None);
+            // A second answer for the same fetch counts for nothing more.
+            werk_app::clock::advance(RETRY * TRIES);
+        }
+        assert_eq!(asks, TRIES);
+        pictures.forget("a");
+        pictures.get(Some("a".into()), fit, |_, _| asks += 1);
+        assert_eq!(asks, TRIES + 1);
     }
 }

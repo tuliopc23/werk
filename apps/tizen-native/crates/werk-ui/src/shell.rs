@@ -574,6 +574,7 @@ impl State {
         };
         match msg {
             Msg::Picture { url, picture } => self.pictures.put(url, picture),
+            Msg::Dropped(url) => self.pictures.forget(&url),
             Msg::Server(server) => {
                 // The server sends its own logo when the configuration has
                 // none; that one is AIOStreams', not Werk's.
