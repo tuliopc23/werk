@@ -88,7 +88,6 @@ Artwork worker failed
 As a tab and on home
 As a tab only
 As the host
-Ask when the app opens
 Asking the server…
 At 0% there is no background.
 Audio description, narrating what is on screen
@@ -276,7 +275,6 @@ Enter this code under Quick Connect in an app already signed in to this server.
 Enter this code under Quick Connect in an app already signed in, or approve it on the configuration page.
 Enter your password.
 Episode details
-Episode layout
 Episodes end without offering the next one.
 Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong.
 Episodes you haven't started have their pictures, titles and descriptions blurred until you select one. Match scores and results stay covered until you reveal them. Sports replays don't show how long they run or how far in you are.
@@ -423,7 +421,6 @@ Licences
 Link a pack someone shares, in this app's format or the one Fusion and Nuvio use. It stays up to date with its author's changes.
 Link quick filters someone shares. They stay up to date with their author's changes.
 Liquid glass
-List
 List only my languages
 Listening…
 Lists versions that play straight from a torrent's peers.

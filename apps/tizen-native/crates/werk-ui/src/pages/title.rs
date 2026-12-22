@@ -438,7 +438,7 @@ impl Page for ItemPage {
                     })
                     .collect(),
             ));
-            let episodes = self
+            let episodes: Vec<Card> = self
                 .episodes
                 .iter()
                 .map(|e| {
@@ -453,12 +453,28 @@ impl Page for ItemPage {
                     card
                 })
                 .collect();
-            blocks.push(Block::Rail {
-                key: "episodes".into(),
-                title: "Episodes".into(),
-                shape: Shape::Wide,
-                cards: episodes,
-            });
+            let user = client.user();
+            let layout = crate::settings::get(
+                loader.store(),
+                &user,
+                "aiostreams-web-interface-episode-layout",
+            );
+            if layout == "list" {
+                blocks.push(Block::Heading("Episodes".into()));
+                blocks.push(Block::Lines(
+                    episodes
+                        .into_iter()
+                        .map(|c| Line::new(c.id, c.title).value(c.info))
+                        .collect(),
+                ));
+            } else {
+                blocks.push(Block::Rail {
+                    key: "episodes".into(),
+                    title: "Episodes".into(),
+                    shape: Shape::Wide,
+                    cards: episodes,
+                });
+            }
         }
         blocks.push(Block::Rail {
             key: "members".into(),

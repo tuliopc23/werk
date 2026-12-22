@@ -627,6 +627,12 @@ impl SettingsPage {
                 ),
                 Toggle(Key("combineSearch"), "Combine movie and show results", ""),
                 Heading("Episodes"),
+                Choice(
+                    Key("aiostreams-web-interface-episode-layout"),
+                    "Episode layout",
+                    "",
+                    options(&[("auto", "Automatic"), ("row", "Row"), ("list", "List")]),
+                ),
                 Toggle(Key("markUnaired"), "Mark unaired episodes", ""),
             ],
             "interface" => vec![
@@ -719,6 +725,11 @@ impl SettingsPage {
                 ),
             ],
             "account" => vec![
+                Toggle(
+                    Key("aiostreams-web-account-ask-who"),
+                    "Ask when the app opens",
+                    "Who's watching, when the server has more than one user.",
+                ),
                 Do(
                     "quick-connect",
                     "Quick Connect",

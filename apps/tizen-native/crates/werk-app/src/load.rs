@@ -82,6 +82,8 @@ pub enum Msg {
     Remote(werk_core::remote::Remote),
     /// From one session's loads, so that a later one can tell it apart.
     Of(u64, Box<Msg>),
+    /// The server has more than one person to pick from.
+    AskWho,
     /// The server didn't answer; what is shown is from before.
     Offline(String),
     /// What a page asked `Loader::spawn` for, for the page with `token`.
@@ -377,6 +379,20 @@ impl Loader {
 
     fn user_query(&self) -> [(&'static str, String); 1] {
         [("userId", self.client.user_id.clone().unwrap_or_default())]
+    }
+
+    /// Asks, as the app opens, whether there is anyone to choose between.
+    pub fn ask_who(&self) {
+        let this = self.clone();
+        self.runtime.spawn(async move {
+            let users = this
+                .client
+                .get::<Vec<Value>>("/AIOStreams/Users", &[])
+                .await;
+            if users.is_ok_and(|u| u.len() > 1) {
+                this.send(Msg::AskWho);
+            }
+        });
     }
 
     /// The home screen as the last run left it.
