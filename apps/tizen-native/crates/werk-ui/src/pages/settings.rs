@@ -615,6 +615,12 @@ impl SettingsPage {
             "interface" => vec![
                 Heading("Navigation"),
                 Choice(
+                    Key("aiostreams-web-interface-tv-navigation"),
+                    "Navigation",
+                    "",
+                    options(&[("top", "Across the top"), ("rail", "Down the side")]),
+                ),
+                Choice(
                     Key("aiostreams-web-interface-start-page"),
                     "Start on",
                     "",

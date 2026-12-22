@@ -8,6 +8,7 @@ use werk_core::jellyfin::Item;
 
 use crate::action::Action;
 use crate::chrome::{self, ACCOUNT, FIRST_PAGE_ZONE, TABS};
+use crate::focus::Direction;
 use crate::focus::{Entry, Position, Screen, Zone, ZoneId};
 use crate::keys::{Input, Key};
 use crate::metrics::*;
@@ -384,10 +385,40 @@ impl Home {
         }
     }
 
+    /// Steps with the navigation down the side: up and down within it, right
+    /// out of it, and left into it from the start of a row.
+    fn step_beside(&mut self, direction: Direction) -> bool {
+        let last = self.tabs.len().saturating_sub(1);
+        match (self.focused(), direction) {
+            (Focused::Tab(i), Direction::Up) if i > 0 => self.screen.focus(TABS, i - 1),
+            (Focused::Tab(i), Direction::Down) if i < last => self.screen.focus(TABS, i + 1),
+            (Focused::Tab(_), Direction::Down) => self.screen.focus(ACCOUNT, 0),
+            (Focused::Account, Direction::Up) => self.screen.focus(TABS, last),
+            (Focused::Tab(_) | Focused::Account, Direction::Right) => {
+                return self.screen.step(Direction::Down);
+            }
+            (Focused::Tab(_) | Focused::Account, _) => return false,
+            // The top row has nothing above it.
+            (Focused::SeeAll(0) | Focused::Card { row: 0, .. }, Direction::Up) => return false,
+            (_, Direction::Left) => {
+                if !self.screen.step(direction) {
+                    self.screen.focus(TABS, 0);
+                }
+            }
+            _ => return self.screen.step(direction),
+        }
+        true
+    }
+
     fn press(&mut self, key: Key, now: Instant) -> Option<Action> {
         if let Some(direction) = key.direction() {
             self.steered = true;
-            if self.screen.step(direction) {
+            let moved = if chrome::rail() {
+                self.step_beside(direction)
+            } else {
+                self.screen.step(direction)
+            };
+            if moved {
                 self.moved(now);
             }
             return None;
@@ -455,6 +486,22 @@ mod tests {
 
     fn press(home: &mut Home, key: Key) -> Option<Action> {
         home.input(Input::Press { key, repeat: false }, Instant::now())
+    }
+
+    #[test]
+    fn the_side_rail_takes_up_down_and_right() {
+        let mut home = Home::default();
+        home.screen.focus(TABS, 0);
+        assert!(home.step_beside(Direction::Down));
+        assert_eq!(home.focused(), Focused::Tab(1));
+        assert!(home.step_beside(Direction::Up));
+        assert!(!home.step_beside(Direction::Left));
+        for _ in 0..home.tabs.len() {
+            home.step_beside(Direction::Down);
+        }
+        assert_eq!(home.focused(), Focused::Account);
+        assert!(home.step_beside(Direction::Up));
+        assert_eq!(home.focused(), Focused::Tab(home.tabs.len() - 1));
     }
 
     #[test]

@@ -10,7 +10,7 @@ import { Theme } from "theme.slint";
 import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf } from "models.slint";
 import { HomeScreen } from "home.slint";
 import { BlockPage, BlockOverlay, Blocks, BlockCell } from "pages/blocks.slint";
-import { TopBar } from "components/top-bar.slint";
+import { TopBar, Rail } from "components/top-bar.slint";
 import { Start, Splash } from "components/splash.slint";
 import { PlayScreen, Player, PlayerButton, PlayerRow } from "pages/play.slint";
 
@@ -40,8 +40,14 @@ export component App inherits Window {
         // The page on top. `if` frees the one left; a page fades in over a
         // frame unless the effects are light.
         Rectangle {
-            width: 100%;
-            height: 100%;
+            // Beside the rail the page is drawn a little smaller, whole.
+            private property <bool> aside: Nav.rail && (Router.page == Page.home || (Router.block && Blocks.bar));
+            x: self.aside ? 88px : 0;
+            y: 0;
+            width: parent.width;
+            height: self.aside ? parent.height / 0.93125 : parent.height;
+            transform-origin: { x: 0px, y: 0px };
+            transform-scale: self.aside ? 0.93125 : 1;
             opacity: Router.entering ? 0 : 1;
             animate opacity { duration: Perf.light ? 0ms : 150ms; easing: ease-out; }
 
@@ -59,8 +65,12 @@ export component App inherits Window {
                 height: 100%;
             }
         }
-        if Router.block && Blocks.bar: TopBar {
+        if Router.block && Blocks.bar && !Nav.rail: TopBar {
             x: 0;
+        }
+        if Nav.rail && (Router.page == Page.home || (Router.block && Blocks.bar)): Rail {
+            x: 0;
+            height: 100%;
         }
         if Router.block || Blocks.overlay.length > 0: BlockOverlay {
             width: 100%;

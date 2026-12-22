@@ -59,3 +59,14 @@ pub fn band(tabs: &[Tab], current: usize) -> Vec<Zone> {
         Zone::row(ACCOUNT, 1, ACCOUNT_X, 48.0, 0.0, 48.0),
     ]
 }
+
+static RAIL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Stands the navigation down the side, or across the top.
+pub fn use_rail(on: bool) {
+    RAIL.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn rail() -> bool {
+    RAIL.load(std::sync::atomic::Ordering::Relaxed)
+}

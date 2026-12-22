@@ -112,6 +112,8 @@ export global Home {
 }
 
 export global Nav {
+    // The navigation stands down the side, as the TV setting may ask.
+    in property <bool> rail;
     in property <[image]> icons: [
         @image-url("icons/home.svg"),
         @image-url("icons/sports.svg"),

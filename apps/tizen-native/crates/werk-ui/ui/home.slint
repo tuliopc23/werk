@@ -1,3 +1,4 @@
+import { Nav } from "models.slint";
 import { Home, Metrics } from "models.slint";
 import { Backdrop, HeroText } from "components/hero.slint";
 import { Row } from "components/row.slint";
@@ -48,7 +49,7 @@ export component HomeScreen inherits Rectangle {
         }
     }
 
-    TopBar {
+    if !Nav.rail: TopBar {
         x: 0;
     }
 }

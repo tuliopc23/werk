@@ -312,7 +312,16 @@ impl<P: Page> BlockView<P> {
             return;
         }
         let tabs = default_tabs().len();
+        let rail = werk_app::chrome::rail() && self.screen.bar;
         if let Some(bar) = self.bar {
+            // Down the side, up and down move along it and right leaves.
+            let direction = match direction {
+                Direction::Up if rail => Direction::Left,
+                Direction::Down if rail => Direction::Right,
+                Direction::Right if rail => Direction::Down,
+                Direction::Left if rail => Direction::Up,
+                other => other,
+            };
             match direction {
                 Direction::Left => self.bar = Some(bar.saturating_sub(1)),
                 Direction::Right => self.bar = Some((bar + 1).min(tabs)),
@@ -322,7 +331,8 @@ impl<P: Page> BlockView<P> {
             return;
         }
         if !self.focus.step(&self.cells, direction) {
-            if direction == Direction::Up && self.screen.bar {
+            let into = if rail { Direction::Left } else { Direction::Up };
+            if direction == into && self.screen.bar {
                 self.bar = Some(self.screen.tab.unwrap_or(0));
             } else {
                 self.moves -= 1;
@@ -704,7 +714,8 @@ impl<P: Page> View for BlockView<P> {
             tab: self.bar.filter(|b| *b < tabs),
             account: self.bar == Some(tabs),
             current: self.screen.tab,
-            shown: self.screen.bar && (self.bar.is_some() || self.focus.scroll <= 1.0),
+            shown: self.screen.bar
+                && (werk_app::chrome::rail() || self.bar.is_some() || self.focus.scroll <= 1.0),
         }
     }
 }

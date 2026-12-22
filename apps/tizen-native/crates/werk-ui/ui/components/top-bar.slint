@@ -103,3 +103,78 @@ export component TopBar inherits Rectangle {
         }
     }
 }
+
+// The same places down the side, which open out with names while in focus.
+export component Rail inherits Rectangle {
+    private property <bool> open: Nav.focused >= 0 || Nav.account-focused;
+    private property <int> count: Nav.icons.length + 1;
+    width: 88px;
+
+    Glass {
+        floating: true;
+        radius: 32px;
+        x: 12px;
+        y: (parent.height - self.height) / 2;
+        width: root.open ? 220px : 64px;
+        height: root.count * 52px + 10px;
+        animate width { duration: 200ms; easing: ease-out; }
+
+        for icon[i] in Nav.icons: Rectangle {
+            private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
+            x: 7px;
+            y: 7px + i * 52px;
+            width: parent.width - 14px;
+            height: 48px;
+            border-radius: 24px;
+            accessible-role: AccessibleRole.tab;
+            accessible-label: Nav.names[i];
+            accessible-description: Nav.focused == i ? "focused" : "";
+            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
+            Image {
+                x: 13px;
+                y: 12px;
+                width: 24px;
+                height: 24px;
+                source: icon;
+                colorize: parent.fg;
+            }
+            if root.open: Text {
+                x: 46px;
+                width: parent.width - 52px;
+                height: parent.height;
+                text: Nav.names[i];
+                color: parent.fg;
+                font-size: Theme.text-body;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        Rectangle {
+            x: 7px;
+            y: 7px + Nav.icons.length * 52px;
+            width: parent.width - 14px;
+            height: 48px;
+            border-radius: 24px;
+            accessible-role: AccessibleRole.button;
+            accessible-label: "Account";
+            accessible-description: Nav.account-focused ? "focused" : "";
+            background: Nav.account-focused ? Theme.ink : transparent;
+            Rectangle {
+                x: 5px;
+                y: 4px;
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: Theme.signal.with-alpha(0.3);
+                Text {
+                    text: Nav.initial;
+                    color: Nav.account-focused ? Theme.canvas : white;
+                    font-size: Theme.text-body;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

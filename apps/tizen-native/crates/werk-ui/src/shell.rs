@@ -270,6 +270,9 @@ impl State {
             .collect();
         app.global::<crate::Nav>()
             .set_names(slint::ModelRc::new(slint::VecModel::from(tabs)));
+        let rail = get("aiostreams-web-interface-tv-navigation") == "rail";
+        app.global::<crate::Nav>().set_rail(rail);
+        werk_app::chrome::use_rail(rail);
         app.global::<crate::Nav>()
             .set_named(get("aiostreams-web-interface-tab-names") == "shown");
         app.global::<crate::Surface>()
