@@ -56,6 +56,10 @@ pub struct Playback {
     player_audio: Vec<String>,
     player_subtitles: Vec<String>,
     audio_nth: usize,
+    /// The host converts the sound the TV's player can't decode.
+    pub converts: bool,
+    /// Converting this version failed, so its file is opened as it is.
+    unconverted: bool,
     pub segments: Vec<Segment>,
     /// `ask`, `skip` or `none` for each segment kind.
     pub actions: HashMap<String, String>,
@@ -100,6 +104,8 @@ impl Playback {
             player_audio: Vec::new(),
             player_subtitles: Vec::new(),
             audio_nth: 0,
+            converts: false,
+            unconverted: false,
             segments: Vec::new(),
             actions: HashMap::new(),
             skipped: HashSet::new(),
@@ -136,6 +142,7 @@ impl Playback {
                 .unwrap_or(0);
             self.embedded = None;
             self.defaulted = false;
+            self.unconverted = false;
             self.cue.clear();
             self.player_audio.clear();
             self.player_subtitles.clear();
@@ -148,11 +155,6 @@ impl Playback {
         let Some(version) = self.versions.get(self.current) else {
             return vec![Out::Failed("No version of this plays here.".into())];
         };
-        if version.silent {
-            return vec![Out::Failed(
-                "This TV can't play DTS or TrueHD sound. Choose another version.".into(),
-            )];
-        }
         // A channel is joined where it is now, never where it was left.
         let start_ms = if self.live { 0 } else { start_ms };
         let mut headers = version.headers.clone();
@@ -173,7 +175,18 @@ impl Playback {
             url: version.url(&self.base, &self.token, &self.item_id),
             headers,
             start_ms,
+            convert: self.converting().then_some(self.audio_nth),
         })]
+    }
+
+    /// Whether the track that is on has to be converted for this TV.
+    fn converting(&self) -> bool {
+        self.converts
+            && !self.unconverted
+            && !self.live
+            && self.version().is_some_and(|v| {
+                v.direct && v.audio.get(self.audio_nth).is_some_and(|t| !decodes(t))
+            })
     }
 
     pub fn choose_version(&mut self, index: usize) -> Vec<Out> {
@@ -199,10 +212,7 @@ impl Playback {
             server
                 .iter()
                 .map(|t| {
-                    let mut detail = format!("{} {}", t.codec.to_uppercase(), t.layout);
-                    if !decodes(t) {
-                        detail = format!("{} · Not playable here", detail.trim());
-                    }
+                    let detail = format!("{} {}", t.codec.to_uppercase(), t.layout);
                     (t.label.clone(), detail.trim().to_owned())
                 })
                 .collect()
@@ -211,19 +221,23 @@ impl Playback {
     }
 
     pub fn choose_audio(&mut self, nth: usize) -> Vec<Out> {
-        let unplayable = self
-            .version()
-            .and_then(|v| v.audio.get(nth))
-            .is_some_and(|t| !decodes(t));
-        if unplayable || nth >= self.audio_tracks().0.len() {
+        if nth >= self.audio_tracks().0.len() {
             return Vec::new();
         }
+        let was = self.converting();
         self.audio_nth = nth;
+        self.unconverted = false;
         self.audio = self
             .version()
             .and_then(|v| v.audio.get(nth))
             .map(|t| t.index);
-        let mut out = vec![Out::Do(Command::Audio(nth))];
+        // A converted stream holds one track, so another is another stream.
+        let mut out = if was || self.converting() {
+            self.paused = false;
+            self.open(self.position_ms)
+        } else {
+            vec![Out::Do(Command::Audio(nth))]
+        };
         out.extend(self.progress("AudioTrackChange"));
         out
     }
@@ -302,9 +316,10 @@ impl Playback {
             return;
         };
         let same = |t: &Track, lang: &str| t.language.eq_ignore_ascii_case(lang);
-        if let Some(track) =
-            audio.and_then(|lang| version.audio.iter().find(|t| same(t, lang) && decodes(t)))
-        {
+        if let Some(track) = audio.and_then(|lang| {
+            let can = |t: &&Track| same(t, lang) && (self.converts || decodes(t));
+            version.audio.iter().find(can)
+        }) {
             version.default_audio = Some(track.index);
         }
         match subtitle {
@@ -430,7 +445,8 @@ impl Playback {
                     path: "/Sessions/Playing",
                     body: self.body(None),
                 }];
-                if let Some(nth) = self.version().and_then(|v| {
+                let converted = self.converting();
+                if let Some(nth) = self.version().filter(|_| !converted).and_then(|v| {
                     v.audio
                         .iter()
                         .position(|t| Some(t.index) == self.audio)
@@ -557,9 +573,12 @@ impl Playback {
             self.reopened = true;
             return self.open(at);
         }
+        if self.converting() {
+            self.unconverted = true;
+            return self.open(at);
+        }
         self.failed.insert(self.current);
-        let next = (self.current + 1..self.versions.len())
-            .find(|i| !self.failed.contains(i) && !self.versions[*i].silent);
+        let next = (self.current + 1..self.versions.len()).find(|i| !self.failed.contains(i));
         let mut out = self.stop();
         match next {
             Some(next) => {
@@ -634,7 +653,6 @@ mod tests {
             id: id.into(),
             path: format!("http://cdn/{id}"),
             direct: true,
-            silent: false,
             ..Default::default()
         };
         Playback::new(
@@ -672,7 +690,6 @@ mod tests {
             id: "a".into(),
             path: "http://cdn/a".into(),
             direct: true,
-            silent: false,
             audio: vec![track(1, "English", None)],
             subtitles: vec![track(3, "Inside", None), track(4, "File", Some("/s.vtt"))],
             default_subtitle: Some(3),
@@ -718,6 +735,44 @@ mod tests {
         let (start_ms, headers) = load.expect("reopened");
         assert_eq!(start_ms, 0);
         assert_eq!(headers[0].0, "User-Agent");
+    }
+
+    fn loads(out: &[Out]) -> Vec<Option<usize>> {
+        out.iter()
+            .filter_map(|o| match o {
+                Out::Do(Command::Load { convert, .. }) => Some(*convert),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn sound_the_tv_cannot_decode_is_converted_and_falls_back_to_the_file() {
+        let mut p = tracks();
+        p.converts = true;
+        let track = |index, codec: &str| Track {
+            index,
+            codec: codec.into(),
+            ..Default::default()
+        };
+        p.versions[0].audio = vec![track(1, "truehd"), track(2, "ac3")];
+        let mut second = p.versions[0].clone();
+        second.id = "b".into();
+        p.versions.push(second);
+        assert_eq!(loads(&p.open(0)), [Some(0)]);
+        // Its one track is the converted one: none is picked in the player.
+        let out = p.event(Event::Loaded {
+            duration_ms: 100_000,
+        });
+        assert!(!out.iter().any(|o| matches!(o, Out::Do(Command::Audio(_)))));
+        // Leaving it opens the file itself, and coming back converts again.
+        assert_eq!(loads(&p.choose_audio(1)), [None]);
+        assert_eq!(loads(&p.choose_audio(0)), [Some(0)]);
+        // A converted stream that fails: the file as it is, then the next.
+        assert_eq!(loads(&p.event(Event::Error("no".into()))), [None]);
+        assert_eq!(p.current, 0);
+        p.event(Event::Error("no".into()));
+        assert_eq!(p.current, 1);
     }
 
     #[test]

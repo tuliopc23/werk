@@ -805,6 +805,7 @@ impl PlayPage {
             info["PlaySessionId"].as_str().map(str::to_owned),
             self.live,
         );
+        playback.converts = device != werk_media::Device::Any;
         if let Some(segments) = &self.segments {
             playback.segments = parse_segments(segments);
         }

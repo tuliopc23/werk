@@ -6237,6 +6237,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "werk-convert"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "reqwest",
+ "rustls",
+ "tokio",
+]
+
+[[package]]
 name = "werk-core"
 version = "0.1.0"
 dependencies = [
@@ -6304,11 +6314,13 @@ version = "0.1.0"
 dependencies = [
  "jiff",
  "libc",
+ "reqwest",
  "serde",
  "serde_json",
  "slint",
  "tokio",
  "werk-app",
+ "werk-convert",
  "werk-core",
  "werk-media",
  "werk-storage",

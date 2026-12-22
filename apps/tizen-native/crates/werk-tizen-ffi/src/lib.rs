@@ -4,6 +4,7 @@
 
 mod keys;
 mod log;
+mod player;
 mod runloop;
 mod sys;
 pub mod tls;
@@ -67,7 +68,7 @@ thread_local! {
     static HOST: Cell<Option<WerkHost>> = const { Cell::new(None) };
 }
 
-static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+pub(crate) static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
 fn text(value: *const c_char) -> String {
     if value.is_null() {
@@ -103,7 +104,7 @@ pub(crate) fn drawing_idle() {
 }
 
 /// Sends the host's player a command.
-fn command(command: &Command) {
+pub(crate) fn command(command: &Command) {
     let Some(host) = HOST.get() else {
         return;
     };
@@ -243,7 +244,7 @@ fn open_home(client: Client, store: Arc<WerkStorage>, ratio: f32, since: Instant
         match action {
             Action::Exit => (host.exit)(),
             Action::Sound(sound) => (host.sound)(*sound as c_int),
-            Action::Player(wanted) => command(wanted),
+            Action::Player(wanted) => player::command(wanted),
             Action::EditText { value, kind, .. } => {
                 let text = format!("{}\n{value}", kind.name());
                 let text = std::ffi::CString::new(text).unwrap_or_default();
@@ -341,8 +342,13 @@ pub unsafe extern "C" fn werk_player_event(kind: c_int, a: i64, b: i64, detail: 
     let Some(event) = werk_media::wire::event(kind, a, b, detail) else {
         return;
     };
+    deliver(player::event(event));
+    runloop::wake();
+}
+
+/// Tells the app what the player saw.
+pub(crate) fn deliver(event: werk_media::Event) {
     if let Some(shell) = shell() {
         shell.player_event(event);
     }
-    runloop::wake();
 }

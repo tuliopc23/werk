@@ -347,6 +347,15 @@ impl State {
         }
         self.pictures.next_draw();
         let top = self.top();
+        // A menu belongs to the page that opened it: the player has none, and
+        // one left set would be drawn over the video.
+        if matches!(
+            self.stack.get(top).map(|e| e.view.route()),
+            Some(Route::Play { .. } | Route::Trailer { .. } | Route::PlayLink { .. })
+        ) {
+            app.global::<crate::Blocks>()
+                .set_overlay(Default::default());
+        }
         self.with_entry(top, |view, cx| view.sync(cx));
         let chrome = self
             .stack

@@ -41,6 +41,9 @@ pub enum Command {
         url: String,
         headers: Vec<(String, String)>,
         start_ms: i64,
+        /// The file's audio track, counted from nought, that the host has to
+        /// convert to Dolby Digital before the player can open the file.
+        convert: Option<usize>,
     },
     Pause(bool),
     Seek(i64),

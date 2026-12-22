@@ -34,8 +34,6 @@ pub struct Version {
     pub headers: Vec<(String, String)>,
     pub transcoding_url: Option<String>,
     pub direct: bool,
-    /// No sound in it that this TV plays.
-    pub silent: bool,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
     pub default_audio: Option<i64>,
@@ -119,7 +117,6 @@ fn version(s: &Value) -> Version {
             .collect(),
         transcoding_url: s["TranscodingUrl"].as_str().map(str::to_owned),
         direct: s["SupportsDirectPlay"] != false,
-        silent: false,
         audio: streams("Audio"),
         subtitles: streams("Subtitle"),
         default_audio: s["DefaultAudioStreamIndex"].as_i64(),
@@ -132,9 +129,9 @@ fn version(s: &Value) -> Version {
     }
 }
 
-/// The versions that play, notices left out. With `tv_audio`, those whose
-/// audio the TV decodes come first, each group in the server's order.
-pub fn versions(info: &Value, tv_audio: bool) -> Vec<Version> {
+/// The versions that play, notices left out, in the server's order. On a TV,
+/// Dolby Vision with nothing under it goes last.
+pub fn versions(info: &Value, tv: bool) -> Vec<Version> {
     let mut list: Vec<Version> = info["MediaSources"]
         .as_array()
         .into_iter()
@@ -142,29 +139,13 @@ pub fn versions(info: &Value, tv_audio: bool) -> Vec<Version> {
         .filter(|s| s["Type"] != "Placeholder")
         .map(version)
         .collect();
-    if tv_audio {
-        for version in &mut list {
-            version.fit_the_tv();
-        }
-        list.sort_by_key(|v| (v.silent, !v.audio_decodes(), v.dolby_vision_only()));
+    if tv {
+        list.sort_by_key(Version::dolby_vision_only);
     }
     list
 }
 
 impl Version {
-    /// Whether the audio it starts on is one a TV decodes.
-    fn audio_decodes(&self) -> bool {
-        let start = self
-            .audio
-            .iter()
-            .find(|t| Some(t.index) == self.default_audio)
-            .or_else(|| self.audio.iter().find(|t| t.default))
-            .or(self.audio.first());
-        start.is_none_or(decodes)
-    }
-
-    /// Starts on a sound a TV plays where the file has one, and notes a file
-    /// that has none and that the server doesn't convert.
     /// Whether `id` names this version, by either of its ids.
     pub fn is(&self, id: &str) -> bool {
         self.id == id || self.source_id == id
@@ -179,16 +160,6 @@ impl Version {
             .filter_map(Value::as_str)
             .collect();
         tags.contains(&"DV") && !tags.iter().any(|t| t.starts_with("HDR"))
-    }
-
-    fn fit_the_tv(&mut self) {
-        if self.audio_decodes() {
-            return;
-        }
-        match self.audio.iter().find(|t| decodes(t)) {
-            Some(track) => self.default_audio = Some(track.index),
-            None => self.silent = self.direct,
-        }
     }
 
     /// The address to open, on the server at `base` for the user with `token`.
@@ -235,7 +206,7 @@ mod tests {
     }
 
     #[test]
-    fn notices_are_left_out_and_tv_audio_leads() {
+    fn notices_are_left_out() {
         let ids = |tv| {
             versions(&info(), tv)
                 .into_iter()
@@ -243,7 +214,7 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(ids(false), ["a", "b"]);
-        assert_eq!(ids(true), ["b", "a"]);
+        assert_eq!(ids(true), ["a", "b"]);
     }
 
     #[test]
@@ -254,7 +225,6 @@ mod tests {
         let plain = Version {
             id: "c".into(),
             direct: true,
-            silent: false,
             ..Default::default()
         };
         assert_eq!(
@@ -264,20 +234,15 @@ mod tests {
     }
 
     #[test]
-    fn a_tv_starts_on_a_sound_it_plays_and_marks_a_file_without_one() {
+    fn a_tv_keeps_the_servers_order_and_puts_bare_dolby_vision_last() {
         let info = json!({ "MediaSources": [
-            { "Id": "only", "Path": "http://cdn/o.mkv", "SupportsDirectPlay": true,
+            { "Id": "dv", "aiostreams": { "visualTags": ["DV"] } },
+            { "Id": "dts", "DefaultAudioStreamIndex": 1,
               "MediaStreams": [{ "Type": "Audio", "Codec": "dts", "Index": 1 }] },
-            { "Id": "both", "Path": "http://cdn/b.mkv", "SupportsDirectPlay": true,
-              "DefaultAudioStreamIndex": 1,
-              "MediaStreams": [
-                { "Type": "Audio", "Codec": "truehd", "Index": 1 },
-                { "Type": "Audio", "Codec": "ac3", "Index": 2 } ] },
+            { "Id": "hdr", "aiostreams": { "visualTags": ["DV", "HDR10"] } },
         ]});
-        let list = versions(&info, true);
-        assert_eq!((list[0].id.as_str(), list[0].silent), ("both", false));
-        assert_eq!(list[0].default_audio, Some(2));
-        assert!(list[1].silent);
-        assert!(versions(&info, false).iter().all(|v| !v.silent));
+        let ids = |tv| -> Vec<String> { versions(&info, tv).into_iter().map(|v| v.id).collect() };
+        assert_eq!(ids(true), ["dts", "hdr", "dv"]);
+        assert_eq!(ids(false), ["dv", "dts", "hdr"]);
     }
 }

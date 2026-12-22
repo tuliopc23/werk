@@ -101,6 +101,7 @@ impl Player {
                 url,
                 headers,
                 start_ms,
+                ..
             } => {
                 self.playing.set(true);
                 let fields: Vec<String> = headers

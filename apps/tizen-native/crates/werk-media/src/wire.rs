@@ -10,6 +10,7 @@ pub fn command(command: &Command) -> (i32, i64, String) {
             url,
             headers,
             start_ms,
+            ..
         } => {
             let mut text = url.clone();
             for (name, value) in headers {
@@ -74,6 +75,7 @@ mod tests {
                 url: "u".into(),
                 headers: vec![("Cookie".into(), "c".into())],
                 start_ms: 5,
+                convert: None,
             },
             Command::Pause(true),
             Command::Seek(9),

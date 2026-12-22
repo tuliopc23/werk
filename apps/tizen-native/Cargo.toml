@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/werk-app",
+    "crates/werk-convert",
     "crates/werk-core",
     "crates/werk-desktop-preview",
     "crates/werk-media",
@@ -52,6 +53,7 @@ unic-langid = "0.9"
 
 # The TV library opens the system's libraries itself
 libc = "0.2"
+cc = "1"
 
 # Serialization, Errors & Telemetry
 serde = { version = "1", features = ["derive"] }

@@ -13,11 +13,13 @@ crate-type = ["cdylib"]
 [dependencies]
 jiff.workspace = true
 libc.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 slint = { workspace = true, features = ["compat-1-2", "std", "renderer-femtovg"] }
 tokio.workspace = true
 werk-app.workspace = true
+werk-convert = { path = "../werk-convert" }
 werk-core.workspace = true
 werk-media.workspace = true
 werk-storage.workspace = true

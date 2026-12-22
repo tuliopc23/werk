@@ -12,19 +12,19 @@ fmt:
     @if command -v taplo >/dev/null 2>&1; then taplo fmt; fi
     @if command -v slint-lsp >/dev/null 2>&1; then find crates/werk-ui/ui -name '*.slint' -exec slint-lsp format -i {} +; fi
 
-lint:
+lint: ffmpeg
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
     node scripts/lint-slint-tokens.mjs
 
-test:
+test: ffmpeg
     @if command -v cargo-nextest >/dev/null 2>&1; then cargo nextest run --workspace; else cargo test --workspace; fi
 
 # What tests cover, with the floor they may not fall under. Raise it as it
 # rises; the target is 85% of lines and 80% of regions. The TV's window, loop
 # and bridge and the desktop window need their host, so they are left out.
-coverage:
-    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log)\.rs|werk-desktop-preview|target/)' --fail-under-lines 79 --fail-under-regions 78
+coverage: ffmpeg
+    cargo llvm-cov --workspace --summary-only --ignore-filename-regex '(werk-tizen-ffi/src/(sys|window|runloop|lib|log|player)\.rs|werk-desktop-preview|target/)' --fail-under-lines 79 --fail-under-regions 78
 
 # Known holes and crates the TV can't take.
 deny:
@@ -38,6 +38,10 @@ check-ui:
 
 verify: sync-tokens lint check-ui test
 
+# The static FFmpeg the converter links, for this computer.
+ffmpeg:
+    sh scripts/build-ffmpeg.sh host
+
 # The desktop window, against the server WERK_SERVER, WERK_USER and WERK_PASSWORD name.
 preview:
     cargo run -p werk-desktop-preview
@@ -50,6 +54,7 @@ dev-account:
     python3 -I scripts/dev-account.py tizen-host/res/dev.json
 
 build-tizen: sync-tokens
+    sh scripts/build-ffmpeg.sh arm
     bash scripts/build-arm-stubs.sh target/arm-stubs
     PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH="$(pwd)/target/arm-stubs/pkgconfig" cargo zigbuild -p werk-tizen-ffi --release --target armv7-unknown-linux-gnueabi.2.24
     bash scripts/check-glibc.sh target/armv7-unknown-linux-gnueabi/release/libwerk_tizen.so

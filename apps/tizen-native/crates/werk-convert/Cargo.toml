@@ -1,0 +1,21 @@
+[package]
+name = "werk-convert"
+version.workspace = true
+edition.workspace = true
+# Its remuxer is Nuvio's (GPL-3.0, see c/COPYING.GPL-3).
+license.workspace = true
+
+# DTS and TrueHD made into Dolby Digital on the TV, served to its player from
+# inside the app.
+[dependencies]
+reqwest.workspace = true
+tokio.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+
+[dev-dependencies]
+rustls.workspace = true
+
+[lints]
+workspace = true
