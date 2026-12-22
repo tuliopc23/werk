@@ -11,6 +11,18 @@ pub struct Segment {
 }
 
 impl Segment {
+    /// What is said when it was passed over by itself.
+    pub fn skipped(&self) -> &'static str {
+        match self.kind.as_str() {
+            "Intro" => "Skipped intro",
+            "Recap" => "Skipped recap",
+            "Outro" => "Skipped credits",
+            "Preview" => "Skipped preview",
+            "Commercial" => "Skipped ad",
+            _ => "Skipped segment",
+        }
+    }
+
     pub fn label(&self) -> &'static str {
         match self.kind.as_str() {
             "Intro" => "Skip intro",

@@ -34,6 +34,8 @@ pub enum Out {
     },
     /// A conversion under this play session is no longer wanted.
     Converted(String),
+    /// Something worth a passing word.
+    Notice(&'static str),
     /// Every version has failed.
     Failed(String),
     /// Played to the end.
@@ -540,10 +542,12 @@ impl Playback {
                         && self.action(&s.kind) == "skip"
                         && !self.skipped.contains(&s.start_ms)
                 });
-                match auto.map(|s| (s.start_ms, s.end_ms)) {
-                    Some((start, end)) => {
+                match auto.map(|s| (s.start_ms, s.end_ms, s.skipped())) {
+                    Some((start, end, said)) => {
                         self.skipped.insert(start);
-                        self.seek(end)
+                        let mut out = self.seek(end);
+                        out.push(Out::Notice(said));
+                        out
                     }
                     None => Vec::new(),
                 }
@@ -671,7 +675,11 @@ impl Playback {
                     return self.open(at);
                 }
                 self.reopen_in = Some(*wait);
-                return Vec::new();
+                // Quicker reconnects pass without a word.
+                return match *wait {
+                    0..2_000 => Vec::new(),
+                    _ => vec![Out::Notice("Reconnecting…")],
+                };
             }
             self.live_tries = 0;
             self.live_played = false;

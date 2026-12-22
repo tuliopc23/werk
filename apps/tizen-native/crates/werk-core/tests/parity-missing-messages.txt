@@ -21,7 +21,6 @@ Add a server
 Add a shader
 Add another language
 Add catalogs to your configuration, then refresh.
-Add from Continue watching
 Add to this playlist
 Added
 Addons, catalogs and profiles are set up on the configuration page.
@@ -90,7 +89,6 @@ Choose Add favourite on a channel in Live TV and it is kept here.
 Choose Add favourite on any film or show and it is kept here.
 Choose a file
 Clear
-Clear filters
 Code copied
 Code on your screen
 Code or invite link
@@ -390,7 +388,6 @@ React with {emoji}
 Reads the counts again.
 Recent errors
 Reconnecting to the party…
-Reconnecting…
 Red
 Relay
 Reload
@@ -462,12 +459,6 @@ Sign out of this browser?
 Sign out of this server?
 Sign out of {targetName}?
 Signed out
-Skipped ad
-Skipped credits
-Skipped intro
-Skipped preview
-Skipped recap
-Skipped segment
 Sleep timer, stops at the end
 Sleep timer, {left} left
 Sound

@@ -16,6 +16,9 @@ use werk_api::CollectionExtension;
 use super::block::{Cx, Page};
 use super::common::*;
 
+/// Titles a playlist suggests at most.
+const SUGGESTED: usize = 6;
+
 pub struct ItemPage {
     id: String,
     item: Option<Item>,
@@ -44,6 +47,8 @@ pub struct ItemPage {
     rows: Vec<(String, Vec<Item>)>,
     /// A playlist's entries in its own order, before any shuffle.
     listed: Vec<Item>,
+    /// What is part watched or next, to add to a playlist.
+    suggested: Vec<Item>,
     gone: Option<Action>,
     /// The streams on offer: their ids and names.
     versions: Vec<(String, String)>,
@@ -72,6 +77,7 @@ impl ItemPage {
             part: None,
             rows: Vec::new(),
             listed: Vec::new(),
+            suggested: Vec::new(),
             gone: None,
             versions: Vec::new(),
             version: None,
@@ -172,6 +178,18 @@ impl ItemPage {
                 .find(|p| p.id.is_some() && p.id == self.part)
                 .cloned()
         });
+        if playlist {
+            for path in ["/UserItems/Resume", "/Shows/NextUp"] {
+                let query = vec![("userId", cx.client().user())];
+                cx.get(path, query, items, |p, _, answer| {
+                    for item in answer.unwrap_or_default() {
+                        if !p.suggested.iter().any(|s| s.id == item.id) {
+                            p.suggested.push(item);
+                        }
+                    }
+                });
+            }
+        }
         let mut query = vec![("userId", cx.client().user())];
         let path = if playlist {
             format!("/Playlists/{}/Items", self.id)
@@ -733,6 +751,25 @@ impl Page for ItemPage {
                 Button::new("delete", "Delete playlist"),
             ]));
         }
+        if item.is("Playlist") {
+            let held = |id: &str| self.listed.iter().any(|e| e.id == id);
+            let lines: Vec<Line> = self
+                .suggested
+                .iter()
+                .filter(|s| !held(&s.id))
+                .take(SUGGESTED)
+                .map(|s| {
+                    let show = s.series_name.clone();
+                    let name = s.name.clone().unwrap_or_default();
+                    let name = show.map_or(name.clone(), |show| format!("{show}: {name}"));
+                    Line::new(format!("suggest:{}", s.id), name)
+                })
+                .collect();
+            if !lines.is_empty() {
+                blocks.push(Block::Heading("Add from Continue watching".into()));
+                blocks.push(Block::Lines(lines));
+            }
+        }
         if let Some(sections) = &self.sections {
             if self.as_rows() {
                 for part in &sections.sources {
@@ -851,6 +888,19 @@ impl Page for ItemPage {
             cx.load(
                 async move { client.post::<Value>(&path, &Value::Null).await.is_ok() },
                 |_, _, _| {},
+            );
+            return Some(Action::Toast("Added to the playlist".into()));
+        }
+        if let Some(item) = id.strip_prefix("suggest:") {
+            let client = cx.client().clone();
+            let path = format!(
+                "/Playlists/{}/Items?ids={item}&userId={}",
+                self.id,
+                client.user()
+            );
+            cx.load(
+                async move { client.post::<Value>(&path, &Value::Null).await.is_ok() },
+                |p, cx, _| p.fetch(cx),
             );
             return Some(Action::Toast("Added to the playlist".into()));
         }

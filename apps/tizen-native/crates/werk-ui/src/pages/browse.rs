@@ -239,6 +239,9 @@ impl Page for CatalogPage {
                         "No titles match these filters.".into()
                     },
                 });
+                if !self.genre.is_empty() {
+                    blocks.push(Block::Buttons(vec![Button::new("clear", "Clear filters")]));
+                }
             }
         }
         blocks.push(Block::Grid {
@@ -315,6 +318,10 @@ impl Page for CatalogPage {
             ),
             "more" => self.more(cx),
             "retry" => self.reload(cx),
+            "clear" => {
+                self.genre.clear();
+                self.reload(cx);
+            }
             _ => {
                 if !toggled(cx, id, Self::reload) {
                     return open_card(&self.titles, id);

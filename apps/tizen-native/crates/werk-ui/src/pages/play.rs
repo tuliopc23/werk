@@ -710,6 +710,7 @@ impl PlayPage {
                         |_, _, ()| {},
                     );
                 }
+                Out::Notice(said) => self.out.push_back(Action::Toast(said.into())),
                 Out::Failed(error) => {
                     self.note_failure(loader, &error);
                     self.error = error;
