@@ -11,6 +11,7 @@ pub mod home;
 pub mod inside;
 pub mod keys;
 pub mod load;
+pub mod logbook;
 pub mod metrics;
 pub mod nav;
 pub mod perf;

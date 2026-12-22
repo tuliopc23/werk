@@ -49,7 +49,6 @@ All playlists
 Already in {name}
 Also copy this phone's theme and playback settings
 Also lists channels that hold the rights, where your guide doesn't name the match.
-Also send to the developer
 Always shows subtitles, in your language when the version has them.
 An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it.
 Android app
@@ -271,7 +270,6 @@ Frosted glass
 Full screen
 GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter.
 Getting the torrent's details…
-Give this code to whoever looks into it.
 Glass
 Glass panels
 Go home
@@ -315,11 +313,9 @@ Invite
 Invite code or link
 Invite link copied
 It came with no licence text.
-It carries this device's details and the app's recent log. Passwords and tokens are left out.
 It couldn't be put back on Continue watching
 It couldn't be removed from Continue watching
 It decodes every format itself, so none needs converting.
-It didn't reach the developer, only this server: {forwardError}
 It will be undone unless you keep it.
 Its Metal and AVFoundation video outputs.
 Jellyfin API
@@ -609,7 +605,6 @@ Removed from history
 Removed {title} from Continue watching
 Reorder, pin or hide the rows on home.
 Replace
-Report a problem
 Report copied
 Reset delay
 Reset theme
@@ -646,8 +641,6 @@ See the download
 See what changed on the community site
 Seeds
 Seek bar previews
-Send
-Send a report
 Send report
 Send usage statistics
 Sending…
@@ -655,7 +648,6 @@ Sends Dolby and DTS audio as it is even when your TV or receiver does not say it
 Sends Dolby and DTS audio as it is when your TV or receiver says it decodes them, which keeps Atmos. Otherwise this app decodes it.
 Sends Dolby and DTS audio to your receiver as it is. Only turn this on if your receiver decodes them.
 Sends once the party is back
-Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it.
 Sends this device's torrent and usenet traffic through a VPN. While the VPN isn't up, that traffic stops rather than leaving another way. Versions that play from a link go straight to the player and don't use it.
 Sent when this device downloads a release's NZB. Some indexers only answer download programs they know.
 Sent. Waiting for your screen…
@@ -939,7 +931,6 @@ Watching {name}, {at} in
 Web app
 Werk Light is warm paper with ink text. Werk Dark is carbon with light text. Both keep the orange accent.
 Werk's signature sound with the logo at start. Some browsers play it only after your first tap.
-What happened
 What home shows, and in what order
 What other peers may download from this device each second, while a torrent is open.
 What others send shows over the video for a few seconds. It always stays in the chat.

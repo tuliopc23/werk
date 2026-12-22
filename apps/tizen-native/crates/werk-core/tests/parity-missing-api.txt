@@ -1,10 +1,6 @@
-/AIOStreams/Reports
-/Items/{}/ChooseFile
 /Users/{}/Configuration
-/Werk/Sports/Competitions/{}
 /party
 /party/invite
 /party/join#{}
 /party/v1
 /party/v1/parties
-feature reports

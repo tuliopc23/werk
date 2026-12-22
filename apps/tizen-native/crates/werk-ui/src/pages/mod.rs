@@ -15,6 +15,7 @@ pub mod menu;
 pub mod pick;
 pub mod play;
 pub mod reminder;
+pub mod report;
 pub mod search;
 pub mod settings;
 pub mod sports;
@@ -40,6 +41,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::SignIn => view(route, entry::SignInPage::new()),
         Route::Pair => view(route, entry::PairPage::new()),
         Route::Who => view(route, who::WhoPage::default()),
+        Route::Report => view(route, report::ReportPage::default()),
         Route::Cast { item_id, start_ms } => {
             view(route, cast::CastPage::new(item_id.as_deref(), *start_ms))
         }
@@ -99,6 +101,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::SignIn => Page::SignIn,
         Route::Pair => Page::Pair,
         Route::Who => Page::SignIn,
+        Route::Report => Page::Settings,
         Route::Cast { .. } => Page::Settings,
         Route::Home => Page::Home,
         Route::Sports => Page::Sports,

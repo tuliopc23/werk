@@ -38,6 +38,7 @@ const KEY: &str = "werk-last-failure";
 
 pub fn note(store: &werk_storage::WerkStorage, failure: &Failure) {
     if let Ok(text) = serde_json::to_string(failure) {
+        crate::logbook::note(&format!("playback failed: {text}"));
         let _ = store.set_setting("device", KEY, &text, failure.at);
     }
 }

@@ -19,6 +19,7 @@ pub fn start(data_dir: &str, serve: bool) {
 }
 
 pub fn line(text: &str) {
+    werk_app::logbook::note(text);
     let Some((path, started)) = LOG.get() else {
         return;
     };

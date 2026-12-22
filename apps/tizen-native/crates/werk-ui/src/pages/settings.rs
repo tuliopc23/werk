@@ -960,6 +960,12 @@ impl SettingsPage {
                             / 1e6
                     ),
                 ),
+                Do(
+                    "report",
+                    "Report a problem",
+                    "Sends this device's details and the app's recent log to the server, with a code to give whoever looks into it."
+                        .into(),
+                ),
             ],
             _ => vec![Info("Werk", env!("CARGO_PKG_VERSION").into())],
         };
@@ -1379,6 +1385,7 @@ impl Page for SettingsPage {
         }
         match id {
             "switch-profile" => return Some(Action::Open(Route::Who)),
+            "report" => return Some(Action::Open(Route::Report)),
             "sign-out" => return Some(Action::SignOut),
             "quick-connect" => {
                 cx.edit("quick-connect", "", TextKind::Number);

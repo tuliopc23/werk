@@ -1238,3 +1238,11 @@ fn a_title_can_be_sent_to_another_device() {
     assert!(tv.requests("POST /Sessions/s1/Playing") > 0, "told to play");
     roam(&mut tv, 11, 60);
 }
+
+#[test]
+fn a_report_goes_to_the_server() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Report);
+    tv.keys(&[Key::Down, Key::Select]);
+    assert!(tv.requests("POST /AIOStreams/Reports") > 0);
+}

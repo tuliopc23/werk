@@ -11,6 +11,8 @@ pub enum Route {
     Pair,
     /// Moving to another profile of this configuration.
     Who,
+    /// Sending a report of a problem.
+    Report,
     /// Play on another device; with a title, what picking one plays there.
     Cast {
         item_id: Option<String>,
@@ -129,6 +131,7 @@ impl Route {
             Route::SignIn => "/sign-in".into(),
             Route::Pair => "/pair".into(),
             Route::Who => "/who".into(),
+            Route::Report => "/report".into(),
             Route::Cast { item_id, start_ms } => item_id
                 .as_ref()
                 .map_or_else(|| "/cast".into(), |id| format!("/cast/{id}/{start_ms}")),
@@ -229,6 +232,7 @@ impl Route {
             ["sign-in"] => Route::SignIn,
             ["pair"] => Route::Pair,
             ["who"] => Route::Who,
+            ["report"] => Route::Report,
             ["cast"] => Route::Cast {
                 item_id: None,
                 start_ms: 0,
@@ -314,6 +318,7 @@ impl Route {
             Route::SignIn => "Sign in",
             Route::Pair => "Phone setup",
             Route::Who => "Who's watching?",
+            Route::Report => "Send a report",
             Route::Cast { .. } => "Play on another device",
             Route::Home => "Home",
             Route::Sports => "Sports",
@@ -363,6 +368,7 @@ mod tests {
             Route::SignIn,
             Route::Pair,
             Route::Who,
+            Route::Report,
             Route::Cast {
                 item_id: Some("a".into()),
                 start_ms: 5000,

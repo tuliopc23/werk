@@ -258,6 +258,11 @@ const API_NOT_ON_TV: &[&str] = &[
     // Saving a file, which a TV has nowhere to put.
     "/AIOStreams/History/Export",
     "/Items/{}/Download",
+    // Picks a file out of a torrent for an engine a TV doesn't have
+    // (`lib/playback/start.ts`, `currentHost().streams`).
+    "/Items/{}/ChooseFile",
+    // Only the start of the paths under it (`lib/sports/data.ts`).
+    "/Werk/Sports/Competitions/{}",
 ];
 
 /// What the server answers to: paths under these.
