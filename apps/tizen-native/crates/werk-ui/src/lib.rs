@@ -7,6 +7,7 @@ mod page;
 mod pages;
 mod party;
 mod pictures;
+mod preview;
 mod queue;
 mod reminders;
 pub mod session;

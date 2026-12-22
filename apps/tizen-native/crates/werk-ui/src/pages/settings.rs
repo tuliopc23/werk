@@ -552,6 +552,11 @@ impl SettingsPage {
                     ),
                     Choice(Key("nextCountdown"), "Countdown", "", seconds(&[5, 10, 15, 30])),
                     Toggle(
+                        Key("aiostreams-web-interface-card-previews"),
+                        "Preview the card you rest on",
+                        "A poster held on for a moment opens out to its details.",
+                    ),
+                    Toggle(
                         Key("skipFillers"),
                         "Skip filler episodes",
                         "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself.",

@@ -5,6 +5,7 @@ import { Theme } from "../theme.slint";
 import { Perf, Router } from "../models.slint";
 import { Glass } from "../components/glass.slint";
 import { Mark } from "../components/mark.slint";
+import { PreviewArt } from "../components/preview.slint";
 
 export struct BlockCell {
     // werk_app::screen::Kind, in order.
@@ -29,6 +30,8 @@ export struct BlockCell {
     focused: bool,
     centred: bool,
     visible: bool,
+    // A poster rested on, shown wide.
+    opened: bool,
     score: string,
     // A team's letters and colour, where a crest is missing.
     mark: string,
@@ -422,7 +425,15 @@ component CellView inherits Rectangle {
         height: parent.height;
         c: root.c;
     }
-    if c.kind >= 6 && c.kind <= 9: PictureCell {
+    if c.opened: PreviewArt {
+        y: -4px;
+        width: parent.width;
+        height: parent.width * 9 / 16;
+        source: c.image;
+        title: c.title;
+        meta: c.detail;
+    }
+    if c.kind >= 6 && c.kind <= 9 && !c.opened: PictureCell {
         width: parent.width;
         height: parent.height;
         c: root.c;

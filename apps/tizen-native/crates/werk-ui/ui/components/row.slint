@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { RowData, Metrics, Home } from "../models.slint";
 import { Card } from "card.slint";
+import { PreviewArt } from "preview.slint";
 
 component SeeAll inherits Rectangle {
     in property <bool> focused;
@@ -49,6 +50,9 @@ export component Row inherits Rectangle {
     private property <length> card-height: root.data.wide ? Metrics.wide-height : Metrics.poster-height;
     private property <bool> focused: Home.focus-row == root.index;
 
+    private property <length> grows: root.focused && Home.preview-open && !root.data.wide && !Home.focus-see-all
+        ? root.card-height * 16 / 9 - root.card-width : 0px;
+
     HorizontalLayout {
         x: Metrics.row-x;
         y: 0;
@@ -94,7 +98,7 @@ export component Row inherits Rectangle {
         animate x { duration: Home.glide; easing: ease-out; }
 
         for card[i] in root.data.cards: Rectangle {
-            x: Metrics.row-x + i * (root.card-width + Metrics.card-gap);
+            x: Metrics.row-x + i * (root.card-width + Metrics.card-gap) + (i > Home.focus-card ? root.grows : 0px);
             y: 0;
             width: root.card-width;
             // The focused card draws over its neighbours.
@@ -108,6 +112,19 @@ export component Row inherits Rectangle {
                 frame-height: root.card-height;
                 focused: root.focused && !Home.focus-see-all && Home.focus-card == i;
             }
+        }
+
+        if root.grows > 0px: PreviewArt {
+            // Held inside the screen where the card sits near its edge.
+            x: min(Metrics.row-x + Home.focus-card * (root.card-width + Metrics.card-gap),
+                root.data.scroll + 1280px - Metrics.row-x - self.width);
+            y: -4px;
+            z: 2;
+            width: root.card-width + root.grows;
+            height: root.card-height;
+            source: Home.preview-image;
+            title: Home.preview-title;
+            meta: Home.preview-meta;
         }
     }
 }

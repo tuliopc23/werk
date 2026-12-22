@@ -11,6 +11,9 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use werk_app::action::{Action, FieldId, TextKind};
 use werk_app::chrome::default_tabs;
 use werk_app::focus::Direction;
+use werk_core::jellyfin::{Artwork, Item};
+
+use crate::preview::Preview;
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::metrics::{HEIGHT, WIDTH};
@@ -52,6 +55,9 @@ pub struct Cx<'a, P> {
     asked: &'a mut Asked,
     page: PhantomData<P>,
 }
+
+/// The title a preview asked for.
+struct Previewed(Option<Item>);
 
 type Apply<P> = Box<dyn FnOnce(&mut P, &mut Cx<P>) + Send>;
 
@@ -175,6 +181,9 @@ pub struct BlockView<P: Page> {
     screen: Screen,
     cells: Vec<Cell>,
     focus: Focus,
+    preview: Preview,
+    /// The title the preview is on, once it has arrived.
+    previewed: Option<Item>,
     /// The top bar's focused tab; past the tabs is the account button.
     bar: Option<usize>,
     menu: Option<(String, Vec<Line>)>,
@@ -226,6 +235,8 @@ impl<P: Page> BlockView<P> {
             screen: Screen::default(),
             cells: Vec::new(),
             focus: Focus::default(),
+            preview: Preview::default(),
+            previewed: None,
             bar: None,
             menu: None,
             menu_focus: Focus::default(),
@@ -355,6 +366,47 @@ impl<P: Page> BlockView<P> {
                 self.moves -= 1;
             }
         }
+    }
+
+    /// Opens the rested poster to 16:9, pushing those after it in its line.
+    fn widen(&self, cx: &mut Ctx, cells: &mut [BlockCell]) {
+        let (Some(id), Some(item)) = (self.preview.open(), self.previewed.as_ref()) else {
+            return;
+        };
+        if id.strip_prefix("item:") != Some(item.id.as_str()) {
+            return;
+        }
+        let Some(at) = cells.iter().position(|c| c.focused) else {
+            return;
+        };
+        let (x, y, narrow) = (cells[at].x, cells[at].y, cells[at].w);
+        let wide = narrow * 1.5 * 16.0 / 9.0;
+        for cell in cells.iter_mut().filter(|c| c.y == y && c.x > x) {
+            cell.x += wide - narrow;
+        }
+        let artwork = Artwork {
+            client: cx.loader.client(),
+            ratio: cx.ratio,
+        };
+        let fit = Fit::Cover {
+            width: cx.px(wide),
+            height: cx.px(narrow * 1.5),
+            radius: cx.px(20.0),
+            top: false,
+        };
+        let loader = cx.loader;
+        let url = crate::preview::art(&artwork, item, wide);
+        let image = cx
+            .pictures
+            .get(url, fit, |url, fit| loader.picture(url, fit));
+        let words = crate::preview::words(item, super::common::hides_length(item));
+        let cell = &mut cells[at];
+        cell.opened = true;
+        cell.w = wide;
+        cell.x = x.min(werk_app::metrics::WIDTH - 40.0 - wide);
+        cell.title = words.title.into();
+        cell.detail = words.meta.into();
+        cell.image = image;
     }
 
     fn cell(&self, cx: &mut Ctx, cell: &Cell, focus: &Focus, focused: bool) -> BlockCell {
@@ -503,6 +555,7 @@ impl<P: Page> BlockView<P> {
             focused,
             centred: cell.centred,
             visible: true,
+            opened: false,
             score: cell.score.as_str().into(),
             mark: cell.badges[0].letters.as_str().into(),
             mark2: cell.badges[1].letters.as_str().into(),
@@ -622,7 +675,10 @@ impl<P: Page> View for BlockView<P> {
     fn tick(&mut self, _now: Instant) {}
 
     fn deadline(&self) -> Option<Instant> {
-        self.next_tick
+        [self.next_tick, self.preview.deadline()]
+            .into_iter()
+            .flatten()
+            .min()
     }
 
     fn message(&mut self, _cx: &mut Ctx, msg: Msg) -> Option<Msg> {
@@ -630,6 +686,13 @@ impl<P: Page> View for BlockView<P> {
     }
 
     fn data(&mut self, cx: &mut Ctx, data: Box<dyn Any + Send>) {
+        let data = match data.downcast::<Previewed>() {
+            Ok(found) => {
+                self.previewed = found.0;
+                return;
+            }
+            Err(data) => data,
+        };
         let Ok(apply) = data.downcast::<Apply<P>>() else {
             return;
         };
@@ -666,6 +729,14 @@ impl<P: Page> View for BlockView<P> {
     }
 
     fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        if let Some(id) = self.preview.due(now)
+            && let Some(id) = id.strip_prefix("item:").map(str::to_owned)
+        {
+            let client = cx.loader.client().clone();
+            cx.loader.spawn(self.token, async move {
+                Previewed(client.title(&id).await.ok())
+            });
+        }
         if self.next_tick.is_none_or(|at| now < at) {
             return;
         }
@@ -677,7 +748,15 @@ impl<P: Page> View for BlockView<P> {
 
     fn sync(&mut self, cx: &mut Ctx) {
         let in_menu = self.menu.is_some();
-        let cells: Vec<BlockCell> = self
+        let user = cx.loader.client().user();
+        let rested = self
+            .cells
+            .iter()
+            .find(|c| c.id == self.focus.id && c.kind == Kind::Poster)
+            .filter(|_| !in_menu && self.bar.is_none())
+            .filter(|_| Preview::enabled(cx.loader.store(), &user));
+        self.preview.focus(rested.map(|c| c.id.as_str()));
+        let mut cells: Vec<BlockCell> = self
             .cells
             .iter()
             .filter(|c| near(c, &self.focus))
@@ -687,6 +766,7 @@ impl<P: Page> View for BlockView<P> {
                 self.cell(cx, c, &self.focus, focused)
             })
             .collect();
+        self.widen(cx, &mut cells);
         let overlay: Vec<BlockCell> = self
             .menu_cells
             .iter()

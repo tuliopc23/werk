@@ -1,0 +1,46 @@
+import { Theme } from "../theme.slint";
+
+// A rested card, opened to 16:9 over the title's wide art.
+export component PreviewArt inherits Rectangle {
+    in property <image> source;
+    in property <string> title;
+    in property <string> meta;
+
+    border-radius: 20px;
+    border-width: 2.5px;
+    border-color: Theme.ring;
+    background: Theme.raised;
+    clip: true;
+
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.source;
+        image-fit: cover;
+    }
+    Rectangle {
+        background: @linear-gradient(180deg, transparent 20%, Theme.scrim-strong 60%, Theme.video-panel 100%);
+    }
+    Text {
+        x: 16px;
+        y: parent.height - 56px;
+        width: parent.width - 32px;
+        height: 24px;
+        text: root.title;
+        color: Theme.over-video;
+        font-family: "Akzidenz-Grotesk Pro Bold";
+        font-size: Theme.text-row-title;
+        font-weight: 700;
+        overflow: elide;
+    }
+    Text {
+        x: 16px;
+        y: parent.height - 30px;
+        width: parent.width - 32px;
+        height: 18px;
+        text: root.meta;
+        color: Theme.over-video;
+        font-size: Theme.text-card-info;
+        overflow: elide;
+    }
+}

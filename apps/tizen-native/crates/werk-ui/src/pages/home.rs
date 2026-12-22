@@ -22,6 +22,7 @@ use werk_storage::images::Fit;
 use crate::page::{Chrome, Ctx, TextEvent, View, update};
 use crate::pages::held::{self, Held, Request};
 use crate::pages::menu::{Chosen, Menu};
+use crate::preview::Preview;
 use crate::{Blocks, CardData, HeroData, Home as HomeUi, RowData};
 
 type Apply = Box<dyn FnOnce(&Loader) + Send>;
@@ -56,6 +57,7 @@ pub struct HomePage {
     menu: Option<Menu>,
     /// The page's number, for asking the loader.
     token: u64,
+    preview: Preview,
 }
 
 impl HomePage {
@@ -77,6 +79,7 @@ impl HomePage {
             said: None,
             menu: None,
             token: 0,
+            preview: Preview::default(),
         }
     }
 
@@ -284,6 +287,46 @@ impl HomePage {
         ui.set_scroll(scroll);
     }
 
+    fn sync_preview(&mut self, cx: &mut Ctx, ui: &HomeUi<'_>) {
+        let user = cx.loader.client().user();
+        let rested = match self.home.focused() {
+            Focused::Card { row, index } if self.menu.is_none() => self
+                .home
+                .rows()
+                .get(row)
+                .filter(|r| !r.wide())
+                .and_then(|r| r.items.get(index)),
+            _ => None,
+        }
+        .filter(|_| Preview::enabled(cx.loader.store(), &user));
+        self.preview.focus(rested.map(|i| i.id.as_str()));
+        let Some(item) = self.preview.open().and_then(|id| self.details.get(id)) else {
+            ui.set_preview_open(false);
+            return;
+        };
+        let artwork = Artwork {
+            client: cx.loader.client(),
+            ratio: cx.ratio,
+        };
+        let wide = POSTER_HEIGHT * 16.0 / 9.0;
+        let fit = Fit::Cover {
+            width: cx.px(wide),
+            height: cx.px(POSTER_HEIGHT),
+            radius: cx.px(RADIUS),
+            top: false,
+        };
+        let url = crate::preview::art(&artwork, item, wide);
+        let words = crate::preview::words(item, crate::pages::common::hides_length(item));
+        let loader = cx.loader;
+        let image = cx
+            .pictures
+            .get(url, fit, |url, fit| loader.picture(url, fit));
+        ui.set_preview_image(image);
+        ui.set_preview_title(words.title.into());
+        ui.set_preview_meta(words.meta.into());
+        ui.set_preview_open(true);
+    }
+
     /// The hero's art, which doesn't wait behind the cards'.
     fn hero_picture(cx: &mut Ctx, url: Option<String>, fit: Fit) -> slint::Image {
         let loader = cx.loader;
@@ -432,10 +475,18 @@ impl View for HomePage {
     fn deadline(&self) -> Option<Instant> {
         let next = { self.home.deadline() };
         let retry = self.retry.map(|r| r.0).filter(|_| self.offline);
-        [next, retry].into_iter().flatten().min()
+        [next, retry, self.preview.deadline()]
+            .into_iter()
+            .flatten()
+            .min()
     }
 
     fn timed(&mut self, cx: &mut Ctx, now: Instant) {
+        if let Some(id) = self.preview.due(now)
+            && !self.details.contains_key(&id)
+        {
+            cx.loader.detail(id);
+        }
         if self.offline && self.retry.is_some_and(|(at, _)| at <= now) {
             self.offline = false;
             cx.loader.home(self.prefs.clone());
@@ -483,6 +534,7 @@ impl View for HomePage {
         let app = cx.app;
         let ui = app.global::<HomeUi>();
         self.sync_rows(cx, &ui);
+        self.sync_preview(cx, &ui);
         self.sync_hero(cx, &ui);
         let held = self.menu.as_ref().map(Menu::cells).unwrap_or_default();
         cx.app

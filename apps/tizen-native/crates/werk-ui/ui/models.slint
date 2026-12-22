@@ -95,6 +95,11 @@ export global Router {
 }
 
 export global Home {
+    // The focused poster, rested on, shows wide.
+    in property <bool> preview-open;
+    in property <image> preview-image;
+    in property <string> preview-title;
+    in property <string> preview-meta;
     in property <[RowData]> rows;
     in property <length> scroll;
     in property <HeroData> hero;

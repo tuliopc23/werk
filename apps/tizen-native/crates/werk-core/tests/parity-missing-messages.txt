@@ -380,7 +380,6 @@ Plays the video.
 Posters, trailers and episodes
 Presets
 Press Up for playback controls
-Preview the card you rest on
 Previous channel
 Previous day
 Previous episode
