@@ -22,7 +22,7 @@ use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
 use werk_media::Command;
-use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
+use werk_storage::WerkStorage;
 use werk_ui::{Action, App, Shell, Start, session};
 
 #[repr(C)]
@@ -138,10 +138,7 @@ fn start(config: &WerkConfig) -> Result<(), Box<dyn std::error::Error>> {
         .enable_all()
         .build()?;
     let runtime = RUNTIME.get_or_init(|| runtime);
-    let store = Arc::new(WerkStorage::open(
-        data.join("werk.db"),
-        TIZEN_L1_BUDGET_BYTES,
-    )?);
+    let store = Arc::new(WerkStorage::open(data.join("werk.db"))?);
 
     let (width, height) = (config.width.max(1) as u32, config.height.max(1) as u32);
     let ratio = width as f32 / werk_app::metrics::WIDTH;

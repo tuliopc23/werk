@@ -16,7 +16,7 @@ use werk_app::keys::Key;
 use werk_app::load::{Loader, Msg, Post, intro_seen};
 use werk_core::home::Prefs;
 use werk_core::jellyfin::{Client, Device};
-use werk_storage::{TIZEN_L1_BUDGET_BYTES, WerkStorage};
+use werk_storage::WerkStorage;
 use werk_ui::{Action, App, Shell, session};
 
 thread_local! {
@@ -120,10 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
     let data = std::env::var("WERK_DATA").unwrap_or_else(|_| "target/preview-data".into());
     std::fs::create_dir_all(&data)?;
-    let store = Arc::new(WerkStorage::open(
-        PathBuf::from(&data).join("werk.db"),
-        TIZEN_L1_BUDGET_BYTES,
-    )?);
+    let store = Arc::new(WerkStorage::open(PathBuf::from(&data).join("werk.db"))?);
     let mut client = Client::new(
         werk_core::build_http_client("Werk-Preview")?,
         std::env::var("WERK_SERVER").unwrap_or_default(),

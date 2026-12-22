@@ -25,12 +25,11 @@ tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider", "http2", "gzip", "zstd", "json", "stream"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
-# Storage, Caching & Search (bundled SQLite + FTS5 + WAL + moka L1 + zstd L2)
+# Storage, Caching & Search (bundled SQLite + WAL + zstd L2)
 rusqlite = { version = "0.43", features = ["bundled-full", "serde_json", "functions"] }
 rusqlite_migration = "2.9"
 r2d2 = "0.8"
 r2d2_sqlite = "0.38"
-moka = { version = "0.12", features = ["future", "sync"] }
 zstd = "0.13"
 
 # Image & Asset Pipeline (strict downscale before GLES2 upload)

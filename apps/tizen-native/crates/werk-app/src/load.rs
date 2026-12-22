@@ -23,8 +23,6 @@ const PICTURES_AT_ONCE: usize = 3;
 /// The hero's art is fetched apart from the cards', one backdrop and logo at a
 /// time, so it never waits behind a row.
 const HERO_PICTURES_AT_ONCE: usize = 2;
-/// Disk given to kept answers and pictures.
-const DISK_BUDGET: u64 = 50 * 1024 * 1024;
 
 #[derive(Debug)]
 pub enum Msg {
@@ -75,6 +73,24 @@ pub fn intro_seen(store: &WerkStorage) -> bool {
     seen
 }
 
+/// Which part of the cache an answer counts to, by its address.
+fn category(url: &str) -> CacheCategory {
+    let has = |part: &str| url.contains(part);
+    if has("searchTerm=") {
+        CacheCategory::Search
+    } else if has("IsPlayed") {
+        CacheCategory::History
+    } else if has("/Items/Latest") || has("/Resume") || has("/NextUp") {
+        CacheCategory::Home
+    } else if has("/Items") || has("/Shows/") || has("/Persons") {
+        CacheCategory::Titles
+    } else if has("/Users") || has("/DisplayPreferences") || has("/System/") {
+        CacheCategory::Account
+    } else {
+        CacheCategory::Home
+    }
+}
+
 /// Keeps server answers on disk.
 pub struct Answers(pub Arc<WerkStorage>);
 
@@ -85,10 +101,12 @@ impl ResponseCache for Answers {
 
     fn put(&self, key: &str, body: &[u8]) {
         // A full or failing disk only costs the next start its head start.
+        // Keys are "user|address".
+        let (user, url) = key.split_once('|').unwrap_or(("", key));
         let _ = self.0.put_l2_zstd_with_etag(
             key,
-            CacheCategory::Home,
-            "",
+            category(url),
+            user,
             "application/json",
             None,
             body,
@@ -204,7 +222,6 @@ impl Loader {
             if let Err(error) = this.fresh_home(&prefs).await {
                 (this.post)(Msg::Offline(error.to_string()));
             }
-            let _ = this.store.prune_l2(DISK_BUDGET);
         });
     }
 
@@ -374,5 +391,24 @@ impl Loader {
             };
             (this.post)(Msg::Picture { url, picture });
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn answers_are_filed_by_what_they_are() {
+        for (url, want) in [
+            ("http://s/Items?searchTerm=a", CacheCategory::Search),
+            ("http://s/Items?filters=IsPlayed", CacheCategory::History),
+            ("http://s/UserItems/Resume", CacheCategory::Home),
+            ("http://s/Items/abc", CacheCategory::Titles),
+            ("http://s/Users/Me", CacheCategory::Account),
+            ("http://s/LiveTv/Channels", CacheCategory::Home),
+        ] {
+            assert_eq!(category(url), want, "{url}");
+        }
     }
 }

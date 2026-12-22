@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn a_reminder_comes_once_and_an_old_one_is_dropped() {
-        let store = WerkStorage::open_in_memory(1 << 20).expect("store");
+        let store = WerkStorage::open_in_memory().expect("store");
         let at = |start_ms| Reminder {
             channel_id: "c".into(),
             channel: "One".into(),

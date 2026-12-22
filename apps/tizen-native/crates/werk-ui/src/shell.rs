@@ -490,6 +490,11 @@ impl State {
                 self.enter(Some(session));
             }
             Action::SignOut => {
+                // Nothing of theirs stays on the TV.
+                let _ = self
+                    .loader
+                    .store()
+                    .remove_scope(&self.loader.client().user());
                 session::keep(self.loader.store(), None);
                 self.enter(None);
             }

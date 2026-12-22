@@ -196,7 +196,7 @@ impl Tv {
         if signed_in {
             client = client.signed_in("t", "u");
         }
-        let store = Arc::new(WerkStorage::open_in_memory(1 << 22).expect("store"));
+        let store = Arc::new(WerkStorage::open_in_memory().expect("store"));
         let (send, post) = channel();
         let send = Mutex::new(send);
         let loader = Loader::new(

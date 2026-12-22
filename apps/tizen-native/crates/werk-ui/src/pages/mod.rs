@@ -122,7 +122,7 @@ pub(crate) mod testing {
         // Nothing listens here: what is saved stays on the device.
         let http = werk_core::build_http_client("test").expect("client");
         let client = Client::new(http, "http://127.0.0.1:9", device).signed_in("t", "u");
-        let store = Arc::new(WerkStorage::open_in_memory(1 << 20).expect("store"));
+        let store = Arc::new(WerkStorage::open_in_memory().expect("store"));
         Loader::new(runtime.handle().clone(), client, store, Arc::new(|_| {}))
     }
 }
