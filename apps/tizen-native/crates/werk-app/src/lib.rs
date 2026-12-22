@@ -7,6 +7,7 @@ pub mod clock;
 pub mod focus;
 pub mod guide;
 pub mod home;
+pub mod inside;
 pub mod keys;
 pub mod load;
 pub mod metrics;

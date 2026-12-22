@@ -8,6 +8,7 @@ license.workspace = true
 # testable on its own and the drawing layer stays replaceable.
 [dependencies]
 jiff.workspace = true
+reqwest.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 werk-core.workspace = true
@@ -18,3 +19,6 @@ futures-util.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
