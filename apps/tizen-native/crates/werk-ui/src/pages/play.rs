@@ -9,8 +9,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use werk_app::action::Action;
+use werk_app::inside::{self, Inside};
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
@@ -18,6 +19,7 @@ use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
 use werk_core::remote::{Remote, Transport};
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
+use werk_media::pgs::Frame;
 use werk_media::{
     Command, Event, Fit, Out, Playback, Sheets, chapter_segments, parse_segments, profile, versions,
 };
@@ -269,6 +271,12 @@ pub struct PlayPage {
     /// How much later than written the subtitles show, in milliseconds.
     delay: i32,
     cue_index: Option<i64>,
+    /// The track being read out of the file, by version and number, and what
+    /// has been read of it.
+    inside_of: Option<(String, usize)>,
+    inside: Option<Inside>,
+    /// The picture subtitle that is up, by its place in the index.
+    picture: Option<usize>,
     /// When the player last said where it is, for subtitles between reports.
     heard: Instant,
     ticked: Instant,
@@ -310,6 +318,45 @@ fn clock(ms: i64) -> String {
     } else {
         format!("{}:{:02}", s / 60, s % 60)
     }
+}
+
+/// Puts a picture subtitle up, its pictures laid on one canvas the size of
+/// the space they take; none takes it down.
+fn show_picture(ui: &Player, frame: Option<Frame>) {
+    let pictures = frame.as_ref().map_or(&[][..], |f| &f.pictures);
+    let left = pictures.iter().map(|p| u32::from(p.x)).min().unwrap_or(0);
+    let top = pictures.iter().map(|p| u32::from(p.y)).min().unwrap_or(0);
+    let right = pictures.iter().map(|p| u32::from(p.x) + u32::from(p.width));
+    let bottom = pictures
+        .iter()
+        .map(|p| u32::from(p.y) + u32::from(p.height));
+    let width = right.max().unwrap_or(0).saturating_sub(left);
+    let height = bottom.max().unwrap_or(0).saturating_sub(top);
+    let screen = frame.as_ref().map_or((1, 1), |f| {
+        (u32::from(f.width.max(1)), u32::from(f.height.max(1)))
+    });
+    if width == 0 || height == 0 || width > 4096 || height > 4096 {
+        ui.set_picture_width(0.0);
+        ui.set_picture(Default::default());
+        return;
+    }
+    let mut canvas = SharedPixelBuffer::<Rgba8Pixel>::new(width, height);
+    let bytes = canvas.make_mut_bytes();
+    for picture in pictures {
+        let row = usize::from(picture.width) * 4;
+        for (y, from) in picture.rgba.chunks_exact(row.max(4)).enumerate() {
+            let at = ((u32::from(picture.y) - top) as usize + y) * width as usize
+                + (u32::from(picture.x) - left) as usize;
+            if let Some(to) = bytes.get_mut(at * 4..at * 4 + from.len()) {
+                to.copy_from_slice(from);
+            }
+        }
+    }
+    ui.set_picture(Image::from_rgba8(canvas));
+    ui.set_picture_x(left as f32 / screen.0 as f32);
+    ui.set_picture_y(top as f32 / screen.1 as f32);
+    ui.set_picture_width(width as f32 / screen.0 as f32);
+    ui.set_picture_height(height as f32 / screen.1 as f32);
 }
 
 impl PlayPage {
@@ -363,6 +410,9 @@ impl PlayPage {
             cues: None,
             delay: 0,
             cue_index: None,
+            inside_of: None,
+            inside: None,
+            picture: None,
             heard: now,
             ticked: now,
             speed: 1.0,
@@ -1475,6 +1525,48 @@ impl PlayPage {
         );
     }
 
+    /// Keeps the subtitle track the app draws itself read ahead of the
+    /// playhead.
+    fn read_inside(&mut self, loader: &Loader) {
+        let drawn = self.playback.as_ref().and_then(|p| {
+            let version = p.version()?;
+            Some((version.id.clone(), p.drawn()?))
+        });
+        if drawn != self.inside_of {
+            self.inside_of.clone_from(&drawn);
+            self.inside = None;
+            let version = self.playback.as_ref().and_then(|p| p.version());
+            if let (Some((_, nth)), Some(version)) = (&drawn, version) {
+                let client = loader.client();
+                let token = client.token.clone().unwrap_or_default();
+                let url = version.url(&client.base, &token, &self.item_id);
+                let open = inside::open(client.http().clone(), url, version.headers.clone(), *nth);
+                self.spawn(loader, open, move |p, _, index| {
+                    if p.inside_of == drawn {
+                        p.inside = index.map(Inside::new);
+                    }
+                });
+            }
+        }
+        let at = self.playback.as_ref().map_or(0, |p| p.position_ms);
+        let Some(inside) = &mut self.inside else {
+            return;
+        };
+        let wanted = inside.wanted(at - i64::from(self.delay));
+        if wanted.is_empty() {
+            return;
+        }
+        let index = inside.index.clone();
+        let of = self.inside_of.clone();
+        self.spawn(loader, index.read(wanted), move |p, _, lines| {
+            if p.inside_of == of
+                && let Some(inside) = &mut p.inside
+            {
+                inside.take(lines);
+            }
+        });
+    }
+
     /// What another device asks of what is playing.
     fn transport(&mut self, loader: &Loader, asked: Transport) {
         let key = match asked {
@@ -1867,6 +1959,7 @@ impl View for PlayPage {
     fn sync(&mut self, cx: &mut Ctx) {
         self.later_subtitles(cx.loader);
         self.subtitles(cx.loader);
+        self.read_inside(cx.loader);
         let ui = cx.app.global::<Player>();
         let now = werk_app::clock::now();
         let item = self.item.as_ref();
@@ -2046,6 +2139,18 @@ impl View for PlayPage {
             .and_then(|c| c.active_text(at, -self.delay))
             .or_else(|| p.map(|p| p.cue.clone()))
             .unwrap_or_default();
+        let at = p.map_or(0, |p| p.position_ms) - i64::from(self.delay);
+        let read = self.inside.as_ref().map(|i| i.showing(at));
+        let cue = match &read {
+            Some(showing) if !showing.words.is_empty() => showing.words.clone(),
+            _ => cue,
+        };
+        let number = read.and_then(|r| r.picture);
+        if number != self.picture {
+            self.picture = number;
+            let frame = number.and_then(|n| self.inside.as_ref()?.frame(n));
+            show_picture(&ui, frame);
+        }
         ui.set_cue(cue.into());
         ui.set_cue_size(self.look.size);
         ui.set_cue_color(slint::Color::from_argb_encoded(

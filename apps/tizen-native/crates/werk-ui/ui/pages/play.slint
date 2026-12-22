@@ -50,6 +50,12 @@ export global Player {
     in property <color> cue-edge: Theme.video-ink;
     in property <color> cue-back: transparent;
     in property <float> cue-lift;
+    // A picture subtitle, and where it lies as parts of the screen.
+    in property <image> picture;
+    in property <float> picture-x;
+    in property <float> picture-y;
+    in property <float> picture-width;
+    in property <float> picture-height;
     in property <string> sheet;
     in property <[PlayerRow]> rows;
     // Rows with two lines under the title.
@@ -91,6 +97,13 @@ export component PlayScreen inherits Rectangle {
         background: Theme.video-ink;
     }
 
+    if Player.picture-width > 0: Image {
+        x: parent.width * Player.picture-x;
+        y: parent.height * (Player.picture-y - Player.cue-lift);
+        width: parent.width * Player.picture-width;
+        height: parent.height * Player.picture-height;
+        source: Player.picture;
+    }
     if Player.cue != "": Rectangle {
         width: cue.preferred-width + 24px > parent.width - 240px ? parent.width - 240px : cue.preferred-width + 24px;
         height: cue.preferred-height + 8px;

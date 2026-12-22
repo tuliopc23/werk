@@ -242,6 +242,46 @@ impl Playback {
         out
     }
 
+    /// The server's subtitle tracks that are inside the video with no file of
+    /// their own, in the video's order.
+    fn server_inside(&self) -> impl Iterator<Item = &Track> {
+        self.version()
+            .into_iter()
+            .flat_map(|v| &v.subtitles)
+            .filter(|t| t.url.is_none() && !t.external)
+    }
+
+    /// The names of the tracks inside the video: the player's, or the
+    /// server's where the player is given a converted stream without them.
+    fn inside_names(&self) -> Vec<String> {
+        if self.converting() {
+            self.server_inside().map(|t| t.label.clone()).collect()
+        } else {
+            self.player_subtitles.clone()
+        }
+    }
+
+    /// The track of the file, counted among its subtitle tracks, that the app
+    /// has to draw itself: pictures and styled text, which the TV's player
+    /// can't, and any track of a converted stream.
+    pub fn drawn(&self) -> Option<usize> {
+        let track = self.server_inside().nth(self.embedded?)?;
+        let beyond = ["pgs", "pgssub", "ass", "ssa"].contains(&track.codec.as_str());
+        if !self.converts || self.live || !(self.converting() || beyond) {
+            return None;
+        }
+        self.version()?
+            .subtitles
+            .iter()
+            .filter(|t| !t.external)
+            .position(|t| t.index == track.index)
+    }
+
+    /// What the player is to show of the file's own tracks.
+    fn for_player(&self) -> Command {
+        Command::Subtitle(self.embedded.filter(|_| self.drawn().is_none()))
+    }
+
     /// The subtitles to offer under "Off", and which row is on, counting
     /// "Off" as the first: the server's files, then those inside the video.
     pub fn subtitle_tracks(&self) -> (Vec<(String, String)>, usize) {
@@ -263,9 +303,9 @@ impl Playback {
             .iter()
             .map(|t| (t.label.clone(), t.codec.to_uppercase()))
             .chain(
-                self.player_subtitles
-                    .iter()
-                    .map(|name| (name.clone(), "In the video".to_owned())),
+                self.inside_names()
+                    .into_iter()
+                    .map(|name| (name, "In the video".to_owned())),
             )
             .collect();
         (list, on)
@@ -283,10 +323,10 @@ impl Playback {
         self.subtitle = row.checked_sub(1).and_then(|i| files.get(i).copied());
         self.embedded = row
             .checked_sub(files.len() + 1)
-            .filter(|n| *n < self.player_subtitles.len());
+            .filter(|n| *n < self.inside_names().len());
         self.defaulted = true;
         self.cue.clear();
-        let mut out = vec![Out::Do(Command::Subtitle(self.embedded))];
+        let mut out = vec![Out::Do(self.for_player())];
         out.extend(self.progress("SubtitleTrackChange"));
         out
     }
@@ -294,7 +334,8 @@ impl Playback {
     /// Turns on the server's preferred subtitles where they are inside the
     /// video, which only the player can draw. Once a version.
     fn default_inside(&mut self) -> Option<Out> {
-        if self.defaulted || self.subtitle.is_some() || self.player_subtitles.is_empty() {
+        let names = self.inside_names().len();
+        if self.defaulted || self.subtitle.is_some() || names == 0 {
             return None;
         }
         self.defaulted = true;
@@ -304,9 +345,9 @@ impl Playback {
             .iter()
             .filter(|t| t.url.is_none())
             .position(|t| Some(t.index) == version.default_subtitle)
-            .filter(|n| *n < self.player_subtitles.len())?;
+            .filter(|n| *n < names)?;
         self.embedded = Some(nth);
-        Some(Out::Do(Command::Subtitle(Some(nth))))
+        Some(Out::Do(self.for_player()))
     }
 
     /// The languages picked for this show before, ahead of the server's
@@ -454,6 +495,10 @@ impl Playback {
                 }) {
                     out.push(Out::Do(Command::Audio(nth)));
                 }
+                // A converted stream reports no tracks of its own.
+                if converted {
+                    out.extend(self.default_inside());
+                }
                 out
             }
             Event::Position { ms, duration_ms } => {
@@ -520,7 +565,7 @@ impl Playback {
                 self.default_inside().into_iter().collect()
             }
             Event::Cue { text, ms } => {
-                if self.embedded.is_some() {
+                if self.embedded.is_some() && self.drawn().is_none() {
                     self.cue = text;
                     self.cue_left = ms;
                 }
@@ -773,6 +818,26 @@ mod tests {
         assert_eq!(p.current, 0);
         p.event(Event::Error("no".into()));
         assert_eq!(p.current, 1);
+    }
+
+    #[test]
+    fn what_the_player_cannot_draw_is_left_to_the_app() {
+        let mut p = tracks();
+        p.converts = true;
+        p.versions[0].subtitles[0].codec = "pgssub".into();
+        let out = p.event(Event::Tracks {
+            audio: Vec::new(),
+            subtitles: vec!["eng".into()],
+        });
+        assert_eq!(out, [Out::Do(Command::Subtitle(None))]);
+        assert_eq!(p.drawn(), Some(0));
+        p.event(Event::Cue {
+            text: "the player's".into(),
+            ms: 1000,
+        });
+        assert_eq!(p.cue, "");
+        p.choose_subtitle(0);
+        assert_eq!(p.drawn(), None);
     }
 
     #[test]

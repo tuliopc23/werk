@@ -15,6 +15,8 @@ pub struct Track {
     pub layout: String,
     pub default: bool,
     pub forced: bool,
+    /// A file beside the video rather than a track in it.
+    pub external: bool,
     /// Where a text subtitle is fetched from.
     pub url: Option<String>,
 }
@@ -63,6 +65,7 @@ fn track(s: &Value) -> Track {
         layout: text(&s["ChannelLayout"]),
         default: s["IsDefault"] == true,
         forced: s["IsForced"] == true,
+        external: s["IsExternal"] == true,
         url: s["DeliveryUrl"].as_str().map(str::to_owned),
     }
 }
