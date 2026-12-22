@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace WerkTizen
 {
@@ -47,6 +48,8 @@ namespace WerkTizen
         private delegate void KeyboardFn(IntPtr text);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void TextFn(IntPtr text);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int CheckFn();
 
         [StructLayout(LayoutKind.Sequential)]
         private struct Host
@@ -73,40 +76,69 @@ namespace WerkTizen
         private SoundFn _sound;
         private KeyboardFn _keyboard;
 
-        public string LoadedBy { get; }
+        public string LoadedBy { get; private set; }
 
         public Native(string path)
         {
-            IntPtr library = IntPtr.Zero;
-            int fd = syscall(SysMemfdCreateArm, "libwerk_tizen.so", MfdCloexec);
-            if (fd >= 0)
-            {
-                byte[] bytes = File.ReadAllBytes(path);
-                if (write(fd, bytes, (IntPtr)bytes.Length).ToInt64() == bytes.Length)
-                    library = dlopen($"/proc/self/fd/{fd}", RtldNow);
-                if (library != IntPtr.Zero) LoadedBy = "memfd";
-            }
-            if (library == IntPtr.Zero)
-            {
-                library = dlopen(path, RtldNow);
-                LoadedBy = "dlopen";
-            }
-            if (library == IntPtr.Zero)
-            {
-                IntPtr error = dlerror();
-                throw new InvalidOperationException(
-                    "the app's library didn't load: " + (error == IntPtr.Zero ? "unknown" : Marshal.PtrToStringAnsi(error)));
-            }
-            _start = Find<StartFn>(library, "werk_start");
-            _pause = Find<SimpleFn>(library, "werk_pause");
-            _resume = Find<SimpleFn>(library, "werk_resume");
-            _playerEvent = Find<PlayerEventFn>(library, "werk_player_event");
-            _textEntered = Find<TextFn>(library, "werk_text_entered");
+            Func<string, IntPtr> find = Open(path);
+            _start = Find<StartFn>(find, "werk_start");
+            _pause = Find<SimpleFn>(find, "werk_pause");
+            _resume = Find<SimpleFn>(find, "werk_resume");
+            _playerEvent = Find<PlayerEventFn>(find, "werk_player_event");
+            _textEntered = Find<TextFn>(find, "werk_text_entered");
         }
 
-        private static T Find<T>(IntPtr library, string name) where T : Delegate
+        /// Three ways in, tried in turn, as TVs differ in what they allow: from a
+        /// memory file, linked by the app itself, and from the file.
+        private Func<string, IntPtr> Open(string path)
         {
-            IntPtr symbol = dlsym(library, name);
+            var refused = new StringBuilder();
+            byte[] bytes = File.ReadAllBytes(path);
+            int fd = syscall(SysMemfdCreateArm, "libwerk_tizen.so", MfdCloexec);
+            if (fd >= 0 && write(fd, bytes, (IntPtr)bytes.Length).ToInt64() == bytes.Length)
+            {
+                IntPtr library = dlopen($"/proc/self/fd/{fd}", RtldNow);
+                if (library != IntPtr.Zero)
+                {
+                    LoadedBy = "memfd";
+                    return name => dlsym(library, name);
+                }
+                refused.Append("memfd: ").Append(LastError()).Append("; ");
+            }
+            else refused.Append("memfd: errno ").Append(Marshal.GetLastWin32Error()).Append("; ");
+
+            try
+            {
+                Func<string, IntPtr> find = ElfLoader.Load(bytes);
+                if (Find<CheckFn>(find, "werk_selfcheck")() != 0)
+                    throw new InvalidOperationException("its self-check failed");
+                LoadedBy = "own loader";
+                return find;
+            }
+            catch (Exception e)
+            {
+                refused.Append("own loader: ").Append(e.Message).Append("; ");
+            }
+
+            IntPtr file = dlopen(path, RtldNow);
+            if (file != IntPtr.Zero)
+            {
+                LoadedBy = "dlopen";
+                return name => dlsym(file, name);
+            }
+            refused.Append("dlopen: ").Append(LastError());
+            throw new InvalidOperationException("the app's library didn't load. " + refused);
+        }
+
+        private static string LastError()
+        {
+            IntPtr error = dlerror();
+            return error == IntPtr.Zero ? "unknown" : Marshal.PtrToStringAnsi(error);
+        }
+
+        private static T Find<T>(Func<string, IntPtr> find, string name) where T : Delegate
+        {
+            IntPtr symbol = find(name);
             if (symbol == IntPtr.Zero) throw new MissingMethodException("the app's library has no " + name);
             return Marshal.GetDelegateForFunctionPointer<T>(symbol);
         }

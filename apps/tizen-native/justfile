@@ -92,3 +92,7 @@ tv-log ip:
 # Translates the text the web catalogs lack.
 translate *tags:
     node scripts/translate.mjs {{tags}}
+
+# The app links its library itself on TVs that refuse to load it.
+test-loader: build-tizen
+    sh scripts/loader-test/run.sh

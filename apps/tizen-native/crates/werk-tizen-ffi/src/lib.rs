@@ -6,6 +6,7 @@ mod keys;
 mod log;
 mod runloop;
 mod sys;
+pub mod tls;
 mod window;
 
 use std::cell::{Cell, RefCell};
