@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use crate::CoreError;
 use crate::jellyfin::{Client, Item};
 use crate::sports::{Fixture, Hub, MatchStatus, Team};
+use werk_api::BaseItemDtoAiostreams;
 
 const SHOWN: usize = 24;
 
@@ -30,7 +31,10 @@ fn channel(raw: &Value) -> Option<Item> {
     let line = raw["CurrentProgram"]["Name"].as_str().unwrap_or_default();
     let mut item: Item = serde_json::from_value(raw.clone()).ok()?;
     item.kind = Some("TvChannel".into());
-    item.aiostreams = Some(json!({ "live": { "line": line } }));
+    item.aiostreams = Some(BaseItemDtoAiostreams {
+        live: Some(json!({ "line": line })),
+        ..Default::default()
+    });
     Some(item)
 }
 
@@ -46,12 +50,15 @@ fn fixture(f: &Fixture, league: &str, hide: bool) -> Item {
         id: format!("match:{}/{}", f.competition, f.event_id),
         name: Some(f.title.clone()),
         kind: Some("Match".into()),
-        aiostreams: Some(json!({ "live": {
-            "line": league,
-            "state": state(f),
-            "score": score,
-            "crests": [crest(&f.home), crest(&f.away)],
-        } })),
+        aiostreams: Some(BaseItemDtoAiostreams {
+            live: Some(json!({
+                "line": league,
+                "state": state(f),
+                "score": score,
+                "crests": [crest(&f.home), crest(&f.away)],
+            })),
+            ..Default::default()
+        }),
         ..Default::default()
     }
 }
@@ -188,6 +195,7 @@ impl LiveRow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::jellyfin::ItemExt;
 
     #[test]
     fn live_matches_come_first_then_channels_then_later_with_followed_teams_ahead() {
@@ -229,7 +237,7 @@ mod tests {
                 "match:soccer/eng.1/late"
             ]
         );
-        let live = |i: usize, key: &str| cards[i].extension("live").map(|v| v[key].clone());
+        let live = |i: usize, key: &str| cards[i].extras().live.as_ref().map(|v| v[key].clone());
         assert_eq!(live(0, "score"), Some(json!("– –")));
         assert_eq!(live(1, "line"), Some(json!("News")));
     }

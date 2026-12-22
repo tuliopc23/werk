@@ -324,7 +324,7 @@ mod tests {
         assert!(client.kept(&request).is_none());
         let answer = client.call(&request).await.unwrap_or_default();
         assert_eq!(client.kept(&request), Some(answer.clone()));
-        let name = answer.items.into_iter().flatten().next();
+        let name = answer.items.into_iter().next();
         assert_eq!(name.and_then(|i| i.name).as_deref(), Some("Season 1"));
     }
 }

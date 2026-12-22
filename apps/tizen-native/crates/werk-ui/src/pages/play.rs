@@ -19,6 +19,7 @@ use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
 use werk_core::jellyfin::Item;
+use werk_core::jellyfin::ItemExt as _;
 use werk_core::jellyfin::artwork::Artwork;
 use werk_core::party::follow::{Act, Player as Following};
 use werk_core::remote::{Remote, Transport};
@@ -880,15 +881,13 @@ impl PlayPage {
 
     /// The file's chapters: name and start.
     fn chapters(&self) -> Vec<(String, i64)> {
-        let all = self.item.as_ref().and_then(|i| i.chapters.as_ref());
-        all.into_iter()
-            .flatten()
-            .enumerate()
+        let all = self.item.iter().flat_map(|i| &i.chapters);
+        all.enumerate()
             .filter_map(|(n, c)| {
-                let name = c["Name"].as_str().filter(|s| !s.is_empty());
+                let name = c.name.as_deref().filter(|s| !s.is_empty());
                 Some((
                     name.map_or_else(|| format!("Chapter {}", n + 1), str::to_owned),
-                    c["StartPositionTicks"].as_i64()? / 10_000,
+                    c.start_position_ticks? / 10_000,
                 ))
             })
             .collect()
@@ -2815,7 +2814,7 @@ impl View for PlayPage {
             .and_then(|(at, _)| {
                 let item = self.item.as_ref()?;
                 let version = &self.playback.as_ref()?.version()?.id;
-                let sheets = Sheets::read(item.trickplay.as_ref()?, version)?;
+                let sheets = Sheets::read(&item.trickplay, version)?;
                 Some((sheets, sheets.tile(at), item.id.clone()))
             });
         if let Some((sheets, tile, id)) = preview {

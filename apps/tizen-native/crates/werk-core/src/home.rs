@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use serde_json::Value;
 
 use crate::CoreError;
-use crate::jellyfin::{Client, Item, ItemList};
+use crate::jellyfin::{Client, Item, ItemExt, ItemList};
 
 /// Titles a row asks for at a time, and at first.
 pub const ROW_PAGE: usize = 20;
@@ -329,7 +329,9 @@ fn millis(date: Option<&str>) -> i64 {
 
 fn up_next_at(item: &Item, now: i64) -> i64 {
     let watched = millis(
-        item.extension("showWatchedAt")
+        item.extras()
+            .show_watched_at
+            .as_ref()
             .and_then(Value::as_str)
             .or_else(|| item.user_data.as_ref()?.last_played_date.as_deref()),
     );

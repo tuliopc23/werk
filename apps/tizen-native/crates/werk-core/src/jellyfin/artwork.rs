@@ -1,6 +1,6 @@
 //! Image addresses, as `web/src/lib/artwork/urls.ts` builds them for a TV.
 
-use super::{Client, Item};
+use super::{Client, Item, ItemExt};
 
 /// Widths are asked for in steps, so the same addresses come back.
 const STEPS: [u32; 10] = [120, 160, 240, 320, 400, 480, 640, 800, 960, 1280];

@@ -10,6 +10,7 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
 use werk_core::i18n::current::{tr, tr1};
 use werk_core::jellyfin::Item;
+use werk_core::jellyfin::ItemExt as _;
 use werk_core::links::{self, Link};
 
 use super::block::{Cx, Page};

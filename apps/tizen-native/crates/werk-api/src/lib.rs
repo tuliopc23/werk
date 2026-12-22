@@ -42,6 +42,16 @@ impl<T> Request<T> {
     }
 }
 
+/// `null` reads as nothing there.
+fn or_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de> + Default,
+{
+    let value: Option<T> = serde::Deserialize::deserialize(deserializer)?;
+    Ok(value.unwrap_or_default())
+}
+
 fn json(body: &impl serde::Serialize) -> Option<serde_json::Value> {
     // These types hold nothing a JSON value can't.
     serde_json::to_value(body).ok()
@@ -76,10 +86,12 @@ mod tests {
     #[test]
     fn an_answer_reads_what_the_web_reads() {
         let list: BaseItemDtoQueryResult = serde_json::from_str(
-            r#"{"Items":[{"Id":"1","Name":"n","RunTimeTicks":600000000,"Unknown":1,"Overview":null}]}"#,
+            r#"{"Items":[{"Id":"1","Name":"n","RunTimeTicks":600000000,"Unknown":1,"Overview":null,"Genres":null}]}"#,
         )
         .unwrap_or_default();
-        let item = list.items.into_iter().flatten().next().unwrap_or_default();
+        let item = list.items.into_iter().next().unwrap_or_default();
+        assert_eq!(item.id, "1");
+        assert!(item.genres.is_empty());
         assert_eq!(item.name.as_deref(), Some("n"));
         assert_eq!(item.run_time_ticks, Some(600_000_000));
         assert_eq!(item.overview, None);

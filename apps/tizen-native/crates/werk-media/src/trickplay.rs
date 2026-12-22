@@ -1,7 +1,7 @@
 //! Seek bar pictures from the server's trickplay sheets
 //! (`lib/playback/trickplay.ts`): tiles of one width, so many to a sheet.
 
-use serde_json::Value;
+use std::collections::BTreeMap;
 
 /// The width of tile asked for where the server has several.
 const WANTED: i64 = 320;
@@ -24,23 +24,26 @@ pub struct Tile {
     pub y: i64,
 }
 
+/// An item's trickplay: each version's sheets by width.
+pub type Trickplay = BTreeMap<String, BTreeMap<String, werk_api::TrickplayInfoDto>>;
+
 impl Sheets {
     /// The sheets of a version, or of the only one the title has.
-    pub fn read(trickplay: &Value, version: &str) -> Option<Sheets> {
-        let all = trickplay.as_object()?;
-        let widths = all.get(version).or_else(|| all.values().next())?;
+    pub fn read(trickplay: &Trickplay, version: &str) -> Option<Sheets> {
+        let widths = trickplay
+            .get(version)
+            .or_else(|| trickplay.values().next())?;
         let mut found: Vec<Sheets> = widths
-            .as_object()?
             .values()
             .filter_map(|s| {
-                let n = |key: &str| s[key].as_i64().filter(|n| *n > 0);
+                let n = |value: Option<i64>| value.filter(|n| *n > 0);
                 Some(Sheets {
-                    width: n("Width")?,
-                    height: n("Height")?,
-                    across: n("TileWidth")?,
-                    down: n("TileHeight")?,
-                    count: n("ThumbnailCount")?,
-                    interval_ms: n("Interval")?,
+                    width: n(s.width)?,
+                    height: n(s.height)?,
+                    across: n(s.tile_width)?,
+                    down: n(s.tile_height)?,
+                    count: n(s.thumbnail_count)?,
+                    interval_ms: n(s.interval.map(|i| i as i64))?,
                 })
             })
             .collect();
@@ -78,7 +81,9 @@ mod tests {
             json!({"Width": w, "Height": 180, "TileWidth": 2, "TileHeight": 2,
                 "ThumbnailCount": 9, "Interval": 10_000})
         };
-        let all = json!({"v1": {"160": width(160), "320": width(320)}});
+        let all: Trickplay =
+            serde_json::from_value(json!({"v1": {"160": width(160), "320": width(320)}}))
+                .expect("trickplay");
         let sheets = Sheets::read(&all, "other").expect("sheets");
         assert_eq!((sheets.width, sheets.sheet_size()), (320, (640, 360)));
         assert_eq!(
@@ -90,6 +95,6 @@ mod tests {
             }
         );
         assert_eq!(sheets.tile(9_000_000).sheet, 2);
-        assert_eq!(Sheets::read(&json!({}), "v1"), None);
+        assert_eq!(Sheets::read(&Trickplay::new(), "v1"), None);
     }
 }

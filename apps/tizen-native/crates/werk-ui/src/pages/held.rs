@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use werk_app::action::Action;
 use werk_app::route::Route;
 use werk_app::screen::Line;
+use werk_core::jellyfin::ItemExt as _;
 use werk_core::jellyfin::{Client, Item};
 
 /// What a chosen row asks for.

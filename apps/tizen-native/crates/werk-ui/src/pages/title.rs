@@ -9,6 +9,7 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
 use werk_core::format;
 use werk_core::jellyfin::Item;
+use werk_core::jellyfin::ItemExt as _;
 
 use super::block::{Cx, Page};
 use super::common::*;
@@ -390,7 +391,8 @@ impl Page for ItemPage {
             facts.push(runtime);
         }
         facts.extend(item.official_rating.clone());
-        if let Some(genres) = &item.genres {
+        if !item.genres.is_empty() {
+            let genres = &item.genres;
             facts.push(
                 genres
                     .iter()

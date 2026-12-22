@@ -7,6 +7,7 @@ use werk_app::route::Route;
 use werk_app::screen::{Block, Button, Line, Screen, Shape, Tail};
 use werk_core::format;
 use werk_core::jellyfin::Item;
+use werk_core::jellyfin::ItemExt;
 
 use super::block::{Cx, Page};
 use super::common::*;
@@ -89,7 +90,7 @@ impl CatalogPage {
             );
         }
         // Some catalogs only answer with a genre chosen.
-        if !(self.genre.is_empty() && self.current().is_some_and(Item::needs_genre)) {
+        if !(self.genre.is_empty() && self.current().is_some_and(ItemExt::needs_genre)) {
             self.more(cx);
         } else {
             self.loading = false;
@@ -230,7 +231,8 @@ impl Page for CatalogPage {
             } else {
                 blocks.push(Block::Empty {
                     title: "Nothing here".into(),
-                    body: if self.current().is_some_and(Item::needs_genre) && self.genre.is_empty()
+                    body: if self.current().is_some_and(ItemExt::needs_genre)
+                        && self.genre.is_empty()
                     {
                         "Choose a genre to browse this catalog.".into()
                     } else {

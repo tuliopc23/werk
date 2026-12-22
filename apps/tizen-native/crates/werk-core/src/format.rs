@@ -1,6 +1,6 @@
 //! How titles read on cards and the hero, as `web/src/lib/format.ts` writes them.
 
-use crate::jellyfin::Item;
+use crate::jellyfin::{Item, ItemExt};
 
 const TICKS_PER_MS: i64 = 10_000;
 
@@ -20,7 +20,7 @@ pub fn title(item: &Item) -> String {
         .to_owned()
 }
 
-pub fn episode_code(season: Option<i32>, episode: Option<i32>) -> Option<String> {
+pub fn episode_code(season: Option<i64>, episode: Option<i64>) -> Option<String> {
     match (season, episode) {
         (Some(s), Some(e)) => Some(format!("S{s}E{e}")),
         (None, Some(e)) => Some(format!("E{e}")),
@@ -85,15 +85,15 @@ pub struct Score {
 
 /// The item's scores, else the community and critic ratings any server sends.
 pub fn scores(item: &Item) -> Vec<Score> {
-    let listed = item.extension("ratings").and_then(|v| v.as_array());
-    if let Some(listed) = listed.filter(|l| !l.is_empty()) {
+    let listed = &item.extras().ratings;
+    if !listed.is_empty() {
         return listed
             .iter()
             .filter_map(|s| {
                 Some(Score {
-                    source: s.get("source")?.as_str()?.to_owned(),
-                    value: s.get("value")?.as_f64()?,
-                    scale: s.get("scale")?.as_f64()?,
+                    source: s.source.clone()?,
+                    value: s.value?,
+                    scale: s.scale?,
                 })
             })
             .collect();

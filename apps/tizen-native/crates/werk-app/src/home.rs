@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use werk_core::format;
 use werk_core::home::{RowSource, RowSpec};
-use werk_core::jellyfin::Item;
+use werk_core::jellyfin::{Item, ItemExt as _};
 
 use crate::action::Action;
 use crate::chrome::{self, ACCOUNT, FIRST_PAGE_ZONE, TABS};
@@ -19,7 +19,7 @@ pub use crate::chrome::Tab;
 /// Where a row's "See all" leads, as the web's home page links it.
 /// Where a card of "Live now" leads: a channel plays, a match opens its page.
 fn live_action(item: &Item) -> Option<Action> {
-    item.extension("live")?;
+    item.extras().live.as_ref()?;
     if let Some(key) = item.id.strip_prefix("match:") {
         let mut parts = key.splitn(3, '/');
         return Some(Action::Open(Route::Match {
@@ -339,7 +339,7 @@ impl Home {
         self.settle();
         if self.rotate.is_none()
             // A live card has no art or story for the hero.
-            && let Some(item) = self.focused_item().filter(|i| i.extension("live").is_none())
+            && let Some(item) = self.focused_item().filter(|i| i.extras().live.is_none())
         {
             self.follow = Some((now + FOLLOW_DELAY, item.clone()));
         }

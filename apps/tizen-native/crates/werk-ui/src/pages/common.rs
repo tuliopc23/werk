@@ -9,6 +9,7 @@ use werk_app::action::Action;
 use werk_app::route::Route;
 use werk_app::screen::{Card, Shape};
 use werk_core::format;
+use werk_core::jellyfin::ItemExt as _;
 use werk_core::jellyfin::{Artwork, Client, Item};
 
 use super::block::{Cx, Page};
@@ -109,7 +110,9 @@ pub fn item_card(client: &Client, item: &Item, shape: Shape) -> Card {
         image,
         progress: format::progress(item).unwrap_or(0.0) as f32,
         watched: data.is_some_and(|d| d.played),
-        unwatched: data.and_then(|d| d.unplayed_item_count).unwrap_or(0),
+        unwatched: data
+            .and_then(|d| d.unplayed_item_count)
+            .map_or(0, |n| n.max(0) as u32),
         badge: String::new(),
         badges: Default::default(),
     };

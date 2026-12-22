@@ -16,7 +16,7 @@ use werk_app::metrics::*;
 use werk_app::route::Route;
 use werk_core::format;
 use werk_core::home::{LibraryKind, Prefs, RowSource};
-use werk_core::jellyfin::{Artwork, Item};
+use werk_core::jellyfin::{Artwork, Item, ItemExt as _};
 use werk_storage::images::Fit;
 
 use crate::page::{Chrome, Ctx, TextEvent, View, update};
@@ -112,7 +112,7 @@ impl HomePage {
     fn card(cx: &mut Ctx, row: &Row, index: usize, visible: bool) -> CardData {
         let item = &row.items[index];
         let wide = row.wide();
-        let live = item.extension("live");
+        let live = item.extras().live.as_ref();
         let text = |key: &str| {
             live.and_then(|l| l[key].as_str())
                 .unwrap_or_default()
@@ -338,7 +338,6 @@ impl HomePage {
             genres: item
                 .genres
                 .iter()
-                .flatten()
                 .take(3)
                 .cloned()
                 .collect::<Vec<_>>()

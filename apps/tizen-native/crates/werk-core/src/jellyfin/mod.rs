@@ -6,4 +6,4 @@ pub mod types;
 
 pub use artwork::Artwork;
 pub use client::{Client, Device};
-pub use types::{Item, ItemList, UserData};
+pub use types::{Item, ItemExt, ItemList, UserData};
