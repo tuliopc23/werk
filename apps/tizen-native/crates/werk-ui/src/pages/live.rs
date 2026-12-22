@@ -1,19 +1,21 @@
-//! Live TV: channels led by what is on now, favourites first, with each
-//! channel's guide.
+//! Live TV as the web app lists it: channels with what is on, and the focused
+//! one's programmes beside them.
 
-use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use werk_app::action::Action;
+use werk_app::focus::Direction;
+use werk_app::guide::Slot;
 use werk_app::load::Loader;
 use werk_app::route::Route;
-use werk_app::screen::{Block, Button, Card, Line, Screen, Shape, Tail};
+use werk_app::screen::{Block, Button, Channels, Line, Row, Screen, Shape, Station, Tail};
 use werk_core::jellyfin::Item;
 
 use super::block::{Cx, Page};
 use super::common::*;
 use super::groups::Groups;
+use super::guide::{Schedules, clock_time};
 use crate::{reminders, settings};
 
 #[derive(Default, Clone)]
@@ -33,33 +35,8 @@ impl Programme {
         }
     }
 
-    fn hours(&self) -> String {
-        let at = |t: Option<jiff::Timestamp>| {
-            t.map(|t| {
-                t.to_zoned(jiff::tz::TimeZone::system())
-                    .strftime("%H:%M")
-                    .to_string()
-            })
-            .unwrap_or_default()
-        };
-        format!("{} – {}", at(self.start), at(self.end))
-    }
-
     fn start_ms(&self) -> Option<i64> {
         self.start.map(|t| t.as_millisecond())
-    }
-
-    fn progress(&self) -> f32 {
-        let (Some(start), Some(end)) = (self.start, self.end) else {
-            return 0.0;
-        };
-        let total = (end.as_second() - start.as_second()) as f32;
-        let done = (jiff::Timestamp::now().as_second() - start.as_second()) as f32;
-        if total > 0.0 {
-            (done / total * 100.0).clamp(0.0, 100.0)
-        } else {
-            0.0
-        }
     }
 }
 
@@ -139,18 +116,19 @@ pub(super) fn channels(mut answer: Value, merged: bool) -> Vec<Channel> {
     channels
 }
 
-fn programmes(answer: Value) -> Vec<Programme> {
-    let list = answer["Items"].as_array().into_iter().flatten();
-    list.map(Programme::read).collect()
-}
+/// Channels of the list on screen at once.
+const SHOWN: usize = 5;
+/// Programmes to come shown beside the list.
+const LATER: usize = 4;
 
 #[derive(Default)]
 pub struct LivePage {
     groups: Groups,
     channels: Vec<Channel>,
-    guide: HashMap<String, Vec<Programme>>,
-    /// The channel whose guide is shown.
-    open: Option<String>,
+    schedules: Schedules,
+    /// The channel the list is on, and the first one drawn.
+    row: usize,
+    top: usize,
     /// Channel number being typed, and when the last digit came.
     typed: Option<(String, Instant)>,
     loaded: bool,
@@ -167,12 +145,18 @@ impl LivePage {
             path,
             query,
             move |answer| lineup(answer, merged, first),
-            |p, _, answer| {
+            |p, cx, answer| {
                 p.loaded = true;
                 match answer {
                     Ok(channels) => {
+                        let began = p.channels.is_empty();
                         p.channels = channels;
                         p.error.clear();
+                        p.place(p.row);
+                        p.ask(cx);
+                        if began {
+                            p.point(cx);
+                        }
                     }
                     Err(error) => p.error = error,
                 }
@@ -180,84 +164,134 @@ impl LivePage {
         );
     }
 
-    fn guide(&mut self, cx: &mut Cx<Self>, id: String) {
-        self.open = Some(id.clone());
-        let user = cx.client().user();
-        let now = jiff::Timestamp::now();
-        let later = now.checked_add(jiff::Span::new().hours(24)).unwrap_or(now);
-        cx.get(
-            "/LiveTv/Programs",
-            vec![
-                ("userId", user),
-                ("channelIds", id.clone()),
-                ("minEndDate", now.to_string()),
-                ("maxStartDate", later.to_string()),
-                ("sortBy", "StartDate".into()),
-            ],
-            programmes,
-            move |p, _, answer| {
-                if let Ok(list) = answer {
-                    p.guide.insert(id.clone(), list);
-                }
-            },
-        );
+    /// Puts the list on a channel, scrolled to keep it inside.
+    fn place(&mut self, row: usize) {
+        self.row = row.min(self.channels.len().saturating_sub(1));
+        self.top = self.top.min(self.row);
+        if self.row >= self.top + SHOWN {
+            self.top = self.row + 1 - SHOWN;
+        }
     }
 
-    /// A programme to come is remembered; what is on now is watched.
-    fn remind(&mut self, cx: &mut Cx<Self>, index: usize) -> Option<Action> {
-        let channel_id = self.open.clone()?;
-        let programme = self.guide.get(&channel_id)?.get(index)?;
-        let start_ms = programme.start_ms()?;
-        if start_ms <= jiff::Timestamp::now().as_millisecond() {
-            return Some(Action::Open(Route::Play {
-                item_id: channel_id,
-                start_ms: None,
-                version: None,
-            }));
+    fn point(&self, cx: &mut Cx<Self>) {
+        if let Some(c) = self.channels.get(self.row) {
+            cx.focus(format!("row:{}", c.item.id));
         }
-        let channel = self
+    }
+
+    fn ask(&mut self, cx: &mut Cx<Self>) {
+        let shown = self.top..(self.top + SHOWN).min(self.channels.len());
+        let of: fn(&mut Self) -> &mut Schedules = |p| &mut p.schedules;
+        self.schedules.ask(cx, &self.channels, shown, of, |_, _| {});
+    }
+
+    /// What is on a channel now, and what follows.
+    fn airing(&self, c: &Channel) -> (Option<Slot>, Vec<Slot>) {
+        let now = jiff::Timestamp::now().as_millisecond();
+        let listed = self.schedules.listed.get(&c.item.id);
+        let slots = listed.map_or(&[][..], Vec::as_slice);
+        let on = slots.iter().find(|s| s.start <= now && now < s.end);
+        let current = on.cloned().or_else(|| {
+            let p = c.now.as_ref()?;
+            Some(Slot {
+                start: p.start_ms()?,
+                end: p.end?.as_millisecond(),
+                title: p.title.clone(),
+            })
+        });
+        let later = slots.iter().filter(|s| s.start > now).take(LATER);
+        (current, later.cloned().collect())
+    }
+
+    fn row(&self, loader: &Loader, c: &Channel) -> Row {
+        let name = c.item.name.clone().unwrap_or_default();
+        let (current, later) = self.airing(c);
+        let now = jiff::Timestamp::now().as_millisecond();
+        Row {
+            id: format!("row:{}", c.item.id),
+            now: current
+                .as_ref()
+                .map_or_else(|| name.clone(), |s| s.title.clone()),
+            progress: current.map_or(0.0, |s| {
+                ((now - s.start) as f32 / (s.end - s.start).max(1) as f32 * 100.0).clamp(0.0, 100.0)
+            }),
+            next: later
+                .first()
+                .map(|s| format!("{} → {}", clock_time(s.start), s.title))
+                .unwrap_or_default(),
+            station: Station {
+                name,
+                number: c.number.clone(),
+                logo: item_card(loader.client(), &c.item, Shape::Channel).image,
+            },
+        }
+    }
+
+    fn view(&self, loader: &Loader) -> Channels {
+        let user = loader.client().user();
+        let reminded = reminders::list(loader.store(), &user);
+        let rows = self
             .channels
             .iter()
-            .find(|c| c.item.id == channel_id)
-            .and_then(|c| c.item.name.clone())
-            .unwrap_or_default();
-        let title = programme.title.clone();
-        let user = cx.client().user();
-        let reminder = reminders::Reminder {
-            channel_id,
-            channel,
-            title,
-            start_ms,
+            .skip(self.top)
+            .take(SHOWN)
+            .map(|c| self.row(loader, c))
+            .collect();
+        let Some(c) = self.channels.get(self.row) else {
+            return Channels::default();
         };
+        let id = &c.item.id;
+        let (current, later) = self.airing(c);
+        let favourite = c.favourite();
+        Channels {
+            rows,
+            name: c.item.name.clone().unwrap_or_default(),
+            title: current
+                .as_ref()
+                .map(|s| s.title.clone())
+                .unwrap_or_default(),
+            facts: current
+                .map(|s| format!("{} – {}", clock_time(s.start), clock_time(s.end)))
+                .unwrap_or_default(),
+            buttons: vec![
+                Button::new(format!("channel:{id}"), "Watch").icon("play"),
+                Button::new(format!("favourite:{}:{id}", !favourite), "Favourite")
+                    .icon(if favourite { "heart-fill" } else { "heart" }),
+            ],
+            upcoming: later
+                .iter()
+                .map(|s| {
+                    let set = reminded
+                        .iter()
+                        .any(|r| r.channel_id == *id && r.start_ms == s.start);
+                    Line::new(format!("programme:{}", s.start), &s.title)
+                        .value(clock_time(s.start))
+                        .tail(if set { Tail::Check } else { Tail::None })
+                })
+                .collect(),
+        }
+    }
+
+    /// Sets or takes off a reminder for a programme to come on this channel.
+    fn remind(&mut self, cx: &mut Cx<Self>, start: i64) -> Option<Action> {
+        let c = self.channels.get(self.row)?;
+        let (_, later) = self.airing(c);
+        let reminder = reminders::Reminder {
+            channel_id: c.item.id.clone(),
+            channel: c.item.name.clone().unwrap_or_default(),
+            title: later.into_iter().find(|s| s.start == start)?.title,
+            start_ms: start,
+        };
+        let user = cx.client().user();
         let set = reminders::toggle(cx.loader.store(), &user, reminder);
         Some(Action::Toast(
             if set {
-                "You'll be asked when it starts"
+                "Reminder set"
             } else {
-                "Reminder taken off"
+                "Reminder removed"
             }
             .into(),
         ))
-    }
-
-    fn card(loader: &Loader, c: &Channel) -> Card {
-        let mut card = item_card(loader.client(), &c.item, Shape::Channel);
-        card.id = format!("channel:{}", c.item.id);
-        let name = c.item.name.clone().unwrap_or_default();
-        card.info = if c.number.is_empty() {
-            name.clone()
-        } else {
-            format!("{} · {name}", c.number)
-        };
-        match &c.now {
-            Some(now) => {
-                card.title = now.title.clone();
-                card.meta = now.hours();
-                card.progress = now.progress();
-            }
-            None => card.title = name,
-        }
-        card
     }
 }
 
@@ -268,12 +302,11 @@ impl Page for LivePage {
     }
 
     fn screen(&self, loader: &Loader) -> Screen {
-        let user = loader.client().user();
-        let mut blocks = vec![
-            Block::Title("Live TV".into()),
-            Block::Buttons(vec![Button::new("grid", "Guide").icon("calendar")]),
-            self.groups.block(loader),
-        ];
+        let mut header = self.groups.block(loader);
+        if let Block::Buttons(buttons) = &mut header {
+            buttons.push(Button::new("grid", "Guide").icon("calendar"));
+        }
+        let mut blocks = vec![Block::Title("Live TV".into()), header];
         if let Some((typed, _)) = &self.typed {
             blocks.push(Block::Code(typed.clone()));
         }
@@ -291,52 +324,9 @@ impl Page for LivePage {
             blocks.push(Block::Buttons(vec![
                 Button::new("retry", "Try again").icon("retry"),
             ]));
+        } else {
+            blocks.push(Block::Channels(Box::new(self.view(loader))));
         }
-        if let Some(open) = &self.open
-            && let Some(c) = self.channels.iter().find(|c| &c.item.id == open)
-        {
-            blocks.push(Block::Heading(c.item.name.clone().unwrap_or_default()));
-            blocks.push(Block::Buttons(vec![
-                Button::new(format!("channel:{open}"), "Watch")
-                    .icon("play")
-                    .primary(),
-                Button::new("close", "All channels"),
-            ]));
-            let reminded = reminders::list(loader.store(), &user);
-            match self.guide.get(open) {
-                None => blocks.push(Block::Text("Loading the guide…".into())),
-                Some(list) if list.is_empty() => {
-                    blocks.push(Block::Text("This channel has no guide.".into()))
-                }
-                Some(list) => blocks.push(Block::Lines(
-                    list.iter()
-                        .enumerate()
-                        .map(|(i, p)| {
-                            let set = reminded
-                                .iter()
-                                .any(|r| r.channel_id == *open && Some(r.start_ms) == p.start_ms());
-                            Line::new(format!("programme:{i}"), &p.title)
-                                .value(p.hours())
-                                .tail(if set { Tail::Check } else { Tail::None })
-                        })
-                        .collect(),
-                )),
-            }
-            return Screen {
-                blocks,
-                bar: true,
-                tab: Some(4),
-                ..Default::default()
-            };
-        }
-        blocks.push(Block::Grid {
-            shape: Shape::Channel,
-            cards: self
-                .channels
-                .iter()
-                .map(|c| Self::card(loader, c))
-                .collect(),
-        });
         Screen {
             blocks,
             bar: true,
@@ -345,32 +335,49 @@ impl Page for LivePage {
         }
     }
 
+    fn steer(&mut self, cx: &mut Cx<Self>, direction: Direction, on: &str) -> bool {
+        if self.channels.is_empty() {
+            return false;
+        }
+        if !on.starts_with("row:") {
+            // Down from the group buttons goes to where the list was left.
+            let down = direction == Direction::Down && (on.starts_with("group") || on == "grid");
+            if down {
+                self.point(cx);
+            }
+            return down;
+        }
+        match direction {
+            Direction::Up if self.row > 0 => self.place(self.row - 1),
+            Direction::Down => self.place(self.row + 1),
+            _ => return false,
+        }
+        self.ask(cx);
+        self.point(cx);
+        true
+    }
+
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
-        if let Some(channel) = id.strip_prefix("channel:") {
-            return Some(Action::Open(Route::Play {
-                item_id: channel.into(),
-                start_ms: None,
-                version: None,
-            }));
+        if let Some(channel) = id
+            .strip_prefix("row:")
+            .or_else(|| id.strip_prefix("channel:"))
+        {
+            return Some(play(channel));
         }
-        if let Some(channel) = id.strip_prefix("guide:") {
-            self.guide(cx, channel.to_owned());
-            return None;
-        }
-        if let Some(index) = id.strip_prefix("programme:") {
-            return self.remind(cx, index.parse().ok()?);
+        if let Some(start) = id.strip_prefix("programme:") {
+            return self.remind(cx, start.parse().ok()?);
         }
         if let Some(group) = id.strip_prefix("group:") {
             Groups::pick(cx.loader, group);
-            self.loaded = false;
-            self.channels.clear();
+            (self.loaded, self.channels) = (false, Vec::new());
+            (self.row, self.top) = (0, 0);
+            self.schedules.asked.clear();
             self.fetch(cx);
             return None;
         }
         match id {
             "groups" => cx.menu("Groups", self.groups.lines(cx.loader)),
             "grid" => return Some(Action::Open(Route::Guide)),
-            "close" => self.open = None,
             "retry" => self.fetch(cx),
             _ => {
                 toggled(cx, id, Self::fetch);
@@ -381,7 +388,7 @@ impl Page for LivePage {
 
     fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
         let Some(c) = id
-            .strip_prefix("channel:")
+            .strip_prefix("row:")
             .and_then(|id| self.channels.iter().find(|c| c.item.id == id))
         else {
             return;
@@ -391,15 +398,10 @@ impl Page for LivePage {
         cx.menu(
             c.item.name.clone().unwrap_or_default(),
             vec![
-                Line::new(format!("guide:{id}"), "Guide").tail(Tail::Chevron),
                 Line::new(format!("favourite:{}:{id}", !favourite), "Favourite")
                     .tail(if favourite { Tail::Check } else { Tail::None }),
             ],
         );
-    }
-
-    fn back(&mut self, _cx: &mut Cx<Self>) -> bool {
-        self.open.take().is_some()
     }
 
     fn every(&self) -> Option<Duration> {
@@ -407,17 +409,20 @@ impl Page for LivePage {
     }
 
     fn tick(&mut self, cx: &mut Cx<Self>) {
-        // A typed channel number is tuned a moment after its last digit.
+        // A typed channel number is gone to a moment after its last digit.
         if let Some((typed, at)) = &self.typed
             && at.elapsed() > Duration::from_millis(1500)
         {
-            if let Some(c) = self.channels.iter().find(|c| &c.number == typed) {
-                cx.focus(format!("channel:{}", c.item.id));
+            if let Some(row) = self.channels.iter().position(|c| &c.number == typed) {
+                self.place(row);
+                self.ask(cx);
+                self.point(cx);
             }
             self.typed = None;
         }
         if jiff::Timestamp::now().as_second() % 60 == 0 {
-            self.fetch(cx);
+            self.schedules.asked.clear();
+            self.ask(cx);
         }
     }
 
@@ -466,7 +471,7 @@ mod speed {
                     ..Default::default()
                 };
                 let cells = werk_app::screen::layout(&page.screen(loader));
-                assert!(cells.len() >= count);
+                assert!(cells.len() < 80, "{}", cells.len());
                 began.elapsed()
             })
             .min()

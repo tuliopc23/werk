@@ -889,3 +889,18 @@ fn live_tv_tunes_by_number_and_goes_back() {
     tv.settle();
     assert!(on(&tv, "tvchannel1"), "there is no channel 9");
 }
+
+#[test]
+fn live_tv_opens_on_its_first_channel_and_moves_down_the_list() {
+    let mut tv = Tv::new(true);
+    tv.open(Route::Live);
+    tv.settle();
+    tv.press(Key::Down);
+    tv.press(Key::Select);
+    tv.settle();
+    assert!(
+        matches!(tv.route(), Route::Play { ref item_id, .. } if item_id == "tvchannel2"),
+        "{:?}",
+        tv.route()
+    );
+}

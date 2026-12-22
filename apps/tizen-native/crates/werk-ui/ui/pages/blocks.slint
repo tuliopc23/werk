@@ -589,6 +589,62 @@ component CellView inherits Rectangle {
             color: c.focused ? Theme.video-ink : c.title == "" ? Theme.muted : Theme.ink;
         }
     }
+    if c.kind == 23: Rectangle {
+        property <color> ink: c.focused ? Theme.video-ink : Theme.ink;
+        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
+        border-radius: 12px;
+        background: c.focused ? Theme.ink : Theme.raised;
+        Label {
+            x: 8px;
+            width: 36px;
+            height: parent.height;
+            text: c.value;
+            color: parent.soft;
+            font-size: Theme.text-small;
+        }
+        Crest {
+            x: 50px;
+            y: 18px;
+            width: 56px;
+            height: 40px;
+            source: c.image;
+            letters: c.mark;
+            tint: c.tint;
+        }
+        Label {
+            x: 120px;
+            y: 4px;
+            width: parent.width - 132px;
+            height: 20px;
+            text: c.detail;
+            color: parent.soft;
+            font-size: Theme.text-small;
+        }
+        Label {
+            x: 120px;
+            y: 25px;
+            width: parent.width - 132px;
+            height: 24px;
+            text: c.title;
+            color: parent.ink;
+        }
+        if c.progress > 0: Rectangle {
+            x: 120px;
+            y: 51px;
+            width: (parent.width - 132px) * c.progress / 100;
+            height: 3px;
+            background: Theme.signal;
+        }
+        Label {
+            x: 120px;
+            y: 55px;
+            width: parent.width - 132px;
+            height: 18px;
+            text: c.score;
+            color: parent.soft;
+            font-size: Theme.text-small;
+        }
+    }
     if c.kind == 22: Rectangle {
         background: Theme.signal;
     }

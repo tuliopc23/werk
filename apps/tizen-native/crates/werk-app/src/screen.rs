@@ -113,6 +113,28 @@ pub struct Station {
     pub logo: Option<String>,
 }
 
+/// A channel in the list: who it is, what is on and what follows.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Row {
+    pub id: String,
+    pub station: Station,
+    pub now: String,
+    pub next: String,
+    /// How far what is on has aired, in percent.
+    pub progress: f32,
+}
+
+/// The channel list, with what is on the focused channel beside it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Channels {
+    pub rows: Vec<Row>,
+    pub name: String,
+    pub title: String,
+    pub facts: String,
+    pub buttons: Vec<Button>,
+    pub upcoming: Vec<Line>,
+}
+
 /// One programme's block: `x` and `w` are shares of the time shown.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Span {
@@ -287,6 +309,7 @@ pub enum Block {
     Lines(Vec<Line>),
     Lead(Box<Lead>),
     Guide(Box<Guide>),
+    Channels(Box<Channels>),
     Field {
         id: String,
         label: String,
@@ -346,6 +369,7 @@ pub enum Kind {
     Station,
     Programme,
     NowLine,
+    Row,
 }
 
 /// One thing to draw, where it goes on the page before scrolling.
@@ -546,6 +570,42 @@ impl Layout {
         }
     }
 
+    fn channels(&mut self, list: &Channels) {
+        const ROWS: f32 = 520.0;
+        const ROW: f32 = 76.0;
+        const GAP: f32 = 4.0;
+        const APART: f32 = 24.0;
+        let (x, width, top) = (self.x, self.width, self.y);
+        for row in &list.rows {
+            self.push(Cell {
+                kind: Kind::Row,
+                id: row.id.clone(),
+                x,
+                y: self.y,
+                w: ROWS,
+                h: ROW,
+                title: row.now.clone(),
+                detail: row.station.name.clone(),
+                value: row.station.number.clone(),
+                score: row.next.clone(),
+                progress: row.progress,
+                image: row.station.logo.clone(),
+                badges: [Badge::new("", &row.station.name, None), Badge::default()],
+                ..Default::default()
+            });
+            self.y += ROW + GAP;
+        }
+        let bottom = self.y;
+        (self.x, self.width, self.y) = (x + ROWS + APART, width - ROWS - APART, top);
+        self.text(Kind::Heading, &list.name, 40.0);
+        self.text(Kind::Text, &list.title, 28.0);
+        self.text(Kind::Text, &list.facts, 28.0);
+        self.y += 8.0;
+        self.buttons(&list.buttons);
+        self.lines(&list.upcoming, false);
+        (self.x, self.width, self.y) = (x, width, self.y.max(bottom));
+    }
+
     fn lines(&mut self, lines: &[Line], fixed: bool) {
         // The side column can't scroll, so its rows close up to all fit.
         let (most, gap) = if fixed { (44.0, 4.0) } else { (f32::MAX, 6.0) };
@@ -593,6 +653,7 @@ impl Layout {
                 self.block(&Block::Buttons(lead.buttons.clone()));
             }
             Block::Guide(guide) => self.guide(guide),
+            Block::Channels(list) => self.channels(list),
             Block::Title(text) => {
                 self.text(Kind::Title, text, 44.0);
                 self.y += GAP;

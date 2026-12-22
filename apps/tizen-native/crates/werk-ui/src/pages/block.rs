@@ -344,7 +344,7 @@ impl<P: Page> BlockView<P> {
                         width: cx.px(88.0),
                         height: cx.px(88.0),
                     }
-                } else if cell.kind == Kind::Station {
+                } else if matches!(cell.kind, Kind::Station | Kind::Row) {
                     Fit::Within {
                         width: cx.px(40.0),
                         height: cx.px(40.0),
@@ -535,7 +535,12 @@ impl<P: Page> View for BlockView<P> {
                 c.id == self.focus.id
                     && matches!(
                         c.kind,
-                        Kind::Poster | Kind::Wide | Kind::Channel | Kind::Line | Kind::Person
+                        Kind::Poster
+                            | Kind::Wide
+                            | Kind::Channel
+                            | Kind::Line
+                            | Kind::Person
+                            | Kind::Row
                     )
             })
     }

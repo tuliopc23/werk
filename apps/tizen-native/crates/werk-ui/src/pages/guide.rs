@@ -19,14 +19,72 @@ use crate::{reminders, settings};
 /// Programmes are asked for this many channels at a time.
 const BATCH: usize = 24;
 
+/// The programmes of the channels looked at, asked for a batch at a time.
+#[derive(Default)]
+pub(super) struct Schedules {
+    /// Programmes by channel id.
+    pub(super) listed: HashMap<String, Vec<Slot>>,
+    /// Batches of channels already asked about.
+    pub(super) asked: HashSet<usize>,
+}
+
+impl Schedules {
+    pub(super) fn ask<P: Page + 'static>(
+        &mut self,
+        cx: &mut Cx<P>,
+        channels: &[Channel],
+        shown: std::ops::Range<usize>,
+        of: fn(&mut P) -> &mut Schedules,
+        then: fn(&mut P, &mut Cx<P>),
+    ) {
+        if shown.is_empty() {
+            return;
+        }
+        for batch in shown.start / BATCH..=(shown.end - 1) / BATCH {
+            if !self.asked.insert(batch) {
+                continue;
+            }
+            let ids: Vec<&str> = channels
+                .iter()
+                .skip(batch * BATCH)
+                .take(BATCH)
+                .map(|c| c.item.id.as_str())
+                .collect();
+            let user = cx.client().user();
+            let from = jiff::Timestamp::now();
+            let to = from
+                .checked_add(jiff::Span::new().milliseconds(AHEAD))
+                .unwrap_or(from);
+            cx.get(
+                "/LiveTv/Programs",
+                vec![
+                    ("userId", user),
+                    ("channelIds", ids.join(",")),
+                    ("minEndDate", from.to_string()),
+                    ("maxStartDate", to.to_string()),
+                    ("sortBy", "StartDate".into()),
+                ],
+                programmes,
+                move |p, cx, answer| match answer {
+                    Ok(found) => {
+                        of(p).listed.extend(found);
+                        then(p, cx);
+                    }
+                    // Asked again when the batch is next in view.
+                    Err(_) => {
+                        of(p).asked.remove(&batch);
+                    }
+                },
+            );
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct GuidePage {
     groups: Groups,
     channels: Vec<Channel>,
-    /// Programmes by channel id.
-    listed: HashMap<String, Vec<Slot>>,
-    /// Batches of channels already asked about.
-    asked: HashSet<usize>,
+    schedules: Schedules,
     cursor: Cursor,
     loaded: bool,
     error: String,
@@ -111,47 +169,9 @@ impl GuidePage {
     /// Asks for the programmes of the channels in view that haven't any yet.
     fn guide(&mut self, cx: &mut Cx<Self>) {
         let shown = self.cursor.shown(self.channels.len());
-        if shown.is_empty() {
-            return;
-        }
-        for batch in shown.start / BATCH..=(shown.end - 1) / BATCH {
-            if !self.asked.insert(batch) {
-                continue;
-            }
-            let ids: Vec<String> = self
-                .channels
-                .iter()
-                .skip(batch * BATCH)
-                .take(BATCH)
-                .map(|c| c.item.id.clone())
-                .collect();
-            let user = cx.client().user();
-            let from = jiff::Timestamp::now();
-            let to = from
-                .checked_add(jiff::Span::new().milliseconds(AHEAD))
-                .unwrap_or(from);
-            cx.get(
-                "/LiveTv/Programs",
-                vec![
-                    ("userId", user),
-                    ("channelIds", ids.join(",")),
-                    ("minEndDate", from.to_string()),
-                    ("maxStartDate", to.to_string()),
-                    ("sortBy", "StartDate".into()),
-                ],
-                programmes,
-                move |p, cx, answer| match answer {
-                    Ok(found) => {
-                        p.listed.extend(found);
-                        p.point(cx);
-                    }
-                    // Asked again when the batch is next in view.
-                    Err(_) => {
-                        p.asked.remove(&batch);
-                    }
-                },
-            );
-        }
+        let of: fn(&mut Self) -> &mut Schedules = |p| &mut p.schedules;
+        self.schedules
+            .ask(cx, &self.channels, shown, of, |p, cx| p.point(cx));
     }
 
     /// The focused channel's programmes, the holes filled.
@@ -159,7 +179,7 @@ impl GuidePage {
         let listed = self
             .channels
             .get(row)
-            .and_then(|c| self.listed.get(&c.item.id));
+            .and_then(|c| self.schedules.listed.get(&c.item.id));
         let end = self.cursor.from + AHEAD + WINDOW;
         filled(listed.map_or(&[], Vec::as_slice), self.cursor.from, end)
     }
@@ -358,7 +378,7 @@ impl Page for GuidePage {
         if let Some(group) = id.strip_prefix("group:") {
             Groups::pick(cx.loader, group);
             (self.loaded, self.channels) = (false, Vec::new());
-            self.asked.clear();
+            self.schedules.asked.clear();
             self.cursor = Cursor::new(now_ms());
             self.fetch(cx);
         } else if id == "groups" {
@@ -412,7 +432,10 @@ mod tests {
             .collect();
         GuidePage {
             channels: lineup(json!({ "Items": items }), false, false),
-            listed: programmes(json!({ "Items": shows })),
+            schedules: Schedules {
+                listed: programmes(json!({ "Items": shows })),
+                ..Default::default()
+            },
             loaded: true,
             ..GuidePage::new()
         }
