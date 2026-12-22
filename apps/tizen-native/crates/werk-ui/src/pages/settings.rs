@@ -16,7 +16,6 @@ use werk_storage::CacheCategory;
 
 use crate::languages::LANGUAGES;
 use crate::pages::block::{Cx, Page};
-use crate::session;
 use crate::settings;
 
 /// Where a row's value is kept.
@@ -162,6 +161,10 @@ pub struct SettingsPage {
     converts: bool,
     /// Whether the server has live TV.
     live: bool,
+    /// Whether there is someone else to watch as.
+    several: bool,
+    /// Whether other devices can sign in with a code.
+    quick: bool,
     /// The server's libraries, for arranging the home rows.
     views: Vec<Item>,
     /// The row whose choices are listed in place of the section.
@@ -182,6 +185,8 @@ impl SettingsPage {
             configuration: None,
             converts: true,
             live: true,
+            several: false,
+            quick: true,
             views: Vec::new(),
             picking: None,
             out: None,
@@ -811,24 +816,37 @@ impl SettingsPage {
                     options(&[("on", "On"), ("off", "Off")]),
                 ),
             ],
-            "account" => vec![
-                Toggle(
-                    Key("aiostreams-web-account-ask-who"),
-                    "Ask when the app opens",
-                    "Who's watching, when the server has more than one user.",
-                ),
-                Do(
-                    "quick-connect",
-                    "Quick Connect",
-                    "Sign another device in with the code it shows.".into(),
-                ),
-                Do(
-                    "switch-profile",
-                    "Switch profile",
-                    "Sign in as someone else on this server.".into(),
-                ),
-                Do("sign-out", "Sign out", loader.client().base.clone()),
-            ],
+            "account" => {
+                let mut rows = vec![Do("sign-out", "Sign out", loader.client().base.clone())];
+                if self.several {
+                    rows.splice(
+                        0..0,
+                        [
+                            Do(
+                                "switch-profile",
+                                "Switch profile",
+                                "Watch as someone else on this configuration. A profile with a PIN needs it again after switching away.".into(),
+                            ),
+                            Toggle(
+                                Key("aiostreams-web-account-ask-who"),
+                                "Ask when the app opens",
+                                "Also when you come back to it after half an hour. Whoever was watching carries on without their PIN.",
+                            ),
+                        ],
+                    );
+                }
+                if self.quick {
+                    rows.insert(
+                        0,
+                        Do(
+                            "quick-connect",
+                            "Quick Connect",
+                            "Sign another device in as you, with the code it shows.".into(),
+                        ),
+                    );
+                }
+                rows
+            }
             "cache" => {
                 let usage = loader.store().cache_usage().unwrap_or_default();
                 let size = |category| {
@@ -1105,6 +1123,18 @@ impl SettingsPage {
 impl Page for SettingsPage {
     fn open(&mut self, cx: &mut Cx<Self>) {
         cx.get(
+            "/AIOStreams/Users",
+            Vec::new(),
+            |v| v.as_array().map_or(0, Vec::len),
+            |p, _, users| p.several = users.is_ok_and(|n| n > 1),
+        );
+        cx.get(
+            "/QuickConnect/Enabled",
+            Vec::new(),
+            |v| v == true,
+            |p, _, on| p.quick = on.unwrap_or(false),
+        );
+        cx.get(
             "/System/Info/Public",
             Vec::new(),
             |v| ServerInfo::from_public(&v),
@@ -1348,15 +1378,7 @@ impl Page for SettingsPage {
             return None;
         }
         match id {
-            "switch-profile" => {
-                let base = cx.client().base.clone();
-                let server = session::Server {
-                    name: base.clone(),
-                    base,
-                };
-                session::set_pending(cx.loader.store(), &server);
-                return Some(Action::Open(Route::SignIn));
-            }
+            "switch-profile" => return Some(Action::Open(Route::Who)),
             "sign-out" => return Some(Action::SignOut),
             "quick-connect" => {
                 cx.edit("quick-connect", "", TextKind::Number);
@@ -1412,7 +1434,7 @@ impl Page for SettingsPage {
                 let said = if approved {
                     "The device is signed in"
                 } else {
-                    "That code did not work"
+                    "No device is waiting with that code."
                 };
                 p.out = Some(Action::Toast(said.into()));
             },

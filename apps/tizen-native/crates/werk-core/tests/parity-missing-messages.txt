@@ -50,7 +50,6 @@ Already in {name}
 Also copy this phone's theme and playback settings
 Also lists channels that hold the rights, where your guide doesn't name the match.
 Also send to the developer
-Also when you come back to it after half an hour. Whoever was watching carries on without their PIN.
 Always shows subtitles, in your language when the version has them.
 An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it.
 Android app
@@ -141,7 +140,6 @@ Colours, glass and custom CSS
 Community, version {version}
 Compatibility
 Configuration ids are left out of their copy too.
-Configuration password
 Configure
 Confirm
 Connect
@@ -153,7 +151,6 @@ Connection lost
 Connections
 Constrained
 Constrained turns off hover previews, the background wash and most motion.
-Continue
 Converts DTS and TrueHD audio on this TV. Refresh checks it again.
 Copied as JSON
 Copy
@@ -404,7 +401,6 @@ Move {name} up
 Move {title} down
 Move {title} up
 NZB user agent
-Needed to switch to this profile.
 Network
 New episodes of the shows you follow or keep on your watchlist appear here.
 Next channel
@@ -417,7 +413,6 @@ No badges match.
 No catalogs yet
 No channels in this group.
 No details for this title
-No device is waiting with that code.
 No favourite channels yet
 No favourites yet
 No line matches.
@@ -699,7 +694,6 @@ Shrinks artwork to the size it is drawn at.
 Side rail
 Side rail runs down the side of the screen; Top tabs sit along the top of each page.
 Sidebar
-Sign another device in as you, with the code it shows.
 Sign in as <0>{user}</0> on <1>{host}</1>?
 Sign in here and your screen signs in too. Your password is sealed with the code and read once.
 Sign in on my screen
@@ -943,7 +937,6 @@ Waiting for peers to send…
 Waiting for your phone…
 Wasted
 Watch along
-Watch as someone else on this configuration. A profile with a PIN needs it again after switching away.
 Watch parties
 Watch party
 Watch together

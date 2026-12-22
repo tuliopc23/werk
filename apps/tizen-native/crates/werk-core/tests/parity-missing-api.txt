@@ -1,5 +1,4 @@
 /AIOStreams/Reports
-/AIOStreams/Token
 /Items/{}/ChooseFile
 /Sessions/{}/Command
 /Sessions/{}/Playing

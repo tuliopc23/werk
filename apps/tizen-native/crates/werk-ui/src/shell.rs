@@ -646,15 +646,7 @@ impl State {
                 self.server_logo = server.logo.filter(|l| !l.ends_with("/logo.png"));
             }
             Msg::Account(name) => self.account = name,
-            Msg::AskWho => {
-                let base = self.loader.client().base.clone();
-                let server = crate::session::Server {
-                    name: base.clone(),
-                    base,
-                };
-                crate::session::set_pending(self.loader.store(), &server);
-                self.perform(Action::Open(Route::SignIn));
-            }
+            Msg::AskWho => self.perform(Action::Open(Route::Who)),
             Msg::Remote(Remote::Show(id)) => self.perform(Action::Open(Route::Item { id })),
             Msg::Remote(Remote::Play {
                 item_id,

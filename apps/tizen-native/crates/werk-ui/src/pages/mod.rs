@@ -19,6 +19,7 @@ pub mod settings;
 pub mod sports;
 pub mod title;
 pub mod trailer;
+pub mod who;
 
 use werk_app::route::Route;
 use werk_core::home::Prefs;
@@ -37,6 +38,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
         Route::Servers => view(route, entry::ServersPage::default()),
         Route::SignIn => view(route, entry::SignInPage::new()),
         Route::Pair => view(route, entry::PairPage::new()),
+        Route::Who => view(route, who::WhoPage::default()),
         Route::Item { id } => view(route, title::ItemPage::new(id.clone())),
         Route::Person { id } => view(route, title::PersonPage::new(id.clone())),
         Route::Pick { what, item_id } => view(route, pick::PickPage::new(what, item_id)),
@@ -92,6 +94,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Servers => Page::Servers,
         Route::SignIn => Page::SignIn,
         Route::Pair => Page::Pair,
+        Route::Who => Page::SignIn,
         Route::Home => Page::Home,
         Route::Sports => Page::Sports,
         Route::Competition { .. } => Page::Competition,

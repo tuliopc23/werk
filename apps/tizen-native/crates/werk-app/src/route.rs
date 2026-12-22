@@ -9,6 +9,8 @@ pub enum Route {
     Servers,
     SignIn,
     Pair,
+    /// Moving to another profile of this configuration.
+    Who,
     Home,
     Sports,
     Competition {
@@ -121,6 +123,7 @@ impl Route {
             Route::Servers => "/servers".into(),
             Route::SignIn => "/sign-in".into(),
             Route::Pair => "/pair".into(),
+            Route::Who => "/who".into(),
             Route::Home => "/".into(),
             Route::Sports => "/sports".into(),
             Route::Competition { sport, league } => {
@@ -217,6 +220,7 @@ impl Route {
             ["servers"] => Route::Servers,
             ["sign-in"] => Route::SignIn,
             ["pair"] => Route::Pair,
+            ["who"] => Route::Who,
             ["sports"] => Route::Sports,
             ["sports", _, _] => Route::Competition {
                 sport: part(1)?,
@@ -293,6 +297,7 @@ impl Route {
             Route::Servers => "Servers",
             Route::SignIn => "Sign in",
             Route::Pair => "Phone setup",
+            Route::Who => "Who's watching?",
             Route::Home => "Home",
             Route::Sports => "Sports",
             Route::Competition { .. } => "Competition",
@@ -340,6 +345,7 @@ mod tests {
             Route::Servers,
             Route::SignIn,
             Route::Pair,
+            Route::Who,
             Route::Home,
             Route::Sports,
             Route::Competition {
