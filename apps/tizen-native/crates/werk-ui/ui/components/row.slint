@@ -110,7 +110,8 @@ export component Row inherits Rectangle {
                 card: card;
                 frame-width: root.card-width;
                 frame-height: root.card-height;
-                focused: root.focused && !Home.focus-see-all && Home.focus-card == i;
+                // The open preview wears the ring in its place.
+                focused: root.focused && !Home.focus-see-all && Home.focus-card == i && root.grows == 0px;
             }
         }
 
@@ -118,7 +119,7 @@ export component Row inherits Rectangle {
             // Held inside the screen where the card sits near its edge.
             x: min(Metrics.row-x + Home.focus-card * (root.card-width + Metrics.card-gap),
                 root.data.scroll + 1280px - Metrics.row-x - self.width);
-            y: -4px;
+            y: 0;
             z: 2;
             width: root.card-width + root.grows;
             height: root.card-height;
