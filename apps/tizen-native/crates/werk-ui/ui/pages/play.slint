@@ -47,6 +47,7 @@ export global Player {
     in property <bool> cue-italic;
     in property <bool> cue-top;
     in property <length> cue-outline: 2px;
+    in property <color> cue-edge: Theme.video-ink;
     in property <color> cue-back: transparent;
     in property <float> cue-lift;
     in property <string> sheet;
@@ -102,7 +103,7 @@ export component PlayScreen inherits Rectangle {
             width: parent.width - 24px;
             text: Player.cue;
             color: Player.cue-color;
-            stroke: Theme.video-ink;
+            stroke: Player.cue-edge;
             stroke-width: Player.cue-outline;
             font-size: Player.cue-size;
             font-weight: Player.cue-bold ? 700 : 500;

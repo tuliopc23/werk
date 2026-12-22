@@ -353,6 +353,21 @@ impl SettingsPage {
                     "Show the time",
                     "The time of day at the top of the player.",
                 ),
+                Toggle(
+                    Key("aiostreams-web-controls-time-left"),
+                    "Show time left",
+                    "",
+                ),
+                Toggle(
+                    Key("aiostreams-web-controls-thumbnails"),
+                    "Pictures while seeking",
+                    "Where the server has them.",
+                ),
+                Toggle(
+                    Key("chapterSkips"),
+                    "Skip by chapter names",
+                    "Offers skips for files the server has none for.",
+                ),
             ],
             "audio" => vec![
                 Heading("Language"),
@@ -450,6 +465,18 @@ impl SettingsPage {
                         ("normal", "Normal"),
                         ("thick", "Thick"),
                     ]),
+                ),
+                Choice(
+                    Key("subtitleOutlineColor"),
+                    "Outline colour",
+                    "",
+                    options(&[("#000000", "Black"), ("#ffffff", "White")]),
+                ),
+                Choice(
+                    Key("subtitleBackgroundColor"),
+                    "Background colour",
+                    "",
+                    options(&[("#000000", "Black"), ("#ffffff", "White")]),
                 ),
                 Choice(
                     Key("subtitleBackgroundOpacity"),

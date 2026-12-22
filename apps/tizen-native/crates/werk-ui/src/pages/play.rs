@@ -18,7 +18,9 @@ use werk_core::jellyfin::Item;
 use werk_core::jellyfin::artwork::Artwork;
 use werk_core::remote::{Remote, Transport};
 use werk_core::subtitles::{SubtitleFormat, SubtitleTrack};
-use werk_media::{Command, Event, Fit, Out, Playback, Sheets, parse_segments, profile, versions};
+use werk_media::{
+    Command, Event, Fit, Out, Playback, Sheets, chapter_segments, parse_segments, profile, versions,
+};
 use werk_storage::images::Fit as ArtFit;
 
 use crate::languages;
@@ -149,6 +151,10 @@ struct Look {
     back: u32,
     lift: f32,
     clock: &'static str,
+    edge: u32,
+    /// The time shown beside the bar: what is left, or the whole length.
+    time_left: bool,
+    thumbnails: bool,
 }
 
 impl Look {
@@ -177,12 +183,19 @@ impl Look {
             (_, "12") => "%-I:%M %p",
             _ => "%H:%M",
         };
+        let rgb = |key| {
+            let text = get(key);
+            u32::from_str_radix(text.trim_start_matches('#'), 16).unwrap_or(0)
+        };
         Look {
+            edge: 0xff00_0000 | rgb("subtitleOutlineColor"),
+            time_left: get("aiostreams-web-controls-time-left") == "true",
+            thumbnails: get("aiostreams-web-controls-thumbnails") != "false",
             size: 28.0 * size,
             color: 0xff00_0000 | color,
             bold: get("subtitleBold") == "true",
             outline,
-            back: (opacity.min(100) * 255 / 100) << 24,
+            back: (opacity.min(100) * 255 / 100) << 24 | rgb("subtitleBackgroundColor"),
             lift: get("subtitlePosition").parse::<f32>().unwrap_or(0.0) / 100.0,
             clock,
         }
@@ -512,8 +525,11 @@ impl PlayPage {
                     .unwrap_or_default()
             },
             |p, _, segments| {
-                if let Some(playback) = &mut p.playback {
-                    playback.segments = parse_segments(&segments);
+                let found = parse_segments(&segments);
+                if let Some(playback) = &mut p.playback
+                    && !found.is_empty()
+                {
+                    playback.segments = found;
                 }
                 p.segments = Some(segments);
             },
@@ -654,6 +670,10 @@ impl PlayPage {
         );
         if let Some(segments) = &self.segments {
             playback.segments = parse_segments(segments);
+        }
+        // A file the server has no segments for may name them in its chapters.
+        if playback.segments.is_empty() && settings::on(loader.store(), &user, "chapterSkips") {
+            playback.segments = chapter_segments(&self.chapters(), playback.duration_ms);
         }
         for (kind, key) in [
             ("Intro", "segmentIntro"),
@@ -1703,12 +1723,15 @@ impl View for PlayPage {
         let duration = p.map_or(0, |p| p.duration_ms);
         let position = self.seeking.map_or_else(|| self.position(now), |s| s.0);
         ui.set_live(self.live);
-        let preview = self.seeking.and_then(|(at, _)| {
-            let item = self.item.as_ref()?;
-            let version = &self.playback.as_ref()?.version()?.id;
-            let sheets = Sheets::read(item.trickplay.as_ref()?, version)?;
-            Some((sheets, sheets.tile(at), item.id.clone()))
-        });
+        let preview = self
+            .seeking
+            .filter(|_| self.look.thumbnails)
+            .and_then(|(at, _)| {
+                let item = self.item.as_ref()?;
+                let version = &self.playback.as_ref()?.version()?.id;
+                let sheets = Sheets::read(item.trickplay.as_ref()?, version)?;
+                Some((sheets, sheets.tile(at), item.id.clone()))
+            });
         if let Some((sheets, tile, id)) = preview {
             let client = cx.loader.client();
             let key = client.token.clone().unwrap_or_default();
@@ -1743,8 +1766,10 @@ impl View for PlayPage {
             )
         });
         ui.set_elapsed(clock(position).into());
-        ui.set_remaining(if duration > 0 {
+        ui.set_remaining(if duration > 0 && self.look.time_left {
             format!("-{}", clock(duration - position)).into()
+        } else if duration > 0 {
+            clock(duration).into()
         } else {
             Default::default()
         });
@@ -1826,6 +1851,7 @@ impl View for PlayPage {
         ui.set_cue_top(styled.top);
         ui.set_cue_bold(self.look.bold || styled.bold);
         ui.set_cue_outline(self.look.outline);
+        ui.set_cue_edge(slint::Color::from_argb_encoded(self.look.edge));
         ui.set_cue_back(slint::Color::from_argb_encoded(self.look.back));
         ui.set_cue_lift(self.look.lift);
         let heading = match self.sheet {
