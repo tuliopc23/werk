@@ -551,6 +551,11 @@ impl SettingsPage {
                         seconds(&[15, 30, 45, 60, 90, 120]),
                     ),
                     Choice(Key("nextCountdown"), "Countdown", "", seconds(&[5, 10, 15, 30])),
+                    Toggle(
+                        Key("subtitleOverrideStyled"),
+                        "Apply to styled subtitles too",
+                        "Styled subtitles, common in anime, keep their own fonts and colours unless this is on.",
+                    ),
                     Choice(
                         Key("artBackground"),
                         "Background from artwork",

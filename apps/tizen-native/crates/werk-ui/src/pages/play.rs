@@ -13,13 +13,14 @@ use werk_core::format;
 use crate::queue;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use werk_app::action::Action;
 use werk_app::diagnose;
 use werk_app::inside::{self, Inside};
 use werk_app::keys::{Input, Key};
 use werk_app::load::{Loader, Msg};
 use werk_app::route::Route;
+use werk_ass::{Overlay, Styled};
 use werk_core::jellyfin::Item;
 use werk_core::jellyfin::ItemExt as _;
 use werk_core::jellyfin::artwork::Artwork;
@@ -434,6 +435,12 @@ pub struct PlayPage {
     seeking: Option<(i64, Instant)>,
     cues: Option<SubtitleTrack>,
     sync: Sync,
+    /// libass, while the chosen track keeps its own styling.
+    styled: Option<Arc<Mutex<Styled>>>,
+    /// A frame is being drawn.
+    drawing: bool,
+    /// What libass last painted, until the screen has it.
+    painted: Option<Option<Overlay>>,
     /// When a line was heard, and when its subtitle showed.
     line_heard: Option<i64>,
     line_saw: Option<i64>,
@@ -556,6 +563,9 @@ impl PlayPage {
             behind: Duration::ZERO,
             paused_at: None,
             look: Look::default(),
+            styled: None,
+            drawing: false,
+            painted: None,
             ask: None,
             autoplay: true,
             route,
@@ -2309,6 +2319,47 @@ impl PlayPage {
         self.show_osd();
     }
 
+    fn unstyle(&mut self) {
+        if self.styled.take().is_some() {
+            self.painted = Some(None);
+        }
+        self.drawing = false;
+    }
+
+    /// Hands the track to libass, unless the viewer's own look is to apply.
+    fn style(&mut self, loader: &Loader, feed: impl FnOnce(&mut Styled)) {
+        let user = loader.client().user();
+        if settings::on(loader.store(), &user, "subtitleOverrideStyled") {
+            return;
+        }
+        let font = include_bytes!("../../../../assets/fonts/diatype-400.ttf");
+        if let Some(mut styled) = Styled::new(1280, 720, "ABC Diatype Trial", font) {
+            feed(&mut styled);
+            self.styled = Some(Arc::new(Mutex::new(styled)));
+        }
+    }
+
+    /// Draws the frame due at `ms`, away from the screen thread, one at a time.
+    fn draw_styled(&mut self, loader: &Loader, ms: i64) {
+        let Some(styled) = self.styled.clone().filter(|_| !self.drawing) else {
+            return;
+        };
+        self.drawing = true;
+        let of = styled.clone();
+        self.spawn(
+            loader,
+            async move { styled.lock().ok().and_then(|mut s| s.render(ms)) },
+            move |p, _, painted| {
+                if p.styled.as_ref().is_some_and(|s| Arc::ptr_eq(s, &of)) {
+                    p.drawing = false;
+                    if painted.is_some() {
+                        p.painted = painted;
+                    }
+                }
+            },
+        );
+    }
+
     /// Fetches the chosen subtitles when the choice changes.
     fn subtitles(&mut self, loader: &Loader) {
         let Some(playback) = &self.playback else {
@@ -2319,6 +2370,10 @@ impl PlayPage {
         }
         self.cue_index = playback.subtitle;
         self.cues = None;
+        if self.styled.take().is_some() {
+            self.painted = Some(None);
+        }
+        self.drawing = false;
         self.sync = Sync::default();
         let kept = self
             .delay_key()
@@ -2362,11 +2417,19 @@ impl PlayPage {
                     .text()
                     .await
                     .ok()?;
-                SubtitleTrack::parse(&text, format).ok()
+                let cues = SubtitleTrack::parse(&text, format).ok();
+                Some((cues?, (format == SubtitleFormat::Ass).then_some(text)))
             },
-            move |p, loader, cues| {
+            move |p, loader, found| {
                 if p.cue_index == index {
+                    let (cues, script) = match found {
+                        Some((cues, script)) => (Some(cues), script),
+                        None => (None, None),
+                    };
                     p.cues = cues;
+                    if let Some(script) = script {
+                        p.style(loader, |s| s.script(script.as_bytes()));
+                    }
                     p.start_sync(loader);
                 }
             },
@@ -2383,14 +2446,25 @@ impl PlayPage {
         if drawn != self.inside_of {
             self.inside_of.clone_from(&drawn);
             self.inside = None;
+            if drawn.is_some() {
+                self.unstyle();
+            }
             let version = self.playback.as_ref().and_then(|p| p.version());
             if let (Some((_, nth)), Some(version)) = (&drawn, version) {
                 let client = loader.client();
                 let token = client.token.clone().unwrap_or_default();
                 let url = version.url(&client.base, &token, &self.item_id);
                 let open = inside::open(client.http().clone(), url, version.headers.clone(), *nth);
-                self.spawn(loader, open, move |p, _, index| {
+                self.spawn(loader, open, move |p, loader, index| {
                     if p.inside_of == drawn {
+                        if let Some((header, fonts)) = index.as_ref().and_then(|i| i.style()) {
+                            p.style(loader, |s| {
+                                for (name, font) in fonts {
+                                    s.font(name, font);
+                                }
+                                s.header(header.as_bytes());
+                            });
+                        }
                         p.inside = index.map(Inside::new);
                     }
                 });
@@ -2411,6 +2485,14 @@ impl PlayPage {
                 && let Some(inside) = &mut p.inside
             {
                 inside.take(lines);
+                let events = inside.events();
+                if let Some(styled) = &p.styled
+                    && let Ok(mut styled) = styled.lock()
+                {
+                    for (event, start, duration) in events {
+                        styled.line(&event, start, duration);
+                    }
+                }
             }
         });
     }
@@ -3035,6 +3117,32 @@ impl View for PlayPage {
             self.picture = number;
             let frame = number.and_then(|n| self.inside.as_ref()?.frame(n));
             show_picture(&ui, frame);
+        }
+        // libass says it all, its own way.
+        let cue = if self.styled.is_some() {
+            String::new()
+        } else {
+            cue
+        };
+        if self.styled.is_some() {
+            let at = self.position(now) - i64::from(self.delay);
+            self.draw_styled(cx.loader, at);
+        }
+        match self.painted.take() {
+            Some(Some(overlay)) => {
+                let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                    &overlay.pixels,
+                    overlay.width,
+                    overlay.height,
+                );
+                ui.set_styled(slint::Image::from_rgba8(buffer));
+                ui.set_styled_x(overlay.x as f32);
+                ui.set_styled_y(overlay.y as f32);
+                ui.set_styled_width(overlay.width as f32);
+                ui.set_styled_height(overlay.height as f32);
+            }
+            Some(None) => ui.set_styled_width(0.0),
+            None => {}
         }
         ui.set_cue(cue.into());
         ui.set_cue_size(self.look.size);

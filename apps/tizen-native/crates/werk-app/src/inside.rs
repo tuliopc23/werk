@@ -20,6 +20,9 @@ const BATCH: usize = 8;
 /// How long a line with no duration stays, at most.
 const UNTIMED_MS: i64 = 5000;
 
+/// A font by name.
+pub type Font = (String, Vec<u8>);
+
 /// A file and where one of its subtitle tracks' lines are.
 pub struct Index {
     client: reqwest::Client,
@@ -28,6 +31,8 @@ pub struct Index {
     track: Track,
     cues: Vec<Cue>,
     scale_ms: f64,
+    /// The fonts the file carries, for a styled track.
+    fonts: Vec<Font>,
 }
 
 async fn bytes(
@@ -86,7 +91,15 @@ pub async fn open(
     };
     let index = element(&client, &url, &headers, layout.cues?).await?;
     let cues = mkv::cues(&index, layout.segment, scale_ms).remove(&track.number)?;
+    let mut fonts = Vec::new();
+    if track.kind == Kind::Ass
+        && let Some(at) = layout.attachments
+        && let Some(carried) = element(&client, &url, &headers, at).await
+    {
+        fonts = mkv::fonts(&carried);
+    }
     Some(Arc::new(Index {
+        fonts,
         client,
         url,
         headers,
@@ -135,9 +148,16 @@ pub struct Line {
     end_ms: i64,
     words: String,
     picture: Option<DisplaySet>,
+    /// A styled line as the file has it.
+    event: Option<Vec<u8>>,
 }
 
 impl Index {
+    /// A styled track's header and the file's fonts.
+    pub fn style(&self) -> Option<(&str, &[Font])> {
+        (self.track.kind == Kind::Ass).then_some((self.track.header.as_str(), &self.fonts))
+    }
+
     pub fn pictures(&self) -> bool {
         self.track.kind == Kind::Pgs
     }
@@ -163,6 +183,7 @@ impl Index {
             .or(cue.duration_ms)
             .unwrap_or(UNTIMED_MS);
         let payload = self.track.unpacked(block.payload)?;
+        let event = (self.track.kind == Kind::Ass).then(|| payload.clone());
         let (words, picture) = match self.track.kind {
             Kind::Pgs => (String::new(), Some(DisplaySet::parse(&payload))),
             Kind::Ass => (ass_words(&self.track.words(&payload)), None),
@@ -174,6 +195,7 @@ impl Index {
             end_ms: start_ms + duration,
             words,
             picture,
+            event,
         })
     }
 
@@ -211,6 +233,8 @@ pub struct Inside {
     read: BTreeMap<usize, Line>,
     asked: BTreeSet<usize>,
     reading: bool,
+    /// The styled lines already handed on.
+    handed: BTreeSet<usize>,
 }
 
 /// What shows now.
@@ -228,6 +252,7 @@ impl Inside {
             read: BTreeMap::new(),
             asked: BTreeSet::new(),
             reading: false,
+            handed: BTreeSet::new(),
         }
     }
 
@@ -265,6 +290,19 @@ impl Inside {
         self.reading = false;
         self.read
             .extend(lines.into_iter().map(|line| (line.number, line)));
+    }
+
+    /// Styled lines read since last asked: each event, its start and length.
+    pub fn events(&mut self) -> Vec<(Vec<u8>, i64, i64)> {
+        let fresh = self.read.iter().filter(|(n, _)| !self.handed.contains(n));
+        let found: Vec<_> = fresh
+            .filter_map(|(n, line)| {
+                let event = line.event.clone()?;
+                Some((*n, event, line.start_ms, line.end_ms - line.start_ms))
+            })
+            .collect();
+        self.handed.extend(found.iter().map(|f| f.0));
+        found.into_iter().map(|(_, e, s, d)| (e, s, d)).collect()
     }
 
     pub fn showing(&self, ms: i64) -> Showing {

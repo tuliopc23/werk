@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/werk-api",
     "crates/werk-app",
+    "crates/werk-ass",
     "crates/werk-convert",
     "crates/werk-core",
     "crates/werk-desktop-preview",

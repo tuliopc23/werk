@@ -39,6 +39,12 @@ export global Player {
     in property <string> skip;
     in property <string> next;
     in property <int> countdown;
+    // Styled subtitles as libass draws them, where they sit on the screen.
+    in property <image> styled;
+    in property <length> styled-x;
+    in property <length> styled-y;
+    in property <length> styled-width;
+    in property <length> styled-height;
     in property <string> cue;
     // The subtitle look the settings ask for.
     in property <length> cue-size: Theme.text-row-title;
@@ -104,6 +110,13 @@ export component PlayScreen inherits Rectangle {
         width: parent.width * Player.picture-width;
         height: parent.height * Player.picture-height;
         source: Player.picture;
+    }
+    if Player.styled-width > 0: Image {
+        x: Player.styled-x;
+        y: Player.styled-y;
+        width: Player.styled-width;
+        height: Player.styled-height;
+        source: Player.styled;
     }
     if Player.cue != "": Rectangle {
         width: cue.preferred-width + 24px > parent.width - 240px ? parent.width - 240px : cue.preferred-width + 24px;

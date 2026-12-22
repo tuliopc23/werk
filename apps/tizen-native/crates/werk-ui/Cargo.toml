@@ -16,6 +16,7 @@ serde_json.workspace = true
 url.workspace = true
 slint = { workspace = true, features = ["compat-1-2", "std"] }
 tokio.workspace = true
+werk-ass = { path = "../werk-ass" }
 werk-app.workspace = true
 werk-core.workspace = true
 werk-media.workspace = true

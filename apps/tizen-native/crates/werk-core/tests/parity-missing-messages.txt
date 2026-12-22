@@ -48,7 +48,6 @@ App's own renderer
 Applied in this order, under your own CSS. Updates wait until you apply them.
 Applied on top of the theme. Parts of the app carry a <0>data-ui</0> attribute to style them by, such as <1>[data-ui="progress-bar"]</1>. If it ever hides the page, add <2>?safe</2> to the address to turn it off. See the <3>guide</3> for every selector and examples.
 Apply CSS
-Apply to styled subtitles too
 Approve
 Are you sure you want to continue?
 Arrange

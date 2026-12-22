@@ -41,6 +41,7 @@ verify: sync-tokens lint check-ui test
 # The static FFmpeg the converter links, for this computer.
 ffmpeg:
     sh scripts/build-ffmpeg.sh host
+    sh scripts/build-libass.sh host
 
 # The desktop window, against the server WERK_SERVER, WERK_USER and WERK_PASSWORD name.
 preview:
@@ -55,6 +56,7 @@ dev-account:
 
 build-tizen: sync-tokens
     sh scripts/build-ffmpeg.sh arm
+    sh scripts/build-libass.sh arm
     bash scripts/build-arm-stubs.sh target/arm-stubs
     PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH="$(pwd)/target/arm-stubs/pkgconfig" cargo zigbuild -p werk-tizen-ffi --release --target armv7-unknown-linux-gnueabi.2.24
     bash scripts/check-glibc.sh target/armv7-unknown-linux-gnueabi/release/libwerk_tizen.so

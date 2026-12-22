@@ -39,6 +39,10 @@ const SIMPLE_BLOCK: u32 = 0xa3;
 const BLOCK_GROUP: u32 = 0xa0;
 const BLOCK: u32 = 0xa1;
 const BLOCK_DURATION: u32 = 0x9b;
+const ATTACHMENTS: u32 = 0x1941_a469;
+const ATTACHED_FILE: u32 = 0x61a7;
+const FILE_NAME: u32 = 0x466e;
+const FILE_DATA: u32 = 0x465c;
 const SUBTITLE_TRACK: u64 = 0x11;
 
 /// An element's id, the size of its data (none when the file leaves it
@@ -105,6 +109,8 @@ pub struct Layout {
     pub tracks: Option<u64>,
     pub info: Option<u64>,
     pub cues: Option<u64>,
+    /// The fonts and other files carried along.
+    pub attachments: Option<u64>,
     /// The start of the segment's data, which the index counts from.
     pub segment: u64,
 }
@@ -135,6 +141,7 @@ impl Layout {
             TRACKS => &mut self.tracks,
             INFO => &mut self.info,
             CUES => &mut self.cues,
+            ATTACHMENTS => &mut self.attachments,
             _ => return,
         };
         slot.get_or_insert(at);
@@ -302,6 +309,29 @@ pub fn subtitle_tracks(bytes: &[u8]) -> Vec<Track> {
         }
         track.private = private.len() as u64;
         out.push(track);
+    }
+    out
+}
+
+/// The fonts among the attachments, by name, from their element's data.
+pub fn fonts(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
+    let mut out = Vec::new();
+    for (_, file, data) in children(bytes) {
+        if file.id != ATTACHED_FILE {
+            continue;
+        }
+        let (mut name, mut held) = (String::new(), &[][..]);
+        for (_, field, value) in children(data) {
+            match field.id {
+                FILE_NAME => name = text(value),
+                FILE_DATA => held = value,
+                _ => {}
+            }
+        }
+        let lower = name.to_ascii_lowercase();
+        if [".ttf", ".otf", ".ttc"].iter().any(|e| lower.ends_with(e)) && !held.is_empty() {
+            out.push((name, held.to_vec()));
+        }
     }
     out
 }
@@ -568,5 +598,18 @@ mod tests {
             Cluster::read(&cluster, 10).map(|c| (c.data, c.timestamp)),
             Some((22, 42))
         );
+    }
+
+    #[test]
+    fn only_the_fonts_are_taken_from_the_attachments() {
+        let file = |name: &str| {
+            let fields = [
+                element(FILE_NAME, name.as_bytes()),
+                element(FILE_DATA, b"data"),
+            ];
+            element(ATTACHED_FILE, &fields.concat())
+        };
+        let all = [file("Comic.TTF"), file("cover.jpg")].concat();
+        assert_eq!(fonts(&all), [("Comic.TTF".to_owned(), b"data".to_vec())]);
     }
 }

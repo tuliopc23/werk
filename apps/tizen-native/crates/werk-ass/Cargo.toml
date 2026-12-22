@@ -1,0 +1,12 @@
+[package]
+name = "werk-ass"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Styled (ASS) subtitles drawn by libass, as the web app's `lib/subtitles/libass`.
+
+[dependencies]
+
+[lints]
+workspace = true
