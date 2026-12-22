@@ -8,5 +8,20 @@
   "AiostreamsSourceExtension.externalUrl": "features/versions/version-list.tsx: opens a browser window, which a TV hasn't",
   "AiostreamsSourceExtension.usenet": "lib/playback/start.ts: only for the shells' own download engine",
   "PairSettings.dialogueBoost": "app/settings/audio.tsx: SoundCard only under shellHost()",
-  "PairSettings.nightMode": "app/settings/audio.tsx: SoundCard only under shellHost()"
+  "PairSettings.nightMode": "app/settings/audio.tsx: SoundCard only under shellHost()",
+  "GET /v1/items": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "GET /v1/payloads/{sha}": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "POST /v1/items/{id}/installs": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "POST /v1/items/check": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "CommunityCard.author": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "CommunityCard.screenshot": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "CheckResult.major": "app/settings: pack editing is hidden on TV (version-settings.tsx EditButton) and custom CSS has nothing to apply to natively",
+  "MediaStream.DeliveryMethod": "native reads DeliveryUrl: present is a file to fetch, absent is inside the video",
+  "MediaStream.IsTextSubtitleStream": "lib/playback/transcoding.ts: stock Jellyfin's subtitle burn-in only",
+  "MediaSourceInfo.RequiresOpening": "lib/playback/transcoding.ts: stock Jellyfin live streams only",
+  "MediaSourceInfo.LiveStreamId": "lib/playback/transcoding.ts: stock Jellyfin live streams only",
+  "MediaSourceInfo.TranscodingContainer": "lib/playback/transcoding.ts: stock Jellyfin only",
+  "MediaSourceInfo.IsInfiniteStream": "native tells live apart by the item's type",
+  "PlaybackInfoResponse.ErrorCode": "lib/playback/transcoding.ts: stock Jellyfin only",
+  "AuthenticationResult.ServerId": "lib/jellyfin/session.tsx: native takes the server's id from /System/Info/Public"
 }

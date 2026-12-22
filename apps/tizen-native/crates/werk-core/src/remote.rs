@@ -13,6 +13,11 @@ pub enum Remote {
         source: Option<String>,
     },
     Transport(Transport),
+    /// Titles for the playlist playing: next, or at its end.
+    Queue {
+        ids: Vec<String>,
+        soon: bool,
+    },
 }
 
 /// For what is playing.
@@ -60,7 +65,13 @@ pub fn parse(message: &Value) -> Option<Remote> {
             Some(Remote::Transport(transport))
         }
         "Play" => {
-            if data["PlayCommand"].as_str().unwrap_or("PlayNow") != "PlayNow" {
+            let command = data["PlayCommand"].as_str().unwrap_or("PlayNow");
+            if matches!(command, "PlayNext" | "PlayLast") {
+                let ids: Vec<String> = data["ItemIds"].as_array()?.iter().filter_map(id).collect();
+                let soon = command == "PlayNext";
+                return (!ids.is_empty()).then_some(Remote::Queue { ids, soon });
+            }
+            if command != "PlayNow" {
                 return None;
             }
             let ids = data["ItemIds"].as_array()?;
@@ -86,6 +97,23 @@ mod tests {
     use serde_json::json;
 
     const A: &str = "0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn what_is_queued_from_elsewhere_keeps_where_it_goes() {
+        let asked = |command: &str| {
+            parse(&json!({"MessageType": "Play",
+                "Data": {"PlayCommand": command, "ItemIds": [A]}}))
+        };
+        let queue = |soon| {
+            Some(Remote::Queue {
+                ids: vec![A.into()],
+                soon,
+            })
+        };
+        assert_eq!(asked("PlayNext"), queue(true));
+        assert_eq!(asked("PlayLast"), queue(false));
+        assert_eq!(asked("PlayShuffle"), None);
+    }
 
     #[test]
     fn reads_what_the_server_sends() {
@@ -117,9 +145,6 @@ mod tests {
                 source: None
             })
         );
-        let queued = json!({"MessageType": "Play",
-            "Data": {"ItemIds": [A], "PlayCommand": "PlayLast"}});
-        assert_eq!(parse(&queued), None);
         let show = json!({"MessageType": "GeneralCommand",
             "Data": {"Name": "DisplayContent", "Arguments": {"ItemId": A}}});
         assert_eq!(parse(&show), Some(Remote::Show(A.into())));

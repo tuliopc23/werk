@@ -159,7 +159,24 @@ pub(super) fn programmes(answer: Value) -> HashMap<String, Vec<Slot>> {
             end,
             title: text(&item["Name"]),
             id: text(&item["Id"]),
-            overview: text(&item["Overview"]),
+            // A series' programme says which episode it is.
+            overview: match (
+                item["IsSeries"] == true,
+                werk_core::format::episode_code(
+                    item["ParentIndexNumber"].as_i64(),
+                    item["IndexNumber"].as_i64(),
+                ),
+            ) {
+                (true, Some(code)) => {
+                    let about = text(&item["Overview"]);
+                    if about.is_empty() {
+                        code
+                    } else {
+                        format!("{code} · {about}")
+                    }
+                }
+                _ => text(&item["Overview"]),
+            },
             art: item["ImageTags"]["Primary"].as_str().map(str::to_owned),
             catchup: item["aiostreams"]["catchup"] == true,
         });

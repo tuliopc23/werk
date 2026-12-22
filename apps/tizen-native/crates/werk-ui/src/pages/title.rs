@@ -85,6 +85,16 @@ impl ItemPage {
             |p, cx, answer| match answer {
                 Ok((item, cast, trailer, sections)) => {
                     p.sections = sections;
+                    // An episode has no page of its own: its show opens at its season.
+                    if let Some(episode) = item.as_ref().filter(|i| i.is("Episode"))
+                        && let Some(series) = episode.series_id.clone()
+                    {
+                        p.season = episode.season_id.clone();
+                        cx.focus(format!("episode:{}", episode.id));
+                        p.id = series;
+                        p.fetch(cx);
+                        return;
+                    }
                     let first = p.item.is_none();
                     p.item = item;
                     p.cast = cast;
@@ -211,7 +221,9 @@ impl ItemPage {
             |p, cx, answer| {
                 let Ok(seasons) = answer else { return };
                 p.seasons = seasons;
-                if p.season.is_none() {
+                if let Some(season) = p.season.clone().filter(|_| p.episodes.is_empty()) {
+                    p.open_season(cx, season);
+                } else if p.season.is_none() {
                     // The first season still to be watched, past the specials.
                     let pick = p
                         .seasons
@@ -398,6 +410,16 @@ fn person(value: Value, client: &werk_core::jellyfin::Client) -> (String, String
         .ok()
         .and_then(|item| art(client).poster(&item, 165.7));
     (name, about, image)
+}
+
+/// Wide where most of them were given wide art of their own.
+fn shape_of(members: &[Item]) -> Shape {
+    let wide = |m: &&Item| m.primary_image_aspect_ratio.is_some_and(|r| r > 1.2);
+    if members.iter().filter(wide).count() * 2 > members.len() {
+        Shape::Wide
+    } else {
+        Shape::Poster
+    }
 }
 
 fn people(item: &Item, client: &werk_core::jellyfin::Client) -> Vec<Card> {
@@ -707,8 +729,8 @@ impl Page for ItemPage {
         blocks.push(Block::Rail {
             key: "members".into(),
             title: "In this collection".into(),
-            shape: Shape::Poster,
-            cards: cards(client, &self.members, Shape::Poster),
+            shape: shape_of(&self.members),
+            cards: cards(client, &self.members, shape_of(&self.members)),
         });
         blocks.push(Block::Rail {
             key: "cast".into(),

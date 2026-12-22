@@ -41,6 +41,10 @@ pub struct Version {
     pub convertible: bool,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
+    /// A YouTube video, whose address is asked for on every play.
+    pub youtube: Option<String>,
+    /// The picture's dynamic range where it is more than standard, such as `HDR`.
+    pub range: Option<String>,
     pub default_audio: Option<i64>,
     pub default_subtitle: Option<i64>,
     pub bitrate: Option<i64>,
@@ -127,6 +131,15 @@ fn version(s: &Value) -> Version {
         convertible: s["SupportsTranscoding"] == true,
         audio: streams("Audio"),
         subtitles: streams("Subtitle"),
+        youtube: extension["ytId"].as_str().map(str::to_owned),
+        range: s["MediaStreams"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|m| m["Type"] == "Video")
+            .and_then(|m| m["VideoRange"].as_str())
+            .filter(|r| *r != "SDR")
+            .map(str::to_owned),
         default_audio: s["DefaultAudioStreamIndex"].as_i64(),
         default_subtitle: s["DefaultSubtitleStreamIndex"].as_i64(),
         bitrate: s["Bitrate"].as_i64(),

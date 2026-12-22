@@ -2,12 +2,13 @@
 //! draws the controls, sheets, subtitles and prompts over it and drives the
 //! `Playback` engine.
 
-use super::common::hides_length;
+use super::common::{hides_length, items};
 use std::any::Any;
 use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
+use werk_core::format;
 
 use crate::queue;
 use serde_json::{Value, json};
@@ -381,6 +382,7 @@ pub struct PlayPage {
     item: Option<Item>,
     playback: Option<Playback>,
     info: Option<Value>,
+    youtube_asked: bool,
     /// The versions whose addon subtitles have been asked for.
     subtitled: std::collections::HashSet<String>,
     /// The audio and subtitle languages kept per show.
@@ -564,6 +566,7 @@ impl PlayPage {
             item: None,
             playback: None,
             info: None,
+            youtube_asked: false,
             subtitled: Default::default(),
             picks: Value::Null,
             marked: Default::default(),
@@ -1026,6 +1029,73 @@ impl PlayPage {
         );
     }
 
+    /// Writes a YouTube version's address into the listing, then starts.
+    fn find_youtube(&mut self, loader: &Loader, id: String) {
+        let http = loader.client().http().clone();
+        let video = id.clone();
+        self.spawn(
+            loader,
+            async move { super::trailer::resolve(http, video).await },
+            move |p, loader, found| {
+                let sources = p
+                    .info
+                    .as_mut()
+                    .and_then(|i| i["MediaSources"].as_array_mut());
+                if let (Some((url, agent)), Some(sources)) = (found, sources) {
+                    for source in sources {
+                        if source["aiostreams"]["ytId"] == id.as_str() {
+                            source["Path"] = url.clone().into();
+                            source["RequiredHttpHeaders"] = json!({ "User-Agent": agent });
+                        }
+                    }
+                }
+                p.start(loader);
+            },
+        );
+    }
+
+    /// Puts what another device queued into the playlist this plays from:
+    /// after this title, or at the end. Nothing is kept without a playlist.
+    fn enqueue(&mut self, loader: &Loader, ids: Vec<String>, soon: bool) {
+        let Some((playlist, repeat)) = crate::queue::playlist() else {
+            return;
+        };
+        let client = loader.client().clone();
+        let current = self.item_id.clone();
+        let list = playlist.clone();
+        self.spawn(
+            loader,
+            async move {
+                let user = client.user();
+                let path = format!("/Playlists/{list}/Items");
+                let asked = [("userId", user.clone())];
+                let held = items(client.get::<Value>(&path, &asked).await.ok()?);
+                // A title is kept twice if it is added again.
+                let fresh: Vec<&str> = ids
+                    .iter()
+                    .map(String::as_str)
+                    .filter(|id| held.iter().all(|h| h.id != *id))
+                    .collect();
+                if fresh.is_empty() {
+                    return None;
+                }
+                let at = held.iter().position(|h| h.id == current);
+                let position = at
+                    .filter(|_| soon)
+                    .map_or_else(String::new, |at| format!("&position={}", at + 1));
+                let add = format!("{path}?ids={}&userId={user}{position}", fresh.join(","));
+                client.post::<Value>(&add, &Value::Null).await.ok()?;
+                Some(items(client.get::<Value>(&path, &asked).await.ok()?))
+            },
+            move |_, _, held| {
+                if let Some(held) = held {
+                    let titles = held.iter().map(|m| (m.id.clone(), format::title(m)));
+                    crate::queue::set(&playlist, repeat, titles.collect());
+                }
+            },
+        );
+    }
+
     /// Starts playing once the title and its versions have both arrived.
     fn start(&mut self, loader: &Loader) {
         if self.playback.is_some() {
@@ -1069,6 +1139,14 @@ impl PlayPage {
             .unwrap_or(0)
             / 10_000;
         let start = self.start_ms.unwrap_or(if self.live { 0 } else { resume });
+        // A YouTube version has no address until asked, and then only for a while.
+        if let Some(id) = list.get(current).and_then(|v| v.youtube.clone())
+            && !self.youtube_asked
+        {
+            self.youtube_asked = true;
+            self.find_youtube(loader, id);
+            return;
+        }
         let client = loader.client();
         let mut playback = Playback::new(
             self.item_id.clone(),
@@ -2068,6 +2146,11 @@ impl PlayPage {
                     ),
                     row("Audio", &languages::name(audio), false),
                     row(
+                        "Dynamic range",
+                        v.range.as_deref().unwrap_or("Standard"),
+                        false,
+                    ),
+                    row(
                         "Position",
                         &format!(
                             "{} of {}",
@@ -2632,6 +2715,10 @@ impl View for PlayPage {
         match msg {
             Msg::Remote(Remote::Transport(asked)) => {
                 self.transport(cx.loader, asked);
+                None
+            }
+            Msg::Remote(Remote::Queue { ids, soon }) => {
+                self.enqueue(cx.loader, ids, soon);
                 None
             }
             other => Some(other),

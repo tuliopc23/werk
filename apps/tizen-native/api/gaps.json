@@ -125,31 +125,20 @@
     "fieldsMissing": [
      "Bandwidth",
      "CastReceiverId",
-     "DeliveryMethod",
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
-     "IsSeries",
-     "IsTextSubtitleStream",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "everyone",
-     "historyOf",
      "noMeta",
-     "owner",
-     "profile",
-     "showAll"
+     "profile"
     ],
-    "fieldsRead": 136,
+    "fieldsRead": 145,
     "fieldsTotal": 163
    }
   },
@@ -168,18 +157,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 110,
+    "fieldsRead": 115,
     "fieldsTotal": 123
    }
   },
@@ -205,17 +187,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 23,
+    "fieldsRead": 26,
     "fieldsTotal": 36
    }
   },
@@ -270,18 +249,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -309,25 +281,15 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "MinPremiereDate",
-     "MaxPremiereDate"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -418,18 +380,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -449,18 +404,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -569,18 +517,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -655,18 +596,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 112,
+    "fieldsRead": 117,
     "fieldsTotal": 125
    }
   },
@@ -693,18 +627,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -723,18 +650,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -754,18 +674,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -784,18 +697,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -858,18 +764,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -883,7 +782,7 @@
     "lib/jellyfin/user-config.ts:60"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [
@@ -940,17 +839,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 20,
+    "fieldsRead": 23,
     "fieldsTotal": 33
    }
   },
@@ -972,17 +868,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 20,
+    "fieldsRead": 23,
     "fieldsTotal": 33
    }
   },
@@ -1001,18 +894,11 @@
     "bodyMissing": [],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -1032,51 +918,6 @@
     "fieldsMissing": [],
     "fieldsRead": 10,
     "fieldsTotal": 12
-   }
-  },
-  {
-   "operation": "getV1Items",
-   "method": "GET",
-   "path": "/v1/items",
-   "server": "community",
-   "page": "Account and settings",
-   "web": [
-    "lib/community/index.ts"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [
-     "kind",
-     "cursor",
-     "q",
-     "compat"
-    ],
-    "bodyMissing": [],
-    "fieldsMissing": [
-     "author",
-     "displayName",
-     "screenshot"
-    ],
-    "fieldsRead": 6,
-    "fieldsTotal": 9
-   }
-  },
-  {
-   "operation": "getV1PayloadsBySha",
-   "method": "GET",
-   "path": "/v1/payloads/{sha}",
-   "server": "community",
-   "page": "Account and settings",
-   "web": [
-    "lib/community/index.ts"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
    }
   },
   {
@@ -1318,18 +1159,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 22,
+    "fieldsRead": 25,
     "fieldsTotal": 36
    }
   },
@@ -1409,24 +1246,15 @@
      "TranscodeSeekInfo"
     ],
     "fieldsMissing": [
-     "DeliveryMethod",
-     "ErrorCode",
-     "IsInfiniteStream",
-     "IsTextSubtitleStream",
-     "LiveStreamId",
-     "RequiresOpening",
-     "TranscodingContainer",
-     "VideoRange",
      "age",
      "fileIdx",
      "infoHash",
      "mediaInfoQuality",
      "nzbUrl",
      "proxied",
-     "seeders",
-     "ytId"
+     "seeders"
     ],
-    "fieldsRead": 61,
+    "fieldsRead": 63,
     "fieldsTotal": 79
    }
   },
@@ -1450,18 +1278,11 @@
     ],
     "fieldsMissing": [
      "Bandwidth",
-     "DeliveryMethod",
-     "IsSeries",
-     "IsTextSubtitleStream",
-     "PrimaryImageAspectRatio",
-     "SeasonId",
-     "VideoRange",
      "animatedPoster",
      "backgroundVideo",
-     "noMeta",
-     "showAll"
+     "noMeta"
     ],
-    "fieldsRead": 98,
+    "fieldsRead": 103,
     "fieldsTotal": 111
    }
   },
@@ -1512,9 +1333,7 @@
    ],
    "native": {
     "called": true,
-    "queryMissing": [
-     "position"
-    ],
+    "queryMissing": [],
     "bodyMissing": [],
     "fieldsMissing": [],
     "fieldsRead": 0,
@@ -1948,18 +1767,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 22,
+    "fieldsRead": 25,
     "fieldsTotal": 36
    }
   },
@@ -1981,18 +1796,14 @@
      "DisplayCollectionsView",
      "DisplayMissingEpisodes",
      "EnableLocalPassword",
-     "EnableUserPreferenceAccess",
      "GroupedFolders",
      "HidePlayedInLatest",
      "LatestItemsExcludes",
      "MyMediaExcludes",
      "OrderedViews",
-     "ServerId",
-     "everyone",
-     "owner",
      "profile"
     ],
-    "fieldsRead": 22,
+    "fieldsRead": 25,
     "fieldsTotal": 36
    }
   },
@@ -2006,7 +1817,7 @@
     "lib/jellyfin/user-config.ts:67"
    ],
    "native": {
-    "called": false,
+    "called": true,
     "queryMissing": [],
     "bodyMissing": [
      "CastReceiverId",
@@ -2071,45 +1882,6 @@
    }
   },
   {
-   "operation": "postV1ItemsByIdInstalls",
-   "method": "POST",
-   "path": "/v1/items/{id}/installs",
-   "server": "community",
-   "page": "Account and settings",
-   "web": [
-    "lib/community/index.ts"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [],
-    "fieldsRead": 0,
-    "fieldsTotal": 0
-   }
-  },
-  {
-   "operation": "postV1ItemsCheck",
-   "method": "POST",
-   "path": "/v1/items/check",
-   "server": "community",
-   "page": "Account and settings",
-   "web": [
-    "lib/community/index.ts"
-   ],
-   "native": {
-    "called": false,
-    "queryMissing": [],
-    "bodyMissing": [],
-    "fieldsMissing": [
-     "changelog",
-     "major"
-    ],
-    "fieldsRead": 6,
-    "fieldsTotal": 8
-   }
-  },
-  {
    "operation": "putV1ById",
    "method": "PUT",
    "path": "/v1/{id}",
@@ -2170,187 +1942,5 @@
    }
   }
  ],
- "types": [
-  {
-   "type": "UserPolicy",
-   "missing": [
-    {
-     "field": "EnableUserPreferenceAccess",
-     "web": [
-      "lib/jellyfin/user-config.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "BaseItemDto",
-   "missing": [
-    {
-     "field": "SeasonId",
-     "web": [
-      "lib/playback/upscaling.ts",
-      "lib/paths.ts",
-      "lib/jellyfin/watch-state.ts",
-      "features/player/episodes.tsx"
-     ]
-    },
-    {
-     "field": "PrimaryImageAspectRatio",
-     "web": [
-      "lib/artwork/urls.ts"
-     ]
-    },
-    {
-     "field": "IsSeries",
-     "web": [
-      "app/live-tv/_components/channel-details.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "MediaStream",
-   "missing": [
-    {
-     "field": "VideoRange",
-     "web": [
-      "lib/playback/play-summary.ts",
-      "app/player/page.tsx"
-     ]
-    },
-    {
-     "field": "DeliveryMethod",
-     "web": [
-      "lib/subtitles/tracks.ts",
-      "lib/hosts/jellyfin-desktop.ts"
-     ]
-    },
-    {
-     "field": "IsTextSubtitleStream",
-     "web": [
-      "lib/playback/transcoding.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "CollectionExtension",
-   "missing": [
-    {
-     "field": "showAll",
-     "web": [
-      "app/item/_components/collection.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "AuthenticationResult",
-   "missing": [
-    {
-     "field": "ServerId",
-     "web": [
-      "lib/jellyfin/session.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "PlaybackInfoResponse",
-   "missing": [
-    {
-     "field": "ErrorCode",
-     "web": [
-      "lib/playback/transcoding.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "MediaSourceInfo",
-   "missing": [
-    {
-     "field": "IsInfiniteStream",
-     "web": [
-      "lib/subtitles/embedded/index.ts",
-      "lib/hosts/tizen/player.ts",
-      "lib/playback/use-player.ts",
-      "lib/playback/video.ts",
-      "lib/playback/webgpu.ts",
-      "app/player/page.tsx"
-     ]
-    },
-    {
-     "field": "RequiresOpening",
-     "web": [
-      "lib/playback/transcoding.ts"
-     ]
-    },
-    {
-     "field": "LiveStreamId",
-     "web": [
-      "lib/playback/transcoding.ts"
-     ]
-    },
-    {
-     "field": "TranscodingContainer",
-     "web": [
-      "lib/playback/transcoding.ts"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "AiostreamsSourceExtension",
-   "missing": [
-    {
-     "field": "ytId",
-     "web": [
-      "lib/playback/stream.ts",
-      "app/player/page.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "WebUser",
-   "missing": [
-    {
-     "field": "historyOf",
-     "web": [
-      "app/history/page.tsx",
-      "app/settings/page.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "CommunityCard",
-   "missing": [
-    {
-     "field": "author",
-     "web": [
-      "features/community/browser.tsx"
-     ]
-    },
-    {
-     "field": "screenshot",
-     "web": [
-      "features/community/browser.tsx"
-     ]
-    }
-   ]
-  },
-  {
-   "type": "CheckResult",
-   "missing": [
-    {
-     "field": "major",
-     "web": [
-      "lib/css-items/index.ts"
-     ]
-    }
-   ]
-  }
- ]
+ "types": []
 }

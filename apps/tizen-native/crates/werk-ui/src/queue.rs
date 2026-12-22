@@ -21,6 +21,12 @@ pub fn set(playlist: &str, repeat: bool, titles: Vec<(String, String)>) {
     }
 }
 
+/// The playlist playing, and whether it goes round.
+pub fn playlist() -> Option<(String, bool)> {
+    let queue = QUEUE.lock().ok()?;
+    queue.as_ref().map(|q| (q.playlist.clone(), q.repeat))
+}
+
 /// Drops the queue on reaching a page that is neither the player nor its own.
 pub fn keep_for(page: Option<&str>) {
     if let Ok(mut queue) = QUEUE.lock()

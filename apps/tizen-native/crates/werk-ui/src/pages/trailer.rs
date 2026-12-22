@@ -194,7 +194,7 @@ async fn ask(http: &reqwest::Client, caller: &Caller, id: &str) -> Option<Value>
 
 /// The address to play and the agent to play it as. It only works from the one
 /// that asked, so the TV asks itself.
-async fn resolve(http: reqwest::Client, id: String) -> Option<(String, &'static str)> {
+pub(super) async fn resolve(http: reqwest::Client, id: String) -> Option<(String, &'static str)> {
     for caller in &CALLERS {
         let Some(answer) = ask(&http, caller, &id).await else {
             continue;
