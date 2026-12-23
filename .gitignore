@@ -18,3 +18,9 @@ packages/web/dist-legacy
 
 # Astro generated types and dev-server state
 .astro/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
