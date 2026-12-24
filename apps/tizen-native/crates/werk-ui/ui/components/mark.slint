@@ -13,6 +13,7 @@ export component Mark inherits Rectangle {
 
     private property <length> pad: root.contained ? root.size * 0.2 : 0px;
     private property <length> inner: root.size - root.pad * 2;
+    // Normalized 0..1 wave phase over a 1350ms cycle.
     private property <float> phase: root.pulse && !Perf.light ? mod(animation-tick(), 1350ms) / 1350ms : 0;
 
     width: root.size;
@@ -21,14 +22,15 @@ export component Mark inherits Rectangle {
     background: root.contained ? Theme.surface-container-high : transparent;
 
     for i in 9: Rectangle {
-        private property <int> dot-col: mod(i, 3);
-        private property <int> dot-row: floor(i / 3);
+        private property <int> col: mod(i, 3);
+        private property <int> row: floor(i / 3);
         private property <bool> signal: i == 2;
-        private property <float> diag: (2 - self.dot-row + self.dot-col) * 0.14;
+        // Bottom-left (row=2, col=0) -> top-right signal dot (row=0, col=2)
+        private property <float> diag: (2 - self.row + self.col) * 0.14;
         private property <float> wave: 0.5 + 0.5 * sin(360deg * (root.phase - self.diag));
 
-        x: root.pad + root.inner * (0.09 + 0.32 * self.dot-col);
-        y: root.pad + root.inner * (0.09 + 0.32 * self.dot-row);
+        x: root.pad + root.inner * (0.09 + 0.32 * self.col);
+        y: root.pad + root.inner * (0.09 + 0.32 * self.row);
         width: root.inner * (self.signal ? 0.19 : 0.175);
         height: self.width;
         border-radius: self.width / 2;

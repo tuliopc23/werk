@@ -6,6 +6,10 @@ import './werk-loader.css';
 
 const COORDS = [18, 50, 82] as const;
 
+/* -------------------------------------------------------------------------------------------------
+ * Anatomy
+ * -----------------------------------------------------------------------------------------------*/
+
 export const LoadingSpinnerAnatomy = defineStyleAnatomy({
   container: cva([
     'UI-LoadingSpinner__container',
@@ -21,13 +25,16 @@ export const LoadingSpinnerAnatomy = defineStyleAnatomy({
   ]),
 });
 
-function WerkDotMatrixSvg({
-  size,
-  className,
-}: {
+/* -------------------------------------------------------------------------------------------------
+ * WerkDotMatrixSvg — Core 3×3 Braun/Rams diagonal wave mark
+ * -----------------------------------------------------------------------------------------------*/
+
+interface WerkDotMatrixSvgProps {
   size: number;
   className?: string;
-}) {
+}
+
+function WerkDotMatrixSvg({ size, className }: WerkDotMatrixSvgProps) {
   return (
     <svg
       aria-hidden="true"
@@ -39,6 +46,7 @@ function WerkDotMatrixSvg({
       {COORDS.flatMap((cy, row) =>
         COORDS.map((cx, col) => {
           const isSignal = row === 0 && col === 2;
+          // Diagonal wave from bottom-left (row=2, col=0 -> 0ms) up to top-right signal dot
           const diag = 2 - row + col;
           return (
             <circle
@@ -56,6 +64,10 @@ function WerkDotMatrixSvg({
     </svg>
   );
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * LoadingSpinner
+ * -----------------------------------------------------------------------------------------------*/
 
 export type LoadingSpinnerProps = React.ComponentPropsWithRef<'div'> &
   ComponentAnatomy<typeof LoadingSpinnerAnatomy> & {
@@ -103,6 +115,10 @@ export const LoadingSpinner = React.forwardRef<
 });
 
 LoadingSpinner.displayName = 'LoadingSpinner';
+
+/* -------------------------------------------------------------------------------------------------
+ * Spinner (Werk × M3 Expressive Branded 3×3 Dot-Matrix Loader)
+ * -----------------------------------------------------------------------------------------------*/
 
 export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: number;
