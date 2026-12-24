@@ -1,9 +1,9 @@
 /* Brand moments: the sign-in panel, the signal colour on progress. */
 html [data-ui='auth-card'] {
   position: relative;
-  border-radius: 1.5rem;
-  background-color: var(--paper);
-  border: 1px solid var(--border);
+  border-radius: var(--mtrl-sys-shape-corner-extra-large, 28px);
+  background-color: var(--mtrl-sys-color-surface-container-low, var(--paper));
+  border: none;
   padding-top: 2.5rem;
   overflow: hidden;
 }
@@ -38,8 +38,7 @@ html [data-ui='seek-bar-progress'] {
   background-color: #e64415;
 }
 
-/* Light: the primary action is ink on paper; the start motion follows the theme. */
-html[data-werk-theme='light'] [data-ui='hero-action']:first-child,
+/* Light: item play button is ink on paper; hero SplitButton uses M3E Signal Orange tokens directly. */
 html[data-werk-theme='light'] [data-ui='item-action'][data-name='play'] {
   background-color: #141413;
   color: #f2f0ea;
@@ -109,46 +108,9 @@ html[data-werk-theme='light'] [data-ui='item-certification'] {
 }
 
 /* ---------- Brand placements ---------- */
-/* The loading mark: the matrix wakes on a diagonal wave, the signal dot stays lit. */
-html .UI-LoadingSpinner__icon circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: werk-wave 1.3s ease-in-out infinite;
-}
-html .UI-LoadingSpinner__icon circle[data-signal] {
-  fill: var(--werk-signal);
-  animation-name: werk-wave-signal;
-}
+/* Werk 3×3 dot-matrix loader styles live in @aiostreams/ui/loading-spinner/werk-loader.css. */
 html[data-werk-theme='light'] .sp-dots circle {
   fill: #c8c4bb;
-}
-@keyframes werk-wave {
-  0%,
-  100% {
-    opacity: 0.22;
-    transform: scale(0.7);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes werk-wave-signal {
-  0%,
-  100% {
-    transform: scale(0.85);
-  }
-  35% {
-    transform: scale(1.12);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html .UI-LoadingSpinner__icon circle,
-  html .UI-LoadingSpinner__icon circle[data-signal],
-  html [data-ui='werk-mark'] circle[data-signal] {
-    animation: none;
-    opacity: 0.8;
-  }
 }
 
 /* The mark, quiet, in the corner of every dialog and the versions panel. */

@@ -237,6 +237,33 @@ a {
 }
 
 /* ==========================================================================
+ * md3.io Custom Element Host Fitment Guardrails
+ * Prevents legacy Tailwind / [data-ui] wrapper rules from painting rectangular
+ * backgrounds, borders, or baseline offsets behind pill-shaped Shadow DOM hosts.
+ * ========================================================================== */
+m-button,
+m-split-button,
+m-icon-button,
+m-button-group,
+m-chip,
+m-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  background: transparent;
+  border: 0;
+}
+
+[data-ui='hero-action']:has(> m-split-button),
+[data-ui='hero-action']:has(> m-button) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
  * M3E Segmented Grouped List / Settings Containers
  * ========================================================================== */
 .werk-m3e-group {

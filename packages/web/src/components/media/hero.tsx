@@ -348,10 +348,15 @@ function HeroDetails({
       {actions && (
         <div
           data-ui="hero-actions"
-          className="flex flex-wrap gap-2 max-sm:justify-center"
+          className="flex flex-wrap items-center gap-2.5 max-sm:justify-center"
         >
           {playable && (
-            <div data-ui="hero-action" data-name="play" {...holdPlay}>
+            <div
+              data-ui="hero-action"
+              data-name="play"
+              className="inline-flex items-center bg-transparent"
+              {...holdPlay}
+            >
               <WerkSplitButton
                 label={t`Play`}
                 icon="play_arrow"
@@ -923,7 +928,9 @@ export function Hero({
               }}
               className={cn(
                 'h-1.5 rounded-full transition-all',
-                i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/40'
+                i === index
+                  ? 'w-6 bg-[var(--mtrl-sys-color-primary)]'
+                  : 'w-1.5 bg-[var(--mtrl-sys-color-on-surface)]/30'
               )}
             />
           ))}

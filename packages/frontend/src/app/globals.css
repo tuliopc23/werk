@@ -12,6 +12,10 @@
   --color-tertiary: var(--mtrl-sys-color-tertiary);
   --color-tertiary-container: var(--mtrl-sys-color-tertiary-container);
   --color-on-tertiary-container: var(--mtrl-sys-color-on-tertiary-container);
+  --color-success: var(--mtrl-sys-color-success);
+  --color-on-success: var(--mtrl-sys-color-on-success);
+  --color-success-container: var(--mtrl-sys-color-success-container);
+  --color-on-success-container: var(--mtrl-sys-color-on-success-container);
   --color-surface: var(--mtrl-sys-color-surface);
   --color-surface-container-lowest: var(--mtrl-sys-color-surface-container-lowest);
   --color-surface-container-low: var(--mtrl-sys-color-surface-container-low);
