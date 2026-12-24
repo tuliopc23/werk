@@ -148,6 +148,18 @@ function AddServer({
             !!onPair && { label: t`Set up with your phone`, onClick: onPair },
         ]}
       />
+      <details className="text-center text-xs text-[--muted]">
+        <summary className="cursor-pointer select-none font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
+          <Trans>Where do I find my server address?</Trans>
+        </summary>
+        <p className="mt-2 leading-relaxed">
+          <Trans>
+            Copy the URL from your Werk or Jellyfin server dashboard (for
+            example, https://media.example.com or a local IP like
+            192.168.1.10:8096).
+          </Trans>
+        </p>
+      </details>
     </form>
   );
 }
@@ -199,8 +211,8 @@ function StatusLine({
       );
     case 'unreachable':
       return (
-        <span className="flex items-center gap-2 text-red-300">
-          <span className="size-1.5 rounded-full bg-red-400" />
+        <span className="flex items-center gap-2 text-[var(--mtrl-sys-color-error,#c93b3b)]">
+          <span className="size-1.5 rounded-full bg-[var(--mtrl-sys-color-error,#c93b3b)]" />
           <Trans>Can’t reach</Trans>
         </span>
       );
@@ -278,7 +290,11 @@ function ServerCard({
     ...(status?.kind === 'signed-in'
       ? [{ label: t`Sign out`, run: onSignOut, className: undefined }]
       : []),
-    { label: t`Remove`, run: onForget, className: 'text-red-300' },
+    {
+      label: t`Remove`,
+      run: onForget,
+      className: 'text-[var(--mtrl-sys-color-error,#c93b3b)]',
+    },
   ];
   // The whole address, which the card cuts short when it is long.
   const address = serverAddress(server.base);
@@ -286,7 +302,7 @@ function ServerCard({
     <button
       type="button"
       onClick={onChoose}
-      className="group/server flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-gray-950/80 text-start shadow-xl transition-colors hover:border-white/25 focus-visible:border-white/25"
+      className="group/server flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--paper)] text-start transition-colors hover:border-[var(--mtrl-sys-color-outline)] focus-visible:border-[var(--mtrl-sys-color-outline)]"
     >
       <Banner name={name} logo={logo} />
       <span className="flex w-full flex-1 flex-col gap-3 p-4">
@@ -409,7 +425,7 @@ function ServerList({
           <button
             type="button"
             onClick={onAdd}
-            className="flex h-full min-h-28 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/15 p-4 text-sm text-[--muted] transition-colors hover:border-white/30 hover:text-white focus-visible:border-white/30 focus-visible:text-white"
+            className="flex h-full min-h-28 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm text-[--muted] transition-colors hover:border-[var(--mtrl-sys-color-outline)] hover:text-[var(--foreground)] focus-visible:border-[var(--mtrl-sys-color-outline)] focus-visible:text-[var(--foreground)]"
           >
             <span className="flex size-12 items-center justify-center rounded-full bg-white/5 text-2xl">
               <BiPlus />

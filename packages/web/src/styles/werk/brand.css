@@ -272,7 +272,9 @@ html[data-werk-theme='light'] :focus-visible {
       [data-ui='mobile-nav-item'],
       [data-ui='pill-tab'],
       [data-ui='season-pill'],
-      [data-ui='genre-pill']
+      [data-ui='genre-pill'],
+      .UI-Button__root,
+      [data-ui='hero-action'] button
     ) {
     min-height: 44px;
     min-width: 44px;

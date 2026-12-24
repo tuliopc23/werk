@@ -1615,6 +1615,10 @@ msgstr "Salin tautan"
 msgid "Copy stream link"
 msgstr "Salin tautan streaming"
 
+#: src/app/servers/page.tsx
+msgid "Copy the URL from your Werk or Jellyfin server dashboard (for example, https://media.example.com or a local IP like 192.168.1.10:8096)."
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Corner button"
 msgstr "Tombol sudut"
@@ -7929,6 +7933,10 @@ msgstr "Saat TV atau penerima audio dapat mendekodenya"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Jika berkas memiliki bab yang diberi nama pembuka, kredit, ringkasan, atau pratinjau, fitur lewati akan menggunakan penanda tersebut sebagai pengganti waktu dari server karena sesuai dengan berkas itu. Penanda lainnya tetap berasal dari server."
+
+#: src/app/servers/page.tsx
+msgid "Where do I find my server address?"
+msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "Where the app is made, and where to report a problem."

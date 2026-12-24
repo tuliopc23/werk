@@ -116,13 +116,3 @@ html[data-perf='lite'] .werk-loader-svg .werk-dot[data-signal='true'],
 html[data-perf='constrained'] .werk-loader-svg .werk-dot[data-signal='true'] {
   opacity: 1;
 }
-
-@keyframes werk-signal-calm {
-  0%,
-  100% {
-    opacity: 0.62;
-  }
-  50% {
-    opacity: 1;
-  }
-}

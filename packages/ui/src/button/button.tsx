@@ -30,7 +30,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
           'primary-basic':
             'text-[--brand] border border-transparent bg-transparent hover:bg-brand-100 active:bg-brand-200 dark:hover:bg-opacity-10 dark:active:text-brand-300',
           warning:
-            'text-white border bg-orange-500 border-orange-400/20 active:bg-opacity-100 dark:bg-opacity-85 dark:hover:bg-opacity-90',
+            'text-[var(--mtrl-sys-color-on-tertiary,#141413)] border bg-orange-500 border-orange-400/20 active:bg-opacity-100 dark:bg-opacity-90 dark:hover:bg-opacity-100',
           'warning-outline':
             'text-[--orange] border border-orange-500/40 bg-transparent hover:bg-orange-500/10 active:bg-orange-500/20 dark:border-orange-400/30 dark:hover:bg-orange-500/15 dark:active:bg-orange-500/25',
           'warning-subtle':
@@ -40,7 +40,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
           'warning-basic':
             'text-[--orange] border border-transparent bg-transparent hover:bg-orange-100 active:bg-orange-200 dark:hover:bg-opacity-10 dark:active:text-orange-300',
           success:
-            'text-white border bg-green-500 border-green-400/20 active:bg-opacity-100 dark:bg-opacity-85 dark:hover:bg-opacity-90',
+            'text-[var(--mtrl-sys-color-on-success,#0b2416)] border bg-green-500 border-green-400/20 active:bg-opacity-100 dark:bg-opacity-90 dark:hover:bg-opacity-100',
           'success-outline':
             'text-[--green] border border-green-500/40 bg-transparent hover:bg-green-500/10 active:bg-green-500/20 dark:border-green-400/30 dark:hover:bg-green-500/15 dark:active:bg-green-500/25',
           'success-subtle':
@@ -50,7 +50,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
           'success-basic':
             'text-[--green] border border-transparent bg-transparent hover:bg-green-100 active:bg-green-200 dark:hover:bg-opacity-10 dark:active:text-green-300',
           alert:
-            'text-white border bg-red-500 border-red-400/20 active:bg-opacity-100 dark:bg-opacity-85 dark:hover:bg-opacity-90',
+            'text-[var(--mtrl-sys-color-on-error,#141413)] border bg-red-500 border-red-400/20 active:bg-opacity-100 dark:bg-opacity-90 dark:hover:bg-opacity-100',
           'alert-outline':
             'text-[--red] border border-red-500/40 bg-transparent hover:bg-red-500/10 active:bg-red-500/20 dark:border-red-400/30 dark:hover:bg-red-500/15 dark:active:bg-red-500/25',
           'alert-subtle':
@@ -163,10 +163,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <>
             <svg
+              aria-hidden="true"
               width="15"
               height="15"
               fill="currentColor"
-              className="animate-spin"
+              className="animate-spin motion-reduce:animate-none"
               viewBox="0 0 1792 1792"
               xmlns="http://www.w3.org/2000/svg"
               style={{

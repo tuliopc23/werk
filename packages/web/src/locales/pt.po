@@ -1620,6 +1620,10 @@ msgstr "Copiar ligação"
 msgid "Copy stream link"
 msgstr "Copiar ligação do stream"
 
+#: src/app/servers/page.tsx
+msgid "Copy the URL from your Werk or Jellyfin server dashboard (for example, https://media.example.com or a local IP like 192.168.1.10:8096)."
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Corner button"
 msgstr "Botão de canto"
@@ -7948,6 +7952,10 @@ msgstr "Quando a TV ou o recetor o descodifica"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Quando o ficheiro tem capítulos identificados como genérico, créditos, resumo ou antevisão, são usados os respetivos tempos para saltar essas partes, em vez dos do servidor, por corresponderem exatamente ao ficheiro. Nos restantes capítulos, usam-se os tempos do servidor."
+
+#: src/app/servers/page.tsx
+msgid "Where do I find my server address?"
+msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "Where the app is made, and where to report a problem."

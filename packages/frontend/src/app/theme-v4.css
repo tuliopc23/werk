@@ -289,8 +289,6 @@ body {
     --radius: 0.5rem;
     --radius-md: 0.5rem;
 
-    --titlebar-h: var(--titlebar-h);
-
     --foreground: var(--mtrl-sys-color-on-surface, #141413);
     --background: var(--mtrl-sys-color-background, #f2f0ea);
 
@@ -386,7 +384,9 @@ html * {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   font-family: var(--mtrl-ref-typeface-brand, 'Akzidenz', 'Helvetica Neue', Arial, sans-serif);
 }
 
@@ -397,27 +397,27 @@ h1 {
 
 h2 {
   scroll-margin: 5rem;
-  font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.025em;;
+  font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.025em;
 }
 
 h3 {
   scroll-margin: 5rem;
-  font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.025em;;
+  font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.025em;
 }
 
 h4 {
   scroll-margin: 5rem;
-  font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em;;
+  font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em;
 }
 
 h5 {
   scroll-margin: 5rem;
-  font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em;;
+  font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em;
 }
 
 h6 {
   scroll-margin: 5rem;
-  font-size: 1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.025em;;
+  font-size: 1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.025em;
 }
 
 /* width */

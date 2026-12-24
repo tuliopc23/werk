@@ -1612,6 +1612,10 @@ msgstr "نسخ الرابط"
 msgid "Copy stream link"
 msgstr "نسخ رابط البث"
 
+#: src/app/servers/page.tsx
+msgid "Copy the URL from your Werk or Jellyfin server dashboard (for example, https://media.example.com or a local IP like 192.168.1.10:8096)."
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Corner button"
 msgstr "زر الزاوية"
@@ -7906,6 +7910,10 @@ msgstr "عندما يفك التلفزيون أو جهاز الاستقبال ت
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "حيث يسمّي الملف فصول مقدمته أو شارات نهايته أو ملخصه أو معاينته، يستخدمها التخطي بدلًا من أوقات الخادم، لأنها تناسب ذلك الملف تمامًا. أما الباقي فيأتي من الخادم."
+
+#: src/app/servers/page.tsx
+msgid "Where do I find my server address?"
+msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "Where the app is made, and where to report a problem."

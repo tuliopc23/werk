@@ -384,7 +384,7 @@ function HeroDetails({
               data-name="info"
               intent="gray-outline"
               leftIcon={<BiInfoCircle />}
-              className="h-10 rounded-full px-4 bg-[var(--mtrl-sys-color-surface-container-high)]/90 border-[var(--mtrl-sys-color-outline-variant)] active:rounded-xl"
+              className="h-11 rounded-full px-4 bg-[var(--mtrl-sys-color-surface-container-high)] border-[var(--mtrl-sys-color-outline-variant)] active:rounded-xl"
               onClick={open}
             >
               <Trans>Info</Trans>
@@ -451,14 +451,12 @@ function useSwipeFade(
     const from = dots.findIndex((d) => d.hasAttribute('data-current'));
     const to = coming ? (from + coming + dots.length) % dots.length : -1;
     dots.forEach((dot, i) => {
-      // Between a dot's w-1.5 bg-white/40 and the current one's w-6 bg-white.
       const lit = i === from ? 1 - shown : i === to ? shown : null;
       dot.style.transition = animate
-        ? `width ${SETTLE_MS}ms ease-out, background-color ${SETTLE_MS}ms ease-out`
+        ? `width ${SETTLE_MS}ms ease-out, opacity ${SETTLE_MS}ms ease-out`
         : 'none';
       dot.style.width = lit === null ? '' : `${0.375 + 1.125 * lit}rem`;
-      dot.style.backgroundColor =
-        lit === null ? '' : `rgb(255 255 255 / ${0.4 + 0.6 * lit})`;
+      dot.style.opacity = lit === null ? '' : `${0.35 + 0.65 * lit}`;
     });
   };
 
@@ -720,6 +718,7 @@ export function Hero({
   // The slides to each side load once the one in view has.
   const [ahead, setAhead] = React.useState(false);
   const [seconds] = useSetting(settings.interface.heroSeconds);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [paused, setPaused] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
   // Keys of the previous, current and next slides, passed round as a swipe
@@ -757,6 +756,7 @@ export function Hero({
   React.useEffect(() => {
     if (
       paused ||
+      reducedMotion ||
       focused ||
       dragging ||
       !shown ||

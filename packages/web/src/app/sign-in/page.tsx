@@ -82,11 +82,12 @@ export function ErrorLine({ error }: { error: string | null }) {
       {error && (
         <motion.p
           key={error}
+          role="alert"
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={SPRING}
-          className="text-center text-sm text-red-300"
+          className="text-center text-sm text-[var(--mtrl-sys-color-error,#c93b3b)]"
         >
           {error}
         </motion.p>
