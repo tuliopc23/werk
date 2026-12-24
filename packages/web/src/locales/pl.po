@@ -4370,6 +4370,10 @@ msgstr "Wstrzymaj"
 msgid "Pause all"
 msgstr "Wstrzymaj wszystko"
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr "Wstrzymano"
@@ -5262,6 +5266,10 @@ msgstr "Wznów {code}"
 #: src/app/downloads/page.tsx
 msgid "Resume all"
 msgstr "Wznów wszystko"
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts

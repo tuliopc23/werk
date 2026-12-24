@@ -81,7 +81,7 @@ export function IndexPage() {
                 type="button"
                 aria-keyshortcuts="r"
                 onClick={() => checkStatus()}
-                className="ml-1 inline-flex items-center gap-1 rounded-full bg-[var(--mtrl-sys-color-surface-container-high)] px-2 py-0.5 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface)] hover:bg-[var(--mtrl-sys-color-surface-container-highest)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+                className="relative ml-1 inline-flex items-center gap-1 rounded-full bg-[var(--mtrl-sys-color-surface-container-high)] px-2.5 py-0.5 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface)] hover:bg-[var(--mtrl-sys-color-surface-container-highest)] before:absolute before:-inset-x-2 before:-inset-y-2.5 before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
               >
                 <span>Retry</span>
                 <kbd className="hidden sm:inline font-sans font-semibold text-[10px] opacity-80">
@@ -92,7 +92,7 @@ export function IndexPage() {
           </div>
           {health === 'offline' && (
             <p className="max-w-[36ch] text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
-              The API did not answer. Check that the server is running and retry
+              The server did not answer. Check that it is running and retry
               before saving changes.
             </p>
           )}
@@ -189,7 +189,7 @@ export function IndexPage() {
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1">
           <a
             href="/jellyfin-web"
-            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
           >
             <WerkIcon name="play_arrow" size={16} filled />
             <span>Open player</span>
@@ -198,7 +198,7 @@ export function IndexPage() {
             href="https://aiostreams.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
           >
             <span>Documentation</span>
             <WerkIcon name="open_in_new" size={16} />

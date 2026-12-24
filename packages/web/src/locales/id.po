@@ -4417,6 +4417,10 @@ msgstr "Jeda"
 msgid "Pause all"
 msgstr "Jeda semua"
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr "Dijeda"
@@ -5322,6 +5326,10 @@ msgstr "Lanjutkan {code}"
 #: src/app/downloads/page.tsx
 msgid "Resume all"
 msgstr "Lanjutkan semua"
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts

@@ -1,9 +1,15 @@
-import { createWerkIcon } from '@aiostreams/ui/icons';
+import { createWerkIcon, WerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, LayoutGroup, motion, useAnimate } from 'motion/react';
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useAnimate,
+  useReducedMotion,
+} from 'motion/react';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { PasswordInput } from '@aiostreams/ui/password-input';
@@ -65,14 +71,15 @@ export const RISE = {
 /** A short head shake, for a rejected password or PIN. */
 export function useShake<T extends HTMLElement>() {
   const [scope, animate] = useAnimate<T>();
+  const reducedMotion = useReducedMotion();
   const shake = React.useCallback(() => {
-    if (scope.current)
+    if (scope.current && !reducedMotion)
       void animate(
         scope.current,
         { x: [0, -10, 10, -6, 6, -2, 0] },
         { duration: 0.42 }
       );
-  }, [animate, scope]);
+  }, [animate, reducedMotion, scope]);
   return [scope, shake] as const;
 }
 
@@ -329,9 +336,14 @@ export function SignInPage({
             ]}
           />
           {!user && (
-            <details className="text-center text-xs text-[--muted]">
-              <summary className="inline-flex min-h-11 cursor-pointer select-none items-center font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
+            <details className="group text-center text-xs text-[--muted]">
+              <summary className="inline-flex min-h-11 cursor-pointer select-none items-center gap-1 font-medium text-[var(--mtrl-sys-color-on-surface-variant)] underline decoration-[var(--mtrl-sys-color-outline-variant)] underline-offset-4 hover:text-[var(--foreground)]">
                 <Trans>Where do I find my login details?</Trans>
+                <WerkIcon
+                  name="expand_more"
+                  size={16}
+                  className="transition-transform group-open:rotate-180"
+                />
               </summary>
               <p className="mt-1 leading-relaxed">
                 <Trans>

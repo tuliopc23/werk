@@ -4409,6 +4409,10 @@ msgstr "Pauză"
 msgid "Pause all"
 msgstr "Pune tot pe pauză"
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr "În pauză"
@@ -5310,6 +5314,10 @@ msgstr "Reia {code}"
 #: src/app/downloads/page.tsx
 msgid "Resume all"
 msgstr "Reia tot"
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts

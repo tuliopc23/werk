@@ -4373,6 +4373,10 @@ msgstr ""
 msgid "Pause all"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr ""
@@ -5264,6 +5268,10 @@ msgstr ""
 
 #: src/app/downloads/page.tsx
 msgid "Resume all"
+msgstr ""
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
 msgstr ""
 
 #: src/features/versions/version-list.tsx

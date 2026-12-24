@@ -12,7 +12,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
       'UI-Button__root',
       'whitespace-nowrap font-medium rounded-lg',
       'inline-flex items-center text-white text-center justify-center',
-      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring,var(--mtrl-sys-color-on-surface,#f3f2ee))]',
+      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring,var(--mtrl-sys-color-on-surface,#f3f2ee))]',
       'disabled:opacity-50 disabled:pointer-events-none disabled:transform-none',
       'aria-busy:opacity-50 aria-busy:pointer-events-none aria-busy:transform-none',
     ],

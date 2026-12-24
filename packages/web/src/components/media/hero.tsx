@@ -1,4 +1,4 @@
-import { createWerkIcon } from '@aiostreams/ui/icons';
+import { createWerkIcon, WerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -914,7 +914,7 @@ export function Hero({
       {featured.length > 1 && (
         <div
           data-ui="hero-dots"
-          className="absolute bottom-6 end-4 flex gap-1.5 max-sm:inset-x-0 max-sm:justify-center lg:bottom-14"
+          className="absolute bottom-6 end-4 flex items-center gap-2 max-sm:inset-x-0 max-sm:justify-center lg:bottom-14"
         >
           {featured.map((f, i) => (
             <button
@@ -922,6 +922,7 @@ export function Hero({
               type="button"
               data-ui="hero-dot"
               data-current={i === index || undefined}
+              aria-current={i === index ? 'true' : undefined}
               data-nav="skip"
               aria-label={dotLabel(f)}
               onClick={() => {
@@ -929,13 +930,23 @@ export function Hero({
                 setIndex(i);
               }}
               className={cn(
-                'relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-2 before:-inset-y-4 before:content-[""]',
+                'relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-3 before:-inset-y-4 before:content-[""]',
                 i === index
                   ? 'w-6 bg-[var(--mtrl-sys-color-primary)]'
-                  : 'w-1.5 bg-[var(--mtrl-sys-color-on-surface)]/30'
+                  : 'w-1.5 bg-[var(--mtrl-sys-color-on-surface)]/30 hover:bg-[var(--mtrl-sys-color-on-surface)]/60'
               )}
             />
           ))}
+          <button
+            type="button"
+            data-nav="skip"
+            aria-label={paused ? t`Resume featured rotation` : t`Pause featured rotation`}
+            aria-pressed={paused}
+            onClick={() => setPaused((p) => !p)}
+            className="relative ms-1 inline-flex size-6 items-center justify-center rounded-full text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] before:absolute before:-inset-2.5 before:content-['']"
+          >
+            <WerkIcon name={paused ? 'play_arrow' : 'pause'} size={14} filled />
+          </button>
         </div>
       )}
     </section>

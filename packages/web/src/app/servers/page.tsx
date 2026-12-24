@@ -1,4 +1,4 @@
-import { createWerkIcon } from '@aiostreams/ui/icons';
+import { createWerkIcon, WerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -148,9 +148,14 @@ function AddServer({
             !!onPair && { label: t`Set up with your phone`, onClick: onPair },
         ]}
       />
-      <details className="text-center text-xs text-[--muted]">
-        <summary className="inline-flex min-h-11 cursor-pointer select-none items-center font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
+      <details className="group text-center text-xs text-[--muted]">
+        <summary className="inline-flex min-h-11 cursor-pointer select-none items-center gap-1 font-medium text-[var(--mtrl-sys-color-on-surface-variant)] underline decoration-[var(--mtrl-sys-color-outline-variant)] underline-offset-4 hover:text-[var(--foreground)]">
           <Trans>Where do I find my server address?</Trans>
+          <WerkIcon
+            name="expand_more"
+            size={16}
+            className="transition-transform group-open:rotate-180"
+          />
         </summary>
         <p className="mt-2 leading-relaxed">
           <Trans>

@@ -4436,6 +4436,10 @@ msgstr "暂停"
 msgid "Pause all"
 msgstr "全部暂停"
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr "已暂停"
@@ -5349,6 +5353,10 @@ msgstr "继续播放 {code}"
 #: src/app/downloads/page.tsx
 msgid "Resume all"
 msgstr "全部继续"
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts

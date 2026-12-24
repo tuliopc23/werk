@@ -4399,6 +4399,10 @@ msgstr "Pause"
 msgid "Pause all"
 msgstr "Sett alle på pause"
 
+#: src/components/media/hero.tsx
+msgid "Pause featured rotation"
+msgstr ""
+
 #: src/app/history/_components/sessions.tsx
 msgid "Paused"
 msgstr "Satt på pause"
@@ -5297,6 +5301,10 @@ msgstr "Fortsett {code}"
 #: src/app/downloads/page.tsx
 msgid "Resume all"
 msgstr "Fortsett alle"
+
+#: src/components/media/hero.tsx
+msgid "Resume featured rotation"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
