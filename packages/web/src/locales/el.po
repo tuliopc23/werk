@@ -4165,6 +4165,10 @@ msgstr "Άνοιγμα ρυθμίσεων"
 msgid "Open the app's downloads"
 msgstr "Άνοιγμα των λήψεων της εφαρμογής"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Ανοίγει το μενού του επιλεγμένου στοιχείου, όπως το δεξί κλικ."
@@ -7823,6 +7827,10 @@ msgstr "Όταν τον αποκωδικοποιεί η τηλεόραση ή ο
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Όταν ένα αρχείο έχει ονομασμένα κεφάλαια για εισαγωγή, τίτλους τέλους, ανακεφαλαίωση ή προεπισκόπηση, η παράλειψη χρησιμοποιεί αυτά αντί για τους χρόνους του διακομιστή, καθώς αντιστοιχούν στο συγκεκριμένο αρχείο. Τα υπόλοιπα συνεχίζουν να προέρχονται από τον διακομιστή."
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

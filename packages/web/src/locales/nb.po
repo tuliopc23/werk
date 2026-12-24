@@ -4193,6 +4193,10 @@ msgstr "Appinnstillinger"
 msgid "Open the app's downloads"
 msgstr "Åpne appens nedlastinger"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Åpner menyen for det som er valgt, slik et høyreklikk gjør."
@@ -7886,6 +7890,10 @@ msgstr "Når TV-en eller mottakeren dekoder den"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Der en fil navngir intro-, rulletekst-, sammendrag- eller forhåndsvisningskapitler, bruker hoppingen dem i stedet for serverens tider, siden de passer akkurat den filen. Resten kommer fortsatt fra serveren."
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

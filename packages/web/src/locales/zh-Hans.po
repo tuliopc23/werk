@@ -4227,6 +4227,10 @@ msgstr "应用设置"
 msgid "Open the app's downloads"
 msgstr "打开应用的下载"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "打开当前选中项目的菜单，效果与右键单击相同。"
@@ -7968,6 +7972,10 @@ msgstr "当电视或接收器负责解码时"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "如果文件中标记了片头、片尾、剧情回顾或预览章节，跳过时会优先使用这些章节，而不是服务器提供的时间，因为它们与该文件完全匹配。其他时间仍使用服务器提供的数据。"
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

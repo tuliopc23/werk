@@ -305,13 +305,16 @@ function HeroDetails({
   return (
     <>
       {logo && failedLogo !== logo ? (
-        <CachedImage
-          data-ui="hero-logo"
-          src={logo}
-          alt={item.Name ?? ''}
-          onError={() => setFailedLogo(logo)}
-          className="max-h-20 max-w-[min(24rem,75%)] object-contain object-left max-sm:mx-auto max-sm:object-center lg:max-h-28"
-        />
+        <>
+          <h1 className="sr-only">{itemTitle(item)}</h1>
+          <CachedImage
+            data-ui="hero-logo"
+            src={logo}
+            alt={item.Name ?? ''}
+            onError={() => setFailedLogo(logo)}
+            className="max-h-20 max-w-[min(24rem,75%)] object-contain object-left max-sm:mx-auto max-sm:object-center lg:max-h-28"
+          />
+        </>
       ) : (
         <h1
           data-ui="hero-title"
@@ -772,6 +775,7 @@ export function Hero({
   }, [
     index,
     paused,
+    reducedMotion,
     focused,
     dragging,
     shown,
@@ -925,7 +929,7 @@ export function Hero({
                 setIndex(i);
               }}
               className={cn(
-                'h-1.5 rounded-full transition-all',
+                'relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-2 before:-inset-y-4 before:content-[""]',
                 i === index
                   ? 'w-6 bg-[var(--mtrl-sys-color-primary)]'
                   : 'w-1.5 bg-[var(--mtrl-sys-color-on-surface)]/30'

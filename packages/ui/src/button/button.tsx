@@ -190,21 +190,25 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 {leftIcon}
               </span>
             )}
-            <span
-              className={cn(
-                hideTextOnSmallScreen &&
-                  cn(
-                    'hidden',
-                    leftIcon && 'ps-[0.5rem]',
-                    rightIcon && 'pe-[0.5rem]'
-                  ),
-                hideTextOnLargeScreen
-                  ? 'inline-block lg:hidden'
-                  : 'md:inline-block'
-              )}
-            >
-              {children}
-            </span>
+            {hideTextOnSmallScreen || hideTextOnLargeScreen ? (
+              <span
+                className={cn(
+                  hideTextOnSmallScreen &&
+                    cn(
+                      'hidden',
+                      leftIcon && 'ps-[0.5rem]',
+                      rightIcon && 'pe-[0.5rem]'
+                    ),
+                  hideTextOnLargeScreen
+                    ? 'inline-block lg:hidden'
+                    : 'md:inline-block'
+                )}
+              >
+                {children}
+              </span>
+            ) : (
+              children
+            )}
             {rightIcon && (
               <span
                 className={cn(ButtonAnatomy.icon(), iconClass)}

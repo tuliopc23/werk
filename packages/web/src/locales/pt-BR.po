@@ -4161,6 +4161,10 @@ msgstr "Abrir configurações"
 msgid "Open the app's downloads"
 msgstr "Abrir a pasta de downloads do aplicativo"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Abre o menu do item selecionado, como ao clicar com o botão direito do mouse."
@@ -7818,6 +7822,10 @@ msgstr "Quando a TV ou o receiver decodifica"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Se o vídeo tiver capítulos marcados como abertura, créditos, resumo ou prévia, o app usa essas marcações para pular os trechos com mais precisão. Para os demais, usa os horários do servidor."
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

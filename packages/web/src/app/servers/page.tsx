@@ -149,7 +149,7 @@ function AddServer({
         ]}
       />
       <details className="text-center text-xs text-[--muted]">
-        <summary className="cursor-pointer select-none font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
+        <summary className="inline-flex min-h-11 cursor-pointer select-none items-center font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
           <Trans>Where do I find my server address?</Trans>
         </summary>
         <p className="mt-2 leading-relaxed">

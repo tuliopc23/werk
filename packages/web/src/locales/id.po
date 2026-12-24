@@ -4209,6 +4209,10 @@ msgstr "Pengaturan aplikasi"
 msgid "Open the app's downloads"
 msgstr "Buka unduhan aplikasi"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Membuka menu item yang dipilih, seperti klik kanan."
@@ -7933,6 +7937,10 @@ msgstr "Saat TV atau penerima audio dapat mendekodenya"
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Jika berkas memiliki bab yang diberi nama pembuka, kredit, ringkasan, atau pratinjau, fitur lewati akan menggunakan penanda tersebut sebagai pengganti waktu dari server karena sesuai dengan berkas itu. Penanda lainnya tetap berasal dari server."
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

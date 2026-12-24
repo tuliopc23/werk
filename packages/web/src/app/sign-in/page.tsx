@@ -313,7 +313,7 @@ export function SignInPage({
           <ErrorLine error={error} />
           <Button
             type="submit"
-            intent="white"
+            intent="primary"
             className="w-full rounded-full"
             loading={busy}
           >
@@ -328,6 +328,19 @@ export function SignInPage({
               },
             ]}
           />
+          {!user && (
+            <details className="text-center text-xs text-[--muted]">
+              <summary className="inline-flex min-h-11 cursor-pointer select-none items-center font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--foreground)]">
+                <Trans>Where do I find my login details?</Trans>
+              </summary>
+              <p className="mt-1 leading-relaxed">
+                <Trans>
+                  Open your Werk or AIOStreams configuration page and copy your
+                  UUID or alias along with the password you set when saving.
+                </Trans>
+              </p>
+            </details>
+          )}
         </form>
       </motion.div>
     </Screen>
@@ -360,7 +373,7 @@ export function Unreachable({
           </Trans>
         </p>
         <Button
-          intent="white"
+          intent="primary"
           className="w-full rounded-full"
           onClick={onRetry}
         >
@@ -480,7 +493,7 @@ function QuickConnectPage({
         />
         {(expired || request.isError || error) && (
           <Button
-            intent="white"
+            intent="primary"
             className="w-full rounded-full"
             onClick={() => {
               setError(null);
@@ -704,7 +717,7 @@ function SecretPrompt({
         <ErrorLine error={error} />
         <Button
           type="submit"
-          intent="white"
+          intent="primary"
           className="w-full rounded-full"
           loading={busy}
           disabled={(askPassword && !password) || (askPin && pin.length < 4)}

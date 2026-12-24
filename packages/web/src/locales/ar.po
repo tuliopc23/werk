@@ -4202,6 +4202,10 @@ msgstr "إعدادات التطبيق"
 msgid "Open the app's downloads"
 msgstr "فتح تنزيلات التطبيق"
 
+#: src/app/sign-in/page.tsx
+msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "يفتح قائمة العنصر المحدد، كما يفعل النقر بزر الفأرة الأيمن."
@@ -7910,6 +7914,10 @@ msgstr "عندما يفك التلفزيون أو جهاز الاستقبال ت
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "حيث يسمّي الملف فصول مقدمته أو شارات نهايته أو ملخصه أو معاينته، يستخدمها التخطي بدلًا من أوقات الخادم، لأنها تناسب ذلك الملف تمامًا. أما الباقي فيأتي من الخادم."
+
+#: src/app/sign-in/page.tsx
+msgid "Where do I find my login details?"
+msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Where do I find my server address?"

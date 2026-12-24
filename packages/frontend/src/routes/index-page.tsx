@@ -9,15 +9,20 @@ export function IndexPage() {
   const navigate = useNavigate();
   const [health, setHealth] = React.useState<HealthState>('checking');
 
-  React.useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/v1/status', { signal: controller.signal })
+  const checkStatus = React.useCallback((signal?: AbortSignal) => {
+    setHealth('checking');
+    fetch('/api/v1/status', { signal })
       .then((res) => setHealth(res.ok ? 'ready' : 'offline'))
       .catch(() => {
-        if (!controller.signal.aborted) setHealth('offline');
+        if (!signal?.aborted) setHealth('offline');
       });
-    return () => controller.abort();
   }, []);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    checkStatus(controller.signal);
+    return () => controller.abort();
+  }, [checkStatus]);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -36,11 +41,13 @@ export function IndexPage() {
         navigate({ to: '/stremio/configure' });
       } else if (e.key === 'd' || e.key === 'D') {
         navigate({ to: '/dashboard' });
+      } else if ((e.key === 'r' || e.key === 'R') && health === 'offline') {
+        checkStatus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate]);
+  }, [navigate, health, checkStatus]);
 
   const statusLabel =
     health === 'ready'
@@ -57,23 +64,44 @@ export function IndexPage() {
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-12 bg-[var(--mtrl-sys-color-surface)] text-[var(--mtrl-sys-color-on-surface)]">
-      <section className="w-full max-w-md rounded-[28px] border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-8 sm:p-10 flex flex-col items-center text-center gap-7">
-        <div
-          role="status"
-          aria-live="polite"
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container)] px-3 py-1 text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]"
-        >
-          <span
-            aria-hidden
-            className={`size-2 rounded-full ${statusDotClass}`}
-          />
-          <span>{statusLabel}</span>
+      <section className="w-full max-w-md rounded-[28px] border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-8 sm:p-10 flex flex-col items-center text-center gap-6">
+        <div className="flex flex-col items-center gap-2">
+          <div
+            role="status"
+            aria-live="polite"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container)] px-3 py-1 text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]"
+          >
+            <span
+              aria-hidden
+              className={`size-2 rounded-full ${statusDotClass}`}
+            />
+            <span>{statusLabel}</span>
+            {health === 'offline' && (
+              <button
+                type="button"
+                aria-keyshortcuts="r"
+                onClick={() => checkStatus()}
+                className="ml-1 inline-flex items-center gap-1 rounded-full bg-[var(--mtrl-sys-color-surface-container-high)] px-2 py-0.5 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface)] hover:bg-[var(--mtrl-sys-color-surface-container-highest)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+              >
+                <span>Retry</span>
+                <kbd className="hidden sm:inline font-sans font-semibold text-[10px] opacity-80">
+                  R
+                </kbd>
+              </button>
+            )}
+          </div>
+          {health === 'offline' && (
+            <p className="max-w-[36ch] text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+              The API did not answer. Check that the server is running and retry
+              before saving changes.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col items-center gap-3">
           <div className="inline-flex items-start gap-2.5">
             <div className="flex flex-col">
-              <h1 className="text-4xl font-extrabold tracking-[-0.03em] leading-none">
+              <h1 className="text-4xl font-extrabold tracking-[0.02em] leading-none">
                 WERK
               </h1>
               <span
@@ -122,7 +150,7 @@ export function IndexPage() {
           <Button
             intent="primary"
             aria-keyshortcuts="c"
-            className="!h-auto rounded-2xl px-5 py-3 font-semibold transition-[border-radius,transform,background-color] duration-200 active:rounded-xl active:scale-[0.98]"
+            className="!h-auto w-full rounded-2xl px-5 py-3 font-semibold transition-[border-radius,transform,background-color] duration-200 active:rounded-xl active:scale-[0.98]"
             onClick={() => {
               navigate({ to: '/stremio/configure' });
             }}
@@ -130,11 +158,11 @@ export function IndexPage() {
             <span className="flex w-full items-center justify-between gap-3">
               <span className="flex flex-col items-start text-left leading-snug">
                 <span className="text-sm font-semibold">Configure addons</span>
-                <span className="text-xs font-normal opacity-80">
+                <span className="text-xs font-medium text-[#141413]">
                   Sources, filters &amp; player setup
                 </span>
               </span>
-              <kbd className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-xs font-mono bg-black/15 text-current">
+              <kbd className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-md border border-black/30 bg-transparent px-2 py-0.5 text-xs font-sans font-semibold text-[#141413]">
                 C
               </kbd>
             </span>
@@ -142,7 +170,7 @@ export function IndexPage() {
           <Button
             intent="gray-outline"
             aria-keyshortcuts="d"
-            className="!h-auto rounded-2xl px-5 py-3 font-medium border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-high)] !text-[var(--mtrl-sys-color-on-surface)] hover:bg-[var(--mtrl-sys-color-surface-container-highest)] transition-[border-radius,transform,background-color] duration-200 active:rounded-xl active:scale-[0.98]"
+            className="!h-auto w-full rounded-2xl px-5 py-3 font-medium border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-high)] !text-[var(--mtrl-sys-color-on-surface)] hover:bg-[var(--mtrl-sys-color-surface-container-highest)] transition-[border-radius,transform,background-color] duration-200 active:rounded-xl active:scale-[0.98]"
             onClick={() => navigate({ to: '/dashboard' })}
           >
             <span className="flex w-full items-center justify-between gap-3">
@@ -154,7 +182,7 @@ export function IndexPage() {
                   Users, engine &amp; server controls
                 </span>
               </span>
-              <kbd className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-xs font-mono bg-white/10 text-[var(--mtrl-sys-color-on-surface-variant)]">
+              <kbd className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container)] px-2 py-0.5 text-xs font-sans font-semibold text-[var(--mtrl-sys-color-on-surface)]">
                 D
               </kbd>
             </span>
@@ -164,7 +192,7 @@ export function IndexPage() {
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1">
           <a
             href="/jellyfin-web"
-            className="inline-flex whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
           >
             <WerkIcon name="play_arrow" size={16} filled />
             <span>Open player</span>
@@ -173,7 +201,7 @@ export function IndexPage() {
             href="https://aiostreams.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
+            className="inline-flex min-h-11 whitespace-nowrap items-center gap-1.5 text-sm font-medium text-[var(--mtrl-sys-color-on-surface-variant)] hover:text-[var(--mtrl-sys-color-on-surface)] transition-colors rounded-full px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-on-surface)]"
           >
             <span>Documentation</span>
             <WerkIcon name="open_in_new" size={16} />
