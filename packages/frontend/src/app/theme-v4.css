@@ -1,29 +1,23 @@
 /* Import after Tailwind's base, components and utilities, so these rules follow preflight. */
 
 body {
-  font-family:
-    'Inter',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
 }
 
 @layer base {
   :root {
-    --color-brand-50: 242 240 255;
-    --color-brand-100: 238 235 255;
-    --color-brand-200: 212 208 255;
-    --color-brand-300: 199 194 255;
-    --color-brand-400: 159 146 255;
-    --color-brand-500: 97 82 223;
-    --color-brand-600: 82 67 203;
-    --color-brand-700: 63 46 178;
-    --color-brand-800: 49 40 135;
-    --color-brand-900: 35 28 107;
-    --color-brand-950: 26 20 79;
-    --color-brand-default: 97 82 223;
+    --color-brand-50: 255 241 235;
+    --color-brand-100: 255 228 214;
+    --color-brand-200: 255 196 170;
+    --color-brand-300: 255 150 105;
+    --color-brand-400: 245 105 60;
+    --color-brand-500: 230 68 21;
+    --color-brand-600: 200 55 15;
+    --color-brand-700: 160 45 14;
+    --color-brand-800: 120 36 14;
+    --color-brand-900: 85 28 12;
+    --color-brand-950: 50 16 7;
+    --color-brand-default: 230 68 21;
 
     --color-gray-50: 230 230 230;
     --color-gray-100: 225 225 225;
@@ -309,10 +303,10 @@ body {
 
     --titlebar-h: var(--titlebar-h);
 
-    --foreground: var(--color-gray-800);
-    --background: white;
+    --foreground: var(--mtrl-sys-color-on-surface, #141413);
+    --background: var(--mtrl-sys-color-background, #f2f0ea);
 
-    --brand: var(--color-brand-300);
+    --brand: var(--mtrl-sys-color-primary, #c8370f);
     --slate: var(--color-slate-500);
     --gray: var(--color-gray-500);
     --zinc: var(--color-zinc-500);
@@ -336,21 +330,22 @@ body {
     --pink: var(--color-pink-500);
     --rose: var(--color-rose-500);
 
-    --border: var(--color-gray-200);
-    --ring: var(--color-brand-500);
+    --border: var(--mtrl-sys-color-outline-variant, #d9d5cb);
+    --ring: var(--mtrl-sys-color-primary, #c8370f);
 
-    --muted: var(--color-gray-500);
-    --muted-highlight: var(--color-gray-700);
+    --muted: var(--mtrl-sys-color-on-surface-variant, #4a4944);
+    --muted-highlight: var(--mtrl-sys-color-on-surface, #141413);
 
-    --paper: var(--color-white);
-    --subtle: rgba(0, 0, 0, 0.04);
-    --subtle-highlight: rgba(0, 0, 0, 0.06);
+    --paper: var(--mtrl-sys-color-surface-container-low, #fbfaf7);
+    --subtle: rgba(20, 20, 19, 0.05);
+    --subtle-highlight: rgba(20, 20, 19, 0.09);
   }
 
   .dark,
   [data-mode='dark'] {
-    --foreground: var(--color-gray-200);
-    --background: #070707;
+    --foreground: var(--mtrl-sys-color-on-surface, #f3f2ee);
+    --background: var(--mtrl-sys-color-background, #141413);
+    --brand: #f0562a;
 
     --slate: var(--color-slate-300);
     --gray: var(--color-gray-300);
@@ -375,16 +370,16 @@ body {
     --pink: var(--color-pink-300);
     --rose: var(--color-rose-300);
 
-    --border: rgba(255, 255, 255, 0.1);
-    --ring: var(--color-brand-200);
+    --border: var(--mtrl-sys-color-outline-variant, #34332f);
+    --ring: var(--mtrl-sys-color-primary, #e64415);
 
-    --muted: rgba(255, 255, 255, 0.4);
-    --muted-highlight: rgba(255, 255, 255, 0.6);
+    --muted: var(--mtrl-sys-color-on-surface-variant, #c8c4bb);
+    --muted-highlight: var(--mtrl-sys-color-on-surface, #f3f2ee);
 
-    --paper: var(--color-gray-950);
-    --paper-highlighter: var(--color-gray-950);
-    --subtle: rgba(255, 255, 255, 0.06);
-    --subtle-highlight: rgba(255, 255, 255, 0.08);
+    --paper: var(--mtrl-sys-color-surface-container-low, #1b1b19);
+    --paper-highlighter: var(--mtrl-sys-color-surface-container-high, #242422);
+    --subtle: rgba(243, 242, 238, 0.06);
+    --subtle-highlight: rgba(243, 242, 238, 0.1);
   }
 }
 
@@ -400,9 +395,16 @@ html * {
   border-color: var(--border);
 }
 
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--mtrl-ref-typeface-brand, 'Akzidenz', 'Helvetica Neue', Arial, sans-serif);
+}
+
 h1 {
   scroll-margin: 5rem;
-  font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; letter-spacing: -0.025em;;
+  font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; letter-spacing: -0.025em;
 }
 
 h2 {
@@ -442,16 +444,16 @@ h6 {
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(55 65 81); border-radius: 9999px;;
+  background-color: var(--mtrl-sys-color-outline-variant, #34332f); border-radius: 9999px;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(75 85 99);;
+  background-color: var(--mtrl-sys-color-outline, #6e6c65);
 }
 
 .code {
-  background-color: rgb(31 41 55); border-radius: var(--radius-md); padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; border-width: 1px; border-style: solid;;
+  background-color: var(--mtrl-sys-color-surface-container-lowest, #0e0e0d); border-radius: var(--mtrl-sys-shape-corner-medium, 12px); padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; border-width: 1px; border-style: solid;
 }
 
 .force-hidden {

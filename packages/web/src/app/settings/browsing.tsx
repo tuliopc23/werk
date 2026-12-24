@@ -1,10 +1,10 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Select } from '@aiostreams/ui/select';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Switch } from '@aiostreams/ui/switch';
 import { Button } from '@aiostreams/ui/button';
 import { Trans } from '@lingui/react/macro';
-import { BiSliderAlt } from 'react-icons/bi';
 import { ArrangeHome } from '@/features/home/arrange-home';
 import { useLiveTvView, useViews } from '@/lib/jellyfin/queries';
 import { libraryLabel } from '@/lib/format';
@@ -25,6 +25,8 @@ import {
 import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { SettingsCard } from './_components/settings-card';
 import { seconds, deviceOnly, DeviceOnly } from './_components/common';
+
+const BiSliderAlt = createWerkIcon('tune');
 
 const NOTHING = 'none';
 

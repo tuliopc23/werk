@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
-import { LuChevronDown } from 'react-icons/lu';
 import {
   Disclosure,
   DisclosureContent,
@@ -8,6 +8,8 @@ import {
   DisclosureTrigger,
 } from '@aiostreams/ui/disclosure';
 import { SettingsSearch } from './settings-card';
+
+const LuChevronDown = createWerkIcon('keyboard_arrow_down');
 
 /**
  * Settings few people need, folded into a card's last row. A search opens it, as the

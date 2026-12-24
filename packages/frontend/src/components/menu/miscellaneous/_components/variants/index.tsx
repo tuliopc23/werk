@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUserData } from '@/context/userData';
 import { useStatus } from '@/context/status';
@@ -9,7 +10,6 @@ import { Alert } from '@aiostreams/ui/alert';
 import { Modal } from '@aiostreams/ui/modal';
 import { UserDataDiffViewer } from '@/components/shared/userdata-diff-viewer';
 import { toast } from 'sonner';
-import { FiEye, FiPlus, FiTrash2 } from 'react-icons/fi';
 import type { UserData } from '@aiostreams/core';
 import {
   applyCelProgram,
@@ -19,6 +19,10 @@ import {
 import { useVariantWork } from '@/hooks/variants';
 import { CelEditor } from './cel-editor';
 import { ConditionTester } from './condition-tester';
+
+const FiEye = createWerkIcon('visibility');
+const FiPlus = createWerkIcon('add');
+const FiTrash2 = createWerkIcon('delete');
 
 type Variant = NonNullable<UserData['variants']>[number];
 

@@ -1,15 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import {
-  BiChevronDown,
-  BiChevronUp,
-  BiHide,
-  BiPin,
-  BiShow,
-  BiSliderAlt,
-  BiSolidPin,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -26,6 +18,14 @@ import {
   type ArrangedRow,
 } from '@/lib/home/layout';
 import { useHomeRows, type HomeRow } from './rows';
+
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiChevronUp = createWerkIcon('keyboard_arrow_up');
+const BiHide = createWerkIcon('visibility_off');
+const BiPin = createWerkIcon('bookmark');
+const BiShow = createWerkIcon('visibility');
+const BiSliderAlt = createWerkIcon('tune');
+const BiSolidPin = createWerkIcon('bookmark', true);
 
 type Act = 'up' | 'down' | 'pin' | 'hide';
 

@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiErrorCircle, BiEraser } from 'react-icons/bi';
 import { Alert } from '@aiostreams/ui/alert';
 import { Card } from '@aiostreams/ui/card';
 import { IconButton } from '@aiostreams/ui/button';
@@ -32,6 +32,9 @@ import {
   formatCompact,
   formatDurationMs,
 } from '@aiostreams/ui/core/format';
+
+const BiErrorCircle = createWerkIcon('warning');
+const BiEraser = createWerkIcon('info');
 
 // ---------------------------------------------------------------------------
 // formatting helpers

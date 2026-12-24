@@ -1,13 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import type { QueryKey } from '@tanstack/react-query';
-import {
-  BiDotsVerticalRounded,
-  BiReset,
-  BiImport,
-  BiDownload,
-  BiUpload,
-} from 'react-icons/bi';
 import { IconButton } from '@aiostreams/ui/button';
 import {
   DropdownMenu,
@@ -23,6 +17,12 @@ import {
 import { ResetSettingsModal } from './reset-settings-modal';
 import { ImportEnvModal } from './import-env-modal';
 import { ImportSettingsModal } from './import-settings-modal';
+
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiReset = createWerkIcon('replay');
+const BiImport = createWerkIcon('info');
+const BiDownload = createWerkIcon('download');
+const BiUpload = createWerkIcon('upload');
 
 /**
  * Narrows the menu to a subset of the config (e.g. the usenet engine keys).

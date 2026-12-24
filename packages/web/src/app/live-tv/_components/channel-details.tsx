@@ -1,14 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import {
-  BiBell,
-  BiExpand,
-  BiHeart,
-  BiPlay,
-  BiReset,
-  BiSolidBell,
-  BiSolidHeart,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
@@ -31,6 +23,14 @@ import {
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
 import React from 'react';
+
+const BiBell = createWerkIcon('notifications');
+const BiExpand = createWerkIcon('fullscreen');
+const BiHeart = createWerkIcon('favorite');
+const BiPlay = createWerkIcon('play_arrow');
+const BiReset = createWerkIcon('replay');
+const BiSolidBell = createWerkIcon('notifications', true);
+const BiSolidHeart = createWerkIcon('favorite', true);
 
 const LATER = 4;
 

@@ -1,9 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { BiDotsVerticalRounded, BiPlus } from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import {
   ContextMenu,
@@ -54,6 +54,9 @@ import {
 } from '@/app/sign-in/page';
 import { PairScreen } from '@/features/pairing/pair-screen';
 import { canPair, type Received } from '@/lib/pairing/client';
+
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiPlus = createWerkIcon('add');
 
 function AddServer({
   initial,

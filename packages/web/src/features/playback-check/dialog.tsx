@@ -1,14 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import {
-  LuCircleCheck,
-  LuCircleHelp,
-  LuCircleX,
-  LuRefreshCw,
-  LuStethoscope,
-  LuTriangleAlert,
-} from 'react-icons/lu';
 import { toast } from 'sonner';
 import { Button } from '@aiostreams/ui/button';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
@@ -26,6 +19,13 @@ import {
 import { qualityLabel } from '@/lib/playback/quality';
 import { settings } from '@/lib/settings';
 import { SERVER_TIMEOUT_MS, usePlaybackCheck } from './use-playback-check';
+
+const LuCircleCheck = createWerkIcon('info');
+const LuCircleHelp = createWerkIcon('info');
+const LuCircleX = createWerkIcon('info');
+const LuRefreshCw = createWerkIcon('refresh');
+const LuStethoscope = createWerkIcon('info');
+const LuTriangleAlert = createWerkIcon('play_arrow');
 
 /* eslint-disable lingui/no-unlocalized-strings -- codec and format names, alike in every language */
 const CODEC_NAMES: Record<string, string> = {

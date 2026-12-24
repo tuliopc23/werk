@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { SparklesIcon, ExternalLinkIcon } from 'lucide-react';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
 import {
@@ -13,6 +13,9 @@ import {
   setLastSeenVersion,
   versionJump,
 } from '@/lib/changelog';
+
+const SparklesIcon = createWerkIcon('bolt');
+const ExternalLinkIcon = createWerkIcon('open_in_new');
 
 /**
  * Tells the user what changed when the instance they use has been updated

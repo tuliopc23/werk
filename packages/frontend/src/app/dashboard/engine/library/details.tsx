@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiCopy, BiHide, BiShow } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -20,6 +20,10 @@ import {
   type UsenetLibraryItem,
 } from './queries';
 import { ORIGIN_LABEL, STATE_LABEL, plural, swarmState } from './item-state';
+
+const BiCopy = createWerkIcon('content_copy');
+const BiHide = createWerkIcon('visibility_off');
+const BiShow = createWerkIcon('visibility');
 
 function copy(text: string, label: string) {
   void copyToClipboard(text, {

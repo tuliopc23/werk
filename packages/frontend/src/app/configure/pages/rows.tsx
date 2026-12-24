@@ -1,6 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+
+const LuChevronLeft = createWerkIcon('chevron_left');
+const LuChevronRight = createWerkIcon('chevron_right');
 
 export interface Row {
   id: string;

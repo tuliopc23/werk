@@ -1,24 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { flushSync } from 'react-dom';
-import {
-  BiCast,
-  BiCheck,
-  BiCheckDouble,
-  BiDislike,
-  BiDownload,
-  BiHeart,
-  BiInfoCircle,
-  BiListPlus,
-  BiListUl,
-  BiPlay,
-  BiReset,
-  BiShuffle,
-  BiSkipNext,
-  BiSolidHeart,
-  BiTv,
-} from 'react-icons/bi';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -59,6 +43,22 @@ import { openAddToPlaylist } from '@/features/playlists/sheet-state';
 import { playable as canPlay } from '@/lib/playlists';
 import { usingKeys } from '@/lib/input';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+
+const BiCast = createWerkIcon('tv');
+const BiCheck = createWerkIcon('check');
+const BiCheckDouble = createWerkIcon('check');
+const BiDislike = createWerkIcon('thumb_down');
+const BiDownload = createWerkIcon('download');
+const BiHeart = createWerkIcon('favorite');
+const BiInfoCircle = createWerkIcon('info');
+const BiListPlus = createWerkIcon('format_list_bulleted');
+const BiListUl = createWerkIcon('format_list_bulleted');
+const BiPlay = createWerkIcon('play_arrow');
+const BiReset = createWerkIcon('replay');
+const BiShuffle = createWerkIcon('shuffle');
+const BiSkipNext = createWerkIcon('info');
+const BiSolidHeart = createWerkIcon('favorite', true);
+const BiTv = createWerkIcon('tv');
 
 function PlayEntries({ item }: { item: BaseItemDto }) {
   const picker = useVersionPicker();

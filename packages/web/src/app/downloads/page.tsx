@@ -1,16 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import {
-  BiDotsVerticalRounded,
-  BiFolderOpen,
-  BiPause,
-  BiPlay,
-  BiRefresh,
-  BiListUl,
-  BiTrash,
-  BiX,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { DropdownMenu, DropdownMenuItem } from '@aiostreams/ui/dropdown-menu';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -37,6 +28,15 @@ import { SectionSwitch } from '@/components/shell/nav/sections';
 import { CachedImage } from '@/components/cached-image';
 import { ProgressRing, percentOf } from '@/features/downloads/download-button';
 import { useVersionPicker } from '@/features/versions/version-picker';
+
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiFolderOpen = createWerkIcon('folder_open');
+const BiPause = createWerkIcon('pause');
+const BiPlay = createWerkIcon('play_arrow');
+const BiRefresh = createWerkIcon('refresh');
+const BiListUl = createWerkIcon('format_list_bulleted');
+const BiTrash = createWerkIcon('delete');
+const BiX = createWerkIcon('close');
 
 const RUNNING = new Set(['finding', 'queued', 'downloading', 'paused']);
 

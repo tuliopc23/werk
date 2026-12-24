@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiCopy } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { IconButton } from '@aiostreams/ui/button';
 import { useConfigValue } from './use-config-value';
+
+const BiCopy = createWerkIcon('content_copy');
 
 /**
  * Ready-to-run mount recipes for the share, filled in from the live config.

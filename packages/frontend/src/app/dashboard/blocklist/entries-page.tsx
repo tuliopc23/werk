@@ -1,13 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
-import {
-  BiBlock,
-  BiCheckShield,
-  BiPlus,
-  BiSearch,
-  BiTrash,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -41,6 +35,12 @@ import {
   type Snapshot,
   type Verdict,
 } from './shared';
+
+const BiBlock = createWerkIcon('block');
+const BiCheckShield = createWerkIcon('check');
+const BiPlus = createWerkIcon('add');
+const BiSearch = createWerkIcon('search');
+const BiTrash = createWerkIcon('delete');
 
 export function BlocklistEntriesPage() {
   const snapshotQuery = useBlocklistSnapshot();

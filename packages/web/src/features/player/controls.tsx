@@ -1,19 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import {
-  LuArrowLeft,
-  LuCaptions,
-  LuChevronDown,
-  LuLoaderCircle,
-  LuLock,
-  LuPause,
-  LuPlay,
-  LuRotateCcw,
-  LuRotateCw,
-  LuSkipBack,
-  LuSkipForward,
-} from 'react-icons/lu';
 import { Button } from '@aiostreams/ui/button';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -75,6 +63,18 @@ import {
   type LiveWriter,
 } from '@/lib/live-value';
 import { useSpoilers } from '@/lib/spoilers';
+
+const LuArrowLeft = createWerkIcon('arrow_back');
+const LuCaptions = createWerkIcon('subtitles');
+const LuChevronDown = createWerkIcon('keyboard_arrow_down');
+const LuLoaderCircle = createWerkIcon('info');
+const LuLock = createWerkIcon('lock');
+const LuPause = createWerkIcon('pause');
+const LuPlay = createWerkIcon('play_arrow');
+const LuRotateCcw = createWerkIcon('replay');
+const LuRotateCw = createWerkIcon('refresh');
+const LuSkipBack = createWerkIcon('skip_previous');
+const LuSkipForward = createWerkIcon('skip_next');
 
 const IDLE_MS = 5000;
 const BRIEF_IDLE_MS = 1500;

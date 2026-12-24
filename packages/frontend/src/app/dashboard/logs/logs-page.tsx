@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, {
   useCallback,
   useEffect,
@@ -6,14 +7,6 @@ import React, {
   useState,
 } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import {
-  BiSearch,
-  BiDownload,
-  BiDownArrowAlt,
-  BiDotsVerticalRounded,
-  BiCopy,
-  BiTrash,
-} from 'react-icons/bi';
 import { toast } from 'sonner';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Switch } from '@aiostreams/ui/switch';
@@ -39,6 +32,13 @@ import {
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { formatDateTime } from '@aiostreams/ui/core/format';
 import { api } from '@/lib/api';
+
+const BiSearch = createWerkIcon('search');
+const BiDownload = createWerkIcon('download');
+const BiDownArrowAlt = createWerkIcon('info');
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiCopy = createWerkIcon('content_copy');
+const BiTrash = createWerkIcon('delete');
 
 const LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'] as const;
 

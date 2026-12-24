@@ -1,7 +1,7 @@
-/* Werk tokens. Plain hex and rgb triplets only, for old TV WebViews. */
+/* Werk tokens. Source of truth for web, frontend, and apps/tizen-native/scripts/sync-tokens.mjs. */
 
 :root {
-  /* Akzidenz-Grotesk Pro for display, Diatype for text and UI, Diatype Mono for numbers. */
+  /* Akzidenz-Grotesk Pro for display, Diatype for text and UI, Diatype Mono for timecodes. */
   --werk-font-display: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-heading: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
   --werk-font-body: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
@@ -27,6 +27,33 @@
   --werk-ink: #f3f2ee;
   --werk-ink-2: #c8c4bb;
   --werk-ink-3: #96938a;
+
+  /* M3 Expressive 5-step tonal surface ramp & container pairs (synced to Tizen theme.slint) */
+  --mtrl-sys-color-surface-dim: #0f0f0e;
+  --mtrl-sys-color-surface-bright: #2e2e2b;
+  --mtrl-sys-color-surface-container-lowest: #0e0e0d;
+  --mtrl-sys-color-surface-container-low: #1b1b19;
+  --mtrl-sys-color-surface-container: #20201d;
+  --mtrl-sys-color-surface-container-high: #242422;
+  --mtrl-sys-color-surface-container-highest: #2f2e2b;
+  --mtrl-sys-color-outline: #6e6c65;
+  --mtrl-sys-color-outline-variant: #34332f;
+  --mtrl-sys-color-primary: #e64415;
+  --mtrl-sys-color-on-primary: #141413;
+  --mtrl-sys-color-primary-container: #3a190e;
+  --mtrl-sys-color-on-primary-container: #ffbaa0;
+  --mtrl-sys-color-secondary: #c8c4bb;
+  --mtrl-sys-color-on-secondary: #141413;
+  --mtrl-sys-color-secondary-container: #2c2b28;
+  --mtrl-sys-color-on-secondary-container: #f3f2ee;
+  --mtrl-sys-color-tertiary: #d99b26;
+  --mtrl-sys-color-on-tertiary: #141413;
+  --mtrl-sys-color-tertiary-container: #33250c;
+  --mtrl-sys-color-on-tertiary-container: #f5d08a;
+  --mtrl-sys-color-error: #e05555;
+  --mtrl-sys-color-on-error: #141413;
+  --mtrl-sys-color-error-container: #3d1414;
+  --mtrl-sys-color-on-error-container: #ffb4b4;
 
   --color-gray-50: 243 242 238;
   --color-gray-100: 236 234 228;
@@ -78,6 +105,33 @@ html[data-werk-theme='light'] [data-mode='dark'] {
   --werk-ink: #141413;
   --werk-ink-2: #4a4944;
   --werk-ink-3: #636058;
+
+  /* M3 Expressive 5-step tonal surface ramp & container pairs (synced to Tizen theme.slint) */
+  --mtrl-sys-color-surface-dim: #e6e3da;
+  --mtrl-sys-color-surface-bright: #ffffff;
+  --mtrl-sys-color-surface-container-lowest: #ffffff;
+  --mtrl-sys-color-surface-container-low: #fbfaf7;
+  --mtrl-sys-color-surface-container: #f5f3ed;
+  --mtrl-sys-color-surface-container-high: #ece9e1;
+  --mtrl-sys-color-surface-container-highest: #e2dfd6;
+  --mtrl-sys-color-outline: #77746c;
+  --mtrl-sys-color-outline-variant: #d9d5cb;
+  --mtrl-sys-color-primary: #c8370f;
+  --mtrl-sys-color-on-primary: #fbfaf7;
+  --mtrl-sys-color-primary-container: #ffe4d6;
+  --mtrl-sys-color-on-primary-container: #551c0c;
+  --mtrl-sys-color-secondary: #4a4944;
+  --mtrl-sys-color-on-secondary: #fbfaf7;
+  --mtrl-sys-color-secondary-container: #e4e0d7;
+  --mtrl-sys-color-on-secondary-container: #141413;
+  --mtrl-sys-color-tertiary: #9a6b0d;
+  --mtrl-sys-color-on-tertiary: #ffffff;
+  --mtrl-sys-color-tertiary-container: #faeccd;
+  --mtrl-sys-color-on-tertiary-container: #473104;
+  --mtrl-sys-color-error: #c93b3b;
+  --mtrl-sys-color-on-error: #ffffff;
+  --mtrl-sys-color-error-container: #fde2e2;
+  --mtrl-sys-color-on-error-container: #691414;
 
   --color-gray-50: 20 20 19;
   --color-gray-100: 36 36 34;

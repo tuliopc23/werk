@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { BiDownload, BiErrorCircle, BiSolidDownload } from 'react-icons/bi';
 import { DropdownMenu, DropdownMenuItem } from '@aiostreams/ui/dropdown-menu';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -16,6 +16,10 @@ import {
 import { navigate, to } from '@/lib/paths';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useVersionPicker } from '@/features/versions/version-picker';
+
+const BiDownload = createWerkIcon('download');
+const BiErrorCircle = createWerkIcon('warning');
+const BiSolidDownload = createWerkIcon('download', true);
 
 /** Fills with the download; spins while there is nothing to measure yet. */
 export function ProgressRing({ percent }: { percent: number | null }) {

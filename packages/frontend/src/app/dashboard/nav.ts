@@ -1,24 +1,24 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import type { IconType } from 'react-icons';
-import {
-  BiBarChartAlt2,
-  BiBlock,
-  BiBug,
-  BiChip,
-  BiCloudUpload,
-  BiCog,
-  BiData,
-  BiGridAlt,
-  BiGroup,
-  BiHistory,
-  BiLibrary,
-  BiListUl,
-  BiPlayCircle,
-  BiPulse,
-  BiRss,
-  BiScan,
-  BiServer,
-  BiTask,
-} from 'react-icons/bi';
+
+const BiBarChartAlt2 = createWerkIcon('bar_chart');
+const BiBlock = createWerkIcon('block');
+const BiBug = createWerkIcon('code');
+const BiChip = createWerkIcon('storage');
+const BiCloudUpload = createWerkIcon('cloud');
+const BiCog = createWerkIcon('settings');
+const BiData = createWerkIcon('info');
+const BiGridAlt = createWerkIcon('grid_view');
+const BiGroup = createWerkIcon('group');
+const BiHistory = createWerkIcon('history');
+const BiLibrary = createWerkIcon('info');
+const BiListUl = createWerkIcon('format_list_bulleted');
+const BiPlayCircle = createWerkIcon('play_circle');
+const BiPulse = createWerkIcon('bar_chart');
+const BiRss = createWerkIcon('info');
+const BiScan = createWerkIcon('qr_code_2');
+const BiServer = createWerkIcon('storage');
+const BiTask = createWerkIcon('info');
 
 /** A page's sub-page, at `<page href>/<id>`. */
 export interface DashboardSection {

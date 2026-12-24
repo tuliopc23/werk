@@ -1,16 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  BiCog,
-  BiHistory,
-  BiMicrophone,
-  BiPlayCircle,
-  BiSearch,
-  BiX,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import {
   ContextMenu,
@@ -52,6 +45,13 @@ import { PeopleRow } from '@/components/media/people';
 import { PillTabs } from '@/components/pill-tabs';
 import { FilterBar } from '@/components/filter-bar';
 import { EmptyState } from '@/components/empty-state';
+
+const BiCog = createWerkIcon('settings');
+const BiHistory = createWerkIcon('history');
+const BiMicrophone = createWerkIcon('headphones');
+const BiPlayCircle = createWerkIcon('play_circle');
+const BiSearch = createWerkIcon('search');
+const BiX = createWerkIcon('close');
 
 const SUGGESTIONS = 5;
 const SEARCH_AFTER_MS = 350;

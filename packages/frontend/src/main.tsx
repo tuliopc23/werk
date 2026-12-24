@@ -1,8 +1,6 @@
+import '@aiostreams/ui/styles/werk-m3e-base';
+import '@aiostreams/ui/styles/werk-fonts.css';
 import './app/globals.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';

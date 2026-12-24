@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BiTrash, BiSearch, BiInfoCircle } from 'react-icons/bi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
@@ -19,6 +19,10 @@ import { useDebounce } from '@aiostreams/ui/hooks/debounce';
 import { api } from '@/lib/api';
 import { formatDateTime } from '@aiostreams/ui/core/format';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
+
+const BiTrash = createWerkIcon('delete');
+const BiSearch = createWerkIcon('search');
+const BiInfoCircle = createWerkIcon('info');
 
 interface UserItem {
   uuid: string;

@@ -1,0 +1,301 @@
+/* ==========================================================================
+ * Werk × Material 3 Expressive (`md3.io` / `material` v3.22+) Token Layer
+ * Warm Carbon (dark) & Archival Paper (light) + Signal Orange (#e64415 / #c8370f)
+ * Unlayered so custom properties cleanly override `material/styles/base-elements`
+ * across both Light DOM and all Shadow DOM roots.
+ * ========================================================================== */
+
+:root {
+  /* Typefaces: Akzidenz display, Diatype UI/body, Diatype Mono strictly for timecodes */
+  --mtrl-ref-typeface-brand: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --mtrl-ref-typeface-plain: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-display: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-heading: 'Akzidenz', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-body: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-label: 'Diatype', 'Helvetica Neue', Arial, sans-serif;
+  --werk-font-numeric: 'Diatype Mono', ui-monospace, monospace;
+
+  /* Tighter Braun/Swiss display tracking & line-height overrides */
+  --mtrl-sys-typescale-display-large-font-weight: 800;
+  --mtrl-sys-typescale-display-large-letter-spacing: -0.028em;
+  --mtrl-sys-typescale-display-large-line-height: 0.94;
+  --mtrl-sys-typescale-headline-large-font-weight: 800;
+  --mtrl-sys-typescale-headline-large-letter-spacing: -0.024em;
+  --mtrl-sys-typescale-headline-medium-font-weight: 700;
+  --mtrl-sys-typescale-headline-medium-letter-spacing: -0.018em;
+  --mtrl-sys-typescale-title-large-font-weight: 700;
+  --mtrl-sys-typescale-title-large-letter-spacing: -0.015em;
+  --mtrl-sys-typescale-label-large-font-weight: 600;
+  --mtrl-sys-typescale-label-large-letter-spacing: 0em;
+
+  /* M3 Expressive Shape Scale (aligned to Werk 14px/16px/pill geometry) */
+  --mtrl-sys-shape-corner-none: 0px;
+  --mtrl-sys-shape-corner-extra-small: 4px;
+  --mtrl-sys-shape-corner-small: 8px;
+  --mtrl-sys-shape-corner-medium: 12px;
+  --mtrl-sys-shape-corner-large: 16px;
+  --mtrl-sys-shape-corner-extra-large: 28px;
+  --mtrl-sys-shape-corner-full: 9999px;
+
+  /* State Layer Opacities */
+  --mtrl-sys-state-hover-state-layer-opacity: 0.08;
+  --mtrl-sys-state-focus-state-layer-opacity: 0.12;
+  --mtrl-sys-state-pressed-state-layer-opacity: 0.14;
+
+  /* Werk Guardrailed Spring Curves (Damped Braun precision) */
+  --werk-spring-spatial-fast: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.041 20.5%,
+    1.049 22.8%,
+    1.045 25.4%,
+    1.009 36.8%,
+    0.996 44.5%,
+    1
+  );
+  --werk-spring-spatial-fast-duration: 360ms;
+  --werk-spring-spatial-default: linear(
+    0,
+    0.006,
+    0.025 2.8%,
+    0.101 6.1%,
+    0.539 18.9%,
+    0.721 25.3%,
+    0.849 31.5%,
+    0.937 38.1%,
+    0.985 45.2%,
+    1.006 53.3%,
+    1.008 61.5%,
+    1
+  );
+  --werk-spring-spatial-default-duration: 420ms;
+  --werk-spring-effects-fast: cubic-bezier(0.2, 0, 0, 1);
+  --werk-spring-effects-fast-duration: 150ms;
+  --werk-spring-effects-default: cubic-bezier(0.2, 0, 0, 1);
+  --werk-spring-effects-default-duration: 220ms;
+
+  /* Default density (0 for streaming/TV; -1 or -2 scoped to dense config/dashboard views) */
+  --mtrl-density: 0;
+}
+
+/* ==========================================================================
+ * Dark Theme: Warm Carbon (default)
+ * ========================================================================== */
+:root,
+.dark,
+[data-mode='dark'],
+[data-werk-theme='dark'],
+[data-theme-mode='dark'] {
+  color-scheme: dark;
+
+  --mtrl-sys-color-background: #141413;
+  --mtrl-sys-color-surface: #141413;
+  --mtrl-sys-color-surface-dim: #0f0f0e;
+  --mtrl-sys-color-surface-bright: #2e2e2b;
+  --mtrl-sys-color-surface-container-lowest: #0e0e0d;
+  --mtrl-sys-color-surface-container-low: #1b1b19;
+  --mtrl-sys-color-surface-container: #20201d;
+  --mtrl-sys-color-surface-container-high: #242422;
+  --mtrl-sys-color-surface-container-highest: #2f2e2b;
+  --mtrl-sys-color-on-background: #f3f2ee;
+  --mtrl-sys-color-on-surface: #f3f2ee;
+  --mtrl-sys-color-on-surface-variant: #c8c4bb;
+  --mtrl-sys-color-outline: #6e6c65;
+  --mtrl-sys-color-outline-variant: #34332f;
+
+  --mtrl-sys-color-primary: #e64415;
+  --mtrl-sys-color-on-primary: #141413;
+  --mtrl-sys-color-primary-container: #3a190e;
+  --mtrl-sys-color-on-primary-container: #ffbaa0;
+
+  --mtrl-sys-color-secondary: #c8c4bb;
+  --mtrl-sys-color-on-secondary: #141413;
+  --mtrl-sys-color-secondary-container: #2c2b28;
+  --mtrl-sys-color-on-secondary-container: #f3f2ee;
+
+  --mtrl-sys-color-tertiary: #d99b26;
+  --mtrl-sys-color-on-tertiary: #141413;
+  --mtrl-sys-color-tertiary-container: #33250c;
+  --mtrl-sys-color-on-tertiary-container: #f5d08a;
+
+  --mtrl-sys-color-error: #e05555;
+  --mtrl-sys-color-on-error: #141413;
+  --mtrl-sys-color-error-container: #3d1414;
+  --mtrl-sys-color-on-error-container: #ffb4b4;
+
+  --mtrl-sys-color-success: #2e9e62;
+  --mtrl-sys-color-warning: #d99b26;
+  --mtrl-sys-color-scrim: #000000;
+  --mtrl-sys-color-shadow: #000000;
+  --mtrl-sys-color-surface-tint: #e64415;
+
+  --mtrl-sys-color-inverse-surface: #f3f2ee;
+  --mtrl-sys-color-inverse-on-surface: #141413;
+  --mtrl-sys-color-inverse-primary: #c8370f;
+}
+
+/* ==========================================================================
+ * Light Theme: Archival Paper
+ * ========================================================================== */
+html[data-werk-theme='light'],
+html[data-werk-theme='light'] .dark,
+html[data-werk-theme='light'] [data-mode='dark'],
+[data-theme-mode='light'] {
+  color-scheme: light;
+
+  --mtrl-sys-color-background: #f2f0ea;
+  --mtrl-sys-color-surface: #f2f0ea;
+  --mtrl-sys-color-surface-dim: #e6e3da;
+  --mtrl-sys-color-surface-bright: #ffffff;
+  --mtrl-sys-color-surface-container-lowest: #ffffff;
+  --mtrl-sys-color-surface-container-low: #fbfaf7;
+  --mtrl-sys-color-surface-container: #f5f3ed;
+  --mtrl-sys-color-surface-container-high: #ece9e1;
+  --mtrl-sys-color-surface-container-highest: #e2dfd6;
+  --mtrl-sys-color-on-background: #141413;
+  --mtrl-sys-color-on-surface: #141413;
+  --mtrl-sys-color-on-surface-variant: #4a4944;
+  --mtrl-sys-color-outline: #77746c;
+  --mtrl-sys-color-outline-variant: #d9d5cb;
+
+  --mtrl-sys-color-primary: #c8370f;
+  --mtrl-sys-color-on-primary: #fbfaf7;
+  --mtrl-sys-color-primary-container: #ffe4d6;
+  --mtrl-sys-color-on-primary-container: #551c0c;
+
+  --mtrl-sys-color-secondary: #4a4944;
+  --mtrl-sys-color-on-secondary: #fbfaf7;
+  --mtrl-sys-color-secondary-container: #e4e0d7;
+  --mtrl-sys-color-on-secondary-container: #141413;
+
+  --mtrl-sys-color-tertiary: #9a6b0d;
+  --mtrl-sys-color-on-tertiary: #ffffff;
+  --mtrl-sys-color-tertiary-container: #faeccd;
+  --mtrl-sys-color-on-tertiary-container: #473104;
+
+  --mtrl-sys-color-error: #c93b3b;
+  --mtrl-sys-color-on-error: #ffffff;
+  --mtrl-sys-color-error-container: #fde2e2;
+  --mtrl-sys-color-on-error-container: #691414;
+
+  --mtrl-sys-color-success: #227a4b;
+  --mtrl-sys-color-warning: #a67210;
+  --mtrl-sys-color-scrim: #000000;
+  --mtrl-sys-color-shadow: #000000;
+  --mtrl-sys-color-surface-tint: #c8370f;
+
+  --mtrl-sys-color-inverse-surface: #1b1b19;
+  --mtrl-sys-color-inverse-on-surface: #f3f2ee;
+  --mtrl-sys-color-inverse-primary: #f0562a;
+}
+
+/* ==========================================================================
+ * Browser Surface Polish (Impeccable Craft Floor)
+ * ========================================================================== */
+::selection {
+  background-color: var(--mtrl-sys-color-primary-container);
+  color: var(--mtrl-sys-color-on-primary-container);
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  caret-color: var(--mtrl-sys-color-primary);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+ * M3E Segmented Grouped List / Settings Containers
+ * ========================================================================== */
+.werk-m3e-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.werk-m3e-group-item {
+  background-color: var(--mtrl-sys-color-surface-container-low);
+  color: var(--mtrl-sys-color-on-surface);
+  border-radius: 6px;
+  transition:
+    background-color var(--werk-spring-effects-fast-duration)
+      var(--werk-spring-effects-fast),
+    border-radius var(--werk-spring-spatial-fast-duration)
+      var(--werk-spring-spatial-fast);
+}
+
+.werk-m3e-group-item:first-child {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.werk-m3e-group-item:last-child {
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.werk-m3e-group-item:only-child {
+  border-radius: 20px;
+}
+
+/* Density helpers for dense configurator / dashboard surfaces */
+.werk-density-compact {
+  --mtrl-density: -1;
+}
+
+.werk-density-dense {
+  --mtrl-density: -2;
+}
+
+/* ==========================================================================
+ * Reduced Motion & Constrained TV Mode Guardrails
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mtrl-sys-motion-duration-short1: 0ms;
+    --mtrl-sys-motion-duration-short2: 0ms;
+    --mtrl-sys-motion-duration-short3: 0ms;
+    --mtrl-sys-motion-duration-short4: 0ms;
+    --mtrl-sys-motion-duration-medium1: 0ms;
+    --mtrl-sys-motion-duration-medium2: 0ms;
+    --mtrl-sys-motion-duration-medium3: 0ms;
+    --mtrl-sys-motion-duration-medium4: 0ms;
+    --mtrl-sys-motion-duration-long1: 0ms;
+    --mtrl-sys-motion-duration-long2: 0ms;
+    --mtrl-sys-motion-duration-long3: 0ms;
+    --mtrl-sys-motion-duration-long4: 0ms;
+    --werk-spring-spatial-fast-duration: 0ms;
+    --werk-spring-spatial-default-duration: 0ms;
+    --werk-spring-effects-fast-duration: 0ms;
+    --werk-spring-effects-default-duration: 0ms;
+  }
+}
+
+html[data-perf='lite'],
+html[data-perf='constrained'] {
+  --mtrl-sys-motion-duration-short1: 0ms;
+  --mtrl-sys-motion-duration-short2: 0ms;
+  --mtrl-sys-motion-duration-short3: 0ms;
+  --mtrl-sys-motion-duration-short4: 0ms;
+  --mtrl-sys-motion-duration-medium1: 0ms;
+  --mtrl-sys-motion-duration-medium2: 0ms;
+  --mtrl-sys-motion-duration-medium3: 0ms;
+  --mtrl-sys-motion-duration-medium4: 0ms;
+  --mtrl-sys-motion-duration-long1: 0ms;
+  --mtrl-sys-motion-duration-long2: 0ms;
+  --mtrl-sys-motion-duration-long3: 0ms;
+  --mtrl-sys-motion-duration-long4: 0ms;
+  --werk-spring-spatial-fast-duration: 0ms;
+  --werk-spring-spatial-default-duration: 0ms;
+  --werk-spring-effects-fast-duration: 0ms;
+  --werk-spring-effects-default-duration: 0ms;
+}

@@ -1,7 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownLeft, ArrowUpRight, History } from 'lucide-react';
-import { FiExternalLink } from 'react-icons/fi';
 import { useUserData } from '@/context/userData';
 import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
@@ -11,6 +10,11 @@ import { relativeTime } from '@aiostreams/ui/core/format';
 import type { TrackerExchange, WatchStateTracker } from '@/lib/api';
 import { profileLabel } from '@/lib/audiences';
 import { profilesOf } from '../../../../../core/src/utils/profiles';
+
+const ArrowDownLeft = createWerkIcon('keyboard_arrow_down');
+const ArrowUpRight = createWerkIcon('keyboard_arrow_up');
+const History = createWerkIcon('info');
+const FiExternalLink = createWerkIcon('open_in_new');
 
 const RESOURCE_DOCS_URL = `${DOCS_BASE_URL}/reference/addon-protocol/watch-state`;
 

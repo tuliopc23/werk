@@ -1,8 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
-import { LuArrowDownWideNarrow, LuArrowUpNarrowWide } from 'react-icons/lu';
 import { IconButton } from '@aiostreams/ui/button';
 import { Select } from '@aiostreams/ui/select';
 import { useSearchParam } from '@/hooks/use-search-param';
+
+const LuArrowDownWideNarrow = createWerkIcon('keyboard_arrow_down');
+const LuArrowUpNarrowWide = createWerkIcon('keyboard_arrow_up');
 
 /* eslint-disable lingui/no-unlocalized-strings -- Jellyfin's sort names */
 export const SORTS = {

@@ -1,9 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { t } from '@lingui/core/macro';
-import { BiDotsHorizontalRounded } from 'react-icons/bi';
-import { IoPlay } from 'react-icons/io5';
-import { LuRotateCcw } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { Skeleton } from '@aiostreams/ui/skeleton';
@@ -59,6 +57,10 @@ import {
   SecondaryActions,
   useQuickActions,
 } from './actions';
+
+const BiDotsHorizontalRounded = createWerkIcon('more_horiz');
+const IoPlay = createWerkIcon('play_arrow');
+const LuRotateCcw = createWerkIcon('replay');
 
 export function HeaderSkeleton() {
   return (

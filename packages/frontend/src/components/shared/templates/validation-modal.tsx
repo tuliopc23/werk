@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Template } from '@aiostreams/core';
-import { AlertTriangleIcon } from 'lucide-react';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
 import { TemplateValidation } from '@/lib/templates/types';
+
+const AlertTriangleIcon = createWerkIcon('warning');
 
 interface TemplateValidationModalProps {
   open: boolean;

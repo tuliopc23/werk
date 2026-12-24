@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiArrowBack, BiCog, BiRefresh } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { formatBytes } from '@aiostreams/ui/core/format';
 import { useSession } from '@/lib/jellyfin/session';
@@ -45,6 +45,10 @@ import {
   useKeepAwake,
   useSessionPage,
 } from '@/app/player/page';
+
+const BiArrowBack = createWerkIcon('arrow_back');
+const BiCog = createWerkIcon('settings');
+const BiRefresh = createWerkIcon('refresh');
 
 interface LinkView {
   mini: boolean;

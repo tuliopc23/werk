@@ -1,14 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
-import {
-  BiCopy,
-  BiInfoCircle,
-  BiPencil,
-  BiPlus,
-  BiTrash,
-  BiUpload,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -40,6 +33,13 @@ import {
   type Snapshot,
 } from './shared';
 import { Alert } from '@aiostreams/ui/alert';
+
+const BiCopy = createWerkIcon('content_copy');
+const BiInfoCircle = createWerkIcon('info');
+const BiPencil = createWerkIcon('edit');
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
+const BiUpload = createWerkIcon('upload');
 
 const PROVIDER_BADGE = 'bg-sky-500/10 text-sky-500 border-sky-500/20';
 

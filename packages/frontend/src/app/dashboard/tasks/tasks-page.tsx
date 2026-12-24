@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BiPlay, BiChevronDown } from 'react-icons/bi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
@@ -13,6 +13,9 @@ import {
 import { DashboardQueryBoundary } from '@/components/shared/dashboard-query-boundary';
 import { api } from '@/lib/api';
 import { formatDuration } from '@aiostreams/ui/core/format';
+
+const BiPlay = createWerkIcon('play_arrow');
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
 
 interface TaskRunState {
   instanceId: string;

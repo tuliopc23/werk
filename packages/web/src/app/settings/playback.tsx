@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { LuStethoscope } from 'react-icons/lu';
 import { Button } from '@aiostreams/ui/button';
 import { Select } from '@aiostreams/ui/select';
 import { Switch } from '@aiostreams/ui/switch';
@@ -25,6 +25,8 @@ import { SettingsCard, SettingsRow } from './_components/settings-card';
 import { BadgesRow, QuickFiltersRow } from './_components/version-settings';
 import { seconds } from './_components/common';
 import { ReactionSetting } from './_components/reaction-setting';
+
+const LuStethoscope = createWerkIcon('info');
 
 const nextPromptHelp = (prompt: NextPrompt) =>
   ({

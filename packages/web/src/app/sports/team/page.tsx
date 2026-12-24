@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
-import { PiStarBold, PiStarFill } from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { EmptyState } from '@/components/empty-state';
 import { PageBody, PageHeader } from '@/components/shell/page';
@@ -16,6 +16,9 @@ import {
   TeamCrest,
 } from '@/features/sports/parts';
 import { useTeamPins } from '@/features/sports/pins';
+
+const PiStarBold = createWerkIcon('star');
+const PiStarFill = createWerkIcon('star', true);
 
 export function TeamPage({
   league,

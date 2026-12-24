@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { LuCheck, LuRefreshCw } from 'react-icons/lu';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { Alert } from '@aiostreams/ui/alert';
@@ -18,6 +18,9 @@ import {
   platformLinkInput,
   type PlatformCredentialState,
 } from '@/components/shared/linked-accounts/platform-credential-fields';
+
+const LuCheck = createWerkIcon('check');
+const LuRefreshCw = createWerkIcon('refresh');
 
 export const LINK_OFFER_DISMISSED_KEY =
   'aiostreams:linked-accounts:offer-dismissed';

@@ -1,17 +1,17 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import {
-  BookOpenIcon,
-  InfoIcon,
-  HeartIcon,
-  ScrollTextIcon,
-  RocketIcon,
-} from 'lucide-react';
-import { AiOutlineDiscord } from 'react-icons/ai';
-import { FiGithub } from 'react-icons/fi';
-import { FaChevronRight } from 'react-icons/fa';
 import { GlowCard } from '@/components/shared/glow-card';
 import { cn } from '@aiostreams/ui/core/styling';
 import { DOCS_BASE_URL, DOCS_CHANGELOG_URL } from '@/lib/changelog';
+
+const BookOpenIcon = createWerkIcon('description');
+const InfoIcon = createWerkIcon('info');
+const HeartIcon = createWerkIcon('favorite');
+const ScrollTextIcon = createWerkIcon('info');
+const RocketIcon = createWerkIcon('bolt');
+const AiOutlineDiscord = createWerkIcon('headphones');
+const FiGithub = createWerkIcon('info');
+const FaChevronRight = createWerkIcon('chevron_right');
 
 interface ResourceRowProps {
   href?: string;

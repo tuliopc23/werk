@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiCloudUpload, BiLinkAlt, BiPlus } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -8,6 +8,10 @@ import { Tooltip } from '@aiostreams/ui/tooltip';
 import { SimpleDropzone } from '@aiostreams/ui/simple-dropzone';
 import { SettingsPageHeader } from '../../settings/_components/settings-card';
 import { useAddNzbUrl, useAddTorrents, useUploadNzb } from './queries';
+
+const BiCloudUpload = createWerkIcon('cloud');
+const BiLinkAlt = createWerkIcon('link');
+const BiPlus = createWerkIcon('add');
 
 const ACCEPT = {
   'application/x-nzb': ['.nzb'],

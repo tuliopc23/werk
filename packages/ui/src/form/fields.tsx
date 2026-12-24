@@ -1,3 +1,4 @@
+import { createWerkIcon } from '../icons';
 import { IconButton } from '../button';
 import { cn } from '../core/styling';
 import { useDebounce } from '../hooks/debounce';
@@ -12,7 +13,6 @@ import {
   useController,
   useFormContext,
 } from 'react-hook-form';
-import { BiPlus, BiTrash } from 'react-icons/bi';
 import { useUpdateEffect } from 'react-use';
 import type { ZodType } from 'zod';
 import { Autocomplete, AutocompleteProps } from '../autocomplete';
@@ -43,6 +43,9 @@ import { useFormSchema } from './form';
 import { createPolymorphicComponent } from './polymorphic-component';
 import { SubmitField } from './submit-field';
 import { PasswordInput, PasswordInputProps } from '../password-input';
+
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
 
 /**
  * Add the BasicField types to any Field

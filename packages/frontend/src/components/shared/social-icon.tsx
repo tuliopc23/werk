@@ -1,16 +1,18 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { cn } from '@aiostreams/ui/core/styling';
-import { FiGithub } from 'react-icons/fi';
-import { AiOutlineDiscord } from 'react-icons/ai';
 import { FaPatreon } from 'react-icons/fa6';
 import { SiBuymeacoffee, SiGithubsponsors, SiKofi } from 'react-icons/si';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { FaGlobe } from 'react-icons/fa6';
-import { BiDonateHeart } from 'react-icons/bi';
 import {
   useConfirmationDialog,
   ConfirmationDialog,
 } from '@aiostreams/ui/shared/confirmation-dialog';
+
+const FiGithub = createWerkIcon('info');
+const AiOutlineDiscord = createWerkIcon('headphones');
+const BiDonateHeart = createWerkIcon('info');
 
 type SocialIconProps = {
   id:

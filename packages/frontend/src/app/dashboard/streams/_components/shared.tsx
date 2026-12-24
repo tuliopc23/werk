@@ -1,8 +1,12 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiCloudDownload, BiLayer, BiNetworkChart } from 'react-icons/bi';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { cn } from '@aiostreams/ui/core/styling';
 import type { LiveStreamSession, StreamTransport } from '../queries';
+
+const BiCloudDownload = createWerkIcon('cloud');
+const BiLayer = createWerkIcon('info');
+const BiNetworkChart = createWerkIcon('info');
 
 const TRANSPORTS: Record<
   StreamTransport,

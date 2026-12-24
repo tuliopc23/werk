@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
-import { LuArrowDown, LuArrowUp, LuX } from 'react-icons/lu';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
 import { Select } from '@aiostreams/ui/select';
@@ -11,6 +11,10 @@ import { LANGUAGES, languageName } from '@/lib/languages';
 import { focusOn } from '@/lib/input';
 import { useSettingsLayer } from '@/lib/settings';
 import { SettingsRow } from './settings-card';
+
+const LuArrowDown = createWerkIcon('keyboard_arrow_down');
+const LuArrowUp = createWerkIcon('keyboard_arrow_up');
+const LuX = createWerkIcon('close');
 
 export const deviceOnly = (help: string) =>
   `${help} ${t`Kept on this device.`}`;

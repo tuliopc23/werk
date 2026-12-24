@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import {
@@ -7,16 +8,6 @@ import {
   type AnyRouter,
 } from '@tanstack/react-router';
 // Werk's navigation icons: Phosphor Bold, under the names the rest of the file uses.
-import {
-  PiBroadcastBold as BiLive,
-  PiBooksBold as BiLibrary,
-  PiCompassBold as BiCompass,
-  PiHouseLineBold as BiHomeAlt2,
-  PiSlidersHorizontalBold as BiCog,
-  PiMagnifyingGlassBold as BiSearch,
-  PiTrophyBold as BiTrophy,
-  PiArrowsLeftRightBold as BiTransferAlt,
-} from 'react-icons/pi';
 import {
   AppLayout,
   AppLayoutContent,
@@ -78,6 +69,15 @@ import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
 import { CornerMenu } from './nav/corner-menu';
 import { TOP_BAR_HEIGHT, TopTabs } from './nav/top-tabs';
+
+const BiLive = createWerkIcon('tv');
+const BiLibrary = createWerkIcon('description');
+const BiCompass = createWerkIcon('explore');
+const BiHomeAlt2 = createWerkIcon('home');
+const BiCog = createWerkIcon('tune');
+const BiSearch = createWerkIcon('search');
+const BiTrophy = createWerkIcon('sports_soccer');
+const BiTransferAlt = createWerkIcon('info');
 
 const PartyHost = React.lazy(() =>
   import('@/features/party/party-host').then((m) => ({ default: m.PartyHost }))

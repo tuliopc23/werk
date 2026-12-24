@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -37,7 +38,6 @@ import {
 } from '@/features/live-tv/lineup';
 import { setFeedGroups } from '@/features/live-tv/failover';
 import { Button, IconButton } from '@aiostreams/ui/button';
-import { BiMinus, BiPlus, BiSearch, BiTime, BiX } from 'react-icons/bi';
 import { currentHost } from '@/lib/hosts';
 import { airTime, dayLabel } from '@/lib/format';
 import { toast } from 'sonner';
@@ -86,6 +86,12 @@ import {
   ProgrammeDetails,
 } from './_components/channel-details';
 import { Guide, GuidePlaceholder, programmeAt } from './_components/guide';
+
+const BiMinus = createWerkIcon('remove');
+const BiPlus = createWerkIcon('add');
+const BiSearch = createWerkIcon('search');
+const BiTime = createWerkIcon('history');
+const BiX = createWerkIcon('close');
 
 const WIDE = '(min-width: 1024px)';
 const OWN_GROUPS = new Set([FAVOURITES, RECENT, ALL]);

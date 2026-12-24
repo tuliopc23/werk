@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router';
-import { BiHeart, BiLogOutCircle, BiSliderAlt } from 'react-icons/bi';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { CommandPaletteButton } from '@/components/shared/command-palette/search-button';
 import { PHONE_LAYOUT } from '@/components/shell/breakpoints';
@@ -16,6 +16,10 @@ import {
   dashboardPageAt,
   type DashboardPageInfo,
 } from './nav';
+
+const BiHeart = createWerkIcon('favorite');
+const BiLogOutCircle = createWerkIcon('logout');
+const BiSliderAlt = createWerkIcon('tune');
 
 export const PAGE_LIST = '/dashboard/pages';
 

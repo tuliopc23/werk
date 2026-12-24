@@ -1,11 +1,15 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Template } from '@aiostreams/core';
-import { PuzzleIcon, CloudIcon, CloudOffIcon } from 'lucide-react';
 import { GlowCard } from '@/components/shared/glow-card';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import MarkdownLite from '@/components/shared/markdown-lite';
 import { SourceBadge } from '@/components/shared/templates/steps/browse';
 import { templateRequirements } from '@/lib/templates/summary';
+
+const PuzzleIcon = createWerkIcon('extension');
+const CloudIcon = createWerkIcon('cloud');
+const CloudOffIcon = createWerkIcon('cloud');
 
 /**
  * Same information hierarchy as the cards in the setup browser — title, source,

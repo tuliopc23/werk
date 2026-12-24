@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { LuLoaderCircle } from 'react-icons/lu';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -18,6 +18,8 @@ import {
 } from '@/components/media/episodes';
 import { SeasonPills } from '@/components/media/season-pills';
 import { useSpoilers } from '@/lib/spoilers';
+
+const LuLoaderCircle = createWerkIcon('info');
 
 export function EpisodesSheet({
   item,

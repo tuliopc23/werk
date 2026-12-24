@@ -1,22 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  LuArrowDown,
-  LuArrowUp,
-  LuChevronLeft,
-  LuEllipsisVertical,
-  LuListVideo,
-  LuLoaderCircle,
-  LuPencil,
-  LuPlay,
-  LuPlus,
-  LuRepeat,
-  LuShuffle,
-  LuTrash2,
-} from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { DropdownMenu, DropdownMenuItem } from '@aiostreams/ui/dropdown-menu';
@@ -63,6 +50,19 @@ import { useVersionPicker } from '@/features/versions/version-picker';
 import { openPlaylists, setSheet, useSheet } from './sheet-state';
 import { useSpoilers } from '@/lib/spoilers';
 import { EmptyState } from '@/components/empty-state';
+
+const LuArrowDown = createWerkIcon('keyboard_arrow_down');
+const LuArrowUp = createWerkIcon('keyboard_arrow_up');
+const LuChevronLeft = createWerkIcon('chevron_left');
+const LuEllipsisVertical = createWerkIcon('more_vert');
+const LuListVideo = createWerkIcon('format_list_bulleted');
+const LuLoaderCircle = createWerkIcon('info');
+const LuPencil = createWerkIcon('edit');
+const LuPlay = createWerkIcon('play_arrow');
+const LuPlus = createWerkIcon('add');
+const LuRepeat = createWerkIcon('refresh');
+const LuShuffle = createWerkIcon('shuffle');
+const LuTrash2 = createWerkIcon('delete');
 
 const NAME_LENGTH = 200;
 /** Suggestions offered under a playlist. */

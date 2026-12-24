@@ -1,16 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import {
-  BiCheck,
-  BiChevronDown,
-  BiChevronUp,
-  BiDotsVerticalRounded,
-  BiDownload,
-  BiGridAlt,
-  BiListUl,
-} from 'react-icons/bi';
 import { Badge } from '@aiostreams/ui/badge';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Checkbox } from '@aiostreams/ui/checkbox';
@@ -59,6 +51,14 @@ import type { HistoryEntry, WebUser } from '@/lib/jellyfin/types';
 import { Anchor } from '@/components/anchor';
 import { useInView } from '@/hooks/use-in-view';
 import { NearCell } from '@/components/media/near-cell';
+
+const BiCheck = createWerkIcon('check');
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiChevronUp = createWerkIcon('keyboard_arrow_up');
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiDownload = createWerkIcon('download');
+const BiGridAlt = createWerkIcon('grid_view');
+const BiListUl = createWerkIcon('format_list_bulleted');
 
 type View = 'days' | 'table';
 

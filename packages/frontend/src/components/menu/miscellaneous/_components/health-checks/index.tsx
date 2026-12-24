@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState } from 'react';
 import { useUserData } from '@/context/userData';
 import { useStatus } from '@/context/status';
@@ -9,9 +10,13 @@ import { Select } from '@aiostreams/ui/select';
 import { Alert } from '@aiostreams/ui/alert';
 import { Modal } from '@aiostreams/ui/modal';
 import { toast } from 'sonner';
-import { FiActivity, FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import type { UserData } from '@aiostreams/core';
 import { testHealthCheck, type HealthCheckResult } from '@/lib/api';
+
+const FiActivity = createWerkIcon('bar_chart');
+const FiEdit2 = createWerkIcon('edit');
+const FiPlus = createWerkIcon('add');
+const FiTrash2 = createWerkIcon('delete');
 
 type HealthCheck = NonNullable<UserData['healthChecks']>[number];
 

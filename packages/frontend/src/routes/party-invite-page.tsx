@@ -1,12 +1,15 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BiCopy, BiLinkExternal } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Card } from '@aiostreams/ui/card';
 import { LoadingOverlay } from '@aiostreams/ui/loading-spinner';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import type { PartyRelayInfo } from '@aiostreams/core';
+
+const BiCopy = createWerkIcon('content_copy');
+const BiLinkExternal = createWerkIcon('link');
 
 /*
  * Where an invite link lands. The code stays in the address's fragment, which

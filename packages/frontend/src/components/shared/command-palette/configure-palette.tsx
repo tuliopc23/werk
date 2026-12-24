@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useDeferredValue, useMemo, useState } from 'react';
 import {
   CommandGroup,
@@ -14,7 +15,8 @@ import {
 } from '../../../../../core/src/utils/fieldMeta';
 import { buildHaystack, parseQuery, scoreItem } from './scoring';
 import { CommandPaletteShell, type CommandPaletteResult } from './shell';
-import { BiFilterAlt } from 'react-icons/bi';
+
+const BiFilterAlt = createWerkIcon('filter_alt');
 
 const FILTER_TABS: Array<{ id: FilterTabId; label: string }> = [
   { id: 'cache', label: 'Cache' },

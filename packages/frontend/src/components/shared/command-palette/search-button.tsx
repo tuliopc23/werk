@@ -1,4 +1,6 @@
-import { BiSearch } from 'react-icons/bi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
+
+const BiSearch = createWerkIcon('search');
 
 export function CommandPaletteButton({
   label,

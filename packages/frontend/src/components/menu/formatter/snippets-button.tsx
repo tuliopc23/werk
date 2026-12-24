@@ -1,10 +1,13 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { SNIPPETS } from '../../../../../core/src/utils/constants';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
-import { CopyIcon, PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
+
+const CopyIcon = createWerkIcon('content_copy');
+const PlusIcon = createWerkIcon('add');
 
 export function SnippetsButton({
   onInsert,

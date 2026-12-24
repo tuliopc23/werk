@@ -1,10 +1,10 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import {
-  LayoutTemplateIcon,
-  SlidersHorizontalIcon,
-  KeyRoundIcon,
-} from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const LayoutTemplateIcon = createWerkIcon('side_navigation');
+const SlidersHorizontalIcon = createWerkIcon('info');
+const KeyRoundIcon = createWerkIcon('lock');
 
 interface ChoiceProps {
   icon: React.ReactNode;

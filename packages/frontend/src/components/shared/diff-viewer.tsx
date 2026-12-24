@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, {
   useMemo,
   useState,
@@ -8,9 +9,11 @@ import React, {
 import { DiffItem, formatValue } from '../../utils/diff/diff';
 import { calculateLineDiff, LineDiff } from '../../utils/diff/text';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aiostreams/ui/tabs';
-import { ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from '@aiostreams/ui/button';
 import { toast } from 'sonner';
+
+const ChevronUp = createWerkIcon('keyboard_arrow_up');
+const ChevronDown = createWerkIcon('keyboard_arrow_down');
 
 export interface DiffAnnotation {
   /** Badge label shown next to the diff type badge. */

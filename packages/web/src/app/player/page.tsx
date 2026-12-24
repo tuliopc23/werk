@@ -1,17 +1,10 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  BiArrowBack,
-  BiChevronDown,
-  BiChevronUp,
-  BiCopy,
-  BiLayer,
-  BiRefresh,
-} from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -155,6 +148,13 @@ import { useSpoilers } from '@/lib/spoilers';
 import { stopsAtEnd } from '@/lib/playback/sleep-timer';
 import { setPaceSuspended } from '@/lib/perf/tier';
 import { useSleepTimer } from '@/features/player/sleep';
+
+const BiArrowBack = createWerkIcon('arrow_back');
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiChevronUp = createWerkIcon('keyboard_arrow_up');
+const BiCopy = createWerkIcon('content_copy');
+const BiLayer = createWerkIcon('info');
+const BiRefresh = createWerkIcon('refresh');
 
 interface PlayerProps {
   mini: boolean;

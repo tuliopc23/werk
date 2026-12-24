@@ -1,30 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useEffect } from 'react';
 import { useUserData } from '@/context/userData';
-import {
-  FaBolt,
-  FaClock,
-  FaFilm,
-  FaLanguage,
-  FaEquals,
-  FaTachometerAlt,
-  FaRegCopy,
-} from 'react-icons/fa';
 import { FaTextSlash } from 'react-icons/fa6';
-import {
-  MdCleaningServices,
-  MdHdrOn,
-  MdMovieFilter,
-  MdPerson,
-  MdSubtitles,
-  MdSurroundSound,
-  MdTextFields,
-  MdVideoLibrary,
-  MdMiscellaneousServices,
-} from 'react-icons/md';
-import { BiSolidCameraMovie } from 'react-icons/bi';
-import { BsRegex, BsSpeakerFill } from 'react-icons/bs';
-import { GoContainer, GoFileBinary } from 'react-icons/go';
-import { TbFilterCode } from 'react-icons/tb';
 import { Select } from '@aiostreams/ui/select';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { SettingsCard } from '../../shared/settings-card';
@@ -102,7 +79,30 @@ import { StatusResponse, UserData } from '@aiostreams/core';
 import type { IconType } from 'react-icons';
 import { toast } from 'sonner';
 import { Popover } from '@aiostreams/ui/popover';
-import { AiOutlineExclamationCircle } from 'react-icons/ai';
+
+const FaBolt = createWerkIcon('bolt');
+const FaClock = createWerkIcon('history');
+const FaFilm = createWerkIcon('movie');
+const FaLanguage = createWerkIcon('language');
+const FaEquals = createWerkIcon('info');
+const FaTachometerAlt = createWerkIcon('info');
+const FaRegCopy = createWerkIcon('info');
+const MdCleaningServices = createWerkIcon('info');
+const MdHdrOn = createWerkIcon('info');
+const MdMovieFilter = createWerkIcon('movie');
+const MdPerson = createWerkIcon('person');
+const MdSubtitles = createWerkIcon('subtitles');
+const MdSurroundSound = createWerkIcon('info');
+const MdTextFields = createWerkIcon('description');
+const MdVideoLibrary = createWerkIcon('movie');
+const MdMiscellaneousServices = createWerkIcon('info');
+const BiSolidCameraMovie = createWerkIcon('info', true);
+const BsRegex = createWerkIcon('info');
+const BsSpeakerFill = createWerkIcon('volume_up', true);
+const GoContainer = createWerkIcon('info');
+const GoFileBinary = createWerkIcon('description');
+const TbFilterCode = createWerkIcon('filter_alt');
+const AiOutlineExclamationCircle = createWerkIcon('warning');
 
 /** Create a `<SYNCED: url>` placeholder string. */
 function makeSyncedPlaceholder(url: string): string {

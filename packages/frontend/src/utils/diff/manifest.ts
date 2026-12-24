@@ -265,7 +265,7 @@ function buildAnnotations(
 
       if (isCatalogOrder) {
         map.set(pathStr, {
-          label: '⚑ CATALOG ORDER',
+          label: 'Catalog order',
           className: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
           severity: 'warning',
           description:
@@ -275,7 +275,7 @@ function buildAnnotations(
         const catalog = diff.newValue as ManifestCatalog | undefined;
         const label = catalog ? catalogLabel(catalog) : 'Unknown';
         map.set(pathStr, {
-          label: '⚑ NEW CATALOG',
+          label: 'New catalog',
           className: 'bg-green-500/10 text-green-400 border-green-500/20',
           severity: 'critical',
           description: `"${label}" was added. It won't appear in Stremio until you reinstall.`,
@@ -284,7 +284,7 @@ function buildAnnotations(
         const catalog = diff.oldValue as ManifestCatalog | undefined;
         const label = catalog ? catalogLabel(catalog) : 'Unknown';
         map.set(pathStr, {
-          label: '⚑ CATALOG REMOVED',
+          label: 'Catalog removed',
           className: 'bg-red-500/10 text-red-300 border-red-400/20',
           severity: 'critical',
           description: `"${label}" was removed. It will appear empty or broken in Stremio until you reinstall.`,
@@ -305,14 +305,14 @@ function buildAnnotations(
           diff.path[diff.path.length - 1] === 'isRequired';
         if (isExtraRequired) {
           map.set(pathStr, {
-            label: '⚑ EXTRA REQUIRED',
+            label: 'Extra required',
             className: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
             severity: 'warning',
             description: `An extra parameter's "required" status changed in catalog${ctxLabel ? `: ${ctxLabel}` : ''}.`,
           });
         } else {
           map.set(pathStr, {
-            label: '⚑ CATALOG CHANGED',
+            label: 'Catalog changed',
             className: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
             severity: 'warning',
             description: ctxLabel ? `In catalog: ${ctxLabel}` : undefined,
@@ -330,7 +330,7 @@ function buildAnnotations(
           hasNewIdPrefixes(diff, oldManifest.idPrefixes))
       ) {
         map.set(pathStr, {
-          label: '⚑ NEW ID PREFIXES',
+          label: 'New ID prefixes',
           className: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
           severity: 'critical',
           description:
@@ -360,7 +360,7 @@ function buildAnnotations(
               ? resource.name
               : 'this resource';
         map.set(pathStr, {
-          label: '⚑ NEW ID PREFIXES',
+          label: 'New ID prefixes',
           className: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
           severity: 'critical',
           description: `Stremio won't know that this install supports the new ID prefix(es) for the ${resourceName} resource. Until you reinstall, Stremio won't query AIOStreams for ${resourceName} content with these new prefixes.`,
@@ -383,7 +383,7 @@ function buildAnnotations(
             ? resource.name
             : 'Unknown';
       map.set(pathStr, {
-        label: '⚑ NEW RESOURCE',
+        label: 'New resource',
         className: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
         severity: 'critical',
         description: `${resourceName} support was added. Stremio won't request ${resourceName} content from AIOStreams until you reinstall — e.g. if subtitles were added, they won't appear until then.`,

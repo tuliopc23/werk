@@ -1,4 +1,4 @@
-import { BiChip } from 'react-icons/bi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { formatSpeed } from '@aiostreams/ui/core/format';
 import type { LiveStats } from '@/app/dashboard/engine/usenet/queries';
 import type {
@@ -6,6 +6,8 @@ import type {
   TorrentOverview,
 } from '@/app/dashboard/engine/queries';
 import { OverviewCard } from './overview-card';
+
+const BiChip = createWerkIcon('storage');
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (

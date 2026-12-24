@@ -1,7 +1,9 @@
-import { BiBarChartAlt2 } from 'react-icons/bi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { formatBytes, formatPercent } from '@aiostreams/ui/core/format';
 import { useBandwidth } from '@/app/dashboard/streams/queries';
 import { CardNote, OverviewCard } from './overview-card';
+
+const BiBarChartAlt2 = createWerkIcon('bar_chart');
 
 /**
  * Bytes served over the accounting period. The `30d` window *is* that period,

@@ -1,11 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import {
-  BiDotsVerticalRounded,
-  BiInfoCircle,
-  BiPlay,
-  BiSolidStar,
-} from 'react-icons/bi';
 import { Badge } from '@aiostreams/ui/badge';
 import { IconButton } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
@@ -46,6 +41,11 @@ import { fadeIn } from './fade-in';
 import { NearCell, scrollParent } from './near-cell';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useSpoilers } from '@/lib/spoilers';
+
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiInfoCircle = createWerkIcon('info');
+const BiPlay = createWerkIcon('play_arrow');
+const BiSolidStar = createWerkIcon('star', true);
 
 function episodeNumber(episode: BaseItemDto): string | null {
   const from = episode.IndexNumber;

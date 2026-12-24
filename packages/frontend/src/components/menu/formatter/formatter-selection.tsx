@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useEffect, useRef, useState } from 'react';
 import type { EditorView } from '@codemirror/view';
-import { Code2, Type } from 'lucide-react';
 import * as constants from '../../../../../core/src/utils/constants';
 import {
   BUILTIN_FORMATTER_DEFINITIONS,
@@ -17,12 +17,16 @@ import { Tooltip } from '@aiostreams/ui/tooltip';
 import { ImportModal } from '../../shared/import-modal';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { toast } from 'sonner';
-import { FaFileImport, FaFileExport } from 'react-icons/fa';
 import { SnippetsButton } from './snippets-button';
 import { FormatterBrowser } from './formatter-browser';
 import { FormatterPicker } from './formatter-picker';
 import { TemplateOutline } from './template-outline';
 import { getActiveSavedName, getTemplates } from './templates';
+
+const Code2 = createWerkIcon('code');
+const Type = createWerkIcon('info');
+const FaFileImport = createWerkIcon('description');
+const FaFileExport = createWerkIcon('description');
 
 // Client-only UI preference (not synced to userData): a plain-textarea fallback.
 const SIMPLE_EDITOR_KEY = 'aiostreams:formatter-simple-editor';

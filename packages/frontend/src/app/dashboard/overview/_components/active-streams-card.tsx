@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiPause, BiPlayCircle } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { AnimatedNumber } from '@/components/shared/animated-number';
 import { formatSpeed } from '@aiostreams/ui/core/format';
@@ -16,6 +16,9 @@ import {
   streamProgress,
 } from '@/app/dashboard/streams/_components/shared';
 import { CardNote, OverviewCard } from './overview-card';
+
+const BiPause = createWerkIcon('pause');
+const BiPlayCircle = createWerkIcon('play_circle');
 
 /** Past this the card stops being a glance; the full view lists everything. */
 const MAX_ROWS = 3;

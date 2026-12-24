@@ -85,6 +85,25 @@ export function ThemeStyles() {
   React.useEffect(() => {
     document.documentElement.toggleAttribute('data-blur-spoilers', spoilers);
   }, [spoilers]);
+  // Keep md3.io `data-theme-mode` synchronized with `data-werk-theme` so Shadow DOM roots follow light/dark.
+  React.useEffect(() => {
+    const sync = () => {
+      const mode =
+        document.documentElement.getAttribute('data-werk-theme') === 'light'
+          ? 'light'
+          : 'dark';
+      if (document.documentElement.getAttribute('data-theme-mode') !== mode) {
+        document.documentElement.setAttribute('data-theme-mode', mode);
+      }
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-werk-theme'],
+    });
+    return () => obs.disconnect();
+  }, []);
   const vars = React.useMemo(
     () =>
       Object.entries(themeVariables(colors))

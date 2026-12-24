@@ -1,7 +1,9 @@
-import { BiChip } from 'react-icons/bi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { formatBytes, formatDuration } from '@aiostreams/ui/core/format';
 import type { SystemMetrics } from '@/app/dashboard/system/use-system';
 import { OverviewCard, Reading } from './overview-card';
+
+const BiChip = createWerkIcon('storage');
 
 /**
  * Resource use in absolute terms: a percentage alone doesn't say whether an

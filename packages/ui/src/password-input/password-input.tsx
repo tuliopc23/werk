@@ -1,3 +1,4 @@
+import { createWerkIcon } from '../icons';
 import { cn } from '../core/styling';
 import * as React from 'react';
 import {
@@ -14,7 +15,9 @@ import {
   InputStyling,
 } from '../input';
 import * as PasswordToggleField from '@radix-ui/react-password-toggle-field';
-import { LuEye, LuEyeClosed } from 'react-icons/lu';
+
+const LuEye = createWerkIcon('visibility');
+const LuEyeClosed = createWerkIcon('visibility');
 
 /* -------------------------------------------------------------------------------------------------
  * PasswordInput

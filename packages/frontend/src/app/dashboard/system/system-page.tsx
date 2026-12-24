@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiPowerOff } from 'react-icons/bi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
@@ -27,6 +27,8 @@ import {
   type SystemMetrics,
 } from './use-system';
 import { formatBytes, formatDuration } from '@aiostreams/ui/core/format';
+
+const BiPowerOff = createWerkIcon('power_settings_new');
 
 function Gauge({
   label,

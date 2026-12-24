@@ -1,3 +1,4 @@
+import { createWerkIcon } from '../icons';
 import * as React from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import { cva, VariantProps } from 'class-variance-authority';
@@ -9,7 +10,8 @@ import {
 import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
 import { mergeRefs } from '../core/utils';
 import { Popover } from '../popover';
-import { AiOutlineExclamationCircle } from 'react-icons/ai';
+
+const AiOutlineExclamationCircle = createWerkIcon('warning');
 
 /* -------------------------------------------------------------------------------------------------
  * Anatomy

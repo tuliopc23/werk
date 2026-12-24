@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Heart, Search, Share2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { FormatterDefinition } from '../../../../../../core/src/utils/formatter-definitions';
 import { useUserData } from '@/context/userData';
@@ -21,6 +21,10 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { getTemplates } from '../templates';
 import { FormatterCard } from './formatter-card';
 import { useCardPreviews } from './use-card-previews';
+
+const Heart = createWerkIcon('favorite');
+const Search = createWerkIcon('search');
+const Share2 = createWerkIcon('share');
 
 export interface CommunityTabProps {
   enabled: boolean;

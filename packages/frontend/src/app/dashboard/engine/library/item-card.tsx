@@ -1,25 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import type { ReactElement } from 'react';
 import { toast } from 'sonner';
 import { Link, useNavigate } from '@tanstack/react-router';
-import {
-  BiArchiveIn,
-  BiBlock,
-  BiCheckShield,
-  BiCopy,
-  BiDotsVerticalRounded,
-  BiDownload,
-  BiExport,
-  BiFirstAid,
-  BiFolderOpen,
-  BiInfoCircle,
-  BiLock,
-  BiLockOpen,
-  BiPlay,
-  BiRefresh,
-  BiScan,
-  BiTrash,
-  BiWrench,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -44,6 +26,24 @@ import {
   type UsenetLibraryItem,
 } from './queries';
 import { keptProgress, STATE_LABEL, STATE_STYLE } from './item-state';
+
+const BiArchiveIn = createWerkIcon('extension');
+const BiBlock = createWerkIcon('block');
+const BiCheckShield = createWerkIcon('check');
+const BiCopy = createWerkIcon('content_copy');
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiDownload = createWerkIcon('download');
+const BiExport = createWerkIcon('info');
+const BiFirstAid = createWerkIcon('info');
+const BiFolderOpen = createWerkIcon('folder_open');
+const BiInfoCircle = createWerkIcon('info');
+const BiLock = createWerkIcon('lock');
+const BiLockOpen = createWerkIcon('lock_open');
+const BiPlay = createWerkIcon('play_arrow');
+const BiRefresh = createWerkIcon('refresh');
+const BiScan = createWerkIcon('qr_code_2');
+const BiTrash = createWerkIcon('delete');
+const BiWrench = createWerkIcon('tune');
 
 export type LibraryView = 'grid' | 'list';
 

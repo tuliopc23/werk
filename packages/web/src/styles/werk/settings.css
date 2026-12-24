@@ -1,9 +1,9 @@
-/* Settings: a calm two-column layout. Big section headings, rounded surfaces, readable descriptions. */
+/* Settings: M3 Expressive segmented grouped containers (20px outer / 6px inner / 2px gap). */
 
 html [data-ui='settings-tab-group'] {
-  border-radius: 1.5rem;
-  background-color: var(--paper);
-  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--mtrl-sys-color-surface-container-low, var(--paper));
+  border: none;
   padding: 0.5rem;
   box-shadow: none;
 }
@@ -12,16 +12,21 @@ html [data-ui='settings-tab'] {
   font-weight: 500;
   font-size: 0.95rem;
   padding-block: 0.55rem;
+  transition:
+    background-color var(--werk-spring-effects-fast-duration, 150ms)
+      var(--werk-spring-effects-fast, ease),
+    color var(--werk-spring-effects-fast-duration, 150ms)
+      var(--werk-spring-effects-fast, ease);
 }
 html [data-ui='settings-tab'][aria-selected='true'],
 html [data-ui='settings-tab'][data-state='active'] {
-  background-color: var(--foreground);
-  color: var(--background);
+  background-color: var(--mtrl-sys-color-secondary-container, var(--foreground));
+  color: var(--mtrl-sys-color-on-secondary-container, var(--background));
   font-weight: 600;
 }
 html [data-ui='settings-tab'][aria-selected='true'] svg,
 html [data-ui='settings-tab'][data-state='active'] svg {
-  color: #e64415;
+  color: var(--mtrl-sys-color-primary, #e64415);
 }
 html [data-ui='settings-tab-group'] > [class*='uppercase'],
 html [role='tablist'] [class*='uppercase'] {
@@ -29,11 +34,11 @@ html [role='tablist'] [class*='uppercase'] {
   letter-spacing: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--mtrl-sys-color-on-surface-variant, var(--muted));
 }
 html [data-ui='settings-search'] {
   border-radius: 9999px;
-  background-color: var(--paper);
+  background-color: var(--mtrl-sys-color-surface-container-high, var(--paper));
 }
 
 /* The panel's own heading. */
@@ -50,10 +55,10 @@ html [data-ui='settings-header'] [data-ui='section-title'] {
 }
 html [data-ui='settings-header-description'] {
   font-size: 1.05rem;
-  color: var(--muted-highlight);
+  color: var(--mtrl-sys-color-on-surface-variant, var(--muted-highlight));
 }
 
-/* Groups: a bold title, one line of context, a rounded surface of rows. */
+/* Groups: M3E segmented tonal cards (20px outer, 6px inner, 2px vertical gap). */
 html [data-ui='settings-card'] {
   margin-top: 2.5rem;
 }
@@ -61,24 +66,46 @@ html [data-ui='settings-card-title'] {
   font-family: var(--werk-font-heading);
   font-weight: 700;
   font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 html [data-ui='settings-card-description'] {
   font-size: 0.95rem;
-  color: var(--werk-ink-2);
+  color: var(--mtrl-sys-color-on-surface-variant, var(--werk-ink-2));
   max-width: 62ch;
 }
 html [data-ui='settings-card-body'] {
-  border-radius: 1.5rem;
-  background-color: var(--paper);
-  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 20px;
+  background-color: transparent;
+  border: none;
   box-shadow: none;
+  overflow: visible;
+}
+html [data-ui='settings-card-body'] > * + * {
+  border-top: none !important;
 }
 html [data-ui='settings-card-item'] {
   padding: 1.1rem 1.35rem;
+  background-color: var(--mtrl-sys-color-surface-container-low, var(--paper));
+  border-radius: 6px;
+  transition: background-color var(--werk-spring-effects-fast-duration, 150ms)
+    var(--werk-spring-effects-fast, ease);
+}
+html [data-ui='settings-card-item']:first-child {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+html [data-ui='settings-card-item']:last-child {
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+html [data-ui='settings-card-item']:only-child {
+  border-radius: 20px;
 }
 html [data-ui='settings-card-item']:hover {
-  background-color: var(--subtle);
+  background-color: var(--mtrl-sys-color-surface-container-high, var(--subtle));
 }
 html [data-ui='settings-card-item'] label,
 html [data-ui='settings-card-item'] [class*='font-medium'] {
@@ -88,12 +115,12 @@ html [data-ui='settings-card-item'] [class*='font-medium'] {
 html [data-ui='settings-card-item'] p,
 html [data-ui='settings-card-item'] [class*='text-sm'][class*='muted'] {
   line-height: 1.5;
-  color: var(--werk-ink-2);
+  color: var(--mtrl-sys-color-on-surface-variant, var(--werk-ink-2));
 }
 html [data-ui='settings-tab']:not([aria-selected='true']):not([data-state='active']) {
-  color: var(--werk-ink-2);
+  color: var(--mtrl-sys-color-on-surface-variant, var(--werk-ink-2));
 }
 html [data-ui='settings-tab']:not([aria-selected='true']):not([data-state='active']):hover {
-  color: var(--werk-ink);
-  background-color: var(--subtle-highlight);
+  color: var(--mtrl-sys-color-on-surface, var(--werk-ink));
+  background-color: var(--mtrl-sys-color-surface-container-high, var(--subtle-highlight));
 }

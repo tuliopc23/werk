@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import React from 'react';
 import { uiText } from '../core/text';
 import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
+import { WerkLoadingIndicator } from '../m3e';
 
 /* -------------------------------------------------------------------------------------------------
  * Anatomy
@@ -10,16 +11,12 @@ import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
 export const LoadingSpinnerAnatomy = defineStyleAnatomy({
   container: cva([
     'UI-LoadingSpinner__container',
-    'flex flex-col w-full items-center h-24 justify-center',
+    'flex flex-col w-full items-center h-24 justify-center gap-2',
   ]),
-  icon: cva([
-    'UI-LoadingSpinner__icon',
-    'inline w-10 h-10 me-2',
-    'text-gray-500',
-  ]),
+  icon: cva(['UI-LoadingSpinner__icon', 'inline-flex items-center justify-center']),
   title: cva([
     'UI-LoadingSpinner__title',
-    'text-base font-medium text-[--foreground] py-2',
+    'text-base font-medium text-[var(--mtrl-sys-color-on-surface)] py-1',
   ]),
 });
 
@@ -30,6 +27,8 @@ export const LoadingSpinnerAnatomy = defineStyleAnatomy({
 export type LoadingSpinnerProps = React.ComponentPropsWithRef<'div'> &
   ComponentAnatomy<typeof LoadingSpinnerAnatomy> & {
     spinner?: React.ReactNode;
+    size?: number;
+    contained?: boolean;
   };
 
 export const LoadingSpinner = React.forwardRef<
@@ -43,6 +42,8 @@ export const LoadingSpinner = React.forwardRef<
     iconClass,
     spinner,
     title,
+    size = 44,
+    contained = true,
     ...rest
   } = props;
 
@@ -50,11 +51,20 @@ export const LoadingSpinner = React.forwardRef<
     <div
       role="status"
       aria-live="polite"
-      className={cn(LoadingSpinnerAnatomy.container(), containerClass)}
+      className={cn(LoadingSpinnerAnatomy.container(), containerClass, className)}
       {...rest}
       ref={ref}
     >
-      {spinner ? spinner : <Spinner className={iconClass} />}
+      {spinner ? (
+        spinner
+      ) : (
+        <WerkLoadingIndicator
+          contained={contained}
+          size={size}
+          ariaLabel={typeof title === 'string' ? title : uiText.loading}
+          className={iconClass}
+        />
+      )}
       {title ? (
         <p className={LoadingSpinnerAnatomy.title()}>{title}</p>
       ) : (
@@ -67,92 +77,34 @@ export const LoadingSpinner = React.forwardRef<
 LoadingSpinner.displayName = 'LoadingSpinner';
 
 /* -------------------------------------------------------------------------------------------------
- * Spinner
+ * Spinner (inline / compact Werk-branded M3 Expressive LoadingIndicator)
  * -----------------------------------------------------------------------------------------------*/
 
-interface SpinnerProps extends React.ComponentPropsWithRef<'svg'> {
+interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
+  size?: number;
+  contained?: boolean;
   children?: React.ReactNode;
 }
 
-export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
+export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
   (props, ref) => {
-    const { children, className, ...rest } = props;
+    const { className, size = 32, contained = true, children: _children, ...rest } = props;
 
     return (
-      <svg
+      <span
+        ref={ref}
         aria-hidden="true"
         className={cn(LoadingSpinnerAnatomy.icon(), className)}
-        viewBox="0 0 100 100"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        ref={ref}
         {...rest}
       >
-        <circle
-          style={{ animationDelay: `${0 * 120}ms` }}
-          cx="18"
-          cy="18"
-          r="9"
-          fill="currentColor"
+        <WerkLoadingIndicator
+          contained={contained}
+          size={size}
+          ariaLabel={uiText.loading}
         />
-        <circle
-          style={{ animationDelay: `${1 * 120}ms` }}
-          cx="50"
-          cy="18"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          data-signal="true"
-          style={{ animationDelay: `${2 * 120}ms` }}
-          cx="82"
-          cy="18"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${1 * 120}ms` }}
-          cx="18"
-          cy="50"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${2 * 120}ms` }}
-          cx="50"
-          cy="50"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${3 * 120}ms` }}
-          cx="82"
-          cy="50"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${2 * 120}ms` }}
-          cx="18"
-          cy="82"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${3 * 120}ms` }}
-          cx="50"
-          cy="82"
-          r="9"
-          fill="currentColor"
-        />
-        <circle
-          style={{ animationDelay: `${4 * 120}ms` }}
-          cx="82"
-          cy="82"
-          r="9"
-          fill="currentColor"
-        />
-      </svg>
+      </span>
     );
   }
 );
+
+Spinner.displayName = 'Spinner';

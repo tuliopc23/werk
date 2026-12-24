@@ -1,19 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import type { ElementType, ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import {
-  BiBarChartAlt2,
-  BiChip,
-  BiCloudDownload,
-  BiCog,
-  BiCopy,
-  BiGlobe,
-  BiLibrary,
-  BiLoaderAlt,
-  BiMagnet,
-  BiPlug,
-  BiTransferAlt,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { IconButton } from '@aiostreams/ui/button';
 import { Popover } from '@aiostreams/ui/popover';
@@ -39,6 +27,18 @@ import {
   type EngineStatus,
 } from '../queries';
 import { MountCard } from './mount-card';
+
+const BiBarChartAlt2 = createWerkIcon('bar_chart');
+const BiChip = createWerkIcon('storage');
+const BiCloudDownload = createWerkIcon('cloud');
+const BiCog = createWerkIcon('settings');
+const BiCopy = createWerkIcon('content_copy');
+const BiGlobe = createWerkIcon('language');
+const BiLibrary = createWerkIcon('info');
+const BiLoaderAlt = createWerkIcon('info');
+const BiMagnet = createWerkIcon('info');
+const BiPlug = createWerkIcon('extension');
+const BiTransferAlt = createWerkIcon('info');
 
 const RUN_LABEL: Record<EngineRunState['state'], string> = {
   off: 'Off',

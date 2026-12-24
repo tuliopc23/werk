@@ -1,15 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import {
-  LuCopy,
-  LuLink,
-  LuLogOut,
-  LuQrCode,
-  LuShare2,
-  LuUserMinus,
-} from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Switch } from '@aiostreams/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aiostreams/ui/tabs';
@@ -33,6 +26,13 @@ import { QrCode } from '@/components/qr-code';
 import { closePartySheet, usePartySheetOpen } from './sheet-state';
 import { GUTTER, Section } from './common';
 import { Chat } from './chat';
+
+const LuCopy = createWerkIcon('content_copy');
+const LuLink = createWerkIcon('link');
+const LuLogOut = createWerkIcon('logout');
+const LuQrCode = createWerkIcon('qr_code_2');
+const LuShare2 = createWerkIcon('share');
+const LuUserMinus = createWerkIcon('person');
 
 type PartyTab = 'chat' | 'party';
 

@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bookmark, BookmarkPlus, Check, Pencil, Trash2, X } from 'lucide-react';
 import type { FormatterDefinition } from '../../../../../../core/src/utils/formatter-definitions';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Popover } from '@aiostreams/ui/popover';
@@ -11,6 +11,13 @@ import {
 } from '@aiostreams/ui/shared/confirmation-dialog';
 import { FormatterCard } from './formatter-card';
 import type { CardPreview } from './use-card-previews';
+
+const Bookmark = createWerkIcon('description');
+const BookmarkPlus = createWerkIcon('description');
+const Check = createWerkIcon('check');
+const Pencil = createWerkIcon('edit');
+const Trash2 = createWerkIcon('delete');
+const X = createWerkIcon('close');
 
 export interface SavedTabProps {
   saved: Record<string, FormatterDefinition>;

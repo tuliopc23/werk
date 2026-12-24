@@ -1,32 +1,32 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import type { IconType } from 'react-icons';
-import {
-  BiBlock,
-  BiBox,
-  BiCloudDownload,
-  BiCog,
-  BiFolderOpen,
-  BiData,
-  BiDownload,
-  BiFilm,
-  BiGroup,
-  BiHistory,
-  BiInfoCircle,
-  BiKey,
-  BiListUl,
-  BiMagnet,
-  BiNetworkChart,
-  BiParty,
-  BiPalette,
-  BiPlayCircle,
-  BiPlug,
-  BiScan,
-  BiShareAlt,
-  BiSitemap,
-  BiTachometer,
-  BiTv,
-  BiTransferAlt,
-  BiUserCheck,
-} from 'react-icons/bi';
+
+const BiBlock = createWerkIcon('block');
+const BiBox = createWerkIcon('extension');
+const BiCloudDownload = createWerkIcon('cloud');
+const BiCog = createWerkIcon('settings');
+const BiFolderOpen = createWerkIcon('folder_open');
+const BiData = createWerkIcon('info');
+const BiDownload = createWerkIcon('download');
+const BiFilm = createWerkIcon('movie');
+const BiGroup = createWerkIcon('group');
+const BiHistory = createWerkIcon('history');
+const BiInfoCircle = createWerkIcon('info');
+const BiKey = createWerkIcon('lock');
+const BiListUl = createWerkIcon('format_list_bulleted');
+const BiMagnet = createWerkIcon('info');
+const BiNetworkChart = createWerkIcon('info');
+const BiParty = createWerkIcon('group');
+const BiPalette = createWerkIcon('palette');
+const BiPlayCircle = createWerkIcon('play_circle');
+const BiPlug = createWerkIcon('extension');
+const BiScan = createWerkIcon('qr_code_2');
+const BiShareAlt = createWerkIcon('share');
+const BiSitemap = createWerkIcon('info');
+const BiTachometer = createWerkIcon('info');
+const BiTv = createWerkIcon('tv');
+const BiTransferAlt = createWerkIcon('info');
+const BiUserCheck = createWerkIcon('person');
 
 /**
  * Curated tab manifest. The schema-walker still generates the fields inside

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DndContext } from '@dnd-kit/core';
@@ -27,9 +28,12 @@ import { Switch } from '@aiostreams/ui/switch';
 import { Modal } from '@aiostreams/ui/modal';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { toast } from 'sonner';
-import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import type { Profile, UserData } from '@aiostreams/core';
 import { isOwner, profilesOf } from '../../../../../core/src/utils/profiles';
+
+const FiEdit2 = createWerkIcon('edit');
+const FiPlus = createWerkIcon('add');
+const FiTrash2 = createWerkIcon('delete');
 
 type VariantOptionList = React.ComponentProps<typeof VariantPills>['variants'];
 

@@ -1,16 +1,16 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import {
-  VscChromeClose,
-  VscChromeMaximize,
-  VscChromeMinimize,
-  VscChromeRestore,
-  VscScreenNormal,
-} from 'react-icons/vsc';
 import { cn } from '@aiostreams/ui/core/styling';
 import { appBridge } from '@/lib/hosts/shell/bridge';
 import { useAppPip } from '@/lib/hosts/shell/pip';
 import { currentHost } from '@/lib/hosts';
+
+const VscChromeClose = createWerkIcon('crop_square');
+const VscChromeMaximize = createWerkIcon('fullscreen');
+const VscChromeMinimize = createWerkIcon('minimize');
+const VscChromeRestore = createWerkIcon('crop_square');
+const VscScreenNormal = createWerkIcon('tv');
 
 const STRIP_PX = 40;
 const EDGE_PX = 4;

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { NumberInput } from '@aiostreams/ui/number-input';
 import { Switch } from '@aiostreams/ui/switch';
@@ -22,10 +23,11 @@ import {
   FaServer,
   FaTrashCan,
 } from 'react-icons/fa6';
-import { BiTestTube } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { toast } from 'sonner';
+const BiTestTube = createWerkIcon('code');
+
 // this component, accepts an option and returns a component that renders the option.
 // string - TextInput
 // number - NumberInput

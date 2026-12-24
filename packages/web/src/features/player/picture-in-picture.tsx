@@ -1,16 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import React from 'react';
-import {
-  LuPause,
-  LuPictureInPicture2,
-  LuPlay,
-  LuRotateCcw,
-  LuRotateCw,
-  LuSkipForward,
-  LuVolume2,
-  LuVolumeX,
-  LuX,
-} from 'react-icons/lu';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
 import type { PlayerController } from '@/lib/playback/controller';
@@ -23,6 +13,16 @@ import { usePlayerKeys } from './keys';
 import { SeekBar } from './seek-bar';
 import { skipLabel, type SegmentSkip } from './segments';
 import { useHeldSpeed } from './speed';
+
+const LuPause = createWerkIcon('pause');
+const LuPictureInPicture2 = createWerkIcon('picture_in_picture_alt');
+const LuPlay = createWerkIcon('play_arrow');
+const LuRotateCcw = createWerkIcon('replay');
+const LuRotateCw = createWerkIcon('refresh');
+const LuSkipForward = createWerkIcon('skip_next');
+const LuVolume2 = createWerkIcon('volume_up');
+const LuVolumeX = createWerkIcon('volume_off');
+const LuX = createWerkIcon('close');
 
 const PRESSABLE = 'button, [role="slider"]';
 /** How long a shortcut shows the controls for. */

@@ -1,40 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import {
-  LuActivity,
-  LuAudioLines,
-  LuCaptions,
-  LuCaptionsOff,
-  LuCheck,
-  LuChevronDown,
-  LuChevronLeft,
-  LuChevronRight,
-  LuCrop,
-  LuEar,
-  LuFilePlus,
-  LuGalleryVerticalEnd,
-  LuGauge,
-  LuLayers,
-  LuListOrdered,
-  LuListVideo,
-  LuMaximize,
-  LuMinimize,
-  LuMinus,
-  LuMoon,
-  LuPictureInPicture,
-  LuPlus,
-  LuRatio,
-  LuSignalHigh,
-  LuSlidersHorizontal,
-  LuStretchHorizontal,
-  LuTimer,
-  LuTv,
-  LuType,
-  LuUndo2,
-  LuUsers,
-  LuWandSparkles,
-} from 'react-icons/lu';
 import {
   DropdownMenu,
   DropdownMenuItem,
@@ -84,6 +51,39 @@ import {
   sleepLeftMs,
   sleepTimer,
 } from '@/lib/playback/sleep-timer';
+
+const LuActivity = createWerkIcon('bar_chart');
+const LuAudioLines = createWerkIcon('volume_up');
+const LuCaptions = createWerkIcon('subtitles');
+const LuCaptionsOff = createWerkIcon('subtitles');
+const LuCheck = createWerkIcon('check');
+const LuChevronDown = createWerkIcon('keyboard_arrow_down');
+const LuChevronLeft = createWerkIcon('chevron_left');
+const LuChevronRight = createWerkIcon('chevron_right');
+const LuCrop = createWerkIcon('fit_screen');
+const LuEar = createWerkIcon('info');
+const LuFilePlus = createWerkIcon('description');
+const LuGalleryVerticalEnd = createWerkIcon('info');
+const LuGauge = createWerkIcon('bolt');
+const LuLayers = createWerkIcon('layers');
+const LuListOrdered = createWerkIcon('format_list_bulleted');
+const LuListVideo = createWerkIcon('format_list_bulleted');
+const LuMaximize = createWerkIcon('fullscreen');
+const LuMinimize = createWerkIcon('minimize');
+const LuMinus = createWerkIcon('remove');
+const LuMoon = createWerkIcon('dark_mode');
+const LuPictureInPicture = createWerkIcon('picture_in_picture_alt');
+const LuPlus = createWerkIcon('add');
+const LuRatio = createWerkIcon('fit_screen');
+const LuSignalHigh = createWerkIcon('tv');
+const LuSlidersHorizontal = createWerkIcon('tune');
+const LuStretchHorizontal = createWerkIcon('info');
+const LuTimer = createWerkIcon('history');
+const LuTv = createWerkIcon('tv');
+const LuType = createWerkIcon('info');
+const LuUndo2 = createWerkIcon('replay');
+const LuUsers = createWerkIcon('group');
+const LuWandSparkles = createWerkIcon('bolt');
 
 /** Opens in the menu's place from a row under its list. */
 interface MenuPage {

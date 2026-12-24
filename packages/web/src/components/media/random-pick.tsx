@@ -1,9 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { BiInfoCircle, BiShuffle } from 'react-icons/bi';
-import { IoPlay } from 'react-icons/io5';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
@@ -24,6 +23,10 @@ import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { createLive, useLive } from '@/lib/live-value';
 import { useSpoilers } from '@/lib/spoilers';
+
+const BiInfoCircle = createWerkIcon('info');
+const BiShuffle = createWerkIcon('shuffle');
+const IoPlay = createWerkIcon('play_arrow');
 
 export type RandomSource =
   | { kind: 'episode'; series: BaseItemDto }

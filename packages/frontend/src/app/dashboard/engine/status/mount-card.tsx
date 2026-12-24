@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiRefresh } from 'react-icons/bi';
 import { Alert } from '@aiostreams/ui/alert';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Card } from '@aiostreams/ui/card';
@@ -11,6 +11,8 @@ import {
   type FuseMountState,
 } from '@/app/dashboard/settings/queries';
 import { useConfigValue } from '@/app/dashboard/settings/_components/use-config-value';
+
+const BiRefresh = createWerkIcon('refresh');
 
 /**
  * The FUSE mount is runtime state, not a setting: it can be unavailable on a

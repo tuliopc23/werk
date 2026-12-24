@@ -1,15 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
-import {
-  BiBlock,
-  BiDownload,
-  BiPencil,
-  BiPlus,
-  BiRefresh,
-  BiTrash,
-  BiUpload,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton, type ButtonProps } from '@aiostreams/ui/button';
 import { Checkbox } from '@aiostreams/ui/checkbox';
@@ -39,6 +31,14 @@ import {
   type Snapshot,
   type Trust,
 } from './shared';
+
+const BiBlock = createWerkIcon('block');
+const BiDownload = createWerkIcon('download');
+const BiPencil = createWerkIcon('edit');
+const BiPlus = createWerkIcon('add');
+const BiRefresh = createWerkIcon('refresh');
+const BiTrash = createWerkIcon('delete');
+const BiUpload = createWerkIcon('upload');
 
 type SourceMutationResult = Snapshot & { affected: number; failed: number };
 

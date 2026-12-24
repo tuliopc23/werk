@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { AnimatePresence, motion } from 'motion/react';
-import { BiArrowBack } from 'react-icons/bi';
 import type { QueryKey } from '@tanstack/react-query';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
@@ -9,6 +9,8 @@ import { Alert } from '@aiostreams/ui/alert';
 import { SimpleDropzone } from '@aiostreams/ui/simple-dropzone';
 import { useImportSettings } from '../queries';
 import { humanise } from '../tabs.config';
+
+const BiArrowBack = createWerkIcon('arrow_back');
 
 interface ParsedFile {
   /** Keys + values that will actually be sent to the server. */

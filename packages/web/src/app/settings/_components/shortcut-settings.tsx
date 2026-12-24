@@ -1,8 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import { LuPlus, LuUndo2, LuX } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { currentHost } from '@/lib/hosts';
 import {
@@ -21,6 +21,10 @@ import {
 import { settings, useSetting } from '@/lib/settings';
 import { KeyCaps } from '@/components/key-caps';
 import { SettingsCard, SettingsRow } from './settings-card';
+
+const LuPlus = createWerkIcon('add');
+const LuUndo2 = createWerkIcon('replay');
+const LuX = createWerkIcon('close');
 
 const groups = (): {
   group: ActionGroup;

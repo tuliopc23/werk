@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { BiErrorCircle, BiSearch, BiX } from 'react-icons/bi';
 import { Alert } from '@aiostreams/ui/alert';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
@@ -55,6 +55,10 @@ import {
   resolutionLabel,
   sourceLabel,
 } from './_components/media-info-modal';
+
+const BiErrorCircle = createWerkIcon('warning');
+const BiSearch = createWerkIcon('search');
+const BiX = createWerkIcon('close');
 
 const PAGE_SIZE = 20;
 

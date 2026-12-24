@@ -1,12 +1,15 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Modal } from '@aiostreams/ui/modal';
 import { IconButton } from '@aiostreams/ui/button';
 import { SwitchAnatomy } from '@aiostreams/ui/switch';
 import { cn } from '@aiostreams/ui/core/styling';
-import { LuLink, LuUsers } from 'react-icons/lu';
 import type { Audience, Toggle } from '@/lib/audiences';
 import type { Audiences } from '@/hooks/variants';
 import { UserAvatar } from './user-avatar';
+
+const LuLink = createWerkIcon('link');
+const LuUsers = createWerkIcon('group');
 
 export interface AudienceTarget {
   title: string;

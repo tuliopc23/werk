@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { BiCog } from 'react-icons/bi';
 import { DASHBOARD_PAGES, type DashboardPageInfo } from '@/app/dashboard/nav';
 import {
   TAB_MANIFEST,
@@ -14,6 +14,8 @@ import {
 import { useDashboardCommandPalette } from '@/context/dashboard-command-palette';
 import { buildHaystack, parseQuery, scoreItem, type Haystack } from './scoring';
 import { CommandPaletteShell, type CommandPaletteResult } from './shell';
+
+const BiCog = createWerkIcon('settings');
 
 type Target =
   | { kind: 'page'; href: string }

@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { IoPlay } from 'react-icons/io5';
 import { Alert } from '@aiostreams/ui/alert';
 import { Button } from '@aiostreams/ui/button';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
@@ -10,6 +10,8 @@ import { configureUrl } from '@/lib/paths';
 import { ticksToMs } from '@/lib/format';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+
+const IoPlay = createWerkIcon('play_arrow');
 
 export function NoDetails({
   item,

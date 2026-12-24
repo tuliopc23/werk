@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { motion } from 'motion/react';
-import { CheckIcon } from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Button } from '@aiostreams/ui/button';
 import { WizardStep, WIZARD_STEP_LABELS } from '@/lib/templates/types';
+
+const CheckIcon = createWerkIcon('check');
 
 interface SetupShellProps {
   /** Every step this run will visit, in order. */

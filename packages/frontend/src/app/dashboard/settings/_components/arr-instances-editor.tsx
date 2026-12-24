@@ -1,12 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  BiPlus,
-  BiTrash,
-  BiCheckCircle,
-  BiErrorCircle,
-  BiTestTube,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -26,6 +20,12 @@ import {
 } from '../queries';
 import { useSettingsPanelField } from './settings-panels';
 import { StringListField } from './custom-fields';
+
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
+const BiCheckCircle = createWerkIcon('check_circle');
+const BiErrorCircle = createWerkIcon('warning');
+const BiTestTube = createWerkIcon('code');
 
 /** Client-side editable instance row. */
 interface Draft {

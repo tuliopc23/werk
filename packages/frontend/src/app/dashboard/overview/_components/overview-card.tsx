@@ -1,8 +1,10 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Link } from '@tanstack/react-router';
-import { BiChevronRight } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const BiChevronRight = createWerkIcon('chevron_right');
 
 /** An overview widget; with `to`, the whole card links to its full view. */
 export function OverviewCard({

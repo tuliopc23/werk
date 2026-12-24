@@ -1,0 +1,109 @@
+/* ==========================================================================
+ * Werk Forms Visual Harmony Layer
+ * Harmonizes all untouched @aiostreams/ui Radix / Zag / react-hook-form
+ * controls, CodeMirror editors, and @dnd-kit lists onto --mtrl-sys-* tokens
+ * without modifying any form DOM structure, validation, or JS behavior.
+ * ========================================================================== */
+
+:root {
+  --input-bg: var(--mtrl-sys-color-surface-container-highest);
+  --input-border: var(--mtrl-sys-color-outline-variant);
+  --input-border-hover: var(--mtrl-sys-color-outline);
+  --input-focus: var(--mtrl-sys-color-primary);
+  --input-radius: var(--mtrl-sys-shape-corner-medium, 12px);
+}
+
+/* Text inputs, textareas, password/number/duration/select triggers */
+.UI-Input__root,
+.UI-Textarea__root,
+.UI-NativeSelect__root,
+.UI-Select__trigger,
+.UI-Combobox__trigger,
+.UI-NumberInput__input {
+  background-color: var(--mtrl-sys-color-surface-container-lowest);
+  color: var(--mtrl-sys-color-on-surface);
+  border-color: var(--mtrl-sys-color-outline-variant);
+  border-radius: var(--mtrl-sys-shape-corner-medium);
+  font-family: var(--mtrl-ref-typeface-plain);
+  transition:
+    border-color var(--werk-spring-effects-fast-duration)
+      var(--werk-spring-effects-fast),
+    background-color var(--werk-spring-effects-fast-duration)
+      var(--werk-spring-effects-fast),
+    box-shadow var(--werk-spring-effects-fast-duration)
+      var(--werk-spring-effects-fast);
+}
+
+.UI-Input__root:hover,
+.UI-Textarea__root:hover,
+.UI-NativeSelect__root:hover,
+.UI-Select__trigger:hover,
+.UI-Combobox__trigger:hover,
+.UI-NumberInput__input:hover {
+  border-color: var(--mtrl-sys-color-outline);
+}
+
+.UI-Input__root:focus,
+.UI-Input__root:focus-within,
+.UI-Textarea__root:focus,
+.UI-NativeSelect__root:focus,
+.UI-Select__trigger:focus-visible,
+.UI-Combobox__trigger:focus-visible,
+.UI-NumberInput__input:focus {
+  border-color: var(--mtrl-sys-color-primary);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--mtrl-sys-color-primary) 26%, transparent);
+  outline: none;
+}
+
+/* Labels & helper text */
+.UI-BasicField__label {
+  font-family: var(--mtrl-ref-typeface-plain);
+  font-weight: 600;
+  color: var(--mtrl-sys-color-on-surface);
+}
+
+.UI-BasicField__help {
+  font-family: var(--mtrl-ref-typeface-plain);
+  color: var(--mtrl-sys-color-on-surface-variant);
+}
+
+.UI-BasicField__error {
+  font-family: var(--mtrl-ref-typeface-plain);
+  color: var(--mtrl-sys-color-error);
+}
+
+/* Switches, checkboxes, radios, sliders */
+.UI-Switch__root[data-state='checked'],
+.UI-Checkbox__root[data-state='checked'],
+.UI-RadioGroup__item[data-state='checked'] {
+  background-color: var(--mtrl-sys-color-primary);
+  border-color: var(--mtrl-sys-color-primary);
+}
+
+.UI-Switch__root[data-state='unchecked'] {
+  background-color: var(--mtrl-sys-color-surface-container-highest);
+  border-color: var(--mtrl-sys-color-outline);
+}
+
+/* Select / Combobox popovers inside forms */
+.UI-Select__content,
+.UI-Combobox__content {
+  background-color: var(--mtrl-sys-color-surface-container-high);
+  color: var(--mtrl-sys-color-on-surface);
+  border-color: var(--mtrl-sys-color-outline-variant);
+  border-radius: var(--mtrl-sys-shape-corner-large);
+}
+
+/* CodeMirror editors harmonized to recessed surface-container-lowest */
+.cm-editor {
+  background-color: var(--mtrl-sys-color-surface-container-lowest) !important;
+  border: 1px solid var(--mtrl-sys-color-outline-variant);
+  border-radius: var(--mtrl-sys-shape-corner-medium);
+  overflow: hidden;
+}
+
+.cm-editor.cm-focused {
+  border-color: var(--mtrl-sys-color-primary);
+  outline: none;
+}

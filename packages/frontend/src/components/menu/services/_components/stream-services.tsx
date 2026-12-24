@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useStatus } from '@/context/status';
 import { useUserData } from '@/context/userData';
 import { useState, useEffect } from 'react';
@@ -23,7 +24,6 @@ import {
   useSensor,
 } from '@dnd-kit/core';
 import { Button, IconButton } from '@aiostreams/ui/button';
-import { FiSettings, FiSearch } from 'react-icons/fi';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Switch } from '@aiostreams/ui/switch';
@@ -35,13 +35,16 @@ import TemplateOption, {
 } from '../../../shared/template-option';
 import MarkdownLite from '../../../shared/markdown-lite';
 import { Tooltip } from '@aiostreams/ui/tooltip';
-import { BiTestTube } from 'react-icons/bi';
 import type {
   QbittorrentTest,
   StatusResponse,
   UserData,
 } from '@aiostreams/core';
 import { api } from '@/lib/api';
+
+const FiSettings = createWerkIcon('settings');
+const FiSearch = createWerkIcon('search');
+const BiTestTube = createWerkIcon('code');
 
 type ConfiguredService = Exclude<UserData['services'], undefined>[number];
 type CapabilityToggles = NonNullable<ConfiguredService['capabilities']>;

@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiShuffle } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { useSession } from '@/lib/jellyfin/session';
@@ -32,6 +32,8 @@ import {
   useSortParam,
   type SortKey,
 } from '@/components/media/sort-picker';
+
+const BiShuffle = createWerkIcon('shuffle');
 
 const KINDS = [
   {

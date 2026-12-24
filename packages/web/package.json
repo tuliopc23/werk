@@ -8,19 +8,18 @@
     "dev:standalone": "rsbuild dev --env-mode standalone",
     "build": "rsbuild build",
     "build:standalone": "rsbuild build --env-mode standalone",
-    "build:legacy": "rsbuild build --env-mode legacy",
     "typecheck": "tsc --noEmit",
     "preview": "rsbuild preview",
     "lint": "eslint src",
     "i18n:extract": "lingui extract --clean && lingui extract-template",
-    "test": "tsx --test \"src/**/*.test.ts\" compat/postcss-tv.test.cjs compat/compat.test.cjs"
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "browserslist": [
-    "chrome >= 94",
-    "edge >= 94",
-    "firefox >= 115",
-    "safari >= 15.4",
-    "ios_saf >= 15.4"
+    "chrome >= 114",
+    "edge >= 114",
+    "firefox >= 125",
+    "safari >= 17.2",
+    "ios_saf >= 17.2"
   ],
   "devDependencies": {
     "@aiostreams/core": "workspace:*",

@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { PiPlayFill } from 'react-icons/pi';
 import { Button } from '@aiostreams/ui/button';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import type { Fixture, MatchedStream } from '@aiostreams/core/src/sports/types';
@@ -18,6 +18,8 @@ import {
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { matchPath, statusLabel, TeamCrest, useScores } from './parts';
 import { watchSoon } from './lead';
+
+const PiPlayFill = createWerkIcon('play_arrow', true);
 
 /**
  * Plays one of a match's channels. The others, best first, stand by: a feed

@@ -1,6 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { Bookmark, ChevronsUpDown, Layers, PenLine } from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const Bookmark = createWerkIcon('description');
+const ChevronsUpDown = createWerkIcon('unfold_more');
+const Layers = createWerkIcon('layers');
+const PenLine = createWerkIcon('edit');
 
 export type FormatterKind = 'builtin' | 'customised' | 'saved' | 'custom';
 

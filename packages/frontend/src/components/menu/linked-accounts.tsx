@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { LuLink2, LuRefreshCw, LuSettings } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { Select } from '@aiostreams/ui/select';
@@ -47,6 +47,10 @@ import {
   type LinkedAccountPlatformInfo,
   type Credentials,
 } from '@/lib/api';
+
+const LuLink2 = createWerkIcon('link');
+const LuRefreshCw = createWerkIcon('refresh');
+const LuSettings = createWerkIcon('settings');
 
 function relativeTime(timestamp?: number): string {
   if (!timestamp) return 'never';

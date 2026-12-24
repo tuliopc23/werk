@@ -1,7 +1,12 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { BiChevronLeft, BiHeart, BiMenu, BiSearch } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const BiChevronLeft = createWerkIcon('chevron_left');
+const BiHeart = createWerkIcon('favorite');
+const BiMenu = createWerkIcon('format_list_bulleted');
+const BiSearch = createWerkIcon('search');
 
 export function DonateButton({
   onClick,

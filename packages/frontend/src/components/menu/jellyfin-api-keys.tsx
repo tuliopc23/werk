@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { FiCopy, FiKey, FiTrash2 } from 'react-icons/fi';
 import type { UserData } from '@aiostreams/core';
 import { useUserData } from '@/context/userData';
 import { APIError, getJellyfinApiKeyToken } from '@/lib/api';
@@ -12,6 +12,10 @@ import {
   ConfirmationDialog,
   useConfirmationDialog,
 } from '@aiostreams/ui/shared/confirmation-dialog';
+
+const FiCopy = createWerkIcon('content_copy');
+const FiKey = createWerkIcon('lock');
+const FiTrash2 = createWerkIcon('delete');
 
 type ApiKey = NonNullable<NonNullable<UserData['jellyfin']>['apiKeys']>[number];
 

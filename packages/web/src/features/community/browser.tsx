@@ -1,9 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { LuHeart } from 'react-icons/lu';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -16,6 +16,8 @@ import {
   useCommunity,
   type CommunityCard,
 } from '@/lib/community';
+
+const LuHeart = createWerkIcon('favorite');
 
 /** Items of one kind on the server's community site, to add here. */
 export function CommunityBrowser({

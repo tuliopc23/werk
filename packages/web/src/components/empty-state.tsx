@@ -1,6 +1,7 @@
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
-import { PiArrowClockwiseBold } from 'react-icons/pi';
+import { werkIconSvg } from '@aiostreams/ui/icons';
+import { Button as M3Button } from '@aiostreams/ui/m3e';
 import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 
 export interface EmptyAction {
@@ -35,25 +36,30 @@ export function EmptyState({
     >
       <WerkMark />
       {title && <h2 data-ui="empty-state-title">{title}</h2>}
-      {children && <p className="text-[--muted]">{children}</p>}
+      {children && (
+        <p className="text-[var(--mtrl-sys-color-on-surface-variant)]">
+          {children}
+        </p>
+      )}
       {(action || retry) && (
         <div data-ui="empty-state-actions" data-nav-row>
           {retry && (
-            <button type="button" data-ui="empty-state-action" onClick={retry}>
-              <PiArrowClockwiseBold aria-hidden />
+            <M3Button
+              variant="filled"
+              icon={werkIconSvg('refresh', { size: 18 })}
+              onClick={retry}
+            >
               <Trans>Retry</Trans>
-            </button>
+            </M3Button>
           )}
           {action && (
-            <button
-              type="button"
-              data-ui="empty-state-action"
-              data-quiet={retry ? true : undefined}
+            <M3Button
+              variant={retry ? 'tonal' : 'filled'}
               onClick={action.onClick}
             >
               {action.icon}
               {action.label}
-            </button>
+            </M3Button>
           )}
         </div>
       )}

@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { PiEyeBold, PiEyeSlashBold } from 'react-icons/pi';
 import type { Fixture, Team } from '@aiostreams/core/src/sports/types';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import { navigate, to } from '@/lib/paths';
@@ -9,6 +9,9 @@ import { clockTime, dayLabel } from '@/lib/format';
 import { createLive, useLive } from '@/lib/live-value';
 import { settings, useSetting } from '@/lib/settings';
 import { isLive } from '@/lib/sports/data';
+
+const PiEyeBold = createWerkIcon('visibility');
+const PiEyeSlashBold = createWerkIcon('visibility');
 
 export function Crest({
   name,

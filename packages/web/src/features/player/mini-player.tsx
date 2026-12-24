@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { LuPause, LuPlay, LuX } from 'react-icons/lu';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
@@ -22,6 +22,10 @@ import { useDocumentPip } from '@/lib/playback/document-pip';
 import { settings, useSetting, type MiniCorner } from '@/lib/settings';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
+
+const LuPause = createWerkIcon('pause');
+const LuPlay = createWerkIcon('play_arrow');
+const LuX = createWerkIcon('close');
 
 const NARROW = '(max-width: 639px)';
 export const MINI_MOVE_MS = 220;

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   DndContext,
@@ -17,7 +18,10 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
-import { FaRegTrashAlt, FaArrowUp, FaArrowDown } from 'react-icons/fa';
+
+const FaRegTrashAlt = createWerkIcon('info');
+const FaArrowUp = createWerkIcon('keyboard_arrow_up');
+const FaArrowDown = createWerkIcon('keyboard_arrow_down');
 
 export const rowClass =
   'px-2.5 py-2 bg-[var(--background)] rounded-[--radius-md] border flex gap-3 relative';

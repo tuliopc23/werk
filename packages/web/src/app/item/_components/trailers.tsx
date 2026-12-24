@@ -1,8 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiMoviePlay } from 'react-icons/bi';
-import { LuPlay } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { focusOn, keyboardFocus, useRestoreFocus } from '@/lib/input';
@@ -17,6 +16,9 @@ import {
 } from '@/lib/playback/trailers';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { ItemTrailerContext } from './trailer';
+
+const BiMoviePlay = createWerkIcon('movie');
+const LuPlay = createWerkIcon('play_arrow');
 
 export function TrailerButton({
   item,

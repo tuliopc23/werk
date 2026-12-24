@@ -1,9 +1,14 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { motion } from 'motion/react';
-import { PiPauseDuotone, PiPlayDuotone } from 'react-icons/pi';
-import { LuFastForward, LuRotateCcw, LuRotateCw } from 'react-icons/lu';
 import { clock } from '@/lib/format';
 import { createLive, useLive, type Live } from '@/lib/live-value';
+
+const PiPauseDuotone = createWerkIcon('pause');
+const PiPlayDuotone = createWerkIcon('play_arrow');
+const LuFastForward = createWerkIcon('fast_forward');
+const LuRotateCcw = createWerkIcon('replay');
+const LuRotateCw = createWerkIcon('refresh');
 
 export function Notice({ text }: { text: string }) {
   return (

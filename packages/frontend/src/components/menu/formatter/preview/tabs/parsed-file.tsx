@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 import * as constants from '../../../../../../../core/src/utils/constants';
 import { ParsedFile } from '../../../../../../../core/src/db/schemas';
 import { IconButton, Button } from '@aiostreams/ui/button';
@@ -17,6 +17,8 @@ import {
   useFieldState,
 } from '../fields';
 import { PreviewInput, splitList } from '../state';
+
+const RotateCcw = createWerkIcon('replay');
 
 /** Radix rejects an empty option value, so absence needs a sentinel. */
 const NONE = '__none__';

@@ -1,10 +1,10 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { flushSync } from 'react-dom';
-import { BiInfoCircle } from 'react-icons/bi';
-import { IoPlay } from 'react-icons/io5';
 import { Button, IconButton } from '@aiostreams/ui/button';
+import { WerkSplitButton } from '@aiostreams/ui/m3e';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
@@ -38,6 +38,9 @@ import {
   TrailerVeil,
   useTrailersOn,
 } from '@/features/trailers/preview';
+
+const BiInfoCircle = createWerkIcon('info');
+const IoPlay = createWerkIcon('play_arrow');
 
 const DRAG_SLOP_PX = 8;
 const LAND_SHARE = 0.35;
@@ -348,17 +351,30 @@ function HeroDetails({
           className="flex flex-wrap gap-2 max-sm:justify-center"
         >
           {playable && (
-            <Button
-              data-ui="hero-action"
-              data-name="play"
-              intent="white"
-              className="rounded-full max-sm:min-w-40"
-              leftIcon={<IoPlay className="text-xl" />}
-              onClick={() => play()}
-              {...holdPlay}
-            >
-              <Trans>Play</Trans>
-            </Button>
+            <div data-ui="hero-action" data-name="play" {...holdPlay}>
+              <WerkSplitButton
+                label={t`Play`}
+                icon="play_arrow"
+                iconFilled
+                variant="filled"
+                trailingLabel={t`Playback options`}
+                onClick={() => play()}
+                items={[
+                  {
+                    value: 'versions',
+                    label: t`Choose version`,
+                    icon: 'layers',
+                    onSelect: () => play({ pick: true }),
+                  },
+                  {
+                    value: 'info',
+                    label: t`More info`,
+                    icon: 'info',
+                    onSelect: open,
+                  },
+                ]}
+              />
+            </div>
           )}
           {playable && phone ? (
             <IconButton

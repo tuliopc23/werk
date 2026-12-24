@@ -1,10 +1,13 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { useFormContext, useFormState } from 'react-hook-form';
-import { FiRotateCcw, FiSave } from 'react-icons/fi';
 import { Alert } from '@aiostreams/ui/alert';
 import { Button } from '@aiostreams/ui/button';
 import { Field } from '@aiostreams/ui/form';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const FiRotateCcw = createWerkIcon('replay');
+const FiSave = createWerkIcon('save');
 
 /**
  * Ported 1:1 from seanime's `settings-submit-button.tsx`, minus jotai — dirty

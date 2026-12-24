@@ -11,8 +11,9 @@ html {
   --card-w-wide: calc(var(--card-wide-base) * var(--card-scale));
   /* Rows space their cards by their slides' padding, which is the same. */
   --card-gap: 1rem;
-  /* One radius for every card's picture, its placeholder and its preview. */
-  --card-radius: 0.875rem;
+  /* One radius for every card's picture, its placeholder and its preview (M3E large: 16px). */
+  --card-radius: var(--mtrl-sys-shape-corner-large, 16px);
+  --card-radius-pressed: 10px;
 }
 html[data-card-size='small'] {
   --card-scale: 0.82;
@@ -24,7 +25,7 @@ html[data-card-size='large'] {
   html {
     --card-poster-base: 9.5rem;
     --card-wide-base: 18rem;
-    --card-radius: 1.25rem;
+    --card-radius: var(--mtrl-sys-shape-corner-large, 16px);
   }
 }
 @media (min-width: 1024px) {
@@ -60,9 +61,14 @@ html[data-card-size='large'] {
   width: 100%;
   overflow: hidden;
   border-radius: var(--card-radius);
-  background-color: var(--werk-raised, #232321);
-  box-shadow: 0 0 0 1px var(--border);
-  transition: transform 0.25s ease;
+  background-color: var(--mtrl-sys-color-surface-container-low, #1b1b19);
+  transition:
+    transform var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease),
+    border-radius var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease),
+    background-color var(--werk-spring-effects-fast-duration, 150ms)
+      var(--werk-spring-effects-fast, ease);
 }
 [data-card-frame][data-ratio='poster'] {
   aspect-ratio: 2 / 3;
@@ -71,25 +77,22 @@ html[data-card-size='large'] {
   aspect-ratio: 16 / 9;
 }
 
-/* Lift when pointed at or in hand; press sinks it back. Shadows change at
-   once: easing one repaints the card every frame. */
+/* M3 Expressive hover/focus elevation & 16px -> 10px tactile press corner morph. */
 @media (hover: hover) {
   [data-card]:hover [data-card-frame] {
-    transform: translateY(-4px);
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 22px 40px -20px rgba(0, 0, 0, 0.8);
+    background-color: var(--mtrl-sys-color-surface-container-high, #242422);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 22px 40px -20px rgba(0, 0, 0, 0.78);
   }
 }
 [data-card][data-focus='own']:focus-visible [data-card-frame] {
-  transform: translateY(-4px);
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 22px 40px -20px rgba(0, 0, 0, 0.8);
+  background-color: var(--mtrl-sys-color-surface-container-high, #242422);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, 0.78);
 }
 [data-card][data-focus='own']:active [data-card-frame] {
+  border-radius: var(--card-radius-pressed);
   transform: scale(0.97);
-  transition-duration: 0.08s;
 }
 
 /* TV engines draw outlines square, so a card's focus there is a ring of
@@ -119,7 +122,7 @@ html[data-pointer-focus]
   box-shadow: 0 0 0 2px var(--werk-signal, #e64415);
 }
 
-/* Phones and lite mode: no lift, a hairline only; far cheaper to scroll. */
+/* Phones, reduced motion, and lite mode: no lift/morph, far cheaper to scroll. */
 @media (hover: none), (max-width: 640px) {
   [data-card-frame] {
     transition: none;
@@ -128,9 +131,21 @@ html[data-pointer-focus]
     transform: none;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  [data-card-frame] {
+    transition: none;
+  }
+  [data-card]:hover [data-card-frame],
+  [data-card][data-focus='own']:focus-visible [data-card-frame],
+  [data-card][data-focus='own']:active [data-card-frame] {
+    transform: none;
+    border-radius: var(--card-radius);
+  }
+}
 html[data-perf] [data-card-frame] {
   transform: none !important;
-  transition: none;
+  border-radius: var(--card-radius) !important;
+  transition: none !important;
 }
 
 /* ---------- Fixed badge slots: status top-start, state top-end ---------- */
@@ -161,16 +176,15 @@ html[data-perf] [data-card-frame] {
   z-index: 2;
   inset-inline: 0.5rem;
   bottom: 0.5rem;
-  height: 0.25rem;
+  height: 3px;
   overflow: hidden;
   border-radius: 9999px;
-  background-color: rgba(0, 0, 0, 0.55);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background-color: var(--mtrl-sys-color-surface-container-highest, #2f2e2b);
 }
 [data-ui='progress-bar-fill'] {
   height: 100%;
   border-radius: inherit;
-  background-color: var(--werk-signal, #e64415);
+  background-color: var(--mtrl-sys-color-primary, #e64415);
 }
 [data-tv] [data-ui='progress-bar'] {
   height: 0.35rem;

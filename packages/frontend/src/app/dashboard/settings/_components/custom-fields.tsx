@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { useController, useFormContext } from 'react-hook-form';
-import { BiPlus, BiTrash } from 'react-icons/bi';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { NumberInput } from '@aiostreams/ui/number-input';
 import { Switch } from '@aiostreams/ui/switch';
@@ -18,6 +18,9 @@ import {
 import { parseDuration, formatDurationMs } from '@aiostreams/ui/core/format';
 import MarkdownLite from '@/components/shared/markdown-lite';
 import type { SettingsUiHint } from '../queries';
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
+
 /** Sentinel value that signals "clear this secret" on save. */
 export const SECRET_CLEAR_SENTINEL = '\x00CLEAR\x00';
 

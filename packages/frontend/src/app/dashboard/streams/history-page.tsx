@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiSearch, BiTrash } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Select } from '@aiostreams/ui/select';
@@ -33,6 +33,9 @@ import {
   displayUser,
   relativeTime,
 } from './_components/shared';
+
+const BiSearch = createWerkIcon('search');
+const BiTrash = createWerkIcon('delete');
 
 const PAGE_SIZE = 50;
 

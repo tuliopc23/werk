@@ -1,6 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { LuUser } from 'react-icons/lu';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const LuUser = createWerkIcon('person');
 
 export interface VariantOption {
   id: string;

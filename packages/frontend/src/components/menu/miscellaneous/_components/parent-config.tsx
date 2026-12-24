@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState, useMemo } from 'react';
 import { useUserData } from '@/context/userData';
 import { SettingsCard } from '../../../shared/settings-card';
@@ -8,10 +9,12 @@ import { Select } from '@aiostreams/ui/select';
 import { Modal } from '@aiostreams/ui/modal';
 import { verifyParentConfig } from '@/lib/api';
 import { toast } from 'sonner';
-import { GoLink, GoUnlink } from 'react-icons/go';
-import { FiSettings } from 'react-icons/fi';
 import type { ParentConfig, FieldGroup } from '@aiostreams/core';
 import { FIELD_META } from '../../../../../../core/src/utils/fieldMeta';
+
+const GoLink = createWerkIcon('link');
+const GoUnlink = createWerkIcon('link_off');
+const FiSettings = createWerkIcon('settings');
 
 type MergeStrategy = 'inherit' | 'extend' | 'override';
 type BinaryMergeStrategy = 'inherit' | 'override';

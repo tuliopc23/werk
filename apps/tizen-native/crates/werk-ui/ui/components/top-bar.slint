@@ -1,13 +1,16 @@
 import { Glass } from "glass.slint";
 import { Theme } from "../theme.slint";
-import { Nav } from "../models.slint";
+import { Nav, Perf } from "../models.slint";
 
 // The frosted surface the web app calls glass.
 export component TopBar inherits Rectangle {
     y: Nav.shown ? 0px : -180px;
     width: 1280px;
     height: 135px;
-    animate y { duration: 300ms; easing: ease; }
+    animate y {
+        duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+        easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+    }
 
     if Nav.top-bar == "bar": Rectangle {
         height: 110px;
@@ -51,7 +54,11 @@ export component TopBar inherits Rectangle {
             accessible-role: AccessibleRole.tab;
             accessible-label: Nav.names[i];
             accessible-description: Nav.focused == i ? "focused" : "";
-            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
+            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.secondary-container : transparent;
+            animate background {
+                duration: Perf.light ? 0ms : Theme.motion-effects-fast;
+                easing: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+            }
             Image {
                 x: 14px;
                 y: 12px;
@@ -161,7 +168,11 @@ export component Rail inherits Rectangle {
             accessible-role: AccessibleRole.tab;
             accessible-label: Nav.names[i];
             accessible-description: Nav.focused == i ? "focused" : "";
-            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.subtle-highlight : transparent;
+            background: Nav.focused == i ? Theme.ink : Nav.current == i ? Theme.secondary-container : transparent;
+            animate background {
+                duration: Perf.light ? 0ms : Theme.motion-effects-fast;
+                easing: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+            }
             Image {
                 x: 13px;
                 y: 12px;

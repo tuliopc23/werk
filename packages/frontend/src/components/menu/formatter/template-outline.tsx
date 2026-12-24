@@ -1,17 +1,17 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useMemo, useState } from 'react';
 import { EditorView } from '@codemirror/view';
-import {
-  ChevronDown,
-  ChevronRight,
-  Braces,
-  GitBranch,
-  Wrench,
-  Layers,
-} from 'lucide-react';
 import {
   parseTemplate,
   TemplateNode,
 } from '../../../../../core/src/formatters/engine';
+
+const ChevronDown = createWerkIcon('keyboard_arrow_down');
+const ChevronRight = createWerkIcon('chevron_right');
+const Braces = createWerkIcon('code');
+const GitBranch = createWerkIcon('info');
+const Wrench = createWerkIcon('tune');
+const Layers = createWerkIcon('layers');
 
 type ItemKind = 'expression' | 'group' | 'tool' | 'branch';
 

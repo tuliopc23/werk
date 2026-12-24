@@ -1,13 +1,17 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiSolidStar, BiSolidStarHalf, BiStar } from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Popover } from '@aiostreams/ui/popover';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { pageRtl } from '@/lib/direction';
 import { useSetRating } from '@/lib/jellyfin/watch-state';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+
+const BiSolidStar = createWerkIcon('star', true);
+const BiSolidStarHalf = createWerkIcon('star', true);
+const BiStar = createWerkIcon('star');
 
 const STARS = 10;
 const STEP = 0.5;

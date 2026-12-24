@@ -1,12 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import {
-  PiCaretLeftBold,
-  PiCaretRightBold,
-  PiStarBold,
-  PiStarFill,
-} from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import { EmptyState } from '@/components/empty-state';
@@ -29,6 +24,11 @@ import {
 } from '@/features/sports/parts';
 import { addMonths, noon, thisMonth, today } from '@/features/sports/days';
 import { useLeaguePins } from '@/features/sports/pins';
+
+const PiCaretLeftBold = createWerkIcon('chevron_left');
+const PiCaretRightBold = createWerkIcon('chevron_right');
+const PiStarBold = createWerkIcon('star');
+const PiStarFill = createWerkIcon('star', true);
 
 export function CompetitionPage({
   league,

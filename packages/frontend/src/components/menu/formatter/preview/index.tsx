@@ -1,13 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Braces,
-  Eye,
-  FileText,
-  Hash,
-  Info,
-  RotateCcw,
-  Waves,
-} from 'lucide-react';
 import { toast } from 'sonner';
 import { collectFieldReferences } from '../../../../../../core/src/formatters/engine';
 import { useUserData } from '@/context/userData';
@@ -39,6 +31,14 @@ import { ParsedFileTab } from './tabs/parsed-file';
 import { StreamTab } from './tabs/stream';
 import { MetadataTab } from './tabs/metadata';
 import { ScoringTab } from './tabs/scoring';
+
+const Braces = createWerkIcon('code');
+const Eye = createWerkIcon('visibility');
+const FileText = createWerkIcon('info');
+const Hash = createWerkIcon('info');
+const Info = createWerkIcon('info');
+const RotateCcw = createWerkIcon('replay');
+const Waves = createWerkIcon('info');
 
 export function FormatterPreview() {
   const { userData } = useUserData();

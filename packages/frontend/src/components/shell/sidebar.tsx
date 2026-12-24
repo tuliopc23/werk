@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { BiSearch } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { useStatus } from '@/context/status';
+
+const BiSearch = createWerkIcon('search');
 
 /** Shared by every sidebar, so one swapped in starts as the last one was. */
 function sidebarStore<T>(read: () => T, write: (value: T) => void) {
@@ -76,8 +78,12 @@ export function Brand({
         className="h-8 w-8 max-w-none shrink-0 object-contain"
       />
       <div className={cn('min-w-0', fades(rail))}>
-        <p className="truncate text-sm font-semibold text-white">{title}</p>
-        <p className="truncate text-xs text-[--muted]">{subtitle}</p>
+        <p className="truncate text-sm font-bold tracking-[-0.012em] text-[var(--mtrl-sys-color-on-surface)]">
+          {title}
+        </p>
+        <p className="truncate text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+          {subtitle}
+        </p>
       </div>
     </div>
   );
@@ -91,7 +97,7 @@ export interface FooterItem {
 
 /** As tall as the search, folded or not, so folding moves nothing up or down. */
 export const sidebarRow =
-  'flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none';
+  'flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none';
 
 export const rowIcon = 'h-5 w-5 shrink-0';
 
@@ -283,7 +289,7 @@ export function ShellSidebar({
                 setFocused(false);
             }}
             className={cn(
-              'absolute inset-y-0 left-0 flex flex-col gap-5 overflow-hidden border-r border-[--border] bg-[--background] px-3 py-5 transition-[width,box-shadow] duration-200 ease-out',
+              'absolute inset-y-0 left-0 flex flex-col gap-5 overflow-hidden border-r border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container)] px-3 py-5 transition-[width,box-shadow] duration-200 ease-out',
               rail ? 'w-[4.25rem]' : 'w-60',
               peek && 'shadow-[0.5rem_0_2rem_rgb(0_0_0/0.5)]'
             )}

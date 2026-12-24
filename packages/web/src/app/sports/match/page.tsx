@@ -1,15 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import {
-  PiArrowsLeftRightBold,
-  PiBellBold,
-  PiBellFill,
-  PiMonitorPlayBold,
-  PiSoccerBallFill,
-  PiXCircleBold,
-} from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import type {
@@ -46,6 +39,13 @@ import { WatchMatch } from '@/features/sports/watch';
 import { watchSoon } from '@/features/sports/lead';
 import { Lineup } from '@/features/sports/pitch';
 import { barColors } from '@/features/sports/colors';
+
+const PiArrowsLeftRightBold = createWerkIcon('info');
+const PiBellBold = createWerkIcon('notifications');
+const PiBellFill = createWerkIcon('notifications', true);
+const PiMonitorPlayBold = createWerkIcon('tv');
+const PiSoccerBallFill = createWerkIcon('sports_soccer', true);
+const PiXCircleBold = createWerkIcon('close');
 
 export function MatchPage({
   league,

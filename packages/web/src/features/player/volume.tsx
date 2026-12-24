@@ -1,10 +1,14 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { LuVolume1, LuVolume2, LuVolumeX } from 'react-icons/lu';
 import { settings, useSetting } from '@/lib/settings';
 import type { PlayerController } from '@/lib/playback/controller';
 import { ControlButton } from './buttons';
 import { arrowDirection } from './seek-bar';
+
+const LuVolume1 = createWerkIcon('volume_down');
+const LuVolume2 = createWerkIcon('volume_up');
+const LuVolumeX = createWerkIcon('volume_off');
 
 const SNAP_PX = 2;
 

@@ -1,7 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { PlayIcon, LayoutTemplateIcon, DownloadIcon } from 'lucide-react';
 import { Button } from '@aiostreams/ui/button';
 import { GlowCard } from '@/components/shared/glow-card';
+
+const PlayIcon = createWerkIcon('play_arrow');
+const LayoutTemplateIcon = createWerkIcon('side_navigation');
+const DownloadIcon = createWerkIcon('download');
 
 interface GetStartedCardProps {
   isSignedIn: boolean;

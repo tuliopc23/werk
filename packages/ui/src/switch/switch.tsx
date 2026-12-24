@@ -1,11 +1,8 @@
+import { createWerkIcon } from '../icons';
 import { hiddenInputStyles } from '../input';
 import { Popover } from '../popover';
 import { cva, VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import {
-  AiOutlineExclamationCircle,
-  AiOutlineQuestionCircle,
-} from 'react-icons/ai';
 import {
   BasicField,
   BasicFieldOptions,
@@ -13,6 +10,9 @@ import {
 } from '../basic-field';
 import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
 import { mergeRefs } from '../core/utils';
+
+const AiOutlineExclamationCircle = createWerkIcon('warning');
+const AiOutlineQuestionCircle = createWerkIcon('help');
 
 /* -------------------------------------------------------------------------------------------------
  * Anatomy

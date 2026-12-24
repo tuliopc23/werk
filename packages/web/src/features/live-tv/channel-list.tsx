@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { BiSolidHeart } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import { posterUrl } from '@/lib/artwork/urls';
@@ -11,6 +11,8 @@ import { channelMonogram, channelToneOf, splitChannelMeta } from './epg-theme';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
 import { useOpenItemMenu } from '@/components/media/item-menu';
+
+const BiSolidHeart = createWerkIcon('favorite', true);
 
 export const ROW_HEIGHT = 76;
 /** Rows drawn past each edge, so a quick scroll shows no gap. */

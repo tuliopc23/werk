@@ -1,17 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import {
-  BiCast,
-  BiCheck,
-  BiDislike,
-  BiGroup,
-  BiHeart,
-  BiListPlus,
-  BiShuffle,
-  BiSolidDislike,
-  BiSolidHeart,
-} from 'react-icons/bi';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { useFeature } from '@/lib/jellyfin/server-info';
@@ -39,6 +29,16 @@ import {
   DownloadButton,
   ShowDownloadMenu,
 } from '@/features/downloads/download-button';
+
+const BiCast = createWerkIcon('tv');
+const BiCheck = createWerkIcon('check');
+const BiDislike = createWerkIcon('thumb_down');
+const BiGroup = createWerkIcon('group');
+const BiHeart = createWerkIcon('favorite');
+const BiListPlus = createWerkIcon('format_list_bulleted');
+const BiShuffle = createWerkIcon('shuffle');
+const BiSolidDislike = createWerkIcon('thumb_down', true);
+const BiSolidHeart = createWerkIcon('favorite', true);
 
 export const QuickShown = React.createContext<string[] | null>(null);
 

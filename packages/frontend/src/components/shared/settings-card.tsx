@@ -23,22 +23,30 @@ export function SettingsCard({
 }: SettingsCardProps) {
   if (title === React.useContext(SectionGroup)) title = undefined;
   return (
-    <section id={id} data-settings-card className="scroll-mt-24 space-y-2">
+    <section
+      id={id}
+      data-settings-card
+      className="werk-density-compact scroll-mt-24 space-y-2.5"
+    >
       {(title || description || action) && (
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-1">
           <div className="min-w-0 flex-[1_1_16rem]">
             {title && (
               <h3
                 className={cn(
-                  'text-sm font-semibold',
-                  danger ? 'text-red-300' : 'text-gray-100'
+                  'font-[var(--mtrl-ref-typeface-brand)] text-base font-bold tracking-[-0.015em]',
+                  danger
+                    ? 'text-[var(--mtrl-sys-color-error)]'
+                    : 'text-[var(--mtrl-sys-color-on-surface)]'
                 )}
               >
                 {title}
               </h3>
             )}
             {description && (
-              <div className="mt-0.5 text-xs text-[--muted]">{description}</div>
+              <div className="mt-0.5 text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+                {description}
+              </div>
             )}
           </div>
           {action && <div className="shrink-0">{action}</div>}
@@ -46,10 +54,10 @@ export function SettingsCard({
       )}
       <div
         className={cn(
-          'space-y-3 rounded-xl border p-4',
+          'space-y-3 rounded-[20px] p-4 transition-colors',
           danger
-            ? 'border-red-500/30 bg-red-950/20'
-            : 'border-[--border] bg-gray-950/50'
+            ? 'bg-[var(--mtrl-sys-color-error-container)] text-[var(--mtrl-sys-color-on-error-container)]'
+            : 'bg-[var(--mtrl-sys-color-surface-container-low)] text-[var(--mtrl-sys-color-on-surface)]'
         )}
       >
         {children}
@@ -60,7 +68,11 @@ export function SettingsCard({
 
 /** Edge-to-edge rows in a section. */
 export function SettingsRows({ children }: { children: React.ReactNode }) {
-  return <div className="-m-4 divide-y divide-[--border]">{children}</div>;
+  return (
+    <div className="-m-4 divide-y divide-[var(--mtrl-sys-color-outline-variant)]">
+      {children}
+    </div>
+  );
 }
 
 export function SettingsPageHeader({
@@ -73,13 +85,17 @@ export function SettingsPageHeader({
   icon: React.ElementType;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="p-2 rounded-lg bg-gradient-to-br from-brand-500/20 to-purple-500/20 border border-brand-500/20">
-        <Icon className="text-2xl text-brand-600 dark:text-brand-400" />
+    <div className="flex items-center gap-3.5">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--mtrl-sys-color-primary-container)] text-[var(--mtrl-sys-color-on-primary-container)]">
+        <Icon className="text-2xl text-[var(--mtrl-sys-color-primary)]" />
       </div>
       <div>
-        <h3 className="text-xl font-semibold">{title}</h3>
-        <p className="text-base text-[--muted]">{description}</p>
+        <h3 className="font-[var(--mtrl-ref-typeface-brand)] text-xl font-bold tracking-[-0.018em] text-[var(--mtrl-sys-color-on-surface)]">
+          {title}
+        </h3>
+        <p className="text-sm text-[var(--mtrl-sys-color-on-surface-variant)]">
+          {description}
+        </p>
       </div>
     </div>
   );

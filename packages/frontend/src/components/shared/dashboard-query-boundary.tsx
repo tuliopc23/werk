@@ -1,10 +1,13 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { BiErrorCircle, BiRefresh } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
 import { Spinner } from '@aiostreams/ui/loading-spinner';
 import { cn } from '@aiostreams/ui/core/styling';
+
+const BiErrorCircle = createWerkIcon('warning');
+const BiRefresh = createWerkIcon('refresh');
 
 /**
  * Default loading fallback used when a page doesn't supply a custom skeleton.

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useEffect, useState } from 'react';
 import {
   DndContext,
@@ -17,8 +18,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { SettingsCard } from '../../../shared/settings-card';
 import { IconButton } from '@aiostreams/ui/button';
-import { FaRegTrashAlt } from 'react-icons/fa';
 import { useMode } from '@/context/mode';
+
+const FaRegTrashAlt = createWerkIcon('info');
 
 // Types
 

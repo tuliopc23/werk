@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { memo, useState } from 'react';
 import { CatalogModification } from '@aiostreams/core';
 import type {
@@ -13,27 +14,25 @@ import { Badge } from '@aiostreams/ui/badge';
 import { Modal } from '@aiostreams/ui/modal';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { NumberInput } from '@aiostreams/ui/number-input';
-import {
-  LuChevronsUp,
-  LuChevronsDown,
-  LuMerge,
-  LuSettings2,
-  LuTrash2,
-} from 'react-icons/lu';
-import {
-  TbSearch,
-  TbSearchOff,
-  TbSmartHome,
-  TbSmartHomeOff,
-} from 'react-icons/tb';
-import { MdSavedSearch } from 'react-icons/md';
 import { FaArrowLeftLong, FaArrowRightLong, FaShuffle } from 'react-icons/fa6';
-import { PiStarFill, PiStarBold } from 'react-icons/pi';
 import { toast } from 'sonner';
 import { catalogKey } from './catalog-order';
 import { withoutMergedCatalog } from './merged-catalogs';
 import { useUserData } from '@/context/userData';
 import { AudienceButton } from '../../../shared/audience-modal';
+
+const LuChevronsUp = createWerkIcon('info');
+const LuChevronsDown = createWerkIcon('info');
+const LuMerge = createWerkIcon('info');
+const LuSettings2 = createWerkIcon('settings');
+const LuTrash2 = createWerkIcon('delete');
+const TbSearch = createWerkIcon('search');
+const TbSearchOff = createWerkIcon('search');
+const TbSmartHome = createWerkIcon('info');
+const TbSmartHomeOff = createWerkIcon('info');
+const MdSavedSearch = createWerkIcon('save');
+const PiStarFill = createWerkIcon('star', true);
+const PiStarBold = createWerkIcon('star');
 
 export type CatalogUpdate = (
   catalog: CatalogModification

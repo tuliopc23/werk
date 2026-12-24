@@ -207,15 +207,14 @@ const FIRST_FONTS = {
  * instead of the copy each server hosts at `/web`.
  */
 export default defineConfig(async ({ envMode }) => {
-  // `--env-mode legacy` is the standalone app for 2020 TVs (webOS 5, Tizen 5.5).
-  const legacy = envMode === 'legacy';
-  const standalone = envMode === 'standalone' || legacy;
+  // Legacy 2020 TVs are now owned by apps/tizen-native (Rust + Slint).
+  const standalone = envMode === 'standalone';
   const engine = webGpuPlayer();
   const define = {
     // Read by @aiostreams/ui components.
     'process.env.NEXT_PUBLIC_PLATFORM': JSON.stringify(''),
     __STANDALONE__: JSON.stringify(standalone),
-    __LEGACY_TV__: JSON.stringify(legacy),
+    __LEGACY_TV__: JSON.stringify(false),
     __APP_COMMIT__: JSON.stringify(buildCommit()),
     __UNFINISHED_LOCALES__: JSON.stringify(await unfinishedLocales()),
     __LICENSES_FILE__: JSON.stringify(LICENSES_FILE),
@@ -272,67 +271,21 @@ export default defineConfig(async ({ envMode }) => {
         pluginLicenses(hasEngine ? [engine.root] : []),
         pluginLeaveOut(),
       ],
-      // core-js must not be polyfilled with itself. The legacy entry runs the
-      // measured polyfill set (lib/legacy-polyfills.ts) ahead of the app.
-      source: legacy
-        ? {
-            ...source,
-            exclude: [/[\\/]core-js[\\/]/],
-            entry: {
-              index: ['./src/lib/legacy-polyfills.ts', './src/main.tsx'],
-            },
-          }
-        : source,
+      source,
       performance: FIRST_FONTS,
-      // No motion library on a 2020 TV: plain elements instead.
-      ...(legacy && {
-        resolve: {
-          alias: {
-            'motion/react$': fileURLToPath(
-              new URL('./src/lib/legacy-motion.tsx', import.meta.url)
-            ),
-          },
-        },
-      }),
-      tools: legacy
-        ? {
-            ...tools,
-            postcss: (_config, { addPlugins }) => {
-              addPlugins(
-                createRequire(import.meta.url)('./compat/postcss-tv.cjs')
-              );
-            },
-          }
-        : tools,
+      tools,
       html: {
         template: './index.html',
         templateParameters: {
           root: './',
           icons: pageIcons,
           splash: true,
-          legacy,
+          legacy: false,
           appVersion: process.env.APP_VERSION || '',
         },
-        ...(legacy && {
-          tags: [
-            {
-              tag: 'script',
-              attrs: { src: './compat.js' },
-              head: true,
-              append: false,
-              publicPath: false,
-            },
-          ],
-        }),
       },
       output: {
-        distPath: { root: legacy ? 'dist-legacy' : 'dist-standalone' },
-        ...(legacy && {
-          overrideBrowserslist: ['chrome >= 68'],
-          // The entry's explicit set replaces usage injection, which added
-          // proposal modules for names dependencies never call.
-          polyfill: 'off' as const,
-        }),
+        distPath: { root: 'dist-standalone' },
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',
         copy: [
@@ -341,7 +294,6 @@ export default defineConfig(async ({ envMode }) => {
           STINGER,
           ...(pageIcons ? WEB_APP_FILES : []),
           ...(hasEngine ? [engine.copy] : []),
-          ...(legacy ? [{ from: './compat/compat.js', to: 'compat.js' }] : []),
         ],
       },
       server: { port: devServerPort + 1 },

@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiCopy } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -13,6 +13,8 @@ import {
   formatDuration,
 } from '@aiostreams/ui/core/format';
 import type { MediaInfoRecord, ProbedFile } from '../queries';
+
+const BiCopy = createWerkIcon('content_copy');
 
 type Track = MediaInfoRecord['tracks'][number];
 type VideoTrack = Extract<Track, { type: 'video' }>;

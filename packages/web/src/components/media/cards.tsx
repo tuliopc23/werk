@@ -1,8 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { WerkMark } from '@aiostreams/ui/shared/werk-mark';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { motion, useReducedMotion } from 'motion/react';
-import { BiCheck, BiPlay } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { onScreenSoon, useNear } from '@/hooks/use-in-view';
 import {
@@ -19,6 +19,9 @@ import { drawnRatio } from '@/lib/artwork/urls';
 import { settings, useSetting } from '@/lib/settings';
 import { CachedImage } from '@/components/cached-image';
 import { Anchor } from '@/components/anchor';
+
+const BiCheck = createWerkIcon('check');
+const BiPlay = createWerkIcon('play_arrow');
 
 type Sources = string | string[] | null;
 

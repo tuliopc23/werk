@@ -1,13 +1,16 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { BiCopy, BiLinkAlt } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Form, Field } from '@aiostreams/ui/form';
 import { KeyValueListField } from '../../settings/_components/custom-fields';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { useGenerateProxyLink } from '../queries';
+
+const BiCopy = createWerkIcon('content_copy');
+const BiLinkAlt = createWerkIcon('link');
 
 const HISTORY_KEY = 'aiostreams.proxy.generated';
 const MAX_HISTORY = 20;

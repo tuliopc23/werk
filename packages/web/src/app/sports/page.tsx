@@ -1,11 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import {
-  PiArrowClockwiseBold,
-  PiCaretLeftBold,
-  PiCaretRightBold,
-} from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { SectionSwitch } from '@/components/shell/nav/sections';
@@ -28,6 +24,10 @@ import { LeadMatch } from '@/features/sports/watch';
 import { Following } from '@/features/sports/following';
 import { Competitions } from '@/features/sports/competitions';
 import { Anchor } from '@/components/anchor';
+
+const PiArrowClockwiseBold = createWerkIcon('refresh');
+const PiCaretLeftBold = createWerkIcon('chevron_left');
+const PiCaretRightBold = createWerkIcon('chevron_right');
 
 type Tab = 'today' | 'following' | 'competitions';
 

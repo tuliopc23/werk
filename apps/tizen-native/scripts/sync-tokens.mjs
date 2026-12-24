@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes ui/theme.slint's colours from packages/web/src/styles/werk/tokens.css,
- * the web app's own source of them.
+ * Writes ui/theme.slint's colours, M3E tonal surface ramp, shapes, and motion
+ * constants from packages/web/src/styles/werk/tokens.css, the web app's source of truth.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,6 +49,30 @@ const themed = [
   ['subtle', 'subtle'],
   ['subtle-highlight', 'subtle-highlight'],
   ['ring', 'ring'],
+  // M3 Expressive 5-step tonal surface ramp & container pairs
+  ['surface-dim', 'mtrl-sys-color-surface-dim'],
+  ['surface-bright', 'mtrl-sys-color-surface-bright'],
+  ['surface-container-lowest', 'mtrl-sys-color-surface-container-lowest'],
+  ['surface-container-low', 'mtrl-sys-color-surface-container-low'],
+  ['surface-container', 'mtrl-sys-color-surface-container'],
+  ['surface-container-high', 'mtrl-sys-color-surface-container-high'],
+  ['surface-container-highest', 'mtrl-sys-color-surface-container-highest'],
+  ['outline', 'mtrl-sys-color-outline'],
+  ['outline-variant', 'mtrl-sys-color-outline-variant'],
+  ['primary', 'mtrl-sys-color-primary'],
+  ['on-primary', 'mtrl-sys-color-on-primary'],
+  ['primary-container', 'mtrl-sys-color-primary-container'],
+  ['on-primary-container', 'mtrl-sys-color-on-primary-container'],
+  ['secondary', 'mtrl-sys-color-secondary'],
+  ['on-secondary', 'mtrl-sys-color-on-secondary'],
+  ['secondary-container', 'mtrl-sys-color-secondary-container'],
+  ['on-secondary-container', 'mtrl-sys-color-on-secondary-container'],
+  ['tertiary', 'mtrl-sys-color-tertiary'],
+  ['on-tertiary', 'mtrl-sys-color-on-tertiary'],
+  ['tertiary-container', 'mtrl-sys-color-tertiary-container'],
+  ['on-tertiary-container', 'mtrl-sys-color-on-tertiary-container'],
+  ['error-container', 'mtrl-sys-color-error-container'],
+  ['on-error-container', 'mtrl-sys-color-on-error-container'],
 ];
 const fixed = [
   ['signal', 'werk-signal'],
@@ -75,6 +99,27 @@ const type = [
   ['text-rank', '56px'],
   ['text-rank-compact', '46.4px'],
 ];
+
+/** M3 Expressive shape scale & segmented group corner helpers. */
+const shapes = [
+  ['radius-xs', '4px'],
+  ['radius-sm', '8px'],
+  ['radius-md', '12px'],
+  ['radius-lg', '16px'],
+  ['radius-xl', '28px'],
+  ['radius-group-outer', '20px'],
+  ['radius-group-inner', '6px'],
+  ['radius-full', '9999px'],
+];
+
+/** M3 Expressive motion durations (always gated by `Perf.light ? 0ms : ...` at call sites). */
+const motion = [
+  ['motion-effects-fast', '150ms'],
+  ['motion-effects-default', '220ms'],
+  ['motion-spatial-fast', '350ms'],
+  ['motion-spatial-default', '420ms'],
+];
+
 /** Overlays drawn over pictures; the same in both themes, as the web's. */
 const overlays = [
   ['scrim', '#00000033'],
@@ -132,6 +177,10 @@ ${themed
 ${overlays.map(([name, value]) => `    out property <color> ${name}: ${value};`).join('\n')}
 
 ${type.map(([name, value]) => `    out property <length> ${name}: ${value};`).join('\n')}
+
+${shapes.map(([name, value]) => `    out property <length> ${name}: ${value};`).join('\n')}
+
+${motion.map(([name, value]) => `    out property <duration> ${name}: ${value};`).join('\n')}
 }
 `;
 fs.writeFileSync(path.join(root, 'crates/werk-ui/ui/theme.slint'), out);

@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Option } from '@aiostreams/core';
-import { ChevronDownIcon } from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
 import TemplateOption from '../../template-option';
 import { getVisibleOptions } from '@/lib/templates/processors';
+
+const ChevronDownIcon = createWerkIcon('keyboard_arrow_down');
 
 interface TemplateInputsStepProps {
   options: Option[];

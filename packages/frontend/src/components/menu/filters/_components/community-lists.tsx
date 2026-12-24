@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, Heart, Search } from 'lucide-react';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -12,6 +12,10 @@ import {
   itemPage,
   syncUrl,
 } from '@/lib/community';
+
+const BadgeCheck = createWerkIcon('check_circle');
+const Heart = createWerkIcon('favorite');
+const Search = createWerkIcon('search');
 
 /** Lists shared on the community site, added to a slot by their sync URL. */
 export function CommunityListsModal({

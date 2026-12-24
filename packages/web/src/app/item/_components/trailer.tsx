@@ -1,8 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { LuChevronUp } from 'react-icons/lu';
 import { cn } from '@aiostreams/ui/core/styling';
 import { currentHost } from '@/lib/hosts';
 import { focusOn, keyboardFocus, useAction, usingKeys } from '@/lib/input';
@@ -14,6 +14,8 @@ import {
   useTrailersOn,
   type TrailerEnd,
 } from '@/features/trailers/preview';
+
+const LuChevronUp = createWerkIcon('keyboard_arrow_up');
 
 /** How long the page sits untouched, at its top, before the trailer plays behind it. */
 const IDLE_MS = 4000;

@@ -1,12 +1,15 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { useRouterState } from '@tanstack/react-router';
-import { LuCircleArrowLeft, LuCircleArrowRight } from 'react-icons/lu';
 import { HoverCard } from '@aiostreams/ui/hover-card';
 import type { IconType } from 'react-icons';
 import { cn } from '@aiostreams/ui/core/styling';
 import { currentHost } from '@/lib/hosts';
 import { pageRtl } from '@/lib/direction';
+
+const LuCircleArrowLeft = createWerkIcon('info');
+const LuCircleArrowRight = createWerkIcon('info');
 
 interface NavigationHistory {
   canGoBack: boolean;

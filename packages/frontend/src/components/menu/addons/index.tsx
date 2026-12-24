@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, {
   useState,
   useMemo,
@@ -12,14 +13,10 @@ import { useUserData } from '@/context/userData';
 import { Button } from '@aiostreams/ui/button';
 import { Card } from '@aiostreams/ui/card';
 import { TextInput } from '@aiostreams/ui/text-input';
-import { SearchIcon } from 'lucide-react';
 import { StaticTabs } from '@aiostreams/ui/tabs';
-import { LuSettings } from 'react-icons/lu';
 import { Select } from '@aiostreams/ui/select';
 import { useMode } from '@/context/mode';
 import { useMenu } from '@/context/menu';
-import { MdOutlineDataset, MdSubtitles } from 'react-icons/md';
-import { RiFolderDownloadFill } from 'react-icons/ri';
 import { APIError, fetchCatalogs } from '@/lib/api';
 import { toast } from 'sonner';
 import * as constants from '../../../../../core/src/utils/constants';
@@ -41,6 +38,12 @@ import {
   type MergeRequest,
 } from './_components/merged-catalogs';
 import { MyAddons } from './_components/my-addons';
+
+const SearchIcon = createWerkIcon('search');
+const LuSettings = createWerkIcon('settings');
+const MdOutlineDataset = createWerkIcon('info');
+const MdSubtitles = createWerkIcon('subtitles');
+const RiFolderDownloadFill = createWerkIcon('folder', true);
 
 /** Changes whenever the catalogs the addons offer could. */
 function addonSetKey(presets: UserData['presets'] | undefined): string {

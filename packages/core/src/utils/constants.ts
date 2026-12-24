@@ -288,7 +288,7 @@ export const FORMATTER_DETAILS: Record<FormatterType, FormatterDetail> = {
     id: TAMTARO_FORMATTER,
     name: 'Tamtaro',
     description:
-      "From Tamtaro's setup. Smartly detects status for cached (⚡/⏳), proxied (⛊/⛉), library (☁︎/✎), season packs (❖/◈) and HDR/DV (✦/✧). The last line in sᴍᴀʟʟ ᴄᴀᴘs displays your preferred language options, Usenet's health (☑ ɴᴢʙ), SeaDex (ᴀʟᴛ/ʙᴇsᴛ ʀᴇʟᴇᴀsᴇ), networks, special editions and attributes via ranked stream expressions.",
+      "From Tamtaro's setup. Smartly detects status for cached/uncached, proxied, library, season packs, and HDR/DV. The last line displays your preferred language options, Usenet health, SeaDex releases, networks, special editions, and attributes via ranked stream expressions.",
   },
   [LIGHT_GDRIVE_FORMATTER]: {
     id: LIGHT_GDRIVE_FORMATTER,
@@ -1808,7 +1808,7 @@ export const SNIPPETS = [
   },
   {
     name: 'Service & Cached',
-    description: 'Debrid service, with a cached (⚡) / uncached (⏳) badge.',
+    description: 'Debrid service, with a cached or uncached status badge.',
     value: '{?[{service.shortName}]?}{service.cached[" ⚡"||" ⏳"||""]}',
   },
   {

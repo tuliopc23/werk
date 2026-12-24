@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useMemo, useState } from 'react';
-import { Bookmark, Layers, Users } from 'lucide-react';
 import * as constants from '../../../../../../core/src/utils/constants';
 import {
   BUILTIN_FORMATTER_DEFINITIONS,
@@ -14,6 +14,10 @@ import { FormatterCard } from './formatter-card';
 import { SavedTab } from './saved-tab';
 import { CommunityTab } from './community-tab';
 import { useCardPreviews } from './use-card-previews';
+
+const Bookmark = createWerkIcon('description');
+const Layers = createWerkIcon('layers');
+const Users = createWerkIcon('group');
 
 export interface FormatterBrowserProps {
   open: boolean;

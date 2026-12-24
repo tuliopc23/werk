@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useState, useEffect } from 'react';
 import { SettingsCard } from '../shared/settings-card';
 import { Combobox } from '@aiostreams/ui/combobox';
@@ -24,18 +25,17 @@ import {
 } from '@dnd-kit/sortable';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  ArrowDownAZ,
-  ArrowUpAZ,
-  CheckCircle2,
-  MinusCircle,
-  Globe,
-  Film,
-  Tv,
-  Star,
-} from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
 import type { UserData } from '@aiostreams/core';
+
+const ArrowDownAZ = createWerkIcon('keyboard_arrow_down');
+const ArrowUpAZ = createWerkIcon('keyboard_arrow_up');
+const CheckCircle2 = createWerkIcon('check_circle');
+const MinusCircle = createWerkIcon('remove');
+const Globe = createWerkIcon('language');
+const Film = createWerkIcon('info');
+const Tv = createWerkIcon('tv');
+const Star = createWerkIcon('star');
 
 type SortCriteriaItem = {
   key: (typeof SORT_CRITERIA)[number];

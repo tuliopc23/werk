@@ -1,13 +1,17 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { BiLoaderAlt, BiWifiOff, BiX } from 'react-icons/bi';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { cn } from '@aiostreams/ui/core/styling';
 import { navigate, to } from '@/lib/paths';
 import { retryNow, useReachable } from '@/lib/jellyfin/connection';
 import { useDownloadList } from '@/lib/downloads';
 import { settings, useSetting } from '@/lib/settings';
+
+const BiLoaderAlt = createWerkIcon('info');
+const BiWifiOff = createWerkIcon('tv');
+const BiX = createWerkIcon('close');
 
 /** While the server can't be reached, a note that it keeps trying; dismissed, it shrinks to an icon. */
 export function ConnectionNote() {

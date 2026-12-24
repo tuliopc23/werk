@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState, useEffect } from 'react';
 import {
   DndContext,
@@ -16,8 +17,9 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
-import { IoExtensionPuzzle } from 'react-icons/io5';
-import { PlusIcon } from 'lucide-react';
+
+const IoExtensionPuzzle = createWerkIcon('extension');
+const PlusIcon = createWerkIcon('add');
 
 interface ReorderItem {
   instanceId: string;

@@ -1,5 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiSolidLike } from 'react-icons/bi';
+
+const BiSolidLike = createWerkIcon('thumb_up', true);
 
 /*
  * Site logos react-icons does not have, from nnotwen/n-seanime-extensions

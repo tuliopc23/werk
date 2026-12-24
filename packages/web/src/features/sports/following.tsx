@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Trans } from '@lingui/react/macro';
-import { PiArrowClockwiseBold } from 'react-icons/pi';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { competition } from '@aiostreams/core/src/sports/catalog';
 import { Anchor } from '@/components/anchor';
@@ -8,6 +8,8 @@ import { to } from '@/lib/paths';
 import { isLive, useTeam } from '@/lib/sports/data';
 import { FixtureRow, TeamCrest } from './parts';
 import { useTeamPins } from './pins';
+
+const PiArrowClockwiseBold = createWerkIcon('refresh');
 
 /** A followed team is pinned as `sport/league/teamId`. */
 export function splitTeamPin(id: string): { league: string; teamId: string } {

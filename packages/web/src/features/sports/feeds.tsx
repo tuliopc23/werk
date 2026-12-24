@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { PiPlayFill } from 'react-icons/pi';
 import type {
   Fixture,
   MatchedStream,
@@ -13,6 +13,8 @@ import { posterUrl } from '@/lib/artwork/urls';
 import type { useFeeds } from '@/lib/sports/data';
 import { Empty } from './parts';
 import { useMatchPlayer } from './watch';
+
+const PiPlayFill = createWerkIcon('play_arrow', true);
 
 const reason = (source: StreamSource) =>
   source === 'guide'

@@ -1,16 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  BiPlus,
-  BiTrash,
-  BiChevronUp,
-  BiChevronDown,
-  BiCheckCircle,
-  BiErrorCircle,
-  BiTestTube,
-  BiTachometer,
-} from 'react-icons/bi';
-import { LuPower, LuPowerOff } from 'react-icons/lu';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
@@ -34,6 +24,17 @@ import {
   type ProviderSpeedTestResult,
 } from '../queries';
 import { formatSpeed } from '@aiostreams/ui/core/format';
+
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
+const BiChevronUp = createWerkIcon('keyboard_arrow_up');
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiCheckCircle = createWerkIcon('check_circle');
+const BiErrorCircle = createWerkIcon('warning');
+const BiTestTube = createWerkIcon('code');
+const BiTachometer = createWerkIcon('info');
+const LuPower = createWerkIcon('power_settings_new');
+const LuPowerOff = createWerkIcon('power_settings_new');
 
 /** Client-side editable provider row. */
 interface Draft {

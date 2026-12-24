@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiCopy, BiDownload, BiSearch, BiTrash } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Card } from '@aiostreams/ui/card';
 import { Checkbox } from '@aiostreams/ui/checkbox';
@@ -27,6 +27,11 @@ import {
   useReports,
   type AppReportListing,
 } from './queries';
+
+const BiCopy = createWerkIcon('content_copy');
+const BiDownload = createWerkIcon('download');
+const BiSearch = createWerkIcon('search');
+const BiTrash = createWerkIcon('delete');
 
 /** Where a report came from: one of this server's users, or a server that passed it on. */
 function fromOf(r: AppReportListing): string {

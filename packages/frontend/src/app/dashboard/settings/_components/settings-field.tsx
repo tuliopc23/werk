@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiLockAlt, BiTrash } from 'react-icons/bi';
 import { useFormContext } from 'react-hook-form';
 import { Alert } from '@aiostreams/ui/alert';
 import { Field } from '@aiostreams/ui/form';
@@ -20,6 +20,9 @@ import {
   SECRET_CLEAR_SENTINEL,
   md,
 } from './custom-fields';
+
+const BiLockAlt = createWerkIcon('lock');
+const BiTrash = createWerkIcon('delete');
 
 export { SECRET_CLEAR_SENTINEL };
 

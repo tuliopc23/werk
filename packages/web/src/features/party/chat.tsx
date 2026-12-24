@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { LuSend } from 'react-icons/lu';
 import { IconButton } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -14,6 +14,8 @@ import {
   type PartyState,
 } from '@/lib/party/party';
 import { GUTTER } from './common';
+
+const LuSend = createWerkIcon('share');
 
 function Reactions({ live, compact }: { live: boolean; compact: boolean }) {
   const [reactions] = useSetting(settings.party.reactionSet);

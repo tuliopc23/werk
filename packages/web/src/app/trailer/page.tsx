@@ -1,7 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { BiLinkExternal } from 'react-icons/bi';
-import { LuArrowLeft, LuSkipBack, LuSkipForward } from 'react-icons/lu';
 import { IconButton } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
@@ -31,6 +30,11 @@ import { PlayerControls } from '@/features/player/controls';
 import { Cover } from '@/features/player/cover';
 import { PlayerFailure } from '@/features/player/failure';
 import { OBJECT_FIT, usePlayerPage } from '@/features/player/page-chrome';
+
+const BiLinkExternal = createWerkIcon('link');
+const LuArrowLeft = createWerkIcon('arrow_back');
+const LuSkipBack = createWerkIcon('skip_previous');
+const LuSkipForward = createWerkIcon('skip_next');
 
 interface TrailerProps {
   item: BaseItemDto;

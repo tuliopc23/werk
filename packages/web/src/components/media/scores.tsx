@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import type { ComponentType, CSSProperties } from 'react';
-import { BiSolidStar } from 'react-icons/bi';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
   EbertIcon,
@@ -15,6 +15,8 @@ import {
   TomatoRottenIcon,
   TraktIcon,
 } from '@/components/brand-icons';
+
+const BiSolidStar = createWerkIcon('star', true);
 
 interface Score {
   source: string;

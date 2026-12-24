@@ -1,16 +1,16 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import type { IconType } from 'react-icons';
-import {
-  PiBaseballBold,
-  PiBasketballBold,
-  PiBoxingGloveBold,
-  PiFlagCheckeredBold,
-  PiFootballBold,
-  PiHockeyBold,
-  PiSoccerBallBold,
-  PiTennisBallBold,
-} from 'react-icons/pi';
 import type { SportKey } from '@aiostreams/core/src/sports/types';
+
+const PiBaseballBold = createWerkIcon('info');
+const PiBasketballBold = createWerkIcon('info');
+const PiBoxingGloveBold = createWerkIcon('extension');
+const PiFlagCheckeredBold = createWerkIcon('language');
+const PiFootballBold = createWerkIcon('sports_soccer');
+const PiHockeyBold = createWerkIcon('info');
+const PiSoccerBallBold = createWerkIcon('sports_soccer');
+const PiTennisBallBold = createWerkIcon('info');
 
 /** The sports in the order the competitions page lists them. */
 export const SPORT_ORDER: readonly SportKey[] = [

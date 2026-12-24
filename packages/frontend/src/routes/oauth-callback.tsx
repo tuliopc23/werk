@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useEffect } from 'react';
 import { LoadingOverlay } from '@aiostreams/ui/loading-spinner';
 import { TextGenerateEffect } from '@/components/shared/text-generate-effect';
@@ -6,9 +7,10 @@ import { Card } from '@aiostreams/ui/card';
 import { IconButton } from '@aiostreams/ui/button';
 import { toast } from 'sonner';
 import { exchangeGDriveCode } from '@/lib/api';
-import { BiCopy } from 'react-icons/bi';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { useMutation } from '@tanstack/react-query';
+
+const BiCopy = createWerkIcon('content_copy');
 
 export function OAuthCallback() {
   const { mutate, isPending, data, error } = useMutation({

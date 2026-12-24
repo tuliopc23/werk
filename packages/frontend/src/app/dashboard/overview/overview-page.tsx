@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 /**
  * DashboardHome — the landing page. Pulls together the most important live
  * health/usage signals across the dashboard so an operator can see at a glance
@@ -6,7 +7,6 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BiHistory, BiTerminal } from 'react-icons/bi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -26,6 +26,9 @@ import { SystemCard } from './_components/system-card';
 import { EngineCard } from './_components/engine-card';
 import { VersionCard } from './_components/version-card';
 import { CardNote, OverviewCard } from './_components/overview-card';
+
+const BiHistory = createWerkIcon('history');
+const BiTerminal = createWerkIcon('code');
 
 interface OverviewMetrics {
   totalUsers: number;

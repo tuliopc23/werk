@@ -10,7 +10,7 @@ export component Card inherits Rectangle {
     in property <length> frame-width;
     in property <length> frame-height;
 
-    private property <length> radius: 20px;
+    private property <length> radius: root.focused ? Theme.radius-lg : Theme.radius-lg;
     // The light tier keeps the ring and drops the zoom, the rounded clip the
     // zoom needs, and the shadow, each a costly layer on an old TV.
     private property <float> zoom: root.focused && !Perf.light ? 1.04 : 1;
@@ -24,7 +24,10 @@ export component Card inherits Rectangle {
         y: root.focused ? -4px : 0px;
         width: root.frame-width;
         height: root.frame-height;
-        animate y { duration: 250ms; easing: ease; }
+        animate y {
+            duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+            easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
 
         // The focused card's ring stands off the picture by a gap of page.
         if root.focused: Rectangle {
@@ -49,8 +52,16 @@ export component Card inherits Rectangle {
 
         Rectangle {
             border-radius: root.radius;
-            background: Theme.raised;
+            background: root.focused ? Theme.surface-container-high : Theme.surface-container-low;
             clip: root.focused && !Perf.light;
+            animate border-radius {
+                duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+                easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+            }
+            animate background {
+                duration: Perf.light ? 0ms : Theme.motion-effects-fast;
+                easing: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+            }
 
             if root.card.image.width == 0 && root.card.score == "": Text {
                 width: parent.width - 16px;
@@ -88,13 +99,19 @@ export component Card inherits Rectangle {
                 y: (parent.height - self.height) / 2;
                 source: root.card.image;
                 image-fit: cover;
-                animate width, height, x, y { duration: 300ms; easing: ease; }
+                animate width, height, x, y {
+                    duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+                    easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+                }
             }
             Rectangle {
                 border-radius: root.radius;
                 background: Theme.scrim;
                 opacity: root.focused ? 1 : 0;
-                animate opacity { duration: 250ms; }
+                animate opacity {
+                    duration: Perf.light ? 0ms : Theme.motion-effects-default;
+                    easing: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+                }
             }
         }
 

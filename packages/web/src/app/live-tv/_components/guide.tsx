@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import React from 'react';
-import { BiBell, BiReset } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { airTime, clockTime } from '@/lib/format';
 import { move, runAction } from '@/lib/input';
@@ -15,6 +15,9 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { OVERSCAN, useKeyFocus } from '@/features/live-tv/channel-list';
 import { useOpenItemMenu } from '@/components/media/item-menu';
 import { ChannelTile } from './channel-details';
+
+const BiBell = createWerkIcon('notifications');
+const BiReset = createWerkIcon('replay');
 
 const ROW = 68;
 const RULER = 36;

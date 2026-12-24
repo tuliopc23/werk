@@ -1,10 +1,12 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiArrowBack } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { useAction } from '@/lib/input';
 import { noteFailure } from '@/lib/playback/last-failure';
 import { PlaybackCheckButton } from '@/features/playback-check/dialog';
+
+const BiArrowBack = createWerkIcon('arrow_back');
 
 /** In place of a video that can't play: why, Back, and at most one way on. */
 export function PlayerFailure({

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useUserData, removeInvalidPresetReferences } from '@/context/userData';
 import { useStatus } from '@/context/status';
@@ -19,19 +20,6 @@ import TemplateOption from '../../../shared/template-option';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useMode } from '@/context/mode';
 import { toast } from 'sonner';
-import { SearchIcon } from 'lucide-react';
-import { BiEdit, BiTrash } from 'react-icons/bi';
-import {
-  LuExternalLink,
-  LuCircleCheck,
-  LuArrowUpDown,
-  LuChevronDown,
-  LuLink,
-  LuSettings,
-  LuArrowLeft,
-  LuStore,
-} from 'react-icons/lu';
-import { IoExtensionPuzzle } from 'react-icons/io5';
 import { ReorderModal } from './reorder-modal';
 import { presetOf } from './catalog-order';
 import {
@@ -46,6 +34,19 @@ import {
   useConfirmationDialog,
 } from '@aiostreams/ui/shared/confirmation-dialog';
 import * as constants from '../../../../../../core/src/utils/constants';
+
+const SearchIcon = createWerkIcon('search');
+const BiEdit = createWerkIcon('edit');
+const BiTrash = createWerkIcon('delete');
+const LuExternalLink = createWerkIcon('open_in_new');
+const LuCircleCheck = createWerkIcon('info');
+const LuArrowUpDown = createWerkIcon('keyboard_arrow_up');
+const LuChevronDown = createWerkIcon('keyboard_arrow_down');
+const LuLink = createWerkIcon('link');
+const LuSettings = createWerkIcon('settings');
+const LuArrowLeft = createWerkIcon('arrow_back');
+const LuStore = createWerkIcon('info');
+const IoExtensionPuzzle = createWerkIcon('extension');
 
 const manifestCache = new Map<string, any>();
 

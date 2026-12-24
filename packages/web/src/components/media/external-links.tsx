@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { LuExternalLink } from 'react-icons/lu';
 import {
   SiAnilist,
   SiImdb,
@@ -14,6 +14,8 @@ import { Tooltip } from '@aiostreams/ui/tooltip';
 import { currentHost } from '@/lib/hosts';
 import { AnidbIcon, TvdbIcon } from '@/components/brand-icons';
 import { Anchor } from '@/components/anchor';
+
+const LuExternalLink = createWerkIcon('open_in_new');
 
 const ICONS: Record<string, IconType> = {
   imdb: SiImdb,

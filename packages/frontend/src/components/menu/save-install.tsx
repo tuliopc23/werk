@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Button } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -19,36 +20,10 @@ import { profilesOf } from '../../../../core/src/utils/profiles';
 import { Alert } from '@aiostreams/ui/alert';
 import { SettingsCard, SettingsRows } from '../shared/settings-card';
 import { toast } from 'sonner';
-import {
-  Code2,
-  CopyIcon,
-  KeyRound,
-  Monitor,
-  MonitorPlay,
-  Layers,
-  LibraryBig,
-  Settings2,
-  DownloadIcon,
-  ExternalLink,
-  PlusIcon,
-  Rss,
-  SearchIcon,
-  Smartphone,
-  TriangleAlert,
-  UploadIcon,
-  Users,
-} from 'lucide-react';
-import {
-  LuChevronRight,
-  LuSquareCheck,
-  LuSquareMinus,
-  LuWand,
-} from 'react-icons/lu';
 import { AnimatePresence, motion } from 'motion/react';
 import { Checkbox, CheckboxGroup } from '@aiostreams/ui/checkbox';
 import { IconButton } from '@aiostreams/ui/button';
 import { useStatus } from '@/context/status';
-import { BiCopy } from 'react-icons/bi';
 import { copyToClipboard } from '@aiostreams/ui/utils/clipboard';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { Modal } from '@aiostreams/ui/modal';
@@ -71,7 +46,6 @@ import {
 import { UserData, VariantSelectorLocation } from '@aiostreams/core';
 import { sanitiseTemplateConfig } from '../../../../core/src/utils/template-sanitise';
 import { useSave } from '@/context/save';
-import { FiExternalLink } from 'react-icons/fi';
 import { LinkOfferModal, linkOfferDismissed } from './link-offer-modal';
 import {
   VariantPills,
@@ -80,6 +54,30 @@ import {
 import { useSession } from '@/context/session';
 import { useQuery } from '@tanstack/react-query';
 import { configProfilesQuery, linkedAccountsQuery } from '@/lib/queries';
+
+const Code2 = createWerkIcon('code');
+const CopyIcon = createWerkIcon('content_copy');
+const KeyRound = createWerkIcon('lock');
+const Monitor = createWerkIcon('tv');
+const MonitorPlay = createWerkIcon('tv');
+const Layers = createWerkIcon('layers');
+const LibraryBig = createWerkIcon('info');
+const Settings2 = createWerkIcon('settings');
+const DownloadIcon = createWerkIcon('download');
+const ExternalLink = createWerkIcon('open_in_new');
+const PlusIcon = createWerkIcon('add');
+const Rss = createWerkIcon('info');
+const SearchIcon = createWerkIcon('search');
+const Smartphone = createWerkIcon('help');
+const TriangleAlert = createWerkIcon('play_arrow');
+const UploadIcon = createWerkIcon('upload');
+const Users = createWerkIcon('group');
+const LuChevronRight = createWerkIcon('chevron_right');
+const LuSquareCheck = createWerkIcon('stop');
+const LuSquareMinus = createWerkIcon('stop');
+const LuWand = createWerkIcon('bolt');
+const BiCopy = createWerkIcon('content_copy');
+const FiExternalLink = createWerkIcon('open_in_new');
 
 // Reusable modal option button component
 interface ModalOptionButtonProps {

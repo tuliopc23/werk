@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useCallback, useState } from 'react';
 import { useUserData } from '@/context/userData';
 import { SettingsCard } from '../../../shared/settings-card';
@@ -13,8 +14,9 @@ import { TextInput } from '@aiostreams/ui/text-input';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
-import { FaPlus } from 'react-icons/fa';
 import { UserData } from '@aiostreams/core';
+
+const FaPlus = createWerkIcon('add');
 
 type Grouping = NonNullable<
   NonNullable<UserData['groups']>['groupings']

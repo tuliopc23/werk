@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Modal } from '@aiostreams/ui/modal';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -19,8 +20,10 @@ import { useUserData } from '@/context/userData';
 import { useSession } from '@/context/session';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BiTrash, BiLinkExternal } from 'react-icons/bi';
 import { PasswordInput } from '@aiostreams/ui/password-input';
+
+const BiTrash = createWerkIcon('delete');
+const BiLinkExternal = createWerkIcon('link');
 
 interface ConfigModalProps {
   open: boolean;

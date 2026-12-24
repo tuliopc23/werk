@@ -1,14 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import {
-  BiChevronDown,
-  BiChevronUp,
-  BiEditAlt,
-  BiPlus,
-  BiTrash,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -44,6 +38,12 @@ import { SettingsRow } from './settings-card';
 import { PackList } from './pack-list';
 import { BadgeChip, BADGE_PACKS } from '@/features/versions/version-badges';
 import { QUICK_FILTER_PACKS } from '@/features/versions/quick-filters';
+
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiChevronUp = createWerkIcon('keyboard_arrow_up');
+const BiEditAlt = createWerkIcon('edit');
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
 
 const DOCS =
   'https://github.com/tuliopc23/werk/blob/werk/packages/docs/content/docs/reference/version-badges.mdx';

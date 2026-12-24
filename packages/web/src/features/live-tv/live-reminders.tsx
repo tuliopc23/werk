@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { BiPlay } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { navigate } from '@/lib/paths';
@@ -16,6 +16,8 @@ import { playbackNow, titleOf } from '@/lib/playback/session';
 import { clockTime } from '@/lib/format';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useVersionPicker } from '@/features/versions/version-picker';
+
+const BiPlay = createWerkIcon('play_arrow');
 
 /** A reminder shows this long before its programme starts, and until this long after. */
 const EARLY_MS = 60_000;

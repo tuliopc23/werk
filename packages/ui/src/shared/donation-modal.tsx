@@ -1,4 +1,5 @@
 import { Button } from '@aiostreams/ui/button';
+import { WerkIcon } from '@aiostreams/ui/icons';
 import { Modal } from '@aiostreams/ui/modal';
 import { SiGithubsponsors } from 'react-icons/si';
 import { SiKofi } from 'react-icons/si';
@@ -16,7 +17,9 @@ export function DonationModal({
     <Modal open={open} onOpenChange={onOpenChange} title={'Support AIOStreams'}>
       <div className="flex flex-col gap-5 items-center text-center p-2">
         <div className="flex flex-col gap-2 items-center">
-          <span className="text-3xl">💖</span>
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--mtrl-sys-color-primary-container)] text-[var(--mtrl-sys-color-primary)]">
+            <WerkIcon name="favorite" filled size={24} />
+          </div>
           <h2 className="text-xl font-bold">{'Donate to Me'}</h2>
           <p className="text-sm text-[--muted] max-w-md">
             {

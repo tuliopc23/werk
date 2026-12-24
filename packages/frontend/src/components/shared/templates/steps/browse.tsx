@@ -1,19 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Template } from '@aiostreams/core';
-import {
-  SearchIcon,
-  AlertTriangleIcon,
-  Trash2Icon,
-  CheckIcon,
-  HeartIcon,
-  ScrollText,
-  Share2Icon,
-  PuzzleIcon,
-  CloudIcon,
-  CloudOffIcon,
-} from 'lucide-react';
 import { templateTags } from '../../../../../../core/src/utils/template-sanitise';
-import { BiImport } from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -27,6 +15,18 @@ import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { TemplateValidationModal } from '../validation-modal';
 import { GlowCard } from '../../glow-card';
 import { TemplateChangelogModal } from '../changelog';
+
+const SearchIcon = createWerkIcon('search');
+const AlertTriangleIcon = createWerkIcon('warning');
+const Trash2Icon = createWerkIcon('delete');
+const CheckIcon = createWerkIcon('check');
+const HeartIcon = createWerkIcon('favorite');
+const ScrollText = createWerkIcon('info');
+const Share2Icon = createWerkIcon('share');
+const PuzzleIcon = createWerkIcon('extension');
+const CloudIcon = createWerkIcon('cloud');
+const CloudOffIcon = createWerkIcon('cloud');
+const BiImport = createWerkIcon('info');
 
 interface TemplateBrowseStepProps {
   searchQuery: string;

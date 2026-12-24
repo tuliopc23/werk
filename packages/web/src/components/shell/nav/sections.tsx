@@ -1,16 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { useRouterState } from '@tanstack/react-router';
 import type { IconType } from 'react-icons';
-import {
-  PiCalendarBlankBold,
-  PiClockCounterClockwiseBold,
-  PiDownloadSimpleBold,
-  PiHeartStraightBold,
-  PiListBulletsBold,
-  PiTelevisionSimpleBold,
-  PiTrophyBold,
-  PiUsersThreeBold,
-} from 'react-icons/pi';
 import { navigate, to } from '@/lib/paths';
 import { settings, useSetting } from '@/lib/settings';
 import { downloadsHost } from '@/lib/downloads';
@@ -19,6 +10,15 @@ import { sectionPage, type Section } from '@/lib/sections';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
 import { openPartySheet } from '@/features/party/sheet-state';
 import { openPlaylists } from '@/features/playlists/sheet-state';
+
+const PiCalendarBlankBold = createWerkIcon('calendar_month');
+const PiClockCounterClockwiseBold = createWerkIcon('history');
+const PiDownloadSimpleBold = createWerkIcon('download');
+const PiHeartStraightBold = createWerkIcon('favorite');
+const PiListBulletsBold = createWerkIcon('format_list_bulleted');
+const PiTelevisionSimpleBold = createWerkIcon('info');
+const PiTrophyBold = createWerkIcon('sports_soccer');
+const PiUsersThreeBold = createWerkIcon('group');
 
 /** A page of a group, or something the group opens over the page. */
 export interface SectionEntry {

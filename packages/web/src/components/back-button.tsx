@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
-import { LuArrowLeft } from 'react-icons/lu';
 import { cn } from '@aiostreams/ui/core/styling';
 import { goBackInApp } from '@/lib/paths';
 import { slideBack } from '@/lib/hosts/shell/back-slide';
 import { GlassSurface } from '@/components/shell/glass-surface';
+
+const LuArrowLeft = createWerkIcon('arrow_back');
 
 export function BackButton({
   fallback,

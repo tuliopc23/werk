@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { BiPackage } from 'react-icons/bi';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@aiostreams/ui/badge';
 import { cn } from '@aiostreams/ui/core/styling';
@@ -18,6 +18,8 @@ import {
 } from '@/components/shared/releases/use-releases';
 import { ReleasesDrawer } from '@/components/shared/releases/releases-drawer';
 import { OverviewCard, Reading } from './overview-card';
+
+const BiPackage = createWerkIcon('extension');
 
 const REPO_URL = 'https://github.com/Viren070/AIOStreams';
 

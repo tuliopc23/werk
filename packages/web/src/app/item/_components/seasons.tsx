@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { BiChevronRight } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
@@ -22,6 +22,8 @@ import { RatingButton } from './rating';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { navWait } from '@/lib/input';
 import { Section } from './section';
+
+const BiChevronRight = createWerkIcon('chevron_right');
 
 export const Seasons = React.memo(function Seasons({
   series,

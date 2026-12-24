@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Modal } from '@aiostreams/ui/modal';
-import { PiCheckBold } from 'react-icons/pi';
 import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import { useLeaguePins } from './pins';
 import { Crest, leagueLogo, useWerkThemeChange } from './parts';
+
+const PiCheckBold = createWerkIcon('check');
 
 export function LeaguePicker({
   open,

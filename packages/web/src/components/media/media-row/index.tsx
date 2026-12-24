@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
 import { useRouter } from '@tanstack/react-router';
-import { BiChevronRight } from 'react-icons/bi';
 import { mergeRefs } from '@aiostreams/ui/core/utils';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { Anchor } from '@/components/anchor';
@@ -14,6 +14,8 @@ import { NativeRow } from './native';
 import { useRushed } from './rushed';
 import { ITEM_WIDTH, Placeholder, Slide, type RowShape } from './slide';
 import { useWindow, within } from './window';
+
+const BiChevronRight = createWerkIcon('chevron_right');
 
 const RUSHED_CARDS = 2;
 

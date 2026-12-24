@@ -23,14 +23,14 @@ export const ModalAnatomy = defineStyleAnatomy({
   ]),
   content: cva([
     'UI-Modal__content',
-    'z-50 grid relative w-full w-full shadow-xl border border-[rgb(255_255_255_/_5%)] max-w-lg gap-4 bg-[--paper] p-6 duration-200',
+    'z-50 grid relative w-full shadow-xl border border-[var(--mtrl-sys-color-outline-variant)] max-w-lg gap-4 bg-[var(--mtrl-sys-color-surface-container-high)] text-[var(--mtrl-sys-color-on-surface)] p-6 duration-200',
     // A column no wider than the box, which unwrapped text would widen past it.
     'grid-cols-[minmax(0,1fr)]',
     'will-change-[opacity,transform]',
     'data-[state=open]:animate-in data-[state=closed]:animate-out',
     'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
     'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
-    'sm:rounded-2xl',
+    'sm:rounded-[28px]',
   ]),
   close: cva(['UI-Modal__close', 'absolute end-4 top-4 !mt-0']),
   header: cva([

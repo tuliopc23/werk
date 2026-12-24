@@ -1,30 +1,12 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { IconType } from 'react-icons';
 import { SiStremio } from 'react-icons/si';
-import {
-  BiBarChartAlt2,
-  BiCloud,
-  BiCog,
-  BiCollection,
-  BiExtension,
-  BiFilterAlt,
-  BiGridAlt,
-  BiGroup,
-  BiHeart,
-  BiHome,
-  BiListOl,
-  BiLogInCircle,
-  BiLogOutCircle,
-  BiPen,
-  BiPlayCircle,
-  BiSave,
-  BiSlider,
-  BiTv,
-} from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Button } from '@aiostreams/ui/button';
+import { WerkSplitButton } from '@aiostreams/ui/m3e';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { DonationModal } from '@aiostreams/ui/shared/donation-modal';
@@ -60,6 +42,25 @@ import {
 import { configProfilesQuery } from '@/lib/queries';
 import { PageBody } from './pages';
 import { PageToc, useToc } from './page-toc';
+
+const BiBarChartAlt2 = createWerkIcon('bar_chart');
+const BiCloud = createWerkIcon('cloud');
+const BiCog = createWerkIcon('settings');
+const BiCollection = createWerkIcon('grid_view');
+const BiExtension = createWerkIcon('extension');
+const BiFilterAlt = createWerkIcon('filter_alt');
+const BiGridAlt = createWerkIcon('grid_view');
+const BiGroup = createWerkIcon('group');
+const BiHeart = createWerkIcon('favorite');
+const BiHome = createWerkIcon('home');
+const BiListOl = createWerkIcon('format_list_bulleted');
+const BiLogInCircle = createWerkIcon('login');
+const BiLogOutCircle = createWerkIcon('logout');
+const BiPen = createWerkIcon('edit');
+const BiPlayCircle = createWerkIcon('play_circle');
+const BiSave = createWerkIcon('save');
+const BiSlider = createWerkIcon('tune');
+const BiTv = createWerkIcon('tv');
 
 const ICONS: Record<PageId, IconType> = {
   home: BiHome,
@@ -229,17 +230,44 @@ function SaveButton({ className }: { className?: string }) {
   const { uuid, unsaved } = useUserData();
   const { handleSave, loading } = useSave();
   const { setPage } = useMenu();
+  const label = !uuid
+    ? 'Create'
+    : loading
+      ? 'Saving…'
+      : unsaved
+        ? 'Save changes'
+        : 'Saved';
   return (
-    <Button
-      intent={unsaved ? 'primary' : 'gray-outline'}
-      rounded
+    <WerkSplitButton
+      label={label}
+      icon="save"
+      iconFilled={unsaved || !uuid}
+      variant={unsaved || !uuid ? 'filled' : 'tonal'}
+      disabled={loading}
       className={className}
-      loading={loading}
-      leftIcon={<BiSave className="h-4 w-4" />}
+      trailingLabel="More save & install actions"
       onClick={() => (uuid ? handleSave() : setPage('configuration'))}
-    >
-      {uuid ? (unsaved ? 'Save changes' : 'Saved') : 'Create'}
-    </Button>
+      items={[
+        {
+          value: 'stremio',
+          label: 'Install in Stremio',
+          icon: 'open_in_new',
+          onSelect: () => setPage('stremio'),
+        },
+        {
+          value: 'configuration',
+          label: 'Export / backup config',
+          icon: 'download',
+          onSelect: () => setPage('configuration'),
+        },
+        {
+          value: 'other-apps',
+          label: 'Other apps & QR pair',
+          icon: 'qr_code_2',
+          onSelect: () => setPage('other-apps'),
+        },
+      ]}
+    />
   );
 }
 
@@ -394,7 +422,7 @@ export function ConfigureLayout() {
       {phone && (uuid ? unsaved : true) && (
         <div
           data-slide-above
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-[--border] bg-gray-950/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-high)]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur"
         >
           <SaveButton className="w-full" />
         </div>

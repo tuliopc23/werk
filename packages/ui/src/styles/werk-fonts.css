@@ -1,0 +1,50 @@
+/* Shared Werk webfonts: Akzidenz-Grotesk Pro (display), ABC Diatype (UI/body), ABC Diatype Mono (timecodes). */
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/akzidenz-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Akzidenz';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/akzidenz-800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/diatype-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/diatype-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/diatype-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/diatype-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Diatype Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/diatype-mono-400.woff2') format('woff2');
+}

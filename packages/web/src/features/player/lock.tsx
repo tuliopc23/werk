@@ -1,9 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { LuLock } from 'react-icons/lu';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useAction } from '@/lib/input';
+
+const LuLock = createWerkIcon('lock');
 
 /** How long the unlock button stays after a touch. */
 const SHOWN_MS = 3000;

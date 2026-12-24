@@ -1,3 +1,4 @@
+import '@aiostreams/ui/styles/werk-m3e-base';
 import './styles.css';
 
 import React from 'react';

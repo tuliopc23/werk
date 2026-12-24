@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import type { ReactElement } from 'react';
 import { toast } from 'sonner';
-import { BiPlay, BiDownload, BiFolder, BiFile, BiLink } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
@@ -13,6 +13,12 @@ import {
   useTorrentDetails,
   type EngineLibraryItem,
 } from './queries';
+
+const BiPlay = createWerkIcon('play_arrow');
+const BiDownload = createWerkIcon('download');
+const BiFolder = createWerkIcon('folder');
+const BiFile = createWerkIcon('description');
+const BiLink = createWerkIcon('link');
 
 /** A file as the browser lists it, whichever kind of release it is in. */
 interface BrowsedFile {

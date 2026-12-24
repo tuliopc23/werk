@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { LuExternalLink } from 'react-icons/lu';
 import { Button } from '@aiostreams/ui/button';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useMenu } from '@/context/menu';
@@ -48,6 +48,8 @@ import { ProfileList } from '@/components/menu/profiles/profile-list';
 import { JellyfinTrackers } from '@/components/menu/profiles/trackers';
 import { FiltersPage } from './filters-page';
 import { DrillIn } from './rows';
+
+const LuExternalLink = createWerkIcon('open_in_new');
 
 function Group({
   title,

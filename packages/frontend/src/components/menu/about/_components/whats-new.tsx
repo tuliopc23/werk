@@ -1,10 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import {
-  ArrowUpCircleIcon,
-  CheckCircle2Icon,
-  ExternalLinkIcon,
-  ScrollTextIcon,
-} from 'lucide-react';
 import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { GlowCard } from '@/components/shared/glow-card';
@@ -17,6 +12,11 @@ import {
 } from '@/lib/changelog';
 import type { UseReleases } from '@/components/shared/releases/use-releases';
 import { ReleasesDrawer } from '@/components/shared/releases/releases-drawer';
+
+const ArrowUpCircleIcon = createWerkIcon('upload');
+const CheckCircle2Icon = createWerkIcon('check_circle');
+const ExternalLinkIcon = createWerkIcon('open_in_new');
+const ScrollTextIcon = createWerkIcon('info');
 
 interface WhatsNewProps {
   version: string;

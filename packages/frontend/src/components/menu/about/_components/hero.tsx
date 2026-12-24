@@ -1,6 +1,11 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { PencilIcon, HeartIcon, LogInIcon, LogOutIcon } from 'lucide-react';
 import { Button, IconButton } from '@aiostreams/ui/button';
+
+const PencilIcon = createWerkIcon('edit');
+const HeartIcon = createWerkIcon('favorite');
+const LogInIcon = createWerkIcon('login');
+const LogOutIcon = createWerkIcon('logout');
 
 export function AboutHero({
   addonName,

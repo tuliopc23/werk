@@ -1,6 +1,8 @@
-import { ExternalLink } from 'lucide-react';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import home from '@/assets/app/home.webp';
 import title from '@/assets/app/title.webp';
+
+const ExternalLink = createWerkIcon('open_in_new');
 
 const SHOTS = [
   { src: home, caption: 'Your catalogs as a home screen' },

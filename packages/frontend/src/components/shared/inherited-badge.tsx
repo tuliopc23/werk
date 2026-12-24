@@ -1,6 +1,8 @@
-import { FiLink } from 'react-icons/fi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import { useParentInheritance } from '@/context/userData';
+
+const FiLink = createWerkIcon('link');
 
 type Props = {
   section:

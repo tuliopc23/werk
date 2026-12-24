@@ -1,17 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
-import {
-  LuCast,
-  LuPause,
-  LuPlay,
-  LuRotateCcw,
-  LuRotateCw,
-  LuSkipBack,
-  LuSkipForward,
-  LuSquare,
-} from 'react-icons/lu';
 import { Drawer } from '@aiostreams/ui/drawer';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Select } from '@aiostreams/ui/select';
@@ -31,6 +22,15 @@ import { storage } from '@/lib/storage';
 import type { BaseItemDto, SessionInfoDto } from '@/lib/jellyfin/types';
 import { createLive, useLive } from '@/lib/live-value';
 import { useSpoilers } from '@/lib/spoilers';
+
+const LuCast = createWerkIcon('tv');
+const LuPause = createWerkIcon('pause');
+const LuPlay = createWerkIcon('play_arrow');
+const LuRotateCcw = createWerkIcon('replay');
+const LuRotateCw = createWerkIcon('refresh');
+const LuSkipBack = createWerkIcon('skip_previous');
+const LuSkipForward = createWerkIcon('skip_next');
+const LuSquare = createWerkIcon('stop');
 
 interface Opening {
   /** What picking a device plays there. */

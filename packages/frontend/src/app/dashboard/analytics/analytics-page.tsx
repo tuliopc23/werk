@@ -1,5 +1,5 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { FiInfo } from 'react-icons/fi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { Modal } from '@aiostreams/ui/modal';
@@ -39,6 +39,8 @@ import {
   type Range,
   type FeatureEntry,
 } from './queries';
+
+const FiInfo = createWerkIcon('info');
 
 const RANGES: Range[] = ['24h', '7d', '30d', 'all'];
 

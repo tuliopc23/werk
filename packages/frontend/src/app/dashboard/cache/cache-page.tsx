@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BiSearchAlt, BiTrash, BiRefresh } from 'react-icons/bi';
 import { DashboardPage } from '@/app/dashboard/dashboard-page';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
@@ -13,6 +13,10 @@ import {
 import { DashboardQueryBoundary } from '@/components/shared/dashboard-query-boundary';
 import { api } from '@/lib/api';
 import { formatBytes } from '@aiostreams/ui/core/format';
+
+const BiSearchAlt = createWerkIcon('search');
+const BiTrash = createWerkIcon('delete');
+const BiRefresh = createWerkIcon('refresh');
 
 interface Instance {
   name: string;

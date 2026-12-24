@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
-import { PiSlidersHorizontalBold } from 'react-icons/pi';
 import { COMPETITIONS } from '@aiostreams/core/src/sports/catalog';
 import type { Competition } from '@aiostreams/core/src/sports/types';
 import { Anchor } from '@/components/anchor';
@@ -9,6 +9,8 @@ import { Crest, leagueLogo, useWerkThemeChange } from './parts';
 import { useLeaguePins } from './pins';
 import { LeaguePicker } from './league-picker';
 import { SPORT_ORDER, SportIcon, sportName } from './sport';
+
+const PiSlidersHorizontalBold = createWerkIcon('tune');
 
 /** Your leagues first, then every competition Werk knows, by sport. */
 export function Competitions() {

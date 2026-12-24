@@ -1,11 +1,14 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
-import { LuPlus, LuX } from 'react-icons/lu';
 import { IconButton } from '@aiostreams/ui/button';
 import { buildManifestUrl } from '@/lib/manifest-url';
 import {
   VariantPills,
   type VariantOption,
 } from '@/components/shared/variant-pills';
+
+const LuPlus = createWerkIcon('add');
+const LuX = createWerkIcon('close');
 
 /** One addon to keep in sync. An empty selection is the base config. */
 export type PushTarget = string[];

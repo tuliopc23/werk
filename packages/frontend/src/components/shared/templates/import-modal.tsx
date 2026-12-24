@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Template, StatusResponse } from '@aiostreams/core';
-import { BiImport } from 'react-icons/bi';
 import { Modal } from '@aiostreams/ui/modal';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -8,6 +8,8 @@ import { Alert } from '@aiostreams/ui/alert';
 import MarkdownLite from '../markdown-lite';
 import { cn } from '@aiostreams/ui/core/styling';
 import * as constants from '../../../../../core/src/utils/constants';
+
+const BiImport = createWerkIcon('info');
 
 interface TemplateImportModalProps {
   // Import URL/File modal

@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { useEffect, useState } from 'react';
 import { useUserData } from '@/context/userData';
 import { useStatus } from '@/context/status';
@@ -20,14 +21,13 @@ import {
   DisclosureTrigger,
   DisclosureContent,
 } from '@aiostreams/ui/disclosure';
-import {
-  FaRegTrashAlt,
-  FaPlus,
-  FaEdit,
-  FaUndo,
-  FaChevronDown,
-  FaMapPin,
-} from 'react-icons/fa';
+
+const FaRegTrashAlt = createWerkIcon('info');
+const FaPlus = createWerkIcon('add');
+const FaEdit = createWerkIcon('edit');
+const FaUndo = createWerkIcon('replay');
+const FaChevronDown = createWerkIcon('keyboard_arrow_down');
+const FaMapPin = createWerkIcon('info');
 
 // Helpers
 

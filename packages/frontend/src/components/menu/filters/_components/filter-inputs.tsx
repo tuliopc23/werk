@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { ReactNode, useCallback, useRef } from 'react';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { toast } from 'sonner';
@@ -19,8 +20,12 @@ import {
   type SortableRows,
 } from '../../../shared/sortable-rows';
 import { SyncedUrlInputs, type SyncConfig } from './synced-patterns';
-import { FaPlus, FaFileExport, FaFileImport, FaLink } from 'react-icons/fa';
 import { UserData } from '@aiostreams/core';
+
+const FaPlus = createWerkIcon('add');
+const FaFileExport = createWerkIcon('description');
+const FaFileImport = createWerkIcon('description');
+const FaLink = createWerkIcon('link');
 
 const scoreFieldClass = 'md:flex-1 md:min-w-[100px]';
 

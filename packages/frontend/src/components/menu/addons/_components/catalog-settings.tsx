@@ -1,3 +1,4 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React, {
   useState,
   useMemo,
@@ -37,9 +38,6 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { MdRefresh } from 'react-icons/md';
-import { SearchIcon } from 'lucide-react';
-import { LuChevronDown } from 'react-icons/lu';
 import {
   SortableCatalogItem,
   hideFromHome,
@@ -63,6 +61,10 @@ import {
   AudienceModal,
   type AudienceTarget,
 } from '../../../shared/audience-modal';
+
+const MdRefresh = createWerkIcon('refresh');
+const SearchIcon = createWerkIcon('search');
+const LuChevronDown = createWerkIcon('keyboard_arrow_down');
 
 const MODIFIERS = [restrictToVerticalAxis];
 const FIRST_ROWS = 30;

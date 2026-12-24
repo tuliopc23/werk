@@ -1,11 +1,13 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { StatusResponse, ServiceId } from '@aiostreams/core';
-import { CheckIcon } from 'lucide-react';
 import { cn } from '@aiostreams/ui/core/styling';
 import MarkdownLite from '../../markdown-lite';
 import { ServiceLogo } from '../../service-logo';
 import { SERVICE_GROUPS } from '@/lib/services';
 import { ProcessedTemplate } from '@/lib/templates/types';
+
+const CheckIcon = createWerkIcon('check');
 
 interface TemplateServiceSelectionStepProps {
   processedTemplate: ProcessedTemplate;

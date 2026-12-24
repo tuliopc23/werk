@@ -1,8 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { useElementScrollRestoration, useRouter } from '@tanstack/react-router';
-import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { LoadingSpinner, Spinner } from '@aiostreams/ui/loading-spinner';
@@ -31,6 +31,9 @@ import { FilterBar } from '@/components/filter-bar';
 import { PillTabs } from '@/components/pill-tabs';
 import { EmptyState } from '@/components/empty-state';
 import { currentHost } from '@/lib/hosts';
+
+const LuChevronLeft = createWerkIcon('chevron_left');
+const LuChevronRight = createWerkIcon('chevron_right');
 
 type CalendarView = 'month' | 'agenda';
 /** Where a month grid has room; narrower screens always list the days. */

@@ -1,9 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, LayoutGroup, motion, useAnimate } from 'motion/react';
-import { BiLockAlt } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { PasswordInput } from '@aiostreams/ui/password-input';
@@ -25,6 +25,8 @@ import type {
   QuickConnectResult,
   UserDto,
 } from '@/lib/jellyfin/types';
+
+const BiLockAlt = createWerkIcon('lock');
 
 /** Must match the server's `PIN_REQUIRED`. */
 // eslint-disable-next-line lingui/no-unlocalized-strings -- the server's word

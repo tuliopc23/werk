@@ -1,20 +1,8 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  BiBarChartAlt2,
-  BiCopy,
-  BiDotsVerticalRounded,
-  BiDownload,
-  BiErrorCircle,
-  BiInfoCircle,
-  BiLink,
-  BiLinkExternal,
-  BiPlay,
-  BiRefresh,
-  BiSearch,
-} from 'react-icons/bi';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { DropdownMenu, DropdownMenuItem } from '@aiostreams/ui/dropdown-menu';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
@@ -60,6 +48,18 @@ import { CachedImage } from '@/components/cached-image';
 import { PillRow } from '@/components/pill-row';
 import { BadgeChip, useBadges } from './version-badges';
 import { useQuickFilters } from './quick-filters';
+
+const BiBarChartAlt2 = createWerkIcon('bar_chart');
+const BiCopy = createWerkIcon('content_copy');
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiDownload = createWerkIcon('download');
+const BiErrorCircle = createWerkIcon('warning');
+const BiInfoCircle = createWerkIcon('info');
+const BiLink = createWerkIcon('link');
+const BiLinkExternal = createWerkIcon('link');
+const BiPlay = createWerkIcon('play_arrow');
+const BiRefresh = createWerkIcon('refresh');
+const BiSearch = createWerkIcon('search');
 
 export interface Request {
   item: BaseItemDto;

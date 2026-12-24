@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { LuEar, LuEye, LuX } from 'react-icons/lu';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -17,6 +17,10 @@ import {
   delayLabel,
 } from '@/lib/subtitles/delay';
 import type { SubtitleLine } from '@/lib/subtitles/cues';
+
+const LuEar = createWerkIcon('info');
+const LuEye = createWerkIcon('visibility');
+const LuX = createWerkIcon('close');
 
 type Tap = 'heard' | 'saw';
 

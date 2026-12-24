@@ -1,12 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import {
-  BiBlock,
-  BiDotsVerticalRounded,
-  BiPause,
-  BiStopCircle,
-  BiUserX,
-} from 'react-icons/bi';
 import { IconButton } from '@aiostreams/ui/button';
 import { Tooltip } from '@aiostreams/ui/tooltip';
 import {
@@ -41,6 +35,12 @@ import {
   streamProgress,
 } from './shared';
 import type { BlockTarget } from './block-modal';
+
+const BiBlock = createWerkIcon('block');
+const BiDotsVerticalRounded = createWerkIcon('more_vert');
+const BiPause = createWerkIcon('pause');
+const BiStopCircle = createWerkIcon('stop');
+const BiUserX = createWerkIcon('person');
 
 export function StreamRow({
   stream,

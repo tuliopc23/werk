@@ -1,9 +1,11 @@
-import { BiCheck } from 'react-icons/bi';
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import { Button } from '@aiostreams/ui/button';
 import { PillRow } from '@/components/pill-row';
 import { tab } from '@/lib/input';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { ItemMenu } from './item-menu';
+
+const BiCheck = createWerkIcon('check');
 
 export function SeasonPills({
   seasons,

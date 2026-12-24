@@ -1,20 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import {
-  BiBlock,
-  BiCheckbox,
-  BiCheckboxChecked,
-  BiGridAlt,
-  BiListUl,
-  BiRefresh,
-  BiSearch,
-  BiSelectMultiple,
-  BiSortDown,
-  BiSortUp,
-  BiTrash,
-  BiX,
-} from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { IconButton } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -63,6 +50,19 @@ import {
   type EngineLibrarySort,
   type EngineLibraryState,
 } from './queries';
+
+const BiBlock = createWerkIcon('block');
+const BiCheckbox = createWerkIcon('check');
+const BiCheckboxChecked = createWerkIcon('check');
+const BiGridAlt = createWerkIcon('grid_view');
+const BiListUl = createWerkIcon('format_list_bulleted');
+const BiRefresh = createWerkIcon('refresh');
+const BiSearch = createWerkIcon('search');
+const BiSelectMultiple = createWerkIcon('info');
+const BiSortDown = createWerkIcon('sort');
+const BiSortUp = createWerkIcon('sort');
+const BiTrash = createWerkIcon('delete');
+const BiX = createWerkIcon('close');
 
 const KIND_OPTIONS: { value: EngineLibraryKind | 'all'; label: string }[] = [
   { value: 'all', label: 'Usenet & torrents' },

@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { motion } from 'motion/react';
-import { BiHeart } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { PageWrapper } from '@/components/shared/page-wrapper';
@@ -22,6 +22,8 @@ import {
   type DashboardPageInfo,
 } from './nav';
 import { DashboardShell } from './shell';
+
+const BiHeart = createWerkIcon('favorite');
 
 const WIDTH = 'max-w-screen-2xl';
 

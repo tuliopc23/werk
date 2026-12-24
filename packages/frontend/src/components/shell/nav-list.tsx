@@ -1,10 +1,13 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import type { IconType } from 'react-icons';
 import { AnimatePresence, motion } from 'motion/react';
-import { BiChevronDown, BiChevronRight } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Popover } from '@aiostreams/ui/popover';
 import { fades, rowIcon, sidebarRow, useRail } from './sidebar';
+
+const BiChevronDown = createWerkIcon('keyboard_arrow_down');
+const BiChevronRight = createWerkIcon('chevron_right');
 
 interface NavLink {
   id: string;
@@ -31,7 +34,7 @@ const opensElsewhere = (e: React.MouseEvent) =>
   e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0;
 
 const groupLabel =
-  'text-[11px] font-semibold uppercase tracking-wider text-[--muted]';
+  'text-xs font-semibold tracking-normal text-[var(--mtrl-sys-color-on-surface-variant)]';
 
 function NavRow({
   link,
@@ -226,21 +229,23 @@ function Item({
     sidebar
       ? cn(
           sidebarRow,
-          'relative hover:bg-[--subtle] focus-visible:bg-[--subtle]'
+          'relative rounded-full hover:bg-[var(--mtrl-sys-color-surface-container-high)] focus-visible:bg-[var(--mtrl-sys-color-surface-container-high)]'
         )
-      : 'flex w-full items-center gap-3 px-4 py-3 text-left text-base transition-colors hover:bg-[--subtle] focus-visible:bg-[--subtle] focus-visible:outline-none',
+      : 'werk-m3e-group-item flex w-full items-center gap-3 px-4 py-3 text-left text-base transition-colors hover:bg-[var(--mtrl-sys-color-surface-container-high)] focus-visible:bg-[var(--mtrl-sys-color-surface-container-high)] focus-visible:outline-none',
     here || (rail && holdsCurrent)
-      ? 'bg-[--subtle] text-white'
+      ? 'bg-[var(--mtrl-sys-color-secondary-container)] text-[var(--mtrl-sys-color-on-secondary-container)] font-semibold'
       : holdsCurrent
-        ? 'text-white'
-        : 'text-gray-300'
+        ? 'text-[var(--mtrl-sys-color-on-surface)]'
+        : 'text-[var(--mtrl-sys-color-on-surface-variant)]'
   );
   const content = (
     <>
       <Icon
         className={cn(
           sidebar ? rowIcon : 'h-4 w-4 shrink-0',
-          here || holdsCurrent ? 'text-brand-300' : 'text-[--muted]'
+          here || holdsCurrent
+            ? 'text-[var(--mtrl-sys-color-primary)]'
+            : 'text-[var(--mtrl-sys-color-on-surface-variant)]'
         )}
       />
       <span className={cn('min-w-0 flex-1 truncate', fades(rail))}>
@@ -347,12 +352,7 @@ export function NavList({
               ) : (
                 <p className={cn('px-3', groupLabel)}>{group.label}</p>
               ))}
-            <ul
-              className={cn(
-                !sidebar &&
-                  'divide-y divide-[--border] overflow-hidden rounded-xl border border-[--border] bg-gray-950/50'
-              )}
-            >
+            <ul className={cn(!sidebar && 'werk-m3e-group')}>
               {group.items.map((item) => (
                 <Item
                   key={item.id}

@@ -1,6 +1,6 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { toast } from 'sonner';
-import { BiPlus, BiTrash } from 'react-icons/bi';
 import { Card } from '@aiostreams/ui/card';
 import { Button, IconButton } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
@@ -15,6 +15,9 @@ import {
   type StreamBan,
 } from './queries';
 import { BAN_DURATIONS, Pill, relativeTime } from './_components/shared';
+
+const BiPlus = createWerkIcon('add');
+const BiTrash = createWerkIcon('delete');
 
 function expiryLabel(ban: StreamBan): string {
   if (!ban.expiresAt) return 'Until lifted';

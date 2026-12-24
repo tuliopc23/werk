@@ -1,31 +1,9 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { useReducedMotion } from 'motion/react';
 import type { IconType } from 'react-icons';
-import {
-  LuActivity,
-  LuAppWindow,
-  LuCaptions,
-  LuChevronRight,
-  LuCirclePlay,
-  LuDatabase,
-  LuDownload,
-  LuHouse,
-  LuInfo,
-  LuKeyboard,
-  LuLayoutGrid,
-  LuMonitor,
-  LuMonitorPlay,
-  LuSmartphone,
-  LuPalette,
-  LuPanelsTopLeft,
-  LuRadioTower,
-  LuSearch,
-  LuTv,
-  LuUser,
-  LuVolume2,
-} from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aiostreams/ui/tabs';
 import { Card } from '@aiostreams/ui/card';
@@ -69,6 +47,28 @@ import { AppSection, DesktopSection, AndroidSection } from './apps';
 import { AboutSection } from './about';
 import { DiagnosticsSection } from './diagnostics';
 import { EmptyState } from '@/components/empty-state';
+
+const LuActivity = createWerkIcon('bar_chart');
+const LuAppWindow = createWerkIcon('info');
+const LuCaptions = createWerkIcon('subtitles');
+const LuChevronRight = createWerkIcon('chevron_right');
+const LuCirclePlay = createWerkIcon('info');
+const LuDatabase = createWerkIcon('storage');
+const LuDownload = createWerkIcon('download');
+const LuHouse = createWerkIcon('home');
+const LuInfo = createWerkIcon('info');
+const LuKeyboard = createWerkIcon('lock');
+const LuLayoutGrid = createWerkIcon('grid_view');
+const LuMonitor = createWerkIcon('tv');
+const LuMonitorPlay = createWerkIcon('tv');
+const LuSmartphone = createWerkIcon('help');
+const LuPalette = createWerkIcon('palette');
+const LuPanelsTopLeft = createWerkIcon('side_navigation');
+const LuRadioTower = createWerkIcon('tv');
+const LuSearch = createWerkIcon('search');
+const LuTv = createWerkIcon('tv');
+const LuUser = createWerkIcon('person');
+const LuVolume2 = createWerkIcon('volume_up');
 
 type Group = 'watching' | 'browsing' | 'look' | 'app';
 

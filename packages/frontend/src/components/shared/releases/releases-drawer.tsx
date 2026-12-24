@@ -1,7 +1,7 @@
+import { createWerkIcon } from '@aiostreams/ui/icons';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { motion } from 'motion/react';
-import { ExternalLinkIcon } from 'lucide-react';
 import {
   Accordion,
   AccordionItem,
@@ -19,6 +19,8 @@ import {
 } from '@/lib/changelog';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { UseReleases } from './use-releases';
+
+const ExternalLinkIcon = createWerkIcon('open_in_new');
 
 /**
  * A collapsed row costs nothing to render, which is what makes showing the

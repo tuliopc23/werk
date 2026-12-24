@@ -1,8 +1,10 @@
+import { createWerkIcon } from '../icons';
 import { cva } from 'class-variance-authority';
 import * as React from 'react';
-import { AiOutlineExclamationCircle } from 'react-icons/ai';
 import { Popover } from '../popover';
 import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
+
+const AiOutlineExclamationCircle = createWerkIcon('warning');
 
 /* -------------------------------------------------------------------------------------------------
  * Anatomy
