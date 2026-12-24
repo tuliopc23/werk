@@ -91,6 +91,10 @@ msgstr "{count, plural, one {Download toegevoegd} other {# downloads toegevoegd}
 msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Trailer} other {Trailers}}"
 
+#: src/app/servers/page.tsx
+msgid "{detail}. Check the address and try again."
+msgstr ""
+
 #: src/lib/streams/index.ts
 #, fuzzy
 msgid "{down} ({downloaded} in all)"
@@ -1379,6 +1383,10 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Choose version"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -1508,6 +1516,10 @@ msgstr ""
 
 #: src/features/playback-check/dialog.tsx
 msgid "Connect it to a network, then check again."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Connect Werk to your media server. Any Jellyfin-compatible server works."
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -1662,6 +1674,10 @@ msgstr ""
 
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Could not reach that server. Check the address and try again."
 msgstr ""
 
 #: src/lib/subtitles/files.ts
@@ -2102,6 +2118,14 @@ msgstr ""
 
 #: src/app/settings/account.tsx
 msgid "Enter a code"
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Enter a full URL or hostname — https:// is added automatically if omitted."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Enter a server address to connect (for example, https://media.example.com)."
 msgstr ""
 
 #: src/features/party/not-in-party.tsx
@@ -2783,6 +2807,10 @@ msgstr ""
 msgid "In your TV guide"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Info"
+msgstr ""
+
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
 msgstr ""
@@ -2985,6 +3013,14 @@ msgid "Last failure: {title}"
 msgstr ""
 
 #: src/app/settings/diagnostics.tsx
+msgid "Last file's tracks"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last keys (debug)"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr ""
 
@@ -3040,6 +3076,10 @@ msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Legacy selector errors"
 msgstr ""
 
 #: src/features/player/seek-bar.tsx
@@ -3732,6 +3772,10 @@ msgstr ""
 
 #: src/features/sports/feeds.tsx
 msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "None yet"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -4626,6 +4670,10 @@ msgstr ""
 msgid "Playback failed: {failure}"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Playback options"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Played here"
 msgstr ""
@@ -5468,6 +5516,10 @@ msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Select all"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Selectors the old TV engine could not parse, kept instead of crashing."
 msgstr ""
 
 #: src/components/send-report.tsx
@@ -6442,10 +6494,6 @@ msgstr ""
 msgid "The address must start with http:// or https://."
 msgstr ""
 
-#: src/app/servers/page.tsx
-msgid "The address of your media server. Any Jellyfin-compatible server works."
-msgstr ""
-
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
 msgstr ""
@@ -6532,6 +6580,10 @@ msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "The interface is built on its components."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
 msgstr ""
 
 #: src/app/settings/_components/licenses.tsx

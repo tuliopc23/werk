@@ -91,6 +91,10 @@ msgstr "{count, plural, one {Download hinzugefügt} other {# Downloads hinzugef�
 msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Trailer} other {Trailer}}"
 
+#: src/app/servers/page.tsx
+msgid "{detail}. Check the address and try again."
+msgstr ""
+
 #: src/lib/streams/index.ts
 #, fuzzy
 msgid "{down} ({downloaded} in all)"
@@ -1385,6 +1389,10 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Choose version"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -1515,6 +1523,10 @@ msgstr "Verbinden"
 
 #: src/features/playback-check/dialog.tsx
 msgid "Connect it to a network, then check again."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Connect Werk to your media server. Any Jellyfin-compatible server works."
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -1673,6 +1685,10 @@ msgstr "Versionen konnten nicht geladen werden: {loadError}"
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
 msgstr "Konnte nicht ausgewählt werden."
+
+#: src/app/servers/page.tsx
+msgid "Could not reach that server. Check the address and try again."
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "Could not read that file"
@@ -2114,6 +2130,14 @@ msgstr "Eingabetaste"
 #: src/app/settings/account.tsx
 msgid "Enter a code"
 msgstr "Code eingeben"
+
+#: src/app/servers/page.tsx
+msgid "Enter a full URL or hostname — https:// is added automatically if omitted."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Enter a server address to connect (for example, https://media.example.com)."
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Enter an invite link, or a code and its relay"
@@ -2798,6 +2822,10 @@ msgstr "In dieser Sammlung"
 msgid "In your TV guide"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Info"
+msgstr ""
+
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
 msgstr "Installieren"
@@ -3000,6 +3028,14 @@ msgid "Last failure: {title}"
 msgstr ""
 
 #: src/app/settings/diagnostics.tsx
+msgid "Last file's tracks"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last keys (debug)"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr ""
 
@@ -3056,6 +3092,10 @@ msgstr "Links"
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Ohne Auswahl werden nur die Poster angezeigt. Hat ein Poster kein Bild, wird sein Titel dennoch angezeigt."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Legacy selector errors"
+msgstr ""
 
 #: src/features/player/seek-bar.tsx
 msgid "Length hidden"
@@ -3756,6 +3796,10 @@ msgstr ""
 
 #: src/features/sports/feeds.tsx
 msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "None yet"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -4661,6 +4705,10 @@ msgstr "Wiedergabe fehlgeschlagen"
 msgid "Playback failed: {failure}"
 msgstr "Wiedergabe fehlgeschlagen: {failure}"
 
+#: src/components/media/hero.tsx
+msgid "Playback options"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Played here"
 msgstr "Hier abgespielt"
@@ -5505,6 +5553,10 @@ msgstr "Auswählen"
 #: src/app/history/page.tsx
 msgid "Select all"
 msgstr "Alle auswählen"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Selectors the old TV engine could not parse, kept instead of crashing."
+msgstr ""
 
 #: src/components/send-report.tsx
 #: src/features/party/chat.tsx
@@ -6489,10 +6541,6 @@ msgstr "Die auf diesem Computer installierte Anwendung {name} in einem eigenen F
 msgid "The address must start with http:// or https://."
 msgstr "Die Adresse muss mit http:// oder https:// beginnen."
 
-#: src/app/servers/page.tsx
-msgid "The address of your media server. Any Jellyfin-compatible server works."
-msgstr ""
-
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
 msgstr "Die von dieser App verwendete API."
@@ -6580,6 +6628,10 @@ msgstr "Der Gastgeber hat dich aus der Watch-Party entfernt."
 #: src/app/settings/about.tsx
 msgid "The interface is built on its components."
 msgstr "Die Oberfläche basiert auf diesen Komponenten."
+
+#: src/app/settings/diagnostics.tsx
+msgid "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
+msgstr ""
 
 #: src/app/settings/_components/licenses.tsx
 msgid "The licences couldn't be loaded."

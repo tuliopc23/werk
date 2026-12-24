@@ -5,6 +5,7 @@ import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { Button, IconButton } from '@aiostreams/ui/button';
+import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -73,15 +74,27 @@ function AddServer({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [scope, shake] = useShake<HTMLFormElement>();
+  const isPhone = useMediaQuery('(max-width: 639px)');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = address.trim();
+    if (!trimmed) {
+      setError(t`Enter a server address to connect (for example, https://media.example.com).`);
+      shake();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      onAdded(await findServer(address));
+      onAdded(await findServer(trimmed));
     } catch (err) {
-      setError((err as Error).message);
+      const detail = (err as Error).message;
+      setError(
+        detail
+          ? t`${detail}. Check the address and try again.`
+          : t`Could not reach that server. Check the address and try again.`
+      );
       shake();
       setBusy(false);
     }
@@ -91,6 +104,7 @@ function AddServer({
     <form
       ref={scope}
       onSubmit={submit}
+      noValidate
       data-ui="auth-card"
       className={AUTH_CARD}
     >
@@ -100,7 +114,7 @@ function AddServer({
         </h1>
         <p className="text-sm text-[--muted]">
           <Trans>
-            The address of your media server. Any Jellyfin-compatible server
+            Connect Werk to your media server. Any Jellyfin-compatible server
             works.
           </Trans>
         </p>
@@ -108,17 +122,20 @@ function AddServer({
       <TextInput
         label={t`Server address`}
         placeholder="https://media.example.com"
+        help={t`Enter a full URL or hostname — https:// is added automatically if omitted.`}
         value={address}
-        onValueChange={setAddress}
+        onValueChange={(value) => {
+          setAddress(value);
+          if (error) setError(null);
+        }}
         autoComplete="url"
         spellCheck={false}
         autoFocus
-        required
       />
       <ErrorLine error={error} />
       <Button
         type="submit"
-        intent="white"
+        intent="primary"
         className="w-full rounded-full"
         loading={busy}
       >
@@ -127,7 +144,8 @@ function AddServer({
       <LinkRow
         links={[
           !!onBack && { label: t`Back`, onClick: onBack },
-          !!onPair && { label: t`Set up with your phone`, onClick: onPair },
+          !isPhone &&
+            !!onPair && { label: t`Set up with your phone`, onClick: onPair },
         ]}
       />
     </form>

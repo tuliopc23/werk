@@ -91,6 +91,10 @@ msgstr "{count, plural, one {已添加下载任务} other {已添加 # 个下载
 msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {预告片} other {预告片}}"
 
+#: src/app/servers/page.tsx
+msgid "{detail}. Check the address and try again."
+msgstr ""
+
 #: src/lib/streams/index.ts
 #, fuzzy
 msgid "{down} ({downloaded} in all)"
@@ -1393,6 +1397,10 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Choose version"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -1525,6 +1533,10 @@ msgstr "连接"
 
 #: src/features/playback-check/dialog.tsx
 msgid "Connect it to a network, then check again."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Connect Werk to your media server. Any Jellyfin-compatible server works."
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -1683,6 +1695,10 @@ msgstr "无法加载版本：{loadError}"
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
 msgstr "无法选择。"
+
+#: src/app/servers/page.tsx
+msgid "Could not reach that server. Check the address and try again."
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "Could not read that file"
@@ -2130,6 +2146,14 @@ msgstr "回车"
 #, fuzzy
 msgid "Enter a code"
 msgstr "界面"
+
+#: src/app/servers/page.tsx
+msgid "Enter a full URL or hostname — https:// is added automatically if omitted."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Enter a server address to connect (for example, https://media.example.com)."
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Enter an invite link, or a code and its relay"
@@ -2820,6 +2844,10 @@ msgstr "在此合集内"
 msgid "In your TV guide"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Info"
+msgstr ""
+
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
 msgstr "安装"
@@ -3024,6 +3052,14 @@ msgid "Last failure: {title}"
 msgstr ""
 
 #: src/app/settings/diagnostics.tsx
+msgid "Last file's tracks"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last keys (debug)"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr ""
 
@@ -3080,6 +3116,10 @@ msgstr "向左"
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "留空时，海报会独立显示。即使没有封面图，海报仍会显示标题。"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Legacy selector errors"
+msgstr ""
 
 #: src/features/player/seek-bar.tsx
 msgid "Length hidden"
@@ -3786,6 +3826,10 @@ msgstr ""
 
 #: src/features/sports/feeds.tsx
 msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "None yet"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -4701,6 +4745,10 @@ msgstr "播放失败：{failure}"
 msgid "Playback failed: {failure}"
 msgstr "播放失败：{failure}"
 
+#: src/components/media/hero.tsx
+msgid "Playback options"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Played here"
 msgstr "在此处播放"
@@ -5556,6 +5604,10 @@ msgstr "选择"
 #: src/app/history/page.tsx
 msgid "Select all"
 msgstr "全选"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Selectors the old TV engine could not parse, kept instead of crashing."
+msgstr ""
 
 #: src/components/send-report.tsx
 #: src/features/party/chat.tsx
@@ -6549,10 +6601,6 @@ msgstr "此电脑上安装的 {name}，会在独立窗口中运行，并使用�
 msgid "The address must start with http:// or https://."
 msgstr "地址必须以 http:// 或 https:// 开头。"
 
-#: src/app/servers/page.tsx
-msgid "The address of your media server. Any Jellyfin-compatible server works."
-msgstr ""
-
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
 msgstr "此应用使用的 API。"
@@ -6640,6 +6688,10 @@ msgstr "主持人已将你移出一起观看。"
 #: src/app/settings/about.tsx
 msgid "The interface is built on its components."
 msgstr "界面基于这些组件构建。"
+
+#: src/app/settings/diagnostics.tsx
+msgid "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
+msgstr ""
 
 #: src/app/settings/_components/licenses.tsx
 #, fuzzy

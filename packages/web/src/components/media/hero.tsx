@@ -379,15 +379,16 @@ function HeroDetails({
             </div>
           )}
           {playable && phone ? (
-            <IconButton
+            <Button
               data-ui="hero-action"
               data-name="info"
               intent="gray-outline"
-              className="h-10 w-10 rounded-full bg-[var(--mtrl-sys-color-surface-container-high)]/90 border-[var(--mtrl-sys-color-outline-variant)] active:rounded-xl"
-              icon={<BiInfoCircle />}
-              aria-label={t`More info`}
+              leftIcon={<BiInfoCircle />}
+              className="h-10 rounded-full px-4 bg-[var(--mtrl-sys-color-surface-container-high)]/90 border-[var(--mtrl-sys-color-outline-variant)] active:rounded-xl"
               onClick={open}
-            />
+            >
+              <Trans>Info</Trans>
+            </Button>
           ) : (
             <Button
               data-ui="hero-action"

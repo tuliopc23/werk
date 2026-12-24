@@ -91,6 +91,10 @@ msgstr "{count, plural, one {Descărcare adăugată} other {# descărcări adău
 msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Trailer} other {Trailere}}"
 
+#: src/app/servers/page.tsx
+msgid "{detail}. Check the address and try again."
+msgstr ""
+
 #: src/lib/streams/index.ts
 #, fuzzy
 msgid "{down} ({downloaded} in all)"
@@ -1385,6 +1389,10 @@ msgstr ""
 msgid "Choose leagues"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Choose version"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -1517,6 +1525,10 @@ msgstr "Conectează"
 
 #: src/features/playback-check/dialog.tsx
 msgid "Connect it to a network, then check again."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Connect Werk to your media server. Any Jellyfin-compatible server works."
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -1675,6 +1687,10 @@ msgstr "Nu s-au putut încărca versiunile: {loadError}"
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
 msgstr "Nu s-a putut alege niciunul."
+
+#: src/app/servers/page.tsx
+msgid "Could not reach that server. Check the address and try again."
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "Could not read that file"
@@ -2117,6 +2133,14 @@ msgstr "Enter"
 #: src/app/settings/account.tsx
 msgid "Enter a code"
 msgstr "Introdu un cod"
+
+#: src/app/servers/page.tsx
+msgid "Enter a full URL or hostname — https:// is added automatically if omitted."
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "Enter a server address to connect (for example, https://media.example.com)."
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Enter an invite link, or a code and its relay"
@@ -2802,6 +2826,10 @@ msgstr "În această colecție"
 msgid "In your TV guide"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "Info"
+msgstr ""
+
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
 msgstr "Instalează"
@@ -3005,6 +3033,14 @@ msgid "Last failure: {title}"
 msgstr ""
 
 #: src/app/settings/diagnostics.tsx
+msgid "Last file's tracks"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last keys (debug)"
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr ""
 
@@ -3061,6 +3097,10 @@ msgstr "Stânga"
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Dacă este lăsat necompletat, posterele sunt afișate fără alte elemente. Chiar și un poster fără imagine păstrează titlul."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Legacy selector errors"
+msgstr ""
 
 #: src/features/player/seek-bar.tsx
 msgid "Length hidden"
@@ -3762,6 +3802,10 @@ msgstr ""
 
 #: src/features/sports/feeds.tsx
 msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
+msgstr ""
+
+#: src/app/settings/diagnostics.tsx
+msgid "None yet"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -4669,6 +4713,10 @@ msgstr "Redarea a eșuat"
 msgid "Playback failed: {failure}"
 msgstr "Redarea a eșuat: {failure}"
 
+#: src/components/media/hero.tsx
+msgid "Playback options"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Played here"
 msgstr "Redat aici"
@@ -5516,6 +5564,10 @@ msgstr "Selectează"
 #: src/app/history/page.tsx
 msgid "Select all"
 msgstr "Selectează tot"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Selectors the old TV engine could not parse, kept instead of crashing."
+msgstr ""
 
 #: src/components/send-report.tsx
 #: src/features/party/chat.tsx
@@ -6501,10 +6553,6 @@ msgstr "Aplicația {name} instalată pe acest computer, într-o fereastră propr
 msgid "The address must start with http:// or https://."
 msgstr "Adresa trebuie să înceapă cu http:// sau https://."
 
-#: src/app/servers/page.tsx
-msgid "The address of your media server. Any Jellyfin-compatible server works."
-msgstr ""
-
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
 msgstr "API-ul folosit de această aplicație."
@@ -6593,6 +6641,10 @@ msgstr "Gazda te-a eliminat din sesiunea Watch party."
 #: src/app/settings/about.tsx
 msgid "The interface is built on its components."
 msgstr "Interfața este construită pe componentele acestuia."
+
+#: src/app/settings/diagnostics.tsx
+msgid "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
+msgstr ""
 
 #: src/app/settings/_components/licenses.tsx
 msgid "The licences couldn't be loaded."

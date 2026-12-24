@@ -85,6 +85,10 @@ msgstr "{count, plural, one {Download added} other {# downloads added}}"
 msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Trailer} other {Trailers}}"
 
+#: src/app/servers/page.tsx
+msgid "{detail}. Check the address and try again."
+msgstr "{detail}. Check the address and try again."
+
 #: src/lib/streams/index.ts
 msgid "{down} ({downloaded} in all)"
 msgstr "{down} ({downloaded} in all)"
@@ -1368,6 +1372,10 @@ msgstr "Choose Add favourite on any film or show and it is kept here."
 msgid "Choose leagues"
 msgstr "Choose leagues"
 
+#: src/components/media/hero.tsx
+msgid "Choose version"
+msgstr "Choose version"
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
@@ -1498,6 +1506,10 @@ msgstr "Connect"
 #: src/features/playback-check/dialog.tsx
 msgid "Connect it to a network, then check again."
 msgstr "Connect it to a network, then check again."
+
+#: src/app/servers/page.tsx
+msgid "Connect Werk to your media server. Any Jellyfin-compatible server works."
+msgstr "Connect Werk to your media server. Any Jellyfin-compatible server works."
 
 #: src/app/settings/apps.tsx
 msgid "Connected to Discord."
@@ -1652,6 +1664,10 @@ msgstr "Could not load the versions: {loadError}"
 #: src/components/media/random-pick.tsx
 msgid "Could not pick one."
 msgstr "Could not pick one."
+
+#: src/app/servers/page.tsx
+msgid "Could not reach that server. Check the address and try again."
+msgstr "Could not reach that server. Check the address and try again."
 
 #: src/lib/subtitles/files.ts
 msgid "Could not read that file"
@@ -2092,6 +2108,14 @@ msgstr "Enter"
 #: src/app/settings/account.tsx
 msgid "Enter a code"
 msgstr "Enter a code"
+
+#: src/app/servers/page.tsx
+msgid "Enter a full URL or hostname — https:// is added automatically if omitted."
+msgstr "Enter a full URL or hostname — https:// is added automatically if omitted."
+
+#: src/app/servers/page.tsx
+msgid "Enter a server address to connect (for example, https://media.example.com)."
+msgstr "Enter a server address to connect (for example, https://media.example.com)."
 
 #: src/features/party/not-in-party.tsx
 msgid "Enter an invite link, or a code and its relay"
@@ -2772,6 +2796,10 @@ msgstr "In this collection"
 msgid "In your TV guide"
 msgstr "In your TV guide"
 
+#: src/components/media/hero.tsx
+msgid "Info"
+msgstr "Info"
+
 #: src/lib/hosts/shell/index.ts
 msgid "Install"
 msgstr "Install"
@@ -2974,6 +3002,14 @@ msgid "Last failure: {title}"
 msgstr "Last failure: {title}"
 
 #: src/app/settings/diagnostics.tsx
+msgid "Last file's tracks"
+msgstr "Last file's tracks"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Last keys (debug)"
+msgstr "Last keys (debug)"
+
+#: src/app/settings/diagnostics.tsx
 msgid "Last playback failure"
 msgstr "Last playback failure"
 
@@ -3030,6 +3066,10 @@ msgstr "Left"
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Left empty, posters stand alone. A poster without artwork still shows its title."
+
+#: src/app/settings/diagnostics.tsx
+msgid "Legacy selector errors"
+msgstr "Legacy selector errors"
 
 #: src/features/player/seek-bar.tsx
 msgid "Length hidden"
@@ -3722,6 +3762,10 @@ msgstr "None of your channels carries this yet."
 #: src/features/sports/feeds.tsx
 msgid "None of your channels carries this yet. Listed broadcasters: {listed}."
 msgstr "None of your channels carries this yet. Listed broadcasters: {listed}."
+
+#: src/app/settings/diagnostics.tsx
+msgid "None yet"
+msgstr "None yet"
 
 #: src/app/settings/streaming.tsx
 msgid "None yet, so traffic waits until one is added."
@@ -4615,6 +4659,10 @@ msgstr "Playback failed"
 msgid "Playback failed: {failure}"
 msgstr "Playback failed: {failure}"
 
+#: src/components/media/hero.tsx
+msgid "Playback options"
+msgstr "Playback options"
+
 #: src/app/history/page.tsx
 msgid "Played here"
 msgstr "Played here"
@@ -5458,6 +5506,10 @@ msgstr "Select"
 #: src/app/history/page.tsx
 msgid "Select all"
 msgstr "Select all"
+
+#: src/app/settings/diagnostics.tsx
+msgid "Selectors the old TV engine could not parse, kept instead of crashing."
+msgstr "Selectors the old TV engine could not parse, kept instead of crashing."
 
 #: src/components/send-report.tsx
 #: src/features/party/chat.tsx
@@ -6431,10 +6483,6 @@ msgstr "The {name} installed on this computer, in a window of its own with its o
 msgid "The address must start with http:// or https://."
 msgstr "The address must start with http:// or https://."
 
-#: src/app/servers/page.tsx
-msgid "The address of your media server. Any Jellyfin-compatible server works."
-msgstr "The address of your media server. Any Jellyfin-compatible server works."
-
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."
 msgstr "The API this app speaks."
@@ -6522,6 +6570,10 @@ msgstr "The host removed you from the party."
 #: src/app/settings/about.tsx
 msgid "The interface is built on its components."
 msgstr "The interface is built on its components."
+
+#: src/app/settings/diagnostics.tsx
+msgid "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
+msgstr "The last remote keys and the focus they met. Set werk.debug in storage to keep them."
 
 #: src/app/settings/_components/licenses.tsx
 msgid "The licences couldn't be loaded."
