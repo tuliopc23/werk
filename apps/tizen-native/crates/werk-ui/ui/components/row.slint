@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { RowData, Metrics, Home } from "../models.slint";
+import { RowData, Metrics, Home, Perf } from "../models.slint";
 import { Card } from "card.slint";
 import { PreviewArt } from "preview.slint";
 
@@ -13,21 +13,27 @@ component SeeAll inherits Rectangle {
         y: -4px;
         width: parent.width + 8px;
         height: parent.height + 8px;
-        border-radius: self.height / 2;
+        border-radius: Theme.radius-pill-pressed + 4px;
         border-width: 2px;
         border-color: Theme.ring;
     }
     Rectangle {
-        border-radius: self.height / 2;
-        background: Theme.raised;
-        border-width: 1px;
-        border-color: Theme.hairline;
+        border-radius: root.focused ? Theme.radius-pill-pressed : self.height / 2;
+        background: root.focused ? Theme.secondary-container : Theme.surface-container-high;
+        animate border-radius {
+            duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+            easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
+        animate background {
+            duration: Perf.light ? 0ms : Theme.motion-effects-fast;
+            easing: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+        }
     }
     Text {
         x: 15px;
         width: self.preferred-width;
         text: @tr("See all");
-        color: Theme.ink-2;
+        color: root.focused ? Theme.on-secondary-container : Theme.ink-2;
         font-size: Theme.text-body;
         font-weight: 700;
         vertical-alignment: center;
@@ -38,7 +44,7 @@ component SeeAll inherits Rectangle {
         width: 18px;
         height: 18px;
         source: @image-url("../icons/chevron-right.svg");
-        colorize: Theme.ink-2;
+        colorize: root.focused ? Theme.signal : Theme.ink-2;
     }
 }
 

@@ -54,6 +54,10 @@
   --mtrl-sys-color-on-error: #141413;
   --mtrl-sys-color-error-container: #3d1414;
   --mtrl-sys-color-on-error-container: #ffb4b4;
+  --mtrl-sys-color-success: #34b872;
+  --mtrl-sys-color-on-success: #0b2416;
+  --mtrl-sys-color-success-container: #122b1e;
+  --mtrl-sys-color-on-success-container: #92e6b6;
 
   --color-gray-50: 243 242 238;
   --color-gray-100: 236 234 228;
@@ -132,6 +136,10 @@ html[data-werk-theme='light'] [data-mode='dark'] {
   --mtrl-sys-color-on-error: #ffffff;
   --mtrl-sys-color-error-container: #fde2e2;
   --mtrl-sys-color-on-error-container: #691414;
+  --mtrl-sys-color-success: #1b7a48;
+  --mtrl-sys-color-on-success: #fbfaf7;
+  --mtrl-sys-color-success-container: #d8f3e4;
+  --mtrl-sys-color-on-success-container: #0c3d23;
 
   --color-gray-50: 20 20 19;
   --color-gray-100: 36 36 34;

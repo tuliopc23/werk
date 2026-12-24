@@ -1,5 +1,6 @@
-// Werk's symbol: a three-by-three matrix with one lit signal dot, as the web
-// app's WerkMark. While something loads, the lit dot breathes.
+// Werk's symbol: a three-by-three matrix with one lit signal dot, matching the
+// web app's Werk × M3E branded loader. While loading, the 3×3 matrix wakes on
+// a 5-diagonal wave inside a subtle tonal vessel (strictly gated by Perf.light).
 
 import { Theme } from "../theme.slint";
 import { Perf } from "../models.slint";
@@ -7,19 +8,37 @@ import { Perf } from "../models.slint";
 export component Mark inherits Rectangle {
     in property <length> size: 36px;
     in property <bool> pulse;
+    in property <bool> contained: false;
     in property <color> ink: Theme.ink;
+
+    private property <length> pad: root.contained ? root.size * 0.2 : 0px;
+    private property <length> inner: root.size - root.pad * 2;
+    private property <float> phase: root.pulse && !Perf.light ? mod(animation-tick(), 1350ms) / 1350ms : 0;
+
     width: root.size;
     height: root.size;
+    border-radius: root.contained ? root.size / 2 : 0px;
+    background: root.contained ? Theme.surface-container-high : transparent;
+
     for i in 9: Rectangle {
+        private property <int> dot-col: mod(i, 3);
+        private property <int> dot-row: floor(i / 3);
         private property <bool> signal: i == 2;
-        x: root.size * (0.09 + 0.32 * mod(i, 3));
-        y: root.size * (0.09 + 0.32 * floor(i / 3));
-        width: root.size * 0.18;
+        private property <float> diag: (2 - self.dot-row + self.dot-col) * 0.14;
+        private property <float> wave: 0.5 + 0.5 * sin(360deg * (root.phase - self.diag));
+
+        x: root.pad + root.inner * (0.09 + 0.32 * self.dot-col);
+        y: root.pad + root.inner * (0.09 + 0.32 * self.dot-row);
+        width: root.inner * (self.signal ? 0.19 : 0.175);
         height: self.width;
         border-radius: self.width / 2;
         background: self.signal ? Theme.signal : root.ink;
-        opacity: !self.signal ? 0.38
-            : root.pulse && !Perf.light ? 0.6 + 0.4 * sin(360deg * mod(animation-tick(), 1400ms) / 1400ms)
-            : 1;
+        opacity: !root.pulse
+            ? (self.signal ? 1 : 0.38)
+            : Perf.light
+                ? (self.signal ? 1 : 0.38)
+                : self.signal
+                    ? (0.82 + 0.18 * self.wave)
+                    : (0.24 + 0.72 * self.wave);
     }
 }

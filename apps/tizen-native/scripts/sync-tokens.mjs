@@ -73,6 +73,10 @@ const themed = [
   ['on-tertiary-container', 'mtrl-sys-color-on-tertiary-container'],
   ['error-container', 'mtrl-sys-color-error-container'],
   ['on-error-container', 'mtrl-sys-color-on-error-container'],
+  ['success', 'mtrl-sys-color-success'],
+  ['on-success', 'mtrl-sys-color-on-success'],
+  ['success-container', 'mtrl-sys-color-success-container'],
+  ['on-success-container', 'mtrl-sys-color-on-success-container'],
 ];
 const fixed = [
   ['signal', 'werk-signal'],
@@ -109,6 +113,8 @@ const shapes = [
   ['radius-xl', '28px'],
   ['radius-group-outer', '20px'],
   ['radius-group-inner', '6px'],
+  ['radius-pressed', '10px'],
+  ['radius-pill-pressed', '12px'],
   ['radius-full', '9999px'],
 ];
 

@@ -26,21 +26,24 @@ export function OverviewCard({
   const card = (
     <Card
       className={cn(
-        'flex h-full min-w-0 flex-col gap-3 p-4',
+        'flex h-full min-w-0 flex-col gap-3 rounded-[20px] border-0 bg-[var(--mtrl-sys-color-surface-container-low)] p-4 text-[var(--mtrl-sys-color-on-surface)] transition-[background-color,border-radius,transform] duration-200',
         to &&
-          'transition-colors group-hover:border-white/[0.16] group-hover:bg-white/[0.03]',
+          'group-hover:bg-[var(--mtrl-sys-color-surface-container-high)] group-active:rounded-[12px] group-active:scale-[0.99]',
         className
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <Icon
           className={cn(
-            'shrink-0 text-[--muted]',
-            to && 'transition-colors group-hover:text-[--foreground]'
+            'shrink-0 text-[var(--mtrl-sys-color-on-surface-variant)]',
+            to &&
+              'transition-colors group-hover:text-[var(--mtrl-sys-color-primary)]'
           )}
         />
-        <h3 className="truncate text-sm font-semibold">{title}</h3>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-[--muted]">
+        <h3 className="truncate font-[var(--mtrl-ref-typeface-brand)] text-sm font-bold tracking-[-0.012em]">
+          {title}
+        </h3>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
           {aside}
           {to && (
             <BiChevronRight className="text-base transition-transform group-hover:translate-x-0.5" />
@@ -55,7 +58,7 @@ export function OverviewCard({
   return (
     <Link
       to={to}
-      className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--muted]"
+      className="group block min-w-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mtrl-sys-color-primary)]"
     >
       {card}
     </Link>
@@ -79,14 +82,17 @@ export function Reading({
 }) {
   return (
     <div className="min-w-0 space-y-1">
-      <div className="text-xs uppercase tracking-wide text-[--muted]">
+      <div className="text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]">
         {label}
       </div>
       <div
         className={cn(
-          'truncate text-lg font-semibold tabular-nums',
-          ratio != null && ratio >= 0.95 && 'text-red-400',
-          ratio != null && ratio >= 0.85 && ratio < 0.95 && 'text-amber-500'
+          'truncate text-lg font-bold tracking-[-0.015em] tabular-nums',
+          ratio != null && ratio >= 0.95 && 'text-[var(--mtrl-sys-color-error)]',
+          ratio != null &&
+            ratio >= 0.85 &&
+            ratio < 0.95 &&
+            'text-[var(--mtrl-sys-color-tertiary)]'
         )}
       >
         {value}

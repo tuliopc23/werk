@@ -364,7 +364,7 @@ function HeroDetails({
                     value: 'versions',
                     label: t`Choose version`,
                     icon: 'layers',
-                    onSelect: () => play({ pick: true }),
+                    onSelect: () => play(true),
                   },
                   {
                     value: 'info',

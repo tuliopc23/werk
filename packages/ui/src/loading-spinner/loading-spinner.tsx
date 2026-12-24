@@ -2,27 +2,60 @@ import { cva } from 'class-variance-authority';
 import React from 'react';
 import { uiText } from '../core/text';
 import { cn, ComponentAnatomy, defineStyleAnatomy } from '../core/styling';
-import { WerkLoadingIndicator } from '../m3e';
+import './werk-loader.css';
 
-/* -------------------------------------------------------------------------------------------------
- * Anatomy
- * -----------------------------------------------------------------------------------------------*/
+const COORDS = [18, 50, 82] as const;
 
 export const LoadingSpinnerAnatomy = defineStyleAnatomy({
   container: cva([
     'UI-LoadingSpinner__container',
-    'flex flex-col w-full items-center h-24 justify-center gap-2',
+    'flex flex-col w-full items-center h-28 justify-center gap-3',
   ]),
-  icon: cva(['UI-LoadingSpinner__icon', 'inline-flex items-center justify-center']),
+  icon: cva([
+    'UI-LoadingSpinner__icon',
+    'inline-flex items-center justify-center',
+  ]),
   title: cva([
     'UI-LoadingSpinner__title',
-    'text-base font-medium text-[var(--mtrl-sys-color-on-surface)] py-1',
+    'font-[var(--mtrl-ref-typeface-plain)] text-sm font-medium tracking-[-0.005em] text-[var(--mtrl-sys-color-on-surface-variant)]',
   ]),
 });
 
-/* -------------------------------------------------------------------------------------------------
- * LoadingSpinner
- * -----------------------------------------------------------------------------------------------*/
+function WerkDotMatrixSvg({
+  size,
+  className,
+}: {
+  size: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      width={size}
+      height={size}
+      className={cn('werk-loader-svg', className)}
+    >
+      {COORDS.flatMap((cy, row) =>
+        COORDS.map((cx, col) => {
+          const isSignal = row === 0 && col === 2;
+          const diag = 2 - row + col;
+          return (
+            <circle
+              key={`${row}-${col}`}
+              className="werk-dot"
+              data-signal={isSignal ? 'true' : undefined}
+              cx={cx}
+              cy={cy}
+              r={isSignal ? 9.6 : 8.6}
+              style={{ animationDelay: `${diag * 95}ms` }}
+            />
+          );
+        })
+      )}
+    </svg>
+  );
+}
 
 export type LoadingSpinnerProps = React.ComponentPropsWithRef<'div'> &
   ComponentAnatomy<typeof LoadingSpinnerAnatomy> & {
@@ -42,7 +75,7 @@ export const LoadingSpinner = React.forwardRef<
     iconClass,
     spinner,
     title,
-    size = 44,
+    size = 48,
     contained = true,
     ...rest
   } = props;
@@ -58,12 +91,7 @@ export const LoadingSpinner = React.forwardRef<
       {spinner ? (
         spinner
       ) : (
-        <WerkLoadingIndicator
-          contained={contained}
-          size={size}
-          ariaLabel={typeof title === 'string' ? title : uiText.loading}
-          className={iconClass}
-        />
+        <Spinner size={size} contained={contained} className={iconClass} />
       )}
       {title ? (
         <p className={LoadingSpinnerAnatomy.title()}>{title}</p>
@@ -76,11 +104,7 @@ export const LoadingSpinner = React.forwardRef<
 
 LoadingSpinner.displayName = 'LoadingSpinner';
 
-/* -------------------------------------------------------------------------------------------------
- * Spinner (inline / compact Werk-branded M3 Expressive LoadingIndicator)
- * -----------------------------------------------------------------------------------------------*/
-
-interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: number;
   contained?: boolean;
   children?: React.ReactNode;
@@ -88,20 +112,34 @@ interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(
   (props, ref) => {
-    const { className, size = 32, contained = true, children: _children, ...rest } = props;
+    const {
+      className,
+      size = 36,
+      contained = true,
+      children: _children,
+      style,
+      ...rest
+    } = props;
+
+    const svgSize = contained ? Math.round(size * 0.56) : size;
 
     return (
       <span
         ref={ref}
         aria-hidden="true"
-        className={cn(LoadingSpinnerAnatomy.icon(), className)}
+        className={cn(
+          LoadingSpinnerAnatomy.icon(),
+          contained && 'werk-loader-vessel',
+          className
+        )}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          ...style,
+        }}
         {...rest}
       >
-        <WerkLoadingIndicator
-          contained={contained}
-          size={size}
-          ariaLabel={uiText.loading}
-        />
+        <WerkDotMatrixSvg size={svgSize} />
       </span>
     );
   }

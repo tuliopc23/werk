@@ -14,15 +14,29 @@ html .tracking-widest {
 html [data-ui='item-header'] [data-ui='overview'],
 html [data-ui='item-header'] p {
   font-family: var(--werk-font-body);
+  max-width: 66ch;
+  line-height: 1.55;
 }
-/* Secondary hero and item quick actions keep a crisp legible pill/disc over artwork. */
+/* Secondary hero and item quick actions: expressive pill-to-squircle tactile morph over artwork. */
 html [data-ui='hero-action']:not(:first-child),
 html [data-ui='item-quick-action'] button {
-  background-color: rgba(20, 20, 19, 0.56);
-  border: 1px solid rgba(243, 242, 238, 0.24);
+  background-color: rgba(20, 20, 19, 0.58);
+  border: 1px solid rgba(243, 242, 238, 0.22);
   color: #f3f2ee;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+  transition:
+    background-color var(--werk-spring-effects-fast-duration, 150ms)
+      var(--werk-spring-effects-fast, ease),
+    border-radius var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease),
+    transform var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease);
+}
+html [data-ui='hero-action']:not(:first-child):active,
+html [data-ui='item-quick-action'] button:active {
+  border-radius: 12px;
+  transform: scale(0.96);
 }
 html [data-ui='hero-action']:not(:first-child):is(:hover, :focus-visible),
 html [data-ui='item-quick-action'] button:is(:hover, :focus-visible) {
@@ -57,13 +71,25 @@ html [data-ui='item-body'] [data-ui='section-title'] {
   font-size: clamp(1.5rem, 2vw, 2rem);
 }
 
-/* Cast and crew: portrait tiles, not circles. */
+/* Cast and crew: tonal portrait tiles with expressive 16px -> 10px press corner morph. */
 html [data-ui='person-card-image'] {
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
-  border-radius: 1.25rem;
-  box-shadow: 0 0 0 1px var(--border);
+  border-radius: var(--mtrl-sys-shape-corner-large, 16px);
+  background-color: var(--mtrl-sys-color-surface-container-low, #1b1b19);
+  transition:
+    border-radius var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease),
+    transform var(--werk-spring-spatial-fast-duration, 360ms)
+      var(--werk-spring-spatial-fast, ease);
+}
+html [data-ui='person-card']:hover [data-ui='person-card-image'] {
+  transform: translateY(-2px) scale(1.02);
+}
+html [data-ui='person-card']:active [data-ui='person-card-image'] {
+  border-radius: 10px;
+  transform: scale(0.97);
 }
 html [data-ui='person-card'] {
   text-align: start;
@@ -72,14 +98,13 @@ html [data-ui='person-card-name'] {
   font-family: var(--werk-font-display);
   font-weight: 700;
   font-size: 0.98rem;
-  margin-top: 0.6rem;
-  letter-spacing: -0.01em;
+  margin-top: 0.625rem;
+  letter-spacing: -0.014em;
+  color: var(--mtrl-sys-color-on-surface, var(--werk-ink));
 }
 html [data-ui='person-card-role'] {
-  font-size: 0.85rem;
-}
-html [data-ui='person-card']:hover [data-ui='person-card-image'] {
-  box-shadow: 0 0 0 1px var(--foreground);
+  font-size: 0.84rem;
+  color: var(--mtrl-sys-color-on-surface-variant, var(--werk-ink-2));
 }
 
 /* Person page. */
