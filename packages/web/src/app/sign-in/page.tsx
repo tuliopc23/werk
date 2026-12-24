@@ -335,8 +335,8 @@ export function SignInPage({
               </summary>
               <p className="mt-1 leading-relaxed">
                 <Trans>
-                  Open your Werk or AIOStreams configuration page and copy your
-                  UUID or alias along with the password you set when saving.
+                  Open your Werk configuration page and copy your UUID or alias
+                  along with the password you set when saving.
                 </Trans>
               </p>
             </details>

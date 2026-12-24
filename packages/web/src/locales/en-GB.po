@@ -4158,8 +4158,8 @@ msgid "Open the app's downloads"
 msgstr "Open the app's downloads"
 
 #: src/app/sign-in/page.tsx
-msgid "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
-msgstr "Open your Werk or AIOStreams configuration page and copy your UUID or alias along with the password you set when saving."
+msgid "Open your Werk configuration page and copy your UUID or alias along with the password you set when saving."
+msgstr "Open your Werk configuration page and copy your UUID or alias along with the password you set when saving."
 
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."

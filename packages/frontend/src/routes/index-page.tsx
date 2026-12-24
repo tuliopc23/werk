@@ -137,9 +137,6 @@ export function IndexPage() {
               )}
             </svg>
           </div>
-          <p className="text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]">
-            Powered by AIOStreams
-          </p>
           <p className="max-w-[36ch] text-sm leading-relaxed text-[var(--mtrl-sys-color-on-surface-variant)] text-balance mt-1">
             Set up your streaming addons and filters, or manage this server from
             the dashboard.
