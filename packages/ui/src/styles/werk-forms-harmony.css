@@ -44,16 +44,19 @@
 }
 
 .UI-Input__root:focus,
+.UI-Input__root:focus-visible,
 .UI-Input__root:focus-within,
 .UI-Textarea__root:focus,
+.UI-Textarea__root:focus-visible,
 .UI-NativeSelect__root:focus,
+.UI-NativeSelect__root:focus-visible,
 .UI-Select__trigger:focus-visible,
 .UI-Combobox__trigger:focus-visible,
-.UI-NumberInput__input:focus {
+.UI-NumberInput__input:focus,
+.UI-NumberInput__input:focus-visible {
   border-color: var(--mtrl-sys-color-primary);
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--mtrl-sys-color-primary) 26%, transparent);
-  outline: none;
+  box-shadow: 0 0 0 3px var(--werk-focus-halo, rgba(230, 68, 21, 0.22));
+  outline: none !important;
 }
 
 /* Labels & helper text */

@@ -12,7 +12,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
       'UI-Button__root',
       'whitespace-nowrap font-medium rounded-lg',
       'inline-flex items-center text-white text-center justify-center',
-      'focus-visible:outline-none focus-visible:ring-1 ring-offset-1 ring-offset-[--background] focus-visible:ring-white/40',
+      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring,var(--mtrl-sys-color-on-surface,#f3f2ee))]',
       'disabled:opacity-50 disabled:pointer-events-none disabled:transform-none',
       'aria-busy:opacity-50 aria-busy:pointer-events-none aria-busy:transform-none',
     ],
@@ -20,7 +20,7 @@ export const ButtonAnatomy = defineStyleAnatomy({
       variants: {
         intent: {
           primary:
-            'text-white border bg-brand-500 border-brand-400/20 active:bg-opacity-100 dark:bg-opacity-70 dark:hover:bg-opacity-90',
+            'text-[var(--mtrl-sys-color-on-primary,#141413)] border bg-brand-500 border-brand-400/20 active:bg-opacity-100 dark:bg-opacity-95 dark:hover:bg-opacity-100',
           'primary-outline':
             'text-[--brand] border border-brand-500/40 bg-transparent hover:bg-brand-500/10 active:bg-brand-500/20 dark:border-brand-400/30 dark:hover:bg-brand-500/15 dark:active:bg-brand-500/25',
           'primary-subtle':

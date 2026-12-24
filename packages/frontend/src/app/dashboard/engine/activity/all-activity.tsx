@@ -90,8 +90,16 @@ export function AllActivity({ window }: { window: UsenetWindow }) {
             xKey="t"
             series={[
               { key: 'usenet', label: 'Usenet', color: 'var(--brand)' },
-              { key: 'torrents', label: 'Torrents', color: '#a855f7' },
-              { key: 'uploaded', label: 'Uploaded', color: '#06b6d4' },
+              {
+                key: 'torrents',
+                label: 'Torrents',
+                color: 'var(--mtrl-sys-color-success, #34b872)',
+              },
+              {
+                key: 'uploaded',
+                label: 'Uploaded',
+                color: 'var(--mtrl-sys-color-tertiary, #d99b26)',
+              },
             ]}
             height={260}
             valueFormatter={(v) => formatBytes(Number(v))}

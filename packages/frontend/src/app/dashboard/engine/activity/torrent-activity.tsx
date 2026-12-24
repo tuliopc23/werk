@@ -91,7 +91,11 @@ function StatsSection({ data }: { data: TorrentActivity }) {
             xKey="t"
             series={[
               { key: 'downloaded', label: 'Downloaded', color: 'var(--brand)' },
-              { key: 'uploaded', label: 'Uploaded', color: '#06b6d4' },
+              {
+                key: 'uploaded',
+                label: 'Uploaded',
+                color: 'var(--mtrl-sys-color-success, #34b872)',
+              },
             ]}
             height={240}
             valueFormatter={(v) => formatBytes(Number(v))}

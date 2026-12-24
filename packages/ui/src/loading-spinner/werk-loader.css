@@ -81,7 +81,7 @@ html[data-werk-theme='light'] .werk-loader-vessel {
   }
 }
 
-/* Reduced motion & constrained TV: drop spatial morph/scale, keep calm Signal pulse */
+/* Reduced motion & constrained TV: static brand mark with Signal Orange dot lit */
 @media (prefers-reduced-motion: reduce) {
   .werk-loader-vessel {
     animation: none;
@@ -93,7 +93,8 @@ html[data-werk-theme='light'] .werk-loader-vessel {
     transform: none;
   }
   .werk-loader-svg .werk-dot[data-signal='true'] {
-    animation: werk-signal-calm 2.2s ease-in-out infinite;
+    animation: none;
+    opacity: 1;
     transform: none;
   }
 }

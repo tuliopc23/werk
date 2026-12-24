@@ -110,7 +110,7 @@ function lookOf(source: string, share: number): Look {
       return {
         name: t`Rating`,
         icon: BiSolidStar,
-        color: '#facc15',
+        color: 'var(--werk-warn, #d99b26)',
         text: outOf(10),
       };
   }

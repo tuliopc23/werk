@@ -39,10 +39,15 @@ function Gauge({
   pct: number;
   detail: string;
 }) {
-  const color = pct > 90 ? '#ef4444' : pct > 70 ? '#f59e0b' : 'var(--brand)';
+  const color =
+    pct > 90
+      ? 'var(--mtrl-sys-color-error, #e05555)'
+      : pct > 70
+        ? 'var(--mtrl-sys-color-tertiary, #d99b26)'
+        : 'var(--brand)';
   return (
     <Card className="p-4 flex flex-col items-center">
-      <span className="text-xs uppercase tracking-wide text-[--muted] mb-2">
+      <span className="text-xs font-medium text-[--muted] mb-2">
         {label}
       </span>
       <DonutChart
@@ -70,10 +75,26 @@ const fmtClock = (ts: number) => {
  */
 const MEMORY_PARTS = [
   { key: 'heapUsed', label: 'Heap used', color: 'var(--brand)' },
-  { key: 'heapSlack', label: 'Heap slack', color: '#06b6d4' },
-  { key: 'external', label: 'External', color: '#a855f7' },
-  { key: 'other', label: 'Other', color: '#64748b' },
-  { key: 'engine', label: 'Engine', color: '#f59e0b' },
+  {
+    key: 'heapSlack',
+    label: 'Heap slack',
+    color: 'var(--mtrl-sys-color-success, #34b872)',
+  },
+  {
+    key: 'external',
+    label: 'External',
+    color: 'var(--mtrl-sys-color-tertiary, #d99b26)',
+  },
+  {
+    key: 'other',
+    label: 'Other',
+    color: 'var(--mtrl-sys-color-outline, #6e6c65)',
+  },
+  {
+    key: 'engine',
+    label: 'Engine',
+    color: 'var(--mtrl-sys-color-on-surface-variant, #c9c5bc)',
+  },
 ] as const;
 
 function memoryParts(
@@ -145,10 +166,24 @@ function MemoryUsage({
         }))
       : [
           { label: 'Used', color: 'var(--brand)', value: memory.used },
-          { label: 'Free', color: '#64748b', value: memory.free },
-          { label: 'Server', color: '#a855f7', value: memory.rss },
+          {
+            label: 'Free',
+            color: 'var(--mtrl-sys-color-outline, #6e6c65)',
+            value: memory.free,
+          },
+          {
+            label: 'Server',
+            color: 'var(--mtrl-sys-color-success, #34b872)',
+            value: memory.rss,
+          },
           ...(engine
-            ? [{ label: 'Engine', color: '#f59e0b', value: engine.rss }]
+            ? [
+                {
+                  label: 'Engine',
+                  color: 'var(--mtrl-sys-color-tertiary, #d99b26)',
+                  value: engine.rss,
+                },
+              ]
             : []),
         ];
 

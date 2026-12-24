@@ -340,7 +340,10 @@ function HeroDetails({
       {item.Overview && (
         <p
           data-ui="hero-overview"
-          className={cn('max-w-2xl text-sm text-gray-300', overviewClass)}
+          className={cn(
+            'max-w-[54ch] text-sm leading-relaxed text-gray-300',
+            overviewClass
+          )}
         >
           {item.Overview}
         </p>
@@ -371,12 +374,6 @@ function HeroDetails({
                     icon: 'layers',
                     onSelect: () => play(true),
                   },
-                  {
-                    value: 'info',
-                    label: t`More info`,
-                    icon: 'info',
-                    onSelect: open,
-                  },
                 ]}
               />
             </div>
@@ -386,7 +383,7 @@ function HeroDetails({
               data-ui="hero-action"
               data-name="info"
               intent="gray-outline"
-              className="rounded-full"
+              className="h-10 w-10 rounded-full bg-[var(--mtrl-sys-color-surface-container-high)]/90 border-[var(--mtrl-sys-color-outline-variant)] active:rounded-xl"
               icon={<BiInfoCircle />}
               aria-label={t`More info`}
               onClick={open}

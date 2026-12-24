@@ -1,5 +1,8 @@
-@layer theme, base, mtrl, components, utilities;
+@import 'tailwindcss';
+@config '../../tailwind.config.ts';
 @import './theme-v4.css';
+
+@layer theme, base, mtrl, components, utilities;
 
 @theme inline {
   --color-primary: var(--mtrl-sys-color-primary);

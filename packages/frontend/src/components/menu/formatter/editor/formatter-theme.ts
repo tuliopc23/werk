@@ -15,7 +15,7 @@ export const formatterTheme = EditorView.theme({
     height: '100%',
   },
   '.cm-content': {
-    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    fontFamily: "'Diatype Mono', ui-monospace, monospace",
     padding: '0.5rem 0.6rem',
     caretColor: 'var(--foreground)',
   },
@@ -46,7 +46,7 @@ export const formatterTheme = EditorView.theme({
     boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
-    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    fontFamily: "'Diatype Mono', ui-monospace, monospace",
     maxHeight: '16rem',
   },
   '.cm-tooltip-autocomplete ul li[aria-selected]': {

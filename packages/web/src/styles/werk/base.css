@@ -38,13 +38,22 @@ time {
   letter-spacing: 0;
 }
 
-/* One focus style, following the element's own shape. */
+/* One focus style, following the element's own shape. Form inputs render their own border+ring. */
 :focus-visible {
   outline: 2px solid var(--werk-ink, #f3f2ee);
   outline-offset: 3px;
 }
 html[data-werk-theme='light'] :focus-visible {
   outline-color: #141413;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.UI-Input__root:focus-visible,
+.UI-Textarea__root:focus-visible {
+  outline: none;
+  border-color: var(--mtrl-sys-color-primary, #e64415);
+  box-shadow: 0 0 0 3px var(--werk-focus-halo, rgba(230, 68, 21, 0.22));
 }
 ::selection {
   background: #e64415;

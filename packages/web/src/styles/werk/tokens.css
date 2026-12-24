@@ -58,10 +58,7 @@
   --mtrl-sys-color-on-success: #0b2416;
   --mtrl-sys-color-success-container: #122b1e;
   --mtrl-sys-color-on-success-container: #92e6b6;
-  --mtrl-sys-color-success: #34b872;
-  --mtrl-sys-color-on-success: #0b2416;
-  --mtrl-sys-color-success-container: #122b1e;
-  --mtrl-sys-color-on-success-container: #92e6b6;
+  --werk-focus-halo: rgba(230, 68, 21, 0.22);
 
   --color-gray-50: 243 242 238;
   --color-gray-100: 236 234 228;
@@ -144,10 +141,7 @@ html[data-werk-theme='light'] [data-mode='dark'] {
   --mtrl-sys-color-on-success: #fbfaf7;
   --mtrl-sys-color-success-container: #d8f3e4;
   --mtrl-sys-color-on-success-container: #0c3d23;
-  --mtrl-sys-color-success: #1b7a48;
-  --mtrl-sys-color-on-success: #fbfaf7;
-  --mtrl-sys-color-success-container: #d8f3e4;
-  --mtrl-sys-color-on-success-container: #0c3d23;
+  --werk-focus-halo: rgba(200, 55, 15, 0.22);
 
   --color-gray-50: 20 20 19;
   --color-gray-100: 36 36 34;

@@ -19,18 +19,18 @@ body {
     --color-brand-950: 50 16 7;
     --color-brand-default: 230 68 21;
 
-    --color-gray-50: 230 230 230;
-    --color-gray-100: 225 225 225;
-    --color-gray-200: 209 209 209;
-    --color-gray-300: 202 202 202;
-    --color-gray-400: 143 143 143;
-    --color-gray-500: 90 90 90;
-    --color-gray-600: 72 72 72;
-    --color-gray-700: 54 54 54;
-    --color-gray-800: 28 28 28;
-    --color-gray-900: 16 16 16;
-    --color-gray-950: 11 11 11;
-    --color-gray-default: 105 105 105;
+    --color-gray-50: 243 242 238;
+    --color-gray-100: 236 234 228;
+    --color-gray-200: 214 210 201;
+    --color-gray-300: 178 174 165;
+    --color-gray-400: 138 135 127;
+    --color-gray-500: 102 100 94;
+    --color-gray-600: 74 73 69;
+    --color-gray-700: 58 57 54;
+    --color-gray-800: 36 36 34;
+    --color-gray-900: 27 27 25;
+    --color-gray-950: 20 20 19;
+    --color-gray-default: 102 100 94;
 
     --color-slate-50: 248 250 252;
     --color-slate-100: 241 245 249;
@@ -43,18 +43,6 @@ body {
     --color-slate-800: 30 41 59;
     --color-slate-900: 15 23 42;
     --color-slate-950: 2 6 23;
-
-    --color-gray-50: 249 250 251;
-    --color-gray-100: 243 244 246;
-    --color-gray-200: 229 231 235;
-    --color-gray-300: 209 213 219;
-    --color-gray-400: 156 163 175;
-    --color-gray-500: 107 114 128;
-    --color-gray-600: 75 85 99;
-    --color-gray-700: 55 65 81;
-    --color-gray-800: 31 41 55;
-    --color-gray-900: 17 24 39;
-    --color-gray-950: 3 7 18;
 
     --color-zinc-50: 250 250 250;
     --color-zinc-100: 244 244 245;
@@ -453,7 +441,7 @@ h6 {
 }
 
 .code {
-  background-color: var(--mtrl-sys-color-surface-container-lowest, #0e0e0d); border-radius: var(--mtrl-sys-shape-corner-medium, 12px); padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; border-width: 1px; border-style: solid;
+  background-color: var(--mtrl-sys-color-surface-container-lowest, #0e0e0d); border-radius: var(--mtrl-sys-shape-corner-medium, 12px); padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-family: 'Diatype Mono', ui-monospace, monospace; border-width: 1px; border-style: solid;
 }
 
 .force-hidden {
