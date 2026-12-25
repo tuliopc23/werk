@@ -340,7 +340,7 @@ export function SignInPage({
               <summary className="inline-flex min-h-11 cursor-pointer select-none items-center gap-1 font-medium text-[var(--mtrl-sys-color-on-surface-variant)] underline decoration-[var(--mtrl-sys-color-outline-variant)] underline-offset-4 hover:text-[var(--foreground)]">
                 <Trans>Where do I find my login details?</Trans>
                 <WerkIcon
-                  name="expand_more"
+                  name="keyboard_arrow_down"
                   size={16}
                   className="transition-transform group-open:rotate-180"
                 />

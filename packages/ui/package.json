@@ -10,7 +10,8 @@
   },
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/styles/werk-m3e-base.ts"
   ],
   "files": [
     "src",
