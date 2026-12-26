@@ -179,6 +179,24 @@ export function HomePage() {
         );
       case 'live':
         return <LiveNowRow key={id} />;
+      case 'favourites':
+        return (
+          <ItemsRow
+            key={id}
+            id="home:favourites"
+            parentId=""
+            title={t`Favourites`}
+            link={to.favourites()}
+            first={false}
+            query={{
+              filter: 'favorite',
+              recursive: true,
+              types: 'Movie,Series',
+              sortBy: 'DateCreated,SortName',
+              descending: true,
+            }}
+          />
+        );
       case 'upcoming':
         return <UpcomingRow key={id} />;
     }

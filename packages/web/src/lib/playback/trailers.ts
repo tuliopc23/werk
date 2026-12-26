@@ -20,10 +20,15 @@ export const trailerSource = (
   DefaultAudioStreamIndex: originalLanguage ? 0 : undefined,
 });
 
-export const trailersOf = (item: BaseItemDto): Trailer[] =>
-  (item.RemoteTrailers ?? []).flatMap((trailer) =>
+export const trailersOf = (item: BaseItemDto): Trailer[] => {
+  const list = (item.RemoteTrailers ?? []).flatMap((trailer) =>
     trailer.Url ? [{ name: trailer.Name || t`Trailer`, url: trailer.Url }] : []
   );
+  // Put server-hosted / non-YouTube trailers ahead of external YouTube links.
+  return [...list].sort(
+    (a, b) => Number(!!youTubeId(a.url)) - Number(!!youTubeId(b.url))
+  );
+};
 
 export function youTubeId(url: string): string | null {
   let parsed: URL;

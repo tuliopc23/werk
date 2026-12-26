@@ -69,6 +69,8 @@ export type Gesture = (typeof GESTURES)[number];
 
 export const LIVE_TV_PLACES = ['home', 'nav', 'off'] as const;
 export type LiveTvPlace = (typeof LIVE_TV_PLACES)[number];
+export const LIVE_FAILOVER_MODES = ['auto', 'offer', 'off'] as const;
+export type LiveFailoverMode = (typeof LIVE_FAILOVER_MODES)[number];
 
 export const SPORTS_QUALITIES = ['ANY', 'HD', 'FHD', '4K'] as const;
 export type SportsQuality = (typeof SPORTS_QUALITIES)[number];
@@ -517,6 +519,8 @@ export const settings = {
     /** The old score switch, folded into `spoilers` once on load. */
     sportsHideScores: syncedFlag('sportsHideScores'),
     sportsLeagues: listed('sportsLeagues', DEFAULT_COMPETITIONS),
+    /** Pinned sport keys (`soccer`, `basketball`, etc.) shown in Sports Home quick-actions. */
+    sportsPinnedSports: listed('sportsPinnedSports', []),
     /** `sport/league/teamId`. */
     sportsTeams: listed('sportsTeams', []),
     sportsLanguages: listed('sportsLanguages', ['pt', 'en']),
@@ -657,6 +661,11 @@ export const settings = {
     artGlass: device<boolean>('aiostreams-web-theme-art-glass', false),
   },
   playback: {
+    liveFailover: syncedChoice<LiveFailoverMode>(
+      'liveFailover',
+      LIVE_FAILOVER_MODES,
+      'auto'
+    ),
     autoPlayFirst: syncedFlag('autoPlayFirst', false, [
       'aiostreams-web-skip-versions',
     ]),

@@ -1,4 +1,8 @@
-import { createWerkIcon } from '@aiostreams/ui/icons';
+import {
+  createWerkIcon,
+  parseTitleEmoji,
+  WerkIcon,
+} from '@aiostreams/ui/icons';
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
 import { useRouter } from '@tanstack/react-router';
@@ -119,6 +123,8 @@ export function MediaRow({
           ...placeholders(waiting || empty ? 0 : 7),
         ]
       : [...items.map(card), ...placeholders(loadingMore ? 4 : 0)];
+  const parsedTitle =
+    typeof title === 'string' ? parseTitleEmoji(title) : null;
   const head = (
     <div className="-me-4 flex items-center justify-between gap-3 pe-4 lg:-me-10">
       {title ? (
@@ -126,9 +132,18 @@ export function MediaRow({
           data-ui="media-row-title"
           data-nav="skip"
           // Room inside the truncating box for a link's focus outline.
-          className="-m-1 min-w-0 truncate p-1 text-lg font-semibold sm:text-xl"
+          className="-m-1 flex min-w-0 items-center gap-2 p-1 text-lg font-semibold sm:text-xl"
         >
-          {title}
+          {parsedTitle?.icon && (
+            <WerkIcon
+              name={parsedTitle.icon}
+              size={20}
+              className="shrink-0 text-[var(--mtrl-sys-color-primary)]"
+            />
+          )}
+          <span className="truncate">
+            {parsedTitle ? parsedTitle.text : title}
+          </span>
         </h2>
       ) : (
         <div className="min-w-0">{header}</div>

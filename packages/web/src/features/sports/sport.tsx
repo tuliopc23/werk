@@ -3,42 +3,47 @@ import { t } from '@lingui/core/macro';
 import type { IconType } from 'react-icons';
 import type { SportKey } from '@aiostreams/core/src/sports/types';
 
-const PiBaseballBold = createWerkIcon('info');
-const PiBasketballBold = createWerkIcon('info');
-const PiBoxingGloveBold = createWerkIcon('extension');
-const PiFlagCheckeredBold = createWerkIcon('language');
-const PiFootballBold = createWerkIcon('sports_soccer');
-const PiHockeyBold = createWerkIcon('info');
-const PiSoccerBallBold = createWerkIcon('sports_soccer');
-const PiTennisBallBold = createWerkIcon('info');
+const IconSoccer = createWerkIcon('sports_soccer');
+const IconRugby = createWerkIcon('sports_rugby');
+const IconBasketball = createWerkIcon('sports_basketball');
+const IconMotorsport = createWerkIcon('sports_motorsports');
+const IconFootball = createWerkIcon('sports_football');
+const IconHockey = createWerkIcon('sports_hockey');
+const IconBaseball = createWerkIcon('sports_baseball');
+const IconTennis = createWerkIcon('sports_tennis');
+const IconMma = createWerkIcon('sports_mma');
 
-/** The sports in the order the competitions page lists them. */
+/** The sports in the order Browse by sport lists them. */
 export const SPORT_ORDER: readonly SportKey[] = [
   'soccer',
+  'rugby',
   'basketball',
-  'football',
   'racing',
-  'mma',
-  'tennis',
+  'football',
   'hockey',
   'baseball',
+  'tennis',
+  'mma',
 ];
 
 const ICONS: Record<SportKey, IconType> = {
-  soccer: PiSoccerBallBold,
-  basketball: PiBasketballBold,
-  football: PiFootballBold,
-  hockey: PiHockeyBold,
-  baseball: PiBaseballBold,
-  racing: PiFlagCheckeredBold,
-  tennis: PiTennisBallBold,
-  mma: PiBoxingGloveBold,
+  soccer: IconSoccer,
+  rugby: IconRugby,
+  basketball: IconBasketball,
+  football: IconFootball,
+  hockey: IconHockey,
+  baseball: IconBaseball,
+  racing: IconMotorsport,
+  tennis: IconTennis,
+  mma: IconMma,
 };
 
 export function sportName(sport: SportKey): string {
   switch (sport) {
     case 'soccer':
       return t`Football`;
+    case 'rugby':
+      return t`Rugby`;
     case 'basketball':
       return t`Basketball`;
     case 'football':
@@ -48,11 +53,11 @@ export function sportName(sport: SportKey): string {
     case 'baseball':
       return t`Baseball`;
     case 'racing':
-      return t`Motor racing`;
+      return t`Motorsport`;
     case 'tennis':
       return t`Tennis`;
     case 'mma':
-      return t`Fighting`;
+      return t`MMA`;
   }
 }
 

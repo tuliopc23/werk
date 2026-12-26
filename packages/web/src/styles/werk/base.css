@@ -39,6 +39,9 @@ time {
 }
 
 /* One focus style, following the element's own shape. Form inputs render their own border+ring. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
 :focus-visible {
   outline: 2px solid var(--werk-ink, #f3f2ee);
   outline-offset: 3px;

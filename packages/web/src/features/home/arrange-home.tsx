@@ -1,4 +1,8 @@
-import { createWerkIcon } from '@aiostreams/ui/icons';
+import {
+  createWerkIcon,
+  parseTitleEmoji,
+  WerkIcon,
+} from '@aiostreams/ui/icons';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
@@ -70,9 +74,19 @@ export function ArrangeHome({
 function Editor({ onDone }: { onDone: () => void }) {
   const { rows: offered, keep } = useHomeRows();
   const [layout, setLayout] = useSetting(settings.interface.homeRows);
+  const [filter, setFilter] = React.useState('');
   const ids = offered.map((row) => row.id);
   const rows = arrangeRows(ids, layout);
   const byId = new Map(offered.map((row) => [row.id, row]));
+  const query = filter.trim().toLowerCase();
+  const visibleRows = query
+    ? rows.filter((r) => {
+        const home = byId.get(r.id);
+        const label = parseTitleEmoji(home?.title ?? '').text.toLowerCase();
+        const kind = (home?.view ? libraryLabel(home.view) : '')?.toLowerCase() ?? '';
+        return label.includes(query) || kind.includes(query);
+      })
+    : rows;
   const list = React.useRef<HTMLUListElement>(null);
   // The row a button was pressed on moves, so focus is put back on it.
   const refocus = React.useRef<{ id: string; act: Act } | null>(null);
@@ -101,20 +115,35 @@ function Editor({ onDone }: { onDone: () => void }) {
     (button(target.act) ?? button(fallback[target.act]))?.focus();
   });
 
-  const pinnedCount = rows.filter((r) => r.pinned).length;
+  const pinnedCount = visibleRows.filter((r) => r.pinned).length;
   return (
     <div className="space-y-4">
-      <ul ref={list} data-ui="arrange-rows" className="space-y-1.5">
-        {rows.map((row, index) => (
+      <div className="relative">
+        <WerkIcon
+          name="search"
+          size={17}
+          className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--mtrl-sys-color-on-surface-variant)]"
+        />
+        <input
+          type="search"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder={t`Search rows, studios or services…`}
+          aria-label={t`Search rows, studios or services`}
+          className="h-10 w-full rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-4 ps-10 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)]"
+        />
+      </div>
+      <ul ref={list} data-ui="arrange-rows" className="werk-m3e-group max-h-[52vh] overflow-y-auto">
+        {visibleRows.map((row, index) => (
           <React.Fragment key={row.id}>
-            {index === pinnedCount && pinnedCount > 0 && (
-              <li aria-hidden className="border-t border-[--border] pt-1.5" />
+            {index === pinnedCount && pinnedCount > 0 && !query && (
+              <li aria-hidden className="my-1.5 border-t border-[--border]" />
             )}
             <RowLine
               row={row}
               home={byId.get(row.id)!}
-              canUp={canMove(rows, row.id, -1)}
-              canDown={canMove(rows, row.id, 1)}
+              canUp={!query && canMove(rows, row.id, -1)}
+              canDown={!query && canMove(rows, row.id, 1)}
               onMove={(by) =>
                 change(
                   moveRow(rows, row.id, by),
@@ -167,16 +196,26 @@ function RowLine({
   onHide: () => void;
 }) {
   const kind = home.view ? libraryLabel(home.view) : undefined;
-  const title = home.title || t`Untitled library`;
+  const parsed = parseTitleEmoji(home.title || '');
+  const title = parsed.text || t`Untitled library`;
   return (
     <li
       data-row={row.id}
       data-pinned={row.pinned || undefined}
       data-hidden={row.hidden || undefined}
-      className="flex items-center gap-2 rounded-xl bg-[--subtle] px-3 py-2"
+      className="werk-m3e-group-item flex items-center gap-2 px-3 py-2"
     >
       <div className={cn('min-w-0 flex-1', row.hidden && 'opacity-50')}>
-        <p className="truncate font-medium">{title}</p>
+        <p className="flex items-center gap-1.5 truncate font-medium">
+          {parsed.icon && (
+            <WerkIcon
+              name={parsed.icon}
+              size={16}
+              className="shrink-0 text-[var(--mtrl-sys-color-primary)]"
+            />
+          )}
+          <span className="truncate">{title}</span>
+        </p>
         <p className="truncate text-sm text-[--muted]">
           {row.hidden
             ? t`Hidden`

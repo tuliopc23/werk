@@ -48,6 +48,7 @@ export function useHomeRows() {
       ...(liveShown || sports === 'home'
         ? [{ id: 'live', title: t`Live now` }]
         : []),
+      { id: 'favourites', title: t`Favourites` },
       { id: 'upcoming', title: t`Upcoming` },
       ...libraryRows.slice(LEADING_LIBRARIES),
     ];

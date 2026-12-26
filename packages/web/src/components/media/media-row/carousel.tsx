@@ -53,7 +53,7 @@ export function RowNav() {
   const { canScrollPrev, canScrollNext } = useCarousel();
   if (currentHost().tv || (!canScrollPrev && !canScrollNext)) return null;
   return (
-    <div data-ui="media-row-nav" className="hidden gap-1 md:flex">
+    <div data-ui="media-row-nav" className="hidden gap-1 sm:flex">
       <CarouselPrevious />
       <CarouselNext />
     </div>

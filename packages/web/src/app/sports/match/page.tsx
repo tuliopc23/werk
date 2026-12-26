@@ -37,10 +37,10 @@ import {
 import { Feeds } from '@/features/sports/feeds';
 import { WatchMatch } from '@/features/sports/watch';
 import { watchSoon } from '@/features/sports/lead';
-import { Lineup } from '@/features/sports/pitch';
+import { Lineup, UnifiedPitch } from '@/features/sports/pitch';
 import { barColors } from '@/features/sports/colors';
 
-const PiArrowsLeftRightBold = createWerkIcon('info');
+const PiArrowsLeftRightBold = createWerkIcon('autorenew');
 const PiBellBold = createWerkIcon('notifications');
 const PiBellFill = createWerkIcon('notifications', true);
 const PiMonitorPlayBold = createWerkIcon('tv');
@@ -104,10 +104,12 @@ function Match({
 }) {
   const feeds = useFeeds(detail.fixture);
   return (
-    <>
-      <Hero league={league} detail={detail} feeds={feeds} />
+    <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(19rem,24rem)_1fr] lg:items-start">
+      <div className="lg:sticky lg:top-6">
+        <Hero league={league} detail={detail} feeds={feeds} />
+      </div>
       <Context detail={detail} tab={tab} feeds={feeds} />
-    </>
+    </div>
   );
 }
 
@@ -377,35 +379,72 @@ function Context({
           (hideScores ? (
             hiddenNote
           ) : (
-            <ul data-ui="match-stats">
-              {detail.stats.map((s) => (
-                <li key={s.key} tabIndex={0}>
-                  <span>
-                    <b>{s.homeDisplay}</b>
-                    <em>{s.label}</em>
-                    <b>{s.awayDisplay}</b>
-                  </span>
-                  <span aria-hidden>
-                    <i
-                      style={{ flexGrow: s.homeValue, background: colors.home }}
-                    />
-                    <i
-                      style={{ flexGrow: s.awayValue, background: colors.away }}
-                    />
-                  </span>
-                </li>
-              ))}
+            <ul
+              data-ui="match-stats"
+              className="space-y-3.5 rounded-[20px] border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-5"
+            >
+              {detail.stats.map((s) => {
+                const total = Math.max(0.001, s.homeValue + s.awayValue);
+                const homePct = Math.round((s.homeValue / total) * 100);
+                const awayPct = 100 - homePct;
+                return (
+                  <li key={s.key} tabIndex={0} className="space-y-1.5">
+                    <span className="flex items-center justify-between gap-2 text-sm">
+                      <b className="font-mono font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
+                        {s.homeDisplay}
+                      </b>
+                      <em className="not-italic text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]">
+                        {s.label}
+                      </em>
+                      <b className="font-mono font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
+                        {s.awayDisplay}
+                      </b>
+                    </span>
+                    <span
+                      aria-hidden
+                      className="flex h-1.5 w-full gap-1 overflow-hidden rounded-full bg-[var(--mtrl-sys-color-surface-container-highest)]"
+                    >
+                      <i
+                        className="block h-full rounded-s-full transition-all"
+                        style={{
+                          width: `${homePct}%`,
+                          background: colors.home,
+                        }}
+                      />
+                      <i
+                        className="block h-full rounded-e-full transition-all"
+                        style={{
+                          width: `${awayPct}%`,
+                          background: colors.away,
+                        }}
+                      />
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ))}
         {shown === 'lineups' && (
           <div data-ui="lineups">
-            {detail.lineups.map((l) => (
-              <Lineup
-                key={l.side}
-                lineup={l}
-                name={(l.side === 'home' ? f.home : f.away)?.shortName ?? ''}
+            {f.competition.startsWith('soccer/') ? (
+              <UnifiedPitch
+                home={detail.lineups.find((l) => l.side === 'home')}
+                away={detail.lineups.find((l) => l.side === 'away')}
+                homeTeam={f.home}
+                awayTeam={f.away}
+                events={detail.events}
               />
-            ))}
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {detail.lineups.map((l) => (
+                  <Lineup
+                    key={l.side}
+                    lineup={l}
+                    name={(l.side === 'home' ? f.home : f.away)?.name ?? ''}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
         {shown === 'card' &&

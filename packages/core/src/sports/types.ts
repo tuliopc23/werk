@@ -1,5 +1,6 @@
 export type SportKey =
   | 'soccer'
+  | 'rugby'
   | 'basketball'
   | 'football'
   | 'hockey'
@@ -17,6 +18,8 @@ export interface Competition {
   sport: SportKey;
   league: string;
   name: string;
+  region: string;
+  popular?: boolean;
   logo?: string;
   logoDark?: string;
 }

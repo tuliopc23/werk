@@ -51,6 +51,8 @@ export const to = {
     return `/discover/${viewId}${query ? `?${query}` : ''}`;
   },
   sports: (date?: string) => (date ? `/sports?date=${date}` : '/sports'),
+  /** Dedicated sport browse page (`/sports/soccer`, `/sports/basketball`, ...). */
+  sport: (sport: string) => `/sports/${sport}`,
   /** `key` is `sport/league`. */
   competition: (key: string, tab?: string) =>
     `/sports/${key}${tab ? `?tab=${tab}` : ''}`,

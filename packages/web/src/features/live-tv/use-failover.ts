@@ -2,13 +2,29 @@ import React from 'react';
 import { t } from '@lingui/core/macro';
 import { toast } from 'sonner';
 import { switchFeed } from '@/features/player/live';
+import { settings, useSetting } from '@/lib/settings';
 import { FeedFailover, setFeedGroups } from './failover';
+
+let currentMode: 'auto' | 'offer' | 'off' = 'auto';
 
 /**
  * One for the app: a switch closes the player and opens it again on the next
  * feed, and the run, with the feeds it has tried, must outlive that.
  */
 const failover = new FeedFailover((to) => {
+  if (currentMode === 'off') return;
+  if (currentMode === 'offer') {
+    toast.info(t`This channel keeps freezing.`, {
+      action: {
+        label: t`Switch source`,
+        onClick: () => {
+          switchFeed(to);
+        },
+      },
+      duration: 10_000,
+    });
+    return;
+  }
   if (!switchFeed(to)) return;
   toast.info(t`That feed failed. Trying the next one.`);
 });
@@ -28,6 +44,9 @@ export function useFeedFailover(
   started: boolean,
   live: boolean
 ) {
+  const [mode] = useSetting(settings.playback.liveFailover);
+  currentMode = mode;
+
   React.useEffect(() => {
     if (leaving) clearTimeout(leaving);
     leaving = null;
@@ -43,13 +62,13 @@ export function useFeedFailover(
     };
   }, []);
   React.useEffect(() => {
-    if (live) failover.play(itemId);
+    if (live && mode !== 'off') failover.play(itemId);
     else failover.stop();
-  }, [itemId, live]);
+  }, [itemId, live, mode]);
   React.useEffect(() => {
-    if (live && started) failover.start();
-  }, [live, started, itemId]);
+    if (live && started && mode !== 'off') failover.start();
+  }, [live, started, itemId, mode]);
   React.useEffect(() => {
-    if (live && error) failover.fail(itemId);
-  }, [live, error, itemId]);
+    if (live && error && mode !== 'off') failover.fail(itemId);
+  }, [live, error, itemId, mode]);
 }

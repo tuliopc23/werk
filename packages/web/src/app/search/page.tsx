@@ -28,6 +28,11 @@ import {
 import { settings, useSetting } from '@/lib/settings';
 import { linkProblem, parseLink, type PlayLink } from '@/lib/playback/links';
 import { useSearchHistory } from './search-history';
+import {
+  didYouMeanCandidates,
+  rankExactFirst,
+  relaxedPrefix,
+} from './search-rank';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
 import { useSpoilers } from '@/lib/spoilers';
@@ -143,15 +148,25 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
     }
   }, [query, initialTerm]);
 
+  const [activeHint, setActiveHint] = React.useState(-1);
   const hints =
     suggesting && typed.length >= 2
-      ? (suggestions.data?.SearchHints ?? [])
+      ? rankExactFirst(
+          suggestions.data?.SearchHints ?? [],
+          typed,
+          (h) => h.Name ?? ''
+        )
       : [];
+  React.useEffect(() => setActiveHint(-1), [typed, hints.length]);
   useKeyboardCompletions(hints.map((h) => h.Name ?? '').filter(Boolean));
   const searching = query.length >= 2;
   // The kinds answer at different speeds, so a row never shows the last term.
-  const movieItems = movies.isPlaceholderData ? [] : (movies.data?.Items ?? []);
-  const showItems = shows.isPlaceholderData ? [] : (shows.data?.Items ?? []);
+  const movieItems = movies.isPlaceholderData
+    ? []
+    : rankExactFirst(movies.data?.Items ?? [], query, (i) => i.Name ?? '');
+  const showItems = shows.isPlaceholderData
+    ? []
+    : rankExactFirst(shows.data?.Items ?? [], query, (i) => i.Name ?? '');
   const moviesLoading = movies.isLoading || movies.isPlaceholderData;
   const showsLoading = shows.isLoading || shows.isPlaceholderData;
   // Only people the term names; a search also matches aliases and near spellings.
@@ -179,7 +194,7 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
   );
   const channelItems = channels.isPlaceholderData
     ? []
-    : (channels.data?.Items ?? []);
+    : rankExactFirst(channels.data?.Items ?? [], query, (i) => i.Name ?? '');
   const loading =
     (combine ? mixed.isLoading : moviesLoading || showsLoading) ||
     people.isLoading ||
@@ -191,6 +206,26 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
     !!channelItems.length ||
     !!collectionItems.length ||
     !!episodeItems.length;
+  // Relaxed server hint lookup for "Did you mean" only when a search finds nothing.
+  const relaxed = searching && !loading && !found ? relaxedPrefix(query) : '';
+  const fallbackHints = useSearchSuggestions(relaxed, 8, !!relaxed);
+  const didYouMean = React.useMemo(() => {
+    if (!searching || loading || found) return [];
+    const pool = [
+      ...(fallbackHints.data?.SearchHints ?? []).map((h) => h.Name ?? ''),
+      ...(suggestions.data?.SearchHints ?? []).map((h) => h.Name ?? ''),
+      ...history.terms,
+    ];
+    return didYouMeanCandidates(query, pool, 4);
+  }, [
+    searching,
+    loading,
+    found,
+    fallbackHints.data?.SearchHints,
+    suggestions.data?.SearchHints,
+    history.terms,
+    query,
+  ]);
   // A search that failed outright, as opposed to one that found nothing.
   const failed =
     (combine ? mixed.isError : movies.isError && shows.isError) &&
@@ -255,7 +290,28 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
           value={term}
           onValueChange={setTerm}
           onKeyDown={(e) => {
+            if (hints.length > 0) {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveHint((i) => (i + 1) % hints.length);
+                return;
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveHint((i) => (i <= 0 ? hints.length - 1 : i - 1));
+                return;
+              }
+              if (e.key === 'Escape') {
+                setActiveHint(-1);
+                return;
+              }
+            }
             if (e.key !== 'Enter') return;
+            if (activeHint >= 0 && hints[activeHint]?.Name) {
+              e.preventDefault();
+              choose(hints[activeHint].Name!);
+              return;
+            }
             if (!link) choose(term);
             else if (!linkProblem(link)) navigate(to.link(typed));
           }}
@@ -270,17 +326,39 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
       </div>
       {link && <LinkRow link={link} text={typed} />}
       {hints.length > 0 && (
-        <ul data-ui="search-suggestions" className="-mx-2 max-w-xl">
-          {hints.map((hint) => (
+        <ul
+          data-ui="search-suggestions"
+          role="listbox"
+          className="werk-m3e-group max-w-xl"
+        >
+          {hints.map((hint, idx) => (
             <li
               key={hint.Id}
+              role="option"
+              aria-selected={idx === activeHint}
               data-ui="search-suggestion"
-              className="flex rounded-lg transition-colors hover:bg-white/[0.04]"
+              className={cn(
+                'werk-m3e-group-item flex transition-colors',
+                idx === activeHint
+                  ? 'bg-[var(--mtrl-sys-color-surface-container-highest)]'
+                  : 'hover:bg-[var(--mtrl-sys-color-surface-container-high)]'
+              )}
             >
               <TermButton
                 icon={<BiSearch />}
                 label={hint.Name ?? ''}
-                detail={hint.ProductionYear?.toString()}
+                detail={[
+                  hint.Type === 'Series'
+                    ? t`Show`
+                    : hint.Type === 'Movie'
+                      ? t`Movie`
+                      : hint.Type === 'Person'
+                        ? t`Person`
+                        : undefined,
+                  hint.ProductionYear?.toString(),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
                 onClick={() => choose(hint.Name ?? '')}
               />
             </li>
@@ -435,7 +513,25 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
             onClick: () => navigate(to.discover()),
           }}
         >
-          <Trans>Try another spelling, or fewer words.</Trans>
+          {didYouMean.length > 0 ? (
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <span className="text-sm text-[var(--mtrl-sys-color-on-surface-variant)]">
+                <Trans>Did you mean:</Trans>
+              </span>
+              {didYouMean.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => choose(suggestion)}
+                  className="rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-high)] px-3.5 py-1.5 text-sm font-semibold text-[var(--mtrl-sys-color-on-surface)] transition-colors hover:border-[var(--mtrl-sys-color-primary)] hover:text-[var(--mtrl-sys-color-primary)]"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <Trans>Try another spelling, or fewer words.</Trans>
+          )}
         </EmptyState>
       )}
       {!searching && (

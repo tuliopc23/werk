@@ -23,6 +23,9 @@ export const LiveTvPage = lazyPart(() =>
 export const SportsPage = lazyPart(() =>
   import('@/app/sports/page').then((m) => m.SportsPage)
 );
+export const SportDetailPage = lazyPart(() =>
+  import('@/app/sports/sport/page').then((m) => m.SportDetailPage)
+);
 export const MatchPage = lazyPart(() =>
   import('@/app/sports/match/page').then((m) => m.MatchPage)
 );

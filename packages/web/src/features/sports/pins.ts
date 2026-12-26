@@ -13,4 +13,5 @@ export function usePins(setting: Setting<readonly string[]>) {
 }
 
 export const useLeaguePins = () => usePins(settings.interface.sportsLeagues);
+export const useSportPins = () => usePins(settings.interface.sportsPinnedSports);
 export const useTeamPins = () => usePins(settings.interface.sportsTeams);

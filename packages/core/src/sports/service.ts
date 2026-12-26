@@ -59,7 +59,13 @@ function known(key: string): Competition {
     !/^[a-z0-9._-]+$/i.test(league ?? '')
   )
     throw new Error('Unknown competition');
-  return { key, sport: sport as Competition['sport'], league, name: league };
+  return {
+    key,
+    sport: sport as Competition['sport'],
+    league,
+    name: league,
+    region: 'World',
+  };
 }
 
 export function sportsService(getJson: GetJson): SportsService {

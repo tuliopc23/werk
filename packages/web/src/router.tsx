@@ -28,6 +28,7 @@ import {
   PersonPage,
   SearchPage,
   SettingsPage,
+  SportDetailPage,
   SportsPage,
   TeamPage,
   TrailerPage,
@@ -105,6 +106,14 @@ const sportsRoute = createRoute({
   }),
   staticData: {
     page: ({ search }) => <SportsPage date={search.date} tab={search.tab} />,
+  },
+});
+
+const sportRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports/$sport',
+  staticData: {
+    page: ({ params }) => <SportDetailPage sport={params.sport} />,
   },
 });
 
@@ -344,6 +353,7 @@ const routeTree = rootRoute.addChildren([
     favouritesRoute,
     liveRoute,
     sportsRoute,
+    sportRoute,
     competitionRoute,
     teamRoute,
     matchRoute,

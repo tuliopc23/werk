@@ -7,3 +7,8 @@ export {
   type WerkIconProps,
   type WerkIconSvgOptions,
 } from './werk-icon';
+export {
+  parseTitleEmoji,
+  stripEmojis,
+  type ParsedTitleEmoji,
+} from './title-emoji';
