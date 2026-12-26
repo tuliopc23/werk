@@ -6,7 +6,7 @@
     const message = JSON.parse(event.data);
     for (const listener of listeners) listener(message);
   };
-  window.aiostreamsApp = Object.freeze({
+  window.werkApp = Object.freeze({
     protocol: 2,
     platform: 'tizen',
     tv: true,

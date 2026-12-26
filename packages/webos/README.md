@@ -3,7 +3,7 @@
 The AIOStreams app (`packages/web`) for LG TVs.
 [AIOStreams/renderer](https://github.com/AIOStreams/renderer) runs and draws the page over the TV's
 media pipeline, which shows the video in a window beneath it. `app/start.js` speaks the apps'
-protocol on `window.aiostreamsApp` as the platform `webos`, so `src/lib/hosts/shell` in the web app
+protocol on `window.werkApp` as the platform `webos`, so `src/lib/hosts/shell` in the web app
 drives it, and plays through the pipeline over Luna, the TV's service bus.
 
 The pipeline takes a stream's `User-Agent`, `Referer` and `Cookie` headers but no others. From

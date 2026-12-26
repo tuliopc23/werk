@@ -133,19 +133,11 @@
   );
 
   document.addEventListener('DOMContentLoaded', function () {
-    // The legacy package loads `compat.js` and reaches back to 2020 TVs.
-    var legacy = !!document.querySelector('script[src$="compat.js"]');
-    var old = chrome
-      ? +chrome[1] < (legacy ? 68 : 94)
-      : tizen
-        ? +tizen[1] < (legacy ? 5.5 : 7)
-        : false;
+    var old = chrome ? +chrome[1] < 94 : tizen ? +tizen[1] < 7 : false;
     if (old)
       show(
         'This TV is too old for this app',
-        legacy
-          ? 'This package needs a TV from 2020 or newer. It may still work here, with problems.'
-          : 'This package needs a TV from 2023 or newer. For a 2020 to 2022 TV, install the legacy package.',
+        'This package needs a TV from 2023 or newer. It may still work here, with problems.',
         [
           [
             'Try anyway',

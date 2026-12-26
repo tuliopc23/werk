@@ -234,6 +234,7 @@ class Session {
       lock: { control: false, joins: false },
       members: [],
       chat: [],
+      // eslint-disable-next-line lingui/no-unlocalized-strings -- the relay's name for the state
       group: 'Idle',
       queue: [],
       playingIndex: -1,

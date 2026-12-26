@@ -38,6 +38,7 @@ if (process.argv.includes('--web'))
     env: {
       ...process.env,
       LEAVE_OUT: 'webgpu-player',
+      TV_BUILD: 'true',
     },
     shell: process.platform === 'win32',
   });

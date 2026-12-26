@@ -41,10 +41,10 @@ messages came in, and `scripts/werk/check.sh`.
 scripts/werk/check.sh
 ```
 
-Lint, types and tests for the web app, both builds (`dist-standalone` for
-phones, desktop, Android TV and current TVs; `dist-legacy` for 2020 TVs), and a
-check that no `oklch()` or `color-mix()` reached the CSS, which 2020 TVs can't
-read. `pnpm test` at the root runs every package's tests.
+Lint, types and tests for the web app, its build (`dist-standalone`, for phones,
+desktop, Android TV and TVs from 2023 on), and a check that no `oklch()` or
+`color-mix()` reached the CSS, which TVs before 2025 can't read. `pnpm test` at
+the root runs every package's tests.
 
 ## Building each device
 
@@ -52,7 +52,7 @@ Everything lands in `out/werk-release/`.
 
 | Device                | Command                                      | Output                                                                                               |
 | --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LG and Samsung TVs    | `scripts/werk/build-tv.sh`                   | `werk-webos-VER.ipk`, `werk-webos-legacy-VER.ipk`, `werk-tizen-VER.wgt`, `werk-tizen-legacy-VER.wgt` |
+| LG and Samsung TVs    | `scripts/werk/build-tv.sh`                   | `werk-webos-VER.ipk`, `werk-tizen-VER.wgt`                                                             |
 | Android phones and TV | `scripts/werk/build-android.sh VER`          | `werk-android-<cpu>.apk` for arm64-v8a, armeabi-v7a and x86_64, plus `update.json`                   |
 | Mac                   | `scripts/werk/build-mac.sh VER` (on the Mac) | `werk-desktop-macos-<arm64 or x86_64>.zip`                                                           |
 
@@ -216,4 +216,4 @@ Desktop playback (`packages/desktop`) bundles `mpv v0.42.0-dev` with `libdovi`
     Media3 `exoplayer` with `libass` ASS rendering) and Rust `werk_upscaler`
     (`natives/rust`) driven through `window.werkApp`.
   - **Web & Smart TVs (`packages/web`, `packages/smart-tv`):** Browser/TV media
-    playback with `dist-standalone` and 2020-compatible `dist-legacy` builds.
+    playback with `dist-standalone`, built with `TV_BUILD=true` for TVs from 2023 on.

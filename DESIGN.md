@@ -104,7 +104,7 @@ components:
 
 Werk is a warm Braun / Rams / Swiss design system layered over AIOStreams' `[data-ui]` component hooks in `packages/web/src/styles/werk/`. It replaces the upstream `Inter` + purple (`#6152df`) defaults from `packages/ui/theme.css` with **Akzidenz-Grotesk Pro** display type, **ABC Diatype** UI/body copy, **ABC Diatype Mono** player timecodes, warm carbon/paper neutrals, and a single signal orange accent (`#e64415`).
 
-The same visual language ships across every surface: hosted web (`packages/web`, `packages/fastly`), macOS/desktop (`packages/desktop`), Android & Android TV (`packages/android`), and LG webOS / Samsung Tizen Smart TVs (`packages/smart-tv`, including 2020 legacy TVs via `dist-legacy`).
+The same visual language ships across every surface: hosted web (`packages/web`, `packages/fastly`), macOS/desktop (`packages/desktop`), Android & Android TV (`packages/android`), and LG webOS / Samsung Tizen Smart TVs (`packages/smart-tv`, for TVs from 2023 on).
 
 ## Colors
 
@@ -149,5 +149,5 @@ The same visual language ships across every surface: hosted web (`packages/web`,
 
 - **Do** write Werk overrides in `packages/web/src/styles/werk/` using `html [data-ui='...']` specificity and keep TSX edits minimal for clean upstream AIOStreams rebases.
 - **Do** use sentence case across all UI labels, headings, and badges.
-- **Don't** introduce `oklch()`, `color-mix()`, or unguarded heavy `backdrop-filter` / `will-change` that break 2020 Smart TVs (`dist-legacy`) or drop frames on constrained hardware.
+- **Don't** introduce `oklch()`, `color-mix()`, or unguarded heavy `backdrop-filter` / `will-change` that break 2023 Smart TVs or drop frames on constrained hardware.
 - **Don't** use `Diatype Mono` for non-timecode metadata or all-caps micro-captions.

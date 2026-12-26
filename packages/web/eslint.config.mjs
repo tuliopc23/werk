@@ -9,7 +9,6 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'dist-standalone/**',
-      'dist-legacy/**',
       'src/**/*.test.ts',
     ],
   },
