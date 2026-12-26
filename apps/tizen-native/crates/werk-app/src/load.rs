@@ -18,10 +18,15 @@ use werk_storage::images::{DecodedRgba, Fit, decode};
 use werk_storage::{CacheCategory, WerkStorage};
 
 /// Pictures downloaded and decoded at once: a TV has four slow cores, one of
-/// which draws.
+/// which draws, and tight RAM during concurrent decodes.
+#[cfg(target_os = "linux")]
+const PICTURES_AT_ONCE: usize = 2;
+#[cfg(not(target_os = "linux"))]
 const PICTURES_AT_ONCE: usize = 3;
-/// The hero's art is fetched apart from the cards', one backdrop and logo at a
-/// time, so it never waits behind a row.
+/// The hero's art is fetched apart from the cards', so it never waits behind a row.
+#[cfg(target_os = "linux")]
+const HERO_PICTURES_AT_ONCE: usize = 1;
+#[cfg(not(target_os = "linux"))]
 const HERO_PICTURES_AT_ONCE: usize = 2;
 /// Pictures waiting their turn; past this the oldest have scrolled far away.
 const PICTURES_WAITING: usize = 64;

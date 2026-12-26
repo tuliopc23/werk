@@ -234,6 +234,7 @@ impl Playback {
             headers,
             start_ms,
             convert: self.converting().then_some(self.audio_nth),
+            live: self.live,
         })]
     }
 
@@ -248,9 +249,15 @@ impl Playback {
     }
 
     pub fn choose_version(&mut self, index: usize) -> Vec<Out> {
+        if index >= self.versions.len() {
+            return Vec::new();
+        }
         let at = self.position_ms;
         let mut out = self.stop();
         self.current = index;
+        self.paused = false;
+        self.reopened = false;
+        self.healthy = 0;
         self.failed.remove(&index);
         self.take_tracks();
         out.extend(self.open(at));
@@ -418,7 +425,6 @@ impl Playback {
         let Some(v) = self.versions.iter_mut().find(|v| v.id == version) else {
             return;
         };
-        let have = v.subtitles.iter().filter(|t| t.url.is_some()).count();
         let mut index = v
             .audio
             .iter()
@@ -428,8 +434,7 @@ impl Playback {
             .unwrap_or(-1);
         let added: Vec<Track> = tracks
             .into_iter()
-            .filter(|t| t.url.is_some())
-            .skip(have)
+            .filter(|t| t.url.is_some() && v.subtitles.iter().all(|existing| existing.url != t.url))
             .map(|t| {
                 index += 1;
                 Track { index, ..t }
@@ -540,12 +545,18 @@ impl Playback {
             }
             Event::Buffering(buffering) => {
                 if buffering && !self.buffering {
-                    self.watch = if !self.live {
-                        StallWatch::new(STALL_MS, None)
-                    } else if self.started {
-                        StallWatch::exact(LIVE_STALL_MS)
+                    self.watch = if self.live {
+                        if self.started {
+                            StallWatch::exact(LIVE_STALL_MS)
+                        } else {
+                            StallWatch::exact(LIVE_START_MS)
+                        }
+                    } else if !self.started && self.converting() {
+                        StallWatch::exact(CONVERT_START_MS)
+                    } else if !self.started {
+                        StallWatch::exact(START_MS)
                     } else {
-                        StallWatch::exact(LIVE_START_MS)
+                        StallWatch::new(STALL_MS, None)
                     };
                 }
                 self.buffering = buffering;
@@ -680,7 +691,9 @@ impl Playback {
             return self.open(at);
         }
         self.failed.insert(self.current);
-        let next = (self.current + 1..self.versions.len()).find(|i| !self.failed.contains(i));
+        let next = (self.current + 1..self.versions.len())
+            .chain(0..self.current)
+            .find(|i| !self.failed.contains(i));
         let mut out = self.stop();
         match next {
             Some(next) => {
@@ -701,7 +714,7 @@ impl Playback {
         }
         self.over = true;
         let mut out = vec![Out::Do(Command::Stop)];
-        if self.converting() {
+        if self.version().is_some_and(|v| !v.direct) {
             out.extend(self.session.clone().map(Out::Converted));
         }
         if self.started {
@@ -730,7 +743,7 @@ impl Playback {
         let transcoding = version.is_some_and(|v| !v.direct);
         let mut body = json!({
             "ItemId": self.item_id,
-            "MediaSourceId": version.map(|v| v.id.as_str()),
+            "MediaSourceId": version.map(Version::media_source_id),
             "PlaySessionId": self.session,
             "PositionTicks": self.position_ms * 10_000,
             "IsPaused": self.paused,
@@ -1026,5 +1039,57 @@ mod tests {
         p.actions.insert("Intro".into(), "skip".into());
         let out = at(&mut p, 12_000);
         assert_eq!(out.first(), Some(&Out::Do(Command::Seek(30_000))));
+    }
+
+    #[test]
+    fn stop_emits_converted_only_for_server_transcodes() {
+        let direct = Version {
+            id: "a".into(),
+            path: "http://cdn/a".into(),
+            direct: true,
+            ..Default::default()
+        };
+        let mut p = Playback::new(
+            "i",
+            "http://s",
+            "t",
+            vec![direct],
+            0,
+            Some("s1".into()),
+            false,
+        );
+        p.open(0);
+        assert!(!p.stop().iter().any(|o| matches!(o, Out::Converted(_))));
+
+        let transcoded = Version {
+            id: "b".into(),
+            transcoding_url: Some("/hls/b.m3u8".into()),
+            direct: false,
+            ..Default::default()
+        };
+        let mut p = Playback::new(
+            "i",
+            "http://s",
+            "t",
+            vec![transcoded],
+            0,
+            Some("s2".into()),
+            false,
+        );
+        p.open(0);
+        assert!(p.stop().contains(&Out::Converted("s2".into())));
+    }
+
+    #[test]
+    fn choose_version_resets_paused_and_failover_wraps_around() {
+        let mut p = playback();
+        p.current = 1;
+        p.open(0);
+        p.set_paused(true);
+        let out = p.event(Event::Error("boom".into()));
+        assert_eq!(url(&out), Some("http://cdn/a"));
+        p.choose_version(0);
+        assert!(!p.paused);
+        assert!(p.choose_version(99).is_empty());
     }
 }

@@ -345,7 +345,9 @@ pub unsafe extern "C" fn werk_player_event(kind: c_int, a: i64, b: i64, detail: 
     let Some(event) = werk_media::wire::event(kind, a, b, detail) else {
         return;
     };
-    deliver(player::event(event));
+    if let Some(event) = player::event(event) {
+        deliver(event);
+    }
     runloop::wake();
 }
 

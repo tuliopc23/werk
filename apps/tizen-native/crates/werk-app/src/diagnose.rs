@@ -402,7 +402,7 @@ pub async fn measure_speed(client: &Client) -> Speed {
             }
         }
         let seconds = started.elapsed().as_secs_f64();
-        (bytes >= SPEED_MIN_BYTES && seconds > 0.0).then(|| bytes as f64 * 8.0 / seconds / 1e6)
+        (bytes >= SPEED_MIN_BYTES && seconds > 0.0).then_some(bytes as f64 * 8.0 / seconds / 1e6)
     };
     match tokio::time::timeout(SPEED_TIMEOUT, read).await {
         Ok(Some(mbps)) => Speed::Mbps(mbps),

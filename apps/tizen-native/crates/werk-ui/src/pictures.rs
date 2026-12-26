@@ -74,6 +74,15 @@ impl Pictures {
         self.asked.remove(url);
     }
 
+    /// Releases all decoded artwork textures and permanently failed entries
+    /// (e.g. when entering video playback on memory-constrained TVs).
+    pub fn clear(&mut self) {
+        self.kept.clear();
+        self.bytes = 0;
+        self.asked
+            .retain(|_, state| !matches!(state, Asked::Failed { times, .. } if *times >= TRIES));
+    }
+
     pub fn put(&mut self, url: String, picture: Option<DecodedRgba>) {
         let Some(picture) = picture else {
             let failed = match self.asked.get(&url) {
@@ -153,5 +162,33 @@ mod tests {
         pictures.forget("a");
         pictures.get(Some("a".into()), fit, |_, _| asks += 1);
         assert_eq!(asks, TRIES + 1);
+    }
+
+    #[test]
+    fn clear_releases_decoded_bytes_and_exhausted_failures() {
+        let mut pictures = Pictures::default();
+        let fit = Fit::Cover {
+            width: 1,
+            height: 1,
+            radius: 0,
+            top: false,
+        };
+        pictures.put(
+            "ok".into(),
+            Some(DecodedRgba {
+                width: 2,
+                height: 2,
+                pixels: vec![0; 16],
+            }),
+        );
+        assert_eq!(pictures.bytes, 16);
+        for _ in 0..TRIES {
+            pictures.get(Some("bad".into()), fit, |_, _| {});
+            pictures.put("bad".into(), None);
+        }
+        pictures.clear();
+        assert_eq!(pictures.bytes, 0);
+        assert!(pictures.kept.is_empty());
+        assert!(!pictures.asked.contains_key("bad"));
     }
 }

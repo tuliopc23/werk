@@ -1,8 +1,8 @@
 //! The local server the TV's player reads the converted stream from.
 
 use std::io::{BufRead, BufReader, Write};
-use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::net::{Shutdown, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -12,6 +12,8 @@ use crate::source::{NET, Net};
 /// Readers of the source open at once. The player asks for one segment at a
 /// time, two around a seek.
 const GENERATORS: usize = 2;
+const MAX_CONNS: usize = 8;
+const CONN_STACK: usize = 512 * 1024;
 const PATIENCE: Duration = Duration::from_secs(20);
 
 /// What to hand the TV's player.
@@ -31,12 +33,14 @@ struct Slot {
     busy: bool,
     segment: i32,
     stop: Arc<AtomicI32>,
+    socket: Option<TcpStream>,
     taken: Instant,
 }
 
 struct Session {
     token: String,
     remux: Arc<Remux>,
+    ended: AtomicBool,
     slots: Mutex<Vec<Slot>>,
     freed: Condvar,
 }
@@ -48,10 +52,17 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 impl Session {
     /// A generator for `segment`: an idle one that continues there, else any
     /// idle or new one, else the one busy longest is stopped.
-    fn take(&self, segment: i32) -> Result<(usize, Arc<Generator>, Arc<AtomicI32>), String> {
+    fn take(
+        &self,
+        segment: i32,
+        socket: Option<TcpStream>,
+    ) -> Result<(usize, Arc<Generator>, Arc<AtomicI32>), String> {
         let mut slots = lock(&self.slots);
         let mut interrupted = false;
         loop {
+            if self.ended.load(Ordering::Acquire) {
+                return Err("stopped".into());
+            }
             let idle = |slot: &Slot| !slot.busy;
             let continues = slots
                 .iter()
@@ -72,24 +83,48 @@ impl Session {
             if let Some(index) = free
                 && let Some(slot) = slots.get_mut(index)
             {
-                let generator = match &slot.generator {
-                    Some(generator) => Arc::clone(generator),
-                    None => Arc::new(Generator::new(&self.remux)?),
-                };
-                slot.generator = Some(Arc::clone(&generator));
+                let existing = slot.generator.clone();
+                let stop = Arc::new(AtomicI32::new(0));
                 slot.busy = true;
                 slot.segment = segment;
-                slot.stop = Arc::new(AtomicI32::new(0));
+                slot.stop = Arc::clone(&stop);
+                slot.socket = socket;
                 slot.taken = Instant::now();
-                return Ok((index, generator, Arc::clone(&slot.stop)));
+                // Drop the mutex before Generator::new() performs network I/O.
+                drop(slots);
+                let generator = match existing {
+                    Some(generator) => generator,
+                    None => match Generator::new(&self.remux) {
+                        Ok(generator) => {
+                            let generator = Arc::new(generator);
+                            let mut slots = lock(&self.slots);
+                            if let Some(slot) = slots.get_mut(index) {
+                                slot.generator = Some(Arc::clone(&generator));
+                            }
+                            generator
+                        }
+                        Err(err) => {
+                            self.give_back(index);
+                            return Err(err);
+                        }
+                    },
+                };
+                if self.ended.load(Ordering::Acquire) {
+                    self.give_back(index);
+                    return Err("stopped".into());
+                }
+                return Ok((index, generator, stop));
             }
             if !coming
                 && !std::mem::replace(&mut interrupted, true)
-                && let Some(oldest) = slots.iter().min_by_key(|s| s.taken)
+                && let Some(oldest) = slots.iter_mut().min_by_key(|s| s.taken)
             {
                 oldest.stop.store(1, Ordering::SeqCst);
                 if let Some(generator) = &oldest.generator {
                     generator.interrupt();
+                }
+                if let Some(sock) = oldest.socket.take() {
+                    let _ = sock.shutdown(Shutdown::Both);
                 }
             }
             let (next, waited) = self
@@ -97,6 +132,9 @@ impl Session {
                 .wait_timeout(slots, PATIENCE)
                 .unwrap_or_else(PoisonError::into_inner);
             slots = next;
+            if self.ended.load(Ordering::Acquire) {
+                return Err("stopped".into());
+            }
             if waited.timed_out() {
                 return Err("no free converter".into());
             }
@@ -107,14 +145,22 @@ impl Session {
         if let Some(slot) = lock(&self.slots).get_mut(index) {
             slot.busy = false;
             slot.segment = -1;
+            slot.socket = None;
         }
         self.freed.notify_all();
     }
 
     fn end(&self) {
+        self.ended.store(true, Ordering::Release);
         self.remux.cancel();
-        for slot in lock(&self.slots).iter() {
+        for slot in lock(&self.slots).iter_mut() {
             slot.stop.store(1, Ordering::SeqCst);
+            if let Some(generator) = &slot.generator {
+                generator.interrupt();
+            }
+            if let Some(sock) = slot.socket.take() {
+                let _ = sock.shutdown(Shutdown::Both);
+            }
         }
         self.freed.notify_all();
     }
@@ -214,6 +260,7 @@ fn reply(socket: &mut TcpStream, status: &str, kind: &str, body: &str, head: boo
 /// Answers one request: `/<token>/m.m3u8`, `v.m3u8`, `seg<n>.ts` or `prog.ts?t=`.
 fn serve(mut socket: TcpStream, current: &Mutex<Option<Arc<Session>>>, log: fn(&str)) {
     let _ = socket.set_read_timeout(Some(PATIENCE));
+    let _ = socket.set_write_timeout(Some(PATIENCE));
     let mut request = String::new();
     {
         let mut reader = BufReader::new(&socket);
@@ -271,7 +318,10 @@ fn serve(mut socket: TcpStream, current: &Mutex<Option<Arc<Session>>>, log: fn(&
         .unwrap_or(0.0);
     let segment = segment.unwrap_or(-1);
     // A continuous stream takes no number; -2 matches no generator's next.
-    let (index, generator, stop) = match session.take(if segment < 0 { -2 } else { segment }) {
+    let (index, generator, stop) = match session.take(
+        if segment < 0 { -2 } else { segment },
+        socket.try_clone().ok(),
+    ) {
         Ok(taken) => taken,
         Err(e) => {
             log(&format!("convert: {file}: {e}"));
@@ -331,13 +381,35 @@ impl Converter {
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         let port = listener.local_addr()?.port();
         let current: Arc<Mutex<Option<Arc<Session>>>> = Arc::default();
+        let active = Arc::new(AtomicUsize::new(0));
         let shared = Arc::clone(&current);
         std::thread::Builder::new()
             .name("convert".into())
             .spawn(move || {
-                for socket in listener.incoming().flatten() {
+                for mut socket in listener.incoming().flatten() {
+                    if active.fetch_add(1, Ordering::Relaxed) >= MAX_CONNS {
+                        active.fetch_sub(1, Ordering::Relaxed);
+                        reply(
+                            &mut socket,
+                            "503 Service Unavailable",
+                            "text/plain",
+                            "too many connections",
+                            false,
+                        );
+                        continue;
+                    }
                     let current = Arc::clone(&shared);
-                    std::thread::spawn(move || serve(socket, &current, log));
+                    let conn_active = Arc::clone(&active);
+                    let spawned =
+                        std::thread::Builder::new()
+                            .stack_size(CONN_STACK)
+                            .spawn(move || {
+                                serve(socket, &current, log);
+                                conn_active.fetch_sub(1, Ordering::Relaxed);
+                            });
+                    if spawned.is_err() {
+                        active.fetch_sub(1, Ordering::Relaxed);
+                    }
                 }
             })?;
         Ok(Self {
@@ -384,12 +456,14 @@ impl Converter {
                 busy: false,
                 segment: -1,
                 stop: Arc::default(),
+                socket: None,
                 taken: Instant::now(),
             })
             .collect();
         let session = Session {
             token,
             remux,
+            ended: AtomicBool::new(false),
             slots: Mutex::new(slots),
             freed: Condvar::new(),
         };

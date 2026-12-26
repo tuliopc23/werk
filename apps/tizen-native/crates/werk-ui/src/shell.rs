@@ -178,7 +178,10 @@ impl State {
     fn reconcile(&mut self) {
         let wanted = self.nav.stack().to_vec();
         match wanted.last() {
-            Some(Route::Play { .. }) | None => {}
+            Some(Route::Play { .. } | Route::Trailer { .. } | Route::PlayLink { .. }) => {
+                self.pictures.clear();
+            }
+            None => {}
             Some(Route::Item { id }) => queue::keep_for(Some(id)),
             Some(_) => queue::keep_for(None),
         }

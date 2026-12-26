@@ -23,6 +23,7 @@ unsafe extern "C" {
     fn ass_add_font(library: *mut c_void, name: *const c_char, data: *const c_char, size: c_int);
     fn ass_renderer_init(library: *mut c_void) -> *mut c_void;
     fn ass_renderer_done(renderer: *mut c_void);
+    fn ass_set_cache_limits(renderer: *mut c_void, glyph_max: c_int, bitmap_max_size: c_int);
     fn ass_set_frame_size(renderer: *mut c_void, w: c_int, h: c_int);
     fn ass_set_fonts(
         renderer: *mut c_void,
@@ -100,6 +101,7 @@ impl Styled {
                 ass_library_done(library.as_ptr());
                 return None;
             };
+            ass_set_cache_limits(renderer.as_ptr(), 0, 16);
             ass_set_frame_size(
                 renderer.as_ptr(),
                 width.try_into().unwrap_or(1280),

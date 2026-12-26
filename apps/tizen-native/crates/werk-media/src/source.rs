@@ -128,8 +128,98 @@ fn version(s: &Value) -> Version {
         detail,
         about: {
             let mut about = extension.clone();
+            if !about.is_object() {
+                about = serde_json::json!({});
+            }
             if about["name"].as_str().is_none_or(str::is_empty) {
                 about["name"] = s["Name"].clone();
+            }
+            if about["size"].as_i64().is_none_or(|n| n <= 0)
+                && let Some(bytes) = size.filter(|n| *n > 0)
+            {
+                about["size"] = serde_json::json!(bytes);
+            }
+            let video_stream = s["MediaStreams"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|m| m["Type"] == "Video");
+            let audio_stream = s["MediaStreams"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|m| m["Type"] == "Audio");
+            if about["resolution"].as_str().is_none_or(str::is_empty)
+                && let Some(v) = video_stream
+            {
+                let h = v["Height"].as_i64().unwrap_or(0);
+                let w = v["Width"].as_i64().unwrap_or(0);
+                let res = if h >= 2100 || w >= 3800 {
+                    Some("2160p")
+                } else if h >= 1000 || w >= 1900 {
+                    Some("1080p")
+                } else if h >= 700 || w >= 1200 {
+                    Some("720p")
+                } else if h >= 460 || w >= 640 {
+                    Some("480p")
+                } else {
+                    None
+                };
+                if let Some(res) = res {
+                    about["resolution"] = serde_json::json!(res);
+                }
+            }
+            if about["visualTags"].as_array().is_none_or(Vec::is_empty)
+                && let Some(v) = video_stream
+            {
+                let mut vtags = Vec::new();
+                let rt = v["VideoRangeType"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_ascii_uppercase();
+                let dv_profile = v["DvProfile"].as_i64().unwrap_or(0);
+                if rt.contains("DOVI") || dv_profile > 0 {
+                    vtags.push("DV");
+                }
+                if rt.contains("HDR10PLUS") || rt.contains("HDR10+") {
+                    vtags.push("HDR10+");
+                } else if rt.contains("HDR10") || rt == "HDR" {
+                    vtags.push("HDR10");
+                } else if rt.contains("HLG") {
+                    vtags.push("HLG");
+                }
+                if !vtags.is_empty() {
+                    about["visualTags"] = serde_json::json!(vtags);
+                }
+            }
+            if about["audioTags"].as_array().is_none_or(Vec::is_empty)
+                && let Some(a) = audio_stream
+            {
+                let codec = text(&a["Codec"]).to_ascii_lowercase();
+                let title = text(&a["DisplayTitle"]).to_ascii_uppercase();
+                let mut atags = Vec::new();
+                if title.contains("ATMOS") {
+                    atags.push("Atmos");
+                }
+                match codec.as_str() {
+                    "truehd" => atags.push("TrueHD"),
+                    "eac3" => atags.push("DD+"),
+                    "ac3" => atags.push("DD"),
+                    "dts" | "dca" => atags.push("DTS"),
+                    "flac" => atags.push("FLAC"),
+                    "aac" => atags.push("AAC"),
+                    _ if codec.starts_with("dts") => atags.push("DTS"),
+                    _ => {}
+                }
+                if !atags.is_empty() {
+                    about["audioTags"] = serde_json::json!(atags);
+                }
+            }
+            if about["audioChannels"].as_array().is_none_or(Vec::is_empty)
+                && let Some(a) = audio_stream
+                && let Some(layout) = a["ChannelLayout"].as_str().filter(|l| !l.is_empty())
+            {
+                about["audioChannels"] = serde_json::json!([layout]);
             }
             about
         },
@@ -152,9 +242,30 @@ fn version(s: &Value) -> Version {
             .into_iter()
             .flatten()
             .find(|m| m["Type"] == "Video")
-            .and_then(|m| m["VideoRange"].as_str())
-            .filter(|r| *r != "SDR")
-            .map(str::to_owned),
+            .and_then(|m| {
+                m["VideoRangeType"]
+                    .as_str()
+                    .filter(|r| !r.is_empty() && !r.eq_ignore_ascii_case("Unknown"))
+                    .or_else(|| m["VideoRange"].as_str())
+            })
+            .filter(|r| {
+                !r.is_empty()
+                    && !r.eq_ignore_ascii_case("SDR")
+                    && !r.eq_ignore_ascii_case("Unknown")
+            })
+            .map(str::to_owned)
+            .or_else(|| {
+                extension["visualTags"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .find(|t| {
+                        let up = t.to_ascii_uppercase();
+                        up == "DV" || up.starts_with("HDR") || up == "HLG"
+                    })
+                    .map(str::to_owned)
+            }),
         default_audio: s["DefaultAudioStreamIndex"].as_i64(),
         default_subtitle: s["DefaultSubtitleStreamIndex"].as_i64(),
         bitrate: s["Bitrate"].as_i64(),
@@ -221,6 +332,16 @@ pub fn versions(info: &Value, tv: bool) -> Vec<Version> {
 }
 
 impl Version {
+    /// Jellyfin's canonical `MediaSourceId`, preferring `source_id` over the
+    /// addon's `id` when both are present.
+    pub fn media_source_id(&self) -> &str {
+        if !self.source_id.is_empty() {
+            &self.source_id
+        } else {
+            &self.id
+        }
+    }
+
     /// Whether `id` names this version, by either of its ids.
     pub fn is(&self, id: &str) -> bool {
         self.id == id || self.source_id == id
@@ -228,13 +349,26 @@ impl Version {
 
     /// Dolby Vision with no HDR10 under it, which these sets show wrongly.
     fn dolby_vision_only(&self) -> bool {
-        let tags = self.about["visualTags"].as_array();
-        let tags: Vec<&str> = tags
+        let tags: Vec<&str> = self.about["visualTags"]
+            .as_array()
             .into_iter()
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        tags.contains(&"DV") && !tags.iter().any(|t| t.starts_with("HDR"))
+        if tags.contains(&"DV") && !tags.iter().any(|t| t.starts_with("HDR") || *t == "HLG") {
+            return true;
+        }
+        if let Some(range) = self.range.as_deref() {
+            let up = range.to_ascii_uppercase();
+            if up.contains("DOVI")
+                && !up.contains("HDR")
+                && !up.contains("HLG")
+                && !up.contains("SDR")
+            {
+                return true;
+            }
+        }
+        false
     }
 
     /// The address to open, on the server at `base` for the user with `token`.
@@ -249,13 +383,14 @@ impl Version {
         }
         format!(
             "{base}/Videos/{item_id}/stream?static=true&MediaSourceId={}&ApiKey={token}",
-            self.id
+            self.media_source_id()
         )
     }
 }
 
 pub(crate) fn decodes(track: &Track) -> bool {
-    !matches!(track.codec.as_str(), "dts" | "truehd")
+    !(matches!(track.codec.as_str(), "dts" | "dca" | "truehd" | "mlp")
+        || track.codec.starts_with("dts"))
 }
 
 /// A server address that may be relative to the server.
@@ -336,5 +471,33 @@ mod tests {
         let ids = |tv| -> Vec<String> { versions(&info, tv).into_iter().map(|v| v.id).collect() };
         assert_eq!(ids(true), ["dts", "hdr", "dv"]);
         assert_eq!(ids(false), ["dv", "dts", "hdr"]);
+    }
+
+    #[test]
+    fn decodes_checks_all_convertible_codecs_and_ignores_unknown_range() {
+        for codec in ["dts", "dca", "dtshd", "dts-hd", "truehd", "mlp"] {
+            assert!(!decodes(&Track {
+                codec: codec.into(),
+                ..Default::default()
+            }));
+        }
+        assert!(decodes(&Track {
+            codec: "eac3".into(),
+            ..Default::default()
+        }));
+        let info = json!({ "MediaSources": [
+            {
+                "Id": "s",
+                "Size": 5_000_000_000_i64,
+                "MediaStreams": [
+                    { "Type": "Video", "Height": 2160, "VideoRange": "Unknown" },
+                    { "Type": "Audio", "Codec": "eac3", "ChannelLayout": "5.1" }
+                ]
+            }
+        ]});
+        let v = &versions(&info, false)[0];
+        assert!(v.range.is_none());
+        assert_eq!(v.about["resolution"], "2160p");
+        assert_eq!(v.about["audioTags"], json!(["DD+"]));
     }
 }

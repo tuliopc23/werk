@@ -192,6 +192,10 @@ impl WerkStorage {
     // KV Settings Repository (device, local, synced-cache, everyone-cache)
     // -------------------------------------------------------------------------
 
+    fn caches_setting_in_memory(key: &str) -> bool {
+        !key.starts_with("last-version:") && !key.starts_with("werk-subtitle-delay:")
+    }
+
     pub fn set_setting(
         &self,
         scope: &str,
@@ -205,14 +209,17 @@ impl WerkStorage {
              VALUES (?1, ?2, ?3, ?4)",
             params![scope, key, value, now_secs],
         )?;
-        self.settings()
-            .insert((scope.into(), key.into()), Some(value.into()));
+        if Self::caches_setting_in_memory(key) {
+            self.settings()
+                .insert((scope.into(), key.into()), Some(value.into()));
+        }
         Ok(())
     }
 
     pub fn get_setting(&self, scope: &str, key: &str) -> Result<Option<String>, StorageError> {
+        let cacheable = Self::caches_setting_in_memory(key);
         let at = (scope.to_owned(), key.to_owned());
-        if let Some(known) = self.settings().get(&at) {
+        if cacheable && let Some(known) = self.settings().get(&at) {
             return Ok(known.clone());
         }
         let conn = self.pool.get()?;
@@ -223,7 +230,9 @@ impl WerkStorage {
                 |r| r.get(0),
             )
             .optional()?;
-        self.settings().insert(at, val.clone());
+        if cacheable {
+            self.settings().insert(at, val.clone());
+        }
         Ok(val)
     }
 
@@ -233,7 +242,9 @@ impl WerkStorage {
             "DELETE FROM kv_settings WHERE scope = ?1 AND key = ?2",
             params![scope, key],
         )?;
-        self.settings().insert((scope.into(), key.into()), None);
+        if Self::caches_setting_in_memory(key) {
+            self.settings().insert((scope.into(), key.into()), None);
+        }
         Ok(())
     }
 
@@ -279,9 +290,22 @@ impl WerkStorage {
         if !self.saves(category.as_str()) {
             return Ok(0);
         }
-        let compressed = zstd::bulk::compress(raw, 3)?;
-        let stored_len = compressed.len();
+        let payload = if category == CacheCategory::Artwork {
+            raw.to_vec()
+        } else {
+            zstd::bulk::compress(raw, 3)?
+        };
+        let stored_len = payload.len();
         let conn = self.pool.get()?;
+        let old_size: u64 = conn
+            .query_row(
+                "SELECT stored_size FROM cache_entries WHERE id = ?1",
+                params![id],
+                |r| r.get::<_, i64>(0),
+            )
+            .optional()?
+            .unwrap_or(0)
+            .max(0) as u64;
         conn.execute(
             "INSERT OR REPLACE INTO cache_entries
              (id, category, scope, etag, content_type, raw_size, stored_size, saved_at, used_at, payload_zstd)
@@ -295,15 +319,18 @@ impl WerkStorage {
                 raw.len() as i64,
                 stored_len as i64,
                 now_secs,
-                compressed
+                payload
             ],
         )?;
         drop(conn);
         let added = stored_len as u64;
+        let current = self.stored.load(Ordering::Relaxed);
+        let next = current.saturating_sub(old_size).saturating_add(added);
+        self.stored.store(next, Ordering::Relaxed);
         let budget = self
             .chosen("aiostreams-web-cache-size")
             .map_or(self.budget, |mb| mb * 1_000_000);
-        if self.stored.fetch_add(added, Ordering::Relaxed) + added > budget {
+        if next > budget {
             let report = self.prune_l2(budget)?;
             self.stored.store(report.remaining_bytes, Ordering::Relaxed);
         }
@@ -369,7 +396,14 @@ impl WerkStorage {
             );
         }
 
-        let payload = zstd::bulk::decompress(&blob, (raw_size.max(0) as usize) + 64)?;
+        // Legacy Artwork entries may still be zstd-compressed; new ones are raw.
+        const ZSTD_MAGIC: [u8; 4] = [0x28, 0xB5, 0x2F, 0xFD];
+        let payload =
+            if category == CacheCategory::Artwork.as_str() && !blob.starts_with(&ZSTD_MAGIC) {
+                blob
+            } else {
+                zstd::bulk::decompress(&blob, (raw_size.max(0) as usize) + 64)?
+            };
         Ok(Some(CachedEntry {
             saved_at,
             content_type,
@@ -380,17 +414,49 @@ impl WerkStorage {
 
     pub fn remove_category(&self, category: CacheCategory) -> Result<usize, StorageError> {
         let conn = self.pool.get()?;
+        let removed_bytes: u64 = conn
+            .query_row(
+                "SELECT COALESCE(SUM(stored_size), 0) FROM cache_entries WHERE category = ?1",
+                params![category.as_str()],
+                |r| r.get::<_, i64>(0),
+            )?
+            .max(0) as u64;
         let n = conn.execute(
             "DELETE FROM cache_entries WHERE category = ?1",
             params![category.as_str()],
         )?;
+        self.sub_stored(removed_bytes);
         Ok(n)
     }
 
     pub fn remove_scope(&self, scope: &str) -> Result<usize, StorageError> {
         let conn = self.pool.get()?;
+        let removed_bytes: u64 = conn
+            .query_row(
+                "SELECT COALESCE(SUM(stored_size), 0) FROM cache_entries WHERE scope = ?1",
+                params![scope],
+                |r| r.get::<_, i64>(0),
+            )?
+            .max(0) as u64;
         let n = conn.execute("DELETE FROM cache_entries WHERE scope = ?1", params![scope])?;
+        self.sub_stored(removed_bytes);
         Ok(n)
+    }
+
+    fn sub_stored(&self, amount: u64) {
+        let mut cur = self.stored.load(Ordering::Relaxed);
+        while self
+            .stored
+            .compare_exchange_weak(
+                cur,
+                cur.saturating_sub(amount),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            )
+            .is_err()
+        {
+            cur = self.stored.load(Ordering::Relaxed);
+        }
     }
 
     pub fn remove_all_cache(&self) -> Result<(), StorageError> {

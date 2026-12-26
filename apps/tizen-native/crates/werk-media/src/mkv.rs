@@ -228,35 +228,53 @@ fn unpack(packing: Option<&Packing>, payload: &[u8]) -> Option<Vec<u8>> {
 /// A track's packing: of its blocks, and of its private data. None when it is
 /// encrypted or packed in a way nothing here can undo.
 fn packing(bytes: &[u8]) -> Option<(Option<Packing>, Option<Packing>)> {
-    let Some((_, _, data)) = children(bytes).find(|(_, h, _)| h.id == CONTENT_ENCODING) else {
-        return Some((None, None));
-    };
-    let (mut scope, mut kind, mut algo, mut settings) = (1, 0, 0, Vec::new());
-    for (_, field, value) in children(data) {
-        match field.id {
-            CONTENT_ENCODING_SCOPE => scope = uint(value),
-            CONTENT_ENCODING_TYPE => kind = uint(value),
-            CONTENT_COMPRESSION => {
-                for (_, part, value) in children(value) {
-                    match part.id {
-                        CONTENT_COMP_ALGO => algo = uint(value),
-                        CONTENT_COMP_SETTINGS => settings = value.to_vec(),
-                        _ => {}
+    let mut blocks = None;
+    let mut private = None;
+    let mut found = false;
+    for (_, h, data) in children(bytes) {
+        if h.id != CONTENT_ENCODING {
+            continue;
+        }
+        found = true;
+        let (mut scope, mut kind, mut algo, mut settings) = (1, 0, 0, Vec::new());
+        for (_, field, value) in children(data) {
+            match field.id {
+                CONTENT_ENCODING_SCOPE => scope = uint(value),
+                CONTENT_ENCODING_TYPE => kind = uint(value),
+                CONTENT_COMPRESSION => {
+                    for (_, part, value) in children(value) {
+                        match part.id {
+                            CONTENT_COMP_ALGO => algo = uint(value),
+                            CONTENT_COMP_SETTINGS => settings = value.to_vec(),
+                            _ => {}
+                        }
                     }
                 }
+                _ => {}
             }
-            _ => {}
+        }
+        let used = match (kind, algo) {
+            (0, 0) => Packing::Zlib,
+            (0, 3) => Packing::Stripped(settings),
+            _ => return None,
+        };
+        if scope & 1 != 0 {
+            if blocks.is_some() {
+                return None;
+            }
+            blocks = Some(used.clone());
+        }
+        if scope & 2 != 0 {
+            if private.is_some() {
+                return None;
+            }
+            private = Some(used);
         }
     }
-    let used = match (kind, algo) {
-        (0, 0) => Packing::Zlib,
-        (0, 3) => Packing::Stripped(settings),
-        _ => return None,
-    };
-    Some((
-        (scope & 1 != 0).then(|| used.clone()),
-        (scope & 2 != 0).then_some(used),
-    ))
+    if !found {
+        return Some((None, None));
+    }
+    Some((blocks, private))
 }
 
 /// The subtitle tracks in a `Tracks` element's data, in the file's order,
@@ -408,10 +426,10 @@ impl Cluster {
     /// From the first bytes of the cluster that starts at `at`.
     pub fn read(bytes: &[u8], at: u64) -> Option<Self> {
         let found = head(bytes).filter(|h| h.id == CLUSTER)?;
-        // The cluster's size runs past these bytes: its fields are read alone.
+        // The cluster's size runs past these bytes: require TIMESTAMP to be present.
         let timestamp = children(bytes.get(found.length..)?)
             .find(|(_, h, _)| h.id == TIMESTAMP)
-            .map_or(0, |(_, _, v)| uint(v));
+            .map(|(_, _, v)| uint(v))?;
         Some(Self {
             data: at + found.length as u64,
             timestamp,

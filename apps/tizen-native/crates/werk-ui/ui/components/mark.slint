@@ -22,15 +22,15 @@ export component Mark inherits Rectangle {
     background: root.contained ? Theme.surface-container-high : transparent;
 
     for i in 9: Rectangle {
-        private property <int> col: mod(i, 3);
-        private property <int> row: floor(i / 3);
+        private property <int> gx: mod(i, 3);
+        private property <int> gy: floor(i / 3);
         private property <bool> signal: i == 2;
-        // Bottom-left (row=2, col=0) -> top-right signal dot (row=0, col=2)
-        private property <float> diag: (2 - self.row + self.col) * 0.14;
+        // Bottom-left (gy=2, gx=0) -> top-right signal dot (gy=0, gx=2)
+        private property <float> diag: (2 - self.gy + self.gx) * 0.14;
         private property <float> wave: 0.5 + 0.5 * sin(360deg * (root.phase - self.diag));
 
-        x: root.pad + root.inner * (0.09 + 0.32 * self.col);
-        y: root.pad + root.inner * (0.09 + 0.32 * self.row);
+        x: root.pad + root.inner * (0.09 + 0.32 * self.gx);
+        y: root.pad + root.inner * (0.09 + 0.32 * self.gy);
         width: root.inner * (self.signal ? 0.19 : 0.175);
         height: self.width;
         border-radius: self.width / 2;

@@ -364,8 +364,9 @@ int dts_remux_available(void) {
 
 static void registerEngine(DtsRemux *r, DtsEngine *e) {
   pthread_mutex_lock(&r->lock);
+  dts_engine_set_ext_cancel(e, r->extCancel);
   if (r->nEngines < ENGINES_MAX) r->engines[r->nEngines++] = e;
-  if (r->cancelled) dts_engine_cancel(e);
+  if (r->cancelled || (r->extCancel && *r->extCancel)) dts_engine_cancel(e);
   pthread_mutex_unlock(&r->lock);
 }
 static void unregisterEngine(DtsRemux *r, DtsEngine *e) {
@@ -521,7 +522,10 @@ int dts_remux_probe(DtsRemux *r, const char *url, const char *headers, int ordin
                                                            AV_PKT_DATA_DOVI_CONF);
       const AVDOVIDecoderConfigurationRecord *c = dv && dv->size >= (int)sizeof *c ? (const void *)dv->data : NULL;
       in->dv_profile = c ? c->dv_profile : -1;
-      in->dv_el = c ? c->el_present_flag : 0; in->dv_compat = c ? c->dv_bl_signal_compatibility_id : 0; }
+      in->dv_el = c ? c->el_present_flag : 0; in->dv_compat = c ? c->dv_bl_signal_compatibility_id : 0;
+      if (in->dv_profile == 5 && in->dv_compat == 0) {
+        fail(err, errn, "Dolby Vision Profile 5 is not supported", 0); goto bad;
+      } }
     snprintf(in->video_codec, sizeof in->video_codec, "%s", avcodec_get_name(V->codecpar->codec_id));
     snprintf(in->audio_codec, sizeof in->audio_codec, "%s", avcodec_get_name(A->codecpar->codec_id));
     /* Container flag only (no probe): many MKVs leave it to the bitstream. */

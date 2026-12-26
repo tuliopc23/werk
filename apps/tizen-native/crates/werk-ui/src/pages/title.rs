@@ -497,11 +497,16 @@ fn about(item: &Item) -> Vec<Line> {
         .filter_map(|s| s.name.as_deref())
         .collect::<Vec<_>>()
         .join(", ");
-    let released = item
-        .premiere_date
-        .as_deref()
-        .and_then(|d| d.parse::<jiff::Timestamp>().ok())
-        .map(|t| t.strftime("%-d %B %Y").to_string());
+    let released = item.premiere_date.as_deref().and_then(|d| {
+        d.parse::<jiff::Timestamp>()
+            .ok()
+            .map(|t| t.strftime("%-d %B %Y").to_string())
+            .or_else(|| {
+                d.get(..10)
+                    .and_then(|s| s.parse::<jiff::civil::Date>().ok())
+                    .map(|date| date.strftime("%-d %B %Y").to_string())
+            })
+    });
     let airing = item.is("Series") && item.status.as_deref() == Some("Continuing");
     let airs = (airing && !item.air_days.is_empty()).then(|| {
         let days = item
@@ -628,7 +633,13 @@ impl Page for ItemPage {
             let mut play = Button::new("play", label).icon("play").primary();
             play.progress = format::progress(target).unwrap_or(0.0) as f32;
             buttons.push(play);
-            if data.playback_position_ticks.unwrap_or(0) > 0 {
+            if format::ticks_to_ms(
+                target
+                    .user_data
+                    .as_ref()
+                    .and_then(|d| d.playback_position_ticks),
+            ) > 0
+            {
                 buttons.push(Button::new("restart", "From the start"));
             }
         }
@@ -711,12 +722,17 @@ impl Page for ItemPage {
                 .map(|e| {
                     let mut card = item_card(client, e, Shape::Wide);
                     card.id = format!("episode:{}", e.id);
-                    let from = e.index_number.unwrap_or(0);
-                    let number = match e.index_number_end.map(|n| n as i64) {
-                        Some(to) if to > from => format!("{from}–{to}"),
-                        _ => from.to_string(),
+                    let name = e.name.clone().unwrap_or_default();
+                    card.title = match e.index_number {
+                        Some(from) => {
+                            let number = match e.index_number_end.map(|n| n as i64) {
+                                Some(to) if to > from => format!("{from}–{to}"),
+                                _ => from.to_string(),
+                            };
+                            format!("{number}. {name}")
+                        }
+                        None => name,
                     };
-                    card.title = format!("{}. {}", number, e.name.clone().unwrap_or_default());
                     card.info = format::duration(format::ticks_to_ms(e.run_time_ticks));
                     card
                 })

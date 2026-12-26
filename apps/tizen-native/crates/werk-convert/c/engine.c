@@ -7,8 +7,8 @@
 #include "dts_engine.h"
 
 typedef struct WerkSource WerkSource;
-extern WerkSource *werk_source_open(const char *url, const char *headers);
-extern int werk_source_read(WerkSource *, unsigned char *, int, const int *cancel, const int *interrupt);
+extern WerkSource *werk_source_open(const char *url, const char *headers, const int *cancel, const int *interrupt, const volatile int *ext_cancel);
+extern int werk_source_read(WerkSource *, unsigned char *, int, const int *cancel, const int *interrupt, const volatile int *ext_cancel);
 extern int64_t werk_source_seek(WerkSource *, int64_t offset, int whence);
 extern int64_t werk_source_size(WerkSource *);
 extern uint64_t werk_source_waited_ns(const WerkSource *);
@@ -21,17 +21,24 @@ struct DtsEngine {
   AVIOContext *io;
   WerkSource *source;
   int cancel, interrupt;
+  const volatile int *extCancel;
   char error[160];
 };
 
 static int cancelled(void *u) {
   DtsEngine *e = u;
-  return __atomic_load_n(&e->cancel, __ATOMIC_RELAXED) || __atomic_load_n(&e->interrupt, __ATOMIC_RELAXED);
+  return __atomic_load_n(&e->cancel, __ATOMIC_RELAXED)
+      || __atomic_load_n(&e->interrupt, __ATOMIC_RELAXED)
+      || (e->extCancel && __atomic_load_n(e->extCancel, __ATOMIC_RELAXED));
+}
+
+void dts_engine_set_ext_cancel(DtsEngine *e, const volatile int *ext) {
+  if (e) e->extCancel = ext;
 }
 
 static int readSource(void *u, uint8_t *data, int n) {
   DtsEngine *e = u;
-  int got = werk_source_read(e->source, data, n, &e->cancel, &e->interrupt);
+  int got = werk_source_read(e->source, data, n, &e->cancel, &e->interrupt, e->extCancel);
   return got > 0 ? got : got == 0 ? AVERROR_EOF : cancelled(e) ? AVERROR_EXIT : AVERROR(EIO);
 }
 
@@ -62,7 +69,7 @@ int dts_engine_open_demux(DtsEngine *e, const char *url, const char *headers) {
   if (!e || !url) return -1;
   closeMedia(e);
   e->error[0] = 0;
-  e->source = werk_source_open(url, headers ? headers : "");
+  e->source = werk_source_open(url, headers ? headers : "", &e->cancel, &e->interrupt, e->extCancel);
   if (!e->source) return fail(e, "Source open");
   e->fmt = avformat_alloc_context();
   unsigned char *buffer = av_malloc(IO_BYTES);

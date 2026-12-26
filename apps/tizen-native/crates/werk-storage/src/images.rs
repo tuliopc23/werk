@@ -244,8 +244,8 @@ pub fn decode(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     Ok(image)
 }
 
-/// Twice a 4K picture.
-const MOST_PIXELS: u64 = 2 * 3840 * 2160;
+/// One 4K picture max: keeps peak decode RAM bounded on TVs.
+const MOST_PIXELS: u64 = 3840 * 2160;
 
 fn scaled(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
     if bytes.is_empty() {

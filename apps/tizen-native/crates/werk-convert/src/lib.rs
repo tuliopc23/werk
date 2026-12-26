@@ -7,4 +7,5 @@ mod remux;
 mod server;
 mod source;
 
+pub use remux::set_queue_budget_mib;
 pub use server::{Converter, Stream};

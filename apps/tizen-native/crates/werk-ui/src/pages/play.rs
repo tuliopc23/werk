@@ -287,7 +287,12 @@ async fn open_subtitle_files(
         (Some(series), true) => client.title(series).await.ok(),
         _ => Some(item.clone()),
     };
-    let Some(imdb) = titled.and_then(|t| t.provider_ids.get("Imdb").cloned()) else {
+    let Some(imdb) = titled.and_then(|t| {
+        t.provider_ids
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("imdb"))
+            .map(|(_, v)| v.clone())
+    }) else {
         return Vec::new();
     };
     let video = match (episode, item.parent_index_number, item.index_number) {
@@ -570,6 +575,8 @@ pub struct PlayPage {
     stepped: (Option<Instant>, u32),
     /// How much later than written the subtitles show, in milliseconds.
     delay: i32,
+    /// Framerate retime ratio from auto-sync (1.0 when rates match).
+    sync_ratio: f64,
     cue_index: Option<i64>,
     /// The version those subtitles belong to.
     cue_version: String,
@@ -695,6 +702,7 @@ impl PlayPage {
             synced: String::new(),
             stepped: (None, 0),
             delay: 0,
+            sync_ratio: 1.0,
             cue_index: None,
             cue_version: String::new(),
             heard: now,
@@ -930,8 +938,9 @@ impl PlayPage {
             serde_json::from_str::<Value>(&text).unwrap_or_default()
         };
         let (marks, narrow) = (kept("versionBadges"), kept("versionFilters"));
-        self.badges = werk_core::badges::badges(&marks["badges"]);
+        self.badges = werk_core::badges::badges(&marks);
         self.marked.borrow_mut().clear();
+        self.chips.clear();
         self.filters = werk_core::badges::quick_filters(&narrow);
         for (links, marking) in [
             (werk_core::badges::links(&marks), true),
@@ -1120,7 +1129,9 @@ impl PlayPage {
                     .map(|v| v.subtitles)
                     .unwrap_or_default();
                 let held = listed.iter().chain(&have).any(|t| {
-                    t.url.is_some() && wanted.iter().any(|w| languages::same(w, &t.language))
+                    t.external
+                        && t.url.is_some()
+                        && wanted.iter().any(|w| languages::same(w, &t.language))
                 });
                 let found = match item {
                     Some(item) if !held => open_subtitle_files(&client, &item, &wanted).await,
@@ -1939,9 +1950,12 @@ impl PlayPage {
             return;
         }
         let moved = delay - i64::from(self.delay);
-        let retimed = found.ratio != 1.0;
-        if retimed && let Some(cues) = &mut self.cues {
-            cues.stretch(found.ratio);
+        let retimed = (found.ratio - 1.0).abs() > f64::EPSILON && found.ratio > 0.0;
+        if retimed {
+            self.sync_ratio = found.ratio;
+            if let Some(cues) = &mut self.cues {
+                cues.stretch(found.ratio);
+            }
         }
         if !retimed && !asked && !first && moved.abs() < NUDGE_MS {
             return;
@@ -2545,11 +2559,16 @@ impl PlayPage {
         self.spawn(
             loader,
             async move {
-                let mut styled = styled.lock().ok()?;
-                for (event, start, duration) in lines {
-                    styled.line(&event, start, duration);
-                }
-                styled.render(ms)
+                tokio::task::spawn_blocking(move || {
+                    let mut styled = styled.lock().ok()?;
+                    for (event, start, duration) in lines {
+                        styled.line(&event, start, duration);
+                    }
+                    styled.render(ms)
+                })
+                .await
+                .ok()
+                .flatten()
             },
             move |p, _, painted| {
                 if p.styled.as_ref().is_some_and(|s| Arc::ptr_eq(s, &of)) {
@@ -2579,6 +2598,7 @@ impl PlayPage {
         }
         self.drawing = false;
         self.sync = Sync::default();
+        self.sync_ratio = 1.0;
         let kept = self
             .delay_key()
             .and_then(|k| loader.store().get_setting("device", &k).ok()?)
@@ -2596,32 +2616,69 @@ impl PlayPage {
             return;
         };
         let client = loader.client().clone();
-        let url = if url.starts_with("http") {
-            url.clone()
-        } else {
+        let relative = !url.starts_with("http");
+        let same_host = !relative
+            && reqwest::Url::parse(url)
+                .ok()
+                .zip(reqwest::Url::parse(&client.base).ok())
+                .is_some_and(|(a, b)| a.host_str() == b.host_str());
+        let url = if relative {
             format!("{}{url}", client.base.clone())
-        };
-        let format = if url.contains(".ass") || url.contains(".ssa") {
-            SubtitleFormat::Ass
-        } else if url.contains(".srt") || (!url.contains(".vtt") && track.codec == "srt") {
-            SubtitleFormat::Srt
         } else {
-            SubtitleFormat::Vtt
+            url.clone()
+        };
+        let codec_lower = track.codec.to_ascii_lowercase();
+        let format_hint = if codec_lower == "ass"
+            || codec_lower == "ssa"
+            || url.contains(".ass")
+            || url.contains(".ssa")
+        {
+            Some(SubtitleFormat::Ass)
+        } else if codec_lower == "srt" || url.contains(".srt") {
+            Some(SubtitleFormat::Srt)
+        } else if codec_lower == "vtt" || codec_lower == "webvtt" || url.contains(".vtt") {
+            Some(SubtitleFormat::Vtt)
+        } else {
+            None
         };
         let index = self.cue_index;
+        let auth = (relative || same_host).then(|| client.authorization());
         self.spawn(
             loader,
             async move {
-                let text = client
-                    .http()
-                    .get(url)
-                    .send()
-                    .await
-                    .ok()?
-                    .bytes()
-                    .await
-                    .ok()?;
-                let text = decode(&text);
+                const MAX_SUB_BYTES: usize = 8 * 1024 * 1024;
+                let mut req = client.http().get(url);
+                if let Some(auth) = auth {
+                    req = req.header("Authorization", auth);
+                }
+                let mut response = req.send().await.ok()?;
+                if !response.status().is_success() {
+                    return None;
+                }
+                if response
+                    .content_length()
+                    .is_some_and(|n| n > MAX_SUB_BYTES as u64)
+                {
+                    return None;
+                }
+                let mut raw = Vec::new();
+                while let Ok(Some(chunk)) = response.chunk().await {
+                    if raw.len().saturating_add(chunk.len()) > MAX_SUB_BYTES {
+                        return None;
+                    }
+                    raw.extend_from_slice(&chunk);
+                }
+                let text = decode(&raw);
+                let trimmed = text.trim_start_matches('\u{feff}').trim_start();
+                let format = if trimmed.starts_with("[Script Info]")
+                    || trimmed.starts_with("[script info]")
+                {
+                    SubtitleFormat::Ass
+                } else if trimmed.starts_with("WEBVTT") {
+                    SubtitleFormat::Vtt
+                } else {
+                    format_hint.unwrap_or(SubtitleFormat::Srt)
+                };
                 let cues = SubtitleTrack::parse(&text, format).ok();
                 Some((cues?, (format == SubtitleFormat::Ass).then_some(text)))
             },
@@ -3187,44 +3244,49 @@ impl View for PlayPage {
             ui.set_remaining(Default::default());
             ui.set_progress(0.0);
         }
-        let ends = jiff::Zoned::now()
-            .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
-            .map(|t| t.strftime(current::clock_format()).to_string())
-            .ok()
-            .filter(|_| !hidden)
-            .unwrap_or_default();
-        let clock = match self.look.clock {
-            "" => String::new(),
-            format => jiff::Zoned::now().strftime(format).to_string(),
-        };
-        ui.set_clock(clock.into());
-        ui.set_ends(if duration > 0 && !self.live {
-            current::tr1("Ends at {endsAt}", "endsAt", &ends).into()
-        } else {
-            Default::default()
-        });
         let paused = p.is_some_and(|p| p.paused);
+        let osd = self.osd();
+        let hud_visible = osd || paused || self.sheet.is_some();
+        if hud_visible {
+            let ends = jiff::Zoned::now()
+                .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
+                .map(|t| t.strftime(current::clock_format()).to_string())
+                .ok()
+                .filter(|_| !hidden)
+                .unwrap_or_default();
+            let clock = match self.look.clock {
+                "" => String::new(),
+                format => jiff::Zoned::now().strftime(format).to_string(),
+            };
+            ui.set_clock(clock.into());
+            ui.set_ends(if duration > 0 && !self.live {
+                current::tr1("Ends at {endsAt}", "endsAt", &ends).into()
+            } else {
+                Default::default()
+            });
+        }
         ui.set_buffering(
             self.ask.is_none()
                 && self.sheet != Some(Sheet::Failed)
                 && p.is_none_or(|p| p.buffering),
         );
         ui.set_covering(!self.loaded);
-        let osd = self.osd();
         ui.set_osd(osd);
         ui.set_paused(paused && !osd && self.sheet.is_none() && self.loaded);
-        let buttons: Vec<PlayerButton> = self
-            .buttons()
-            .into_iter()
-            .enumerate()
-            .map(|(i, b)| PlayerButton {
-                icon: b.icon(paused).into(),
-                label: tr(b.label()).into(),
-                // An open sheet holds focus, not the button under it.
-                focused: self.sheet.is_none() && self.button == Some(i),
-            })
-            .collect();
-        model(&ui.get_buttons(), |m| ui.set_buttons(m), buttons);
+        if hud_visible {
+            let buttons: Vec<PlayerButton> = self
+                .buttons()
+                .into_iter()
+                .enumerate()
+                .map(|(i, b)| PlayerButton {
+                    icon: b.icon(paused).into(),
+                    label: tr(b.label()).into(),
+                    // An open sheet holds focus, not the button under it.
+                    focused: self.sheet.is_none() && self.button == Some(i),
+                })
+                .collect();
+            model(&ui.get_buttons(), |m| ui.set_buttons(m), buttons);
+        }
         ui.set_seek_focused(self.sheet.is_none() && self.button.is_none());
         let offered = p.and_then(|p| p.offered());
         ui.set_skip(offered.map_or_else(String::new, |s| tr(s.label())).into());
@@ -3238,26 +3300,29 @@ impl View for PlayPage {
             c.0.saturating_duration_since(now).as_secs() as i32 + 1
         }));
         let at = self.position(now);
-        let styled = self
-            .cues
-            .as_ref()
-            .map(|c| c.active_style(at, -self.delay))
-            .unwrap_or_default();
-        let cue = self
-            .cues
-            .as_ref()
-            .and_then(|c| c.active_text(at, -self.delay))
-            .unwrap_or_default();
-        // libass says it all, its own way.
-        let cue = if self.styled.is_some() {
-            String::new()
+        // libass renders its own styled overlay; skip plain cue lookup while active.
+        let (styled, cue) = if self.styled.is_some() {
+            let ratio = if self.sync_ratio > 0.0 {
+                self.sync_ratio
+            } else {
+                1.0
+            };
+            let scaled_ms = ((at - i64::from(self.delay)) as f64 / ratio) as i64;
+            self.draw_styled(cx.loader, scaled_ms);
+            (werk_core::subtitles::CueStyle::default(), String::new())
         } else {
-            cue
+            let styled = self
+                .cues
+                .as_ref()
+                .map(|c| c.active_style(at, -self.delay))
+                .unwrap_or_default();
+            let cue = self
+                .cues
+                .as_ref()
+                .and_then(|c| c.active_text(at, -self.delay))
+                .unwrap_or_default();
+            (styled, cue)
         };
-        if self.styled.is_some() {
-            let at = self.position(now) - i64::from(self.delay);
-            self.draw_styled(cx.loader, at);
-        }
         match self.painted.take() {
             Some(Some(mut overlay)) => {
                 let brightness = self.brightness();

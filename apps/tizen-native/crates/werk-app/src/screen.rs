@@ -1362,7 +1362,11 @@ impl Focus {
                     ahead > 4.0 && aside < 4.0
                 };
                 beyond.then(|| {
-                    let off = if vertical { (x - fx).abs() } else { (y - fy).abs() };
+                    let off = if vertical {
+                        (x - fx).abs()
+                    } else {
+                        (y - fy).abs()
+                    };
                     (ahead.max(0.0) * 4.0 + aside * 2.0 + off * 0.1, c)
                 })
             })

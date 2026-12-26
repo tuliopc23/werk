@@ -6,7 +6,9 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant};
 
-use reqwest::header::{CONTENT_RANGE, HeaderMap, HeaderName, HeaderValue, RANGE};
+use reqwest::header::{
+    AUTHORIZATION, CONTENT_RANGE, COOKIE, HeaderMap, HeaderName, HeaderValue, RANGE,
+};
 
 /// The runtime the reads wait on, and the client they share.
 pub(crate) struct Net {
@@ -74,6 +76,23 @@ fn wait<T>(future: impl Future<Output = T>, stop: &[&AtomicI32]) -> Option<T> {
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum More {
+    Data,
+    Eof,
+    Err,
+}
+
+fn headers_for(origin: &reqwest::Url, target: &reqwest::Url, headers: &HeaderMap) -> HeaderMap {
+    if origin.host_str() == target.host_str() {
+        return headers.clone();
+    }
+    let mut filtered = headers.clone();
+    filtered.remove(AUTHORIZATION);
+    filtered.remove(COOKIE);
+    filtered
+}
+
 impl Source {
     fn new(url: &str, headers: &str) -> Option<Self> {
         Some(Self {
@@ -95,10 +114,11 @@ impl Source {
         self.pending.clear();
         let Some(net) = NET.get() else { return false };
         let url = self.ended.as_ref().unwrap_or(&self.url).clone();
+        let headers = headers_for(&self.url, &url, &self.headers);
         let request = net
             .client
             .get(url)
-            .headers(self.headers.clone())
+            .headers(headers)
             .header(RANGE, format!("bytes={}-", self.position));
         let Some(Ok(response)) = wait(request.send(), stop) else {
             self.ended = None;
@@ -123,19 +143,23 @@ impl Source {
         true
     }
 
-    /// The next piece of the response, or `false` when it gave none.
-    fn more(&mut self, stop: &[&AtomicI32]) -> bool {
+    /// The next piece of the response, distinguishing clean EOF from failure.
+    fn more(&mut self, stop: &[&AtomicI32]) -> More {
         let Some(response) = self.response.as_mut() else {
-            return false;
+            return More::Err;
         };
         match wait(response.chunk(), stop) {
             Some(Ok(Some(chunk))) => {
                 self.pending.extend_from_slice(&chunk);
-                true
+                More::Data
             }
-            _ => {
+            Some(Ok(None)) => {
                 self.response = None;
-                false
+                More::Eof
+            }
+            Some(Err(_)) | None => {
+                self.response = None;
+                More::Err
             }
         }
     }
@@ -177,13 +201,24 @@ impl Source {
                 self.position += count as u64;
                 break isize::try_from(count).unwrap_or(-1);
             }
-            if !self.more(stop) {
-                // Ended early, or before the size was known: the true end has
-                // nothing left to ask for.
-                if self.size.is_none() {
-                    break 0;
+            match self.more(stop) {
+                More::Data => {}
+                More::Eof => {
+                    if self.size.is_none() {
+                        break 0;
+                    }
+                    self.pending.clear();
                 }
-                self.pending.clear();
+                More::Err => {
+                    if stop.iter().any(|flag| flag.load(Ordering::Relaxed) != 0) {
+                        break -1;
+                    }
+                    self.pending.clear();
+                    tries += 1;
+                    if tries > TRIES {
+                        break -1;
+                    }
+                }
             }
         };
         self.waited += started.elapsed();
@@ -213,9 +248,16 @@ mod libc_whence {
 
 /// # Safety
 ///
-/// Both strings must be terminated.
+/// Both strings must be terminated and non-null cancel flags must stay valid
+/// for the call.
 #[unsafe(no_mangle)]
-unsafe extern "C" fn werk_source_open(url: *const c_char, headers: *const c_char) -> *mut Source {
+unsafe extern "C" fn werk_source_open(
+    url: *const c_char,
+    headers: *const c_char,
+    cancel: *const AtomicI32,
+    interrupt: *const AtomicI32,
+    ext_cancel: *const AtomicI32,
+) -> *mut Source {
     // SAFETY: the caller's contract.
     let (url, headers) = unsafe { (CStr::from_ptr(url), CStr::from_ptr(headers)) };
     let source = url
@@ -225,9 +267,26 @@ unsafe extern "C" fn werk_source_open(url: *const c_char, headers: *const c_char
     let Some(mut source) = source else {
         return std::ptr::null_mut();
     };
+    let mut stop: Vec<&AtomicI32> = Vec::with_capacity(3);
+    // SAFETY: non-null pointers remain valid for the duration of this call.
+    unsafe {
+        if !cancel.is_null() {
+            stop.push(&*cancel);
+        }
+        if !interrupt.is_null() {
+            stop.push(&*interrupt);
+        }
+        if !ext_cancel.is_null() {
+            stop.push(&*ext_cancel);
+        }
+    }
     // Asked at once, as the demuxer wants the size before the first read.
-    let none = AtomicI32::new(0);
-    if !(0..TRIES).any(|_| source.ask(&[&none])) {
+    if !(0..TRIES).any(|_| {
+        if stop.iter().any(|flag| flag.load(Ordering::Relaxed) != 0) {
+            return false;
+        }
+        source.ask(&stop)
+    }) {
         return std::ptr::null_mut();
     }
     Box::into_raw(Box::new(source))
@@ -236,7 +295,7 @@ unsafe extern "C" fn werk_source_open(url: *const c_char, headers: *const c_char
 /// # Safety
 ///
 /// `source` must be from `werk_source_open`, `into` must hold `count` bytes,
-/// and both flags must stay valid for the call.
+/// and non-null flags must stay valid for the call.
 #[unsafe(no_mangle)]
 unsafe extern "C" fn werk_source_read(
     source: *mut Source,
@@ -244,15 +303,28 @@ unsafe extern "C" fn werk_source_read(
     count: c_int,
     cancel: *const AtomicI32,
     interrupt: *const AtomicI32,
+    ext_cancel: *const AtomicI32,
 ) -> c_int {
     // SAFETY: the caller's contract; C reads and writes the flags atomically.
-    let (source, into, stop) = unsafe {
+    let (source, into) = unsafe {
         (
             &mut *source,
             std::slice::from_raw_parts_mut(into, usize::try_from(count).unwrap_or(0)),
-            [&*cancel, &*interrupt],
         )
     };
+    let mut stop: Vec<&AtomicI32> = Vec::with_capacity(3);
+    // SAFETY: non-null pointers remain valid for the duration of this call.
+    unsafe {
+        if !cancel.is_null() {
+            stop.push(&*cancel);
+        }
+        if !interrupt.is_null() {
+            stop.push(&*interrupt);
+        }
+        if !ext_cancel.is_null() {
+            stop.push(&*ext_cancel);
+        }
+    }
     c_int::try_from(source.read(into, &stop)).unwrap_or(-1)
 }
 

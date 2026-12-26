@@ -93,6 +93,7 @@ type WriteFn = unsafe extern "C" fn(*mut c_void, *const u8, c_int) -> c_int;
 
 unsafe extern "C" {
     fn dts_remux_new(cancel: *const AtomicI32) -> *mut RemuxHandle;
+    fn dts_remux_set_queue_budget_mib(mib: c_int);
     fn dts_remux_probe(
         remux: *mut RemuxHandle,
         url: *const c_char,
@@ -124,6 +125,13 @@ unsafe extern "C" {
     ) -> c_int;
     fn dts_remux_gen_free(generator: *mut GenHandle);
     fn dts_remux_gen_interrupt(generator: *mut GenHandle);
+}
+
+/// Caps the FFmpeg packet queue memory budget across all active remux
+/// generators (in MiB, clamped to 32..=512 by the C library).
+pub fn set_queue_budget_mib(mib: i32) {
+    // SAFETY: atomic store in C, safe from any thread.
+    unsafe { dts_remux_set_queue_budget_mib(mib) };
 }
 
 /// Segments group keyframes to at least this long.

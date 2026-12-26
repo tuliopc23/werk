@@ -30,6 +30,8 @@ struct State {
     /// Where a continuous stream starts in the file: the player counts from
     /// there.
     from_ms: i64,
+    /// Pending `from_ms` while a restarted `prog.ts` seek is loading.
+    pending_from_ms: Option<i64>,
 }
 
 thread_local! {
@@ -39,6 +41,7 @@ thread_local! {
 fn converter() -> Option<Arc<Converter>> {
     CONVERTER
         .get_or_init(|| {
+            werk_convert::set_queue_budget_mib(48);
             let runtime = RUNTIME.get()?.handle().clone();
             // No overall timeout: a read lasts as long as the film.
             reqwest::Client::builder()
@@ -62,6 +65,7 @@ fn load(url: String, headers: Vec<(String, String)>, start_ms: i64) {
         headers,
         start_ms,
         convert: None,
+        live: false,
     });
 }
 
@@ -72,10 +76,11 @@ fn start(converter: &Converter, state: &mut State, start_ms: i64) {
     };
     if stream.continuous {
         let (url, from_ms) = converter.from(stream, start_ms);
-        state.from_ms = from_ms;
+        state.pending_from_ms = Some(from_ms);
         load(url, Vec::new(), 0);
     } else {
         state.from_ms = 0;
+        state.pending_from_ms = None;
         load(stream.url.clone(), Vec::new(), start_ms);
     }
     // A load starts playing unless told otherwise.
@@ -89,6 +94,7 @@ fn end(state: &mut State) {
     state.opening += 1;
     state.waiting = None;
     state.from_ms = 0;
+    state.pending_from_ms = None;
     state.paused = false;
     state.converted = None;
     // Also ends a probe still reading.
@@ -184,6 +190,28 @@ async fn final_address(
     Ok(response.url().to_string())
 }
 
+fn strip_cross_host_headers(
+    origin: &str,
+    resolved: &str,
+    headers: Vec<(String, String)>,
+) -> Vec<(String, String)> {
+    let origin_host = reqwest::Url::parse(origin)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned));
+    let resolved_host = reqwest::Url::parse(resolved)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned));
+    if origin_host.is_some() && origin_host == resolved_host {
+        return headers;
+    }
+    headers
+        .into_iter()
+        .filter(|(name, _)| {
+            !name.eq_ignore_ascii_case("authorization") && !name.eq_ignore_ascii_case("cookie")
+        })
+        .collect()
+}
+
 /// Loads `url` once its redirects are followed. The TV's player gives up on a
 /// link whose first answer takes a few seconds, as one that looks a file up
 /// before redirecting to it does.
@@ -202,13 +230,16 @@ fn follow(url: &str, headers: &[(String, String)], start_ms: i64) {
         return;
     };
     runtime.spawn(async move {
-        let address = match final_address(client, &url, &headers).await {
-            Ok(address) => address,
+        let (address, headers) = match final_address(client, &url, &headers).await {
+            Ok(address) => {
+                let filtered = strip_cross_host_headers(&url, &address, headers);
+                (address, filtered)
+            }
             // The player may still manage the link itself. The error can hold
             // the address, and with it a key.
             Err(error) => {
                 log::line(&format!("resolve: {}", error.without_url()));
-                url
+                (url, headers)
             }
         };
         let _ = slint::invoke_from_event_loop(move || {
@@ -241,12 +272,14 @@ pub(crate) fn command(command: &Command) {
             headers,
             start_ms,
             convert: Some(audio),
+            live: _,
         } => open(url, headers, *audio, *start_ms),
         Command::Load {
             url,
             headers,
             start_ms,
             convert: None,
+            live: false,
         } if may_redirect(url) => follow(url, headers, *start_ms),
         Command::Load { .. } | Command::Stop => {
             STATE.with_borrow_mut(end);
@@ -277,21 +310,32 @@ pub(crate) fn command(command: &Command) {
     }
 }
 
-/// What the player saw, in the file's own time.
-pub(crate) fn event(event: Event) -> Event {
-    STATE.with_borrow(|state| {
+/// What the player saw, in the file's own time, or `None` for stale
+/// positions from before a restarted `prog.ts` seek finishes loading.
+pub(crate) fn event(event: Event) -> Option<Event> {
+    STATE.with_borrow_mut(|state| {
         let Some(stream) = state.converted.as_ref().filter(|s| s.continuous) else {
-            return event;
+            return Some(event);
         };
         match event {
-            Event::Loaded { .. } => Event::Loaded {
-                duration_ms: stream.duration_ms,
-            },
-            Event::Position { ms, .. } => Event::Position {
-                ms: ms + state.from_ms,
-                duration_ms: stream.duration_ms,
-            },
-            other => other,
+            Event::Loaded { .. } => {
+                if let Some(pending) = state.pending_from_ms.take() {
+                    state.from_ms = pending;
+                }
+                Some(Event::Loaded {
+                    duration_ms: stream.duration_ms,
+                })
+            }
+            Event::Position { ms, .. } => {
+                if state.pending_from_ms.is_some() {
+                    return None;
+                }
+                Some(Event::Position {
+                    ms: ms + state.from_ms,
+                    duration_ms: stream.duration_ms,
+                })
+            }
+            other => Some(other),
         }
     })
 }

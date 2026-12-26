@@ -104,7 +104,8 @@ pub fn audio(
         .map_or("", |t| t.language.as_str());
     pool.iter()
         .copied()
-        .find(|t| t.original)
+        .filter(|t| t.original)
+        .min_by_key(|t| (kind(t), !decodes(t), Some(t.index) != default))
         .or_else(|| best(original))
         .or_else(|| {
             prefs.audio.iter().find_map(|l| match l.as_str() {
@@ -151,9 +152,19 @@ pub fn subtitle(tracks: &[Track], audio_language: &str, prefs: &Prefs) -> Option
             .map(|t| t.index)
     };
     prefs.subtitles.iter().find_map(|wanted| {
-        best(files().filter(|t| languages::same(wanted, &t.language)).collect())
-            // Brazil's where Portugal's isn't there, and the other way round.
-            .or_else(|| best(files().filter(|t| languages::kin(wanted, &t.language)).collect()))
+        best(
+            files()
+                .filter(|t| languages::same(wanted, &t.language))
+                .collect(),
+        )
+        // Brazil's where Portugal's isn't there, and the other way round.
+        .or_else(|| {
+            best(
+                files()
+                    .filter(|t| languages::kin(wanted, &t.language))
+                    .collect(),
+            )
+        })
     })
 }
 
@@ -237,5 +248,21 @@ mod tests {
             t.external = false;
         }
         assert_eq!(subtitle(&tracks, "eng", &mine), None);
+    }
+
+    #[test]
+    fn original_audio_prefers_decodable_track() {
+        let mut tracks = [
+            track(1, "jpn", "Japanese TrueHD"),
+            track(2, "jpn", "Japanese EAC3"),
+        ];
+        tracks[0].original = true;
+        tracks[0].codec = "truehd".into();
+        tracks[1].original = true;
+        tracks[1].codec = "eac3".into();
+        assert_eq!(
+            audio(&tracks, "", None, &prefs(&["eng"], &[], ""), false),
+            Some(2)
+        );
     }
 }

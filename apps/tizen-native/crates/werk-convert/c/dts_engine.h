@@ -74,4 +74,6 @@ int64_t dts_engine_size(DtsEngine *);
 /* Remux: on = 1 makes the read in progress (and the next ones) fail until it
  * is set back to 0; unlike cancel it is not permanent. Any thread. */
 void dts_engine_interrupt(DtsEngine *, int on);
+/* Remux: share an external cancel flag (checked alongside internal cancel). */
+void dts_engine_set_ext_cancel(DtsEngine *, const volatile int *ext);
 #endif

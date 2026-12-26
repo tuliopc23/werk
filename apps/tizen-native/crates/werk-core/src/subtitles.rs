@@ -34,6 +34,19 @@ pub struct CueStyle {
 #[derive(Debug, Clone, Default)]
 pub struct SubtitleTrack {
     cues: Vec<SubtitleCue>,
+    prefix_max_end_ms: Vec<i64>,
+}
+
+fn build_prefix_max_end(cues: &[SubtitleCue]) -> Vec<i64> {
+    let mut max_end = i64::MIN;
+    cues.iter()
+        .map(|cue| {
+            if cue.end_ms > max_end {
+                max_end = cue.end_ms;
+            }
+            max_end
+        })
+        .collect()
 }
 
 impl SubtitleTrack {
@@ -118,7 +131,11 @@ impl SubtitleTrack {
             }
         }
         cues.sort_by_key(|c| c.start_ms);
-        Ok(Self { cues })
+        let prefix_max_end_ms = build_prefix_max_end(&cues);
+        Ok(Self {
+            cues,
+            prefix_max_end_ms,
+        })
     }
 
     /// Runs the lines at another rate, as for a subtitle timed for a
@@ -128,6 +145,7 @@ impl SubtitleTrack {
             cue.start_ms = (cue.start_ms as f64 * ratio) as i64;
             cue.end_ms = (cue.end_ms as f64 * ratio) as i64;
         }
+        self.prefix_max_end_ms = build_prefix_max_end(&self.cues);
     }
 
     pub fn cues(&self) -> &[SubtitleCue] {
@@ -146,11 +164,16 @@ impl SubtitleTrack {
     pub fn active_style(&self, position_ms: i64, offset_ms: i32) -> CueStyle {
         let target = position_ms + i64::from(offset_ms);
         let idx = self.cues.partition_point(|c| c.start_ms <= target);
-        self.cues[idx.saturating_sub(4)..idx]
-            .iter()
-            .find(|c| target <= c.end_ms)
-            .map(|c| c.style)
-            .unwrap_or_default()
+        let mut first = None;
+        for i in (0..idx).rev() {
+            if self.prefix_max_end_ms.get(i).is_some_and(|&m| m < target) {
+                break;
+            }
+            if target <= self.cues[i].end_ms {
+                first = Some(self.cues[i].style);
+            }
+        }
+        first.unwrap_or_default()
     }
 
     /// Returns all active subtitle lines at `position_ms` adjusted by `offset_ms`.
@@ -161,8 +184,11 @@ impl SubtitleTrack {
             return None;
         }
         let mut active = Vec::new();
-        let start_scan = idx.saturating_sub(4);
-        for cue in &self.cues[start_scan..idx] {
+        for i in (0..idx).rev() {
+            if self.prefix_max_end_ms.get(i).is_some_and(|&m| m < target) {
+                break;
+            }
+            let cue = &self.cues[i];
             if cue.start_ms <= target && target <= cue.end_ms {
                 active.push(cue.text.as_str());
             }
@@ -170,6 +196,7 @@ impl SubtitleTrack {
         if active.is_empty() {
             None
         } else {
+            active.reverse();
             Some(active.join("\n"))
         }
     }
@@ -250,32 +277,62 @@ fn ass_cue_style(text: &str, named: Option<&CueStyle>) -> CueStyle {
 
 fn clean_cue_text(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
-    let mut in_tag = false;
-    for ch in raw.chars() {
-        match ch {
-            '<' => in_tag = true,
-            '>' => in_tag = false,
-            _ if !in_tag => out.push(ch),
-            _ => {}
+    let mut rest = raw;
+    while let Some(open) = rest.find('<') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        if let Some(close) = after.find('>') {
+            let inside = &after[..close];
+            let mut chars = inside.chars();
+            let valid_tag = match chars.next() {
+                Some('/') => chars.next().is_some_and(|c| c.is_ascii_alphabetic()),
+                Some(c) => c.is_ascii_alphabetic(),
+                None => false,
+            };
+            if valid_tag {
+                rest = &after[close + 1..];
+                continue;
+            }
         }
+        out.push('<');
+        rest = after;
     }
+    out.push_str(rest);
     out.trim().to_owned()
 }
 
 fn clean_ass_text(raw: &str) -> String {
     let mut stripped = String::with_capacity(raw.len());
     let mut in_brace = false;
+    let mut drawing = false;
+    let mut tag_buf = String::new();
     for ch in raw.chars() {
         match ch {
-            '{' => in_brace = true,
-            '}' => in_brace = false,
-            _ if !in_brace => stripped.push(ch),
+            '{' => {
+                in_brace = true;
+                tag_buf.clear();
+            }
+            '}' => {
+                in_brace = false;
+                // Track ASS vector drawing mode (\p1..9 enables, \p0 disables).
+                for part in tag_buf.split('\\') {
+                    if let Some(num) = part.strip_prefix('p')
+                        && let Some(first) = num.chars().next()
+                        && first.is_ascii_digit()
+                    {
+                        drawing = first != '0';
+                    }
+                }
+            }
+            _ if in_brace => tag_buf.push(ch),
+            _ if !drawing => stripped.push(ch),
             _ => {}
         }
     }
     stripped
         .replace("\\N", "\n")
         .replace("\\n", "\n")
+        .replace("\\h", " ")
         .trim()
         .to_owned()
 }
@@ -325,5 +382,25 @@ Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,{\\i1\\c&H0000FF&}Run{\\i0}\n"
         assert!(!line.top && !line.bold);
         assert_eq!(track.active_text(3_500, 0).as_deref(), Some("Run"));
         assert_eq!(track.active_style(9_000, 0), CueStyle::default());
+    }
+
+    #[test]
+    fn finds_more_than_four_overlapping_cues_and_keeps_literal_lt() {
+        let srt = "\
+1\n00:00:01,000 --> 00:00:10,000\nLong cue\n\n\
+2\n00:00:02,000 --> 00:00:06,000\nTwo\n\n\
+3\n00:00:03,000 --> 00:00:06,000\nThree\n\n\
+4\n00:00:04,000 --> 00:00:06,000\nFour\n\n\
+5\n00:00:05,000 --> 00:00:06,000\nFive with x < 5 kept\n";
+        let track = SubtitleTrack::parse(srt, SubtitleFormat::Srt).expect("parse srt");
+        let text = track.active_text(5_500, 0).expect("active cues");
+        assert!(text.contains("Long cue"));
+        assert!(text.contains("Five with x < 5 kept"));
+    }
+
+    #[test]
+    fn strips_ass_drawing_mode_and_replaces_hard_spaces() {
+        let cleaned = clean_ass_text("Hello\\hworld {\\p1}m 0 0 l 100 0{\\p0}!");
+        assert_eq!(cleaned, "Hello world !");
     }
 }

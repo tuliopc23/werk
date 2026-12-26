@@ -89,6 +89,7 @@ Checking…
 Choose Add favourite on a channel in Live TV and it is kept here.
 Choose Add favourite on any film or show and it is kept here.
 Choose a file
+Choose version
 Code copied
 Code on your screen
 Code or invite link
@@ -98,6 +99,7 @@ Configuration ids are left out of their copy too.
 Configure
 Confirm
 Connect
+Connect Werk to your media server. Any Jellyfin-compatible server works.
 Connect it to a network, then check again.
 Connected to Discord.
 Constrained
@@ -107,6 +109,7 @@ Copy
 Copy code
 Copy link
 Copy stream link
+Copy the URL from your Werk or Jellyfin server dashboard (for example, https://media.example.com or a local IP like 192.168.1.10:8096).
 Could not add to {name}
 Could not connect: {message}
 Could not copy it
@@ -121,6 +124,7 @@ Could not load the episodes.
 Could not load the playlists.
 Could not load the versions: {loadError}
 Could not pick one.
+Could not reach that server. Check the address and try again.
 Could not read that file
 Could not save that setting
 Could not start a party
@@ -163,6 +167,8 @@ Drop to add subtitles
 End of this episode
 End of this title
 Enter a code
+Enter a full URL or hostname — https:// is added automatically if omitted.
+Enter a server address to connect (for example, https://media.example.com).
 Enter the code the other device shows.
 Episode details
 Episodes that haven't aired yet show as unaired, ask before playing, and are passed over when playing on or downloading a season. Turn off if their air dates are often wrong.
@@ -226,6 +232,8 @@ LG TV app
 Language and how subtitles look
 Language and navigation
 Language and output
+Last file's tracks
+Last keys (debug)
 Last playback failure
 Last slow measure
 Later
@@ -234,6 +242,7 @@ Leave this server to add {adding}?
 Leave {from} to add {adding}?
 Leave {from} to open this on {target}?
 Left empty, posters stand alone. A poster without artwork still shows its title.
+Legacy selector errors
 Length hidden
 Less dialogue boost
 Licences
@@ -283,6 +292,7 @@ No versions match.
 No versions were found.
 None caught
 None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh.
+None yet
 Normal speed
 Not aired yet
 Not now
@@ -324,6 +334,7 @@ Open link
 Open main menu
 Open playlist
 Open settings
+Open your Werk configuration page and copy your UUID or alias along with the password you set when saving.
 Optional.
 Options for {name}
 Or open {shortPage}/#/pair on your phone and enter
@@ -337,6 +348,7 @@ Pages and artwork saved on this device
 Pages and panels take their shades from it. Dark colours read best.
 Pages load from the server again until they are saved anew.
 Pass surround audio through
+Pause featured rotation
 Paused by the sleep timer
 People and invite
 Performance tier
@@ -364,6 +376,7 @@ Play the sound earlier
 Play the sound later
 Playback controls
 Playback failed: {failure}
+Playback options
 Playing in picture-in-picture
 Playing in your player
 Playing in {launchedName}
@@ -402,6 +415,7 @@ Reset delay
 Reset theme
 Reset to the default
 Resize observer
+Resume featured rotation
 Resume from {resumeAt}
 Retry
 Rotten Tomatoes audience
@@ -425,6 +439,7 @@ Search settings
 Search the lines
 See the download
 See what changed on the community site
+Selectors the old TV engine could not parse, kept instead of crashing.
 Send report
 Send usage statistics
 Sends Dolby and DTS audio as it is even when your TV or receiver does not say it decodes them, as some do without saying so.
@@ -508,7 +523,6 @@ That title could not be opened
 That you are searching, not what for.
 The API this app speaks.
 The address must start with http:// or https://.
-The address of your media server. Any Jellyfin-compatible server works.
 The app cannot open that link
 The app closed unexpectedly
 The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages.
@@ -519,6 +533,7 @@ The default for every device. A device that changes it keeps its own.
 The default for every profile. A profile that changes it keeps its own.
 The file at this address changed since you added it.
 The interface is built on its components.
+The last remote keys and the focus they met. Set werk.debug in storage to keep them.
 The licences couldn't be loaded.
 The link may be old, or the page moved.
 The movie or show whose page is open.
@@ -626,6 +641,8 @@ What your speakers or receiver take. Surround sound with more is mixed down, wit
 What's playing
 When
 When the TV or receiver decodes it
+Where do I find my login details?
+Where do I find my server address?
 Where the app is made, and where to report a problem.
 Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways.
 Where the navigation goes when the window is wide enough for a sidebar.
@@ -674,6 +691,7 @@ this browser cannot play this version. Nothing is converted on the server, so tr
 your player
 {backups, plural, one {On {channel}, # backup if it fails} other {On {channel}, # backups if it fails}}
 {code} airs {when}
+{detail}. Check the address and try again.
 {home} against {away}, {state}
 {lostMs} ms lost, {day}
 {name} added

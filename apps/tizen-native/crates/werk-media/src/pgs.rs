@@ -251,14 +251,22 @@ pub fn shown(sets: &[DisplaySet], at: usize) -> Option<Frame> {
                         && y.checked_add(h).is_some_and(|b| b <= full_height)
                 })
                 .unwrap_or([0, 0, full_width, full_height]);
-            let rgba = pixels
-                .chunks(usize::from(full_width))
-                .skip(usize::from(top))
-                .take(usize::from(height))
-                .flat_map(|row| row.iter().skip(usize::from(left)).take(usize::from(width)))
-                .flatten()
-                .copied()
-                .collect();
+            let rgba = if placed.crop.is_some() {
+                let mut cropped = Vec::with_capacity(usize::from(width) * usize::from(height) * 4);
+                for row in pixels
+                    .chunks(usize::from(full_width))
+                    .skip(usize::from(top))
+                    .take(usize::from(height))
+                {
+                    for px in row.iter().skip(usize::from(left)).take(usize::from(width)) {
+                        cropped.extend_from_slice(px);
+                    }
+                }
+                cropped
+            } else {
+                // Convert in place without allocating a second full-frame RGBA buffer.
+                pixels.into_iter().flatten().collect()
+            };
             Some(Shown {
                 x: placed.x,
                 y: placed.y,

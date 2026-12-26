@@ -292,6 +292,7 @@ impl TrailerPage {
                         headers,
                         start_ms: 0,
                         convert: None,
+                        live: false,
                     }),
                     None => page.failed = true,
                 }

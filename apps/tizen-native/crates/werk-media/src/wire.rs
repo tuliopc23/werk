@@ -76,6 +76,7 @@ mod tests {
                 headers: vec![("Cookie".into(), "c".into())],
                 start_ms: 5,
                 convert: None,
+                live: false,
             },
             Command::Pause(true),
             Command::Seek(9),

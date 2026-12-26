@@ -210,7 +210,8 @@ pub fn plain(about: &Value) -> Vec<Mark> {
 #[derive(Debug, Clone)]
 pub struct QuickFilter {
     pub name: String,
-    query: String,
+    regex: Option<Regex>,
+    words: Vec<String>,
     fields: Vec<String>,
 }
 
@@ -218,16 +219,14 @@ impl QuickFilter {
     /// Words that must all appear, or a pattern between slashes.
     pub fn takes(&self, about: &Value) -> bool {
         let lines = text(about, &self.fields);
-        let slashed = self
-            .query
-            .strip_prefix('/')
-            .and_then(|q| q.rsplit_once('/'));
-        if let Some((source, _)) = slashed {
-            return pattern(source).is_some_and(|r| found(&r, &lines));
+        if let Some(regex) = &self.regex {
+            return found(regex, &lines);
+        }
+        if self.words.is_empty() {
+            return true;
         }
         let all = lines.join(" ").to_lowercase();
-        let query = self.query.to_lowercase();
-        query.split_whitespace().all(|word| all.contains(word))
+        self.words.iter().all(|word| all.contains(word))
     }
 }
 
@@ -243,9 +242,22 @@ pub fn quick_filters(data: &Value) -> Vec<QuickFilter> {
     entries
         .into_iter()
         .filter_map(|v| {
+            let query = said(v, "query")?;
+            let (regex, words) = match query.strip_prefix('/').and_then(|q| q.rsplit_once('/')) {
+                Some((source, _)) => (pattern(source), Vec::new()),
+                None => (
+                    None,
+                    query
+                        .to_lowercase()
+                        .split_whitespace()
+                        .map(str::to_owned)
+                        .collect(),
+                ),
+            };
             Some(QuickFilter {
                 name: said(v, "name")?.to_owned(),
-                query: said(v, "query")?.to_owned(),
+                regex,
+                words,
                 fields: named(v)?,
             })
         })

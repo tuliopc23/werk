@@ -272,6 +272,7 @@ impl Inside {
         if self.reading {
             return Vec::new();
         }
+        self.evict_behind(ms);
         let cues = &self.index.cues;
         let mut from = cues.partition_point(|c| c.ms < ms - BEHIND_MS);
         let to = cues.partition_point(|c| c.ms <= ms + AHEAD_MS);
@@ -314,6 +315,27 @@ impl Inside {
             .extend(lines.into_iter().map(|line| (line.number, line)));
     }
 
+    /// Evicts entries well behind the playhead, preserving the active PGS epoch.
+    pub fn evict_behind(&mut self, ms: i64) {
+        let keep_from = self.index.cues.partition_point(|c| c.ms < ms - BEHIND_MS);
+        let cutoff = if self.index.pictures() {
+            self.read
+                .range(..=keep_from)
+                .rev()
+                .find(|(_, line)| line.picture.as_ref().is_some_and(DisplaySet::starts_epoch))
+                .map_or(keep_from, |(n, _)| *n)
+        } else {
+            keep_from.saturating_sub(BATCH)
+        };
+        if cutoff == 0 {
+            return;
+        }
+        self.read.retain(|&n, _| n >= cutoff);
+        self.handed.retain(|&n| n >= cutoff);
+        self.asked.retain(|&n| n >= cutoff);
+        self.failed.retain(|&n, _| n >= cutoff);
+    }
+
     /// Styled lines read since last asked: each event, its start and length.
     pub fn events(&mut self) -> Vec<(Vec<u8>, i64, i64)> {
         let fresh = self.read.iter().filter(|(n, _)| !self.handed.contains(n));
@@ -336,11 +358,13 @@ impl Inside {
                 picture: after.checked_sub(1).filter(|n| self.read.contains_key(n)),
             };
         }
+        let lo = self.index.cues.partition_point(|c| c.ms < ms - BEHIND_MS);
+        let hi = self.index.cues.partition_point(|c| c.ms <= ms + AHEAD_MS);
         let words = self
             .read
-            .values()
-            .filter(|line| line.start_ms <= ms && ms < line.end_ms)
-            .map(|line| line.words.as_str())
+            .range(lo..=hi)
+            .filter(|(_, line)| line.start_ms <= ms && ms < line.end_ms)
+            .map(|(_, line)| line.words.as_str())
             .collect::<Vec<_>>()
             .join("\n");
         Showing {

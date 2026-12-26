@@ -50,6 +50,8 @@ pub enum Command {
         /// The file's audio track, counted from nought, that the host has to
         /// convert to Dolby Digital before the player can open the file.
         convert: Option<usize>,
+        /// True for live TV / IPTV channels so hosts skip redirect pre-probes.
+        live: bool,
     },
     Pause(bool),
     Seek(i64),
