@@ -210,8 +210,13 @@ export function WebLayout() {
       ? touchNavigation
       : desktopNavigation;
   const top = nav === 'tv-top' || nav === 'top';
-  const shape = nav === 'rail' || nav === 'tv-rail' ? railShape : undefined;
-  const side = nav === 'sidebar' || shape === 'docked';
+  const shape =
+    nav === 'rail' || nav === 'tv-rail' || nav === 'sidebar'
+      ? railShape
+      : undefined;
+  const side =
+    (nav === 'sidebar' && shape !== 'floating' && shape !== 'corner') ||
+    shape === 'docked';
   const named =
     nav === 'tv-rail' ? railNames === 'always' : railNames !== 'never';
   React.useEffect(() => {
@@ -354,7 +359,12 @@ export function WebLayout() {
               (nav === 'rail' ? (
                 <TouchRail items={items} you={you} named={named} floating />
               ) : (
-                <TvRail items={items} you={you} open={named} floating />
+                <TvRail
+                  items={items}
+                  you={you}
+                  open={nav === 'tv-rail' ? named : railNames === 'always'}
+                  floating
+                />
               ))}
             <AppLayout>
               <AppLayoutContent

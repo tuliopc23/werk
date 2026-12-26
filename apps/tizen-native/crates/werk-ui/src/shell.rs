@@ -113,6 +113,8 @@ struct State {
     remote: Option<tokio::task::AbortHandle>,
     /// A redraw for pictures that have arrived is on its way.
     redrawing: bool,
+    /// TV exit confirmation prompt: None closed, Some(false) Cancel, Some(true) Exit.
+    exit_prompt: Option<bool>,
     /// What the host has yet to be told, in order.
     outbox: VecDeque<Action>,
     flushing: bool,
@@ -426,6 +428,11 @@ impl State {
             .flat_map(char::to_uppercase)
             .collect();
         nav.set_initial(initial.into());
+        nav.set_user_name(self.account.clone().into());
+        let clock = jiff::Zoned::now()
+            .strftime(werk_core::i18n::current::clock_format())
+            .to_string();
+        nav.set_clock(clock.into());
         if self.server_logo.is_some() {
             let fit = Fit::Within {
                 width: (BRAND_SIZE.0 * self.ratio).round() as u32,
@@ -667,7 +674,14 @@ impl State {
                     self.sound(Sound::Back);
                     self.reconcile();
                 }
-                BackOutcome::Exit => self.act(Action::Exit),
+                BackOutcome::Exit => {
+                    self.exit_prompt = Some(false);
+                    if let Some(app) = self.app.upgrade() {
+                        let router = app.global::<Router>();
+                        router.set_exit_open(true);
+                        router.set_exit_confirm(false);
+                    }
+                }
             },
             Action::EditText { field, value, kind } => {
                 self.sound(Sound::Confirm);
@@ -1046,6 +1060,7 @@ impl Shell {
             stale_home: false,
             remote: None,
             redrawing: false,
+            exit_prompt: None,
             outbox: VecDeque::new(),
             flushing: false,
             hero: String::new(),
@@ -1190,6 +1205,40 @@ impl Shell {
             if !matches!(state.intro, Intro::Gone) {
                 if let (Intro::Playing { .. }, Some(app)) = (&state.intro, state.app.upgrade()) {
                     state.leave_intro(&app, true, now);
+                }
+                drop(state);
+                self.arm();
+                return;
+            }
+            // The exit confirmation dialog intercepts remote keys while open.
+            if let Some(confirm) = state.exit_prompt {
+                match key {
+                    Key::Left => {
+                        state.exit_prompt = Some(false);
+                        state.sound(Sound::Focus);
+                    }
+                    Key::Right => {
+                        state.exit_prompt = Some(true);
+                        state.sound(Sound::Focus);
+                    }
+                    Key::Back => {
+                        state.exit_prompt = None;
+                        state.sound(Sound::Back);
+                    }
+                    Key::Select => {
+                        state.exit_prompt = None;
+                        if confirm {
+                            state.act(Action::Exit);
+                        } else {
+                            state.sound(Sound::Back);
+                        }
+                    }
+                    _ => {}
+                }
+                if let Some(app) = state.app.upgrade() {
+                    let router = app.global::<crate::Router>();
+                    router.set_exit_open(state.exit_prompt.is_some());
+                    router.set_exit_confirm(state.exit_prompt == Some(true));
                 }
                 drop(state);
                 self.arm();

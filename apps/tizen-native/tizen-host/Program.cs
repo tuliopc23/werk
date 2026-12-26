@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using ElmSharp;
 using Tizen.Applications;
+using Tizen.Multimedia;
 
 namespace WerkTizen
 {
@@ -13,6 +14,34 @@ namespace WerkTizen
         private TvPlayer _player;
         private Native _native;
         private Keyboard _keyboard;
+        private AudioStreamPolicy _audioPolicy;
+
+        private void AcquireAudioFocus()
+        {
+            try
+            {
+                if (_audioPolicy == null)
+                    _audioPolicy = new AudioStreamPolicy(AudioStreamType.Media);
+                _audioPolicy.AcquireFocus(AudioStreamFocusOptions.Playback, AudioStreamBehaviors.NoResume, "werk");
+                HostLog.Write("audio focus acquired");
+            }
+            catch (Exception e)
+            {
+                HostLog.Write("audio focus acquire: " + e.Message);
+            }
+        }
+
+        private void ReleaseAudioFocus()
+        {
+            try
+            {
+                _audioPolicy?.ReleaseFocus(AudioStreamFocusOptions.Playback, AudioStreamBehaviors.NoResume, "werk");
+            }
+            catch (Exception e)
+            {
+                HostLog.Write("audio focus release: " + e.Message);
+            }
+        }
 
         protected override void OnCreate()
         {
@@ -20,6 +49,7 @@ namespace WerkTizen
             Elementary.Initialize();
             Elementary.ThemeOverlay();
             HostLog.Start(DirectoryInfo.Data);
+            AcquireAudioFocus();
             try
             {
                 // Shown first, as a window shown later goes above it.
@@ -64,6 +94,7 @@ namespace WerkTizen
         protected override void OnResume()
         {
             base.OnResume();
+            AcquireAudioFocus();
             _native?.Resume();
             _player?.Resume();
         }
@@ -73,11 +104,15 @@ namespace WerkTizen
             _keyboard?.Close();
             _player?.Suspend();
             _native?.Pause();
+            ReleaseAudioFocus();
             base.OnPause();
         }
 
         protected override void OnTerminate()
         {
+            ReleaseAudioFocus();
+            _audioPolicy?.Dispose();
+            _audioPolicy = null;
             _player?.Dispose();
             base.OnTerminate();
         }
@@ -95,7 +130,7 @@ namespace WerkTizen
         {
             var window = new Window("error");
             window.BackButtonPressed += (s, e) => Exit();
-            var background = new Rectangle(window) { Color = new Color(20, 20, 19, 255) };
+            var background = new ElmSharp.Rectangle(window) { Color = new Color(20, 20, 19, 255) };
             background.Resize(1920, 1080);
             background.Show();
             var label = new Label(window)

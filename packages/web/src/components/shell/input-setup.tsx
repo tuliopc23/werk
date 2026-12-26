@@ -35,7 +35,7 @@ interface History {
 }
 
 /** Back where no page takes it: into a TV's navigation, out of a field, out of full screen, then a page back. */
-function back(history: History): boolean {
+function back(history: History, onAskExit: () => void): boolean {
   if (toNavigation()) return true;
   const el = document.activeElement;
   if (isTextField(el)) {
@@ -45,8 +45,10 @@ function back(history: History): boolean {
   const host = currentHost();
   if (host.back?.()) return true;
   if (history.canGoBack()) history.back();
-  else if (host.exit) host.exit();
-  else return false;
+  else if (host.exit) {
+    if (host.tv) onAskExit();
+    else host.exit();
+  } else return false;
   return true;
 }
 
@@ -70,6 +72,7 @@ function step(dir: Direction): boolean {
 /** Keys, the wheel and gamepads, and what they do on every screen. */
 export function InputSetup({ router }: { router: AnyRouter }) {
   const [help, setHelp] = React.useState(false);
+  const [exitOpen, setExitOpen] = React.useState(false);
   React.useEffect(() => {
     const fallback = { fallback: true };
     const { history } = router;
@@ -84,12 +87,71 @@ export function InputSetup({ router }: { router: AnyRouter }) {
       onAction('nav.right', () => step('right'), fallback),
       onAction('nav.select', () => activate(), fallback),
       onAction('nav.menu', openMenu, fallback),
-      onAction('back', () => back(history), fallback),
+      onAction(
+        'back',
+        () => {
+          if (exitOpen) {
+            setExitOpen(false);
+            return true;
+          }
+          return back(history, () => setExitOpen(true));
+        },
+        fallback
+      ),
       onAction('help', () => setHelp(true), fallback),
     ];
     return () => stops.forEach((stop) => stop());
-  }, [router]);
-  return <ShortcutsHelp open={help} onOpenChange={setHelp} />;
+  }, [router, exitOpen]);
+  return (
+    <>
+      <ShortcutsHelp open={help} onOpenChange={setHelp} />
+      <ExitPrompt open={exitOpen} onOpenChange={setExitOpen} />
+    </>
+  );
+}
+
+function ExitPrompt({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange(open: boolean): void;
+}) {
+  return (
+    <Modal
+      data-ui="dialog"
+      data-name="exit-prompt"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t`Exit Werk?`}
+      contentClass="max-w-sm rounded-[1.75rem]"
+    >
+      <div
+        data-nav-row
+        data-nav-start
+        className="mt-4 flex items-center justify-center gap-3"
+      >
+        <Button
+          intent="gray-outline"
+          className="h-12 flex-1 rounded-full font-semibold"
+          onClick={() => onOpenChange(false)}
+          autoFocus
+        >
+          <Trans>Cancel</Trans>
+        </Button>
+        <Button
+          intent="primary"
+          className="h-12 flex-1 rounded-full font-semibold"
+          onClick={() => {
+            onOpenChange(false);
+            currentHost().exit?.();
+          }}
+        >
+          <Trans>Exit</Trans>
+        </Button>
+      </div>
+    </Modal>
+  );
 }
 
 const GROUPS: ActionGroup[] = [

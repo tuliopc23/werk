@@ -58,7 +58,9 @@ function NavigationCard() {
   const [startPage, setStartPage] = useSetting(settings.interface.startPage);
   const rail = tv
     ? tvNavigation === 'rail'
-    : touch && touchNavigation === 'rail';
+    : touch
+      ? touchNavigation === 'rail'
+      : desktopNavigation === 'sidebar';
   const topTabs =
     (tv ? tvNavigation : touch ? touchNavigation : desktopNavigation) === 'top';
   return (

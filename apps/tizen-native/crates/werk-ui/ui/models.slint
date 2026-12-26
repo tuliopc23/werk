@@ -94,6 +94,9 @@ export global Router {
     in property <string> toast;
     // True for the first frame of a page, so it fades in from nothing.
     in property <bool> entering;
+    // TV exit confirmation dialog.
+    in property <bool> exit-open;
+    in property <bool> exit-confirm;
 }
 
 export global Home {
@@ -144,6 +147,8 @@ export global Nav {
     in property <bool> account-focused;
     in property <bool> shown: true;
     in property <string> initial;
+    in property <string> user-name;
+    in property <string> clock;
     // A configuration's own logo, when it has set one.
     in property <image> logo;
 }

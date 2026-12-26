@@ -4,10 +4,26 @@ import type { SidebarItem } from '@aiostreams/ui/shared/sidebar';
 import { cn } from '@aiostreams/ui/core/styling';
 import { BrandLogo } from '@/components/brand-logo';
 import { GlassSurface } from '@/components/shell/glass-surface';
+import { dateFormat } from '@/lib/format';
 import { ENTER_CURRENT, NavEntry } from './common';
 import { YouIcon } from './account';
 
-/** A TV's navigation down the side, which opens out with names while it has focus. */
+function useSidebarClock() {
+  const read = () =>
+    dateFormat({ hour: '2-digit', minute: '2-digit' }).format(new Date());
+  const [time, setTime] = React.useState(read);
+  React.useEffect(() => {
+    const id = setInterval(() => setTime(read()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
+}
+
+/**
+ * Apple TV-style morphing rounded floating sidebar (used on TVs and macOS/desktop
+ * when Rail is set to Floating). Smoothly expands on D-pad focus or mouse hover
+ * to reveal the profile header, live clock, and full-width pill nav labels.
+ */
 export function TvRail({
   items,
   you,
@@ -21,10 +37,11 @@ export function TvRail({
   open: boolean;
   floating?: boolean;
 }) {
+  const clock = useSidebarClock();
   const label =
     open || !floating
       ? undefined
-      : 'opacity-0 transition-opacity group-focus-within/rail:opacity-100';
+      : 'opacity-0 transition-opacity duration-200 group-focus-within/rail:opacity-100 group-hover/rail:opacity-100';
   // Shut, the clear panel is clipped to its icons; its buttons keep pointer events and the icons' width, which focus moves need.
   const reach =
     !open &&
@@ -45,19 +62,26 @@ export function TvRail({
       />
     );
   };
+  const accountName = you.name.replace(/,.*$/, '') || t`You`;
   const account = (
     <NavEntry
       aria-label={you.name}
-      item={{ id: 'account', name: t`You`, isCurrent: you.isCurrent }}
+      item={{
+        id: 'account',
+        name: floating ? accountName : t`You`,
+        isCurrent: you.isCurrent,
+      }}
       icon={<YouIcon />}
       onClick={you.onClick}
       labelClassName={label}
       className={cn('w-full', reach, pad)}
     />
   );
-  const divider = <div className="mx-3 my-1 h-px flex-none bg-white/10" />;
+  const divider = (
+    <div className="mx-3 my-1 h-px flex-none bg-[var(--mtrl-sys-color-outline-variant)]" />
+  );
   const shade = !open && (
-    <div className="pointer-events-none fixed inset-y-0 start-0 -z-10 w-[36rem] bg-gradient-to-r from-black via-black/85 to-transparent rtl:bg-gradient-to-l opacity-0 transition-opacity duration-200 will-change-[opacity] group-focus-within/rail:opacity-100" />
+    <div className="pointer-events-none fixed inset-y-0 start-0 -z-10 w-[30rem] bg-gradient-to-r from-black/75 via-black/40 to-transparent opacity-0 transition-opacity duration-200 will-change-[opacity] group-focus-within/rail:opacity-100 group-hover/rail:opacity-100 rtl:bg-gradient-to-l" />
   );
   if (floating) {
     return (
@@ -73,13 +97,27 @@ export function TvRail({
         {shade}
         <GlassSurface
           className={cn(
-            'flex flex-col gap-1 rounded-[1.875rem] p-1.5 transition-[width] duration-200',
-            open ? 'w-56' : 'w-[calc(4rem+2px)] group-focus-within/rail:w-56'
+            'flex flex-col gap-1.5 overflow-hidden rounded-[2rem] border border-[var(--mtrl-sys-color-outline-variant)] p-2 transition-[width,height] duration-300 ease-out [[data-perf=lite]_&]:transition-none',
+            open
+              ? 'h-[calc(100vh-3.5rem)] w-[17.5rem]'
+              : 'w-[4.25rem] group-focus-within/rail:h-[calc(100vh-3.5rem)] group-focus-within/rail:w-[17.5rem] group-hover/rail:h-[calc(100vh-3.5rem)] group-hover/rail:w-[17.5rem]'
           )}
         >
-          {account}
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">{account}</div>
+            <span
+              className={cn(
+                'pe-3 font-[var(--werk-font-numeric)] text-xs tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]',
+                open
+                  ? 'block'
+                  : 'hidden group-focus-within/rail:block group-hover/rail:block'
+              )}
+            >
+              {clock}
+            </span>
+          </div>
           {divider}
-          {items.map(entry)}
+          <div className="flex flex-col gap-1">{items.map(entry)}</div>
         </GlassSurface>
       </nav>
     );
