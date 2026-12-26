@@ -50,11 +50,11 @@ the root runs every package's tests.
 
 Everything lands in `out/werk-release/`.
 
-| Device                | Command                                      | Output                                                                                               |
-| --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LG and Samsung TVs    | `scripts/werk/build-tv.sh`                   | `werk-webos-VER.ipk`, `werk-tizen-VER.wgt`                                                             |
-| Android phones and TV | `scripts/werk/build-android.sh VER`          | `werk-android-<cpu>.apk` for arm64-v8a, armeabi-v7a and x86_64, plus `update.json`                   |
-| Mac                   | `scripts/werk/build-mac.sh VER` (on the Mac) | `werk-desktop-macos-<arm64 or x86_64>.zip`                                                           |
+| Device                | Command                                      | Output                                                                             |
+| --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| LG and Samsung TVs    | `scripts/werk/build-tv.sh`                   | `werk-webos-VER.ipk`, `werk-tizen-VER.wgt`                                         |
+| Android phones and TV | `scripts/werk/build-android.sh VER`          | `werk-android-<cpu>.apk` for arm64-v8a, armeabi-v7a and x86_64, plus `update.json` |
+| Mac                   | `scripts/werk/build-mac.sh VER` (on the Mac) | `werk-desktop-macos-<arm64 or x86_64>.zip`                                         |
 
 Notes:
 
