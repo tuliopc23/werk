@@ -62,7 +62,7 @@ export component Row inherits Rectangle {
     HorizontalLayout {
         x: Metrics.row-x;
         y: 0;
-        width: self.preferred-width;
+        width: min(self.preferred-width, root.data.see-all ? 1110px : 1200px);
         height: 40px;
         spacing: 8px;
         Text {
@@ -73,6 +73,7 @@ export component Row inherits Rectangle {
             font-weight: 700;
             letter-spacing: -0.507px;
             vertical-alignment: center;
+            overflow: elide;
         }
         if root.data.label != "": VerticalLayout {
             padding-top: 16px;

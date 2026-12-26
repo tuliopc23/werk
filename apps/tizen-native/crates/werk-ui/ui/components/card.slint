@@ -1,4 +1,4 @@
-import { Perf } from "../models.slint";
+import { Perf, Router } from "../models.slint";
 import { Theme } from "../theme.slint";
 import { CardData } from "../models.slint";
 
@@ -10,7 +10,7 @@ export component Card inherits Rectangle {
     in property <length> frame-width;
     in property <length> frame-height;
 
-    private property <length> radius: root.focused ? Theme.radius-lg : Theme.radius-lg;
+    private property <length> radius: root.focused && Router.pressed ? Theme.radius-pressed : Theme.radius-lg;
     // The light tier keeps the ring and drops the zoom, the rounded clip the
     // zoom needs, and the shadow, each a costly layer on an old TV.
     private property <float> zoom: root.focused && !Perf.light ? 1.04 : 1;
@@ -24,9 +24,15 @@ export component Card inherits Rectangle {
         y: root.focused ? -4px : 0px;
         width: root.frame-width;
         height: root.frame-height;
+        transform-scale: root.focused && Router.pressed ? 0.97 : 1;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
         animate y {
             duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
             easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
+        animate transform-scale {
+            duration: Perf.light ? 0ms : 90ms;
+            easing: ease-out;
         }
 
         // The focused card's ring stands off the picture by a gap of page.
@@ -124,7 +130,7 @@ export component Card inherits Rectangle {
             background: Theme.signal;
             count := Text {
                 text: root.card.watched ? "✓" : root.card.unwatched;
-                color: white;
+                color: Theme.on-signal;
                 font-size: Theme.text-label;
                 font-weight: 700;
                 horizontal-alignment: center;

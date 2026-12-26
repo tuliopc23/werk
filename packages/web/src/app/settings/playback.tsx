@@ -10,11 +10,13 @@ import { usePlaybackPrefs } from '@/lib/jellyfin/user-config';
 import {
   settings,
   useSetting,
+  LIVE_FAILOVER_MODES,
   NEXT_COUNTDOWNS,
   NEXT_LEADS,
   STILL_WATCHING_AFTER,
   SEGMENT_ACTIONS,
   SEGMENT_TYPES,
+  type LiveFailoverMode,
   type NextPrompt,
   type SegmentAction,
   type SegmentType,
@@ -103,6 +105,9 @@ function PlaybackCheckCard() {
 export function PlaybackSection() {
   const { prefs, update, locked } = usePlaybackPrefs();
   const [autoPlay, setAutoPlay] = useSetting(settings.playback.autoPlayFirst);
+  const [liveFailover, setLiveFailover] = useSetting(
+    settings.playback.liveFailover
+  );
   const [preload, setPreload] = useSetting(settings.playback.preloadVersions);
   const [nextPrompt, setNextPrompt] = useSetting(settings.next.prompt);
   const [nextLead, setNextLead] = useSetting(settings.next.lead);
@@ -295,6 +300,23 @@ export function PlaybackSection() {
           help={t`Plays a little faster or slower to catch up with the party. Off, the video jumps instead.`}
           value={partySpeedSync}
           onValueChange={setPartySpeedSync}
+        />
+      </SettingsCard>
+      <SettingsCard name="live-tv-failover" title={t`Live TV`}>
+        <Select
+          label={t`When a channel freezes`}
+          help={t`Chooses what happens when a live feed stops playing and another source is available.`}
+          options={LIVE_FAILOVER_MODES.map((m) => ({
+            value: m,
+            label:
+              m === 'auto'
+                ? t`Switch automatically`
+                : m === 'offer'
+                  ? t`Offer another source`
+                  : t`Off`,
+          }))}
+          value={liveFailover}
+          onValueChange={(v) => setLiveFailover(v as LiveFailoverMode)}
         />
       </SettingsCard>
       <PlaybackCheckCard />

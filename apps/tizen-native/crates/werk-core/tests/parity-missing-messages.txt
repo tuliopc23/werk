@@ -606,7 +606,6 @@ Turning one off also clears it.
 Undo
 Unknown language
 Unnamed
-Unpin {title}
 Until {until}
 Untitled library
 Unwatched

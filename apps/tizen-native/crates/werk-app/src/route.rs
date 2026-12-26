@@ -25,6 +25,9 @@ pub enum Route {
     },
     Home,
     Sports,
+    Sport {
+        sport: String,
+    },
     Competition {
         sport: String,
         league: String,
@@ -145,6 +148,7 @@ impl Route {
                 .map_or_else(|| "/party".into(), |id| format!("/party/{id}/{start_ms}")),
             Route::Home => "/".into(),
             Route::Sports => "/sports".into(),
+            Route::Sport { sport } => format!("/sports/{}", encode(sport)),
             Route::Competition { sport, league } => {
                 format!("/sports/{}/{}", encode(sport), encode(league))
             }
@@ -258,6 +262,7 @@ impl Route {
                 start_ms: start.parse().unwrap_or(0),
             },
             ["sports"] => Route::Sports,
+            ["sports", _] => Route::Sport { sport: part(1)? },
             ["sports", _, _] => Route::Competition {
                 sport: part(1)?,
                 league: part(2)?,
@@ -339,6 +344,7 @@ impl Route {
             Route::Party { .. } => "Watch party",
             Route::Home => "Home",
             Route::Sports => "Sports",
+            Route::Sport { .. } => "Sport",
             Route::Competition { .. } => "Competition",
             Route::Team { .. } => "Team",
             Route::Match { .. } => "Match",

@@ -8,16 +8,54 @@ pub fn ticks_to_ms(ticks: Option<i64>) -> i64 {
     ticks.unwrap_or(0) / TICKS_PER_MS
 }
 
+/// Strips raw Unicode emojis (pictographics, flags, variation selectors, ZWJ)
+/// from server-provided catalog/row/item titles so Samsung TVs never render
+/// missing-glyph tofu boxes (`□`).
+pub fn strip_emojis(raw: &str) -> String {
+    let is_emoji = |c: char| -> bool {
+        let u = c as u32;
+        matches!(
+            u,
+            0x200D
+                | 0x20E3
+                | 0xFE0E..=0xFE0F
+                | 0x2300..=0x23FF
+                | 0x2600..=0x27BF
+                | 0x2B00..=0x2BFF
+                | 0x1F000..=0x1FAFF
+        )
+    };
+    let mut out = String::with_capacity(raw.len());
+    let mut prev_space = true;
+    for ch in raw.chars() {
+        if is_emoji(ch) || ch.is_whitespace() {
+            if !prev_space {
+                out.push(' ');
+                prev_space = true;
+            }
+        } else {
+            out.push(ch);
+            prev_space = false;
+        }
+    }
+    let trimmed = out.trim();
+    if trimmed.is_empty() {
+        raw.trim().to_owned()
+    } else {
+        trimmed.to_owned()
+    }
+}
+
 pub fn title(item: &Item) -> String {
     let series = item
         .is("Episode")
         .then_some(item.series_name.as_deref())
         .flatten();
-    series
+    let raw = series
         .filter(|s| !s.is_empty())
         .or(item.name.as_deref())
-        .unwrap_or_default()
-        .to_owned()
+        .unwrap_or_default();
+    strip_emojis(raw)
 }
 
 pub fn episode_code(season: Option<i64>, episode: Option<i64>) -> Option<String> {

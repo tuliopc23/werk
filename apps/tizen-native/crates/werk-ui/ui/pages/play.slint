@@ -271,6 +271,7 @@ export component PlayScreen inherits Rectangle {
             width: 200px;
             horizontal-alignment: right;
             text: Player.clock;
+            font-family: "ABC Diatype Mono Trial";
         }
         Over {
             x: parent.width - 248px;
@@ -278,6 +279,7 @@ export component PlayScreen inherits Rectangle {
             width: 200px;
             horizontal-alignment: right;
             text: Player.ends;
+            font-family: "ABC Diatype Mono Trial";
             font-size: Theme.text-small;
         }
 
@@ -318,6 +320,7 @@ export component PlayScreen inherits Rectangle {
             x: 56px;
             y: parent.height - 130px + parent.drop;
             text: Player.live ? "● Live" : Player.elapsed;
+            font-family: "ABC Diatype Mono Trial";
             font-size: Theme.text-small;
         }
         if !Player.live: Over {
@@ -326,6 +329,7 @@ export component PlayScreen inherits Rectangle {
             width: 200px;
             horizontal-alignment: right;
             text: Player.remaining;
+            font-family: "ABC Diatype Mono Trial";
             font-size: Theme.text-small;
         }
         for b[i] in Player.buttons: Glass {

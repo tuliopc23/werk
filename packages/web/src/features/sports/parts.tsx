@@ -11,7 +11,7 @@ import { settings, useSetting } from '@/lib/settings';
 import { isLive } from '@/lib/sports/data';
 
 const PiEyeBold = createWerkIcon('visibility');
-const PiEyeSlashBold = createWerkIcon('visibility');
+const PiEyeSlashBold = createWerkIcon('visibility_off');
 
 export function Crest({
   name,

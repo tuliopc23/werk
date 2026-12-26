@@ -95,7 +95,9 @@ export component TopBar inherits Rectangle {
             width: 50px;
             height: 50px;
             border-radius: 25px;
-            background: Theme.glass-focus;
+            background: Theme.ink;
+            border-width: 2px;
+            border-color: Theme.ring;
         }
         Rectangle {
             x: 11px;
@@ -103,10 +105,10 @@ export component TopBar inherits Rectangle {
             width: 40px;
             height: 40px;
             border-radius: 20px;
-            background: Theme.signal.with-alpha(0.3);
+            background: Theme.primary-container;
             Text {
                 text: Nav.initial;
-                color: white;
+                color: Theme.on-primary-container;
                 font-size: Theme.text-body;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -156,7 +158,10 @@ export component Rail inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: root.open ? 220px : 64px;
         height: root.count * 52px + 10px;
-        animate width { duration: 200ms; easing: ease-out; }
+        animate width {
+            duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+            easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
 
         for which[i] in Nav.tabs: Rectangle {
             private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
@@ -208,10 +213,10 @@ export component Rail inherits Rectangle {
                 width: 40px;
                 height: 40px;
                 border-radius: 20px;
-                background: Theme.signal.with-alpha(0.3);
+                background: Theme.primary-container;
                 Text {
                     text: Nav.initial;
-                    color: Nav.account-focused ? Theme.canvas : white;
+                    color: Theme.on-primary-container;
                     font-size: Theme.text-body;
                     font-weight: 700;
                     horizontal-alignment: center;

@@ -33,6 +33,7 @@ import {
   statusLabel,
   TeamCrest,
   useScores,
+  useWerkThemeChange,
 } from '@/features/sports/parts';
 import { Feeds } from '@/features/sports/feeds';
 import { WatchMatch } from '@/features/sports/watch';
@@ -104,12 +105,10 @@ function Match({
 }) {
   const feeds = useFeeds(detail.fixture);
   return (
-    <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(19rem,24rem)_1fr] lg:items-start">
-      <div className="lg:sticky lg:top-6">
-        <Hero league={league} detail={detail} feeds={feeds} />
-      </div>
+    <>
+      <Hero league={league} detail={detail} feeds={feeds} />
       <Context detail={detail} tab={tab} feeds={feeds} />
-    </div>
+    </>
   );
 }
 
@@ -327,6 +326,7 @@ function Context({
       : []),
   ];
   const shown = tabs.find((x) => x.value === tab)?.value ?? 'watch';
+  useWerkThemeChange();
   const light = document.documentElement.dataset.werkTheme === 'light';
   const colors = barColors(f.home, f.away, light);
   const hiddenNote = (
@@ -390,13 +390,13 @@ function Context({
                 return (
                   <li key={s.key} tabIndex={0} className="space-y-1.5">
                     <span className="flex items-center justify-between gap-2 text-sm">
-                      <b className="font-mono font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
+                      <b className="font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
                         {s.homeDisplay}
                       </b>
                       <em className="not-italic text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]">
                         {s.label}
                       </em>
-                      <b className="font-mono font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
+                      <b className="font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
                         {s.awayDisplay}
                       </b>
                     </span>
@@ -432,7 +432,7 @@ function Context({
                 away={detail.lineups.find((l) => l.side === 'away')}
                 homeTeam={f.home}
                 awayTeam={f.away}
-                events={detail.events}
+                events={hideScores ? [] : detail.events}
               />
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

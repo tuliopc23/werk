@@ -51,7 +51,7 @@ const shortSurname = (full: string) => {
   return parts.length > 1 ? parts[parts.length - 1] : full;
 };
 
-const hexColor = (raw?: string, fallback = '#e64415') =>
+const hexColor = (raw?: string, fallback = 'var(--mtrl-sys-color-primary)') =>
   raw ? `#${raw.replace(/^#/, '')}` : fallback;
 
 const off = (p: LineupPlayer) => (p.subbedOut ? '↓' : p.subbedIn ? '↑' : '');
@@ -65,22 +65,22 @@ function SquadList({ players }: { players: LineupPlayer[] }) {
           key={p.id}
           className="flex items-center gap-3 py-2 text-sm text-[var(--mtrl-sys-color-on-surface)]"
         >
-          <span className="w-6 shrink-0 text-end font-mono text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <span className="w-6 shrink-0 text-end text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
             {p.jersey ?? '–'}
           </span>
           <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
           {p.position && (
-            <span className="font-mono text-[11px] text-[var(--mtrl-sys-color-on-surface-variant)]">
+            <span className="text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
               {p.position}
             </span>
           )}
           {p.subbedIn && (
-            <span className="font-mono text-xs font-semibold text-[var(--mtrl-sys-color-success)]">
+            <span className="text-xs font-semibold text-[var(--mtrl-sys-color-success)]">
               ↑
             </span>
           )}
           {p.subbedOut && (
-            <span className="font-mono text-xs font-semibold text-[var(--mtrl-sys-color-error)]">
+            <span className="text-xs font-semibold text-[var(--mtrl-sys-color-error)]">
               ↓
             </span>
           )}
@@ -134,8 +134,8 @@ export function UnifiedPitch({
     );
   }
 
-  const homeAccent = hexColor(homeTeam?.color, '#e64415');
-  const awayAccent = hexColor(awayTeam?.color, '#5c6b73');
+  const homeAccent = hexColor(homeTeam?.color, 'var(--mtrl-sys-color-primary)');
+  const awayAccent = hexColor(awayTeam?.color, 'var(--mtrl-sys-color-outline)');
 
   const renderHalf = (
     rows: LineupPlayer[][],
@@ -161,7 +161,7 @@ export function UnifiedPitch({
                 >
                   <div className="relative">
                     <span
-                      className="flex size-9 items-center justify-center rounded-full border-2 bg-[var(--mtrl-sys-color-surface-container-highest)] font-mono text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)] shadow-sm"
+                      className="flex size-9 items-center justify-center rounded-full border-2 bg-[var(--mtrl-sys-color-surface-container-highest)] text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)] shadow-sm"
                       style={{ borderColor: accent }}
                     >
                       {p.jersey ?? '–'}
@@ -180,17 +180,19 @@ export function UnifiedPitch({
                         className="absolute -start-1 -top-1 h-3 w-2 rounded-[2px]"
                         style={{
                           backgroundColor:
-                            card === 'red' ? '#e05555' : '#e5b822',
+                            card === 'red'
+                              ? 'var(--werk-error, #e05555)'
+                              : 'var(--werk-warn, #d99b26)',
                         }}
                       />
                     )}
                   </div>
-                  <span className="w-full truncate text-[11px] font-semibold leading-tight text-[var(--mtrl-sys-color-on-surface)]">
+                  <span className="w-full truncate text-xs font-semibold leading-tight text-[var(--mtrl-sys-color-on-surface)]">
                     {shortSurname(p.name)}
                   </span>
                   {p.subbedOut && (
-                    <span className="font-mono text-[10px] font-semibold text-[var(--mtrl-sys-color-success)]">
-                      ↑
+                    <span className="text-xs font-semibold text-[var(--mtrl-sys-color-error)]">
+                      ↓
                     </span>
                   )}
                 </div>
@@ -213,7 +215,7 @@ export function UnifiedPitch({
               {awayTeam.name}
             </span>
             {away?.formation && (
-              <span className="font-mono font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
+              <span className="font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
                 {away.formation}
               </span>
             )}
@@ -254,7 +256,7 @@ export function UnifiedPitch({
               {homeTeam.name}
             </span>
             {home?.formation && (
-              <span className="font-mono font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
+              <span className="font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
                 {home.formation}
               </span>
             )}
@@ -266,7 +268,7 @@ export function UnifiedPitch({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {home && (
           <div className="rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-4">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--mtrl-sys-color-on-surface-variant)]">
+            <h3 className="mb-2 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface-variant)]">
               {homeTeam?.shortName} · <Trans>Substitutes</Trans>
             </h3>
             <SquadList players={home.players.filter((p) => !p.starter)} />
@@ -274,7 +276,7 @@ export function UnifiedPitch({
         )}
         {away && (
           <div className="rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-4">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--mtrl-sys-color-on-surface-variant)]">
+            <h3 className="mb-2 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface-variant)]">
               {awayTeam?.shortName} · <Trans>Substitutes</Trans>
             </h3>
             <SquadList players={away.players.filter((p) => !p.starter)} />
@@ -295,7 +297,7 @@ export function Lineup({ lineup, name }: { lineup: TeamLineup; name: string }) {
       <h2 className="mb-2 flex items-center justify-between text-base font-bold">
         <span>{name}</span>
         {lineup.formation && (
-          <small className="font-mono text-xs font-medium text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <small className="text-xs font-medium tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
             {lineup.formation}
           </small>
         )}

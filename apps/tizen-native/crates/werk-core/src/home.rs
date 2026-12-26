@@ -127,7 +127,7 @@ impl RowSpec {
     }
 
     fn library(view: &Item, stock: bool) -> Self {
-        let name = view.name.clone().unwrap_or_default();
+        let name = crate::format::strip_emojis(view.name.as_deref().unwrap_or_default());
         let (types, label) = match view.collection_type.as_deref() {
             Some("movies") => ("Movie", Some(LibraryKind::Movies)),
             Some("tvshows") => ("Series", Some(LibraryKind::Shows)),

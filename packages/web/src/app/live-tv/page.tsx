@@ -469,6 +469,8 @@ export function LiveTvPage({
     return (
       <PageMessage>
         <EmptyState
+          section="live-tv"
+          meta={<Trans>00 / LIVE TV</Trans>}
           title={<Trans>Live TV could not be read</Trans>}
           retry={() => void view.refetch()}
         >
@@ -481,7 +483,11 @@ export function LiveTvPage({
   if (!view.isLoading && !view.data)
     return (
       <PageMessage>
-        <EmptyState title={<Trans>No live TV here</Trans>}>
+        <EmptyState
+          section="live-tv"
+          meta={<Trans>0 CHANNELS · STANDBY</Trans>}
+          title={<Trans>No live TV here</Trans>}
+        >
           <Trans>
             Channels show here once your setup has an addon with live TV.
           </Trans>
@@ -509,6 +515,8 @@ export function LiveTvPage({
   };
   const empty = !loading && !channels.length && (
     <EmptyState
+      section="live-tv"
+      meta={<Trans>0 CHANNELS · STANDBY</Trans>}
       action={
         group !== ALL && groups.some((g) => g.id === ALL)
           ? {

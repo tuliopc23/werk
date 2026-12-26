@@ -18,6 +18,7 @@ import { useSearchParam } from '@/hooks/use-search-param';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { FilterBar } from '@/components/filter-bar';
 import { EmptyState } from '@/components/empty-state';
+import { WerkEmptyStateBackground } from '@/components/werk-empty-state-background';
 import { navigate, to } from '@/lib/paths';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { PillTabs } from '@/components/pill-tabs';
@@ -137,6 +138,8 @@ export function FavouritesPage({ kind }: { kind?: string }) {
           <FavouriteChannels />
         ) : pages.isError ? (
           <EmptyState
+            section="favourites"
+            meta={<Trans>0 TITLES · STANDBY</Trans>}
             title={<Trans>Your favourites could not be read</Trans>}
             retry={() => void pages.refetch()}
           >
@@ -145,8 +148,11 @@ export function FavouritesPage({ kind }: { kind?: string }) {
             </Trans>
           </EmptyState>
         ) : (
-          <>
-            <div data-nav-start>
+          <div className="relative">
+            {!pages.isLoading && items.length >= 1 && items.length <= 3 && (
+              <WerkEmptyStateBackground variant="corner-only" />
+            )}
+            <div data-nav-start className="relative z-[1]">
               <MixedGrid
                 items={items}
                 client={client}
@@ -155,6 +161,8 @@ export function FavouritesPage({ kind }: { kind?: string }) {
             </div>
             {!pages.isLoading && !items.length && (
               <EmptyState
+                section="favourites"
+                meta={<Trans>0 TITLES · STANDBY</Trans>}
                 title={<Trans>No favourites yet</Trans>}
                 action={{
                   label: <Trans>Browse Discover</Trans>,
@@ -166,7 +174,7 @@ export function FavouritesPage({ kind }: { kind?: string }) {
                 </Trans>
               </EmptyState>
             )}
-          </>
+          </div>
         )}
         {pages.isFetchingNextPage && (
           <Skeleton className="h-40 w-full rounded-xl" />
@@ -202,6 +210,8 @@ function FavouriteChannels() {
   if (pages.isError)
     return (
       <EmptyState
+        section="favourites"
+        meta={<Trans>0 CHANNELS · STANDBY</Trans>}
         title={<Trans>Your favourite channels could not be read</Trans>}
         retry={() => void pages.refetch()}
       >
@@ -211,8 +221,11 @@ function FavouriteChannels() {
       </EmptyState>
     );
   return (
-    <>
-      <div data-nav-start>
+    <div className="relative">
+      {!pages.isLoading && channels.length >= 1 && channels.length <= 3 && (
+        <WerkEmptyStateBackground variant="corner-only" />
+      )}
+      <div data-nav-start className="relative z-[1]">
         <CardGrid shape="wide">
           {channels.map((channel) => (
             <ChannelCard
@@ -226,6 +239,8 @@ function FavouriteChannels() {
       </div>
       {!pages.isLoading && !channels.length && (
         <EmptyState
+          section="favourites"
+          meta={<Trans>0 CHANNELS · STANDBY</Trans>}
           title={<Trans>No favourite channels yet</Trans>}
           action={{
             label: <Trans>Open Live TV</Trans>,
@@ -238,6 +253,6 @@ function FavouriteChannels() {
         </EmptyState>
       )}
       <div ref={sentinel} />
-    </>
+    </div>
   );
 }

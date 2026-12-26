@@ -37,7 +37,7 @@ impl League {
 }
 
 /// Every competition offered, with ESPN's number for a soccer league's mark.
-const COMPETITIONS: [(&str, &str, &str, u32); 30] = [
+const COMPETITIONS: [(&str, &str, &str, u32); 33] = [
     ("soccer", "eng.1", "Premier League", 23),
     ("soccer", "uefa.champions", "Champions League", 2),
     ("soccer", "esp.1", "La Liga", 15),
@@ -63,6 +63,9 @@ const COMPETITIONS: [(&str, &str, &str, u32); 30] = [
     ("soccer", "fifa.world", "World Cup", 4),
     ("soccer", "uefa.euro", "Euro", 74),
     ("soccer", "conmebol.america", "Copa América", 83),
+    ("rugby", "270559", "Six Nations", 0),
+    ("rugby", "270557", "Top 14", 0),
+    ("rugby", "267979", "Premiership Rugby", 0),
     ("football", "nfl", "NFL", 0),
     ("hockey", "nhl", "NHL", 0),
     ("baseball", "mlb", "MLB", 0),

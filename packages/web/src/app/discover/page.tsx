@@ -33,6 +33,7 @@ import { NoCatalogs } from '@/components/media/no-catalogs';
 import { PageBody, PageHeader, PageMessage } from '@/components/shell/page';
 import { FilterBar } from '@/components/filter-bar';
 import { EmptyState } from '@/components/empty-state';
+import { WerkEmptyStateBackground } from '@/components/werk-empty-state-background';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 const FILTERS: { value: ItemFilter | undefined; label: string }[] = [
@@ -437,6 +438,14 @@ export function DiscoverPage({
 
         {pages.isError ? (
           <EmptyState
+            section={
+              current === 'Movie'
+                ? 'movies'
+                : current === 'Series'
+                  ? 'shows'
+                  : 'library'
+            }
+            meta={<Trans>0 TITLES · STANDBY</Trans>}
             title={<Trans>This catalog could not be read</Trans>}
             retry={() => void pages.refetch()}
           >
@@ -446,8 +455,11 @@ export function DiscoverPage({
             </Trans>
           </EmptyState>
         ) : (
-          <>
-            <div data-nav-start>
+          <div className="relative">
+            {!pages.isLoading && items.length >= 1 && items.length <= 3 && (
+              <WerkEmptyStateBackground variant="corner-only" />
+            )}
+            <div data-nav-start className="relative z-[1]">
               <MixedGrid
                 items={items}
                 client={client}
@@ -456,6 +468,14 @@ export function DiscoverPage({
             </div>
             {!pages.isLoading && !items.length && (
               <EmptyState
+                section={
+                  current === 'Movie'
+                    ? 'movies'
+                    : current === 'Series'
+                      ? 'shows'
+                      : 'library'
+                }
+                meta={<Trans>0 TITLES · STANDBY</Trans>}
                 action={
                   filter || genre
                     ? {
@@ -479,7 +499,7 @@ export function DiscoverPage({
                 )}
               </EmptyState>
             )}
-          </>
+          </div>
         )}
         {pages.isFetchingNextPage && (
           <Skeleton className="h-40 w-full rounded-xl" />

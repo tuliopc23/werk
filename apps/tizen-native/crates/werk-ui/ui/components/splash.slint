@@ -27,7 +27,7 @@ component Dot inherits Rectangle {
     width: self.size;
     height: self.size;
     border-radius: self.size / 2;
-    background: root.signal && (root.go || Start.brief) ? Theme.signal : #3a3937;
+    background: root.signal && (root.go || Start.brief) ? Theme.signal : Theme.ink.with-alpha(0.38);
     opacity: root.go || Start.brief ? 1 : 0;
 
     animate size, x, y, opacity {

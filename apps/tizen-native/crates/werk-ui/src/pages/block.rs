@@ -839,6 +839,48 @@ impl<P: Page> View for BlockView<P> {
         ui.set_overlay(ModelRc::from(self.overlay.clone()));
         ui.set_bar(self.screen.bar);
         ui.set_scrolled(self.focus.scroll > 1.0);
+        let (empty_variant, empty_meta, empty_loading) = {
+            use werk_app::chrome::Tab;
+            use werk_app::screen::Block;
+            let has_empty = self
+                .screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Empty { .. }));
+            let has_loading = self
+                .screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Loading(_)));
+            let card_count: usize = self
+                .screen
+                .blocks
+                .iter()
+                .map(|b| match b {
+                    Block::Grid { cards, .. } | Block::Rail { cards, .. } => cards.len(),
+                    Block::Matches(rows) => rows.len(),
+                    _ => 0,
+                })
+                .sum();
+            if has_empty {
+                let (variant, meta) = match self.screen.tab {
+                    Some(Tab::Sports) => ("schematic", "0 MATCHES · STANDBY"),
+                    Some(Tab::Live) => ("schematic", "0 CHANNELS · STANDBY"),
+                    Some(Tab::Library) => ("schematic", "0 TITLES · STANDBY"),
+                    Some(Tab::Discover) => ("schematic", "0 TITLES · STANDBY"),
+                    Some(Tab::Search) => ("aperture", "0 RESULTS · STANDBY"),
+                    _ => ("aperture", "0 ITEMS · STANDBY"),
+                };
+                (variant, meta, has_loading)
+            } else if (1..=3).contains(&card_count) {
+                ("ulm-corner", "", has_loading)
+            } else {
+                ("", "", has_loading)
+            }
+        };
+        ui.set_empty_variant(empty_variant.into());
+        ui.set_empty_meta(empty_meta.into());
+        ui.set_empty_loading(empty_loading);
         let backdrop = match &self.screen.backdrop {
             Some(url) => {
                 let fit = Fit::Cover {

@@ -1,10 +1,17 @@
 package club.werk.app
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.webkit.WebSettings
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import club.werk.app.bridge.AppBridge
 
@@ -20,12 +27,48 @@ fun webViewUsable(context: Context): Boolean =
 
 fun outdatedWebView(context: Context): View {
     val version = chromium(context)?.toString() ?: context.getString(R.string.webview_version_unknown)
-    val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, context.resources.displayMetrics).toInt()
-    return TextView(context).apply {
-        text = context.getString(R.string.webview_too_old, version, MIN_CHROMIUM) + "\n\n" +
-            context.getString(R.string.webview_update)
+    val dp = { v: Float -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, context.resources.displayMetrics).toInt() }
+    val pad = dp(32f)
+    return LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-        setPadding(padding, padding, padding, padding)
+        setBackgroundColor(Color.parseColor("#141413"))
+        setPadding(pad, pad, pad, pad)
+        addView(
+            TextView(context).apply {
+                text = context.getString(R.string.webview_too_old, version, MIN_CHROMIUM) + "\n\n" +
+                    context.getString(R.string.webview_update)
+                setTextColor(Color.parseColor("#F3F2EE"))
+                gravity = Gravity.CENTER
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            },
+        )
+        addView(
+            Button(context).apply {
+                text = context.getString(R.string.webview_open_store)
+                isAllCaps = false
+                setTextColor(Color.parseColor("#141413"))
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#E64415"))
+                    cornerRadius = dp(999f).toFloat()
+                }
+                setPadding(dp(28f), dp(12f), dp(28f), dp(12f))
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setOnClickListener {
+                    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))
+                    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview"))
+                    try {
+                        context.startActivity(market)
+                    } catch (_: ActivityNotFoundException) {
+                        runCatching { context.startActivity(web) }
+                    }
+                }
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(24f) },
+        )
     }
 }

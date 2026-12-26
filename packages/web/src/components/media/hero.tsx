@@ -933,7 +933,7 @@ export function Hero({
                 'relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-3 before:-inset-y-4 before:content-[""]',
                 i === index
                   ? 'w-6 bg-[var(--mtrl-sys-color-primary)]'
-                  : 'w-1.5 bg-[color-mix(in_srgb,var(--mtrl-sys-color-on-surface)_32%,transparent)] hover:bg-[color-mix(in_srgb,var(--mtrl-sys-color-on-surface)_60%,transparent)]'
+                  : 'w-1.5 bg-[var(--mtrl-sys-color-on-surface)] opacity-35 hover:opacity-65'
               )}
             />
           ))}

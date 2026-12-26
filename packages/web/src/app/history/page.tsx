@@ -37,6 +37,7 @@ import { currentHost } from '@/lib/hosts';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { FilterBar } from '@/components/filter-bar';
 import { EmptyState } from '@/components/empty-state';
+import { WerkEmptyStateBackground } from '@/components/werk-empty-state-background';
 import { SectionSwitch } from '@/components/shell/nav/sections';
 import { SessionsRow } from './_components/sessions';
 import { PillTabs } from '@/components/pill-tabs';
@@ -168,6 +169,8 @@ export function HistoryPage() {
 
       {history.isError ? (
         <EmptyState
+          section="history"
+          meta={<Trans>0 ENTRIES · STANDBY</Trans>}
           title={<Trans>Your activity could not be read</Trans>}
           retry={() => void history.refetch()}
         >
@@ -182,11 +185,17 @@ export function HistoryPage() {
           ))}
         </div>
       ) : unlisted ? (
-        <EmptyState title={<Trans>No activity on this server</Trans>}>
+        <EmptyState
+          section="history"
+          meta={<Trans>00 / HISTORY</Trans>}
+          title={<Trans>No activity on this server</Trans>}
+        >
           <Trans>This server can&apos;t list what you&apos;ve watched.</Trans>
         </EmptyState>
       ) : !entries.length ? (
         <EmptyState
+          section="history"
+          meta={<Trans>0 ENTRIES · STANDBY</Trans>}
           title={<Trans>Nothing watched yet</Trans>}
           action={
             localOnly
@@ -206,10 +215,19 @@ export function HistoryPage() {
             <Trans>What you watch shows here, day by day.</Trans>
           )}
         </EmptyState>
-      ) : view === 'days' ? (
-        <Days entries={entries} names={userId ? null : names} />
       ) : (
-        <HistoryTable entries={entries} names={userId ? null : names} />
+        <div className="relative">
+          {entries.length >= 1 && entries.length <= 3 && (
+            <WerkEmptyStateBackground variant="corner-only" />
+          )}
+          <div className="relative z-[1]">
+            {view === 'days' ? (
+              <Days entries={entries} names={userId ? null : names} />
+            ) : (
+              <HistoryTable entries={entries} names={userId ? null : names} />
+            )}
+          </div>
+        </div>
       )}
       {isFetchingNextPage && <Skeleton className="h-24 w-full rounded-xl" />}
       {!unlisted && <div ref={sentinel} />}

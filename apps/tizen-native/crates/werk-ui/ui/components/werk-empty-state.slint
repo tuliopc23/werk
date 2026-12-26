@@ -1,0 +1,179 @@
+// Werk branded empty-state and sparse-canvas backdrop for Tizen 5.5 TV.
+// Strictly non-interactive: zero FocusScope, zero TouchArea.
+
+import { Theme } from "../theme.slint";
+import { Perf } from "../models.slint";
+
+export component WerkEmptyStateBackdrop inherits Rectangle {
+    in property <string> variant: "";
+    in property <string> title: "";
+    in property <string> meta-code: "";
+    in property <bool> is-loading: false;
+
+    private property <color> grid-ink: Theme.ink.with-alpha(Theme.light ? 0.065 : 0.075);
+    private property <color> cross-ink: Theme.ink.with-alpha(Theme.light ? 0.14 : 0.145);
+    private property <color> dot-ink: Theme.ink.with-alpha(Theme.light ? 0.065 : 0.078);
+    private property <color> active-dot: Theme.signal.with-alpha(0.36);
+    private property <color> rule-ink: Theme.signal.with-alpha(0.30);
+
+    background: transparent;
+    clip: true;
+
+    // 1. Pre-rasterized transparent watermarks for true empty states (predictable 60fps on Tizen 5.5).
+    if root.variant == "aperture": Image {
+        width: parent.width;
+        height: parent.height;
+        source: Theme.light
+            ? @image-url("../assets/werk-empty-aperture-light@2x.png")
+            : @image-url("../assets/werk-empty-aperture-dark@2x.png");
+        image-fit: contain;
+        opacity: 0.92;
+    }
+
+    if root.variant == "schematic": Image {
+        width: parent.width;
+        height: parent.height;
+        source: Theme.light
+            ? @image-url("../assets/werk-empty-schematic-light@2x.png")
+            : @image-url("../assets/werk-empty-schematic-dark@2x.png");
+        image-fit: contain;
+        opacity: 0.92;
+    }
+
+    // 2. Pure Slint primitive HfG Ulm grid + bottom-right cropped 3x3 Werk dot matrix for sparse views (1-3 items).
+    if root.variant == "ulm-corner": Rectangle {
+        x: parent.width - self.width;
+        y: parent.height - self.height;
+        width: 480px;
+        height: 446px;
+        background: transparent;
+
+        // Vertical hairline grid lines
+        for gx in [94px, 248px, 403px]: Rectangle {
+            x: gx;
+            y: 0px;
+            width: 1px;
+            height: parent.height;
+            background: root.grid-ink;
+        }
+        // Horizontal hairline grid lines
+        for gy in [107px, 261px]: Rectangle {
+            x: 0px;
+            y: gy;
+            width: parent.width;
+            height: 1px;
+            background: root.grid-ink;
+        }
+
+        // Registration crosshairs at grid intersections
+        for pt in [
+            { x: 94px, y: 107px }, { x: 248px, y: 107px }, { x: 403px, y: 107px },
+            { x: 94px, y: 261px }, { x: 248px, y: 261px }, { x: 403px, y: 261px },
+        ]: Rectangle {
+            x: pt.x - 6px;
+            y: pt.y - 6px;
+            width: 12px;
+            height: 12px;
+            background: transparent;
+            Rectangle { x: 0px; y: 5.5px; width: 12px; height: 1px; background: root.cross-ink; }
+            Rectangle { x: 5.5px; y: 0px; width: 1px; height: 12px; background: root.cross-ink; }
+        }
+
+        // Cropped 3x3 Werk dot matrix (8 muted circles + 1 Signal Orange active dot)
+        for dot in [
+            { x: 94px, y: 107px }, { x: 248px, y: 107px },
+            { x: 94px, y: 261px }, { x: 248px, y: 261px }, { x: 403px, y: 261px },
+            { x: 94px, y: 416px }, { x: 248px, y: 416px }, { x: 403px, y: 416px },
+        ]: Rectangle {
+            x: dot.x - 43px;
+            y: dot.y - 43px;
+            width: 86px;
+            height: 86px;
+            border-radius: 43px;
+            background: root.dot-ink;
+        }
+
+        // Active top-right dot with ring
+        Rectangle {
+            x: 403px - 65px;
+            y: 107px - 65px;
+            width: 130px;
+            height: 130px;
+            border-radius: 65px;
+            border-width: 1px;
+            border-color: Theme.ink.with-alpha(0.14);
+            background: transparent;
+        }
+        Rectangle {
+            x: 403px - 43px;
+            y: 107px - 43px;
+            width: 86px;
+            height: 86px;
+            border-radius: 43px;
+            background: Theme.ink.with-alpha(0.045);
+        }
+        Rectangle {
+            x: 403px - 21px;
+            y: 107px - 21px;
+            width: 42px;
+            height: 42px;
+            border-radius: 21px;
+            background: root.active-dot;
+        }
+
+        // Single Signal Orange horizontal rule echo
+        Rectangle {
+            x: 170px;
+            y: 260px;
+            width: 158px;
+            height: 2px;
+            background: root.rule-ink;
+        }
+    }
+
+    // 3. Low-cost standby LED pulse (ONLY runs while is-loading && !Perf.light).
+    if root.is-loading && (root.variant == "aperture" || root.variant == "schematic"): Rectangle {
+        property <bool> bright: false;
+        x: (parent.width - self.width) / 2;
+        y: root.variant == "schematic" ? parent.height * 0.382 : parent.height * 0.492;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: Theme.signal;
+        opacity: Perf.light ? 0.38 : (self.bright ? 0.50 : 0.22);
+        animate opacity {
+            duration: Perf.light ? 0ms : 1100ms;
+            easing: ease-in-out;
+        }
+        Timer {
+            interval: 1100ms;
+            running: root.is-loading && !Perf.light;
+            triggered => { parent.bright = !parent.bright; }
+        }
+    }
+
+    // 4. Optional quiet 10-foot caption (omitted in sparse-content mode).
+    if root.title != "" || root.meta-code != "": VerticalLayout {
+        x: 64px;
+        y: parent.height - self.preferred-height - 48px;
+        width: parent.width - 128px;
+        spacing: 6px;
+        alignment: center;
+        if root.title != "": Text {
+            text: root.title;
+            color: Theme.ink.with-alpha(Theme.light ? 0.46 : 0.42);
+            font-family: "ABC Diatype Trial";
+            font-size: Theme.text-row-title;
+            font-weight: 400;
+            horizontal-alignment: center;
+        }
+        if root.meta-code != "": Text {
+            text: root.meta-code;
+            color: Theme.ink.with-alpha(Theme.light ? 0.32 : 0.28);
+            font-family: "ABC Diatype Mono Trial";
+            font-size: Theme.text-body;
+            letter-spacing: 1.9px;
+            horizontal-alignment: center;
+        }
+    }
+}

@@ -49,6 +49,8 @@ pub struct SearchPage {
     /// The term the results are for.
     searched: String,
     hints: Vec<Hint>,
+    /// Relaxed "Did you mean" suggestions when nothing matched.
+    did_you_mean: Vec<String>,
     /// Movies, shows, people and channels, each asked for on its own so none
     /// fills another's limit.
     results: Vec<Item>,
@@ -56,6 +58,49 @@ pub struct SearchPage {
     failed: usize,
     asked: usize,
     kind: Kind,
+}
+
+fn normalize_text(text: &str) -> String {
+    words(text).join(" ")
+}
+
+/// Promotes exact title matches, then prefix matches, then substring matches,
+/// preserving server order within each tier.
+fn rank_exact_first<'a>(mut list: Vec<&'a Item>, query: &str) -> Vec<&'a Item> {
+    let q = normalize_text(query);
+    if q.is_empty() {
+        return list;
+    }
+    list.sort_by_key(|item| {
+        let name = normalize_text(item.name.as_deref().unwrap_or_default());
+        if name == q {
+            0u8
+        } else if name.starts_with(&q) {
+            1u8
+        } else if name.contains(&q) {
+            2u8
+        } else {
+            3u8
+        }
+    });
+    list
+}
+
+/// Builds a shorter fallback query for "Did you mean" when an exact search
+/// returns nothing.
+fn relaxed_query(term: &str) -> Option<String> {
+    let parts: Vec<&str> = term.split_whitespace().collect();
+    if parts.len() > 1 {
+        let longest = parts.iter().max_by_key(|p| p.chars().count())?;
+        if longest.chars().count() >= 3 {
+            return Some((*longest).to_owned());
+        }
+    }
+    let chars: Vec<char> = term.trim().chars().collect();
+    if chars.len() >= 5 {
+        return Some(chars[..chars.len() - 2].iter().collect());
+    }
+    None
 }
 
 /// The words of a name, without case or accents.
@@ -124,6 +169,7 @@ impl SearchPage {
     fn search(&mut self, cx: &mut Cx<Self>, suggest: bool) {
         let term = self.typed.trim().to_owned();
         self.hints.clear();
+        self.did_you_mean.clear();
         if self.link().is_some() || term.chars().count() < 2 {
             self.searched.clear();
             self.results.clear();
@@ -159,7 +205,7 @@ impl SearchPage {
                 ("limit", "40".into()),
             ];
             let of = term.clone();
-            cx.get("/Items", query, items, move |p, _, answer| {
+            cx.get("/Items", query, items, move |p, cx, answer| {
                 if p.searched != of {
                     return;
                 }
@@ -167,6 +213,9 @@ impl SearchPage {
                 match answer {
                     Ok(found) => p.results.extend(found),
                     Err(_) => p.failed += 1,
+                }
+                if p.waiting == 0 && p.results.is_empty() && p.failed < p.asked {
+                    p.fetch_did_you_mean(cx, &of);
                 }
             });
         }
@@ -193,6 +242,39 @@ impl SearchPage {
                 }
             });
         }
+    }
+
+    fn fetch_did_you_mean(&mut self, cx: &mut Cx<Self>, term: &str) {
+        let Some(relaxed) = relaxed_query(term) else {
+            return;
+        };
+        let user = cx.client().user();
+        let of = term.to_owned();
+        let query = vec![
+            ("userId", user),
+            ("SearchTerm", relaxed),
+            ("IncludeItemTypes", "Movie,Series".into()),
+            ("Limit", SUGGESTIONS.to_string()),
+        ];
+        let names = |v: Value| -> Vec<String> {
+            v["SearchHints"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|h| h["Name"].as_str().map(str::to_owned))
+                .collect()
+        };
+        cx.get("/Search/Hints", query, names, move |p, _, answer| {
+            if p.searched == of {
+                let mut seen = Vec::new();
+                for name in answer.unwrap_or_default() {
+                    if !seen.iter().any(|s: &String| s.eq_ignore_ascii_case(&name)) {
+                        seen.push(name);
+                    }
+                }
+                p.did_you_mean = seen;
+            }
+        });
     }
 
     /// Searches a term picked rather than typed.
@@ -230,9 +312,9 @@ impl SearchPage {
         let user = client.user();
         let combine = settings::on(loader.store(), &user, "combineSearch");
         let (people, people_first) = self.people();
-        let movies = self.of("Movie");
-        let shows = self.of("Series");
-        let channels = self.of("TvChannel");
+        let movies = rank_exact_first(self.of("Movie"), &self.searched);
+        let shows = rank_exact_first(self.of("Series"), &self.searched);
+        let channels = rank_exact_first(self.of("TvChannel"), &self.searched);
         let cards = |list: &[&Item], shape| -> Vec<_> {
             list.iter().map(|i| item_card(client, i, shape)).collect()
         };
@@ -295,11 +377,13 @@ impl SearchPage {
             blocks.push(people_row.clone());
         }
         if combine {
-            let mixed: Vec<&Item> = self
-                .results
-                .iter()
-                .filter(|i| i.is("Movie") || i.is("Series"))
-                .collect();
+            let mixed: Vec<&Item> = rank_exact_first(
+                self.results
+                    .iter()
+                    .filter(|i| i.is("Movie") || i.is("Series"))
+                    .collect(),
+                &self.searched,
+            );
             blocks.push(Block::Grid {
                 shape: Shape::Poster,
                 cards: cards(&mixed, Shape::Poster),
@@ -382,6 +466,16 @@ impl Page for SearchPage {
                     title: tr1("Nothing found for “{query}”", "query", &self.searched),
                     body: "Try another spelling, or fewer words.".into(),
                 });
+                if !self.did_you_mean.is_empty() {
+                    blocks.push(Block::Heading("Did you mean".into()));
+                    blocks.push(Block::Buttons(
+                        self.did_you_mean
+                            .iter()
+                            .enumerate()
+                            .map(|(i, name)| Button::new(format!("dym:{i}"), name.clone()))
+                            .collect(),
+                    ));
+                }
                 blocks.push(Block::Buttons(vec![Button::new(
                     "discover",
                     "Browse Discover",
@@ -410,6 +504,9 @@ impl Page for SearchPage {
             _ => {
                 if let Some(i) = id.strip_prefix("hint:") {
                     let name = self.hints.get(i.parse::<usize>().ok()?)?.0.clone();
+                    self.choose(cx, &name);
+                } else if let Some(i) = id.strip_prefix("dym:") {
+                    let name = self.did_you_mean.get(i.parse::<usize>().ok()?)?.clone();
                     self.choose(cx, &name);
                 } else if let Some(i) = id.strip_prefix("recent:") {
                     let term = history(cx.loader).get(i.parse::<usize>().ok()?)?.clone();

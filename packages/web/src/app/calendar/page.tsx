@@ -507,6 +507,8 @@ export function CalendarPage({
 
         {calendar.isError ? (
           <EmptyState
+            section="calendar"
+            meta={<Trans>00 / CALENDAR</Trans>}
             title={<Trans>The calendar didn’t load</Trans>}
             retry={() => void calendar.refetch()}
           >
@@ -530,6 +532,8 @@ export function CalendarPage({
             )}
             {!calendar.isLoading && !inMonth && (
               <EmptyState
+                section="calendar"
+                meta={<Trans>0 AIRING · STANDBY</Trans>}
                 title={<Trans>Nothing airs this month</Trans>}
                 action={{
                   label: <Trans>Next month</Trans>,

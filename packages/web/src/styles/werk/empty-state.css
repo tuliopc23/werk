@@ -1,0 +1,91 @@
+/* Werk branded empty-state & sparse-canvas watermark tokens and layout. */
+
+:root,
+.dark,
+[data-mode='dark'] {
+  --werk-empty-ink: #c8c4bb;
+  --werk-empty-accent: #e64415;
+  --werk-caption-primary: rgba(200, 196, 187, 0.36);
+  --werk-caption-mono: rgba(200, 196, 187, 0.24);
+}
+
+.light,
+[data-mode='light'] {
+  --werk-empty-ink: #141413;
+  --werk-empty-accent: #e64415;
+  --werk-caption-primary: rgba(20, 20, 19, 0.42);
+  --werk-caption-mono: rgba(20, 20, 19, 0.28);
+}
+
+.werk-empty-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.werk-empty-canvas__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--werk-empty-ink);
+}
+
+.werk-empty-canvas__art--corner {
+  inset: auto 0 0 auto;
+  width: min(560px, 52vw);
+  max-width: 560px;
+  height: auto;
+}
+
+.werk-empty-canvas__caption {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-bottom: 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.werk-empty-canvas__title {
+  font-family: var(--werk-font-body, 'Host Grotesk', sans-serif);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--werk-caption-primary);
+  margin: 0;
+}
+
+.werk-empty-canvas__meta {
+  font-family: var(--werk-font-numeric, 'Fragment Mono', monospace);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--werk-caption-mono);
+  margin: 0;
+}
+
+@keyframes werkStandbyPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-perf='lite']) .werk-empty-canvas--loading .werk-standby-dot {
+    animation: werkStandbyPulse 2.2s ease-in-out infinite;
+  }
+}

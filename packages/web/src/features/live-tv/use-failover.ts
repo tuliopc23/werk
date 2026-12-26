@@ -12,21 +12,23 @@ let currentMode: 'auto' | 'offer' | 'off' = 'auto';
  * feed, and the run, with the feeds it has tried, must outlive that.
  */
 const failover = new FeedFailover((to) => {
-  if (currentMode === 'off') return;
+  if (currentMode === 'off') return false;
   if (currentMode === 'offer') {
     toast.info(t`This channel keeps freezing.`, {
       action: {
         label: t`Switch source`,
         onClick: () => {
+          failover.commitSwitch(to);
           switchFeed(to);
         },
       },
       duration: 10_000,
     });
-    return;
+    return false;
   }
-  if (!switchFeed(to)) return;
+  if (!switchFeed(to)) return false;
   toast.info(t`That feed failed. Trying the next one.`);
+  return true;
 });
 /** Set while the player is closed, until it opens again or is truly left. */
 let leaving: ReturnType<typeof setTimeout> | null = null;

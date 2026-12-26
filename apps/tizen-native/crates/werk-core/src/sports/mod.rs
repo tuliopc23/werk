@@ -12,6 +12,7 @@ mod tests;
 #[serde(rename_all = "lowercase")]
 pub enum SportKey {
     Soccer,
+    Rugby,
     Basketball,
     Football,
     Hockey,

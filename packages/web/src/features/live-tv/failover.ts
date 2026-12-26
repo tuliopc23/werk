@@ -78,13 +78,18 @@ export class FeedFailover {
   private switchedTo: string | null = null;
 
   constructor(
-    private readonly onSwitch: (to: string, from: string) => void,
+    private readonly onSwitch: (to: string, from: string) => boolean | void,
     private readonly groupOf: (
       id: string
     ) => readonly string[] | undefined = feedGroup,
     private readonly stallMs = STALL_MS,
     private readonly timers: Timers = windowTimers
   ) {}
+
+  /** Marks a deferred/offered switch as accepted so the new feed inherits `tried`. */
+  commitSwitch(to: string): void {
+    this.switchedTo = to;
+  }
 
   /** A feed began playing, by hand or by a switch. */
   play(id: string): void {
@@ -114,7 +119,8 @@ export class FeedFailover {
     if (!next) return;
     this.tried.add(next);
     this.switchedTo = next;
-    this.onSwitch(next, id);
+    const result = this.onSwitch(next, id);
+    if (result === false) this.switchedTo = null;
   }
 
   /**

@@ -130,10 +130,34 @@ function Editor({ onDone }: { onDone: () => void }) {
           onChange={(e) => setFilter(e.target.value)}
           placeholder={t`Search rows, studios or services…`}
           aria-label={t`Search rows, studios or services`}
-          className="h-10 w-full rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-4 ps-10 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)]"
+          className="h-10 w-full rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-4 ps-10 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
         />
       </div>
-      <ul ref={list} data-ui="arrange-rows" className="werk-m3e-group max-h-[52vh] overflow-y-auto">
+      {query && (
+        <p className="text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <Trans>Clear search to reorder rows.</Trans>
+        </p>
+      )}
+      {visibleRows.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] px-4 py-6 text-center">
+          <p className="text-sm text-[var(--mtrl-sys-color-on-surface-variant)]">
+            <Trans>No rows match “{filter}”.</Trans>
+          </p>
+          <Button
+            size="sm"
+            intent="gray-subtle"
+            className="rounded-full"
+            onClick={() => setFilter('')}
+          >
+            <Trans>Clear search</Trans>
+          </Button>
+        </div>
+      ) : (
+        <ul
+          ref={list}
+          data-ui="arrange-rows"
+          className="werk-m3e-group max-h-[52vh] overflow-y-auto"
+        >
         {visibleRows.map((row, index) => (
           <React.Fragment key={row.id}>
             {index === pinnedCount && pinnedCount > 0 && !query && (
@@ -160,7 +184,8 @@ function Editor({ onDone }: { onDone: () => void }) {
             />
           </React.Fragment>
         ))}
-      </ul>
+        </ul>
+      )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
         <Button
           intent="gray-subtle"

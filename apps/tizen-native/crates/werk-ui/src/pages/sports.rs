@@ -220,8 +220,26 @@ fn matched(channels: &[Value]) -> Vec<String> {
     ids.map(str::to_owned).collect()
 }
 
+/// Every sport offered on the hub, in the web app's order, with its Material icon.
+const SPORTS_LIST: [(&str, &str, &str); 9] = [
+    ("soccer", "Football", "sports-soccer"),
+    ("rugby", "Rugby", "sports-rugby"),
+    ("basketball", "Basketball", "sports-basketball"),
+    ("racing", "Motor racing", "sports-motorsport"),
+    ("football", "American football", "sports-football"),
+    ("hockey", "Ice hockey", "sports-hockey"),
+    ("baseball", "Baseball", "sports-baseball"),
+    ("tennis", "Tennis", "sports-tennis"),
+    ("mma", "Fighting", "sports-mma"),
+];
+
 pub(super) fn open(id: &str) -> Option<Action> {
     let (kind, rest) = id.split_once(':')?;
+    if kind == "sport" {
+        return Some(Action::Open(Route::Sport {
+            sport: rest.to_owned(),
+        }));
+    }
     let mut parts = rest.split('/');
     let (sport, league) = (parts.next()?.to_owned(), parts.next()?.to_owned());
     Some(Action::Open(match kind {
@@ -253,7 +271,9 @@ fn spoiler_button(hide: bool) -> Button {
     } else {
         "Hide spoilers"
     };
-    Button::new("spoilers", label).icon("eye").selected(hide)
+    Button::new("spoilers", label)
+        .icon(if hide { "eye-off" } else { "eye" })
+        .selected(hide)
 }
 
 /// Keeps a setting here and sends it to the server.
@@ -513,6 +533,22 @@ impl HubPage {
                 shape: Shape::Match,
                 cards: hub.latest.iter().map(|f| card(f, hide)).collect(),
             });
+            // Browse by sport: pinned sports first, each opening its dedicated SportPage.
+            let pinned_sports = settings::list(loader.store(), &user, "sportsPinnedSports");
+            let mut ordered: Vec<(&str, &str, &str)> = SPORTS_LIST.to_vec();
+            ordered.sort_by_key(|(key, _, _)| !pinned_sports.iter().any(|p| p == key));
+            blocks.push(Block::Heading("Browse by sport".into()));
+            blocks.push(Block::Buttons(
+                ordered
+                    .into_iter()
+                    .map(|(key, name, icon)| {
+                        let pinned = pinned_sports.iter().any(|p| p == key);
+                        Button::new(format!("sport:{key}"), name)
+                            .icon(icon)
+                            .selected(pinned)
+                    })
+                    .collect(),
+            ));
         }
     }
 
@@ -560,17 +596,6 @@ impl HubPage {
     }
 
     fn competitions(&self, loader: &Loader, blocks: &mut Vec<Block>) {
-        /// The sports in the order the web app lists them.
-        const SPORTS: [(&str, &str); 8] = [
-            ("soccer", "Football"),
-            ("basketball", "Basketball"),
-            ("football", "American football"),
-            ("racing", "Motor racing"),
-            ("mma", "Fighting"),
-            ("tennis", "Tennis"),
-            ("hockey", "Ice hockey"),
-            ("baseball", "Baseball"),
-        ];
         let user = loader.client().user();
         let mine = settings::list(loader.store(), &user, "sportsLeagues");
         let row = |c: &Value| {
@@ -604,7 +629,7 @@ impl HubPage {
         } else {
             blocks.push(Block::Lines(chosen));
         }
-        for (sport, name) in SPORTS {
+        for (sport, name, _) in SPORTS_LIST {
             let list: Vec<Line> = self
                 .catalog
                 .iter()
@@ -709,6 +734,200 @@ impl Page for HubPage {
     fn tick(&mut self, cx: &mut Cx<Self>) {
         if self.hub.as_ref().is_some_and(|h| h.live > 0) {
             self.fetch(cx);
+        }
+    }
+}
+
+/// Dedicated page for a single sport (`/sports/<sport>`): pin the sport,
+/// browse its competitions, and view today's live & scheduled fixtures.
+pub struct SportPage {
+    sport: String,
+    catalog: Vec<Value>,
+    hub: Option<Hub>,
+    error: String,
+}
+
+impl SportPage {
+    pub fn new(sport: &str) -> Self {
+        SportPage {
+            sport: sport.to_owned(),
+            catalog: Vec::new(),
+            hub: None,
+            error: String::new(),
+        }
+    }
+
+    fn label(&self) -> &str {
+        SPORTS_LIST
+            .iter()
+            .find(|(k, _, _)| *k == self.sport)
+            .map_or(self.sport.as_str(), |(_, name, _)| *name)
+    }
+
+    fn fetch_hub(&mut self, cx: &mut Cx<Self>) {
+        let leagues: Vec<String> = self
+            .catalog
+            .iter()
+            .filter(|c| c["sport"] == self.sport)
+            .filter_map(|c| c["key"].as_str().map(str::to_owned))
+            .collect();
+        if leagues.is_empty() {
+            return;
+        }
+        let date = jiff::Zoned::now().date().to_string();
+        let tz = jiff::Zoned::now().offset().seconds() / 60;
+        cx.get(
+            "/Werk/Sports/Hub",
+            vec![
+                ("date", date),
+                ("leagues", leagues.join(",")),
+                ("tz", (-tz).to_string()),
+            ],
+            |v| serde_json::from_value(v).ok(),
+            |p, _, answer| match answer {
+                Ok(None) => p.error = UNREADABLE.into(),
+                Ok(hub) => {
+                    p.hub = hub;
+                    p.error.clear();
+                }
+                Err(error) => p.error = error,
+            },
+        );
+    }
+}
+
+impl Page for SportPage {
+    fn open(&mut self, cx: &mut Cx<Self>) {
+        cx.get(
+            "/Werk/Sports/Catalog",
+            Vec::new(),
+            |v| listed(&v, "competitions"),
+            |p, cx, answer| {
+                if let Ok(catalog) = answer {
+                    p.catalog = catalog;
+                    p.fetch_hub(cx);
+                }
+            },
+        );
+    }
+
+    fn screen(&self, loader: &Loader) -> Screen {
+        let user = loader.client().user();
+        let hide = hide_scores(loader);
+        let pinned_sports = settings::list(loader.store(), &user, "sportsPinnedSports");
+        let is_pinned = pinned_sports.iter().any(|s| s == &self.sport);
+        let followed_leagues = settings::list(loader.store(), &user, "sportsLeagues");
+
+        let mut blocks = vec![
+            Block::Title(self.label().to_owned()),
+            Block::Buttons(vec![
+                Button::new("pin-sport", if is_pinned { "Pinned" } else { "Pin sport" })
+                    .icon("pin")
+                    .selected(is_pinned),
+                spoiler_button(hide),
+            ]),
+        ];
+
+        // Today's fixtures for this sport.
+        if let Some(hub) = &self.hub {
+            let mut any = false;
+            for group in &hub.groups {
+                if group.fixtures.is_empty() {
+                    continue;
+                }
+                any = true;
+                blocks.push(Block::Buttons(vec![Button::new(
+                    format!("competition:{}", group.competition.key),
+                    &group.competition.name,
+                )]));
+                blocks.push(Block::Matches(
+                    group
+                        .fixtures
+                        .iter()
+                        .map(|f| match_row(f, hide, ""))
+                        .collect(),
+                ));
+            }
+            if !any {
+                blocks.push(Block::Text("No matches scheduled today.".into()));
+            }
+        } else if !self.error.is_empty() {
+            blocks.extend(failed("Sport could not be read", &self.error));
+        } else if !self.catalog.is_empty() {
+            blocks.push(Block::Loading(Shape::Match));
+        }
+
+        // Competitions for this sport, followed leagues first.
+        let mut comps: Vec<&Value> = self
+            .catalog
+            .iter()
+            .filter(|c| c["sport"] == self.sport)
+            .collect();
+        comps.sort_by_key(|c| {
+            let key = c["key"].as_str().unwrap_or("");
+            !followed_leagues.iter().any(|l| l == key)
+        });
+        if !comps.is_empty() {
+            blocks.push(Block::Heading("Competitions".into()));
+            let lines: Vec<Line> = comps
+                .into_iter()
+                .filter_map(|c| {
+                    let key = c["key"].as_str()?;
+                    let followed = followed_leagues.iter().any(|l| l == key);
+                    let mut line = Line::new(format!("competition:{key}"), c["name"].as_str()?)
+                        .tail(Tail::Chevron);
+                    if followed {
+                        line = line.value("Pinned");
+                    }
+                    line.image = c["logoDark"]
+                        .as_str()
+                        .or_else(|| c["logo"].as_str())
+                        .map(str::to_owned);
+                    Some(line)
+                })
+                .collect();
+            blocks.push(Block::Lines(lines));
+        }
+
+        Screen {
+            blocks,
+            bar: true,
+            tab: Some(Tab::Sports),
+            ..Default::default()
+        }
+    }
+
+    fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
+        match id {
+            "pin-sport" => flip_pin(cx, "sportsPinnedSports", &self.sport),
+            "spoilers" => flip_spoilers(cx),
+            "retry" => self.fetch_hub(cx),
+            _ => {
+                if let Some(key) = id.strip_prefix("pin-league:") {
+                    flip_pin(cx, "sportsLeagues", key);
+                    return None;
+                }
+                return open(id);
+            }
+        }
+        None
+    }
+
+    fn hold(&mut self, cx: &mut Cx<Self>, id: &str) {
+        if let Some(key) = id.strip_prefix("competition:") {
+            let user = cx.client().user();
+            let followed = settings::list(cx.loader.store(), &user, "sportsLeagues")
+                .iter()
+                .any(|l| l == key);
+            let label = if followed {
+                "Unpin competition"
+            } else {
+                "Pin competition"
+            };
+            cx.menu(
+                "Competition",
+                vec![Line::new(format!("pin-league:{key}"), label)],
+            );
         }
     }
 }

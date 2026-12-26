@@ -1,6 +1,7 @@
 package club.werk.app
 
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,7 @@ import club.werk.app.logs.AppLog
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -43,7 +45,10 @@ class Updater(
 ) {
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "updates") }
     private val main = Handler(Looper.getMainLooper())
-    private val client = OkHttpClient()
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build()
     private val folder = File(activity.cacheDir, "updates")
     private val installed = if ("-nightly" in BuildConfig.VERSION_NAME) "nightly" else "stable"
     private var channel = installed
@@ -68,6 +73,9 @@ class Updater(
                         ?.let { activity.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 // Android ends the app to replace it.
                 PackageInstaller.STATUS_SUCCESS -> {}
+                PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                    worker.execute { report("ready", ready?.version) }
+                }
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status"
                     AppLog.w(TAG, "install failed: $message")
@@ -98,9 +106,12 @@ class Updater(
     }
 
     fun onResume() {
-        if (installing && canInstall()) {
-            installing = false
+        if (!installing) return
+        installing = false
+        if (canInstall()) {
             worker.execute { apply() }
+        } else {
+            worker.execute { report("ready", ready?.version) }
         }
     }
 
@@ -133,14 +144,25 @@ class Updater(
             val name = apk["name"]!!.jsonPrimitive.content
             report("downloading", version)
             val file = File(folder.apply { mkdirs() }, name.removeSuffix(XZ))
-            fetch("$feed/$name").use { response ->
-                val body = response.body.byteStream()
-                val bytes = if (name.endsWith(XZ)) XZInputStream(body, MAX_UNPACK_KB) else body
-                file.outputStream().use { bytes.copyTo(it) }
-            }
-            if (sha256(file) != apk["sha256"]!!.jsonPrimitive.content) {
-                file.delete()
-                return@execute report("error", error = activity.getString(R.string.update_damaged))
+            val tmp = File(folder, "${file.name}.tmp")
+            try {
+                fetch("$feed/$name").use { response ->
+                    val body = response.body.byteStream()
+                    val bytes = if (name.endsWith(XZ)) XZInputStream(body, MAX_UNPACK_KB) else body
+                    tmp.outputStream().use { bytes.copyTo(it) }
+                }
+                if (sha256(tmp) != apk["sha256"]!!.jsonPrimitive.content) {
+                    tmp.delete()
+                    return@execute report("error", error = activity.getString(R.string.update_damaged))
+                }
+                if (file.exists()) file.delete()
+                if (!tmp.renameTo(file)) {
+                    tmp.copyTo(file, overwrite = true)
+                    tmp.delete()
+                }
+            } catch (e: Exception) {
+                tmp.delete()
+                throw e
             }
             ready = Ready(file, version)
             report("ready", version)
@@ -158,13 +180,33 @@ class Updater(
         val update = ready ?: return
         if (!canInstall()) {
             installing = true
-            activity.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
-            )
+            main.post {
+                val unknown = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${activity.packageName}"),
+                )
+                try {
+                    activity.startActivity(unknown)
+                } catch (_: ActivityNotFoundException) {
+                    try {
+                        activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                    } catch (_: ActivityNotFoundException) {
+                        installing = false
+                        worker.execute {
+                            report(
+                                "error",
+                                update.version,
+                                activity.getString(R.string.update_install_failed, "Install permission unavailable"),
+                            )
+                        }
+                    }
+                }
+            }
             return
         }
+        val installer = activity.packageManager.packageInstaller
+        var sessionId: Int? = null
         try {
-            val installer = activity.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(activity.packageName)
                 // The default, internal storage only, refuses to update an app on an SD card used as internal storage.
@@ -175,6 +217,7 @@ class Updater(
                 }
             }
             val id = installer.createSession(params)
+            sessionId = id
             UpdatedReceiver.expect(activity, update.version)
             installer.openSession(id).use { session ->
                 session.openWrite("update.apk", 0, update.file.length()).use { out ->
@@ -188,6 +231,7 @@ class Updater(
                 session.commit(done.intentSender)
             }
         } catch (e: Exception) {
+            sessionId?.let { id -> runCatching { installer.abandonSession(id) } }
             AppLog.w(TAG, "install", e)
             report("error", update.version, activity.getString(R.string.update_install_failed, e.message))
         }

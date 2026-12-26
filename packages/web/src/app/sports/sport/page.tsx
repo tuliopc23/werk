@@ -113,6 +113,7 @@ export function SportDetailPage({ sport }: { sport: string }) {
   }
 
   const pinnedSport = sportPins.has(validSport);
+  const matchCount = visible.length;
 
   return (
     <PageBody>
@@ -142,7 +143,7 @@ export function SportDetailPage({ sport }: { sport: string }) {
               onChange={(e) => setFilter(e.target.value)}
               placeholder={t`Filter leagues`}
               aria-label={t`Filter leagues`}
-              className="h-9 w-44 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-3 ps-9 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)] focus-visible:outline-none sm:w-56"
+              className="h-9 w-44 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-3 ps-9 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:w-56"
             />
           </div>
           <button
@@ -161,10 +162,14 @@ export function SportDetailPage({ sport }: { sport: string }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-[14rem_1fr]">
+      <div
+        data-nav-start
+        className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-[14rem_1fr]"
+      >
         {/* Region / Country Sidebar (horizontal pill rail on mobile) */}
         <nav
           aria-label={t`Regions`}
+          data-nav-group
           className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
         >
           {regions.map((r) => {
@@ -198,7 +203,7 @@ export function SportDetailPage({ sport }: { sport: string }) {
                   )}
                   <span className="truncate">{r.label}</span>
                 </span>
-                <span className="font-mono text-xs tabular-nums opacity-65">
+                <span className="text-xs tabular-nums opacity-65">
                   {r.count}
                 </span>
               </button>
@@ -207,9 +212,24 @@ export function SportDetailPage({ sport }: { sport: string }) {
         </nav>
 
         {/* Segmented League List */}
-        <div>
+        <div data-nav-group className="space-y-3">
+          {query && (
+            <p className="text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+              <Trans>Searching all regions ({matchCount})</Trans>
+            </p>
+          )}
           {visible.length === 0 ? (
-            <EmptyState title={<Trans>No leagues match</Trans>} />
+            <EmptyState
+              title={<Trans>No leagues match</Trans>}
+              action={
+                query
+                  ? {
+                      label: <Trans>Clear filter</Trans>,
+                      onClick: () => setFilter(''),
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <div className="werk-m3e-group">
               {visible.map((c) => {
@@ -253,6 +273,12 @@ export function SportDetailPage({ sport }: { sport: string }) {
                           {subtitle}
                         </span>
                       </span>
+                      <span
+                        aria-hidden
+                        className="inline-flex size-8 shrink-0 items-center justify-center text-[var(--mtrl-sys-color-on-surface-variant)]"
+                      >
+                        <IconChevron className="size-5 rtl:-scale-x-100" />
+                      </span>
                     </a>
                     <button
                       type="button"
@@ -272,13 +298,6 @@ export function SportDetailPage({ sport }: { sport: string }) {
                     >
                       {pinned ? <IconStarFill /> : <IconStar />}
                     </button>
-                    <a
-                      href={`#${to.competition(c.key)}`}
-                      aria-label={c.name}
-                      className="inline-flex size-8 shrink-0 items-center justify-center text-[var(--mtrl-sys-color-on-surface-variant)]"
-                    >
-                      <IconChevron className="size-5 rtl:-scale-x-100" />
-                    </a>
                   </div>
                 );
               })}

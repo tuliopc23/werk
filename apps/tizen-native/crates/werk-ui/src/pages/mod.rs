@@ -76,6 +76,7 @@ pub fn build(route: &Route, prefs: &Prefs) -> Box<dyn View> {
             },
         ),
         Route::Sports => view(route, sports::HubPage::default()),
+        Route::Sport { sport } => view(route, sports::SportPage::new(sport)),
         Route::Competition { sport, league } => {
             view(route, sports::CompetitionPage::new(sport, league))
         }
@@ -108,7 +109,7 @@ pub fn page_of(route: &Route) -> crate::Page {
         Route::Report => Page::Settings,
         Route::Cast { .. } | Route::Party { .. } => Page::Settings,
         Route::Home => Page::Home,
-        Route::Sports => Page::Sports,
+        Route::Sports | Route::Sport { .. } => Page::Sports,
         Route::Competition { .. } => Page::Competition,
         Route::Team { .. } => Page::Team,
         Route::Match { .. } => Page::Match,

@@ -455,6 +455,8 @@ export function DownloadsPage() {
 
         {!mine.length && (
           <EmptyState
+            section="downloads"
+            meta={<Trans>0 DOWNLOADS · STANDBY</Trans>}
             title={<Trans>Nothing downloaded yet</Trans>}
             action={{
               label: <Trans>Browse Discover</Trans>,

@@ -74,7 +74,7 @@ export function parseTitleEmoji(raw: string): ParsedTitleEmoji {
     .trim();
   return {
     ...(icon ? { icon } : {}),
-    text: cleaned || raw.trim(),
+    text: cleaned || (icon ? '' : raw.trim()),
   };
 }
 

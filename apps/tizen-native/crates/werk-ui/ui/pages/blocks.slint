@@ -6,6 +6,7 @@ import { Perf, Router } from "../models.slint";
 import { Glass } from "../components/glass.slint";
 import { Mark } from "../components/mark.slint";
 import { PreviewArt } from "../components/preview.slint";
+import { WerkEmptyStateBackdrop } from "../components/werk-empty-state.slint";
 
 export struct BlockCell {
     // werk_app::screen::Kind, in order.
@@ -77,6 +78,9 @@ export global Blocks {
     in property <image> backdrop;
     in property <bool> bar;
     in property <bool> scrolled;
+    in property <string> empty-variant;
+    in property <string> empty-meta;
+    in property <bool> empty-loading;
 }
 
 export global Icons {
@@ -98,8 +102,21 @@ export global Icons {
         if name == "minus" { return @image-url("../icons/minus.svg"); }
         if name == "heart" { return @image-url("../icons/heart.svg"); }
         if name == "heart-fill" { return @image-url("../icons/heart-fill.svg"); }
+        if name == "star" { return @image-url("../icons/star-fill.svg"); }
+        if name == "rotate-ccw" { return @image-url("../icons/retry.svg"); }
         if name == "check" { return @image-url("../icons/check.svg"); }
         if name == "eye" { return @image-url("../icons/eye.svg"); }
+        if name == "eye-off" { return @image-url("../icons/eye-off.svg"); }
+        if name == "pin" { return @image-url("../icons/pin.svg"); }
+        if name == "sports-soccer" { return @image-url("../icons/sports-soccer.svg"); }
+        if name == "sports-rugby" { return @image-url("../icons/sports-rugby.svg"); }
+        if name == "sports-basketball" { return @image-url("../icons/sports-basketball.svg"); }
+        if name == "sports-motorsport" { return @image-url("../icons/sports-motorsport.svg"); }
+        if name == "sports-football" { return @image-url("../icons/sports-football.svg"); }
+        if name == "sports-hockey" { return @image-url("../icons/sports-hockey.svg"); }
+        if name == "sports-baseball" { return @image-url("../icons/sports-baseball.svg"); }
+        if name == "sports-tennis" { return @image-url("../icons/sports-tennis.svg"); }
+        if name == "sports-mma" { return @image-url("../icons/sports-mma.svg"); }
         if name == "info" { return @image-url("../icons/info.svg"); }
         if name == "list-plus" { return @image-url("../icons/list-plus.svg"); }
         if name == "retry" { return @image-url("../icons/retry.svg"); }
@@ -154,7 +171,7 @@ component PictureCell inherits Rectangle {
     private property <bool> person: c.kind == 8;
     private property <bool> channel: c.kind == 9;
     private property <length> art: c.kind == 6 ? c.w * 1.5 : c.kind == 7 ? 171px : c.kind == 8 ? 132px : 161px;
-    private property <length> radius: person ? 66px : 20px;
+    private property <length> radius: person ? 66px : (c.focused && Router.pressed ? Theme.radius-pressed : Theme.radius-lg);
 
     lift := Rectangle {
         x: 0;
@@ -163,15 +180,22 @@ component PictureCell inherits Rectangle {
         height: root.art;
         transform-scale: c.focused && Router.pressed ? 0.97 : 1;
         transform-origin: { x: self.width / 2, y: self.height / 2 };
-        animate y { duration: Perf.light ? 0ms : 220ms; easing: ease-out; }
+        animate y {
+            duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+            easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
         animate transform-scale { duration: Perf.light ? 0ms : 90ms; easing: ease-out; }
 
         if c.focused: Ring { radius: root.radius; around-width: parent.width; around-height: parent.height; }
         Rectangle {
             border-radius: root.radius;
-            background: Theme.raised;
+            background: c.focused ? Theme.surface-container-high : Theme.surface-container-low;
             border-width: 1px;
-            border-color: Theme.border;
+            border-color: Theme.outline-variant;
+            animate border-radius {
+                duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+                easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+            }
         }
         if c.image.width == 0: Label {
             x: 8px;
@@ -199,7 +223,7 @@ component PictureCell inherits Rectangle {
             background: Theme.signal;
             Label {
                 text: c.watched ? "✓" : c.unwatched;
-                color: white;
+                color: Theme.on-signal;
                 font-size: Theme.text-label;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -254,12 +278,17 @@ component PictureCell inherits Rectangle {
 
 component ButtonCell inherits Glass {
     in property <BlockCell> c;
+    radius: c.focused && Router.pressed ? Theme.radius-pill-pressed : self.height / 2;
     focused: c.focused;
     strong: c.primary || c.selected;
     transform-scale: c.focused && Router.pressed ? 0.95 : 1;
     transform-origin: { x: self.width / 2, y: self.height / 2 };
+    animate radius {
+        duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+        easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+    }
     animate transform-scale { duration: Perf.light ? 0ms : 90ms; easing: ease-out; }
-    private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
+    private property <color> fg: c.focused ? Theme.canvas : c.selected && !c.primary ? Theme.signal : Theme.ink;
     // How far in, along the foot of the pill.
     if c.progress > 0: Rectangle {
         x: parent.height / 2;
@@ -298,10 +327,14 @@ component ButtonCell inherits Glass {
 
 component LineCell inherits Glass {
     in property <BlockCell> c;
-    radius: 18px;
+    radius: c.focused && Router.pressed ? Theme.radius-pressed : Theme.radius-group-outer;
     frost: false;
     focused: c.focused;
     strong: c.selected;
+    animate radius {
+        duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+        easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+    }
     private property <color> fg: c.focused ? Theme.canvas : Theme.ink;
     private property <color> soft: c.focused ? Theme.canvas.with-alpha(0.7) : Theme.muted;
     private property <length> text-x: c.image.width > 0 ? 92px : 18px;
@@ -476,12 +509,17 @@ component CellView inherits Rectangle {
     }
     // A match: the sides and the score on a card.
     if c.kind == 10: Rectangle {
-        if c.focused: Ring { radius: 20px; around-width: parent.width; around-height: parent.height; }
+        private property <length> card-radius: c.focused && Router.pressed ? Theme.radius-pressed : Theme.radius-group-outer;
+        if c.focused: Ring { radius: parent.card-radius; around-width: parent.width; around-height: parent.height; }
         Rectangle {
-            border-radius: 20px;
-            background: Theme.raised;
+            border-radius: parent.card-radius;
+            background: c.focused ? Theme.surface-container-high : Theme.surface-container-low;
             border-width: 1px;
-            border-color: Theme.border;
+            border-color: Theme.outline-variant;
+            animate border-radius {
+                duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+                easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+            }
         }
         Label {
             x: 18px;
@@ -532,10 +570,10 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 19: Rectangle {
-        border-radius: 28px;
-        background: Theme.raised;
+        border-radius: Theme.radius-xl;
+        background: Theme.surface-container;
         border-width: 1px;
-        border-color: Theme.border;
+        border-color: Theme.outline-variant;
         Label {
             y: 16px;
             width: parent.width;
@@ -633,8 +671,8 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 21: Rectangle {
-        property <color> ink: c.focused ? Theme.video-ink : c.title == "" || c.watched ? Theme.muted : Theme.ink;
-        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
+        property <color> ink: c.focused ? Theme.canvas : c.title == "" || c.watched ? Theme.muted : Theme.ink;
+        property <color> soft: c.focused ? Theme.canvas.with-alpha(0.75) : Theme.muted;
         border-radius: 12px;
         background: c.focused ? Theme.ink : Theme.raised;
         opacity: c.watched && !c.focused ? 0.55 : 1;
@@ -682,8 +720,8 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 23: Rectangle {
-        property <color> ink: c.focused ? Theme.video-ink : Theme.ink;
-        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
+        property <color> ink: c.focused ? Theme.canvas : Theme.ink;
+        property <color> soft: c.focused ? Theme.canvas.with-alpha(0.75) : Theme.muted;
         border-radius: 12px;
         background: c.focused ? Theme.ink : Theme.raised;
         Label {
@@ -738,11 +776,17 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 27: fx := Rectangle {
-        property <color> ink: c.focused ? Theme.video-ink : Theme.ink;
-        property <color> soft: c.focused ? Theme.video-ink : Theme.muted;
+        property <color> ink: c.focused ? Theme.canvas : Theme.ink;
+        property <color> soft: c.focused ? Theme.canvas.with-alpha(0.75) : Theme.muted;
         property <length> middle: self.width / 2 + 40px;
-        border-radius: 12px;
-        background: c.focused ? Theme.ink : Theme.raised;
+        border-radius: c.focused && Router.pressed ? Theme.radius-pressed : Theme.radius-md;
+        background: c.focused ? Theme.ink : Theme.surface-container-low;
+        border-width: c.focused ? 0px : 1px;
+        border-color: Theme.outline-variant;
+        animate border-radius {
+            duration: Perf.light ? 0ms : Theme.motion-spatial-fast;
+            easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
+        }
         Rectangle {
             x: 12px;
             y: (parent.height - self.height) / 2;
@@ -813,7 +857,7 @@ component CellView inherits Rectangle {
     }
     if c.kind == 28: Rectangle {
         border-radius: 10px;
-        background: c.selected ? Theme.raised.brighter(20%) : Theme.raised;
+        background: c.selected ? Theme.secondary-container : Theme.raised;
         border-width: c.focused ? 2.5px : 0px;
         border-color: Theme.ring;
         Rectangle {
@@ -853,10 +897,10 @@ component CellView inherits Rectangle {
         horizontal-alignment: right;
     }
     if c.kind == 30: Rectangle {
-        border-radius: 10px;
-        background: Theme.raised;
-        border-width: c.focused ? 2.5px : 0px;
-        border-color: Theme.ring;
+        border-radius: Theme.radius-md;
+        background: Theme.surface-container-low;
+        border-width: c.focused ? 2.5px : 1px;
+        border-color: c.focused ? Theme.ring : Theme.outline-variant;
         Label {
             x: 16px;
             y: 6px;
@@ -901,10 +945,10 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 31: Rectangle {
-        border-radius: 16px;
+        border-radius: Theme.radius-lg;
         border-width: 1px;
-        border-color: Theme.muted.with-alpha(0.25);
-        background: Theme.raised;
+        border-color: Theme.outline-variant;
+        background: Theme.surface-container-low;
         Rectangle {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
@@ -935,7 +979,7 @@ component CellView inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 text: c.value;
-                color: c.focused ? Theme.video-ink : Theme.ink;
+                color: c.focused ? Theme.canvas : Theme.ink;
                 font-size: Theme.text-small;
                 horizontal-alignment: center;
             }
@@ -1059,7 +1103,7 @@ export component BlockPage inherits Rectangle {
             source: Blocks.backdrop;
             image-fit: cover;
             opacity: Blocks.scrolled ? 0.25 : 0.55;
-            animate opacity { duration: 250ms; }
+            animate opacity { duration: Perf.light ? 0ms : 250ms; }
         }
         Rectangle {
             background: @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.with-alpha(0.7) 45%, Theme.canvas.with-alpha(0.1) 100%);
@@ -1067,6 +1111,13 @@ export component BlockPage inherits Rectangle {
         Rectangle {
             background: @linear-gradient(180deg, Theme.canvas.with-alpha(0) 40%, Theme.canvas 100%);
         }
+    }
+    if Blocks.empty-variant != "" && Blocks.backdrop.width == 0: WerkEmptyStateBackdrop {
+        width: parent.width;
+        height: parent.height;
+        variant: Blocks.empty-variant;
+        meta-code: Blocks.empty-meta;
+        is-loading: Blocks.empty-loading;
     }
     for c in Blocks.cells: CellView {
         x: c.x;
@@ -1082,7 +1133,7 @@ export component BlockPage inherits Rectangle {
 // The menu or dialog over a page, drawn above the top bar.
 export component BlockOverlay inherits Rectangle {
     background: Blocks.overlay.length > 0 ? Theme.scrim-strong : transparent;
-    animate background { duration: 150ms; }
+    animate background { duration: Perf.light ? 0ms : 150ms; }
     // A menu or dialog rises into place.
     if Blocks.overlay.length > 0: Rectangle {
         property <bool> shown;

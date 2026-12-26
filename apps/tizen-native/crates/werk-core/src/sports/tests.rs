@@ -106,7 +106,7 @@ async fn a_server_without_sports_routes_has_them_read_from_espn() {
     };
 
     let catalog = get("/Werk/Sports/Catalog", &[]).await;
-    assert_eq!(catalog["competitions"].as_array().map(Vec::len), Some(30));
+    assert_eq!(catalog["competitions"].as_array().map(Vec::len), Some(33));
     assert_eq!(catalog["defaults"][0], "soccer/eng.1");
 
     let query = [

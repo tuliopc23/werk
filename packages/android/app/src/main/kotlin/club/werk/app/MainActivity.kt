@@ -415,6 +415,7 @@ class MainActivity : ComponentActivity() {
     private fun removeSplash() = runOnUiThread {
         splash?.let { (it.parent as? ViewGroup)?.removeView(it) }
         splash = null
+        if (onTv()) page.view.requestFocus()
     }
 
     /** Into the shared Downloads folder, which needs storage access before Android 10. */

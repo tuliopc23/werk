@@ -53,7 +53,7 @@ import { EmptyState } from '@/components/empty-state';
 
 const BiCog = createWerkIcon('settings');
 const BiHistory = createWerkIcon('history');
-const BiMicrophone = createWerkIcon('headphones');
+const BiMicrophone = createWerkIcon('mic');
 const BiPlayCircle = createWerkIcon('play_circle');
 const BiSearch = createWerkIcon('search');
 const BiX = createWerkIcon('close');
@@ -245,7 +245,9 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
 
   // Only kinds this search found are offered; a kind the next search lacks
   // falls back to everything rather than to an empty page.
-  const mixedItems = mixed.isPlaceholderData ? [] : (mixed.data?.Items ?? []);
+  const mixedItems = mixed.isPlaceholderData
+    ? []
+    : rankExactFirst(mixed.data?.Items ?? [], query, (i) => i.Name ?? '');
   const kindItems: Partial<Record<FoundKind, BaseItemDto[]>> = {
     movies: combine ? mixedItems.filter((i) => i.Type === 'Movie') : movieItems,
     shows: combine ? mixedItems.filter((i) => i.Type === 'Series') : showItems,
@@ -287,6 +289,14 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
           type="search"
           autoComplete="off"
           enterKeyHint="search"
+          role="combobox"
+          aria-expanded={hints.length > 0}
+          aria-controls="search-suggestions-list"
+          aria-activedescendant={
+            activeHint >= 0 && hints[activeHint]
+              ? `search-hint-${activeHint}`
+              : undefined
+          }
           value={term}
           onValueChange={setTerm}
           onKeyDown={(e) => {
@@ -327,6 +337,7 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
       {link && <LinkRow link={link} text={typed} />}
       {hints.length > 0 && (
         <ul
+          id="search-suggestions-list"
           data-ui="search-suggestions"
           role="listbox"
           className="werk-m3e-group max-w-xl"
@@ -334,6 +345,7 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
           {hints.map((hint, idx) => (
             <li
               key={hint.Id}
+              id={`search-hint-${idx}`}
               role="option"
               aria-selected={idx === activeHint}
               data-ui="search-suggestion"
@@ -383,7 +395,7 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
               <li
                 key={term}
                 data-ui="search-history-item"
-                className="flex items-center rounded-lg transition-colors hover:bg-white/[0.04]"
+                className="flex items-center rounded-lg transition-colors hover:bg-[var(--mtrl-sys-color-surface-container-high)]"
               >
                 {/* A TV, with no remove button, holds Select for it. */}
                 <ContextMenu>
@@ -448,7 +460,7 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
                 {shownKind === 'all' &&
                   (combine ? (
                     <MixedGrid
-                      items={mixed.data?.Items ?? []}
+                      items={mixedItems}
                       client={client}
                       loading={mixed.isLoading}
                     />
@@ -501,12 +513,19 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
         </div>
       )}
       {searching && !loading && !found && failed && (
-        <EmptyState title={<Trans>Search didn’t answer</Trans>} retry={retry}>
+        <EmptyState
+          variant="aperture"
+          meta={<Trans>00 / SEARCH</Trans>}
+          title={<Trans>Search didn’t answer</Trans>}
+          retry={retry}
+        >
           <Trans>The server couldn’t be reached. Try again in a moment.</Trans>
         </EmptyState>
       )}
       {searching && !loading && !found && !failed && (
         <EmptyState
+          variant="aperture"
+          meta={<Trans>0 RESULTS · STANDBY</Trans>}
           title={<Trans>Nothing found for “{query}”</Trans>}
           action={{
             label: <Trans>Browse Discover</Trans>,
@@ -529,9 +548,9 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
                 </button>
               ))}
             </div>
-          ) : (
+          ) : !fallbackHints.isLoading ? (
             <Trans>Try another spelling, or fewer words.</Trans>
-          )}
+          ) : null}
         </EmptyState>
       )}
       {!searching && (

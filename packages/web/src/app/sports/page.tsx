@@ -192,9 +192,7 @@ function SportsHome({
   const nowDate = new Date(noon(day));
   const weekdayShort = new Intl.DateTimeFormat(undefined, {
     weekday: 'short',
-  })
-    .format(nowDate)
-    .toUpperCase();
+  }).format(nowDate);
   const dayNum = nowDate.getDate();
 
   const pinnedLeagues = leagues.list
@@ -206,7 +204,25 @@ function SportsHome({
   );
 
   return (
-    <div className="mt-5 space-y-8">
+    <div data-nav-start className="mt-5 space-y-8">
+      {/* Error banner if today's scores failed to load */}
+      {hubToday.isError && !hubToday.data && (
+        <EmptyState
+          section="sports"
+          meta={<Trans>00 / SPORTS</Trans>}
+          title={<Trans>Sports could not be read</Trans>}
+          retry={() => {
+            void hubToday.refetch();
+            void hubYesterday.refetch();
+          }}
+        >
+          <Trans>
+            The scores service did not answer. Check the connection and try
+            again.
+          </Trans>
+        </EmptyState>
+      )}
+
       {/* 1. Featured Match Hero Rail */}
       {hubToday.isLoading && !hubToday.data ? (
         <div className="flex gap-4 overflow-hidden">
@@ -220,6 +236,8 @@ function SportsHome({
       ) : featured.length > 0 ? (
         <div
           data-ui="sports-hero-rail"
+          data-nav-row
+          data-nav-group
           className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10"
         >
           {featured.map((f) => (
@@ -231,6 +249,8 @@ function SportsHome({
       {/* 2. Circular Quick-Action Strip: Search · Today · Pinned Sports & Leagues */}
       <div
         data-ui="sports-quick-actions"
+        data-nav-row
+        data-nav-group
         className="flex items-start justify-start gap-5 overflow-x-auto pb-1 sm:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <QuickCircle
@@ -242,10 +262,10 @@ function SportsHome({
 
         <QuickCircle label={t`Today`} onClick={onOpenToday}>
           <span className="flex flex-col items-center leading-none">
-            <span className="text-[10px] font-bold tracking-wider text-[var(--mtrl-sys-color-primary)]">
+            <span className="text-xs font-bold text-[var(--mtrl-sys-color-primary)]">
               {weekdayShort}
             </span>
-            <span className="mt-0.5 font-mono text-xl font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
+            <span className="mt-0.5 text-xl font-bold tabular-nums text-[var(--mtrl-sys-color-on-surface)]">
               {dayNum}
             </span>
           </span>
@@ -291,7 +311,11 @@ function SportsHome({
               <Trans>Latest results</Trans>
             </h2>
           </div>
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10">
+          <div
+            data-nav-row
+            data-nav-group
+            className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10"
+          >
             {results.map((f) => (
               <CompactMatchCard key={f.id} fixture={f} variant="result" />
             ))}
@@ -306,6 +330,8 @@ function SportsHome({
         </h2>
         <div
           data-ui="browse-by-sport"
+          data-nav-row
+          data-nav-group
           className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10"
         >
           {SPORT_ORDER.map((sport) => {
@@ -315,13 +341,19 @@ function SportsHome({
                 key={sport}
                 href={`#${to.sport(sport)}`}
                 data-ui="sport-tile"
+                data-nav-card
                 className="group relative flex h-28 w-36 shrink-0 flex-col items-center justify-center gap-2.5 rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] px-3 text-center transition-all hover:-translate-y-0.5 hover:bg-[var(--mtrl-sys-color-surface-container-high)] active:scale-[0.97] active:rounded-[10px]"
               >
                 {pinned && (
-                  <span
-                    aria-hidden
-                    className="absolute end-2.5 top-2.5 size-1.5 rounded-full bg-[var(--mtrl-sys-color-primary)]"
-                  />
+                  <>
+                    <span
+                      aria-hidden
+                      className="absolute end-2.5 top-2.5 size-1.5 rounded-full bg-[var(--mtrl-sys-color-primary)]"
+                    />
+                    <span className="sr-only">
+                      <Trans>Pinned</Trans>
+                    </span>
+                  </>
                 )}
                 <SportIcon
                   sport={sport}
@@ -353,7 +385,11 @@ function SportsHome({
               <PiCaretRightBold className="size-3.5 rtl:-scale-x-100" />
             </button>
           </div>
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10">
+          <div
+            data-nav-row
+            data-nav-group
+            className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-10 lg:px-10"
+          >
             {dontMiss.map((f) => (
               <CompactMatchCard key={f.id} fixture={f} variant="live" />
             ))}
@@ -364,6 +400,8 @@ function SportsHome({
       {/* Empty state if user has zero leagues pinned */}
       {!leagues.list.length && (
         <EmptyState
+          section="sports"
+          meta={<Trans>0 LEAGUES · STANDBY</Trans>}
           title={<Trans>Pin your favourite leagues</Trans>}
           action={{
             label: <Trans>Browse leagues</Trans>,
@@ -438,19 +476,24 @@ function FeaturedMatchCard({ fixture: f }: { fixture: Fixture }) {
   const comp = competition(f.competition);
   const live = isLive(f);
   const { hidden } = useScores(f.id);
-  const homeColor = f.home?.color ? `#${f.home.color.replace(/^#/, '')}` : '#e64415';
-  const awayColor = f.away?.color ? `#${f.away.color.replace(/^#/, '')}` : '#6e6c65';
+  const homeColor = f.home?.color
+    ? `#${f.home.color.replace(/^#/, '')}`
+    : 'var(--mtrl-sys-color-primary)';
+  const awayColor = f.away?.color
+    ? `#${f.away.color.replace(/^#/, '')}`
+    : 'var(--mtrl-sys-color-outline)';
 
   return (
     <a
       href={`#${matchPath(f)}`}
       data-ui="sports-hero-card"
+      data-nav-card
       className="group relative flex h-48 w-[min(23rem,84vw)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-4 transition-all hover:-translate-y-0.5 active:scale-[0.98] active:rounded-[10px]"
     >
       {/* Subtle dual team-tint stadium atmosphere */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-25 transition-opacity group-hover:opacity-35"
+        className="pointer-events-none absolute inset-0 opacity-20 transition-opacity group-hover:opacity-30 [[data-perf]_&]:hidden"
         style={{
           background: `radial-gradient(circle at 22% 30%, ${homeColor}, transparent 62%), radial-gradient(circle at 78% 30%, ${awayColor}, transparent 62%)`,
         }}
@@ -460,12 +503,12 @@ function FeaturedMatchCard({ fixture: f }: { fixture: Fixture }) {
           {comp?.name ?? f.competition}
         </span>
         {live ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mtrl-sys-color-primary)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--mtrl-sys-color-on-primary)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mtrl-sys-color-primary)] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-primary)]">
             <span className="size-1.5 rounded-full bg-current" />
             {statusLabel(f)}
           </span>
         ) : (
-          <span className="rounded-full bg-[var(--mtrl-sys-color-surface-container-highest)] px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <span className="rounded-full bg-[var(--mtrl-sys-color-surface-container-highest)] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
             {statusLabel(f)}
           </span>
         )}
@@ -473,12 +516,16 @@ function FeaturedMatchCard({ fixture: f }: { fixture: Fixture }) {
 
       <div className="relative z-10 flex items-center justify-center gap-6 py-1">
         <TeamCrest team={f.home} size="lg" />
-        {f.homeScore !== undefined && !hidden ? (
-          <span className="font-mono text-2xl font-extrabold tabular-nums tracking-tight text-[var(--mtrl-sys-color-on-surface)]">
-            {f.homeScore} – {f.awayScore}
+        {f.homeScore !== undefined ? (
+          <span
+            aria-label={hidden ? t`Score hidden` : undefined}
+            className="text-2xl font-extrabold tabular-nums tracking-tight text-[var(--mtrl-sys-color-on-surface)]"
+            style={{ fontFamily: 'var(--werk-font-display)' }}
+          >
+            {hidden ? '– –' : `${f.homeScore} – ${f.awayScore}`}
           </span>
         ) : (
-          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <span className="text-xs font-semibold text-[var(--mtrl-sys-color-on-surface-variant)]">
             vs
           </span>
         )}
@@ -525,6 +572,7 @@ function CompactMatchCard({
     <a
       href={`#${matchPath(f)}`}
       data-ui="sports-compact-card"
+      data-nav-card
       className="flex w-[min(19.5rem,80vw)] shrink-0 flex-col gap-2.5 rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] p-3.5 transition-all hover:bg-[var(--mtrl-sys-color-surface-container-high)] active:scale-[0.98] active:rounded-[10px]"
     >
       <div className="flex items-center justify-between gap-2">
@@ -533,11 +581,11 @@ function CompactMatchCard({
           <span className="truncate">{comp?.name ?? f.competition}</span>
         </span>
         {live ? (
-          <span className="shrink-0 rounded-full bg-[var(--mtrl-sys-color-primary)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--mtrl-sys-color-on-primary)]">
+          <span className="shrink-0 rounded-full bg-[var(--mtrl-sys-color-primary)] px-2 py-0.5 text-xs font-bold tabular-nums text-[var(--mtrl-sys-color-on-primary)]">
             {t`Live` + ` · ${statusLabel(f)}`}
           </span>
         ) : (
-          <span className="shrink-0 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
+          <span className="shrink-0 rounded-full border border-[var(--mtrl-sys-color-outline-variant)] px-2 py-0.5 text-xs font-semibold tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
             {f.status === 'finished' ? t`FT` : statusLabel(f)}
           </span>
         )}
@@ -559,7 +607,7 @@ function CompactMatchCard({
           {played && (
             <span
               className={cn(
-                'font-mono text-base font-bold tabular-nums',
+                'text-base font-bold tabular-nums',
                 homeLost
                   ? 'text-[var(--mtrl-sys-color-on-surface-variant)]'
                   : 'text-[var(--mtrl-sys-color-on-surface)]'
@@ -585,7 +633,7 @@ function CompactMatchCard({
             {played && (
               <span
                 className={cn(
-                  'font-mono text-base font-bold tabular-nums',
+                  'text-base font-bold tabular-nums',
                   awayLost
                     ? 'text-[var(--mtrl-sys-color-on-surface-variant)]'
                     : 'text-[var(--mtrl-sys-color-on-surface)]'
@@ -598,7 +646,7 @@ function CompactMatchCard({
         )}
       </div>
 
-      <div className="truncate border-t border-[var(--mtrl-sys-color-outline-variant)]/60 pt-2 text-[11px] text-[var(--mtrl-sys-color-on-surface-variant)]">
+      <div className="truncate border-t border-[var(--mtrl-sys-color-outline-variant)]/60 pt-2 text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
         {[metaLeft, f.venue].filter(Boolean).join(' · ')}
       </div>
     </a>
@@ -665,10 +713,25 @@ function SportsSearchModal({
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={t`Leagues, teams or matches…`}
-            className="h-11 w-full rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-4 ps-10 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)]"
+            placeholder={t`Search leagues or today’s matches…`}
+            className="h-11 w-full rounded-full border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] pe-4 ps-10 text-sm text-[var(--mtrl-sys-color-on-surface)] placeholder:text-[var(--mtrl-sys-color-on-surface-variant)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
           />
         </div>
+
+        {term && !matchingFixtures.length && !matchingLeagues.length && (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-[var(--mtrl-sys-color-outline-variant)] bg-[var(--mtrl-sys-color-surface-container-low)] px-4 py-6 text-center">
+            <p className="text-sm text-[var(--mtrl-sys-color-on-surface-variant)]">
+              <Trans>No matching leagues or matches.</Trans>
+            </p>
+            <button
+              type="button"
+              onClick={() => setQ('')}
+              className="rounded-full bg-[var(--mtrl-sys-color-surface-container-high)] px-3.5 py-1.5 text-xs font-semibold text-[var(--mtrl-sys-color-on-surface)]"
+            >
+              <Trans>Clear</Trans>
+            </button>
+          </div>
+        )}
 
         {matchingFixtures.length > 0 && (
           <div className="space-y-1.5">
@@ -687,7 +750,7 @@ function SportsSearchModal({
                   className="werk-m3e-group-item flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-start text-sm hover:bg-[var(--mtrl-sys-color-surface-container-high)]"
                 >
                   <span className="truncate font-medium">{f.title}</span>
-                  <span className="shrink-0 font-mono text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
+                  <span className="shrink-0 text-xs tabular-nums text-[var(--mtrl-sys-color-on-surface-variant)]">
                     {statusLabel(f)}
                   </span>
                 </button>
@@ -793,6 +856,8 @@ function Today({
   if (!leagues.list.length)
     return (
       <EmptyState
+        section="sports"
+        meta={<Trans>0 LEAGUES · STANDBY</Trans>}
         title={<Trans>Pick your leagues</Trans>}
         action={{
           label: <Trans>Choose leagues</Trans>,
@@ -805,7 +870,12 @@ function Today({
 
   if (hub.isError && !hub.data)
     return (
-      <EmptyState title={<Trans>Sports could not be read</Trans>} retry={retry}>
+      <EmptyState
+        section="sports"
+        meta={<Trans>00 / SPORTS</Trans>}
+        title={<Trans>Sports could not be read</Trans>}
+        retry={retry}
+      >
         <Trans>
           The scores service did not answer. Check the connection and try again.
         </Trans>
