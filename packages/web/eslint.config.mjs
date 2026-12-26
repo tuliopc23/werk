@@ -6,12 +6,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 export default tseslint.config(
   // A test's names are read by developers, never by a viewer.
   {
-    ignores: [
-      'dist/**',
-      'dist-standalone/**',
-      'dist-legacy/**',
-      'src/**/*.test.ts',
-    ],
+    ignores: ['dist/**', 'dist-standalone/**', 'src/**/*.test.ts'],
   },
   {
     files: ['src/**/*.{ts,tsx}'],

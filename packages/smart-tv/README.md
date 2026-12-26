@@ -12,15 +12,11 @@ CORS keeps from it: a video's own subtitle tracks and fonts from hosts that send
 and trailers from YouTube's player API. It only moves bytes; the page decides what they mean
 (`web/src/lib/hosts/webos/service.ts`). Samsung's packaged app may read any host itself.
 
-There are two packages for each platform. The standard one expects 2023 or newer TVs (webOS 23,
-Tizen 7). The legacy one reaches back to webOS 5 and Tizen 5.5 (Chromium 68 and 69): its build
-(`web`'s `build:legacy`, see `web/compat/`) rewrites the CSS those engines can't parse, adds
-polyfills, and fills flex `gap`, `aspect-ratio` and `:has()` at run time. What differs there:
+The packages expect 2023 or newer TVs (webOS 23, Tizen 7), which run Chromium 94. `TV_BUILD=true`
+builds the web app's CSS and syntax for it, as the web app itself starts at Chrome 114. The WebGPU
+player is never used. `apps/tizen-native` is the app for older Samsung TVs.
 
-- Styled ASS subtitles show as text, as their renderer needs Chrome 80.
-- The WebGPU player is never used.
-
-On a TV older than its package, `boot.js` says so and offers to try. It also shows what stopped
+On a TV older than that, `boot.js` says so and offers to try. It also shows what stopped
 the app starting, as a TV has no console. Upstream also offers `packages/tizen` and `packages/webos`
 using AIOStreams/renderer for native TV rendering.
 
@@ -29,8 +25,6 @@ using AIOStreams/renderer for native TV rendering.
 ```sh
 pnpm -F @aiostreams/smart-tv build:webos   # out/club.werk.tv_<version>_all.ipk
 pnpm -F @aiostreams/smart-tv build:tizen   # out/Werk.wgt
-pnpm -F @aiostreams/smart-tv build:webos:legacy   # out/legacy/club.werk.tv_<version>_all.ipk (webOS 5 and newer)
-pnpm -F @aiostreams/smart-tv build:tizen:legacy   # out/Werk-legacy.wgt (Tizen 5.5 and newer)
 ```
 
 Both build the web app first. The version comes from `package.json` and is written into the

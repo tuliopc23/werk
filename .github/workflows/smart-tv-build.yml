@@ -1,8 +1,7 @@
 name: Smart TV Build
 
 # Packages the web app for LG (webOS) and Samsung (Tizen) TVs, at the version in
-# packages/smart-tv/package.json. Each in two builds: the `legacy` one is for
-# 2020 sets (webOS 5, Tizen 5.5).
+# packages/smart-tv/package.json, for TVs from 2023 on.
 on:
   workflow_call:
     inputs:
@@ -40,20 +39,14 @@ jobs:
       - run: pnpm -F @aiostreams/web build:standalone
         env:
           LEAVE_OUT: webgpu-player
-          APTABASE_APP_KEY: ${{ vars.APTABASE_APP_KEY }}
-          APTABASE_HOST: ${{ vars.APTABASE_HOST }}
-          APP_VERSION: ${{ steps.version.outputs.version }}
-      - run: pnpm -F @aiostreams/web build:legacy
-        env:
+          TV_BUILD: 'true'
           APTABASE_APP_KEY: ${{ vars.APTABASE_APP_KEY }}
           APTABASE_HOST: ${{ vars.APTABASE_HOST }}
           APP_VERSION: ${{ steps.version.outputs.version }}
       - uses: actions/upload-artifact@v7
         with:
           name: smart-tv-web
-          path: |
-            packages/web/dist-standalone
-            packages/web/dist-legacy
+          path: packages/web/dist-standalone
           retention-days: 1
 
   webos:
@@ -62,7 +55,6 @@ jobs:
     timeout-minutes: 10
     env:
       IPK: werk-webos-${{ needs.web.outputs.version }}.ipk
-      LEGACY_IPK: werk-webos-legacy-${{ needs.web.outputs.version }}.ipk
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -74,28 +66,21 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: smart-tv-web
-          path: packages/web
+          path: packages/web/dist-standalone
       - working-directory: packages/smart-tv
         run: |
           node scripts/build.mjs webos
           mv out/*.ipk "out/$IPK"
-          node scripts/build.mjs webos --legacy
-          mv out/legacy/*.ipk "out/$LEGACY_IPK"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.IPK }}
           path: packages/smart-tv/out/${{ env.IPK }}
           compression-level: 0
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.LEGACY_IPK }}
-          path: packages/smart-tv/out/${{ env.LEGACY_IPK }}
-          compression-level: 0
       - if: inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
-        run: gh release upload "$RELEASE" "packages/smart-tv/out/$IPK" "packages/smart-tv/out/$LEGACY_IPK" --clobber
+        run: gh release upload "$RELEASE" "packages/smart-tv/out/$IPK" --clobber
 
   tizen:
     needs: web
@@ -103,7 +88,6 @@ jobs:
     timeout-minutes: 10
     env:
       WGT: werk-tizen-${{ needs.web.outputs.version }}.wgt
-      LEGACY_WGT: werk-tizen-legacy-${{ needs.web.outputs.version }}.wgt
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -115,28 +99,21 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: smart-tv-web
-          path: packages/web
+          path: packages/web/dist-standalone
       - working-directory: packages/smart-tv
         run: |
           node scripts/build.mjs tizen
           mv out/Werk.wgt "out/$WGT"
-          node scripts/build.mjs tizen --legacy
-          mv out/Werk-legacy.wgt "out/$LEGACY_WGT"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.WGT }}
           path: packages/smart-tv/out/${{ env.WGT }}
           compression-level: 0
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.LEGACY_WGT }}
-          path: packages/smart-tv/out/${{ env.LEGACY_WGT }}
-          compression-level: 0
       - if: inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
-        run: gh release upload "$RELEASE" "packages/smart-tv/out/$WGT" "packages/smart-tv/out/$LEGACY_WGT" --clobber
+        run: gh release upload "$RELEASE" "packages/smart-tv/out/$WGT" --clobber
 
   # A release also refreshes the rolling `smart-tv` release, the newest packages under
   # names that stay the same, and the Homebrew Channel repository on `smart-tv-feed`.
@@ -166,8 +143,6 @@ jobs:
           raw="https://raw.githubusercontent.com/${{ github.repository }}"
           cp "feed/werk-webos-$VERSION.ipk" feed/werk-webos.ipk
           cp "feed/werk-tizen-$VERSION.wgt" feed/werk-tizen.wgt
-          cp "feed/werk-webos-legacy-$VERSION.ipk" feed/werk-webos-legacy.ipk
-          cp "feed/werk-tizen-legacy-$VERSION.wgt" feed/werk-tizen-legacy.wgt
           # The repository points at this release's own copy, which never changes under its hash.
           jq -n \
             --slurpfile app packages/smart-tv/webos/appinfo.json \
@@ -198,4 +173,4 @@ jobs:
           else
             gh release create smart-tv --latest=false --title "TV apps" --notes-file notes.md
           fi
-          gh release upload smart-tv feed/werk-webos{,-legacy}.ipk feed/werk-tizen{,-legacy}.wgt --clobber
+          gh release upload smart-tv feed/werk-webos.ipk feed/werk-tizen.wgt --clobber

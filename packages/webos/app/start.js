@@ -486,7 +486,7 @@
     };
   }
 
-  window.aiostreamsApp = Object.freeze({
+  window.werkApp = Object.freeze({
     protocol: 2,
     platform: 'webos',
     tv: true,

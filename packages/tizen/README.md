@@ -3,7 +3,7 @@
 The AIOStreams app (`packages/web`) as a .NET Tizen app, for Samsung TVs from 2018 on (Tizen 4 and
 later). [AIOStreams/renderer](https://github.com/AIOStreams/renderer) runs and draws the page; the app plays
 through the TV's media player in a window beneath it and speaks the apps' protocol on
-`window.aiostreamsApp` as the platform `tizen`, so `src/lib/hosts/shell` in the web app drives it.
+`window.werkApp` as the platform `tizen`, so `src/lib/hosts/shell` in the web app drives it.
 
 The TV's player takes a stream's `User-Agent` and `Cookie` headers but no others, names tracks by a
 two-letter language alone and leaves out audio tracks it can't decode, which on many models means

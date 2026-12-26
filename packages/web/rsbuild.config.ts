@@ -230,6 +230,8 @@ export default defineConfig(async ({ envMode }) => {
     __WERK_URL__: JSON.stringify(address(process.env.WERK_URL ?? werk.webUrl)),
   };
   const pageIcons = process.env.PAGE_ICONS === 'true';
+  // The TV packages run on the TV's own browser, older than package.json's floor.
+  const forTvs = process.env.TV_BUILD === 'true';
   const source = {
     entry: { index: './src/main.tsx' },
     define,
@@ -286,6 +288,8 @@ export default defineConfig(async ({ envMode }) => {
       },
       output: {
         distPath: { root: 'dist-standalone' },
+        // webOS 23 and Tizen 7.
+        ...(forTvs && { overrideBrowserslist: ['chrome >= 94'] }),
         // Relative, since the TV apps load it from their package's files.
         assetPrefix: 'auto',
         copy: [

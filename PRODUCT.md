@@ -28,8 +28,8 @@ Reference-grade playback and live sports in a warm Braun/Rams-inspired interface
 
 - **Playback & performance:** Must leverage each device's full hardware and software capabilities — Dolby Vision, Dolby Audio, Dolby Atmos, TrueHD, MPV `gpu-next`, and native upscaling — while keeping navigation and UI transitions snappy.
 - **Upstream rebase boundary:** The Werk skin lives in `packages/web/src/styles/werk/` as a CSS layer over stable `[data-ui]` hooks (`html ` specificity). Keep TSX edits minimal so upstream AIOStreams merges stay clean.
-- **2020 Smart TV compatibility:** Must pass `dist-legacy` builds without `oklch()` or `color-mix()` in CSS, and respect TV lite mode (`data-perf='lite'`, which disables motion and blur).
-- **Local verification:** All checks run locally via `scripts/werk/check.sh` (lint, typecheck, tests, `dist-standalone` and `dist-legacy` builds, and legacy CSS validation).
+- **2023 Smart TV compatibility:** Must build without `oklch()` or `color-mix()` in CSS, and respect TV lite mode (`data-perf='lite'`, which disables motion and blur).
+- **Local verification:** All checks run locally via `scripts/werk/check.sh` (lint, typecheck, tests, the `dist-standalone` build, and TV CSS validation).
 
 ## Brand Commitments
 
