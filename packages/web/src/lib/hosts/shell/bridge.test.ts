@@ -15,6 +15,7 @@ function start(file: string, fill: Record<string, string>) {
   };
   runInNewContext(script, {
     window,
+    performance,
     setTimeout() {},
     setInterval() {},
     clearInterval() {},
