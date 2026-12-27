@@ -3,6 +3,7 @@ import { playLink } from '@/lib/app-links';
 import { itemTitle, ticksToMs } from '@/lib/format';
 import { currentHost, type WatchNextItem } from '@/lib/hosts';
 import { landscapeUrl } from '@/lib/artwork/urls';
+import { readCredentials } from '@/lib/jellyfin/credentials';
 import {
   mergeRows,
   useNextUp,
@@ -17,7 +18,7 @@ const REPORTED_MS = 2000;
 
 /** Hands the home page's resume points and next episodes to the system's row. */
 export function WatchNextSync() {
-  const { client } = useSession();
+  const { client, user } = useSession();
   const resume = useResume();
   const nextUp = useNextUp();
   const { hidesLength } = useSpoilers();
@@ -49,8 +50,10 @@ export function WatchNextSync() {
       });
   }, [client, resume.data, nextUp.data, hidesLength]);
   React.useEffect(() => {
+    // Signed out, the page can fetch the list once more as it fades out.
+    if (readCredentials(client.base)?.userId !== user.Id) return;
     if (items) currentHost().watchNext?.(items);
-  }, [items]);
+  }, [client, user, items]);
   const { refetch: refetchResume } = resume;
   const { refetch: refetchNextUp } = nextUp;
   React.useEffect(() => {

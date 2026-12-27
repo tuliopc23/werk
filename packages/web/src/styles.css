@@ -371,6 +371,16 @@ html body[data-scroll-locked] {
 body::-webkit-scrollbar {
   background-color: var(--background);
 }
+/* On macOS, a styled non-overlay ::-webkit-scrollbar leaves an 8px gutter with
+   white corner caps at the top-right and bottom-right of the rounded
+   full-size WKWebView window. */
+html[data-platform='macos']::-webkit-scrollbar,
+html[data-platform='macos'] body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+  background-color: transparent;
+}
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;

@@ -38,7 +38,7 @@ import {
   versionPicture,
 } from '@/lib/playback/play-summary';
 import { audioCodes } from '@/lib/playback/track-picks';
-import { useShowPrefs } from '@/lib/playback/show-tracks';
+import { useShowPrefs } from '@/lib/playback/remembered-tracks';
 import { tagName } from '@/lib/languages';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useHold } from '@/hooks/use-hold';

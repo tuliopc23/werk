@@ -509,6 +509,7 @@ function Session({
           )}
         </motion.div>
       </AnimatePresence>
+      {shellHost() && !ready && <CrashReportDialog canSend={false} />}
     </ServerInfoProvider>
   );
 }

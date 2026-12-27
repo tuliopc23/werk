@@ -127,12 +127,14 @@ export function thumbnailFeed(
     note(ms, forKept ? 'kept' : 'row');
     requests.want(ms);
   };
+  const rowLacks = () =>
+    rowWanted.find((p) => !row.has(p) && !rowSkipped.has(p));
   const askNext = () => {
     if (asking || none || stopped) return;
-    const forRow = rowWanted.find((p) => !row.has(p) && !rowSkipped.has(p));
+    const forRow = rowLacks();
     if (forRow !== undefined) return ask(forRow, false);
     // Kept pictures wait, so they never slow down the ones being looked at.
-    if (wanted !== null || rowWanted.length) return;
+    if (wanted !== null) return;
     const toKeep = keptWanted.find(
       (p) => !keptDone.has(p) && !keptSkipped.has(p)
     );
@@ -199,7 +201,7 @@ export function thumbnailFeed(
         row = new Map(row);
         for (const p of stale.slice(0, stale.length - ROW_KEPT)) row.delete(p);
       }
-      if (asking?.kept) drop();
+      if (asking?.kept && rowLacks() !== undefined) drop();
       askNext();
     },
     row: () => (none ? null : row),
