@@ -74,7 +74,7 @@ package-inspectable: (package-tpk "true")
     out="out/Werk-$version-inspect-WerkTpk40.tpk"; \
     cp "tizen-host/bin/Release/tizen40/club.werk.tizen-$version.tpk" "$out"; \
     zip -q -d "$out" signature1.xml author-signature.xml; \
-    if unzip -l "$out" | grep -q dev.json; then zip -q -d "$out" res/dev.json; fi; \
+    if zipinfo -1 "$out" | grep -qx 'res/dev.json'; then zip -q -d "$out" res/dev.json; fi; \
     echo "$out"
 
 # The package to sideload with Apps2Samsung, which signs it for the TV's DUID:
@@ -85,7 +85,7 @@ package-unsigned: package-tpk
     out="out/Werk-$version-WerkTpk40.tpk"; \
     cp "tizen-host/bin/Release/tizen40/club.werk.tizen-$version.tpk" "$out"; \
     zip -q -d "$out" signature1.xml author-signature.xml; \
-    if unzip -l "$out" | grep -q dev.json; then zip -q -d "$out" res/dev.json; fi; \
+    if zipinfo -1 "$out" | grep -qx 'res/dev.json'; then zip -q -d "$out" res/dev.json; fi; \
     echo "$out"
 
 install-tv ip: (package-tpk "true")

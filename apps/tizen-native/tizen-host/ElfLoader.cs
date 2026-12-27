@@ -101,26 +101,40 @@ namespace WerkTizen
                 Relocate(table, bias, table.Plt, table.PltSize, tlsAddress);
 
                 // Union permissions per 4 KiB page so adjacent RX/RW PT_LOAD segments
-                // sharing a boundary page never strip PROT_EXEC from executable code.
-                var pageProt = new Dictionary<uint, int>();
+                // sharing a boundary page never strip PROT_EXEC from executable code,
+                // then coalesce contiguous runs to avoid creating thousands of VMAs
+                // and use pointer arithmetic (`byte*`) so ARM addresses >= 0x80000000
+                // never trigger IntPtr(long) OverflowException on 32-bit .NET.
+                int pageCount = (int)(span / Page);
+                var pageProt = new byte[pageCount];
                 for (int i = 0; i < count; i++)
                 {
                     byte* h = headers + i * size;
                     if (U32(h) != PtLoad) continue;
                     uint flags = U32(h + 24);
-                    int prot = ((flags & 4) != 0 ? ProtRead : 0) | ((flags & 2) != 0 ? ProtWrite : 0) | ((flags & 1) != 0 ? ProtExec : 0);
-                    uint start = (uint)(bias + U32(h + 8)) & ~(Page - 1);
-                    uint end = ((uint)(bias + U32(h + 8) + U32(h + 20)) + Page - 1) & ~(Page - 1);
-                    for (uint p = start; p < end; p += Page)
-                    {
-                        pageProt.TryGetValue(p, out int existing);
-                        pageProt[p] = existing | prot;
-                    }
+                    byte prot = (byte)(((flags & 4) != 0 ? ProtRead : 0) | ((flags & 2) != 0 ? ProtWrite : 0) | ((flags & 1) != 0 ? ProtExec : 0));
+                    uint startOff = (U32(h + 8) - low) & ~(Page - 1);
+                    uint endOff = ((U32(h + 8) - low) + U32(h + 20) + Page - 1) & ~(Page - 1);
+                    int first = (int)(startOff / Page);
+                    int last = Math.Min(pageCount, (int)(endOff / Page));
+                    for (int p = first; p < last; p++)
+                        pageProt[p] |= prot;
                 }
-                foreach (var kv in pageProt)
+                int runStart = 0;
+                while (runStart < pageCount)
                 {
-                    if (mprotect((IntPtr)kv.Key, (IntPtr)(int)Page, kv.Value) != 0 && (kv.Value & ProtExec) != 0)
-                        throw new InvalidOperationException("this TV refuses executable memory: errno " + Marshal.GetLastWin32Error());
+                    byte prot = pageProt[runStart];
+                    int runEnd = runStart + 1;
+                    while (runEnd < pageCount && pageProt[runEnd] == prot)
+                        runEnd++;
+                    if (prot != 0)
+                    {
+                        byte* addr = memory + (uint)runStart * Page;
+                        uint len = (uint)(runEnd - runStart) * Page;
+                        if (mprotect((IntPtr)addr, (IntPtr)(int)len, prot) != 0 && (prot & ProtExec) != 0)
+                            throw new InvalidOperationException("this TV refuses executable memory: errno " + Marshal.GetLastWin32Error());
+                    }
+                    runStart = runEnd;
                 }
                 syscall(ArmCacheflush, map, (IntPtr)(memory + span), 0);
 
