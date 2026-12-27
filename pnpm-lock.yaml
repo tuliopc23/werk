@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  webdav>minimatch: ^11.0.10
+
 patchedDependencies:
   '@radix-ui/react-select@2.4.4': d5877dfee3b4986948b7211090292e1dd527de7c82a67db13ee2e5d39700d1e7
   stremthru@0.13.0: 1ad39d00a4fdb8d3b1367c7d913c0e885ecd1b9dc3a9bfa9a42baa85d789aaf3
@@ -6617,10 +6620,6 @@ packages:
   minimatch@11.0.13:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
-
-  minimatch@11.0.3:
-    resolution: {integrity: sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw==}
-    engines: {node: 18 || 20 || >=22}
 
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
@@ -15403,11 +15402,6 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4
 
-  minimatch@11.0.3:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.4
-
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 1.1.22
@@ -17801,7 +17795,7 @@ snapshots:
       hot-patcher: 2.0.1
       layerr: 3.0.0
       md5: 2.3.0
-      minimatch: 11.0.3
+      minimatch: 11.0.13
       nested-property: 4.0.0
       node-fetch: 3.3.2
       url-join: 5.2.0

@@ -48,8 +48,9 @@ interface PlayerKeys {
   ready: boolean;
   /** A live stream, which Select doesn't pause while the controls are hidden. */
   live?: boolean;
-  /** Whether the controls show, which Back hides first on a TV. */
   visible(): boolean;
+  /** Up from a wake alone, which `hide` puts away. */
+  woken(): boolean;
   wake(): void;
   stir?: () => void;
   glancing(): boolean;
@@ -184,9 +185,9 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       if (target) focusOn(target);
     };
 
-    const playKey = (toggle: () => void): Outcome => {
+    const quietly = (act: () => void): Outcome => {
       const quiet = !k().visible();
-      toggle();
+      act();
       if (quiet) return 'quiet';
     };
     const skip = (sign: number, repeat: boolean): Outcome => {
@@ -202,30 +203,32 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       'player.controls': () => {
         if (keyboardFocus()) return false;
         if (k().endScrub(true)) return;
+        const { skipSegment } = k();
         if (
+          skipSegment &&
           k().root.current?.querySelector(
             '[data-ui=skip-segment][data-visible]'
           )
         )
-          return call(k().skipSegment);
+          return quietly(skipSegment);
         // Legacy TVs: OK on the video plays or pauses at once, whether or not
         // the controls show; Up/Down still enter them.
-        if (__LEGACY_TV__) return playKey(() => k().togglePlay());
+        if (__LEGACY_TV__) return quietly(() => k().togglePlay());
         // Play then takes the next press.
         if (k().visible() || (k().live && !player().state.paused))
           return focusControls();
-        return playKey(() => k().togglePlay());
+        return quietly(() => k().togglePlay());
       },
       'player.playPause': () =>
-        playKey(() => {
+        quietly(() => {
           if (!k().endScrub(true)) k().togglePlay();
         }),
       'player.play': () =>
-        playKey(() => {
+        quietly(() => {
           if (!k().endScrub(true) && player().state.paused) k().togglePlay();
         }),
       'player.pause': () =>
-        playKey(() => {
+        quietly(() => {
           if (!player().state.paused) k().togglePlay();
         }),
       'player.stop': () => k().onBack(),
@@ -243,7 +246,10 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       },
       'player.previousChapter': () => chapterStep(-1),
       'player.nextChapter': () => chapterStep(1),
-      'player.skipSegment': () => call(k().skipSegment),
+      'player.skipSegment': () => {
+        const { skipSegment } = k();
+        return skipSegment ? quietly(skipSegment) : false;
+      },
       'player.previous': () => call(k().onPrevious),
       'player.next': () => call(k().onNext),
       'player.volumeUp': () => upDown(1),
@@ -322,13 +328,16 @@ export function usePlayerKeys(keys: PlayerKeys): void {
       )
     );
     stops.push(
-      onAction('back', () => {
+      onAction('back', (input) => {
         if (k().endScrub(false)) return;
         const el = keyboardFocus();
         if (el && k().root.current?.contains(el)) {
           el.blur();
           k().hide();
-        } else if (currentHost().tv && k().visible()) k().hide();
+        }
+        // Off a TV, a keyboard's Escape leaves at once: the controls come up with every move of the mouse.
+        else if ((currentHost().tv || input !== 'Escape') && k().woken())
+          k().hide();
         else if (!currentHost().back?.()) k().onBack();
       })
     );

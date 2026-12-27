@@ -368,6 +368,7 @@ export function PlayerControls({
     ready,
     live,
     visible: shown.get,
+    woken: () => shown.get() && !player.external && !busy,
     wake,
     stir: rest.stir,
     glancing: () => brief.current,

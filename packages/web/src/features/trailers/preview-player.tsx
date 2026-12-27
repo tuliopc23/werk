@@ -201,7 +201,8 @@ function fadeMask(frame: Box, hole: Box): React.CSSProperties {
 export function TrailerPlayer(props: TrailerPreviewProps) {
   const { item, spot, full = false } = props;
   const details = useItem(item.Id ?? '');
-  const known = details.data ?? (item.RemoteTrailers ? item : undefined);
+  const known =
+    details.data ?? (item.RemoteTrailers?.length ? item : undefined);
   const trailers = React.useMemo(
     () => (known ? trailersOf(known) : []),
     [known]
