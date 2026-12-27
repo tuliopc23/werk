@@ -388,21 +388,32 @@ impl Home {
         }
     }
 
-    /// Steps with the navigation down the side: up and down within it, right
-    /// out of it, and left into it from the start of a row.
+    /// Steps with the navigation down the side: Account at top, then tabs below,
+    /// right out of it onto the leftmost card of the first visible row, and left
+    /// into it from the start of a row.
     fn step_beside(&mut self, direction: Direction) -> bool {
         let last = chrome::default_tabs().len().saturating_sub(1);
+        let first_row = self.rows.iter().position(|r| !r.items.is_empty());
         match (self.focused(), direction) {
+            (Focused::Account, Direction::Down) => self.screen.focus(TABS, 0),
+            (Focused::Tab(0), Direction::Up) => self.screen.focus(ACCOUNT, 0),
             (Focused::Tab(i), Direction::Up) if i > 0 => self.screen.focus(TABS, i - 1),
             (Focused::Tab(i), Direction::Down) if i < last => self.screen.focus(TABS, i + 1),
-            (Focused::Tab(_), Direction::Down) => self.screen.focus(ACCOUNT, 0),
-            (Focused::Account, Direction::Up) => self.screen.focus(TABS, last),
             (Focused::Tab(_) | Focused::Account, Direction::Right) => {
+                if let Some(row) = first_row {
+                    let card_zone = ZoneId(FIRST_PAGE_ZONE + (row as u32) * 2 + 1);
+                    self.screen.focus(card_zone, 0);
+                    return true;
+                }
                 return self.screen.step(Direction::Down);
             }
             (Focused::Tab(_) | Focused::Account, _) => return false,
-            // The top row has nothing above it.
-            (Focused::SeeAll(0) | Focused::Card { row: 0, .. }, Direction::Up) => return false,
+            // The topmost visible row has nothing above it.
+            (Focused::SeeAll(row) | Focused::Card { row, .. }, Direction::Up)
+                if Some(row) == first_row =>
+            {
+                return false;
+            }
             (_, Direction::Left) => {
                 if !self.screen.step(direction) {
                     self.screen.focus(TABS, 0);
@@ -500,16 +511,14 @@ mod tests {
         assert!(home.step_beside(Direction::Down));
         assert_eq!(home.focused(), Focused::Tab(1));
         assert!(home.step_beside(Direction::Up));
+        assert_eq!(home.focused(), Focused::Tab(0));
         assert!(!home.step_beside(Direction::Left));
-        for _ in 0..chrome::default_tabs().len() {
-            home.step_beside(Direction::Down);
-        }
-        assert_eq!(home.focused(), Focused::Account);
+        // Account sits above Tab(0) visually and logically.
         assert!(home.step_beside(Direction::Up));
-        assert_eq!(
-            home.focused(),
-            Focused::Tab(chrome::default_tabs().len() - 1)
-        );
+        assert_eq!(home.focused(), Focused::Account);
+        assert!(!home.step_beside(Direction::Up));
+        assert!(home.step_beside(Direction::Down));
+        assert_eq!(home.focused(), Focused::Tab(0));
     }
 
     #[test]

@@ -17,7 +17,9 @@ namespace WerkTizen
         [DllImport("libc.so.6", SetLastError = true)]
         private static extern int syscall(int number, string name, uint flags);
         [DllImport("libc.so.6", SetLastError = true)]
-        private static extern IntPtr write(int fd, byte[] buffer, IntPtr count);
+        private static extern IntPtr write(int fd, IntPtr buffer, IntPtr count);
+        [DllImport("libc.so.6", SetLastError = true)]
+        private static extern int close(int fd);
         [DllImport("libdl.so.2")]
         private static extern IntPtr dlopen(string filename, int flags);
         [DllImport("libdl.so.2")]
@@ -88,27 +90,65 @@ namespace WerkTizen
             _textEntered = Find<TextFn>(find, "werk_text_entered");
         }
 
+        private static bool WriteAll(int fd, string path)
+        {
+            const int Eintr = 4;
+            byte[] chunk = new byte[65536];
+            var handle = GCHandle.Alloc(chunk, GCHandleType.Pinned);
+            try
+            {
+                IntPtr basePtr = handle.AddrOfPinnedObject();
+                using var stream = File.OpenRead(path);
+                int read;
+                while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
+                {
+                    int offset = 0;
+                    while (offset < read)
+                    {
+                        long n = write(fd, IntPtr.Add(basePtr, offset), (IntPtr)(read - offset)).ToInt64();
+                        if (n < 0)
+                        {
+                            if (Marshal.GetLastWin32Error() == Eintr) continue;
+                            return false;
+                        }
+                        if (n == 0) return false;
+                        offset += (int)n;
+                    }
+                }
+                return true;
+            }
+            finally { handle.Free(); }
+        }
+
         /// Three ways in, tried in turn, as TVs differ in what they allow: from a
         /// memory file, linked by the app itself, and from the file.
         private Func<string, IntPtr> Open(string path)
         {
             var refused = new StringBuilder();
-            byte[] bytes = File.ReadAllBytes(path);
             int fd = syscall(SysMemfdCreateArm, "libwerk_tizen.so", MfdCloexec);
-            if (fd >= 0 && write(fd, bytes, (IntPtr)bytes.Length).ToInt64() == bytes.Length)
+            if (fd >= 0)
             {
-                IntPtr library = dlopen($"/proc/self/fd/{fd}", RtldNow);
-                if (library != IntPtr.Zero)
+                try
                 {
-                    LoadedBy = "memfd";
-                    return name => dlsym(library, name);
+                    if (WriteAll(fd, path))
+                    {
+                        IntPtr library = dlopen($"/proc/self/fd/{fd}", RtldNow);
+                        if (library != IntPtr.Zero)
+                        {
+                            LoadedBy = "memfd";
+                            return name => dlsym(library, name);
+                        }
+                        refused.Append("memfd: ").Append(LastError()).Append("; ");
+                    }
+                    else refused.Append("memfd: errno ").Append(Marshal.GetLastWin32Error()).Append("; ");
                 }
-                refused.Append("memfd: ").Append(LastError()).Append("; ");
+                finally { close(fd); }
             }
             else refused.Append("memfd: errno ").Append(Marshal.GetLastWin32Error()).Append("; ");
 
             try
             {
+                byte[] bytes = File.ReadAllBytes(path);
                 Func<string, IntPtr> find = ElfLoader.Load(bytes);
                 if (Find<CheckFn>(find, "werk_selfcheck")() != 0)
                     throw new InvalidOperationException("its self-check failed");
@@ -212,6 +252,7 @@ namespace WerkTizen
 
         private static string Utf8(IntPtr text)
         {
+            if (text == IntPtr.Zero) return "";
             int length = 0;
             while (Marshal.ReadByte(text, length) != 0) length++;
             var bytes = new byte[length];

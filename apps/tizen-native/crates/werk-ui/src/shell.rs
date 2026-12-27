@@ -288,6 +288,14 @@ impl State {
         let words = app.global::<crate::Words>();
         words.set_paused(werk_core::i18n::current::tr("Paused").into());
         words.set_loading(werk_core::i18n::current::tr("Loading…").into());
+        words.set_exit_title(werk_core::i18n::current::tr("Exit Werk?").into());
+        words.set_cancel(werk_core::i18n::current::tr("Cancel").into());
+        words.set_exit(werk_core::i18n::current::tr("Exit").into());
+        words.set_live(werk_core::i18n::current::tr("Live").into());
+        words.set_next_in(werk_core::i18n::current::tr("Next in").into());
+        words.set_select_to_play(werk_core::i18n::current::tr("Select to play now").into());
+        words.set_account(werk_core::i18n::current::tr("Account").into());
+        words.set_see_all(werk_core::i18n::current::tr("See all").into());
         theme.set_light(get("werk-theme") == "light");
         let preset = get("werk-preset");
         if let Some((_, accent, base)) = crate::pages::settings::PRESETS
@@ -660,6 +668,7 @@ impl State {
                         .await;
                 });
                 // Nothing of theirs stays on the TV.
+                werk_core::sports::direct::clear_cache();
                 let _ = self
                     .loader
                     .store()
@@ -1221,7 +1230,7 @@ impl Shell {
                         state.exit_prompt = Some(true);
                         state.sound(Sound::Focus);
                     }
-                    Key::Back => {
+                    Key::Back | Key::Exit => {
                         state.exit_prompt = None;
                         state.sound(Sound::Back);
                     }
@@ -1251,6 +1260,28 @@ impl Shell {
             }
             // The host's keyboard is up and takes the keys.
             if state.editing.is_some() && state.host_keyboard {
+                return;
+            }
+            // Consistent TV exit confirmation dialog across all screens (including Player).
+            if key == Key::Exit {
+                state.exit_prompt = Some(false);
+                state.sound(Sound::Back);
+                if let Some(app) = state.app.upgrade() {
+                    let router = app.global::<crate::Router>();
+                    router.set_exit_open(true);
+                    router.set_exit_confirm(false);
+                }
+                drop(state);
+                self.arm();
+                return;
+            }
+            // Dedicated remote Guide button jumps to the EPG Guide when signed in.
+            if key == Key::Guide && state.editing.is_none() && state.loader.client().token.is_some()
+            {
+                state.perform(Action::Switch(Route::Guide));
+                state.sync();
+                drop(state);
+                self.arm();
                 return;
             }
             let top = state.top();

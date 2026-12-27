@@ -723,8 +723,8 @@ impl SettingsPage {
                 ),
                 Toggle(
                     Server("RememberAudioSelections"),
-                    "Remember picks per show",
-                    "",
+                    "Remember picks",
+                    "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it.",
                 ),
             ],
             "subtitles" => vec![
@@ -774,8 +774,8 @@ impl SettingsPage {
                 ),
                 Toggle(
                     Server("RememberSubtitleSelections"),
-                    "Remember picks per show",
-                    "",
+                    "Remember picks",
+                    "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it.",
                 ),
                 Heading("Text"),
                 Choice(

@@ -163,6 +163,15 @@ impl ResponseCache for Answers {
     }
 
     fn put(&self, key: &str, body: &[u8]) {
+        self.put_with_etag(key, body, None);
+    }
+
+    fn get_with_etag(&self, key: &str) -> Option<(Vec<u8>, Option<String>)> {
+        let entry = self.0.get_l2_entry(key, now_secs()).ok()??;
+        Some((entry.payload, entry.etag))
+    }
+
+    fn put_with_etag(&self, key: &str, body: &[u8], etag: Option<&str>) {
         // A full or failing disk only costs the next start its head start.
         // Keys are "user|address".
         let (user, url) = key.split_once('|').unwrap_or(("", key));
@@ -171,10 +180,29 @@ impl ResponseCache for Answers {
             category(url),
             user,
             "application/json",
-            None,
+            etag,
             body,
             now_secs(),
         );
+    }
+}
+
+/// Coalesces concurrent image downloads for the same `base_url` (e.g. poster + `#wash`).
+type InFlightImage = tokio::sync::watch::Receiver<Option<Option<Arc<[u8]>>>>;
+type InFlightMap = Mutex<HashMap<String, InFlightImage>>;
+
+/// Ensures a singleflight entry is always removed even if the leader task is aborted.
+struct InFlightGuard {
+    map: Arc<InFlightMap>,
+    key: String,
+}
+
+impl Drop for InFlightGuard {
+    fn drop(&mut self) {
+        self.map
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&self.key);
     }
 }
 
@@ -186,6 +214,7 @@ pub struct Loader {
     post: Post,
     pictures: Arc<Lane>,
     hero_pictures: Arc<Lane>,
+    inflight_pictures: Arc<InFlightMap>,
     /// Tasks still running.
     busy: Arc<AtomicUsize>,
     /// Channels showing what is being watched, the chosen one first.
@@ -212,6 +241,7 @@ impl Loader {
             post,
             pictures: Lane::new(PICTURES_AT_ONCE),
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
+            inflight_pictures: Arc::default(),
             busy: Arc::default(),
             backups: Arc::default(),
             tuned: Arc::default(),
@@ -254,10 +284,13 @@ impl Loader {
         Loader {
             client: client.with_cache(Arc::new(Answers(self.store.clone()))),
             session: self.session + 1,
+            busy: Arc::default(),
+            running: Arc::default(),
             backups: Arc::default(),
             tuned: Arc::default(),
             pictures: Lane::new(PICTURES_AT_ONCE),
             hero_pictures: Lane::new(HERO_PICTURES_AT_ONCE),
+            inflight_pictures: Arc::default(),
             ..self.clone()
         }
     }
@@ -407,7 +440,9 @@ impl Loader {
     pub fn home(&self, prefs: Prefs) {
         let this = self.clone();
         self.task(async move {
-            this.kept_home(&prefs);
+            let kept_this = this.clone();
+            let kept_prefs = prefs.clone();
+            let _ = tokio::task::spawn_blocking(move || kept_this.kept_home(&kept_prefs)).await;
             if let Err(error) = this.fresh_home(&prefs).await {
                 this.send(Msg::Offline(error.to_string()));
             }
@@ -417,7 +452,7 @@ impl Loader {
     /// Asks, as the app opens, whether there is anyone to choose between.
     pub fn ask_who(&self) {
         let this = self.clone();
-        self.runtime.spawn(async move {
+        self.task(async move {
             let users = this
                 .client
                 .get::<Vec<Value>>("/AIOStreams/Users", &[])
@@ -468,14 +503,17 @@ impl Loader {
     }
 
     async fn fresh_home(&self, prefs: &Prefs) -> Result<(), CoreError> {
-        let info: Value = self.client.get("/System/Info/Public", &[]).await?;
+        // Run all three startup calls concurrently instead of a 3-hop sequential waterfall.
+        let (info, me, views) = tokio::try_join!(
+            self.client.get::<Value>("/System/Info/Public", &[]),
+            self.client.get::<Value>("/Users/Me", &[]),
+            fetch_views(&self.client),
+        )?;
         let server = ServerInfo::from_public(&info);
         self.send(Msg::Server(server.clone()));
-        let me: Value = self.client.get("/Users/Me", &[]).await?;
         if let Some(name) = me["Name"].as_str() {
             self.send(Msg::Account(name.to_owned()));
         }
-        let views = fetch_views(&self.client).await?;
         let specs = rows(&views, &server, prefs);
         self.send(Msg::Rows(specs.clone()));
 
@@ -504,14 +542,13 @@ impl Loader {
     }
 
     async fn row_items(&self, spec: &RowSpec, merge_next_up: bool) -> Result<Vec<Item>, CoreError> {
-        let items = spec.fetch(&self.client).await?;
         if spec.source != RowSource::Resume || !merge_next_up {
-            return Ok(items);
+            return spec.fetch(&self.client).await;
         }
-        let next = RowSpec::next_up()
-            .fetch(&self.client)
-            .await
-            .unwrap_or_default();
+        let next_up = RowSpec::next_up();
+        let (items, next) = tokio::join!(spec.fetch(&self.client), next_up.fetch(&self.client),);
+        let items = items?;
+        let next = next.unwrap_or_default();
         Ok(merge_rows(
             &items,
             &next,
@@ -534,7 +571,11 @@ impl Loader {
     pub fn detail(&self, id: String) {
         let this = self.clone();
         self.task(async move {
-            if let Some(item) = this.client.kept_title(&id) {
+            let client = this.client.clone();
+            let kept_id = id.clone();
+            if let Ok(Some(item)) =
+                tokio::task::spawn_blocking(move || client.kept_title(&kept_id)).await
+            {
                 this.send(Msg::Detail(Box::new(item)));
             }
             if let Ok(item) = this.client.title(&id).await {
@@ -564,37 +605,79 @@ impl Loader {
             let Some((url, fit)) = lane.next() else {
                 return;
             };
-            let key = format!("picture|{url}");
-            let kept = this
-                .store
-                .get_l2_entry(&key, now_secs())
-                .ok()
-                .flatten()
-                .map(|e| e.payload);
-            let bytes = match kept {
-                Some(bytes) => Some(bytes),
+            // Strip `#wash` or similar local fragments so the same artwork shares
+            // one L2 SQLite entry and is never downloaded twice.
+            let base_url = url.split('#').next().unwrap_or(&url).to_owned();
+            let key = format!("picture|{base_url}");
+            // Single `spawn_blocking` hop for L2 cache hit + decode (cuts threadpool hops in half).
+            let store = this.store.clone();
+            let read_key = key.clone();
+            let cached_decode = tokio::task::spawn_blocking(move || {
+                let entry = store.get_l2_entry(&read_key, now_secs()).ok().flatten()?;
+                Some(decode(&entry.payload, fit).ok())
+            })
+            .await
+            .ok()
+            .flatten();
+            let picture = match cached_decode {
+                Some(decoded) => decoded,
                 None => {
-                    let fetched = this.client.bytes(&url).await.ok();
-                    if let Some(bytes) = &fetched {
-                        let _ = this.store.put_l2_zstd_with_etag(
-                            &key,
-                            CacheCategory::Artwork,
-                            "",
-                            "image",
-                            None,
-                            bytes,
-                            now_secs(),
-                        );
+                    // Singleflight: if another task is already downloading `base_url`,
+                    // await its result instead of issuing a duplicate HTTP download.
+                    let existing = {
+                        let mut map = this
+                            .inflight_pictures
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner);
+                        if let Some(rx) = map.get(&base_url) {
+                            Err(rx.clone())
+                        } else {
+                            let (tx, rx) = tokio::sync::watch::channel(None);
+                            map.insert(base_url.clone(), rx);
+                            Ok(tx)
+                        }
+                    };
+                    let bytes: Option<Arc<[u8]>> = match existing {
+                        Err(mut rx) => {
+                            let _ = rx.wait_for(|v| v.is_some()).await;
+                            rx.borrow().clone().flatten()
+                        }
+                        Ok(tx) => {
+                            let _guard = InFlightGuard {
+                                map: Arc::clone(&this.inflight_pictures),
+                                key: base_url.clone(),
+                            };
+                            let fetched: Option<Arc<[u8]>> =
+                                this.client.bytes(&base_url).await.ok().map(Arc::from);
+                            if let Some(bytes) = &fetched {
+                                let store = this.store.clone();
+                                let write_bytes = Arc::clone(bytes);
+                                tokio::task::spawn_blocking(move || {
+                                    let _ = store.put_l2_zstd_with_etag(
+                                        &key,
+                                        CacheCategory::Artwork,
+                                        "",
+                                        "image",
+                                        None,
+                                        &write_bytes,
+                                        now_secs(),
+                                    );
+                                });
+                            }
+                            let _ = tx.send(Some(fetched.clone()));
+                            fetched
+                        }
+                    };
+                    match bytes {
+                        Some(bytes) => {
+                            tokio::task::spawn_blocking(move || decode(&bytes, fit).ok())
+                                .await
+                                .ok()
+                                .flatten()
+                        }
+                        None => None,
                     }
-                    fetched
                 }
-            };
-            let picture = match bytes {
-                Some(bytes) => tokio::task::spawn_blocking(move || decode(&bytes, fit).ok())
-                    .await
-                    .ok()
-                    .flatten(),
-                None => None,
             };
             this.send(Msg::Picture { url, picture });
         });

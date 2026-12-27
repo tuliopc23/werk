@@ -149,6 +149,7 @@ impl WerkStorage {
         let manager = SqliteConnectionManager::file(db_path).with_init(|conn| {
             conn.execute_batch(
                 "PRAGMA journal_mode = WAL;
+                 PRAGMA busy_timeout = 5000;
                  PRAGMA synchronous = NORMAL;
                  PRAGMA temp_store = MEMORY;
                  PRAGMA cache_size = -2000;",
@@ -231,7 +232,8 @@ impl WerkStorage {
             )
             .optional()?;
         if cacheable {
-            self.settings().insert(at, val.clone());
+            // Don't overwrite a newer concurrent `set_setting` with a stale DB read.
+            self.settings().entry(at).or_insert_with(|| val.clone());
         }
         Ok(val)
     }
@@ -324,9 +326,7 @@ impl WerkStorage {
         )?;
         drop(conn);
         let added = stored_len as u64;
-        let current = self.stored.load(Ordering::Relaxed);
-        let next = current.saturating_sub(old_size).saturating_add(added);
-        self.stored.store(next, Ordering::Relaxed);
+        let next = self.adjust_stored(old_size, added);
         let budget = self
             .chosen("aiostreams-web-cache-size")
             .map_or(self.budget, |mb| mb * 1_000_000);
@@ -349,7 +349,21 @@ impl WerkStorage {
                 .flatten()
                 .is_some_and(|v| v == "false")
         };
-        !off("aiostreams-web-cache") && !off(&format!("aiostreams-web-cache-{category}"))
+        if off("aiostreams-web-cache") {
+            return false;
+        }
+        let cat_key = match category {
+            "artwork" => Some("aiostreams-web-cache-artwork"),
+            "catalogs" => Some("aiostreams-web-cache-catalogs"),
+            "items" => Some("aiostreams-web-cache-items"),
+            "subtitles" => Some("aiostreams-web-cache-subtitles"),
+            "live" => Some("aiostreams-web-cache-live"),
+            _ => None,
+        };
+        match cat_key {
+            Some(key) => !off(key),
+            None => !off(&format!("aiostreams-web-cache-{category}")),
+        }
     }
 
     pub fn get_l2_entry(
@@ -413,50 +427,56 @@ impl WerkStorage {
     }
 
     pub fn remove_category(&self, category: CacheCategory) -> Result<usize, StorageError> {
-        let conn = self.pool.get()?;
-        let removed_bytes: u64 = conn
+        let mut conn = self.pool.get()?;
+        let tx = conn.transaction()?;
+        let removed_bytes: u64 = tx
             .query_row(
                 "SELECT COALESCE(SUM(stored_size), 0) FROM cache_entries WHERE category = ?1",
                 params![category.as_str()],
                 |r| r.get::<_, i64>(0),
             )?
             .max(0) as u64;
-        let n = conn.execute(
+        let n = tx.execute(
             "DELETE FROM cache_entries WHERE category = ?1",
             params![category.as_str()],
         )?;
+        tx.commit()?;
         self.sub_stored(removed_bytes);
         Ok(n)
     }
 
     pub fn remove_scope(&self, scope: &str) -> Result<usize, StorageError> {
-        let conn = self.pool.get()?;
-        let removed_bytes: u64 = conn
+        let mut conn = self.pool.get()?;
+        let tx = conn.transaction()?;
+        let removed_bytes: u64 = tx
             .query_row(
                 "SELECT COALESCE(SUM(stored_size), 0) FROM cache_entries WHERE scope = ?1",
                 params![scope],
                 |r| r.get::<_, i64>(0),
             )?
             .max(0) as u64;
-        let n = conn.execute("DELETE FROM cache_entries WHERE scope = ?1", params![scope])?;
+        let n = tx.execute("DELETE FROM cache_entries WHERE scope = ?1", params![scope])?;
+        tx.commit()?;
         self.sub_stored(removed_bytes);
         Ok(n)
     }
 
-    fn sub_stored(&self, amount: u64) {
+    fn adjust_stored(&self, removed: u64, added: u64) -> u64 {
         let mut cur = self.stored.load(Ordering::Relaxed);
-        while self
-            .stored
-            .compare_exchange_weak(
-                cur,
-                cur.saturating_sub(amount),
-                Ordering::Relaxed,
-                Ordering::Relaxed,
-            )
-            .is_err()
-        {
-            cur = self.stored.load(Ordering::Relaxed);
+        loop {
+            let next = cur.saturating_sub(removed).saturating_add(added);
+            match self
+                .stored
+                .compare_exchange_weak(cur, next, Ordering::Relaxed, Ordering::Relaxed)
+            {
+                Ok(_) => return next,
+                Err(actual) => cur = actual,
+            }
         }
+    }
+
+    fn sub_stored(&self, amount: u64) {
+        self.adjust_stored(amount, 0);
     }
 
     pub fn remove_all_cache(&self) -> Result<(), StorageError> {

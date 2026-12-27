@@ -93,7 +93,7 @@ pub fn normalize(text: &str) -> String {
     folded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn has(haystack: &str, needle: &str) -> bool {
+pub(crate) fn has(haystack: &str, needle: &str) -> bool {
     !needle.is_empty() && format!(" {haystack} ").contains(&format!(" {needle} "))
 }
 
@@ -243,17 +243,22 @@ fn read(name: &str) -> Read {
     let quality = found.map(|f| f.1);
     let mut badges: Vec<&str> = quality.into_iter().collect();
     let mut rank = found.map_or(55, |f| f.2);
-    let fps = any(&["50fps", "60fps"])
-        || words
-            .windows(2)
-            .any(|w| matches!(w[0], "50" | "60") && w[1] == "fps");
-    if fps {
+    let is_60 = any(&["60fps"]) || words.windows(2).any(|w| w[0] == "60" && w[1] == "fps");
+    let is_50 = any(&["50fps"]) || words.windows(2).any(|w| w[0] == "50" && w[1] == "fps");
+    if is_60 {
+        rank += 5;
+        badges.push("60fps");
+    } else if is_50 {
         rank += 5;
         badges.push("50fps");
     }
-    if any(&["hevc", "raw"]) {
+    if any(&["hevc"]) {
         rank += 3;
-        badges.push(if any(&["raw"]) { "RAW" } else { "HEVC" });
+        badges.push("HEVC");
+    }
+    if any(&["raw"]) {
+        rank += 3;
+        badges.push("RAW");
     }
     let clean: Vec<String> = rest
         .split_whitespace()

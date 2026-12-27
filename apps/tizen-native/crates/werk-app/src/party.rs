@@ -70,7 +70,16 @@ pub fn connect(
 async fn keep(address: &str, mut said: mpsc::UnboundedReceiver<Value>, heard: &impl Fn(Wire)) {
     let mut failures = 0;
     loop {
-        if let Ok((socket, _)) = tokio_tungstenite::connect_async(address).await {
+        let connected = tokio::select! {
+            res = tokio_tungstenite::connect_async(address) => res.ok(),
+            message = said.recv() => {
+                if message.is_none() {
+                    return;
+                }
+                continue;
+            }
+        };
+        if let Some((socket, _)) = connected {
             failures = 0;
             // Nothing said before now is wanted: the hello says it afresh.
             while said.try_recv().is_ok() {}

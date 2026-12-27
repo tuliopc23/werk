@@ -38,7 +38,7 @@ fi
   --disable-avdevice --disable-avfilter --disable-swscale --disable-postproc \
   --enable-protocol=file \
   --enable-decoder=dca,truehd,mlp,pgssub,ass,ssa,subrip,movtext,webvtt \
-  --enable-encoder=ac3 --enable-muxer=mpegts,matroska,mp4 \
+  --enable-encoder=ac3,aac --enable-muxer=mpegts,matroska,mp4 \
   --enable-demuxer=matroska,mov,mpegts --enable-parser=dca,mlp,ac3,h264,hevc,aac \
   --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,dca_core,truehd_core \
   --extra-cflags=-O2 >configure.log

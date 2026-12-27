@@ -13,13 +13,16 @@ export component Mark inherits Rectangle {
 
     private property <length> pad: root.contained ? root.size * 0.2 : 0px;
     private property <length> inner: root.size - root.pad * 2;
-    // Normalized 0..1 wave phase over a 1350ms cycle.
+    // Normalized 0..1 wave phase over a 1350ms cycle, and gentle vessel breath over 2600ms.
     private property <float> phase: root.pulse && !Perf.light ? mod(animation-tick(), 1350ms) / 1350ms : 0;
+    private property <float> breath: root.pulse && !Perf.light ? 0.5 - 0.5 * cos(360deg * (mod(animation-tick(), 2600ms) / 2600ms)) : 0;
 
     width: root.size;
     height: root.size;
-    border-radius: root.contained ? root.size / 2 : 0px;
-    background: root.contained ? Theme.surface-container-high : transparent;
+    border-radius: root.contained ? root.size * (0.5 - 0.16 * root.breath) : 0px;
+    background: root.contained
+        ? (Theme.light ? Theme.surface-container-highest : Theme.surface-container-high)
+        : transparent;
 
     for i in 9: Rectangle {
         private property <int> gx: mod(i, 3);

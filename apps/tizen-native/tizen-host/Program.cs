@@ -14,34 +14,7 @@ namespace WerkTizen
         private TvPlayer _player;
         private Native _native;
         private Keyboard _keyboard;
-        private AudioStreamPolicy _audioPolicy;
-
-        private void AcquireAudioFocus()
-        {
-            try
-            {
-                if (_audioPolicy == null)
-                    _audioPolicy = new AudioStreamPolicy(AudioStreamType.Media);
-                _audioPolicy.AcquireFocus(AudioStreamFocusOptions.Playback, AudioStreamBehaviors.NoResume, "werk");
-                HostLog.Write("audio focus acquired");
-            }
-            catch (Exception e)
-            {
-                HostLog.Write("audio focus acquire: " + e.Message);
-            }
-        }
-
-        private void ReleaseAudioFocus()
-        {
-            try
-            {
-                _audioPolicy?.ReleaseFocus(AudioStreamFocusOptions.Playback, AudioStreamBehaviors.NoResume, "werk");
-            }
-            catch (Exception e)
-            {
-                HostLog.Write("audio focus release: " + e.Message);
-            }
-        }
+        private SfxBridge _sounds;
 
         protected override void OnCreate()
         {
@@ -49,20 +22,18 @@ namespace WerkTizen
             Elementary.Initialize();
             Elementary.ThemeOverlay();
             HostLog.Start(DirectoryInfo.Data);
-            AcquireAudioFocus();
             try
             {
                 // Shown first, as a window shown later goes above it.
                 _video = new Window("video") { Alpha = true };
                 _video.Show();
-                _video.Lower();
                 _player = new TvPlayer(_video);
                 _player.Event += (kind, a, b, text) => _native?.PlayerEvent(kind, a, b, text);
 
                 string root = Path.GetDirectoryName(DirectoryInfo.Resource.TrimEnd('/'));
                 _native = new Native(Path.Combine(root, "lib", "libwerk_tizen.so"));
                 HostLog.Write("library loaded by " + _native.LoadedBy);
-                var sounds = new SfxBridge(() => _player.IsActive);
+                _sounds = new SfxBridge(() => _player.IsActive);
                 var screen = _video.ScreenSize;
                 _keyboard = new Keyboard(text => _native.TextEntered(text), () => { });
                 bool started = _native.Start(
@@ -80,7 +51,7 @@ namespace WerkTizen
                     TizenMajor(),
                     _player.Command,
                     () => EcoreMainloop.PostAndWakeUp(Exit),
-                    sounds.Play,
+                    _sounds.Play,
                     (text, kind) => EcoreMainloop.PostAndWakeUp(() => _keyboard.Show(text, kind)));
                 if (!started) ShowError("The app could not start. See native.log.");
             }
@@ -94,7 +65,6 @@ namespace WerkTizen
         protected override void OnResume()
         {
             base.OnResume();
-            AcquireAudioFocus();
             _native?.Resume();
             _player?.Resume();
         }
@@ -104,15 +74,13 @@ namespace WerkTizen
             _keyboard?.Close();
             _player?.Suspend();
             _native?.Pause();
-            ReleaseAudioFocus();
             base.OnPause();
         }
 
         protected override void OnTerminate()
         {
-            ReleaseAudioFocus();
-            _audioPolicy?.Dispose();
-            _audioPolicy = null;
+            _sounds?.Dispose();
+            _sounds = null;
             _player?.Dispose();
             base.OnTerminate();
         }

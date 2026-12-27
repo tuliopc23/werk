@@ -1,6 +1,5 @@
 //! Between the app's commands and the TV's player: where sound has to be
-//! converted, the converter's address is opened in the file's place, and an
-//! address that redirects is followed before the player sees it.
+//! converted, the converter's address is opened in the file's place.
 
 use std::cell::RefCell;
 use std::sync::{Arc, OnceLock};
@@ -12,10 +11,6 @@ use werk_media::{Command, Event};
 use crate::{RUNTIME, deliver, log, runloop};
 
 static CONVERTER: OnceLock<Option<Arc<Converter>>> = OnceLock::new();
-static RESOLVER: OnceLock<Option<reqwest::Client>> = OnceLock::new();
-
-/// How long a link may take to answer. Under the app's wait for a start.
-const RESOLVE_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Default)]
 struct State {
@@ -38,6 +33,30 @@ thread_local! {
     static STATE: RefCell<State> = RefCell::default();
 }
 
+/// Commands to dispatch to the host player *after* releasing the `STATE` borrow
+/// so synchronous re-entrant `werk_player_event` callbacks cannot panic.
+struct PendingLoad {
+    url: String,
+    start_ms: i64,
+    paused: bool,
+}
+
+impl PendingLoad {
+    fn dispatch(self) {
+        crate::command(&Command::Load {
+            url: self.url,
+            headers: Vec::new(),
+            start_ms: self.start_ms,
+            convert: None,
+            live: false,
+        });
+        // A load starts playing unless told otherwise.
+        if self.paused {
+            crate::command(&Command::Pause(true));
+        }
+    }
+}
+
 fn converter() -> Option<Arc<Converter>> {
     CONVERTER
         .get_or_init(|| {
@@ -47,6 +66,7 @@ fn converter() -> Option<Arc<Converter>> {
             reqwest::Client::builder()
                 .user_agent("Werk-Tizen")
                 .connect_timeout(Duration::from_secs(10))
+                .dns_resolver(werk_core::shared_dns_resolver())
                 .build()
                 .map_err(|e| e.to_string())
                 .and_then(|client| {
@@ -59,34 +79,24 @@ fn converter() -> Option<Arc<Converter>> {
         .clone()
 }
 
-fn load(url: String, headers: Vec<(String, String)>, start_ms: i64) {
-    crate::command(&Command::Load {
-        url,
-        headers,
-        start_ms,
-        convert: None,
-        live: false,
-    });
-}
-
-/// Loads the converted stream from `start_ms`.
-fn start(converter: &Converter, state: &mut State, start_ms: i64) {
-    let Some(stream) = &state.converted else {
-        return;
-    };
-    if stream.continuous {
+/// Prepares the converted stream load from `start_ms` without invoking the host
+/// player while `STATE` is mutably borrowed.
+fn prepare_start(converter: &Converter, state: &mut State, start_ms: i64) -> Option<PendingLoad> {
+    let stream = state.converted.as_ref()?;
+    let (url, load_start_ms) = if stream.continuous {
         let (url, from_ms) = converter.from(stream, start_ms);
         state.pending_from_ms = Some(from_ms);
-        load(url, Vec::new(), 0);
+        (url, 0)
     } else {
         state.from_ms = 0;
         state.pending_from_ms = None;
-        load(stream.url.clone(), Vec::new(), start_ms);
-    }
-    // A load starts playing unless told otherwise.
-    if state.paused {
-        crate::command(&Command::Pause(true));
-    }
+        (stream.url.clone(), start_ms)
+    };
+    Some(PendingLoad {
+        url,
+        start_ms: load_start_ms,
+        paused: state.paused,
+    })
 }
 
 /// Ends what was converting or about to.
@@ -131,140 +141,46 @@ fn open(url: &str, headers: &[(String, String)], audio: usize, start_ms: i64) {
 }
 
 fn opened_stream(number: u64, opened: Result<Stream, String>) {
-    let failed = STATE.with_borrow_mut(|state| {
+    enum Outcome {
+        Ignore,
+        Load(PendingLoad),
+        Error(String),
+    }
+    let outcome = STATE.with_borrow_mut(|state| {
         if state.opening != number {
-            return None;
+            return Outcome::Ignore;
         }
-        let start_ms = state.waiting.take()?;
+        let Some(start_ms) = state.waiting.take() else {
+            return Outcome::Ignore;
+        };
         match opened {
             Ok(stream) => {
                 log::line(&format!("convert: {}", stream.summary));
                 state.converted = Some(stream);
-                if let Some(converter) = converter() {
-                    start(&converter, state, start_ms);
+                if let Some(converter) = converter()
+                    && let Some(pending) = prepare_start(&converter, state, start_ms)
+                {
+                    return Outcome::Load(pending);
                 }
-                None
+                Outcome::Ignore
             }
-            Err(error) => Some(error),
+            Err(error) => Outcome::Error(error),
         }
     });
-    if let Some(error) = failed {
-        log::line(&format!("convert: {error}"));
-        deliver(Event::Error(error));
-    }
-}
-
-/// Whether an address may answer with a redirect. Playlists and channels are
-/// left to the player.
-fn may_redirect(url: &str) -> bool {
-    let path = url.split(['?', '#']).next().unwrap_or(url);
-    (url.starts_with("http://") || url.starts_with("https://"))
-        && !path.ends_with(".m3u8")
-        && !path.ends_with(".ts")
-}
-
-fn resolver() -> Option<reqwest::Client> {
-    RESOLVER
-        .get_or_init(|| {
-            reqwest::Client::builder()
-                .user_agent("Werk-Tizen")
-                .timeout(RESOLVE_TIMEOUT)
-                .build()
-                .inspect_err(|e| log::line(&format!("resolve: {e}")))
-                .ok()
-        })
-        .clone()
-}
-
-/// Where `url` ends up, asked for its first bytes alone.
-async fn final_address(
-    client: reqwest::Client,
-    url: &str,
-    headers: &[(String, String)],
-) -> Result<String, reqwest::Error> {
-    let mut request = client.get(url).header("Range", "bytes=0-63");
-    for (name, value) in headers {
-        request = request.header(name, value);
-    }
-    let response = request.send().await?.error_for_status()?;
-    Ok(response.url().to_string())
-}
-
-fn strip_cross_host_headers(
-    origin: &str,
-    resolved: &str,
-    headers: Vec<(String, String)>,
-) -> Vec<(String, String)> {
-    let origin_host = reqwest::Url::parse(origin)
-        .ok()
-        .and_then(|u| u.host_str().map(str::to_owned));
-    let resolved_host = reqwest::Url::parse(resolved)
-        .ok()
-        .and_then(|u| u.host_str().map(str::to_owned));
-    if origin_host.is_some() && origin_host == resolved_host {
-        return headers;
-    }
-    headers
-        .into_iter()
-        .filter(|(name, _)| {
-            !name.eq_ignore_ascii_case("authorization") && !name.eq_ignore_ascii_case("cookie")
-        })
-        .collect()
-}
-
-/// Loads `url` once its redirects are followed. The TV's player gives up on a
-/// link whose first answer takes a few seconds, as one that looks a file up
-/// before redirecting to it does.
-fn follow(url: &str, headers: &[(String, String)], start_ms: i64) {
-    let number = STATE.with_borrow_mut(|state| {
-        end(state);
-        state.waiting = Some(start_ms);
-        state.opening
-    });
-    // Whatever plays now stops while the link is asked.
-    crate::command(&Command::Stop);
-    let url = url.to_owned();
-    let headers = headers.to_vec();
-    let (Some(client), Some(runtime)) = (resolver(), RUNTIME.get()) else {
-        followed(number, url, headers);
-        return;
-    };
-    runtime.spawn(async move {
-        let (address, headers) = match final_address(client, &url, &headers).await {
-            Ok(address) => {
-                let filtered = strip_cross_host_headers(&url, &address, headers);
-                (address, filtered)
-            }
-            // The player may still manage the link itself. The error can hold
-            // the address, and with it a key.
-            Err(error) => {
-                log::line(&format!("resolve: {}", error.without_url()));
-                (url, headers)
-            }
-        };
-        let _ = slint::invoke_from_event_loop(move || {
-            followed(number, address, headers);
-            runloop::wake();
-        });
-    });
-}
-
-fn followed(number: u64, url: String, headers: Vec<(String, String)>) {
-    STATE.with_borrow_mut(|state| {
-        if state.opening != number {
-            return;
+    match outcome {
+        Outcome::Ignore => {}
+        Outcome::Load(pending) => pending.dispatch(),
+        Outcome::Error(error) => {
+            log::line(&format!("convert: {error}"));
+            deliver(Event::Error(error));
         }
-        let Some(start_ms) = state.waiting.take() else {
-            return;
-        };
-        load(url, headers, start_ms);
-        if state.paused {
-            crate::command(&Command::Pause(true));
-        }
-    });
+    }
 }
 
 /// Carries out a command of the app's.
+/// Direct-play URLs go straight to Tizen's player (matching `packages/tizen`)
+/// without pre-probing via Range GET, which can consume single-use debrid
+/// links or stall start by up to 15 seconds.
 pub(crate) fn command(command: &Command) {
     match command {
         Command::Load {
@@ -274,32 +190,34 @@ pub(crate) fn command(command: &Command) {
             convert: Some(audio),
             live: _,
         } => open(url, headers, *audio, *start_ms),
-        Command::Load {
-            url,
-            headers,
-            start_ms,
-            convert: None,
-            live: false,
-        } if may_redirect(url) => follow(url, headers, *start_ms),
         Command::Load { .. } | Command::Stop => {
             STATE.with_borrow_mut(end);
             crate::command(command);
         }
         Command::Seek(ms) => {
-            let handled = STATE.with_borrow_mut(|state| {
+            enum SeekAction {
+                PassThrough,
+                Handled,
+                Load(PendingLoad),
+            }
+            let action = STATE.with_borrow_mut(|state| {
                 if let Some(waiting) = &mut state.waiting {
                     *waiting = *ms;
-                    return true;
+                    return SeekAction::Handled;
                 }
                 let continuous = state.converted.as_ref().is_some_and(|s| s.continuous);
-                if continuous && let Some(converter) = converter() {
-                    start(&converter, state, *ms);
-                    return true;
+                if continuous
+                    && let Some(converter) = converter()
+                    && let Some(pending) = prepare_start(&converter, state, *ms)
+                {
+                    return SeekAction::Load(pending);
                 }
-                false
+                SeekAction::PassThrough
             });
-            if !handled {
-                crate::command(command);
+            match action {
+                SeekAction::PassThrough => crate::command(command),
+                SeekAction::Handled => {}
+                SeekAction::Load(pending) => pending.dispatch(),
             }
         }
         Command::Pause(paused) => {

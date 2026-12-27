@@ -11,7 +11,7 @@ import "../../../assets/fonts/subtitle-cursive.ttf";
 
 import { Surface, Glass } from "components/glass.slint";
 import { Theme } from "theme.slint";
-import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf, Wash } from "models.slint";
+import { Home, Nav, Metrics, CardData, RowData, HeroData, Page, Router, Perf, Wash, Words } from "models.slint";
 import { HomeScreen } from "home.slint";
 import { BlockPage, BlockOverlay, Blocks, BlockCell } from "pages/blocks.slint";
 import { TopBar, Rail } from "components/top-bar.slint";
@@ -51,8 +51,9 @@ export component App inherits Window {
         // The page on top. `if` frees the one left; a page fades in over a
         // frame unless the effects are light.
         Rectangle {
-            // Beside the rail the page is drawn a little smaller, whole.
-            private property <bool> aside: Nav.rail && (Router.page == Page.home || (Router.block && Blocks.bar));
+            // Only the explicitly docked rail reserves an 88px band; floating and
+            // corner rails sit over a full-bleed page & hero backdrop with no black seam.
+            private property <bool> aside: Nav.rail && Nav.rail-shape == "docked" && (Router.page == Page.home || (Router.block && Blocks.bar));
             x: self.aside ? 88px : 0;
             y: 0;
             width: parent.width;
@@ -102,7 +103,7 @@ export component App inherits Window {
                     x: 24px;
                     y: 28px;
                     width: parent.width - 48px;
-                    text: "Exit Werk?";
+                    text: Words.exit-title;
                     color: Theme.ink;
                     font-family: "Akzidenz-Grotesk Pro Bold";
                     font-size: Theme.text-row-title;
@@ -119,7 +120,7 @@ export component App inherits Window {
                     border-width: !Router.exit-confirm ? 2px : 1px;
                     border-color: !Router.exit-confirm ? Theme.ring : Theme.outline-variant;
                     Text {
-                        text: "Cancel";
+                        text: Words.cancel;
                         color: !Router.exit-confirm ? Theme.canvas : Theme.ink;
                         font-family: "ABC Diatype Trial Medium";
                         font-size: Theme.text-body;
@@ -138,7 +139,7 @@ export component App inherits Window {
                     border-width: Router.exit-confirm ? 2px : 1px;
                     border-color: Router.exit-confirm ? Theme.ring : Theme.outline-variant;
                     Text {
-                        text: "Exit";
+                        text: Words.exit;
                         color: Router.exit-confirm ? Theme.on-signal : Theme.ink;
                         font-family: "ABC Diatype Trial Medium";
                         font-size: Theme.text-body;

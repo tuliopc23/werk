@@ -27,13 +27,13 @@ namespace WerkTizen
         private const int SeekTimeoutMs = 15000;
 
         private readonly Window _window;
+        private readonly string _blankSrt;
+        private readonly IntPtr _timer;
         private Player _player;
-        private Task _released = Task.CompletedTask;
         private int _session;
         private bool _ready;
         private bool _paused;
         private bool _awake;
-        private bool _polling;
         private bool _seeking;
         private long? _nextSeek;
         private string _source;
@@ -51,7 +51,9 @@ namespace WerkTizen
         public TvPlayer(Window window)
         {
             _window = window;
-            EcoreMainloop.AddTimer(0.5, () => { Poll(); return true; });
+            string blank = System.IO.Path.Combine(Application.Current.DirectoryInfo.Resource, "blank.srt");
+            _blankSrt = System.IO.File.Exists(blank) ? blank : null;
+            _timer = EcoreMainloop.AddTimer(0.5, () => { Poll(); return true; });
         }
 
         public void Command(int kind, long number, string text)
@@ -84,6 +86,7 @@ namespace WerkTizen
                 case 7: Close(); break;
                 case 8:
                     if (number >= 0) Apply("subtitle track", p => p.SubtitleTrackInfo.Selected = (int)number);
+                    else if (_blankSrt != null) Apply("blank subtitle", p => p.SetSubtitle(_blankSrt));
                     break;
             }
         }
@@ -116,14 +119,10 @@ namespace WerkTizen
             _paused = false;
             _audio = null;
             _volume = 1f;
-            var lines = text.Split('\n');
             try
             {
-                if (await Task.WhenAny(_released, Task.Delay(5000)) != _released)
-                {
-                    Raise(Failed, text: "The last video has not let go of the player.");
-                    return;
-                }
+                var lines = (text ?? "").Split('\n');
+                if (lines.Length == 0 || string.IsNullOrEmpty(lines[0])) return;
                 if (session != _session) return;
                 var next = new Player();
                 _player = next;
@@ -137,9 +136,12 @@ namespace WerkTizen
                     else if (name.Equals("Cookie", StringComparison.OrdinalIgnoreCase)) next.Cookie = value;
                     else HostLog.Write("player: header the TV's player cannot send: " + name);
                 }
-                next.SetSource(new MediaUriSource(Loopback.Playable(lines[0])));
                 next.Display = new Display(_window);
                 next.DisplaySettings.Mode = _fit;
+                next.SetSource(new MediaUriSource(Loopback.Playable(lines[0])));
+                // On Tizen 4/5, active embedded ASS/PGS tracks stall PrepareAsync,
+                // GetPlayPosition and SetPlayPositionAsync; blank.srt neutralizes them.
+                if (_blankSrt != null) Try("blank subtitle", () => next.SetSubtitle(_blankSrt));
 
                 await next.PrepareAsync();
                 if (session != _session) return;
@@ -227,29 +229,17 @@ namespace WerkTizen
         private void Poll()
         {
             var player = _player;
-            if (player == null || !_ready || _polling || _seeking) return;
-            int session = _session;
-            _polling = true;
-            Task.Run(() =>
+            if (player == null || !_ready || _seeking) return;
+            try
             {
-                int position = -1, duration = 0;
-                try
-                {
-                    if (player.State == PlayerState.Playing)
-                    {
-                        position = player.GetPlayPosition();
-                        duration = player.StreamInfo.GetDuration();
-                    }
-                }
-                catch (Exception e) { HostLog.Write("player: position: " + e.Message); }
-                EcoreMainloop.PostAndWakeUp(() =>
-                {
-                    _polling = false;
-                    if (session != _session || _seeking || position < 0) return;
-                    _position = position;
-                    Raise(Position, position, duration);
-                });
-            });
+                if (player.State != PlayerState.Playing) return;
+                int position = player.GetPlayPosition();
+                int duration = player.StreamInfo.GetDuration();
+                if (position < 0) return;
+                _position = position;
+                Raise(Position, position, duration);
+            }
+            catch (Exception e) { HostLog.Write("player: position: " + e.Message); }
         }
 
         private void SetPaused(bool paused)
@@ -270,23 +260,29 @@ namespace WerkTizen
             if (player == null || !_ready || _seeking) return;
             int session = _session;
             _seeking = true;
-            while (_nextSeek is long target && session == _session)
+            try
             {
-                _nextSeek = null;
-                try
+                while (_nextSeek is long target && session == _session)
                 {
-                    var seek = player.SetPlayPositionAsync((int)target, false);
-                    if (await Task.WhenAny(seek, Task.Delay(SeekTimeoutMs)) != seek)
+                    _nextSeek = null;
+                    try
                     {
-                        if (session == _session) Raise(Failed, text: "The TV's player did not answer a seek.");
-                        return;
+                        var seek = player.SetPlayPositionAsync((int)target, false);
+                        if (await Task.WhenAny(seek, Task.Delay(SeekTimeoutMs)) != seek)
+                        {
+                            if (session == _session) Raise(Failed, text: "The TV's player did not answer a seek.");
+                            return;
+                        }
+                        await seek;
+                        if (session == _session) Raise(Position, target);
                     }
-                    await seek;
-                    if (session == _session) Raise(Position, target);
+                    catch (Exception e) { HostLog.Write("player: seek: " + e.Message); }
                 }
-                catch (Exception e) { HostLog.Write("player: seek: " + e.Message); }
             }
-            if (session == _session) _seeking = false;
+            finally
+            {
+                if (session == _session) _seeking = false;
+            }
         }
 
         /// The screen saver stays away while the picture moves.
@@ -333,12 +329,17 @@ namespace WerkTizen
             var last = _player;
             _player = null;
             if (last == null) return;
-            // Quiet and off the screen at once; the teardown may take a while.
+            // All Player calls stay on the Ecore main thread so native player_h
+            // is never touched concurrently with player_destroy.
             Try("mute", () => last.Muted = true);
             Try("display", () => last.Display = null);
-            _released = Task.Run(() => Try("dispose", last.Dispose));
+            Try("dispose", last.Dispose);
         }
 
-        public void Dispose() => Close();
+        public void Dispose()
+        {
+            if (_timer != IntPtr.Zero) EcoreMainloop.RemoveTimer(_timer);
+            Close();
+        }
     }
 }

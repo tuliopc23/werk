@@ -18,7 +18,8 @@ pub fn profile(device: Device, max_bitrate: Option<u64>) -> Value {
             "Type": "Video",
             "Container": "mkv,mp4,m4v,mov,ts",
             "VideoCodec": if major >= 6 { "h264,hevc,av1" } else { "h264,hevc" },
-            "AudioCodec": "aac,mp3,ac3,eac3",
+            // Include dts/truehd so Jellyfin returns direct URLs for local werk-convert remuxing.
+            "AudioCodec": "aac,mp3,ac3,eac3,dts,truehd",
         }]),
     };
     // Samsung's conversions are stereo: 5.1 through its HLS path stutters on

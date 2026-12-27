@@ -40,24 +40,28 @@ pub unsafe extern "C" fn werk_tls_init(
     size: usize,
     align: usize,
 ) -> c_int {
+    if filled > size || (filled > 0 && image.is_null()) {
+        return 1;
+    }
     let mut key: libc::pthread_key_t = 0;
     // SAFETY: `key` is written by the call, and `release` matches its type.
     let made = unsafe { libc::pthread_key_create(&raw mut key, Some(release)) };
-    if made != 0 || filled > size {
+    if made != 0 {
         return 1;
     }
-    IMAGE.store(image as usize, Ordering::SeqCst);
-    FILLED.store(filled, Ordering::SeqCst);
-    SIZE.store(size, Ordering::SeqCst);
+    IMAGE.store(image as usize, Ordering::Relaxed);
+    FILLED.store(filled, Ordering::Relaxed);
+    SIZE.store(size, Ordering::Relaxed);
     let align = align.max(align_of::<u64>()).next_power_of_two();
-    ALIGN.store(align, Ordering::SeqCst);
-    KEY.store(key as usize, Ordering::SeqCst);
+    ALIGN.store(align, Ordering::Relaxed);
+    // Release publishes the preceding stores to any thread that observes `KEY` with Acquire.
+    KEY.store(key as usize, Ordering::Release);
     0
 }
 
 /// This thread's block, made from the image the first time it is asked for.
 fn block() -> *mut u8 {
-    let key = KEY.load(Ordering::Relaxed) as libc::pthread_key_t;
+    let key = KEY.load(Ordering::Acquire) as libc::pthread_key_t;
     // SAFETY: the key was made by `werk_tls_init`.
     let held = unsafe { libc::pthread_getspecific(key) }.cast::<u8>();
     if !held.is_null() {
@@ -76,7 +80,9 @@ fn block() -> *mut u8 {
     // the two are separate allocations.
     unsafe {
         std::ptr::write_bytes(made, 0, size);
-        std::ptr::copy_nonoverlapping(IMAGE.load(Ordering::Relaxed) as *const u8, made, filled);
+        if filled > 0 {
+            std::ptr::copy_nonoverlapping(IMAGE.load(Ordering::Relaxed) as *const u8, made, filled);
+        }
         libc::pthread_setspecific(key, made.cast());
     }
     made

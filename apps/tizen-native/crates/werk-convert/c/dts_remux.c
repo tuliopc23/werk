@@ -359,7 +359,8 @@ static int isConvertible(enum AVCodecID id) {
 
 int dts_remux_available(void) {
   return avcodec_find_decoder(AV_CODEC_ID_DTS) && avcodec_find_decoder(AV_CODEC_ID_TRUEHD) &&
-         avcodec_find_encoder(AV_CODEC_ID_AC3) && av_guess_format("mpegts", NULL, NULL);
+         avcodec_find_encoder(AV_CODEC_ID_AC3) && avcodec_find_encoder(AV_CODEC_ID_AAC) &&
+         av_guess_format("mpegts", NULL, NULL);
 }
 
 static void registerEngine(DtsRemux *r, DtsEngine *e) {

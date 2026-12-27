@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { RowData, Metrics, Home, Perf } from "../models.slint";
+import { RowData, Metrics, Home, Perf, Words } from "../models.slint";
 import { Card } from "card.slint";
 import { PreviewArt } from "preview.slint";
 
@@ -32,7 +32,7 @@ component SeeAll inherits Rectangle {
     Text {
         x: 15px;
         width: self.preferred-width;
-        text: @tr("See all");
+        text: Words.see-all;
         color: root.focused ? Theme.on-secondary-container : Theme.ink-2;
         font-size: Theme.text-body;
         font-weight: 700;

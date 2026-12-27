@@ -220,7 +220,7 @@ impl Page for ServersPage {
         let mut blocks = vec![
             Block::Space(40.0),
             Block::Title("Choose a server".into()),
-            Block::Text("Your Werk or AIOStreams server holds your library and add-ons.".into()),
+            Block::Text("Your Werk server holds your library and add-ons.".into()),
         ];
         blocks.push(Block::Lines(
             saved

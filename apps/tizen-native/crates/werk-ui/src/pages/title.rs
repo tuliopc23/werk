@@ -313,15 +313,29 @@ impl ItemPage {
         }
         let client = cx.client().clone();
         let refresh = std::mem::take(&mut self.refresh);
+        let device = crate::device();
+        let quality: Option<u64> =
+            crate::settings::get(cx.loader.store(), &user, "aiostreams-web-player-quality")
+                .parse()
+                .ok()
+                .filter(|n| *n > 0);
         cx.load(
             async move {
-                let mut body = json!({ "UserId": client.user() });
+                let user = client.user();
+                let mut body = json!({
+                    "UserId": user,
+                    "DeviceProfile": werk_media::profile(device, quality),
+                    "SkipSubtitles": true,
+                    "AllVersions": true,
+                    "EnableRequiredHttpHeaders": true,
+                    "EnableYouTube": true,
+                });
                 if refresh {
                     body["Refresh"] = true.into();
+                    body["Fresh"] = true.into();
                 }
-                client
-                    .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
-                    .await
+                let query = [("userId", user)];
+                client.playback_info(&id, &query, &body, refresh).await
             },
             move |p, cx, answer| {
                 let info = match answer {
@@ -1045,7 +1059,12 @@ impl Page for ItemPage {
                         .members
                         .iter()
                         .map(|m| (m.id.clone(), format::title(m)));
-                    queue::set(&item.id, self.order(cx.loader).1, titles.collect());
+                    queue::set(
+                        &item.id,
+                        &format::title(&item),
+                        self.order(cx.loader).1,
+                        titles.collect(),
+                    );
                 }
                 return Some(self.play(target, id == "restart"));
             }

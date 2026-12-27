@@ -178,7 +178,8 @@ impl Remux {
                 url.as_ptr(),
                 headers.as_ptr(),
                 audio,
-                0,
+                // Stereo AAC over HLS avoids 5.1 AC3 stutter on older Tizen 4/5 sets.
+                1,
                 SEGMENT_S,
                 err.as_mut_ptr().cast(),
                 err.len(),

@@ -395,7 +395,7 @@ pub(crate) fn decodes(track: &Track) -> bool {
 
 /// A server address that may be relative to the server.
 pub(crate) fn absolute(base: &str, url: &str) -> String {
-    if url.starts_with("http") {
+    if url.starts_with("http://") || url.starts_with("https://") {
         url.to_owned()
     } else {
         format!("{base}{url}")

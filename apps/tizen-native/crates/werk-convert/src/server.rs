@@ -1,6 +1,6 @@
 //! The local server the TV's player reads the converted stream from.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -187,7 +187,7 @@ impl Session {
             stream += &format!(",VIDEO-RANGE={range}");
         }
         Ok(format!(
-            "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n{stream}\nv.m3u8\n"
+            "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n{stream}\nv.m3u8\n"
         ))
     }
 
@@ -263,14 +263,25 @@ fn serve(mut socket: TcpStream, current: &Mutex<Option<Arc<Session>>>, log: fn(&
     let _ = socket.set_write_timeout(Some(PATIENCE));
     let mut request = String::new();
     {
+        const MAX_LINE_BYTES: u64 = 4096;
+        const MAX_HEADER_LINES: usize = 64;
         let mut reader = BufReader::new(&socket);
-        if reader.read_line(&mut request).is_err() {
+        let Ok(n) = reader.by_ref().take(MAX_LINE_BYTES).read_line(&mut request) else {
             return;
+        };
+        if n == 0 || !request.ends_with('\n') {
+            return reply(&mut socket, "400 Bad Request", "text/plain", "", false);
         }
         // The headers are read and not needed.
         let mut line = String::new();
-        while reader.read_line(&mut line).is_ok_and(|n| n > 2) {
+        for _ in 0..MAX_HEADER_LINES {
             line.clear();
+            let Ok(read) = reader.by_ref().take(MAX_LINE_BYTES).read_line(&mut line) else {
+                return;
+            };
+            if read <= 2 {
+                break;
+            }
         }
     }
     let mut words = request.split_whitespace();
@@ -368,6 +379,17 @@ pub struct Converter {
     sessions: Mutex<u32>,
     /// Raised to stop the probe under way.
     probing: Mutex<Option<Arc<AtomicI32>>>,
+    /// Raised when `Converter` is dropped so the accept thread exits cleanly.
+    shutdown: Arc<AtomicBool>,
+}
+
+impl Drop for Converter {
+    fn drop(&mut self) {
+        self.shutdown.store(true, Ordering::Release);
+        self.close();
+        // Wake the blocking `listener.incoming()` accept call on localhost.
+        let _ = TcpStream::connect(("127.0.0.1", self.port));
+    }
 }
 
 impl Converter {
@@ -382,11 +404,16 @@ impl Converter {
         let port = listener.local_addr()?.port();
         let current: Arc<Mutex<Option<Arc<Session>>>> = Arc::default();
         let active = Arc::new(AtomicUsize::new(0));
+        let shutdown = Arc::new(AtomicBool::new(false));
         let shared = Arc::clone(&current);
+        let thread_shutdown = Arc::clone(&shutdown);
         std::thread::Builder::new()
             .name("convert".into())
             .spawn(move || {
                 for mut socket in listener.incoming().flatten() {
+                    if thread_shutdown.load(Ordering::Acquire) {
+                        break;
+                    }
                     if active.fetch_add(1, Ordering::Relaxed) >= MAX_CONNS {
                         active.fetch_sub(1, Ordering::Relaxed);
                         reply(
@@ -417,6 +444,7 @@ impl Converter {
             current,
             sessions: Mutex::new(0),
             probing: Mutex::default(),
+            shutdown,
         })
     }
 
@@ -505,7 +533,15 @@ impl Converter {
             (*sessions, lock(&self.current).take())
         };
         if let Some(session) = ended {
-            std::thread::spawn(move || session.end());
+            let fallback = Arc::clone(&session);
+            if std::thread::Builder::new()
+                .name("convert-end".into())
+                .stack_size(CONN_STACK)
+                .spawn(move || session.end())
+                .is_err()
+            {
+                let _ = std::thread::spawn(move || fallback.end());
+            }
         }
         number
     }

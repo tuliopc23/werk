@@ -316,7 +316,7 @@ fn failed(title: &str, error: &str) -> Vec<Block> {
     ]
 }
 
-const HUB_TABS: [&str; 3] = ["Today", "Following", "Competitions"];
+const HUB_TABS: [&str; 4] = ["Home", "Today", "Following", "Leagues"];
 
 #[derive(Default)]
 pub struct HubPage {
@@ -424,6 +424,87 @@ impl HubPage {
         }
     }
 
+    fn home(&self, loader: &Loader, blocks: &mut Vec<Block>) {
+        let hide = hide_scores(loader);
+        let user = loader.client().user();
+        let live_count = self.hub.as_ref().map_or(0, |h| h.live);
+        let mut quick = vec![
+            Button::new("tab:1", "Today"),
+            Button::new("tab:3", "Leagues"),
+            spoiler_button(hide),
+        ];
+        if live_count > 0 {
+            quick.push(Button::new("home-live", format!("Live now ({live_count})")));
+        }
+        blocks.push(Block::Buttons(quick));
+        if settings::list(loader.store(), &user, "sportsLeagues").is_empty() {
+            blocks.push(Block::Empty {
+                title: "Pick your leagues".into(),
+                body: "Today shows the matches of the leagues you choose.".into(),
+            });
+            blocks.push(Block::Buttons(vec![Button::new("tab:3", "Choose leagues")]));
+            return;
+        }
+        let Some(hub) = &self.hub else {
+            if self.error.is_empty() {
+                blocks.push(Block::Loading(Shape::Match));
+            } else {
+                blocks.extend(failed("Sports could not be read", &self.error));
+            }
+            return;
+        };
+        let pins = settings::list(loader.store(), &user, "sportsTeams");
+        if let Some((f, competition)) = self.lead(&pins) {
+            let feed = self.feed.as_ref().filter(|(id, _)| *id == f.id);
+            blocks.push(lead_block(f, competition, feed.map(|x| &x.1), hide));
+        }
+        let mut dont_miss: Vec<&Fixture> = hub
+            .groups
+            .iter()
+            .flat_map(|g| g.fixtures.iter())
+            .filter(|f| live(f.status) || f.status == MatchStatus::Scheduled)
+            .collect();
+        dont_miss.sort_by(|a, b| {
+            (!live(a.status), !lead::follows(a, &pins), a.start.as_str()).cmp(&(
+                !live(b.status),
+                !lead::follows(b, &pins),
+                b.start.as_str(),
+            ))
+        });
+        dont_miss.truncate(12);
+        if !dont_miss.is_empty() {
+            blocks.push(Block::Rail {
+                key: "dont-miss".into(),
+                title: "Don't miss".into(),
+                shape: Shape::Match,
+                cards: dont_miss.into_iter().map(|f| card(f, hide)).collect(),
+            });
+        }
+        if !hub.latest.is_empty() {
+            blocks.push(Block::Rail {
+                key: "latest".into(),
+                title: "Latest results".into(),
+                shape: Shape::Match,
+                cards: hub.latest.iter().take(12).map(|f| card(f, hide)).collect(),
+            });
+        }
+        let pinned_sports = settings::list(loader.store(), &user, "sportsPinnedSports");
+        let mut ordered: Vec<(&str, &str, &str)> = SPORTS_LIST.to_vec();
+        ordered.sort_by_key(|(key, _, _)| !pinned_sports.iter().any(|p| p == key));
+        blocks.push(Block::Heading("Browse by sport".into()));
+        blocks.push(Block::Buttons(
+            ordered
+                .into_iter()
+                .map(|(key, name, icon)| {
+                    let pinned = pinned_sports.iter().any(|p| p == key);
+                    Button::new(format!("sport:{key}"), name)
+                        .icon(icon)
+                        .selected(pinned)
+                })
+                .collect(),
+        ));
+    }
+
     fn today(&self, loader: &Loader, blocks: &mut Vec<Block>) {
         let hide = hide_scores(loader);
         let user = loader.client().user();
@@ -451,7 +532,7 @@ impl HubPage {
                 title: "Pick your leagues".into(),
                 body: "Today shows the matches of the leagues you choose.".into(),
             });
-            blocks.push(Block::Buttons(vec![Button::new("tab:2", "Choose leagues")]));
+            blocks.push(Block::Buttons(vec![Button::new("tab:3", "Choose leagues")]));
             return;
         }
         let Some(hub) = &self.hub else {
@@ -563,7 +644,7 @@ impl HubPage {
                        latest result show here."
                     .into(),
             });
-            blocks.push(Block::Buttons(vec![Button::new("tab:2", "Find a team")]));
+            blocks.push(Block::Buttons(vec![Button::new("tab:3", "Find a team")]));
             return;
         }
         for pin in pins {
@@ -672,9 +753,10 @@ impl Page for HubPage {
             ),
         ];
         match self.tab {
-            1 => self.following(loader, &mut blocks),
-            2 => self.competitions(loader, &mut blocks),
-            _ => self.today(loader, &mut blocks),
+            1 => self.today(loader, &mut blocks),
+            2 => self.following(loader, &mut blocks),
+            3 => self.competitions(loader, &mut blocks),
+            _ => self.home(loader, &mut blocks),
         }
         Screen {
             blocks,
@@ -687,12 +769,16 @@ impl Page for HubPage {
     fn activate(&mut self, cx: &mut Cx<Self>, id: &str) -> Option<Action> {
         if let Some(tab) = id.strip_prefix("tab:") {
             self.tab = tab.parse().unwrap_or(0);
-            if self.tab == 1 {
+            if self.tab == 2 {
                 self.teams(cx);
             }
             return None;
         }
         match id {
+            "home-live" => {
+                self.tab = 1;
+                self.live_only = true;
+            }
             "earlier" | "later" | "today" => {
                 self.day = match id {
                     "earlier" => self.day - 1,
@@ -1905,6 +1991,7 @@ mod tests {
         let loader = loader(&runtime);
         let mut page = HubPage {
             hub: Some(hub()),
+            tab: 1,
             ..Default::default()
         };
         let premier = "match:soccer/eng.1/10".to_owned();
@@ -2021,6 +2108,54 @@ mod tests {
         let lead = led(&page).expect("a lead");
         assert_eq!(lead.buttons.len(), 1);
         assert!(lead.buttons[0].primary);
+    }
+
+    #[test]
+    fn home_tab_shows_featured_dont_miss_latest_and_sports() {
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let loader = loader(&runtime);
+        settings::set(loader.store(), "u", "sportsLeagues", "soccer/eng.1");
+        let mut data = hub();
+        let finished: Fixture = serde_json::from_value(json!({
+            "id": "12", "eventId": "12", "competition": "soccer/eng.1",
+            "start": "2026-12-20T18:00:00Z", "status": "finished",
+            "statusText": "", "title": "C v D",
+            "home": {"id": "3", "name": "Gamma", "shortName": "Gamma", "abbr": "GAM"},
+            "away": {"id": "4", "name": "Delta", "shortName": "Delta", "abbr": "DEL"},
+            "homeScore": "2", "awayScore": "1",
+        }))
+        .expect("finished");
+        data.latest.push(finished);
+        let mut page = HubPage {
+            hub: Some(data),
+            ..Default::default()
+        };
+        let screen = page.screen(&loader);
+        assert!(screen.blocks.iter().any(|b| matches!(b, Block::Lead(_))));
+        assert!(
+            screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Rail { title, .. } if title == "Don't miss"))
+        );
+        assert!(
+            screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Rail { title, .. } if title == "Latest results"))
+        );
+        assert!(
+            screen
+                .blocks
+                .iter()
+                .any(|b| matches!(b, Block::Heading(h) if h == "Browse by sport"))
+        );
+        assert!(screen.blocks.iter().any(|b| matches!(
+            b,
+            Block::Buttons(buttons) if buttons.iter().any(|btn| btn.id == "sport:soccer")
+        )));
+        drive(&loader, &mut page, |p, cx| p.activate(cx, "home-live"));
+        assert_eq!((page.tab, page.live_only), (1, true));
     }
 
     #[test]

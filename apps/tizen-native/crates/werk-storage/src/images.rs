@@ -106,18 +106,36 @@ fn round_corners(image: &mut DecodedRgba, radius: u32) {
     }
 }
 
-fn looks_like_svg(bytes: &[u8]) -> bool {
-    let head = bytes
-        .iter()
-        .copied()
-        .skip_while(|b| b.is_ascii_whitespace())
-        .take(256)
-        .collect::<Vec<_>>();
-    let Ok(text) = std::str::from_utf8(&head) else {
+fn contains_ascii_ci(haystack: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || haystack.len() < needle.len() {
         return false;
-    };
-    let lower = text.to_ascii_lowercase();
-    lower.contains("<svg") || (lower.starts_with("<?xml") && lower.contains("svg"))
+    }
+    haystack
+        .windows(needle.len())
+        .any(|w| w.eq_ignore_ascii_case(needle))
+}
+
+fn looks_like_svg(bytes: &[u8]) -> bool {
+    // Fast-reject common binary image magic headers without scanning.
+    if looks_like_jpeg(bytes)
+        || bytes.starts_with(&[0x89, b'P', b'N', b'G'])
+        || bytes.starts_with(b"RIFF")
+        || bytes.starts_with(b"GIF8")
+    {
+        return false;
+    }
+    let start = bytes
+        .iter()
+        .position(|b| !b.is_ascii_whitespace())
+        .unwrap_or(bytes.len());
+    let head = &bytes[start..bytes.len().min(start + 256)];
+    if head.first() != Some(&b'<') {
+        return false;
+    }
+    contains_ascii_ci(head, b"<svg")
+        || (head.len() >= 5
+            && head[..5].eq_ignore_ascii_case(b"<?xml")
+            && contains_ascii_ci(head, b"svg"))
 }
 
 fn looks_like_jpeg(bytes: &[u8]) -> bool {
@@ -220,7 +238,10 @@ pub fn frames(bytes: &[u8], width: u32, height: u32, radius: u32) -> Vec<(Decode
     if frames.len() > 1 { frames } else { Vec::new() }
 }
 
-/// What one card may hold of a moving picture.
+/// What one card may hold of a moving picture (tighter cap on Linux/Tizen RAM).
+#[cfg(target_os = "linux")]
+const MOST_FRAMES: usize = 24;
+#[cfg(not(target_os = "linux"))]
 const MOST_FRAMES: usize = 60;
 /// The most pixels a moving picture's canvas may have.
 const MOST_CANVAS: u64 = 2048 * 2048;
@@ -292,8 +313,15 @@ fn scaled(bytes: &[u8], fit: Fit) -> Result<DecodedRgba, StorageError> {
         .pixel_type()
         .ok_or_else(|| StorageError::Image("unsupported pixel type".into()))?;
     let mut dst_image = FirImage::new(dst_w, dst_h, pixel_type);
-    Resizer::new()
-        .resize(&rgba_src, &mut dst_image, &fit.resize_options())
+    thread_local! {
+        static RESIZER: std::cell::RefCell<Resizer> = std::cell::RefCell::new(Resizer::new());
+    }
+    RESIZER
+        .with(|resizer| {
+            resizer
+                .borrow_mut()
+                .resize(&rgba_src, &mut dst_image, &fit.resize_options())
+        })
         .map_err(|e| StorageError::Image(format!("resize failed: {e}")))?;
 
     Ok(DecodedRgba {

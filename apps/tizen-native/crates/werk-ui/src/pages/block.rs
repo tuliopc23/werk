@@ -349,19 +349,30 @@ impl<P: Page> BlockView<P> {
         let tabs = default_tabs().len();
         let rail = werk_app::chrome::rail() && self.screen.bar;
         if let Some(bar) = self.bar {
-            // Down the side, up and down move along it and right leaves.
-            let direction = match direction {
-                Direction::Up if rail => Direction::Left,
-                Direction::Down if rail => Direction::Right,
-                Direction::Right if rail => Direction::Down,
-                Direction::Left if rail => Direction::Up,
-                other => other,
-            };
-            match direction {
-                Direction::Left => self.bar = Some(bar.saturating_sub(1)),
-                Direction::Right => self.bar = Some((bar + 1).min(tabs)),
-                Direction::Down => self.bar = None,
-                Direction::Up => {}
+            if rail {
+                // Visual order in Rail: Account (`tabs`) at top, then tabs `0..tabs-1`.
+                let last = tabs.saturating_sub(1);
+                match direction {
+                    Direction::Up => {
+                        self.bar = Some(if bar == tabs || bar == 0 {
+                            tabs
+                        } else {
+                            bar - 1
+                        });
+                    }
+                    Direction::Down => {
+                        self.bar = Some(if bar == tabs { 0 } else { (bar + 1).min(last) });
+                    }
+                    Direction::Right => self.bar = None,
+                    Direction::Left => {}
+                }
+            } else {
+                match direction {
+                    Direction::Left => self.bar = Some(bar.saturating_sub(1)),
+                    Direction::Right => self.bar = Some((bar + 1).min(tabs)),
+                    Direction::Down => self.bar = None,
+                    Direction::Up => {}
+                }
             }
             return;
         }
@@ -683,9 +694,14 @@ impl<P: Page> View for BlockView<P> {
                         None
                     }
                     Key::Select if !repeat => self.select(loader),
-                    Key::Back | Key::Exit => {
+                    Key::Exit => Some(Action::Exit),
+                    Key::Back => {
                         if self.menu.is_some() {
                             self.close_menu();
+                            return None;
+                        }
+                        if self.bar.is_some() {
+                            self.bar = None;
                             return None;
                         }
                         if with!(self, loader, p, pcx => p.back(&mut pcx)) {
@@ -863,15 +879,11 @@ impl<P: Page> View for BlockView<P> {
                 })
                 .sum();
             if has_empty {
-                let (variant, meta) = match self.screen.tab {
-                    Some(Tab::Sports) => ("schematic", "0 MATCHES · STANDBY"),
-                    Some(Tab::Live) => ("schematic", "0 CHANNELS · STANDBY"),
-                    Some(Tab::Library) => ("schematic", "0 TITLES · STANDBY"),
-                    Some(Tab::Discover) => ("schematic", "0 TITLES · STANDBY"),
-                    Some(Tab::Search) => ("aperture", "0 RESULTS · STANDBY"),
-                    _ => ("aperture", "0 ITEMS · STANDBY"),
+                let variant = match self.screen.tab {
+                    Some(Tab::Sports | Tab::Live | Tab::Library | Tab::Discover) => "schematic",
+                    _ => "aperture",
                 };
-                (variant, meta, has_loading)
+                (variant, "", has_loading)
             } else if (1..=3).contains(&card_count) {
                 ("ulm-corner", "", has_loading)
             } else {

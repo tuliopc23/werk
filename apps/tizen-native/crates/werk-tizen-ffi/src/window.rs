@@ -73,6 +73,9 @@ impl Surface {
                 return Err("the window has no surface".into());
             }
             let egl_window = (wl_egl.wl_egl_window_create)(wl_surface, width as i32, height as i32);
+            if egl_window.is_null() {
+                return Err("no EGL window".into());
+            }
             let display = (egl.eglGetDisplay)((wl2.ecore_wl2_display_get)(wayland));
             let mut version = (0, 0);
             if display.is_null()

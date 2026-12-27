@@ -9,7 +9,7 @@ license.workspace = true
 # commands.
 [dependencies]
 werk-api.workspace = true
-miniz_oxide = "0.8"
+miniz_oxide.workspace = true
 serde_json.workspace = true
 
 [lints]

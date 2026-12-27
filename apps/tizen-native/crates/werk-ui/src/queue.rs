@@ -5,20 +5,28 @@ use std::sync::Mutex;
 
 struct Queue {
     playlist: String,
+    playlist_name: String,
     repeat: bool,
     titles: Vec<(String, String)>,
 }
 
 static QUEUE: Mutex<Option<Queue>> = Mutex::new(None);
 
-pub fn set(playlist: &str, repeat: bool, titles: Vec<(String, String)>) {
+pub fn set(playlist: &str, name: &str, repeat: bool, titles: Vec<(String, String)>) {
     if let Ok(mut queue) = QUEUE.lock() {
         *queue = Some(Queue {
             playlist: playlist.to_owned(),
+            playlist_name: name.to_owned(),
             repeat,
             titles,
         });
     }
+}
+
+/// The name of the playlist playing, if one is.
+pub fn playlist_name() -> Option<String> {
+    let queue = QUEUE.lock().ok()?;
+    queue.as_ref().map(|q| q.playlist_name.clone())
 }
 
 /// The playlist playing, and whether it goes round.
@@ -42,6 +50,7 @@ pub struct Around {
     pub previous: Option<String>,
     /// The next title's id and name.
     pub next: Option<(String, String)>,
+    pub playlist_name: String,
 }
 
 /// What sits either side of `item` in the playlist, when it is in it.
@@ -61,6 +70,7 @@ pub fn around(item: &str) -> Option<Around> {
     Some(Around {
         previous: previous.map(|t| t.0.clone()),
         next: next.cloned(),
+        playlist_name: queue.playlist_name.clone(),
     })
 }
 
@@ -80,10 +90,12 @@ mod tests {
     #[test]
     fn a_queue_gives_what_is_either_side_until_it_is_left() {
         let titles = ["a", "b", "c"].map(|t| (t.to_owned(), t.to_uppercase()));
-        set("list", false, titles.to_vec());
+        set("list", "Weekend Watch", false, titles.to_vec());
         let at = around("c").expect("queued");
         assert_eq!((at.previous.as_deref(), at.next), (Some("b"), None));
-        set("list", true, titles.to_vec());
+        assert_eq!(at.playlist_name, "Weekend Watch");
+        assert_eq!(playlist_name().as_deref(), Some("Weekend Watch"));
+        set("list", "Weekend Watch", true, titles.to_vec());
         let at = around("c").expect("queued");
         assert_eq!(at.next.map(|t| t.0).as_deref(), Some("a"));
         assert!(around("z").is_none());

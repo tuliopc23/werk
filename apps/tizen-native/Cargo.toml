@@ -58,6 +58,7 @@ libc = "0.2"
 cc = "1"
 
 # Serialization, Errors & Telemetry
+miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -71,6 +72,8 @@ wiremock = "0.6"
 # Internal workspace crates
 werk-api = { path = "crates/werk-api" }
 werk-app = { path = "crates/werk-app" }
+werk-ass = { path = "crates/werk-ass" }
+werk-convert = { path = "crates/werk-convert" }
 werk-core = { path = "crates/werk-core" }
 werk-media = { path = "crates/werk-media" }
 werk-storage = { path = "crates/werk-storage" }

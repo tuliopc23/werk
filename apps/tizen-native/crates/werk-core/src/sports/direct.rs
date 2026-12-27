@@ -24,6 +24,17 @@ const KEPT: usize = 120;
 
 type Kept = Mutex<HashMap<String, (Instant, Value)>>;
 
+static KEEP: OnceLock<Kept> = OnceLock::new();
+
+/// Clears the in-memory direct ESPN response cache (e.g. on sign-out or cache wipe).
+pub fn clear_cache() {
+    if let Some(keep) = KEEP.get() {
+        keep.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clear();
+    }
+}
+
 /// What `ask` answered for `key` within `ttl` seconds, or for as long as it
 /// fails.
 async fn kept(
@@ -31,7 +42,6 @@ async fn kept(
     ttl: u64,
     ask: impl Future<Output = Result<Value, CoreError>>,
 ) -> Result<Value, CoreError> {
-    static KEEP: OnceLock<Kept> = OnceLock::new();
     let keep = KEEP.get_or_init(Mutex::default);
     let lock = || {
         keep.lock()
@@ -454,7 +464,7 @@ async fn feeds(
         for item in found["Items"].as_array().into_iter().flatten() {
             let c = channel(item);
             let name = c.name.to_lowercase();
-            if !others.iter().any(|t| name.contains(t.as_str())) {
+            if !others.iter().any(|t| matcher::has(&name, t)) {
                 continue;
             }
             searched.insert(c.id.clone());

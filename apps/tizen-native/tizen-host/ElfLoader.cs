@@ -89,21 +89,37 @@ namespace WerkTizen
                 }
                 if (table.Symbols == null || table.Strings == null || table.Hash == null)
                     throw new InvalidOperationException("the library has no symbol table");
-                foreach (uint name in needed) dlopen(Text(table.Strings + name), RtldNow | RtldGlobal);
+                foreach (uint name in needed)
+                {
+                    string lib = Text(table.Strings + name);
+                    if (dlopen(lib, RtldNow | RtldGlobal) == IntPtr.Zero)
+                        HostLog.Write("elf: dlopen failed for " + lib);
+                }
 
                 IntPtr tlsAddress = (IntPtr)Find(table, bias, "werk_tls_get_addr");
                 Relocate(table, bias, table.Rel, table.RelSize, tlsAddress);
                 Relocate(table, bias, table.Plt, table.PltSize, tlsAddress);
 
+                // Union permissions per 4 KiB page so adjacent RX/RW PT_LOAD segments
+                // sharing a boundary page never strip PROT_EXEC from executable code.
+                var pageProt = new Dictionary<uint, int>();
                 for (int i = 0; i < count; i++)
                 {
                     byte* h = headers + i * size;
                     if (U32(h) != PtLoad) continue;
                     uint flags = U32(h + 24);
-                    byte* from = (byte*)((uint)(bias + U32(h + 8)) & ~(Page - 1));
-                    uint length = ((uint)(bias + U32(h + 8) + U32(h + 20)) + Page - 1 & ~(Page - 1)) - (uint)from;
                     int prot = ((flags & 4) != 0 ? ProtRead : 0) | ((flags & 2) != 0 ? ProtWrite : 0) | ((flags & 1) != 0 ? ProtExec : 0);
-                    if (mprotect((IntPtr)from, (IntPtr)(int)length, prot) != 0 && (flags & 1) != 0)
+                    uint start = (uint)(bias + U32(h + 8)) & ~(Page - 1);
+                    uint end = ((uint)(bias + U32(h + 8) + U32(h + 20)) + Page - 1) & ~(Page - 1);
+                    for (uint p = start; p < end; p += Page)
+                    {
+                        pageProt.TryGetValue(p, out int existing);
+                        pageProt[p] = existing | prot;
+                    }
+                }
+                foreach (var kv in pageProt)
+                {
+                    if (mprotect((IntPtr)kv.Key, (IntPtr)(int)Page, kv.Value) != 0 && (kv.Value & ProtExec) != 0)
                         throw new InvalidOperationException("this TV refuses executable memory: errno " + Marshal.GetLastWin32Error());
                 }
                 syscall(ArmCacheflush, map, (IntPtr)(memory + span), 0);
@@ -145,8 +161,8 @@ namespace WerkTizen
                 {
                     case 0: break;
                     case Relative: *where += (uint)bias; break;
-                    case Abs32:
-                    case GlobDat: *where += Resolve(table, bias, symbol, tlsAddress, found); break;
+                    case Abs32: *where += Resolve(table, bias, symbol, tlsAddress, found); break;
+                    case GlobDat:
                     case JumpSlot: *where = Resolve(table, bias, symbol, tlsAddress, found); break;
                     // One module of our own: its number is never looked at.
                     case TlsModule: *where = 1; break;

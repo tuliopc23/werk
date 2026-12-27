@@ -1,6 +1,6 @@
 import { Glass } from "glass.slint";
 import { Theme } from "../theme.slint";
-import { Nav, Perf } from "../models.slint";
+import { Nav, Perf, Words } from "../models.slint";
 
 // The frosted surface the web app calls glass.
 export component TopBar inherits Rectangle {
@@ -163,6 +163,8 @@ export component Rail inherits Rectangle {
         }
     }
 
+    // Account sits at the top in both floating and docked rail modes, matching
+    // logical D-pad order (Account -> Tabs[0..N-1]) and `packages/web`'s TvRail.
     if !root.corner: Glass {
         floating: !root.docked;
         radius: 32px;
@@ -175,10 +177,10 @@ export component Rail inherits Rectangle {
             easing: cubic-bezier(0.38, 1.21, 0.22, 1.0);
         }
 
-        // Apple TV-style profile header + live mono clock at top when floating & expanded.
+        // Profile header + live mono clock at top.
         Rectangle {
             x: 10px;
-            y: root.open && !root.docked ? 14px : (7px + Nav.tabs.length * 52px);
+            y: root.open && !root.docked ? 14px : 7px;
             width: parent.width - 20px;
             height: root.open && !root.docked ? 52px : 48px;
             border-radius: self.height / 2;
@@ -210,7 +212,7 @@ export component Rail inherits Rectangle {
                 x: 56px;
                 width: parent.width - (root.docked ? 68px : 122px);
                 height: parent.height;
-                text: Nav.user-name != "" ? Nav.user-name : "Account";
+                text: Nav.user-name != "" ? Nav.user-name : Words.account;
                 color: Nav.account-focused ? Theme.canvas : Theme.ink;
                 font-family: "ABC Diatype Trial Medium";
                 font-size: Theme.text-body;
@@ -242,7 +244,7 @@ export component Rail inherits Rectangle {
         for which[i] in Nav.tabs: Rectangle {
             private property <color> fg: Nav.focused == i ? (Nav.current == i ? Theme.signal : Theme.canvas) : Nav.current == i ? Theme.signal : Theme.ink-2;
             x: 10px;
-            y: (root.open && !root.docked ? 92px : 7px) + i * 52px;
+            y: (root.open && !root.docked ? 92px : 59px) + i * 52px;
             width: parent.width - 20px;
             height: 48px;
             border-radius: 24px;

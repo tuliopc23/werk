@@ -8,10 +8,11 @@ namespace WerkTizen
     /// Native UI sound effects via Tizen.Multimedia.WavPlayer.
     /// Hard safety gate: automatically mutes while TvPlayer is active (Playing/Preparing)
     /// so WavPlayer never steals audio focus or stalls hardware video playback.
-    internal sealed class SfxBridge
+    internal sealed class SfxBridge : IDisposable
     {
         private readonly string _sfxDir;
         private readonly Func<bool> _isVideoActive;
+        private AudioStreamPolicy _policy;
         public bool Enabled { get; set; } = true;
 
         public SfxBridge(Func<bool> isVideoActive)
@@ -41,13 +42,19 @@ namespace WerkTizen
 
             try
             {
-                using var policy = new AudioStreamPolicy(AudioStreamType.Media);
-                _ = WavPlayer.StartAsync(path, policy);
+                if (_policy == null) _policy = new AudioStreamPolicy(AudioStreamType.Media);
+                _ = WavPlayer.StartAsync(path, _policy);
             }
             catch (Exception ex)
             {
                 HostLog.Write("sfx: " + ex.Message);
             }
+        }
+
+        public void Dispose()
+        {
+            _policy?.Dispose();
+            _policy = null;
         }
     }
 }

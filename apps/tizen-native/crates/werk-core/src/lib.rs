@@ -53,15 +53,34 @@ pub enum CoreError {
 pub trait ResponseCache: Send + Sync {
     fn get(&self, key: &str) -> Option<Vec<u8>>;
     fn put(&self, key: &str, body: &[u8]);
+
+    /// Reads both the cached payload and any stored HTTP `ETag`.
+    fn get_with_etag(&self, key: &str) -> Option<(Vec<u8>, Option<String>)> {
+        self.get(key).map(|body| (body, None))
+    }
+
+    /// Stores a payload along with an optional HTTP `ETag`.
+    fn put_with_etag(&self, key: &str, body: &[u8], _etag: Option<&str>) {
+        self.put(key, body);
+    }
 }
 
 type DnsCacheMap = HashMap<String, (Instant, Vec<SocketAddr>)>;
 
+const DEFAULT_DNS_TTL: Duration = Duration::from_secs(300);
+const MAX_DNS_ENTRIES: usize = 256;
+
 /// In-memory DNS cache with stale-on-error fallback to survive Samsung Tizen's ~5s cold-wake DNS stalls.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct CachedDnsResolver {
     ttl: Duration,
     entries: Arc<RwLock<DnsCacheMap>>,
+}
+
+impl Default for CachedDnsResolver {
+    fn default() -> Self {
+        Self::new(DEFAULT_DNS_TTL)
+    }
 }
 
 impl CachedDnsResolver {
@@ -71,6 +90,12 @@ impl CachedDnsResolver {
             entries: Arc::new(RwLock::new(HashMap::new())),
         }
     }
+}
+
+/// Process-wide shared DNS resolver so multiple HTTP clients share one cache.
+pub fn shared_dns_resolver() -> Arc<CachedDnsResolver> {
+    static SHARED: std::sync::OnceLock<Arc<CachedDnsResolver>> = std::sync::OnceLock::new();
+    Arc::clone(SHARED.get_or_init(|| Arc::new(CachedDnsResolver::default())))
 }
 
 impl Resolve for CachedDnsResolver {
@@ -96,6 +121,17 @@ impl Resolve for CachedDnsResolver {
                     if !addrs.is_empty()
                         && let Ok(mut map) = entries.write()
                     {
+                        if map.len() >= MAX_DNS_ENTRIES && !map.contains_key(&host) {
+                            map.retain(|_, (saved_at, _)| saved_at.elapsed() < ttl);
+                            if map.len() >= MAX_DNS_ENTRIES
+                                && let Some(oldest) = map
+                                    .iter()
+                                    .min_by_key(|(_, (saved_at, _))| *saved_at)
+                                    .map(|(k, _)| k.clone())
+                            {
+                                map.remove(&oldest);
+                            }
+                        }
                         map.insert(host, (Instant::now(), addrs.clone()));
                     }
                     let out: Addrs = Box::new(addrs.into_iter());
@@ -113,13 +149,12 @@ impl Resolve for CachedDnsResolver {
     }
 }
 
-/// Builds the Werk HTTP client using rustls + ring + webpki-roots + DNS caching.
+/// Builds the Werk HTTP client using rustls + ring + webpki-roots + shared DNS caching.
 pub fn build_http_client(user_agent: &str) -> Result<reqwest::Client, CoreError> {
     install_crypto_provider();
-    let resolver = Arc::new(CachedDnsResolver::new(Duration::from_secs(300)));
     let client = reqwest::Client::builder()
         .user_agent(user_agent)
-        .dns_resolver(resolver)
+        .dns_resolver(shared_dns_resolver())
         .timeout(Duration::from_secs(25))
         .connect_timeout(Duration::from_secs(10))
         .build()?;
@@ -129,10 +164,93 @@ pub fn build_http_client(user_agent: &str) -> Result<reqwest::Client, CoreError>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
+    use std::sync::Mutex;
+
+    struct MemCache(Mutex<HashMap<String, Vec<u8>>>);
+
+    impl ResponseCache for MemCache {
+        fn get(&self, key: &str) -> Option<Vec<u8>> {
+            self.0.lock().ok()?.get(key).cloned()
+        }
+        fn put(&self, key: &str, body: &[u8]) {
+            if let Ok(mut map) = self.0.lock() {
+                map.insert(key.to_owned(), body.to_vec());
+            }
+        }
+    }
 
     #[test]
     fn builds_ring_http_client() {
         let client = build_http_client("Werk-Test/0.1.0");
         assert!(client.is_ok());
+    }
+
+    #[test]
+    fn response_cache_default_etag_methods_delegate() {
+        let cache = MemCache(Mutex::new(HashMap::new()));
+        assert!(cache.get_with_etag("k").is_none());
+        cache.put_with_etag("k", b"hello", Some("\"v1\""));
+        assert_eq!(cache.get_with_etag("k"), Some((b"hello".to_vec(), None)));
+    }
+
+    #[test]
+    fn shared_dns_resolver_reuses_instance_and_defaults_ttl() {
+        let a = shared_dns_resolver();
+        let b = shared_dns_resolver();
+        assert!(Arc::ptr_eq(&a, &b));
+        assert_eq!(CachedDnsResolver::default().ttl, DEFAULT_DNS_TTL);
+    }
+
+    #[test]
+    fn cached_dns_resolver_caches_and_evicts_bounded_entries() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let resolver = CachedDnsResolver::new(Duration::from_secs(60));
+        let name = || Name::from_str("localhost").expect("name");
+        rt.block_on(async {
+            let first: Vec<_> = resolver
+                .resolve(name())
+                .await
+                .expect("first lookup")
+                .collect();
+            assert!(!first.is_empty());
+            // Second call hits the fresh cache.
+            let second: Vec<_> = resolver
+                .resolve(name())
+                .await
+                .expect("cached lookup")
+                .collect();
+            assert_eq!(first, second);
+
+            // Stale-on-error fallback returns the cached address for a bogus host.
+            let bogus = Name::from_str("nonexistent.invalid").expect("bogus name");
+            let fake_addr: SocketAddr = "127.0.0.1:0".parse().expect("addr");
+            if let Ok(mut map) = resolver.entries.write() {
+                map.insert(
+                    "nonexistent.invalid".to_owned(),
+                    (Instant::now() - Duration::from_secs(120), vec![fake_addr]),
+                );
+            }
+            let fallback: Vec<_> = resolver
+                .resolve(bogus)
+                .await
+                .expect("stale fallback")
+                .collect();
+            assert_eq!(fallback, vec![fake_addr]);
+
+            // Eviction keeps the map bounded at MAX_DNS_ENTRIES.
+            let resolver = CachedDnsResolver::new(Duration::from_secs(60));
+            if let Ok(mut map) = resolver.entries.write() {
+                for i in 0..MAX_DNS_ENTRIES {
+                    map.insert(format!("h{i}.example"), (Instant::now(), vec![fake_addr]));
+                }
+            }
+            let _ = resolver.resolve(name()).await.expect("evicting lookup");
+            let len = resolver.entries.read().expect("read").len();
+            assert!(len <= MAX_DNS_ENTRIES);
+        });
     }
 }

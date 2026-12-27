@@ -209,7 +209,9 @@ impl Styled {
 
     fn paint<'a>(&self, images: impl Iterator<Item = &'a Image>) -> Option<Overlay> {
         let (width, height) = (self.size.0 as i32, self.size.1 as i32);
-        let images: Vec<&Image> = images.filter(|i| i.w > 0 && i.h > 0).collect();
+        let images: Vec<&Image> = images
+            .filter(|i| i.w > 0 && i.h > 0 && !i.bitmap.is_null())
+            .collect();
         let left = images.iter().map(|i| i.dst_x).min()?.max(0);
         let top = images.iter().map(|i| i.dst_y).min()?.max(0);
         let right = images.iter().map(|i| i.dst_x + i.w).max()?.min(width);

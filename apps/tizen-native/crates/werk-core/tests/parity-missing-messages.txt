@@ -36,7 +36,6 @@ Already in {name}
 Also copy this phone's theme and playback settings
 Also lists channels that hold the rights, where your guide doesn't name the match.
 Always shows subtitles, in your language when the version has them.
-An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it.
 Android app
 Anime upscaling: off
 Anime upscaling: on
@@ -500,7 +499,6 @@ Subtitles retimed and synced: {amount}
 Subtitles retimed to the video's speed
 Subtitles set to {amount}. Another line refines it.
 Subtitles the version marks as default or forced, in your language when it has them.
-Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it.
 Subtitles: {label}
 Switch
 Switch server

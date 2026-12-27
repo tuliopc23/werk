@@ -1067,7 +1067,7 @@ component CellView inherits Rectangle {
         }
     }
     if c.kind == 17: Glass {
-        radius: 24px;
+        radius: Theme.radius-lg;
         frost: false;
     }
     if c.kind == 18: Glass {
@@ -1095,6 +1095,7 @@ export component BlockPage inherits Rectangle {
         y: (parent.height - self.height) / 2;
         size: 72px;
         pulse: true;
+        contained: true;
     }
     if Blocks.backdrop.width > 0: Rectangle {
         Image {

@@ -224,7 +224,7 @@ fn dts_and_truehd_are_served_as_dolby_digital() {
         }
         let (frames, audio, seconds) = check(&dir, "all.ts", &all);
         assert_eq!(frames, 960, "every picture");
-        let channels = if layout == "stereo" { "ac3,2" } else { "ac3,6" };
+        let channels = "aac,2";
         assert_eq!(audio, channels);
         assert!((39.5..40.5).contains(&seconds), "{seconds}");
 

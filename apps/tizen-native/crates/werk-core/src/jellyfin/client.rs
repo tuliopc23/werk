@@ -1,10 +1,18 @@
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use super::types::{Item, ItemList};
 use crate::{CoreError, ResponseCache};
+
+/// Timeout for slow addon scrapes (`POST /Items/{id}/PlaybackInfo`), matching web's `ANSWER_MS`.
+const PLAYBACK_INFO_TIMEOUT: Duration = Duration::from_secs(90);
+/// Preloaded `PlaybackInfo` freshness window (3 minutes), matching web's `PRELOADED_MS`.
+const PLAYBACK_CACHE_TTL: Duration = Duration::from_secs(180);
+const PLAYBACK_CACHE_MAX: usize = 16;
 
 /// The most one answer or picture may weigh.
 const MOST_BYTES: usize = 16 * 1024 * 1024;
@@ -34,22 +42,60 @@ pub struct Client {
     pub token: Option<String>,
     pub user_id: Option<String>,
     device: Device,
+    auth_header: Arc<str>,
+    device_header: Arc<str>,
     cache: Option<Arc<dyn ResponseCache>>,
+    /// Short-lived in-memory cache of `PlaybackInfo` responses shared between
+    /// `ItemPage` preload/version picker and `PlayPage` so indexers aren't scraped twice.
+    playback_cache: Arc<Mutex<HashMap<String, (Instant, Value)>>>,
     /// Where ESPN is asked, for a server without sports routes.
     sports: String,
     /// Whether this server has sports routes, once asked.
     served: Arc<std::sync::OnceLock<bool>>,
 }
 
+fn build_auth_header(device: &Device, token: Option<&str>) -> Arc<str> {
+    let mut value = format!(
+        "MediaBrowser Client=\"{CLIENT_NAME}\", Device=\"{}\", DeviceId=\"{}\", Version=\"{}\"",
+        url::form_urlencoded::byte_serialize(device.name.as_bytes())
+            .collect::<String>()
+            .replace('+', "%20"),
+        device.id,
+        device.version,
+    );
+    if let Some(token) = token {
+        value.push_str(&format!(", Token=\"{token}\""));
+    }
+    Arc::from(value)
+}
+
+fn build_device_header(device: &Device) -> Arc<str> {
+    let sanitized: String = device
+        .name
+        .chars()
+        .filter(|c| (' '..='~').contains(c))
+        .collect();
+    if sanitized.is_empty() {
+        Arc::from("Samsung TV")
+    } else {
+        Arc::from(sanitized)
+    }
+}
+
 impl Client {
     pub fn new(http: reqwest::Client, base: impl Into<String>, device: Device) -> Self {
+        let auth_header = build_auth_header(&device, None);
+        let device_header = build_device_header(&device);
         Client {
             http,
             base: base.into().trim_end_matches('/').to_owned(),
             token: None,
             user_id: None,
             device,
+            auth_header,
+            device_header,
             cache: None,
+            playback_cache: Arc::default(),
             sports: crate::sports::direct::ESPN.to_owned(),
             served: Arc::default(),
         }
@@ -71,7 +117,9 @@ impl Client {
     }
 
     pub fn signed_in(mut self, token: impl Into<String>, user_id: impl Into<String>) -> Self {
-        self.token = Some(token.into());
+        let token = token.into();
+        self.auth_header = build_auth_header(&self.device, Some(&token));
+        self.token = Some(token);
         self.user_id = Some(user_id.into());
         self
     }
@@ -83,10 +131,13 @@ impl Client {
 
     /// The same device talking to another server, signed out.
     pub fn at(&self, base: impl Into<String>) -> Client {
+        let auth_header = build_auth_header(&self.device, None);
         Client {
             base: base.into().trim_end_matches('/').to_owned(),
             token: None,
             user_id: None,
+            auth_header,
+            playback_cache: Arc::default(),
             served: Arc::default(),
             ..self.clone()
         }
@@ -107,18 +158,7 @@ impl Client {
     }
 
     pub fn authorization(&self) -> String {
-        let mut value = format!(
-            "MediaBrowser Client=\"{CLIENT_NAME}\", Device=\"{}\", DeviceId=\"{}\", Version=\"{}\"",
-            url::form_urlencoded::byte_serialize(self.device.name.as_bytes())
-                .collect::<String>()
-                .replace('+', "%20"),
-            self.device.id,
-            self.device.version,
-        );
-        if let Some(token) = &self.token {
-            value.push_str(&format!(", Token=\"{token}\""));
-        }
-        value
+        self.auth_header.to_string()
     }
 
     /// The address of `path` with its query; empty values are left out.
@@ -180,26 +220,32 @@ impl Client {
         }
         let catalog = self.fetch::<Value>("/Werk/Sports/Catalog", &[]).await;
         let served = matches!(&catalog, Ok(c) if c["competitions"].is_array());
-        if !matches!(catalog, Err(CoreError::Connection(_) | CoreError::Http(_))) {
+        // Only latch on a definitive answer (200 or 404); transient 5xx/401/network
+        // errors must retry later instead of disabling server sports for the session.
+        if served || matches!(catalog, Err(CoreError::Api { status: 404, .. })) {
             let _ = self.served.set(served);
         }
         served
     }
 
     /// Keeps an answer put together here, and reads it.
+    /// Serialization & L2 compression happen off Tokio async worker threads.
     fn keep<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, String)],
         answer: Value,
     ) -> Result<T, CoreError> {
-        if let Some(cache) = &self.cache {
-            cache.put(&self.cache_key(path, query), &serde_json::to_vec(&answer)?);
+        if self.cache.is_some()
+            && let Ok(bytes) = serde_json::to_vec(&answer)
+        {
+            self.cache_put_bg(self.cache_key(path, query), bytes);
         }
         Ok(serde_json::from_value(answer)?)
     }
 
     /// Every channel of a list, up to the 5,000 the web app reads.
+    /// Fetches pages without per-page L2 caching (caller caches the merged list).
     async fn every_channel(&self, query: &[(&str, String)]) -> Result<Value, CoreError> {
         let mut items: Vec<Value> = Vec::new();
         while items.len() < 5000 {
@@ -207,7 +253,9 @@ impl Client {
             page.push(("startIndex", items.len().to_string()));
             page.push(("limit", "500".into()));
             page.push(("enableTotalRecordCount", "true".into()));
-            let mut answer: Value = self.fetch("/LiveTv/Channels", &page).await?;
+            let request = self.http.get(self.url("/LiveTv/Channels", &page));
+            let body = self.send(request).await?;
+            let mut answer: Value = serde_json::from_slice(&body)?;
             let total = answer["TotalRecordCount"].as_u64().unwrap_or(0) as usize;
             let Value::Array(more) = answer["Items"].take() else {
                 break;
@@ -221,18 +269,57 @@ impl Client {
         Ok(serde_json::json!({ "TotalRecordCount": items.len(), "Items": items }))
     }
 
-    /// Reads from the server only.
+    /// Writes to the L2 cache off the Tokio async worker threads so SQLite + Zstd
+    /// never starve concurrent network I/O on Tizen's 3-worker runtime.
+    fn cache_put_bg(&self, key: String, body: Vec<u8>) {
+        self.cache_put_bg_with_etag(key, body, None);
+    }
+
+    fn cache_put_bg_with_etag(&self, key: String, body: Vec<u8>, etag: Option<String>) {
+        let Some(cache) = self.cache.clone() else {
+            return;
+        };
+        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+            handle.spawn_blocking(move || cache.put_with_etag(&key, &body, etag.as_deref()));
+        } else {
+            cache.put_with_etag(&key, &body, etag.as_deref());
+        }
+    }
+
+    /// Reads from the server, sending `If-None-Match` when a cached ETag exists.
     pub(crate) async fn fetch<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, String)],
     ) -> Result<T, CoreError> {
-        let request = self.http.get(self.url(path, query));
-        let body = self.send(request).await?;
-        let value = serde_json::from_slice(&body)?;
-        if let Some(cache) = &self.cache {
-            cache.put(&self.cache_key(path, query), &body);
+        let key = self.cache_key(path, query);
+        let cached_entry = if let Some(cache) = self.cache.clone() {
+            let k = key.clone();
+            tokio::task::spawn_blocking(move || cache.get_with_etag(&k))
+                .await
+                .ok()
+                .flatten()
+        } else {
+            None
+        };
+        let mut request = self.http.get(self.url(path, query));
+        if let Some((_, Some(etag))) = &cached_entry {
+            request = request.header(reqwest::header::IF_NONE_MATCH, etag.as_str());
         }
+        let response = self.send_raw(request).await?;
+        if response.status() == reqwest::StatusCode::NOT_MODIFIED
+            && let Some((body, _)) = cached_entry
+        {
+            return Ok(serde_json::from_slice(&body)?);
+        }
+        let etag = response
+            .headers()
+            .get(reqwest::header::ETAG)
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned);
+        let body = self.finish_response(response).await?;
+        let value = serde_json::from_slice(&body)?;
+        self.cache_put_bg_with_etag(key, body, etag);
         Ok(value)
     }
 
@@ -241,12 +328,91 @@ impl Client {
         path: &str,
         body: &Value,
     ) -> Result<T, CoreError> {
-        let request = self.http.post(self.url(path, &[])).json(body);
+        self.post_query(path, &[], body).await
+    }
+
+    pub async fn post_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        body: &Value,
+    ) -> Result<T, CoreError> {
+        let request = self.http.post(self.url(path, query)).json(body);
         let body = self.send(request).await?;
         if body.is_empty() {
             return Ok(serde_json::from_value(Value::Null)?);
         }
         Ok(serde_json::from_slice(&body)?)
+    }
+
+    /// `POST /Items/{id}/PlaybackInfo` with web-matching 90s timeout, 2 connection-error
+    /// retries, and a 3-minute in-memory cache so `ItemPage` -> `PlayPage` never scrapes
+    /// indexers twice.
+    pub async fn playback_info(
+        &self,
+        id: &str,
+        query: &[(&str, String)],
+        body: &Value,
+        fresh: bool,
+    ) -> Result<Value, CoreError> {
+        let cache_key = format!(
+            "{}|{id}|{}",
+            self.user(),
+            body.get("MediaSourceId")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+        );
+        if !fresh
+            && let Ok(guard) = self.playback_cache.lock()
+            && let Some((at, cached)) = guard.get(&cache_key)
+            && at.elapsed() < PLAYBACK_CACHE_TTL
+        {
+            return Ok(cached.clone());
+        }
+        let path = format!("/Items/{id}/PlaybackInfo");
+        let mut last_err = None;
+        for attempt in 0..3 {
+            let request = self
+                .http
+                .post(self.url(&path, query))
+                .timeout(PLAYBACK_INFO_TIMEOUT)
+                .json(body);
+            match self.send(request).await {
+                Ok(bytes) => {
+                    let value: Value = if bytes.is_empty() {
+                        Value::Null
+                    } else {
+                        serde_json::from_slice(&bytes)?
+                    };
+                    if let Ok(mut guard) = self.playback_cache.lock() {
+                        if guard.len() >= PLAYBACK_CACHE_MAX
+                            && let Some(oldest) = guard
+                                .iter()
+                                .min_by_key(|(_, (at, _))| *at)
+                                .map(|(k, _)| k.clone())
+                        {
+                            guard.remove(&oldest);
+                        }
+                        guard.insert(cache_key, (Instant::now(), value.clone()));
+                    }
+                    return Ok(value);
+                }
+                Err(err @ CoreError::Connection(_)) if attempt < 2 => {
+                    last_err = Some(err);
+                    tokio::time::sleep(Duration::from_millis(1500)).await;
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        Err(last_err.unwrap_or_else(|| CoreError::Connection("PlaybackInfo failed".into())))
+    }
+
+    /// Reads a cached `PlaybackInfo` entry if still fresh (within 3 minutes).
+    pub fn cached_playback_info(&self, id: &str) -> Option<Value> {
+        let cache_key = format!("{}|{id}|", self.user());
+        let guard = self.playback_cache.lock().ok()?;
+        let (at, value) = guard.get(&cache_key)?;
+        (at.elapsed() < PLAYBACK_CACHE_TTL).then(|| value.clone())
     }
 
     /// What looks a title up in full. By id in a list: `/Items/{id}` always
@@ -293,8 +459,11 @@ impl Client {
             return Ok(serde_json::from_value(Value::Null)?);
         }
         let value = serde_json::from_slice(&body)?;
-        if let (Some(cache), werk_api::Method::Get) = (&self.cache, request.method) {
-            cache.put(&self.cache_key(&request.path, &request.query), &body);
+        if matches!(request.method, werk_api::Method::Get)
+            && let Some(cache) = self.cache.clone()
+        {
+            let key = self.cache_key(&request.path, &request.query);
+            let _ = tokio::task::spawn_blocking(move || cache.put(&key, &body)).await;
         }
         Ok(value)
     }
@@ -326,13 +495,15 @@ impl Client {
         origin(url).is_some() && origin(url) == origin(&self.base)
     }
 
-    async fn send(&self, request: reqwest::RequestBuilder) -> Result<Vec<u8>, CoreError> {
+    async fn send_raw(
+        &self,
+        request: reqwest::RequestBuilder,
+    ) -> Result<reqwest::Response, CoreError> {
         let response = request
-            .header(reqwest::header::AUTHORIZATION, self.authorization())
+            .header(reqwest::header::AUTHORIZATION, self.auth_header.as_ref())
             .header("X-AIOStreams-Client", CLIENT_NAME)
             .header("X-AIOStreams-Platform", "tizen")
-            // Latin-1 only, as a header carries.
-            .header("X-AIOStreams-Device", "Samsung%20TV")
+            .header("X-AIOStreams-Device", self.device_header.as_ref())
             .send()
             .await
             .map_err(|e| CoreError::Connection(e.without_url().to_string()))?;
@@ -342,6 +513,11 @@ impl Client {
                 "the server answered {status}"
             )));
         }
+        Ok(response)
+    }
+
+    async fn finish_response(&self, response: reqwest::Response) -> Result<Vec<u8>, CoreError> {
+        let status = response.status();
         let retry_after_ms = response
             .headers()
             .get(reqwest::header::RETRY_AFTER)
@@ -360,6 +536,11 @@ impl Client {
             message,
             retry_after_ms,
         })
+    }
+
+    async fn send(&self, request: reqwest::RequestBuilder) -> Result<Vec<u8>, CoreError> {
+        let response = self.send_raw(request).await?;
+        self.finish_response(response).await
     }
 
     /// Signs in with a name and password, returning the client that carries the session.

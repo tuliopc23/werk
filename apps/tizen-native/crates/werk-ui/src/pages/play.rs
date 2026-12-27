@@ -55,6 +55,8 @@ const SEEK_SETTLE: Duration = Duration::from_millis(400);
 const FRAME: Duration = Duration::from_millis(100);
 const PICKS: &str = "aiostreams-web-tracks";
 const CREDITS_TAIL_MS: i64 = 30_000;
+/// How long before the end the next episode's versions are pre-warmed.
+const PREWARM_LEAD_MS: i64 = 2 * 60_000;
 /// Sheet rows on screen at once.
 const ROWS: usize = 9;
 const SPEEDS: [f32; 6] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
@@ -513,6 +515,8 @@ pub struct PlayPage {
     previous: Option<String>,
     next: Option<String>,
     next_title: String,
+    next_playlist: String,
+    prewarmed_next: Option<String>,
     /// The show's episodes, and the season the sheet shows.
     episodes: Vec<Listed>,
     season: i64,
@@ -680,6 +684,8 @@ impl PlayPage {
             previous: None,
             next: None,
             next_title: String::new(),
+            next_playlist: String::new(),
+            prewarmed_next: None,
             episodes: Vec::new(),
             season: 1,
             may_convert: false,
@@ -821,7 +827,16 @@ impl PlayPage {
             let (client, id) = (client.clone(), id.clone());
             self.spawn(
                 loader,
-                async move { client.title(&id).await },
+                async move {
+                    let c = client.clone();
+                    let kid = id.clone();
+                    if let Ok(Some(kept)) =
+                        tokio::task::spawn_blocking(move || c.kept_title(&kid)).await
+                    {
+                        return Ok(kept);
+                    }
+                    client.title(&id).await
+                },
                 |p, loader, item| {
                     if item.is_err() {
                         p.error = "The server didn't answer.".into();
@@ -851,6 +866,7 @@ impl PlayPage {
         {
             let (client, id) = (client.clone(), id.clone());
             let user = user.clone();
+            let version = self.version.clone();
             self.spawn(
                 loader,
                 async move {
@@ -859,18 +875,34 @@ impl PlayPage {
                         "DeviceProfile": profile(device, quality),
                         "SkipSubtitles": true,
                         "AllVersions": true,
-                        "Fresh": true,
+                        "EnableRequiredHttpHeaders": true,
+                        "EnableYouTube": true,
                     });
+                    if let Some(source_id) = version {
+                        body["MediaSourceId"] = source_id.into();
+                    }
                     if let Some(bitrate) = quality {
                         body["MaxStreamingBitrate"] = bitrate.into();
                     }
-                    let path = format!("/Items/{id}/PlaybackInfo");
+                    let query = [("userId", user.clone())];
                     let prefs = format!("/DisplayPreferences/{PICKS}");
-                    let query = [("client", PICKS.to_owned()), ("userId", client.user())];
+                    let prefs_query = [("client", PICKS.to_owned()), ("userId", user)];
+                    let cached_me = {
+                        let c = client.clone();
+                        tokio::task::spawn_blocking(move || c.cached::<Value>("/Users/Me", &[]))
+                            .await
+                            .ok()
+                            .flatten()
+                    };
                     let (info, picks, me) = tokio::join!(
-                        client.post::<Value>(&path, &body),
-                        client.get::<Value>(&prefs, &query),
-                        client.get::<Value>("/Users/Me", &[])
+                        client.playback_info(&id, &query, &body, false),
+                        client.get::<Value>(&prefs, &prefs_query),
+                        async {
+                            match cached_me {
+                                Some(me) => Ok(me),
+                                None => client.get::<Value>("/Users/Me", &[]).await,
+                            }
+                        }
                     );
                     (
                         info.map_err(|e| e.to_string()),
@@ -1031,12 +1063,16 @@ impl PlayPage {
         );
     }
 
-    /// What a pick is kept under: an episode's series, or a channel.
+    /// What a pick is kept under: an episode's series, a channel, or the movie itself.
     fn show(&self) -> Option<&str> {
         if self.live {
             return Some(&self.item_id);
         }
-        self.item.as_ref()?.series_id.as_deref()
+        self.item
+            .as_ref()?
+            .series_id
+            .as_deref()
+            .or(Some(&self.item_id))
     }
 
     /// Keeps the language just picked as the show's, on the server.
@@ -1068,13 +1104,10 @@ impl PlayPage {
             loader,
             async move {
                 let query = [("client", PICKS.to_owned()), ("userId", client.user())];
-                let url = client.url(&format!("/DisplayPreferences/{PICKS}"), &query);
-                let request = client
-                    .http()
-                    .post(url)
-                    .header("Authorization", client.authorization())
-                    .json(&json!({ "Id": PICKS, "Client": PICKS, "CustomPrefs": picks }));
-                let _ = request.send().await;
+                let body = json!({ "Id": PICKS, "Client": PICKS, "CustomPrefs": picks });
+                let _ = client
+                    .post_query::<Value>(&format!("/DisplayPreferences/{PICKS}"), &query, &body)
+                    .await;
             },
             |_, _, ()| {},
         );
@@ -1117,10 +1150,11 @@ impl PlayPage {
                     "UserId": user,
                     "DeviceProfile": profile(device, quality),
                     "MediaSourceId": source_id,
-                    "AllVersions": true,
+                    "EnableRequiredHttpHeaders": true,
                 });
+                let query = [("userId", user)];
                 let info = client
-                    .post::<Value>(&format!("/Items/{id}/PlaybackInfo"), &body)
+                    .playback_info(&id, &query, &body, true)
                     .await
                     .unwrap_or_default();
                 let listed = versions(&info, false)
@@ -1209,8 +1243,9 @@ impl PlayPage {
             },
             move |_, _, held| {
                 if let Some(held) = held {
+                    let name = crate::queue::playlist_name().unwrap_or_default();
                     let titles = held.iter().map(|m| (m.id.clone(), format::title(m)));
-                    crate::queue::set(&playlist, repeat, titles.collect());
+                    crate::queue::set(&playlist, &name, repeat, titles.collect());
                 }
             },
         );
@@ -1437,6 +1472,7 @@ impl PlayPage {
                         (Some(n), Some(name)) => format!("{n}. {name}"),
                         (_, name) => name.unwrap_or_default().to_owned(),
                     };
+                    p.next_playlist.clear();
                 }
                 if p.sheet == Some(Sheet::Failed) {
                     p.fall_back();
@@ -2929,8 +2965,78 @@ impl PlayPage {
         self.show_osd();
     }
 
+    /// Whether the next item is due for a background `PlaybackInfo` pre-warm.
+    fn should_prewarm(
+        live: bool,
+        sleep_at_end: bool,
+        started: bool,
+        duration_ms: i64,
+        position_ms: i64,
+        next_id: Option<&str>,
+        prewarmed_next: Option<&str>,
+    ) -> bool {
+        if live || sleep_at_end || !started || duration_ms <= 0 {
+            return false;
+        }
+        if duration_ms.saturating_sub(position_ms) > PREWARM_LEAD_MS {
+            return false;
+        }
+        let Some(next_id) = next_id else {
+            return false;
+        };
+        prewarmed_next != Some(next_id)
+    }
+
+    /// Warms `Client::playback_cache` for the next episode/item two minutes
+    /// before the end so advancing skips waiting on addon scrapes.
+    fn prewarm_next(&mut self, loader: &Loader) {
+        let Some(playback) = &self.playback else {
+            return;
+        };
+        let due = Self::should_prewarm(
+            self.live,
+            self.sleep_at_end,
+            playback.started,
+            playback.duration_ms,
+            playback.position_ms,
+            self.next.as_deref(),
+            self.prewarmed_next.as_deref(),
+        );
+        if !due {
+            return;
+        }
+        let Some(next_id) = self.next.clone() else {
+            return;
+        };
+        self.prewarmed_next = Some(next_id.clone());
+        let client = loader.client().clone();
+        let user = client.user();
+        let device = crate::device();
+        let quality = Some(self.quality).filter(|q| *q > 0);
+        self.spawn(
+            loader,
+            async move {
+                let mut body = json!({
+                    "UserId": user,
+                    "DeviceProfile": profile(device, quality),
+                    "SkipSubtitles": true,
+                    "AllVersions": true,
+                    "EnableRequiredHttpHeaders": true,
+                    "EnableYouTube": true,
+                });
+                if let Some(bitrate) = quality {
+                    body["MaxStreamingBitrate"] = bitrate.into();
+                }
+                let query = [("userId", user)];
+                let _ = client.playback_info(&next_id, &query, &body, false).await;
+            },
+            |_, _, ()| {},
+        );
+    }
+
     /// Offers the next episode near the end, and plays it when the count ends.
     fn offer_next(&mut self, loader: &Loader, now: Instant) {
+        self.prewarm_next(loader);
         // The question waits; a fresh countdown would answer it.
         if self.sheet == Some(Sheet::Still) {
             return;
@@ -3111,6 +3217,7 @@ impl View for PlayPage {
             let (next, title) = around.next.unzip();
             self.next = next;
             self.next_title = title.unwrap_or_default();
+            self.next_playlist = around.playlist_name;
         }
         self.offer_next(cx.loader, now);
         self.keep_in_step(cx.loader);
@@ -3211,42 +3318,44 @@ impl View for PlayPage {
         } else {
             ui.set_tile_width(0);
         }
-        let aired = self.on_now().filter(|_| self.live).map(|s| {
-            let share = (jiff::Timestamp::now().as_millisecond() - s.start) as f32
-                / (s.end - s.start).max(1) as f32;
-            (
-                clock_time(s.start),
-                clock_time(s.end),
-                share.clamp(0.0, 1.0),
-            )
-        });
-        ui.set_elapsed(clock(position).into());
-        ui.set_remaining(if duration > 0 && self.look.time_left {
-            format!("-{}", clock(duration - position)).into()
-        } else if duration > 0 {
-            clock(duration).into()
-        } else {
-            Default::default()
-        });
-        ui.set_progress(if duration > 0 {
-            (position as f32 / duration as f32).clamp(0.0, 1.0)
-        } else {
-            0.0
-        });
-        if let Some((from, to, share)) = aired {
-            ui.set_elapsed(from.into());
-            ui.set_remaining(to.into());
-            ui.set_progress(share);
-        }
-        // A replay keeps its length, end and progress to itself.
-        let hidden = self.item.as_ref().is_some_and(hides_length);
-        if hidden {
-            ui.set_remaining(Default::default());
-            ui.set_progress(0.0);
-        }
         let paused = p.is_some_and(|p| p.paused);
         let osd = self.osd();
         let hud_visible = osd || paused || self.sheet.is_some();
+        // A replay keeps its length, end and progress to itself.
+        let hidden = self.item.as_ref().is_some_and(hides_length);
+        if hud_visible {
+            let aired = self.on_now().filter(|_| self.live).map(|s| {
+                let share = (jiff::Timestamp::now().as_millisecond() - s.start) as f32
+                    / (s.end - s.start).max(1) as f32;
+                (
+                    clock_time(s.start),
+                    clock_time(s.end),
+                    share.clamp(0.0, 1.0),
+                )
+            });
+            ui.set_elapsed(clock(position).into());
+            ui.set_remaining(if duration > 0 && self.look.time_left {
+                format!("-{}", clock(duration - position)).into()
+            } else if duration > 0 {
+                clock(duration).into()
+            } else {
+                Default::default()
+            });
+            ui.set_progress(if duration > 0 {
+                (position as f32 / duration as f32).clamp(0.0, 1.0)
+            } else {
+                0.0
+            });
+            if let Some((from, to, share)) = aired {
+                ui.set_elapsed(from.into());
+                ui.set_remaining(to.into());
+                ui.set_progress(share);
+            }
+            if hidden {
+                ui.set_remaining(Default::default());
+                ui.set_progress(0.0);
+            }
+        }
         if hud_visible {
             let ends = jiff::Zoned::now()
                 .checked_add(jiff::Span::new().milliseconds((duration - position).max(0)))
@@ -3291,14 +3400,36 @@ impl View for PlayPage {
         let offered = p.and_then(|p| p.offered());
         ui.set_skip(offered.map_or_else(String::new, |s| tr(s.label())).into());
         let next = self.countdown.filter(|c| !c.1);
+        let secs = next.filter(|_| self.autoplay).map_or(0, |c| {
+            c.0.saturating_duration_since(now).as_secs() as i32 + 1
+        });
         ui.set_next(if next.is_some() {
             self.next_title.as_str().into()
         } else {
             Default::default()
         });
-        ui.set_countdown(next.filter(|_| self.autoplay).map_or(0, |c| {
-            c.0.saturating_duration_since(now).as_secs() as i32 + 1
-        }));
+        let next_heading = if next.is_some() {
+            if !self.next_playlist.is_empty() {
+                let label = current::tr1(
+                    "Next in {playlistName}",
+                    "playlistName",
+                    &self.next_playlist,
+                );
+                if secs > 0 {
+                    format!("{label} · {secs}")
+                } else {
+                    label
+                }
+            } else if secs > 0 {
+                format!("{} {secs}", tr("Next in"))
+            } else {
+                tr("Next episode")
+            }
+        } else {
+            String::new()
+        };
+        ui.set_next_heading(next_heading.into());
+        ui.set_countdown(secs);
         let at = self.position(now);
         // libass renders its own styled overlay; skip plain cue lookup while active.
         let (styled, cue) = if self.styled.is_some() {
@@ -3606,5 +3737,78 @@ mod tests {
     fn dimming_keeps_the_alpha() {
         assert_eq!(dimmed(0x80ff_8040, 50), 0x807f_4020);
         assert_eq!(dimmed(0xffff_ffff, 100), 0xffff_ffff);
+    }
+
+    #[test]
+    fn next_episode_prewarm_fires_once_within_two_minutes() {
+        let dur = 10 * 60_000;
+        // More than 2 minutes left: do not pre-warm.
+        assert!(!PlayPage::should_prewarm(
+            false,
+            false,
+            true,
+            dur,
+            dur - PREWARM_LEAD_MS - 1,
+            Some("ep2"),
+            None,
+        ));
+        // Exactly 2 minutes left: pre-warm.
+        assert!(PlayPage::should_prewarm(
+            false,
+            false,
+            true,
+            dur,
+            dur - PREWARM_LEAD_MS,
+            Some("ep2"),
+            None,
+        ));
+        // Already pre-warmed for this next_id: do not re-fire.
+        assert!(!PlayPage::should_prewarm(
+            false,
+            false,
+            true,
+            dur,
+            dur - 30_000,
+            Some("ep2"),
+            Some("ep2"),
+        ));
+        // Different next_id: pre-warm again.
+        assert!(PlayPage::should_prewarm(
+            false,
+            false,
+            true,
+            dur,
+            dur - 30_000,
+            Some("ep3"),
+            Some("ep2"),
+        ));
+        // Live or sleep-at-end or not started: never pre-warm.
+        assert!(!PlayPage::should_prewarm(
+            true,
+            false,
+            true,
+            dur,
+            dur - 10_000,
+            Some("ep2"),
+            None,
+        ));
+        assert!(!PlayPage::should_prewarm(
+            false,
+            true,
+            true,
+            dur,
+            dur - 10_000,
+            Some("ep2"),
+            None,
+        ));
+        assert!(!PlayPage::should_prewarm(
+            false,
+            false,
+            false,
+            dur,
+            dur - 10_000,
+            Some("ep2"),
+            None,
+        ));
     }
 }

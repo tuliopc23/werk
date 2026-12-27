@@ -295,7 +295,8 @@ impl Playback {
         self.audio = self
             .version()
             .and_then(|v| v.audio.get(nth))
-            .map(|t| t.index);
+            .map(|t| t.index)
+            .or_else(|| i64::try_from(nth).ok());
         self.pick_subtitle();
         // A converted stream holds one track, so another is another stream.
         let mut out = if was || self.converting() {
@@ -404,24 +405,7 @@ impl Playback {
         }
     }
 
-    /// Takes subtitle files found apart from the server's, after its own.
-    pub fn add_found(&mut self, version: &str, tracks: Vec<Track>) {
-        let Some(v) = self.versions.iter_mut().find(|v| v.id == version) else {
-            return;
-        };
-        let last = v.audio.iter().chain(&v.subtitles).map(|t| t.index).max();
-        let mut index = last.unwrap_or(-1);
-        for track in tracks {
-            if v.subtitles.iter().all(|t| t.url != track.url) {
-                index += 1;
-                v.subtitles.push(Track { index, ..track });
-            }
-        }
-        self.pick_subtitle();
-    }
-
-    /// Takes the subtitle files a version has gained since it was listed.
-    pub fn add_subtitles(&mut self, version: &str, tracks: Vec<Track>) {
+    fn append_subtitles(&mut self, version: &str, tracks: Vec<Track>, require_url: bool) {
         let Some(v) = self.versions.iter_mut().find(|v| v.id == version) else {
             return;
         };
@@ -432,16 +416,25 @@ impl Playback {
             .map(|t| t.index)
             .max()
             .unwrap_or(-1);
-        let added: Vec<Track> = tracks
-            .into_iter()
-            .filter(|t| t.url.is_some() && v.subtitles.iter().all(|existing| existing.url != t.url))
-            .map(|t| {
+        for track in tracks {
+            if (!require_url || track.url.is_some())
+                && v.subtitles.iter().all(|existing| existing.url != track.url)
+            {
                 index += 1;
-                Track { index, ..t }
-            })
-            .collect();
-        v.subtitles.extend(added);
+                v.subtitles.push(Track { index, ..track });
+            }
+        }
         self.pick_subtitle();
+    }
+
+    /// Takes subtitle files found apart from the server's, after its own.
+    pub fn add_found(&mut self, version: &str, tracks: Vec<Track>) {
+        self.append_subtitles(version, tracks, false);
+    }
+
+    /// Takes the subtitle files a version has gained since it was listed.
+    pub fn add_subtitles(&mut self, version: &str, tracks: Vec<Track>) {
+        self.append_subtitles(version, tracks, true);
     }
 
     pub fn toggle(&mut self) -> Vec<Out> {
@@ -450,6 +443,9 @@ impl Playback {
 
     pub fn set_paused(&mut self, paused: bool) -> Vec<Out> {
         self.paused = paused;
+        if paused && self.reopen_in.take().is_some() {
+            self.reopen_on_play = true;
+        }
         let mut out = if !paused && std::mem::take(&mut self.reopen_on_play) {
             self.open(0)
         } else {
@@ -573,11 +569,10 @@ impl Playback {
                 }
             }
             // A channel has no end, and a title that stops well short of
-            // its own was cut off.
+            // its own (including dying at position 0 right after Loaded) was cut off.
             Event::Ended
                 if self.live
                     || (self.duration_ms > 0
-                        && self.position_ms > 0
                         && self.duration_ms - self.position_ms > CUT_SHORT_MS) =>
             {
                 self.fail("The stream ended early.".into())
@@ -606,6 +601,11 @@ impl Playback {
             return Vec::new();
         }
         if let Some(left) = self.reopen_in {
+            if self.paused {
+                self.reopen_in = None;
+                self.reopen_on_play = true;
+                return Vec::new();
+            }
             if left > step_ms {
                 self.reopen_in = Some(left - step_ms);
                 return Vec::new();
@@ -682,12 +682,12 @@ impl Playback {
             out.push(Out::Failed(error));
             return out;
         }
-        if self.failover && self.started && !self.reopened {
-            self.reopened = true;
-            return self.open(at);
-        }
         if self.converting() {
             self.unconverted = true;
+            return self.open(at);
+        }
+        if !self.live && self.failover && self.started && !self.reopened {
+            self.reopened = true;
             return self.open(at);
         }
         self.failed.insert(self.current);
