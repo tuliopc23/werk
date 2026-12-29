@@ -24,8 +24,8 @@ namespace WerkTizen
             HostLog.Start(DirectoryInfo.Data);
             try
             {
-                // Shown first, as a window shown later goes above it.
-                _video = new Window("video") { Alpha = true };
+                // Show the video window first, below the UI. Keep it opaque so Home can't show through the bars.
+                _video = new Window("video") { Alpha = false };
                 _video.Show();
                 _player = new TvPlayer(_video);
                 _player.Event += (kind, a, b, text) => _native?.PlayerEvent(kind, a, b, text);
