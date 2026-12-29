@@ -48,7 +48,7 @@ dependencies = [
 
 [[package]]
 name = "aiostreams-desktop"
-version = "0.32.1"
+version = "0.32.3"
 dependencies = [
  "aiostreams-desktop-core",
  "base64 0.22.1",
@@ -83,12 +83,13 @@ dependencies = [
 
 [[package]]
 name = "aiostreams-desktop-core"
-version = "0.32.1"
+version = "0.32.3"
 dependencies = [
  "aiostreams-container",
  "aiostreams-thumbs",
  "aiostreams-upscale",
  "host",
+ "if-addrs",
  "libloading",
  "log",
  "serde",
