@@ -17,6 +17,7 @@ import {
 import { useInView } from '@/hooks/use-in-view';
 import { libraryLabel } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
+import { genreName } from '@/lib/format';
 import { lastCatalog, rememberCatalog } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
 import {
@@ -146,8 +147,8 @@ function GenreFilter({
             : []),
           ...genres.map((g) => ({
             value: g.Name ?? '',
-            label: g.Name ?? '',
-            textValue: g.Name ?? '',
+            label: genreName(g.Name ?? ''),
+            textValue: genreName(g.Name ?? ''),
           })),
         ]}
         value={[value ?? ALL]}
@@ -175,7 +176,7 @@ function GenreFilter({
             {...tab(value === genre.Name, () => onChange(genre.Name ?? null))}
             onClick={() => onChange(genre.Name ?? null)}
           >
-            {genre.Name ?? t`All`}
+            {genre.Name ? genreName(genre.Name) : t`All`}
           </Button>
         )
       )}

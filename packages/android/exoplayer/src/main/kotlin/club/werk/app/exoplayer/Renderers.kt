@@ -1,4 +1,4 @@
-package club.werk.app.exoplayer.audio
+package club.werk.app.exoplayer
 
 import android.content.Context
 import android.os.Handler
@@ -10,11 +10,16 @@ import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import club.werk.app.exoplayer.audio.AudioOutput
+import club.werk.app.exoplayer.audio.DeviceAudioRenderer
+import club.werk.app.exoplayer.audio.FfmpegAudioRenderer
+import club.werk.app.exoplayer.video.CodecAliases
 
 @OptIn(UnstableApi::class)
 internal class Renderers(context: Context, private val audio: AudioOutput) : DefaultRenderersFactory(context) {
     init {
         setEnableDecoderFallback(true)
+        setMediaCodecSelector(CodecAliases)
     }
 
     override fun buildAudioSink(

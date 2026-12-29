@@ -1,6 +1,6 @@
 import type { Host } from '..';
 import { youTubeResolver } from '@/lib/hosts/youtube';
-import { appBridge } from './bridge';
+import { appBridge, ask } from './bridge';
 import { leaveOnSecondBack } from './leave';
 import { tvAppEngine } from './tv-player';
 
@@ -25,6 +25,14 @@ function tvApp(name: 'tizen' | 'webos', system: string): Host {
     }),
     back: leaveOnSecondBack,
     exit: () => appBridge()?.send({ type: 'exit' }),
+    get findServers() {
+      return appBridge()?.findsServers
+        ? () =>
+            ask({ type: 'find-servers' }, 'servers-found', {
+              timeoutMs: 10_000,
+            }).then((m) => m.servers)
+        : undefined;
+    },
   };
 }
 

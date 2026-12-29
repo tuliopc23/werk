@@ -17,6 +17,7 @@ const ACCEPT = {
   'application/x-nzb': ['.nzb'],
   'application/xml': ['.nzb'],
   'text/xml': ['.nzb'],
+  'application/octet-stream': ['.nzb', '.torrent'],
   'application/x-bittorrent': ['.torrent'],
 } as const;
 

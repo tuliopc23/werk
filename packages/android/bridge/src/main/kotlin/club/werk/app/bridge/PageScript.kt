@@ -46,6 +46,7 @@ fun pageScript(identity: AppIdentity, storage: String?): String = """
         miniPlayer: ${identity.miniPlayer},
         gamepadButtons: ${identity.gamepadButtons},
         hours24: ${identity.hours24},
+        findsServers: ${identity.findsServers},
         torrents: ${identity.torrents},
         usenet: ${identity.usenet},
         device: ${JsonPrimitive(identity.device)},

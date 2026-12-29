@@ -198,6 +198,7 @@ class MainActivity : ComponentActivity() {
             miniPlayer = true,
             gamepadButtons = true,
             hours24 = DateFormat.is24HourFormat(this),
+            findsServers = true,
             torrents = true,
             usenet = true,
         )
@@ -392,6 +393,10 @@ class MainActivity : ComponentActivity() {
             }
             "licenses" -> Thread {
                 val answer = Licenses.answer(this)
+                runOnUiThread { page.send(answer) }
+            }.start()
+            "find-servers" -> Thread {
+                val answer = ServerFinder.answer()
                 runOnUiThread { page.send(answer) }
             }.start()
             "crash-report" -> Thread {

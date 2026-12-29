@@ -41,7 +41,6 @@ import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.metadata.Chapter
 import club.werk.app.exoplayer.audio.AudioOutput
-import club.werk.app.exoplayer.audio.Renderers
 import club.werk.app.exoplayer.cache.BufferControl
 import club.werk.app.exoplayer.cache.StreamCache
 import club.werk.app.exoplayer.cache.bufferedRanges

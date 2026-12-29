@@ -22,6 +22,8 @@ data class AppIdentity(
     val gamepadButtons: Boolean,
     /** The system's 24-hour clock setting, which the web view's time formats ignore. */
     val hours24: Boolean,
+    /** Whether the app can discover Jellyfin servers on the local network. */
+    val findsServers: Boolean = false,
     /** Torrents streamed by the app's own engine. */
     val torrents: Boolean,
     /** Usenet releases streamed by the app's own engine. */

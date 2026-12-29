@@ -35,6 +35,7 @@ import {
   checkServer,
   findServer,
   forgetServer,
+  sameServer,
   savedServers,
   serverAddress,
   setOnPicker,
@@ -76,11 +77,12 @@ function AddServer({
   const [scope, shake] = useShake<HTMLFormElement>();
   const isPhone = useMediaQuery('(max-width: 639px)');
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = address.trim();
+  const connect = async (to: string) => {
+    const trimmed = to.trim();
     if (!trimmed) {
-      setError(t`Enter a server address to connect (for example, https://media.example.com).`);
+      setError(
+        t`Enter a server address to connect (for example, https://media.example.com).`
+      );
       shake();
       return;
     }
@@ -98,6 +100,10 @@ function AddServer({
       shake();
       setBusy(false);
     }
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void connect(address);
   };
 
   return (
@@ -119,6 +125,12 @@ function AddServer({
           </Trans>
         </p>
       </div>
+      <FoundServers
+        onPick={(found) => {
+          setAddress(found);
+          void connect(found);
+        }}
+      />
       <TextInput
         label={t`Server address`}
         placeholder="https://media.example.com"
@@ -166,6 +178,45 @@ function AddServer({
         </p>
       </details>
     </form>
+  );
+}
+
+function FoundServers({ onPick }: { onPick(address: string): void }) {
+  const find = currentHost().findServers;
+  const found = useQuery({
+    queryKey: ['found-servers'],
+    queryFn: () => find!(),
+    enabled: !!find,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  const saved = savedServers();
+  const servers = (found.data ?? []).filter(
+    (server) => !saved.some((own) => sameServer(own.base, server.address))
+  );
+  if (!servers.length) return null;
+  return (
+    <div data-ui="found-servers" className="space-y-2">
+      <p className="text-sm text-[--muted]">
+        <Trans>On your network</Trans>
+      </p>
+      <ul className="space-y-2">
+        {servers.map((server) => (
+          <li key={server.id || server.address}>
+            <button
+              type="button"
+              onClick={() => onPick(server.address)}
+              className="block w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start transition-colors hover:border-white/25 focus-visible:border-white/25"
+            >
+              <span className="block truncate font-semibold">
+                {server.name}
+              </span>
+              <Address base={server.address} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

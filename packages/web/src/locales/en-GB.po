@@ -190,6 +190,10 @@ msgstr "{key} is taken by {taken}"
 msgid "{left} left"
 msgstr "{left} left"
 
+#: src/app/sports/sport/page.tsx
+msgid "{liveCount} live now"
+msgstr "{liveCount} live now"
+
 #: src/app/settings/diagnostics.tsx
 msgid "{lostMs} ms lost, {day}"
 msgstr "{lostMs} ms lost, {day}"
@@ -350,6 +354,10 @@ msgstr "{title} isn't on your server."
 msgid "{total, plural, one {# title} other {# titles}}"
 msgstr "{total, plural, one {# title} other {# titles}}"
 
+#: src/app/sports/sport/page.tsx
+msgid "{totalCount} today"
+msgstr "{totalCount} today"
+
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# unaired} other {# unaired}}"
@@ -435,9 +443,59 @@ msgstr "−{seconds}s"
 msgid "−{time}"
 msgstr "−{time}"
 
+#: src/app/calendar/page.tsx
+msgid "0 AIRING · STANDBY"
+msgstr "0 AIRING · STANDBY"
+
+#: src/app/favourites/page.tsx
+#: src/app/live-tv/page.tsx
+msgid "0 CHANNELS · STANDBY"
+msgstr "0 CHANNELS · STANDBY"
+
+#: src/app/downloads/page.tsx
+msgid "0 DOWNLOADS · STANDBY"
+msgstr "0 DOWNLOADS · STANDBY"
+
+#: src/app/history/page.tsx
+msgid "0 ENTRIES · STANDBY"
+msgstr "0 ENTRIES · STANDBY"
+
+#: src/app/sports/page.tsx
+msgid "0 LEAGUES · STANDBY"
+msgstr "0 LEAGUES · STANDBY"
+
+#: src/app/search/page.tsx
+msgid "0 RESULTS · STANDBY"
+msgstr "0 RESULTS · STANDBY"
+
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+msgid "0 TITLES · STANDBY"
+msgstr "0 TITLES · STANDBY"
+
 #: src/lib/input/actions.ts
 msgid "0 to 9"
 msgstr "0 to 9"
+
+#: src/app/calendar/page.tsx
+msgid "00 / CALENDAR"
+msgstr "00 / CALENDAR"
+
+#: src/app/history/page.tsx
+msgid "00 / HISTORY"
+msgstr "00 / HISTORY"
+
+#: src/app/live-tv/page.tsx
+msgid "00 / LIVE TV"
+msgstr "00 / LIVE TV"
+
+#: src/app/search/page.tsx
+msgid "00 / SEARCH"
+msgstr "00 / SEARCH"
+
+#: src/app/sports/page.tsx
+msgid "00 / SPORTS"
+msgstr "00 / SPORTS"
 
 #: src/lib/input/actions.ts
 msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
@@ -573,6 +631,16 @@ msgstr "Account"
 msgid "Account and server"
 msgstr "Account and server"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr "Action"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr "Action & Adventure"
+
 #: src/app/history/page.tsx
 #: src/app/sports/match/page.tsx
 msgid "Actions"
@@ -694,6 +762,11 @@ msgstr "Ads"
 msgid "Advanced"
 msgstr "Advanced"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr "Adventure"
+
 #: src/app/calendar/page.tsx
 msgid "Agenda"
 msgstr "Agenda"
@@ -713,6 +786,7 @@ msgstr "Airs {day} · {until}"
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
+#: src/app/sports/sport/page.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/sports/feeds.tsx
 #: src/features/versions/version-list.tsx
@@ -742,6 +816,10 @@ msgstr "All on"
 #: src/features/playlists/playlists.tsx
 msgid "All playlists"
 msgstr "All playlists"
+
+#: src/app/sports/page.tsx
+msgid "All today"
+msgstr "All today"
 
 #: src/lib/downloads/index.ts
 msgid "Already downloaded or on the way"
@@ -798,6 +876,16 @@ msgstr "Android app"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr "Animation"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr "Anime"
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -1054,6 +1142,11 @@ msgstr "Below zero plays the sound earlier, as for wireless headphones that lag 
 msgid "Bigger subtitles"
 msgstr "Bigger subtitles"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr "Biography"
+
 #: src/lib/streams/index.ts
 msgid "Bitrate"
 msgstr "Bitrate"
@@ -1118,12 +1211,20 @@ msgstr "Brightness over HDR video"
 msgid "Broadcaster regions"
 msgstr "Broadcaster regions"
 
+#: src/app/sports/page.tsx
+msgid "Browse by sport"
+msgstr "Browse by sport"
+
 #: src/app/downloads/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
 msgstr "Browse Discover"
+
+#: src/app/sports/page.tsx
+msgid "Browse leagues"
+msgstr "Browse leagues"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -1202,6 +1303,7 @@ msgstr "Can't reach the setup service. Check your connection and try again."
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/components/shell/input-setup.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -1355,6 +1457,10 @@ msgstr "Choose a network"
 msgid "Choose a server"
 msgstr "Choose a server"
 
+#: src/app/sports/page.tsx
+msgid "Choose a sport above or pin leagues to fill your Sports home with live matches and latest scores."
+msgstr "Choose a sport above or pin leagues to fill your Sports home with live matches and latest scores."
+
 #: src/components/media/item-menu.tsx
 msgid "Choose a version"
 msgstr "Choose a version"
@@ -1376,9 +1482,14 @@ msgstr "Choose leagues"
 msgid "Choose version"
 msgstr "Choose version"
 
+#: src/app/settings/playback.tsx
+msgid "Chooses what happens when a live feed stops playing and another source is available."
+msgstr "Chooses what happens when a live feed stops playing and another source is available."
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/sports/page.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -1390,6 +1501,10 @@ msgstr "Clear all"
 msgid "Clear everything"
 msgstr "Clear everything"
 
+#: src/app/sports/sport/page.tsx
+msgid "Clear filter"
+msgstr "Clear filter"
+
 #: src/app/discover/page.tsx
 msgid "Clear filters"
 msgstr "Clear filters"
@@ -1397,6 +1512,14 @@ msgstr "Clear filters"
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Clear rating"
+
+#: src/features/home/arrange-home.tsx
+msgid "Clear search"
+msgstr "Clear search"
+
+#: src/features/home/arrange-home.tsx
+msgid "Clear search to reorder rows."
+msgstr "Clear search to reorder rows."
 
 #: src/app/history/page.tsx
 msgid "Clear selection"
@@ -1453,6 +1576,11 @@ msgstr "Colours, glass and custom CSS"
 msgid "Combine movie and show results"
 msgstr "Combine movie and show results"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr "Comedy"
+
 #: src/app/sports/team/page.tsx
 msgid "Coming up"
 msgstr "Coming up"
@@ -1469,10 +1597,6 @@ msgstr "Community, version {version}"
 #: src/app/settings/player.tsx
 msgid "Compatibility"
 msgstr "Compatibility"
-
-#: src/app/sports/page.tsx
-msgid "Competitions"
-msgstr "Competitions"
 
 #: src/components/media/people.tsx
 msgid "Composer"
@@ -1750,6 +1874,11 @@ msgstr "Credits that end an episode are left to the next episode prompt when it 
 msgid "Crew"
 msgstr "Crew"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr "Crime"
+
 #: src/app/settings/theme.tsx
 msgid "Crimson"
 msgstr "Crimson"
@@ -1902,6 +2031,10 @@ msgstr "Dialogue"
 msgid "Dialogue boost"
 msgstr "Dialogue boost"
 
+#: src/app/search/page.tsx
+msgid "Did you mean:"
+msgstr "Did you mean:"
+
 #: src/app/person/page.tsx
 msgid "Died {date}"
 msgstr "Died {date}"
@@ -1950,6 +2083,11 @@ msgstr "Docked"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr "Documentary"
+
 #: src/app/settings/about.tsx
 msgid "Documentation"
 msgstr "Documentation"
@@ -1961,6 +2099,10 @@ msgstr "Doesn't match the video's own subtitles"
 #: src/app/settings/player.tsx
 msgid "Dolby Vision"
 msgstr "Dolby Vision"
+
+#: src/app/sports/page.tsx
+msgid "Don’t miss"
+msgstr "Don’t miss"
 
 #: src/app/settings/starting.tsx
 msgid "Don't wait"
@@ -2050,6 +2192,11 @@ msgstr "Downloads at once"
 #: src/app/settings/downloads.tsx
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr "Drama"
 
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
@@ -2215,6 +2362,10 @@ msgstr "Everything here checks out, so most likely that version itself. Another 
 msgid "Everything unwatched"
 msgstr "Everything unwatched"
 
+#: src/components/shell/input-setup.tsx
+msgid "Exit"
+msgstr "Exit"
+
 #: src/components/shell/window-controls.tsx
 #: src/features/player/options.tsx
 msgid "Exit full screen"
@@ -2223,6 +2374,10 @@ msgstr "Exit full screen"
 #: src/features/player/picture-in-picture.tsx
 msgid "Exit picture-in-picture"
 msgstr "Exit picture-in-picture"
+
+#: src/components/shell/input-setup.tsx
+msgid "Exit Werk?"
+msgstr "Exit Werk?"
 
 #: src/app/settings/player.tsx
 msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
@@ -2241,6 +2396,16 @@ msgstr "Fade"
 msgid "Failed"
 msgstr "Failed"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr "Family"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr "Fantasy"
+
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
 msgid "Fast forward"
@@ -2257,9 +2422,11 @@ msgstr "Favourite"
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
 #: src/components/shell/nav/sections.tsx
+#: src/features/home/rows.ts
 #: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "Favourites"
@@ -2280,10 +2447,6 @@ msgstr "Fields"
 msgid "Fight card"
 msgstr "Fight card"
 
-#: src/features/sports/sport.tsx
-msgid "Fighting"
-msgstr "Fighting"
-
 #: src/app/settings/streaming.tsx
 msgid "File"
 msgstr "File"
@@ -2299,6 +2462,10 @@ msgstr "Filmography"
 #: src/app/discover/page.tsx
 msgid "Filter"
 msgstr "Filter"
+
+#: src/app/sports/sport/page.tsx
+msgid "Filter leagues"
+msgstr "Filter leagues"
 
 #: src/features/versions/version-list.tsx
 msgid "Filter versions"
@@ -2451,6 +2618,10 @@ msgstr "From the start"
 msgid "Frosted glass"
 msgstr "Frosted glass"
 
+#: src/app/sports/page.tsx
+msgid "FT"
+msgstr "FT"
+
 #: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -2465,6 +2636,11 @@ msgstr "Full screen"
 #: src/features/sports/parts.tsx
 msgid "Full time"
 msgstr "Full time"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr "Game Show"
 
 #: src/features/sports/parts.tsx
 msgctxt "goal difference"
@@ -2644,6 +2820,11 @@ msgstr "Hide spoilers"
 msgid "History"
 msgstr "History"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr "History"
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -2657,6 +2838,7 @@ msgstr "Hold to speed up"
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
 #: src/app/settings/page.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
@@ -2669,6 +2851,11 @@ msgstr "Home and libraries"
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
 msgstr "Home, search and catalogs"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
+msgstr "Horror"
 
 #: src/features/party/in-party.tsx
 msgid "Host"
@@ -2959,6 +3146,11 @@ msgstr "Keys, remotes and gamepads"
 msgid "Kicks off at {at}"
 msgstr "Kicks off at {at}"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Kids"
+msgstr "Kids"
+
 #: src/features/sports/parts.tsx
 msgctxt "losses"
 msgid "L"
@@ -3031,6 +3223,7 @@ msgid "Latest results"
 msgstr "Latest results"
 
 #: src/app/settings/browsing.tsx
+#: src/app/sports/page.tsx
 #: src/features/sports/league-picker.tsx
 msgid "Leagues"
 msgstr "Leagues"
@@ -3152,12 +3345,17 @@ msgstr "Lists versions this device downloads from usenet itself, from the server
 msgid "Lite"
 msgstr "Lite"
 
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 #: src/features/player/live.tsx
 #: src/features/sports/parts.tsx
 msgid "Live"
 msgstr "Live"
+
+#: src/app/sports/page.tsx
+msgid "Live ({liveCount})"
+msgstr "Live ({liveCount})"
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
@@ -3172,13 +3370,10 @@ msgstr "Live event channel"
 msgid "Live now"
 msgstr "Live now"
 
-#: src/app/sports/page.tsx
-msgid "Live now ({liveCount})"
-msgstr "Live now ({liveCount})"
-
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/settings/playback.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "Live TV"
@@ -3239,6 +3434,10 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+#: src/app/sports/page.tsx
+msgid "Manage"
+msgstr "Manage"
+
 #: src/app.tsx
 msgid "Manage servers"
 msgstr "Manage servers"
@@ -3295,6 +3494,7 @@ msgid "Match the video's frame rate"
 msgstr "Match the video's frame rate"
 
 #: src/app/sports/competition/page.tsx
+#: src/app/sports/page.tsx
 msgid "Matches"
 msgstr "Matches"
 
@@ -3350,6 +3550,10 @@ msgstr "Missing"
 msgid "Missing data"
 msgstr "Missing data"
 
+#: src/features/sports/sport.tsx
+msgid "MMA"
+msgstr "MMA"
+
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "Monospace"
@@ -3400,8 +3604,8 @@ msgid "Most likely the server, which isn't answering now."
 msgstr "Most likely the server, which isn't answering now."
 
 #: src/features/sports/sport.tsx
-msgid "Motor racing"
-msgstr "Motor racing"
+msgid "Motorsport"
+msgstr "Motorsport"
 
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
@@ -3432,6 +3636,10 @@ msgstr "Move up"
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
+
+#: src/app/search/page.tsx
+msgid "Movie"
+msgstr "Movie"
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -3466,6 +3674,16 @@ msgstr "mpv inside this window, with this app's controls and playback settings. 
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr "Music"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr "Musical"
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
@@ -3475,6 +3693,11 @@ msgstr "Mute"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Mute key"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr "Mystery"
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3514,6 +3737,11 @@ msgstr "New episodes of the shows you follow or keep on your watchlist appear he
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "New playlist"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
+msgstr "News"
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3639,6 +3867,10 @@ msgstr "No favourites yet"
 msgid "No leagues chosen. Their matches fill the Today page once you pick some."
 msgstr "No leagues chosen. Their matches fill the Today page once you pick some."
 
+#: src/app/sports/sport/page.tsx
+msgid "No leagues match"
+msgstr "No leagues match"
+
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "No limit"
@@ -3653,8 +3885,8 @@ msgid "No live TV here"
 msgstr "No live TV here"
 
 #: src/app/sports/page.tsx
-msgid "No matches in your leagues on this day."
-msgstr "No matches in your leagues on this day."
+msgid "No matches on this day"
+msgstr "No matches on this day"
 
 #: src/app/sports/competition/page.tsx
 msgid "No matches this month."
@@ -3663,6 +3895,10 @@ msgstr "No matches this month."
 #: src/features/sports/following.tsx
 msgid "No matches to show for this team."
 msgstr "No matches to show for this team."
+
+#: src/app/sports/page.tsx
+msgid "No matching leagues or matches."
+msgstr "No matching leagues or matches."
 
 #: src/features/party/chat.tsx
 msgid "No messages yet. Say hello."
@@ -3695,6 +3931,10 @@ msgstr "No playable version was found"
 #: src/features/playlists/playlists.tsx
 msgid "No playlists yet. Make one here, or add a title to one from its menu."
 msgstr "No playlists yet. Make one here, or add a title to one from its menu."
+
+#: src/features/home/arrange-home.tsx
+msgid "No rows match “{filter}”."
+msgstr "No rows match “{filter}”."
 
 #: src/lib/jellyfin/servers.ts
 msgid "No server answered at that address."
@@ -3864,13 +4104,13 @@ msgstr "Nothing here."
 msgid "Nothing in this catalog matches these filters."
 msgstr "Nothing in this catalog matches these filters."
 
-#: src/app/sports/page.tsx
-msgid "Nothing is live right now."
-msgstr "Nothing is live right now."
-
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
 msgstr "Nothing is playing there."
+
+#: src/app/sports/page.tsx
+msgid "Nothing live right now"
+msgstr "Nothing live right now"
 
 #: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
@@ -3960,6 +4200,7 @@ msgid "Ocean"
 msgstr "Ocean"
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/playback.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
 #: src/app/settings/theme.tsx
@@ -3980,6 +4221,10 @@ msgstr "Off, a trailer still plays with sound once you open it whole."
 #: src/features/party/in-party.tsx
 msgid "Off, the video jumps instead."
 msgstr "Off, the video jumps instead."
+
+#: src/app/settings/playback.tsx
+msgid "Offer another source"
+msgstr "Offer another source"
 
 #: src/features/sports/feeds.tsx
 msgid "Official broadcaster"
@@ -4033,6 +4278,10 @@ msgstr "On this server"
 #: src/app/settings/interface.tsx
 msgid "On wide screens"
 msgstr "On wide screens"
+
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr "On your network"
 
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
@@ -4418,6 +4667,10 @@ msgstr "People and invite"
 msgid "Performance tier"
 msgstr "Performance tier"
 
+#: src/app/search/page.tsx
+msgid "Person"
+msgstr "Person"
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Pick a colour"
@@ -4484,6 +4737,10 @@ msgstr "Pin"
 msgid "PIN"
 msgstr "PIN"
 
+#: src/app/sports/sport/page.tsx
+msgid "Pin {leagueName} to Sports"
+msgstr "Pin {leagueName} to Sports"
+
 #: src/features/home/arrange-home.tsx
 msgid "Pin {title}"
 msgstr "Pin {title}"
@@ -4491,6 +4748,14 @@ msgstr "Pin {title}"
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
 msgstr "PIN or password"
+
+#: src/app/sports/sport/page.tsx
+msgid "Pin sport"
+msgstr "Pin sport"
+
+#: src/app/sports/page.tsx
+msgid "Pin your favourite leagues"
+msgstr "Pin your favourite leagues"
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Pinch to fill the screen"
@@ -4501,6 +4766,7 @@ msgid "Pink"
 msgstr "Pink"
 
 #: src/app/sports/competition/page.tsx
+#: src/app/sports/page.tsx
 #: src/features/home/arrange-home.tsx
 msgid "Pinned"
 msgstr "Pinned"
@@ -4512,6 +4778,10 @@ msgstr "Pinned · {kind}"
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
 msgstr "Pinned rows stay at the top. Changes follow your account to every device."
+
+#: src/app/sports/sport/page.tsx
+msgid "Pinned to Sports"
+msgstr "Pinned to Sports"
 
 #: src/app/settings/diagnostics.tsx
 msgid "Platform"
@@ -4759,6 +5029,14 @@ msgstr "Plays faster for as long as the key is held, at the speed set in Playbac
 msgid "Plays the video."
 msgstr "Plays the video."
 
+#: src/app/sports/sport/page.tsx
+msgid "Popular"
+msgstr "Popular"
+
+#: src/app/sports/page.tsx
+msgid "Popular leagues"
+msgstr "Popular leagues"
+
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
 msgstr "Position"
@@ -5005,6 +5283,11 @@ msgid "Reads the counts again."
 msgstr "Reads the counts again."
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr "Reality"
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "Recap"
 
@@ -5044,6 +5327,7 @@ msgstr "Red"
 
 #: src/app/item/_components/no-details.tsx
 #: src/app/settings/diagnostics.tsx
+#: src/app/sports/page.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Refresh"
@@ -5051,6 +5335,10 @@ msgstr "Refresh"
 #: src/lib/hosts/shell/player.ts
 msgid "refused"
 msgstr "refused"
+
+#: src/app/sports/sport/page.tsx
+msgid "Regions"
+msgstr "Regions"
 
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
@@ -5290,6 +5578,11 @@ msgstr "Rewind"
 msgid "Right"
 msgstr "Right"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr "Romance"
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "Rotates through featured titles"
@@ -5309,6 +5602,10 @@ msgstr "Rows"
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Rows, catalogs and the calendar."
+
+#: src/features/sports/sport.tsx
+msgid "Rugby"
+msgstr "Rugby"
 
 #: src/app/settings/diagnostics.tsx
 msgid "Running"
@@ -5426,6 +5723,25 @@ msgstr "Saw its subtitle"
 msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
 msgstr "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr "Sci-Fi"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr "Sci-Fi & Fantasy"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
+msgstr "Science Fiction"
+
+#: src/app/sports/page.tsx
+msgid "Score hidden"
+msgstr "Score hidden"
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Scroll up for playback controls"
@@ -5443,6 +5759,7 @@ msgstr "SDH, with sounds described"
 #: src/app/settings/_components/licenses.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/apps.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/features/community/browser.tsx
 #: src/lib/input/actions.ts
@@ -5465,13 +5782,29 @@ msgstr "Search channels or shows"
 msgid "Search didn’t answer"
 msgstr "Search didn’t answer"
 
+#: src/app/sports/page.tsx
+msgid "Search leagues or today’s matches…"
+msgstr "Search leagues or today’s matches…"
+
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
 msgstr "Search names, summaries and authors"
 
+#: src/features/home/arrange-home.tsx
+msgid "Search rows, studios or services"
+msgstr "Search rows, studios or services"
+
+#: src/features/home/arrange-home.tsx
+msgid "Search rows, studios or services…"
+msgstr "Search rows, studios or services…"
+
 #: src/app/settings/page.tsx
 msgid "Search settings"
 msgstr "Search settings"
+
+#: src/app/sports/page.tsx
+msgid "Search sports"
+msgstr "Search sports"
 
 #: src/features/player/subtitle-sync.tsx
 msgid "Search the lines"
@@ -5484,6 +5817,10 @@ msgstr "Searches"
 #: src/lib/discord.ts
 msgid "Searching"
 msgstr "Searching"
+
+#: src/app/sports/sport/page.tsx
+msgid "Searching all regions ({matchCount})"
+msgstr "Searching all regions ({matchCount})"
 
 #: src/features/player/pause-screen.tsx
 msgid "Season {season}"
@@ -5659,6 +5996,10 @@ msgstr "Shift"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
+#: src/app/search/page.tsx
+msgid "Show"
+msgstr "Show"
+
 #. A dot under the banner that brings this title up
 #: src/components/media/hero.tsx
 msgid "Show {name}"
@@ -5676,13 +6017,13 @@ msgstr "Show a skip button"
 msgid "Show all channels"
 msgstr "Show all channels"
 
+#: src/app/sports/page.tsx
+msgid "Show all today"
+msgstr "Show all today"
+
 #: src/app/history/page.tsx
 msgid "Show episodes"
 msgstr "Show episodes"
-
-#: src/app/sports/page.tsx
-msgid "Show every match"
-msgstr "Show every match"
 
 #: src/app/history/page.tsx
 msgid "Show everything"
@@ -5989,13 +6330,14 @@ msgstr "Small labels on each version for what it has, from packs you link or bad
 msgid "Smaller subtitles"
 msgstr "Smaller subtitles"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr "Soap"
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Solid"
-
-#: src/app/sports/page.tsx
-msgid "Some leagues could not be read. Retry"
-msgstr "Some leagues could not be read. Retry"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -6063,6 +6405,15 @@ msgstr "Spoilers"
 #: src/features/sports/parts.tsx
 msgid "Spoilers hidden"
 msgstr "Spoilers hidden"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr "Sport"
+
+#: src/app/sports/sport/page.tsx
+msgid "Sport not found"
+msgstr "Sport not found"
 
 #: src/app/settings/browsing.tsx
 #: src/app/sports/page.tsx
@@ -6288,6 +6639,11 @@ msgstr "Sun"
 msgid "Super resolution"
 msgstr "Super resolution"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr "Suspense"
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr "Swipe across to seek"
@@ -6304,6 +6660,10 @@ msgstr "Swipe up or down on the right for volume"
 msgid "Switch"
 msgstr "Switch"
 
+#: src/app/settings/playback.tsx
+msgid "Switch automatically"
+msgstr "Switch automatically"
+
 #: src/app/settings/account.tsx
 #: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
@@ -6313,6 +6673,10 @@ msgstr "Switch profile"
 #: src/app.tsx
 msgid "Switch server"
 msgstr "Switch server"
+
+#: src/features/live-tv/use-failover.ts
+msgid "Switch source"
+msgstr "Switch source"
 
 #: src/app/settings/player.tsx
 msgid "Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches."
@@ -6375,6 +6739,16 @@ msgstr "Table"
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
 msgstr "Taken down from the community site"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr "Talk"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
+msgstr "Talk Show"
 
 #: src/features/player/controls.tsx
 msgid "Tap to play"
@@ -6820,6 +7194,11 @@ msgstr "the TV's player failed ({code})"
 msgid "The usenet servers refused the sign-in"
 msgstr "The usenet servers refused the sign-in"
 
+#. Follows "Playback failed:"
+#: src/lib/playback/use-player.ts
+msgid "the version played a short clip instead of the title"
+msgstr "the version played a short clip instead of the title"
+
 #: src/features/playback-check/dialog.tsx
 msgid "The version that failed uses it and was sent as it is. Another version in a format this device plays should work."
 msgstr "The version that failed uses it and was sent as it is. Another version in a format this device plays should work."
@@ -6921,6 +7300,10 @@ msgstr "This catalog could not be read"
 #: src/app/discover/page.tsx
 msgid "This catalog is empty."
 msgstr "This catalog is empty."
+
+#: src/features/live-tv/use-failover.ts
+msgid "This channel keeps freezing."
+msgstr "This channel keeps freezing."
 
 #: src/app/sign-in/page.tsx
 #: src/features/pairing/pair-screen.tsx
@@ -7104,6 +7487,11 @@ msgstr "Those were too far apart to be one line. Try another line."
 msgid "Three days"
 msgstr "Three days"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr "Thriller"
+
 #: src/app/settings/interface.tsx
 msgid "Time format"
 msgstr "Time format"
@@ -7280,6 +7668,11 @@ msgstr "TV"
 msgid "TV diagnostics"
 msgstr "TV diagnostics"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr "TV Movie"
+
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Two weeks"
@@ -7329,6 +7722,10 @@ msgstr "Unmute"
 #: src/lib/i18n.ts
 msgid "Unnamed"
 msgstr "Unnamed"
+
+#: src/app/sports/sport/page.tsx
+msgid "Unpin {leagueName}"
+msgstr "Unpin {leagueName}"
 
 #: src/features/home/arrange-home.tsx
 msgid "Unpin {title}"
@@ -7630,6 +8027,16 @@ msgstr "Waiting for peers to send…"
 msgid "Waiting for your phone…"
 msgstr "Waiting for your phone…"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr "War"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr "War & Politics"
+
 #: src/lib/streams/index.ts
 msgid "Wasted"
 msgstr "Wasted"
@@ -7723,6 +8130,11 @@ msgstr "Werk Light is warm paper with ink text. Werk Dark is carbon with light t
 msgid "Werk's signature sound with the logo at start. Some browsers play it only after your first tap."
 msgstr "Werk's signature sound with the logo at start. Some browsers play it only after your first tap."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr "Western"
+
 #: src/components/send-report.tsx
 msgid "What happened"
 msgstr "What happened"
@@ -7794,6 +8206,10 @@ msgstr "Wheel up"
 #: src/app/history/page.tsx
 msgid "When"
 msgstr "When"
+
+#: src/app/settings/playback.tsx
+msgid "When a channel freezes"
+msgstr "When a channel freezes"
 
 #: src/app/settings/audio.tsx
 msgid "When a version has more than one kind of audio track, the first of these it has plays."

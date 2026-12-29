@@ -28,6 +28,7 @@
     usenet: true,
     files: true,
     hours24: __HOURS24__,
+    findsServers: true,
     device: __DEVICE__,
     send,
     subscribe(listener) {

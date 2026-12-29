@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { HostEvent } from '@/lib/downloads/types';
+import type { FoundServer } from '@/lib/hosts';
 import type { LicenseList } from '@/lib/licenses';
 import type { TimeRange } from '@/lib/playback/playhead';
 import type { Span } from '@/lib/subtitles/align';
@@ -154,6 +155,7 @@ export type ShellMessage =
   | { type: 'diagnostics'; text: string }
   /** What the app ships besides the page, in the shape of the page's own list. */
   | ({ type: 'licenses' } & LicenseList)
+  | { type: 'servers-found'; servers: FoundServer[] }
   /** Empty when the last run ended normally or was already shown. */
   | {
       type: 'crash-report';
@@ -247,6 +249,8 @@ interface ShellBridge {
   gamepadButtons?: boolean;
   /** The system's 12- or 24-hour clock, where the app can tell. */
   hours24?: boolean;
+  /** The app can discover servers on the local network. */
+  findsServers?: boolean;
   /** The device's name. */
   device: string;
   /** The app's own id for this device, where it keeps one. */

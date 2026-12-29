@@ -21,6 +21,7 @@ import {
   dayLabel,
   duration,
   episodeCode,
+  genreName,
   ticksToMs,
   untilLabel,
 } from '@/lib/format';
@@ -113,7 +114,7 @@ const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
     parts.push(['runtime', duration(runtime)]);
   }
   if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
-  const genres = item.Genres?.slice(0, 2).join(', ');
+  const genres = item.Genres?.slice(0, 2).map(genreName).join(', ');
   if (genres) parts.push(['genres', genres]);
   const airing = item.Type === 'Series' && item.Status === 'Continuing';
   if (!parts.length && !airing) return null;
@@ -292,7 +293,10 @@ export function Header({
         <MetaRow item={item} />
         <Overview
           title={item.Name ?? ''}
-          line={[item.ProductionYear, item.Genres?.slice(0, 3).join(', ')]
+          line={[
+            item.ProductionYear,
+            item.Genres?.slice(0, 3).map(genreName).join(', '),
+          ]
             .filter(Boolean)
             .join(' · ')}
           overview={item.Overview}

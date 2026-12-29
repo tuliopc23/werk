@@ -22,6 +22,7 @@ import {
 import {
   airedLabel,
   duration,
+  genreName,
   itemSubtitle,
   itemTitle,
   progressOf,
@@ -724,7 +725,9 @@ function PreviewBody({
     ['rating', item.OfficialRating],
   ];
   const meta = parts.filter(([, part]) => part);
-  const genres = episode ? '' : (item.Genres ?? []).slice(0, 3).join(' · ');
+  const genres = episode
+    ? ''
+    : (item.Genres ?? []).slice(0, 3).map(genreName).join(' · ');
   const fade = 'transition-opacity duration-500';
 
   return (

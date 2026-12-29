@@ -204,6 +204,12 @@ export function crashReportSeen(at: number): void {
   appBridge()?.send({ type: 'crash-seen', at });
 }
 
+export function findServers(): ReturnType<NonNullable<Host['findServers']>> {
+  return ask({ type: 'find-servers' }, 'servers-found', {
+    timeoutMs: 10_000,
+  }).then((m) => m.servers);
+}
+
 /** The AIOStreams apps. */
 export function shellHost(): Host | null {
   const bridge = appBridge();

@@ -194,6 +194,10 @@ msgstr "Το {key} χρησιμοποιείται ήδη για: {taken}"
 msgid "{left} left"
 msgstr "Υπόλοιπο: {left}"
 
+#: src/app/sports/sport/page.tsx
+msgid "{liveCount} live now"
+msgstr ""
+
 #: src/app/settings/diagnostics.tsx
 msgid "{lostMs} ms lost, {day}"
 msgstr ""
@@ -354,6 +358,10 @@ msgstr "Το {title} δεν υπάρχει στον διακομιστή σου.
 msgid "{total, plural, one {# title} other {# titles}}"
 msgstr "{total, plural, one {# τίτλος} other {# τίτλοι}}"
 
+#: src/app/sports/sport/page.tsx
+msgid "{totalCount} today"
+msgstr ""
+
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# δεν έχει προβληθεί ακόμη} other {# δεν έχουν προβληθεί ακόμη}}"
@@ -439,9 +447,59 @@ msgstr "−{seconds} δευτ."
 msgid "−{time}"
 msgstr "−{time}"
 
+#: src/app/calendar/page.tsx
+msgid "0 AIRING · STANDBY"
+msgstr ""
+
+#: src/app/favourites/page.tsx
+#: src/app/live-tv/page.tsx
+msgid "0 CHANNELS · STANDBY"
+msgstr ""
+
+#: src/app/downloads/page.tsx
+msgid "0 DOWNLOADS · STANDBY"
+msgstr ""
+
+#: src/app/history/page.tsx
+msgid "0 ENTRIES · STANDBY"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "0 LEAGUES · STANDBY"
+msgstr ""
+
+#: src/app/search/page.tsx
+msgid "0 RESULTS · STANDBY"
+msgstr ""
+
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+msgid "0 TITLES · STANDBY"
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "0 to 9"
 msgstr "0 έως 9"
+
+#: src/app/calendar/page.tsx
+msgid "00 / CALENDAR"
+msgstr ""
+
+#: src/app/history/page.tsx
+msgid "00 / HISTORY"
+msgstr ""
+
+#: src/app/live-tv/page.tsx
+msgid "00 / LIVE TV"
+msgstr ""
+
+#: src/app/search/page.tsx
+msgid "00 / SEARCH"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "00 / SPORTS"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
@@ -577,6 +635,16 @@ msgstr "Λογαριασμός"
 msgid "Account and server"
 msgstr "Λογαριασμός και διακομιστής"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
+
 #: src/app/history/page.tsx
 #: src/app/sports/match/page.tsx
 msgid "Actions"
@@ -699,6 +767,11 @@ msgstr "Διαφημίσεις"
 msgid "Advanced"
 msgstr "Για προχωρημένους"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
+
 #: src/app/calendar/page.tsx
 msgid "Agenda"
 msgstr ""
@@ -718,6 +791,7 @@ msgstr "Προβάλλεται {day} · {until}"
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
+#: src/app/sports/sport/page.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/sports/feeds.tsx
 #: src/features/versions/version-list.tsx
@@ -747,6 +821,10 @@ msgstr "Όλες ενεργές"
 #: src/features/playlists/playlists.tsx
 msgid "All playlists"
 msgstr "Όλες οι λίστες αναπαραγωγής"
+
+#: src/app/sports/page.tsx
+msgid "All today"
+msgstr ""
 
 #: src/lib/downloads/index.ts
 msgid "Already downloaded or on the way"
@@ -791,8 +869,8 @@ msgid "American football"
 msgstr ""
 
 #: src/app/settings/audio.tsx
-msgid "An audio track you pick while watching a show sets the language for its other episodes. Picking what the settings above would play forgets it."
-msgstr "Το κομμάτι ήχου που επιλέγεις όσο παρακολουθείς μια σειρά ορίζει τη γλώσσα και για τα άλλα επεισόδιά της. Αν επιλέξεις αυτό που θα αναπαρήγαγαν οι παραπάνω ρυθμίσεις, η προτίμηση διαγράφεται."
+msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
+msgstr ""
 
 #: src/app/settings/about.tsx
 #: src/app/settings/page.tsx
@@ -803,6 +881,16 @@ msgstr "Εφαρμογή Android"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Το πρόγραμμα αναπαραγωγής του Android καταναλώνει λιγότερη μπαταρία: η οθόνη εμφανίζει το βίντεο καθώς το αποκωδικοποιεί η συσκευή, στον ρυθμό καρέ του βίντεο. Αναπαράγει βίντεο που μπορεί να αποκωδικοποιήσει η συσκευή. Οι υπότιτλοι με μορφοποίηση εμφανίζονται όπως στο mpv."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -1059,6 +1147,11 @@ msgstr "Οι αρνητικές τιμές αναπαράγουν τον ήχο 
 msgid "Bigger subtitles"
 msgstr "Μεγαλύτεροι υπότιτλοι"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Bitrate"
 msgstr "Ρυθμός μετάδοσης"
@@ -1124,12 +1217,20 @@ msgstr "Φωτεινότητα {percent}%"
 msgid "Broadcaster regions"
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Browse by sport"
+msgstr ""
+
 #: src/app/downloads/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/history/page.tsx
 #: src/app/search/page.tsx
 msgid "Browse Discover"
 msgstr "Άνοιγμα Ανακάλυψης"
+
+#: src/app/sports/page.tsx
+msgid "Browse leagues"
+msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
@@ -1208,6 +1309,7 @@ msgstr ""
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/components/shell/input-setup.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -1361,6 +1463,10 @@ msgstr "Επίλεξε δίκτυο"
 msgid "Choose a server"
 msgstr "Επίλεξε διακομιστή"
 
+#: src/app/sports/page.tsx
+msgid "Choose a sport above or pin leagues to fill your Sports home with live matches and latest scores."
+msgstr ""
+
 #: src/components/media/item-menu.tsx
 msgid "Choose a version"
 msgstr "Επίλεξε έκδοση"
@@ -1382,9 +1488,14 @@ msgstr ""
 msgid "Choose version"
 msgstr ""
 
+#: src/app/settings/playback.tsx
+msgid "Chooses what happens when a live feed stops playing and another source is available."
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/sports/page.tsx
 msgid "Clear"
 msgstr "Εκκαθάριση"
 
@@ -1396,6 +1507,10 @@ msgstr "Εκκαθάριση όλων"
 msgid "Clear everything"
 msgstr "Εκκαθάριση των πάντων"
 
+#: src/app/sports/sport/page.tsx
+msgid "Clear filter"
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Clear filters"
 msgstr ""
@@ -1403,6 +1518,14 @@ msgstr ""
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Αφαίρεση βαθμολογίας"
+
+#: src/features/home/arrange-home.tsx
+msgid "Clear search"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Clear search to reorder rows."
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Clear selection"
@@ -1459,6 +1582,11 @@ msgstr "Χρώματα, γυαλί και προσαρμοσμένο CSS"
 msgid "Combine movie and show results"
 msgstr "Ενιαία αποτελέσματα για ταινίες και σειρές"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr ""
+
 #: src/app/sports/team/page.tsx
 msgid "Coming up"
 msgstr ""
@@ -1475,10 +1603,6 @@ msgstr "Κοινότητα, έκδοση {version}"
 #: src/app/settings/player.tsx
 msgid "Compatibility"
 msgstr "Συμβατότητα"
-
-#: src/app/sports/page.tsx
-msgid "Competitions"
-msgstr ""
 
 #: src/components/media/people.tsx
 msgid "Composer"
@@ -1756,6 +1880,11 @@ msgstr "Όταν εμφανίζεται η προτροπή για το επόμ
 msgid "Crew"
 msgstr "Ομάδα παραγωγής"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Crimson"
 msgstr "Βυσσινί"
@@ -1908,6 +2037,10 @@ msgstr "Διάλογοι"
 msgid "Dialogue boost"
 msgstr "Ενίσχυση διαλόγων"
 
+#: src/app/search/page.tsx
+msgid "Did you mean:"
+msgstr ""
+
 #: src/app/person/page.tsx
 msgid "Died {date}"
 msgstr "Ημερομηνία θανάτου: {date}"
@@ -1956,6 +2089,11 @@ msgstr "Σταθερή στήλη"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "Η σταθερή στήλη διατηρεί το μενού σε ξεχωριστή στήλη. Το αιωρούμενο μενού εμφανίζεται πάνω από τη σελίδα, λίγο μέσα από την άκρη. Το κουμπί στη γωνία το περιορίζει στο κουμπί της τρέχουσας σελίδας στην επάνω γωνία, που ανοίγει ολόκληρο το μενού."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/app/settings/about.tsx
 msgid "Documentation"
 msgstr "Τεκμηρίωση"
@@ -1967,6 +2105,10 @@ msgstr "Δεν ταιριάζει με τους ενσωματωμένους υ�
 #: src/app/settings/player.tsx
 msgid "Dolby Vision"
 msgstr "Dolby Vision"
+
+#: src/app/sports/page.tsx
+msgid "Don’t miss"
+msgstr ""
 
 #: src/app/settings/starting.tsx
 msgid "Don't wait"
@@ -2056,6 +2198,11 @@ msgstr "Ταυτόχρονες λήψεις"
 #: src/app/settings/downloads.tsx
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "Οι λήψεις περιμένουν σύνδεση Wi-Fi ή άλλο δίκτυο χωρίς χρέωση βάσει χρήσης, αντί να χρησιμοποιούν δεδομένα κινητής."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
@@ -2221,6 +2368,10 @@ msgstr ""
 msgid "Everything unwatched"
 msgstr "Όλα όσα δεν έχεις δει"
 
+#: src/components/shell/input-setup.tsx
+msgid "Exit"
+msgstr ""
+
 #: src/components/shell/window-controls.tsx
 #: src/features/player/options.tsx
 msgid "Exit full screen"
@@ -2229,6 +2380,10 @@ msgstr "Έξοδος από πλήρη οθόνη"
 #: src/features/player/picture-in-picture.tsx
 msgid "Exit picture-in-picture"
 msgstr "Έξοδος από την εικόνα μέσα σε εικόνα"
+
+#: src/components/shell/input-setup.tsx
+msgid "Exit Werk?"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
@@ -2247,6 +2402,16 @@ msgstr "Διαβαθμισμένη σκίαση"
 msgid "Failed"
 msgstr "Απέτυχε"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr ""
+
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
 msgid "Fast forward"
@@ -2263,9 +2428,11 @@ msgstr "Αγαπημένο"
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
 #: src/components/shell/nav/sections.tsx
+#: src/features/home/rows.ts
 #: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "Αγαπημένα"
@@ -2286,10 +2453,6 @@ msgstr "Πεδία"
 msgid "Fight card"
 msgstr ""
 
-#: src/features/sports/sport.tsx
-msgid "Fighting"
-msgstr ""
-
 #: src/app/settings/streaming.tsx
 msgid "File"
 msgstr "Αρχείο"
@@ -2305,6 +2468,10 @@ msgstr "Φιλμογραφία"
 #: src/app/discover/page.tsx
 msgid "Filter"
 msgstr "Φίλτρο"
+
+#: src/app/sports/sport/page.tsx
+msgid "Filter leagues"
+msgstr ""
 
 #: src/features/versions/version-list.tsx
 msgid "Filter versions"
@@ -2458,6 +2625,10 @@ msgstr "Από την αρχή"
 msgid "Frosted glass"
 msgstr "Θολό γυαλί"
 
+#: src/app/sports/page.tsx
+msgid "FT"
+msgstr ""
+
 #: src/app/settings/diagnostics.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -2471,6 +2642,11 @@ msgstr "Πλήρης οθόνη"
 
 #: src/features/sports/parts.tsx
 msgid "Full time"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
 msgstr ""
 
 #: src/features/sports/parts.tsx
@@ -2651,6 +2827,11 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -2664,6 +2845,7 @@ msgstr "Παρατεταμένο πάτημα για επιτάχυνση"
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
 #: src/app/settings/page.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
@@ -2676,6 +2858,11 @@ msgstr "Αρχική και βιβλιοθήκες"
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
 msgstr "Αρχική, αναζήτηση και κατάλογοι"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Host"
@@ -2966,6 +3153,11 @@ msgstr "Πλήκτρα, τηλεχειριστήρια και χειριστήρ
 msgid "Kicks off at {at}"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Kids"
+msgstr ""
+
 #: src/features/sports/parts.tsx
 msgctxt "losses"
 msgid "L"
@@ -3038,6 +3230,7 @@ msgid "Latest results"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
+#: src/app/sports/page.tsx
 #: src/features/sports/league-picker.tsx
 msgid "Leagues"
 msgstr ""
@@ -3159,12 +3352,17 @@ msgstr "Εμφανίζει εκδόσεις που κατεβάζει η ίδι�
 msgid "Lite"
 msgstr ""
 
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/components/shell/nav/sections.tsx
 #: src/features/player/live.tsx
 #: src/features/sports/parts.tsx
 msgid "Live"
 msgstr "Ζωντανά"
+
+#: src/app/sports/page.tsx
+msgid "Live ({liveCount})"
+msgstr ""
 
 #: src/app/settings/page.tsx
 msgid "Live and sports"
@@ -3179,13 +3377,10 @@ msgstr ""
 msgid "Live now"
 msgstr ""
 
-#: src/app/sports/page.tsx
-msgid "Live now ({liveCount})"
-msgstr ""
-
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/settings/playback.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "Ζωντανή τηλεόραση"
@@ -3246,6 +3441,10 @@ msgstr "Ματζέντα"
 msgid "Main"
 msgstr "Κύριο"
 
+#: src/app/sports/page.tsx
+msgid "Manage"
+msgstr ""
+
 #: src/app.tsx
 msgid "Manage servers"
 msgstr "Διαχείριση διακομιστών"
@@ -3302,6 +3501,7 @@ msgid "Match the video's frame rate"
 msgstr "Αντιστοίχιση με τον ρυθμό καρέ του βίντεο"
 
 #: src/app/sports/competition/page.tsx
+#: src/app/sports/page.tsx
 msgid "Matches"
 msgstr ""
 
@@ -3357,6 +3557,10 @@ msgstr "Λείπει"
 msgid "Missing data"
 msgstr "Λείπουν δεδομένα"
 
+#: src/features/sports/sport.tsx
+msgid "MMA"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "Σταθερού πλάτους"
@@ -3407,7 +3611,7 @@ msgid "Most likely the server, which isn't answering now."
 msgstr ""
 
 #: src/features/sports/sport.tsx
-msgid "Motor racing"
+msgid "Motorsport"
 msgstr ""
 
 #: src/app/settings/_components/common.tsx
@@ -3439,6 +3643,10 @@ msgstr "Μετακίνηση πάνω"
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Μετακινεί την επιλογή ανάμεσα στα στοιχεία της οθόνης, καθώς και στην Αναζήτηση και την Αρχική. Λειτουργούν επίσης τα πλήκτρα κατεύθυνσης και ο αριστερός μοχλός χειριστηρίου παιχνιδιών."
+
+#: src/app/search/page.tsx
+msgid "Movie"
+msgstr ""
 
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -3473,6 +3681,16 @@ msgstr "Χρησιμοποιεί το mpv σε αυτό το παράθυρο, �
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "Τα mpv.conf, input.conf, scripts και shaders σε αυτόν τον φάκελο εφαρμόζονται στο ενσωματωμένο mpv."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
@@ -3482,6 +3700,11 @@ msgstr "Σίγαση"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Πλήκτρο σίγασης"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3521,6 +3744,11 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Νέα λίστα αναπαραγωγής"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3646,6 +3874,10 @@ msgstr ""
 msgid "No leagues chosen. Their matches fill the Today page once you pick some."
 msgstr ""
 
+#: src/app/sports/sport/page.tsx
+msgid "No leagues match"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "No limit"
@@ -3660,7 +3892,7 @@ msgid "No live TV here"
 msgstr "Δεν υπάρχει ζωντανή τηλεόραση εδώ"
 
 #: src/app/sports/page.tsx
-msgid "No matches in your leagues on this day."
+msgid "No matches on this day"
 msgstr ""
 
 #: src/app/sports/competition/page.tsx
@@ -3669,6 +3901,10 @@ msgstr ""
 
 #: src/features/sports/following.tsx
 msgid "No matches to show for this team."
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "No matching leagues or matches."
 msgstr ""
 
 #: src/features/party/chat.tsx
@@ -3702,6 +3938,10 @@ msgstr "Δεν βρέθηκε έκδοση που να μπορεί να ανα�
 #: src/features/playlists/playlists.tsx
 msgid "No playlists yet. Make one here, or add a title to one from its menu."
 msgstr "Δεν υπάρχουν ακόμη λίστες αναπαραγωγής. Δημιούργησε μία εδώ ή πρόσθεσε έναν τίτλο σε λίστα από το μενού του."
+
+#: src/features/home/arrange-home.tsx
+msgid "No rows match “{filter}”."
+msgstr ""
 
 #: src/lib/jellyfin/servers.ts
 msgid "No server answered at that address."
@@ -3871,13 +4111,13 @@ msgstr "Δεν υπάρχει τίποτα εδώ."
 msgid "Nothing in this catalog matches these filters."
 msgstr ""
 
-#: src/app/sports/page.tsx
-msgid "Nothing is live right now."
-msgstr ""
-
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
 msgstr "Δεν αναπαράγεται τίποτα εκεί."
+
+#: src/app/sports/page.tsx
+msgid "Nothing live right now"
+msgstr ""
 
 #: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
@@ -3967,6 +4207,7 @@ msgid "Ocean"
 msgstr "Ωκεανός"
 
 #: src/app/settings/audio.tsx
+#: src/app/settings/playback.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
 #: src/app/settings/theme.tsx
@@ -3987,6 +4228,10 @@ msgstr "Αν το απενεργοποιήσεις, το τρέιλερ εξακ
 #: src/features/party/in-party.tsx
 msgid "Off, the video jumps instead."
 msgstr "Αν απενεργοποιηθεί, γίνεται άμεση μετακίνηση στο βίντεο."
+
+#: src/app/settings/playback.tsx
+msgid "Offer another source"
+msgstr ""
 
 #: src/features/sports/feeds.tsx
 msgid "Official broadcaster"
@@ -4040,6 +4285,10 @@ msgstr "Σε αυτόν τον διακομιστή"
 #: src/app/settings/interface.tsx
 msgid "On wide screens"
 msgstr "Σε πλατιές οθόνες"
+
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr ""
 
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
@@ -4426,6 +4675,10 @@ msgstr "Συμμετέχοντες και πρόσκληση"
 msgid "Performance tier"
 msgstr ""
 
+#: src/app/search/page.tsx
+msgid "Person"
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Pick a colour"
 msgstr "Επίλεξε χρώμα"
@@ -4492,6 +4745,10 @@ msgstr ""
 msgid "PIN"
 msgstr "PIN"
 
+#: src/app/sports/sport/page.tsx
+msgid "Pin {leagueName} to Sports"
+msgstr ""
+
 #: src/features/home/arrange-home.tsx
 msgid "Pin {title}"
 msgstr ""
@@ -4499,6 +4756,14 @@ msgstr ""
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
 msgstr "PIN ή κωδικός πρόσβασης"
+
+#: src/app/sports/sport/page.tsx
+msgid "Pin sport"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Pin your favourite leagues"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Pinch to fill the screen"
@@ -4509,6 +4774,7 @@ msgid "Pink"
 msgstr "Ροζ"
 
 #: src/app/sports/competition/page.tsx
+#: src/app/sports/page.tsx
 #: src/features/home/arrange-home.tsx
 msgid "Pinned"
 msgstr ""
@@ -4519,6 +4785,10 @@ msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Pinned rows stay at the top. Changes follow your account to every device."
+msgstr ""
+
+#: src/app/sports/sport/page.tsx
+msgid "Pinned to Sports"
 msgstr ""
 
 #: src/app/settings/diagnostics.tsx
@@ -4767,6 +5037,14 @@ msgstr "Αναπαράγει πιο γρήγορα όσο κρατάς πατη�
 msgid "Plays the video."
 msgstr "Αναπαράγει το βίντεο."
 
+#: src/app/sports/sport/page.tsx
+msgid "Popular"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Popular leagues"
+msgstr ""
+
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
 msgstr "Θέση"
@@ -5013,6 +5291,11 @@ msgid "Reads the counts again."
 msgstr ""
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "Ανακεφαλαίωση"
 
@@ -5052,6 +5335,7 @@ msgstr "Κόκκινο"
 
 #: src/app/item/_components/no-details.tsx
 #: src/app/settings/diagnostics.tsx
+#: src/app/sports/page.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Ανανέωση"
@@ -5059,6 +5343,10 @@ msgstr "Ανανέωση"
 #: src/lib/hosts/shell/player.ts
 msgid "refused"
 msgstr "απορρίφθηκε"
+
+#: src/app/sports/sport/page.tsx
+msgid "Regions"
+msgstr ""
 
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
@@ -5082,8 +5370,8 @@ msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
-msgid "Remember picks per show"
-msgstr "Απομνημόνευση επιλογών ανά σειρά"
+msgid "Remember picks"
+msgstr ""
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/app/sports/match/page.tsx
@@ -5298,6 +5586,11 @@ msgstr "Γρήγορη επιστροφή"
 msgid "Right"
 msgstr "Δεξιά"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "Εναλλαγή προβεβλημένων τίτλων"
@@ -5317,6 +5610,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Σειρές καρτών, κατάλογοι και ημερολόγιο."
+
+#: src/features/sports/sport.tsx
+msgid "Rugby"
+msgstr ""
 
 #: src/app/settings/diagnostics.tsx
 msgid "Running"
@@ -5434,6 +5731,25 @@ msgstr "Εμφανίστηκε ο υπότιτλος"
 msgid "Scan the code with your phone's camera, then sign in there. Your password goes straight to this screen, sealed with the code."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Score hidden"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Κύλησε προς τα πάνω για τα στοιχεία ελέγχου"
@@ -5451,6 +5767,7 @@ msgstr "SDH, με περιγραφή ήχων"
 #: src/app/settings/_components/licenses.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/apps.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/features/community/browser.tsx
 #: src/lib/input/actions.ts
@@ -5473,13 +5790,29 @@ msgstr ""
 msgid "Search didn’t answer"
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Search leagues or today’s matches…"
+msgstr ""
+
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
 msgstr "Αναζήτηση σε ονόματα, περιλήψεις και δημιουργούς"
 
+#: src/features/home/arrange-home.tsx
+msgid "Search rows, studios or services"
+msgstr ""
+
+#: src/features/home/arrange-home.tsx
+msgid "Search rows, studios or services…"
+msgstr ""
+
 #: src/app/settings/page.tsx
 msgid "Search settings"
 msgstr "Αναζήτηση στις ρυθμίσεις"
+
+#: src/app/sports/page.tsx
+msgid "Search sports"
+msgstr ""
 
 #: src/features/player/subtitle-sync.tsx
 msgid "Search the lines"
@@ -5492,6 +5825,10 @@ msgstr "Αναζητήσεις"
 #: src/lib/discord.ts
 msgid "Searching"
 msgstr "Γίνεται αναζήτηση"
+
+#: src/app/sports/sport/page.tsx
+msgid "Searching all regions ({matchCount})"
+msgstr ""
 
 #: src/features/player/pause-screen.tsx
 msgid "Season {season}"
@@ -5667,6 +6004,10 @@ msgstr "Shift"
 msgid "Shortcuts"
 msgstr "Συντομεύσεις"
 
+#: src/app/search/page.tsx
+msgid "Show"
+msgstr ""
+
 #. A dot under the banner that brings this title up
 #: src/components/media/hero.tsx
 msgid "Show {name}"
@@ -5684,13 +6025,13 @@ msgstr "Εμφάνιση κουμπιού παράλειψης"
 msgid "Show all channels"
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Show all today"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Show episodes"
 msgstr "Εμφάνιση επεισοδίων"
-
-#: src/app/sports/page.tsx
-msgid "Show every match"
-msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Show everything"
@@ -5997,13 +6338,14 @@ msgstr "Μικρές ετικέτες σε κάθε έκδοση για τα χ�
 msgid "Smaller subtitles"
 msgstr "Μικρότεροι υπότιτλοι"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Αδιαφανές"
-
-#: src/app/sports/page.tsx
-msgid "Some leagues could not be read. Retry"
-msgstr ""
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -6070,6 +6412,15 @@ msgstr ""
 
 #: src/features/sports/parts.tsx
 msgid "Spoilers hidden"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr ""
+
+#: src/app/sports/sport/page.tsx
+msgid "Sport not found"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -6281,8 +6632,8 @@ msgid "Subtitles the version marks as default or forced, in your language when i
 msgstr "Υπότιτλοι που η έκδοση ορίζει ως προεπιλεγμένους ή αναγκαστικούς, στη γλώσσα σου όταν τους διαθέτει."
 
 #: src/app/settings/subtitles.tsx
-msgid "Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."
-msgstr "Οι υπότιτλοι που επιλέγεις ή απενεργοποιείς όσο παρακολουθείς μια σειρά παραμένουν έτσι και στα άλλα επεισόδιά της. Αν επιλέξεις αυτό που θα εμφάνιζαν οι παραπάνω ρυθμίσεις, η προτίμηση διαγράφεται."
+msgid "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it."
+msgstr ""
 
 #: src/features/player/keys.ts
 msgid "Subtitles: {label}"
@@ -6295,6 +6646,11 @@ msgstr "Ήλιος"
 #: src/app/settings/player.tsx
 msgid "Super resolution"
 msgstr "Υπερανάλυση"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -6312,6 +6668,10 @@ msgstr "Σύρε πάνω ή κάτω δεξιά για την ένταση"
 msgid "Switch"
 msgstr "Εναλλαγή"
 
+#: src/app/settings/playback.tsx
+msgid "Switch automatically"
+msgstr ""
+
 #: src/app/settings/account.tsx
 #: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
@@ -6321,6 +6681,10 @@ msgstr "Αλλαγή προφίλ"
 #: src/app.tsx
 msgid "Switch server"
 msgstr "Αλλαγή διακομιστή"
+
+#: src/features/live-tv/use-failover.ts
+msgid "Switch source"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Switches the TV to a refresh rate that suits each video, so motion plays smoothly, and back when you stop. The screen goes blank for a moment as it switches."
@@ -6383,6 +6747,16 @@ msgstr "Πίνακας"
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
 msgstr "Αποσύρθηκε από τον ιστότοπο της κοινότητας"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
+msgstr ""
 
 #: src/features/player/controls.tsx
 msgid "Tap to play"
@@ -6829,6 +7203,11 @@ msgstr "το πρόγραμμα αναπαραγωγής της τηλεόρασ
 msgid "The usenet servers refused the sign-in"
 msgstr "Οι διακομιστές Usenet απέρριψαν τα στοιχεία σύνδεσης"
 
+#. Follows "Playback failed:"
+#: src/lib/playback/use-player.ts
+msgid "the version played a short clip instead of the title"
+msgstr ""
+
 #: src/features/playback-check/dialog.tsx
 msgid "The version that failed uses it and was sent as it is. Another version in a format this device plays should work."
 msgstr ""
@@ -6929,6 +7308,10 @@ msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "This catalog is empty."
+msgstr ""
+
+#: src/features/live-tv/use-failover.ts
+msgid "This channel keeps freezing."
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -7113,6 +7496,11 @@ msgstr "Τα δύο πατήματα απείχαν πολύ για να αντ�
 msgid "Three days"
 msgstr "Τρεις ημέρες"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Time format"
 msgstr "Μορφή ώρας"
@@ -7289,6 +7677,11 @@ msgstr "TV"
 msgid "TV diagnostics"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Δύο εβδομάδες"
@@ -7338,6 +7731,10 @@ msgstr "Άρση σίγασης"
 #: src/lib/i18n.ts
 msgid "Unnamed"
 msgstr "Χωρίς όνομα"
+
+#: src/app/sports/sport/page.tsx
+msgid "Unpin {leagueName}"
+msgstr ""
 
 #: src/features/home/arrange-home.tsx
 msgid "Unpin {title}"
@@ -7639,6 +8036,16 @@ msgstr "Αναμονή δεδομένων από ομότιμους…"
 msgid "Waiting for your phone…"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Wasted"
 msgstr "Περιττά δεδομένα"
@@ -7732,6 +8139,11 @@ msgstr ""
 msgid "Werk's signature sound with the logo at start. Some browsers play it only after your first tap."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "What happened"
 msgstr "Τι συνέβη"
@@ -7803,6 +8215,10 @@ msgstr "Ροδέλα πάνω"
 #: src/app/history/page.tsx
 msgid "When"
 msgstr "Πότε"
+
+#: src/app/settings/playback.tsx
+msgid "When a channel freezes"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "When a version has more than one kind of audio track, the first of these it has plays."

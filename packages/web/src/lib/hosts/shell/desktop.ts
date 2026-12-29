@@ -112,9 +112,18 @@ export const desktopHost: Host = {
     },
   },
   back: () => {
-    if (!windowFullscreen) return false;
+    if (!windowFullscreen || document.documentElement.hasAttribute('data-tv'))
+      return false;
     appBridge()?.send({ type: 'fullscreen', value: false });
     return true;
   },
   subtitleFont: keepSubtitleFont,
+  get findServers() {
+    return appBridge()?.findsServers
+      ? () =>
+          ask({ type: 'find-servers' }, 'servers-found', {
+            timeoutMs: 10_000,
+          }).then((m) => m.servers)
+      : undefined;
+  },
 };

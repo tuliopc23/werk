@@ -141,6 +141,14 @@ export const androidHost: Host = {
   },
   saveFile: (name, type, text) =>
     appBridge()?.send({ type: 'save-file', name, mime: type, text }),
+  get findServers() {
+    return appBridge()?.findsServers
+      ? () =>
+          ask({ type: 'find-servers' }, 'servers-found', {
+            timeoutMs: 10_000,
+          }).then((m) => m.servers)
+      : undefined;
+  },
   // Only a TV's home screen has the row.
   get watchNext() {
     return appBridge()?.tv ? watchNext : undefined;

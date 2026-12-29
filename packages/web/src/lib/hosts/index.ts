@@ -131,6 +131,14 @@ export interface Host {
   subtitleFont?(
     file: { name: string; data: ArrayBuffer } | null
   ): Promise<void>;
+  /** Lists servers found on the local network when the app can discover them. */
+  findServers?(): Promise<FoundServer[]>;
+}
+
+export interface FoundServer {
+  id: string;
+  name: string;
+  address: string;
 }
 
 const browserHost: Host = { name: 'browser', keepAwake: keepScreenOn };
