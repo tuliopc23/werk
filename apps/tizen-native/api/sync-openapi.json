@@ -1,0 +1,2062 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Werk Sync & Control Plane API",
+    "version": "0.1.0",
+    "description": "Thin sync, encrypted connection vault, device pairing, entitlements, and cross-device handoff contract for Werk clients."
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "health",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "service",
+                    "time"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "refreshToken",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "deviceId",
+                    "expiresAt"
+                  ],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refreshToken"
+                ],
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/bootstrap": {
+      "get": {
+        "tags": [
+          "bootstrap"
+        ],
+        "operationId": "getBootstrap",
+        "parameters": [
+          {
+            "name": "profile",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "full",
+                "tv"
+              ]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "account",
+                    "entitlements",
+                    "device",
+                    "vaultCursor",
+                    "items",
+                    "serverTime"
+                  ],
+                  "properties": {
+                    "account": {
+                      "type": "object",
+                      "required": [
+                        "userId",
+                        "email",
+                        "displayName"
+                      ],
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "displayName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "entitlements": {
+                      "type": "object",
+                      "required": [
+                        "tier",
+                        "status",
+                        "provider",
+                        "capabilities",
+                        "currentPeriodEnd"
+                      ],
+                      "properties": {
+                        "tier": {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "pro",
+                            "family"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "grace",
+                            "expired",
+                            "manual"
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "web_pix",
+                            "web_card",
+                            "app_store",
+                            "google_play"
+                          ]
+                        },
+                        "capabilities": {
+                          "type": "object",
+                          "required": [
+                            "vaultSync",
+                            "handoff",
+                            "cloudStreaming",
+                            "aiSubtitles",
+                            "openui",
+                            "maxDevices"
+                          ],
+                          "properties": {
+                            "vaultSync": {
+                              "type": "boolean"
+                            },
+                            "handoff": {
+                              "type": "boolean"
+                            },
+                            "cloudStreaming": {
+                              "type": "boolean"
+                            },
+                            "aiSubtitles": {
+                              "type": "boolean"
+                            },
+                            "openui": {
+                              "type": "boolean"
+                            },
+                            "maxDevices": {
+                              "type": "integer",
+                              "description": "a positive number",
+                              "title": "positive",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "currentPeriodEnd": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "device": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "id",
+                        "name",
+                        "platform",
+                        "lastSeenAt",
+                        "revokedAt",
+                        "online"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "ios",
+                            "ipados",
+                            "macos",
+                            "tvos",
+                            "android",
+                            "android_tv",
+                            "tizen",
+                            "webos",
+                            "windows",
+                            "linux",
+                            "web"
+                          ]
+                        },
+                        "lastSeenAt": {
+                          "type": "string"
+                        },
+                        "revokedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "online": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "vaultCursor": {
+                      "type": "integer",
+                      "description": "a non-negative number",
+                      "title": "nonNegative",
+                      "minimum": 0
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entityType",
+                          "entityId",
+                          "revision",
+                          "payload",
+                          "deletedAt",
+                          "updatedByDeviceId",
+                          "updatedAt"
+                        ],
+                        "properties": {
+                          "entityType": {
+                            "type": "string",
+                            "enum": [
+                              "source",
+                              "profile",
+                              "pref",
+                              "curation",
+                              "collection",
+                              "watch_pointer"
+                            ]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "description": "a non-negative number",
+                            "title": "nonNegative",
+                            "minimum": 0
+                          },
+                          "payload": {
+                            "type": "object",
+                            "required": [],
+                            "properties": {},
+                            "additionalProperties": true
+                          },
+                          "deletedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedByDeviceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "serverTime": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/sync": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "operationId": "syncVault",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "newCursor",
+                    "applied",
+                    "conflicts",
+                    "remoteDeltas"
+                  ],
+                  "properties": {
+                    "newCursor": {
+                      "type": "integer",
+                      "description": "a non-negative number",
+                      "title": "nonNegative",
+                      "minimum": 0
+                    },
+                    "applied": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entityType",
+                          "entityId",
+                          "revision",
+                          "payload",
+                          "deletedAt",
+                          "updatedByDeviceId",
+                          "updatedAt"
+                        ],
+                        "properties": {
+                          "entityType": {
+                            "type": "string",
+                            "enum": [
+                              "source",
+                              "profile",
+                              "pref",
+                              "curation",
+                              "collection",
+                              "watch_pointer"
+                            ]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "description": "a non-negative number",
+                            "title": "nonNegative",
+                            "minimum": 0
+                          },
+                          "payload": {
+                            "type": "object",
+                            "required": [],
+                            "properties": {},
+                            "additionalProperties": true
+                          },
+                          "deletedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedByDeviceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "conflicts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entityType",
+                          "entityId",
+                          "serverItem"
+                        ],
+                        "properties": {
+                          "entityType": {
+                            "type": "string",
+                            "enum": [
+                              "source",
+                              "profile",
+                              "pref",
+                              "curation",
+                              "collection",
+                              "watch_pointer"
+                            ]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "serverItem": {
+                            "type": "object",
+                            "required": [
+                              "entityType",
+                              "entityId",
+                              "revision",
+                              "payload",
+                              "deletedAt",
+                              "updatedByDeviceId",
+                              "updatedAt"
+                            ],
+                            "properties": {
+                              "entityType": {
+                                "type": "string",
+                                "enum": [
+                                  "source",
+                                  "profile",
+                                  "pref",
+                                  "curation",
+                                  "collection",
+                                  "watch_pointer"
+                                ]
+                              },
+                              "entityId": {
+                                "type": "string"
+                              },
+                              "revision": {
+                                "type": "integer",
+                                "description": "a non-negative number",
+                                "title": "nonNegative",
+                                "minimum": 0
+                              },
+                              "payload": {
+                                "type": "object",
+                                "required": [],
+                                "properties": {},
+                                "additionalProperties": true
+                              },
+                              "deletedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "updatedByDeviceId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "updatedAt": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "remoteDeltas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entityType",
+                          "entityId",
+                          "revision",
+                          "payload",
+                          "deletedAt",
+                          "updatedByDeviceId",
+                          "updatedAt"
+                        ],
+                        "properties": {
+                          "entityType": {
+                            "type": "string",
+                            "enum": [
+                              "source",
+                              "profile",
+                              "pref",
+                              "curation",
+                              "collection",
+                              "watch_pointer"
+                            ]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "description": "a non-negative number",
+                            "title": "nonNegative",
+                            "minimum": 0
+                          },
+                          "payload": {
+                            "type": "object",
+                            "required": [],
+                            "properties": {},
+                            "additionalProperties": true
+                          },
+                          "deletedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedByDeviceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpApiDecodeError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BadRequestError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ConflictError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "baseCursor",
+                  "mutations"
+                ],
+                "properties": {
+                  "baseCursor": {
+                    "type": "integer",
+                    "description": "a non-negative number",
+                    "title": "nonNegative",
+                    "minimum": 0
+                  },
+                  "mutations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "entityType",
+                        "entityId",
+                        "baseRevision",
+                        "op",
+                        "updatedAt"
+                      ],
+                      "properties": {
+                        "entityType": {
+                          "type": "string",
+                          "enum": [
+                            "source",
+                            "profile",
+                            "pref",
+                            "curation",
+                            "collection",
+                            "watch_pointer"
+                          ]
+                        },
+                        "entityId": {
+                          "type": "string"
+                        },
+                        "baseRevision": {
+                          "type": "integer",
+                          "description": "a non-negative number",
+                          "title": "nonNegative",
+                          "minimum": 0
+                        },
+                        "op": {
+                          "type": "string",
+                          "enum": [
+                            "upsert",
+                            "delete"
+                          ]
+                        },
+                        "payload": {
+                          "type": "object",
+                          "required": [],
+                          "properties": {},
+                          "additionalProperties": true
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "listDevices",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name",
+                      "platform",
+                      "lastSeenAt",
+                      "revokedAt",
+                      "online"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "ios",
+                          "ipados",
+                          "macos",
+                          "tvos",
+                          "android",
+                          "android_tv",
+                          "tizen",
+                          "webos",
+                          "windows",
+                          "linux",
+                          "web"
+                        ]
+                      },
+                      "lastSeenAt": {
+                        "type": "string"
+                      },
+                      "revokedAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "online": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}": {
+      "delete": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "revokeDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/revoke-all": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "revokeAllDevices",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "revokedCount"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "revokedCount": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pairing/start": {
+      "post": {
+        "tags": [
+          "pairing"
+        ],
+        "operationId": "startPairing",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "expiresAt",
+                    "verifyUrl"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "verifyUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpApiDecodeError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BadRequestError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TooManyRequestsError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mode",
+                  "deviceName",
+                  "platform"
+                ],
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "account_link"
+                    ]
+                  },
+                  "deviceName": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "ios",
+                      "ipados",
+                      "macos",
+                      "tvos",
+                      "android",
+                      "android_tv",
+                      "tizen",
+                      "webos",
+                      "windows",
+                      "linux",
+                      "web"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/pairing/{code}/poll": {
+      "get": {
+        "tags": [
+          "pairing"
+        ],
+        "operationId": "pollPairing",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "claimed",
+                        "expired"
+                      ]
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TooManyRequestsError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pairing/approve": {
+      "post": {
+        "tags": [
+          "pairing"
+        ],
+        "operationId": "approvePairing",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "deviceId",
+                    "deviceName",
+                    "platform"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "deviceName": {
+                      "type": "string"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "enum": [
+                        "ios",
+                        "ipados",
+                        "macos",
+                        "tvos",
+                        "android",
+                        "android_tv",
+                        "tizen",
+                        "webos",
+                        "windows",
+                        "linux",
+                        "web"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "deviceName": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/handoff/ticket": {
+      "post": {
+        "tags": [
+          "handoff"
+        ],
+        "operationId": "createTicket",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ticket",
+                    "expiresAt",
+                    "wsUrl"
+                  ],
+                  "properties": {
+                    "ticket": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "wsUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/handoff/devices": {
+      "get": {
+        "tags": [
+          "handoff"
+        ],
+        "operationId": "listPresence",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "deviceId",
+                      "name",
+                      "platform",
+                      "online",
+                      "lastHeartbeatAt",
+                      "epoch",
+                      "nowPlayingTitle"
+                    ],
+                    "properties": {
+                      "deviceId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "ios",
+                          "ipados",
+                          "macos",
+                          "tvos",
+                          "android",
+                          "android_tv",
+                          "tizen",
+                          "webos",
+                          "windows",
+                          "linux",
+                          "web"
+                        ]
+                      },
+                      "online": {
+                        "type": "boolean"
+                      },
+                      "lastHeartbeatAt": {
+                        "type": "string"
+                      },
+                      "epoch": {
+                        "type": "integer",
+                        "description": "a non-negative number",
+                        "title": "nonNegative",
+                        "minimum": 0
+                      },
+                      "nowPlayingTitle": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpApiDecodeError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/handoff/command": {
+      "post": {
+        "tags": [
+          "handoff"
+        ],
+        "operationId": "dispatchCommand",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "commandId",
+                    "delivered",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "queued_for_open",
+                        "duplicate_ignored"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not match the expected schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpApiDecodeError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BadRequestError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "_tag",
+                              "commandId",
+                              "targetDeviceId",
+                              "epoch",
+                              "media"
+                            ],
+                            "properties": {
+                              "_tag": {
+                                "type": "string",
+                                "enum": [
+                                  "PlayNow"
+                                ]
+                              },
+                              "commandId": {
+                                "type": "string"
+                              },
+                              "targetDeviceId": {
+                                "type": "string"
+                              },
+                              "epoch": {
+                                "type": "integer",
+                                "description": "a non-negative number",
+                                "title": "nonNegative",
+                                "minimum": 0
+                              },
+                              "media": {
+                                "type": "object",
+                                "required": [
+                                  "canonicalId",
+                                  "itemId",
+                                  "title",
+                                  "positionMs"
+                                ],
+                                "properties": {
+                                  "canonicalId": {
+                                    "type": "string"
+                                  },
+                                  "sourceId": {
+                                    "type": "string"
+                                  },
+                                  "itemId": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "positionMs": {
+                                    "type": "integer",
+                                    "description": "a non-negative number",
+                                    "title": "nonNegative",
+                                    "minimum": 0
+                                  },
+                                  "audioLang": {
+                                    "type": "string"
+                                  },
+                                  "subLang": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "_tag",
+                              "commandId",
+                              "targetDeviceId",
+                              "epoch",
+                              "media"
+                            ],
+                            "properties": {
+                              "_tag": {
+                                "type": "string",
+                                "enum": [
+                                  "QueueNext"
+                                ]
+                              },
+                              "commandId": {
+                                "type": "string"
+                              },
+                              "targetDeviceId": {
+                                "type": "string"
+                              },
+                              "epoch": {
+                                "type": "integer",
+                                "description": "a non-negative number",
+                                "title": "nonNegative",
+                                "minimum": 0
+                              },
+                              "media": {
+                                "type": "object",
+                                "required": [
+                                  "canonicalId",
+                                  "itemId",
+                                  "title",
+                                  "positionMs"
+                                ],
+                                "properties": {
+                                  "canonicalId": {
+                                    "type": "string"
+                                  },
+                                  "sourceId": {
+                                    "type": "string"
+                                  },
+                                  "itemId": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "positionMs": {
+                                    "type": "integer",
+                                    "description": "a non-negative number",
+                                    "title": "nonNegative",
+                                    "minimum": 0
+                                  },
+                                  "audioLang": {
+                                    "type": "string"
+                                  },
+                                  "subLang": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "_tag",
+                          "commandId",
+                          "targetDeviceId",
+                          "epoch",
+                          "action"
+                        ],
+                        "properties": {
+                          "_tag": {
+                            "type": "string",
+                            "enum": [
+                              "RemoteTransport"
+                            ]
+                          },
+                          "commandId": {
+                            "type": "string"
+                          },
+                          "targetDeviceId": {
+                            "type": "string"
+                          },
+                          "epoch": {
+                            "type": "integer",
+                            "description": "a non-negative number",
+                            "title": "nonNegative",
+                            "minimum": 0
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "play",
+                              "pause",
+                              "seek",
+                              "volume",
+                              "subtitles",
+                              "audio",
+                              "back"
+                            ]
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "_tag",
+                      "commandId",
+                      "targetDeviceId",
+                      "epoch"
+                    ],
+                    "properties": {
+                      "_tag": {
+                        "type": "string",
+                        "enum": [
+                          "PullHere"
+                        ]
+                      },
+                      "commandId": {
+                        "type": "string"
+                      },
+                      "targetDeviceId": {
+                        "type": "string"
+                      },
+                      "epoch": {
+                        "type": "integer",
+                        "description": "a non-negative number",
+                        "title": "nonNegative",
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HttpApiDecodeError": {
+        "type": "object",
+        "required": [
+          "issues",
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "HttpApiDecodeError"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "The request did not match the expected schema"
+      },
+      "Issue": {
+        "type": "object",
+        "required": [
+          "_tag",
+          "path",
+          "message"
+        ],
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "Pointer",
+              "Unexpected",
+              "Missing",
+              "Composite",
+              "Refinement",
+              "Transformation",
+              "Type",
+              "Forbidden"
+            ],
+            "description": "The tag identifying the type of parse issue"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyKey"
+            },
+            "description": "The path to the property where the issue occurred"
+          },
+          "message": {
+            "type": "string",
+            "description": "A descriptive message explaining the issue"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Represents an error encountered while parsing a value to match the schema"
+      },
+      "PropertyKey": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "object",
+            "required": [
+              "_tag",
+              "key"
+            ],
+            "properties": {
+              "_tag": {
+                "type": "string",
+                "enum": [
+                  "symbol"
+                ]
+              },
+              "key": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "description": "an object to be decoded into a globally shared symbol"
+          }
+        ]
+      },
+      "UnauthorizedError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "UnauthorizedError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForbiddenError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "ForbiddenError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "BadRequestError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "BadRequestError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConflictError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "ConflictError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotFoundError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "NotFoundError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TooManyRequestsError": {
+        "type": "object",
+        "required": [
+          "message",
+          "_tag"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "TooManyRequestsError"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [],
+  "tags": [
+    {
+      "name": "health"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "bootstrap"
+    },
+    {
+      "name": "vault"
+    },
+    {
+      "name": "devices"
+    },
+    {
+      "name": "pairing"
+    },
+    {
+      "name": "handoff"
+    }
+  ]
+}

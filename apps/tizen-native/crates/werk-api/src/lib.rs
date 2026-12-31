@@ -2,6 +2,9 @@
 //! a [`Request`] for every call it makes, generated from the web app's source.
 
 mod generated;
+#[allow(dead_code, unused_imports)]
+#[path = "sync_generated.rs"]
+pub mod sync;
 
 use std::marker::PhantomData;
 
