@@ -62,6 +62,13 @@ export type FetchPastCors = (
   init: { method?: string; headers: Record<string, string>; body?: string }
 ) => Promise<Response>;
 
+/** Part of a file, with the file's whole size; null where the host wouldn't send that part. */
+export type RangeRead = (
+  url: string,
+  headers: Record<string, string>,
+  start: number,
+  length: number
+) => Promise<{ bytes: Uint8Array; size: number } | null>;
 export interface Host {
   /** `data-host` on the page's root, which custom CSS matches, so it can't change. */
   name: string;
@@ -112,6 +119,7 @@ export interface Host {
   /** Saves what the page asks for to the device. */
   downloads?: DownloadsHost;
   fetchFile?: FetchPastCors;
+  readRange?: RangeRead;
   /** A YouTube video's stream, which only plays from the address that asked. */
   resolveYouTube?(id: string): Promise<YouTubeStream | null>;
   /** Torrents streamed by the app's own engine. */

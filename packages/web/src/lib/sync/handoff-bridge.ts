@@ -86,6 +86,7 @@ export async function connectHandoffHub(
     sendHeartbeat,
     close: () => {
       try {
+        // eslint-disable-next-line lingui/no-unlocalized-strings
         ws.close(1000, 'Client disconnect');
       } catch {
         // Ignore close errors

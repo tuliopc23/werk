@@ -9,6 +9,7 @@ import {
 } from './bridge';
 import { shellDownloads } from './downloads';
 import { appEngine, keepSubtitleFont, shellFeatures } from './player';
+import { readRange } from './range';
 import { shellStreams } from './streams';
 import { resolveYouTube } from './youtube';
 
@@ -99,6 +100,7 @@ export const desktopHost: Host = {
     return !!appBridge()?.files;
   },
   resolveYouTube,
+  readRange,
   get streams() {
     const bridge = appBridge();
     return bridge?.torrents || bridge?.usenet ? shellStreams : undefined;

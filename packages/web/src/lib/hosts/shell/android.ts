@@ -12,6 +12,7 @@ import {
   setEngine,
   shellFeatures,
 } from './player';
+import { readRange } from './range';
 import { resolveYouTube } from './youtube';
 
 let fullscreen = false;
@@ -119,6 +120,7 @@ export const saveMpvConfig = (text: string) =>
 export const androidHost: Host = {
   name: 'android-app',
   resolveYouTube,
+  readRange,
   get streams() {
     const bridge = appBridge();
     return bridge?.torrents || bridge?.usenet ? shellStreams : undefined;
